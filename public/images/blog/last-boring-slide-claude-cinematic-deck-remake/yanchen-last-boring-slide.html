@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yanchen.app — 最後一張無聊投影片</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+/* 主色：墨 / 強調色：朱 / 中性：紙。字體：Noto Serif TC（標題）＋ Noto Sans TC（內文、無聊頁）。 */
+:root {
+  --ink: #1b1a17;
+  --paper: #f2ede4;
+  --paper-back: #e3dccf;
+  --accent: #d63a1f;
+  --muted: #6d675d;
+  --serif: "Noto Serif TC", "Songti TC", serif;
+  --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --pad: clamp(1.25rem, 5vw, 5rem);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--ink); }
+body { font-family: var(--sans); color: var(--ink); }
+
+#stage { position: fixed; inset: 0; perspective: 1600px; overflow: hidden; }
+.scene {
+  position: absolute; inset: 0;
+  width: 100vw; height: 100vh; height: 100dvh;
+  overflow: hidden; visibility: hidden;
+}
+.scene.on { visibility: visible; }
+
+/* ---------- 場景 0：預設樣式的無聊投影片 ---------- */
+#s0 { background: #fff; color: #000; }
+#s0 .b-title {
+  position: absolute; left: 6%; top: 9%;
+  font-size: clamp(1.6rem, 4.2vw, 3.4rem); font-weight: 400;
+  padding: .1em .2em; outline: 1px solid transparent; white-space: nowrap;
+}
+#s0 .b-title.selected { outline-color: #4a7bd0; }
+#s0 .b-title .sel { background: #b5cdf5; }
+#s0 .b-title .caret {
+  display: inline-block; width: 2px; height: 1em; background: #000;
+  vertical-align: -0.12em; margin-left: 1px; animation: blink 1s steps(1) infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
+#s0 ul { position: absolute; left: 7%; top: 30%; list-style: disc; font-size: clamp(.9rem, 1.9vw, 1.5rem); line-height: 2; }
+#s0 li { margin-left: 1.2em; transition: opacity .4s; }
+#s0 li.cut { text-decoration: line-through; text-decoration-color: var(--accent); opacity: .35; }
+#s0 svg { position: absolute; right: 7%; top: 28%; width: 38%; height: auto; }
+#s0 .b-num { position: absolute; right: 3%; bottom: 4%; color: #888; font-size: .9rem; }
+#s0 .b-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 1.6%; background: #3d6db5; border-top: 3px solid #a9c1e6; }
+
+/* ---------- 摺紙圖層 ---------- */
+#fold { position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; visibility: hidden; }
+#fold.on { visibility: visible; }
+.flap { position: absolute; transform-style: preserve-3d; }
+.face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; }
+.face.back { background: var(--paper-back); transform: rotateY(180deg); }
+.flap.x .face.back { transform: rotateX(180deg); }
+.face .clone { position: absolute; width: 100vw; height: 100vh; height: 100dvh; }
+.blank { background: #fff; }
+
+/* ---------- 場景 1：數字頁 ---------- */
+#s1 { background: var(--paper); }
+#s1 .big {
+  position: absolute; left: var(--pad); bottom: 6vh;
+  font-family: var(--serif); font-weight: 900; line-height: .8;
+  font-size: clamp(9rem, 38vw, 34rem); letter-spacing: -.04em;
+}
+#s1 .note {
+  position: absolute; right: var(--pad); top: 12vh; width: min(30ch, 34vw);
+  font-size: clamp(.95rem, 1.6vw, 1.3rem); line-height: 1.7;
+  border-top: 1px solid var(--ink); padding-top: 1rem;
+}
+#s1 .note b { color: var(--accent); font-weight: 700; }
+#s1 .unit { font-family: var(--serif); font-weight: 600; font-size: clamp(1.4rem, 4vw, 3.4rem); margin-left: .2em; letter-spacing: 0; }
+.rise { opacity: 0; transform: translateY(1.2rem); transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
+.scene.lit .rise { opacity: 1; transform: none; }
+.scene.lit .d1 { transition-delay: .25s; }
+.scene.lit .d2 { transition-delay: .55s; }
+
+/* ---------- 場景 2：骨牌 ---------- */
+#s2 { background: var(--paper); }
+#s2 h2 {
+  position: absolute; left: var(--pad); top: 9vh; max-width: 16ch;
+  font-family: var(--serif); font-weight: 900; line-height: 1.15;
+  font-size: clamp(1.8rem, 4.6vw, 4.2rem);
+}
+#s2 .cap { position: absolute; right: var(--pad); top: 10vh; text-align: right; color: var(--muted); font-size: clamp(.8rem, 1.2vw, 1rem); line-height: 1.7; }
+#world { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: 82% 80%; }
+#floor { position: absolute; left: 0; right: 0; bottom: 18vh; border-top: 1px solid var(--ink); }
+.dom {
+  position: absolute; bottom: 18vh; background: var(--ink);
+  transform-origin: 100% 100%;
+}
+.dom.hot { background: var(--accent); }
+.lab {
+  position: absolute; bottom: calc(18vh - 3.2em); font-size: clamp(.7rem, 1.1vw, .95rem);
+  line-height: 1.4; color: var(--ink); white-space: nowrap;
+}
+.lab b { font-family: var(--serif); font-size: 1.4em; display: block; }
+.shake { animation: shake .45s cubic-bezier(.3,.7,.4,1); }
+@keyframes shake {
+  20% { transform: translate(-6px, 4px); } 40% { transform: translate(5px, -3px); }
+  60% { transform: translate(-3px, 2px); } 80% { transform: translate(2px, -1px); }
+}
+
+/* ---------- 場景 3：收尾 ---------- */
+#s3 { background: var(--ink); color: var(--paper); }
+#s3 .url {
+  position: absolute; left: var(--pad); top: 50%; transform: translateY(-50%);
+  font-family: var(--serif); font-weight: 900; letter-spacing: -.02em;
+  font-size: clamp(3rem, 11vw, 10rem); line-height: 1;
+}
+#s3 .tag { position: absolute; left: var(--pad); bottom: 12vh; font-size: clamp(1rem, 2vw, 1.6rem); }
+#s3 .tag em { font-style: normal; color: var(--accent); }
+#s3 .side { position: absolute; right: var(--pad); top: 12vh; width: 24ch; color: #b9b2a5; font-size: clamp(.8rem, 1.2vw, 1rem); line-height: 1.8; border-top: 1px solid #b9b2a5; padding-top: .8rem; }
+
+/* 頁碼與按鍵提示 */
+#hud { position: fixed; right: 1.2rem; bottom: .9rem; font-size: .75rem; color: var(--muted); mix-blend-mode: difference; z-index: 5; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { transition: none; }
+  .shake { animation: none; }
+}
+</style>
+</head>
+<body>
+<main id="stage" aria-live="polite">
+  <section class="scene" id="s0" aria-label="預設樣式的無聊投影片">
+    <h1 class="b-title"><span class="txt">yanchen.app 介紹</span></h1>
+    <ul>
+      <li>關於我</li>
+      <li>文章分類</li>
+      <li>未來展望</li>
+      <li>Q&amp;A</li>
+    </ul>
+    <svg viewBox="0 0 400 240" aria-hidden="true">
+      <text x="200" y="18" font-size="12" text-anchor="middle" fill="#555">網站成長（預估）</text>
+      <g stroke="#ddd"><line x1="40" y1="40" x2="380" y2="40"/><line x1="40" y1="90" x2="380" y2="90"/><line x1="40" y1="140" x2="380" y2="140"/><line x1="40" y1="190" x2="380" y2="190"/></g>
+      <polyline points="40,190 125,165 210,140 295,115 380,90" fill="none" stroke="#3d6db5" stroke-width="2"/>
+      <text x="200" y="225" font-size="11" text-anchor="middle" fill="#777">— 數列 1</text>
+    </svg>
+    <div class="b-num">1</div>
+    <div class="b-bar"></div>
+  </section>
+
+  <section class="scene" id="s1" aria-label="238 篇文章">
+    <div class="big rise">238<span class="unit">篇</span></div>
+    <p class="note rise d1">2026 年 5 月 15 日開站到現在，<b>一個人加 Claude</b> 寫出來的技術文章。每一篇都先實測，再動筆。</p>
+  </section>
+
+  <section class="scene" id="s2" aria-label="五個分類像骨牌">
+    <h2 class="rise">最小的一塊，<br>推倒最大的一塊。</h2>
+    <p class="cap rise d1">五個分類的篇數<br>骨牌高度依篇數取對數</p>
+    <div id="world"><div id="floor"></div></div>
+  </section>
+
+  <section class="scene" id="s3" aria-label="yanchen.app">
+    <p class="side rise d2">AI 工具實測、工程實作、工作流。<br>每週更新。</p>
+    <div class="url rise">yanchen.app</div>
+    <p class="tag rise d1">下一塊骨牌，<em>你來推。</em></p>
+  </section>
+
+  <div id="fold" aria-hidden="true"></div>
+</main>
+<div id="hud">→ 下一頁　A 自動播放　F 全螢幕</div>
+
+<script>
+'use strict';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const wait = (ms) => new Promise((r) => setTimeout(r, reduced ? 0 : ms));
+// Web Animations API 包一層，回傳 Promise
+const play = (el, frames, opt) =>
+  el.animate(frames, { duration: reduced ? 1 : opt.duration, easing: opt.easing || 'cubic-bezier(.45,0,.2,1)', delay: reduced ? 0 : (opt.delay || 0), fill: 'forwards' }).finished;
+
+const DOMINOES = [ // 分類篇數：scripts/publish-blog.mjs，2026-12-20 統計
+  { name: '工程師日常', n: 3 },
+  { name: '工作流', n: 6 },
+  { name: 'AI 教學', n: 20 },
+  { name: '工程實作', n: 36 },
+  { name: 'AI 工具', n: 173 },
+];
+
+/* ---------- 效果一：投影片自己改字 ---------- */
+async function selfEdit() {
+  const t = $('#s0 .b-title');
+  const txt = $('.txt', t);
+  const original = txt.textContent;
+  await wait(1400);
+  t.classList.add('selected');
+  await wait(350);
+  for (let i = original.length; i >= 0; i--) { // 由右往左拉選取
+    txt.innerHTML = original.slice(0, i) + '<span class="sel">' + original.slice(i) + '</span>';
+    await wait(38);
+  }
+  await wait(300);
+  const target = '這頁很無聊。';
+  txt.innerHTML = '<span class="caret"></span>';
+  await wait(250);
+  for (let i = 1; i <= target.length; i++) {
+    txt.innerHTML = target.slice(0, i) + '<span class="caret"></span>';
+    await wait(150);
+  }
+  await wait(500);
+  for (const li of document.querySelectorAll('#s0 li')) { li.classList.add('cut'); await wait(220); }
+  await wait(600);
+  t.classList.remove('selected');
+  txt.textContent = target;
+}
+
+/* ---------- 效果二：把投影片摺成紙飛走 ---------- */
+function flap({ x, y, w, h, axis, origin, front, back }) {
+  const f = document.createElement('div');
+  f.className = 'flap ' + axis;
+  Object.assign(f.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', transformOrigin: origin });
+  const fr = document.createElement('div');
+  fr.className = 'face front';
+  if (front) fr.appendChild(front); else fr.classList.add('blank');
+  const bk = document.createElement('div');
+  bk.className = 'face back';
+  if (back) bk.style.background = back;
+  f.append(fr, bk);
+  return f;
+}
+function cloneAt(src, dx, dy) {
+  const c = src.cloneNode(true);
+  c.classList.add('clone', 'on');
+  c.style.left = -dx + 'px'; c.style.top = -dy + 'px';
+  c.style.visibility = 'visible';
+  return c;
+}
+function staticPiece(x, y, w, h, child, bg) {
+  const d = document.createElement('div');
+  Object.assign(d.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', overflow: 'hidden', background: bg || '' });
+  if (child) d.appendChild(child);
+  return d;
+}
+
+async function origami(fromEl, toIdx) {
+  const W = innerWidth, H = innerHeight, layer = $('#fold');
+  layer.innerHTML = ''; layer.classList.add('on');
+  // 第一摺：上半往下對摺
+  const bottom = staticPiece(0, H / 2, W, H / 2, cloneAt(fromEl, 0, H / 2));
+  const top = flap({ x: 0, y: 0, w: W, h: H / 2, axis: 'x', origin: '50% 100%', front: cloneAt(fromEl, 0, 0) });
+  layer.append(bottom, top);
+  show(toIdx); fromEl.classList.remove('on');
+  await play(top, [{ transform: 'rotateX(0deg)' }, { transform: 'rotateX(-180deg)' }], { duration: 1100 });
+  // 對摺後看到的是紙背：換成半張空白紙，第二摺：右半往左
+  layer.innerHTML = '';
+  const sheet = document.createElement('div');
+  Object.assign(sheet.style, { position: 'absolute', left: 0, top: H / 2 + 'px', width: W + 'px', height: H / 2 + 'px', transformStyle: 'preserve-3d' });
+  const left = staticPiece(0, 0, W / 2, H / 2, null, 'var(--paper-back)');
+  const right = flap({ x: W / 2, y: 0, w: W / 2, h: H / 2, axis: 'y', origin: '0% 50%', back: '#d8d0c1' });
+  right.querySelector('.front').style.background = 'var(--paper-back)';
+  sheet.append(left, right); layer.appendChild(sheet);
+  await play(right, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], { duration: 950 });
+  // 剩四分之一張：移到中央，兩個上角往下摺成三角
+  layer.innerHTML = '';
+  const qw = W / 2, qh = H / 2, s = Math.min(qw / 4, qh / 2);
+  const note = document.createElement('div');
+  Object.assign(note.style, { position: 'absolute', left: 0, top: H / 2 + 'px', width: qw + 'px', height: qh + 'px', transformStyle: 'preserve-3d', background: '#d8d0c1' });
+  layer.appendChild(note);
+  await play(note, [{ transform: 'translate(0,0)' }, { transform: `translate(${(W - qw) / 2}px, ${-(H - qh) / 2 + H * 0.02}px)` }], { duration: 600 });
+  note.style.transform = `translate(${(W - qw) / 2}px, ${-(H - qh) / 2 + H * 0.02}px)`;
+  note.style.background = 'none';
+  // 底紙挖掉兩個上角；兩個角各自沿斜邊翻到內側
+  const base = staticPiece(0, 0, qw, qh, null, '#d8d0c1');
+  base.style.clipPath = `polygon(0 ${s * 2}px, ${s * 2}px 0, ${qw - s * 2}px 0, ${qw}px ${s * 2}px, ${qw}px ${qh}px, 0 ${qh}px)`;
+  note.appendChild(base);
+  const corners = [
+    { left: 0, axis: '1,-1,0', clip: 'polygon(0 0,100% 0,0 100%)', inner: 'polygon(100% 0,100% 100%,0 100%)' },
+    { left: qw - s * 2, axis: '1,1,0', clip: 'polygon(0 0,100% 0,100% 100%)', inner: 'polygon(0 0,100% 100%,0 100%)' },
+  ];
+  const kids = corners.map((c) => {
+    const k = document.createElement('div');
+    Object.assign(k.style, { position: 'absolute', left: c.left + 'px', top: 0, width: s * 2 + 'px', height: s * 2 + 'px', transformStyle: 'preserve-3d', transformOrigin: '50% 50%' });
+    const fr = document.createElement('div'); fr.className = 'face'; fr.style.background = '#d8d0c1'; fr.style.clipPath = c.clip;
+    const bk = document.createElement('div'); bk.className = 'face'; bk.style.background = '#c9c0af'; bk.style.clipPath = c.inner; bk.style.transform = `rotate3d(${c.axis},180deg)`;
+    k.append(fr, bk); note.appendChild(k);
+    return k;
+  });
+  await Promise.all(kids.map((k, i) => play(k, [{ transform: 'rotate3d(' + corners[i].axis + ',0deg)' }, { transform: 'rotate3d(' + corners[i].axis + ',180deg)' }], { duration: 650, delay: i * 180 })));
+  // 起飛
+  const from = note.style.transform;
+  await play(note, [
+    { transform: from + ' rotate(0deg) scale(1)', opacity: 1 },
+    { transform: `translate(${W * 0.15}px, ${-H * 0.05}px) rotate(-14deg) scale(.85)`, opacity: 1, offset: .35 },
+    { transform: `translate(${W * 1.1}px, ${-H * 0.9}px) rotate(-38deg) scale(.4)`, opacity: 1 },
+  ], { duration: 1100, easing: 'cubic-bezier(.5,0,.75,0)' });
+  layer.innerHTML = ''; layer.classList.remove('on');
+}
+
+/* ---------- 效果三：骨牌連鎖 ---------- */
+let doms = [];
+function buildDominoes() {
+  const world = $('#world');
+  world.querySelectorAll('.dom,.lab').forEach((n) => n.remove());
+  const H = innerHeight, W = innerWidth;
+  const unit = H * 0.075; // 篇數取 ln 後換算高度
+  let x = W * 0.1;
+  doms = DOMINOES.map((d, i) => {
+    const h = unit * (1.2 + Math.log(d.n + 1) * 1.05);
+    const w = Math.max(10, h * 0.16);
+    const el = document.createElement('div');
+    el.className = 'dom' + (i === DOMINOES.length - 1 ? ' hot' : '');
+    Object.assign(el.style, { left: x + 'px', width: w + 'px', height: h + 'px' });
+    const lab = document.createElement('div');
+    lab.className = 'lab'; lab.style.left = x + 'px';
+    lab.innerHTML = `<b>${d.n}</b>${d.name}`;
+    world.append(el, lab);
+    const item = { el, x, w, h };
+    x += w + h * 0.62; // 間距小於自身高度，倒下才碰得到下一塊
+    return item;
+  });
+  for (let i = 0; i < doms.length - 1; i++) {
+    const a = doms[i], b = doms[i + 1];
+    const gap = b.x - (a.x + a.w);
+    a.lean = Math.asin(Math.min(1, gap / a.h)) * 180 / Math.PI; // 靠在下一塊上的角度
+  }
+  doms[doms.length - 1].lean = 90;
+}
+async function dominoChain() {
+  await wait(1300);
+  for (let i = 0; i < doms.length; i++) {
+    const d = doms[i];
+    const dur = 260 * Math.sqrt(d.h / 100) + 120; // 越高倒得越慢
+    const last = i === doms.length - 1;
+    const p = play(d.el, [{ transform: 'rotate(0deg)' }, { transform: `rotate(${d.lean}deg)` }],
+      { duration: dur, easing: 'cubic-bezier(.55,0,.9,.4)' });
+    await p;
+    if (last) {
+      $('#s2').classList.add('shake');
+      await wait(500);
+    }
+  }
+}
+async function slamInto(toIdx) {
+  // 鏡頭衝進最後一塊骨牌，用它的顏色接到最後一頁
+  const last = doms[doms.length - 1].el, world = $('#world');
+  const r = last.getBoundingClientRect();
+  const ox = ((r.left + r.right) / 2 / innerWidth) * 100, oy = ((r.top + r.bottom) / 2 / innerHeight) * 100;
+  world.style.transformOrigin = `${ox}% ${oy}%`;
+  last.classList.remove('hot');
+  await play(world, [{ transform: 'scale(1)' }, { transform: 'scale(40)' }], { duration: 900, easing: 'cubic-bezier(.7,0,.9,.6)' });
+  show(toIdx);
+  $('#s2').classList.remove('on');
+  world.getAnimations().forEach((a) => a.cancel());
+}
+
+/* ---------- 簡報控制 ---------- */
+const scenes = [...document.querySelectorAll('.scene')];
+let idx = -1, busy = false, auto = false;
+function show(i) {
+  scenes.forEach((s, k) => { if (k === i) s.classList.add('on'); });
+  requestAnimationFrame(() => requestAnimationFrame(() => scenes[i].classList.add('lit')));
+}
+const enter = [
+  async () => selfEdit(),
+  async () => wait(2400),
+  async () => { buildDominoes(); await dominoChain(); },
+  async () => wait(3000),
+];
+const leave = [
+  async () => origami($('#s0'), 1),
+  null, // 交叉淡入
+  async () => slamInto(3),
+  null,
+];
+async function go(i) {
+  if (busy || i < 0 || i >= scenes.length || i === idx) return;
+  busy = true;
+  const prev = idx;
+  if (prev >= 0 && i === prev + 1 && leave[prev]) await leave[prev]();
+  else {
+    show(i);
+    if (prev >= 0) await play(scenes[i], [{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
+    if (prev >= 0) { scenes[prev].classList.remove('on', 'lit'); scenes[i].getAnimations().forEach((a) => a.cancel()); }
+  }
+  idx = i;
+  location.hash = 's' + i;
+  busy = false;
+  await enter[i]();
+  if (auto && idx === i) go(i + 1);
+}
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) go(idx + 1);
+  else if (['ArrowLeft', 'PageUp'].includes(e.key)) go(idx - 1);
+  else if (e.key === 'a' || e.key === 'A') { auto = !auto; if (auto && !busy) go(idx + 1); }
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', () => go(idx + 1));
+let tx = null;
+addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', (e) => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1)); tx = null; });
+addEventListener('resize', () => { if (idx === 2) buildDominoes(); });
+if (new URLSearchParams(location.search).has('auto')) auto = true;
+document.fonts.ready.then(() => go(0));
+</script>
+</body>
+</html>

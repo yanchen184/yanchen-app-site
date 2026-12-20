@@ -8181,6 +8181,36 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'last-boring-slide-claude-cinematic-deck-remake',
+    title: 'The Last Boring Slide 重現實測：用 Claude 做會自己改字、摺紙、推骨牌的簡報，5MB 縮到 19KB',
+    metaDescription:
+      'The Last Boring Slide 是 @flux 用 Claude Artifact 做的電影級簡報，單檔 5MB、內含 three.js 與 GLSL shader。我拆解原作，再用純 CSS 3D 加 Web Animations API 重現自己改字、摺紙、骨牌三種動效，19KB、13 分鐘做完。',
+    excerpt:
+      'The Last Boring Slide 是 @flux 在 2026-12 用 Claude Artifact 發布的電影級簡報，單一 HTML 5MB，打包 three.js、自寫 shader 與 13 個場景，第一次打開我等了約 35 秒。我用純 CSS 3D 重現其中三種動效，檔案 19KB、13 分鐘做完——改字和骨牌觀感接近原作，紙張光影做不到。',
+    category: 'AI 工具',
+    tags: ['The Last Boring Slide', 'Claude', 'Artifact', 'HTML 簡報', 'CSS 3D', 'Web Animations API', '動態簡報', 'three.js'],
+    publishDate: '2027-02-01',
+    faqItems: [
+      {
+        q: 'The Last Boring Slide 是用什麼工具做的？',
+        a: '是 Claude 公開 Artifact，作者 @flux。檔案裡打包了 three.js 和自寫的 GLSL shader，用一套 createDeck 場景引擎管理 13 個場景和 10 種轉場，沒有用 GSAP、React 或 Remotion。',
+      },
+      {
+        q: '不會 three.js 也能做類似的簡報嗎？',
+        a: '可以做一部分。投影片自己改字、整頁摺紙、骨牌連鎖，我只用 CSS 3D transform 和 Web Animations API 做出來，檔案 19KB。做不到的是原作那種有光影和立體感的紙張質感。',
+      },
+      {
+        q: '原作為什麼載入那麼慢？',
+        a: '整份 HTML 約 5MB，裡面包了 three.js 和 shader，瀏覽器要先解析、編譯才開始播。我的電腦第一次開大約 35 秒才看到第一頁，HN 上也有人回報手機要 30 到 50 秒。',
+      },
+      {
+        q: '重現版可以拿去改成自己的題目嗎？',
+        a: '可以。把重現版 HTML 另存，改 DOMINOES 陣列的名稱和數字、四個場景的文字就好。整份檔案沒有外部 JS，直接用瀏覽器開就能播。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
