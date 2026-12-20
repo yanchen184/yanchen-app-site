@@ -7999,6 +7999,40 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'context-mode-claude-code-token-test',
+    title: 'Context Mode 實測：Claude Code 省 context 外掛，審查大檔成本少 32%、一般任務少 5%',
+    metaDescription:
+      'Context Mode 是用 hook 把大量工具輸出擋在 context 外的 Claude Code 外掛（ELv2）。README 的 99.4% 是作者量的 bytes；我在 Windows 做兩組 A/B 各 3 次：審查 61 KB 檔案成本少 32.4%、讀 log 跑測試少 5.3%，答案全對。',
+    excerpt:
+      'Context Mode 是 mksglu 開源的 Claude Code 外掛（ELv2，v2.2.22），用 hook 攔下超過 4 KB 的工具輸出、存進本機 SQLite 索引，只回傳相關片段。我在 Windows 做兩組 A/B 各 3 次：審查 61 KB 大檔成本少 32.4%、讀 log 跑測試只少 5.3%——每次請求還固定多 4.7K token，Node 低於 24.15 時 hook 會靜默失效。',
+    category: 'AI 工具',
+    tags: ['Context Mode', 'Claude Code', 'token', 'AI 成本', 'MCP', 'hook', 'coding agent', '開源'],
+    publishDate: '2027-01-14',
+    faqItems: [
+      {
+        q: 'Context Mode 的 99.4% 是 token 還是錢？',
+        a: '都不是。那是作者在 macOS 上量的送進 context 的 bytes 中位數，只挑原始輸出 10 KB 以上的 36 組情境。我實測整個任務的成本是少 5.3% 到 32.4%，取決於工具輸出有多大。',
+      },
+      {
+        q: '為什麼裝了 Context Mode 卻完全沒省？',
+        a: '先跑 /ctx-doctor 看 Node 版本。Node 低於 24.15.0 時，hook 會在 ~/.context-mode/hook-errors.log 記一筆 NODE_TOO_OLD 然後放行，session 看起來正常但不會省。',
+      },
+      {
+        q: 'ctx_execute 的沙盒會隔離執行嗎？',
+        a: '不會。README 寫明程式用你本人的權限、檔案、網路與環境變數執行，沙盒只代表輸出不進 context。Claude Code 的 Bash deny 與 ask 規則會套用在 ctx_execute 上，權限提示要保持開啟。',
+      },
+      {
+        q: '公司可以用 Context Mode 嗎？',
+        a: '可以。ELv2 允許內部使用、修改與散布，限制是不能把它當成託管服務提供給第三方、不能規避 license key、不能拿掉授權聲明。',
+      },
+      {
+        q: 'Context Mode 和 TokenEconomizer 可以一起裝嗎？',
+        a: '機制上可以：Context Mode 處理工具輸出，TokenEconomizer 處理開場的工具清單與提示。我沒有實測疊加的效果，單獨的實測結果分別是成本少 5.3% 到 32.4% 與 13.8%。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
