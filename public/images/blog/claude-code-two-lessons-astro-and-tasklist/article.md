@@ -20,7 +20,7 @@
 
 ## 🎬 起因:我在做什麼任務踩到的
 
-過去一週我把 Hermes Agent 寫成一個 5 篇的部落格系列(入門 → 最簡安裝 → 沙盒 → Mac 實戰 → 結構分析),發到 [yanchen184.github.io/ai-lecturer-bob](https://yanchen184.github.io/ai-lecturer-bob/)。
+過去一週我把 Hermes Agent 寫成一個 5 篇的部落格系列(入門 → 最簡安裝 → 沙盒 → Mac 實戰 → 結構分析),發到 [yanchen184.github.io/ai-lecturer-bob](https://yanchen.app/)。
 
 寫完第一輪,使用者說:「**這麼多篇我不知道要從哪開始**」。
 
@@ -60,7 +60,7 @@ export default defineConfig({
 我 push 上去之後,curl 線上 HTML 看實際 output:
 
 ```bash
-$ curl -s https://yanchen184.github.io/ai-lecturer-bob/blog/hermes-agent-mac-install/ \
+$ curl -s https://yanchen.app/blog/hermes-agent-mac-install/ \
     | grep -oE 'href="/blog/[^"]+"' | head -3
 
 href="/blog/hermes-agent-academic/"

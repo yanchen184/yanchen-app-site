@@ -5,7 +5,7 @@
 ## TL;DR
 
 - 我把 4 堂「AI Claude Code 概論初級班」的教學簡報全部寫成 HTML，**沒用 Keynote、沒用 Google Slides、沒用 PowerPoint**，丟在 GitHub Pages 上跑：[yanchen184.github.io/popularize-slides](https://yanchen184.github.io/popularize-slides/)。
-- repo 開源在 [github.com/yanchen184/popularize-slides](https://github.com/yanchen184/popularize-slides)，每堂課就是一個 `lessonN/index.html` 單檔，**沒有 build step、沒有 npm install**，clone 下來瀏覽器開就能用。
+- repo 開源在 [github.com/yanchen184/ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)，每堂課就是一個 `lessonN/index.html` 單檔，**沒有 build step、沒有 npm install**，clone 下來瀏覽器開就能用。
 - 為什麼這樣做：簡報軟體在現場 demo terminal 跟 code block 時排版會醜、字體會跑掉、跨機器不一致。HTML 用 `<pre><code>` 直接 100% 還原；用 GitHub Pages 還能順便當教 Git 的活範例（學生看完課可以 fork 整套去改）。
 - 第四堂 lesson4 的主題就是 Git × GitHub × Superpowers × GitHub Pages 一條龍，跟整個 repo 自己的存在方式互文 —— 教什麼就用什麼。
 
@@ -154,7 +154,7 @@
 
 ```bash
 # 從 clone 到看到簡報，學生要做的事
-git clone https://github.com/yanchen184/popularize-slides
+git clone https://github.com/yanchen184/ai-intro-course-slides
 cd popularize-slides
 open lesson1/index.html  # macOS
 # 或 explorer.exe lesson1/index.html  # Windows
@@ -344,7 +344,7 @@ repo 目前沒附 LICENSE 檔，預設是 All Rights Reserved。
 
 ## 延伸資源
 
-- **Repo**: [github.com/yanchen184/popularize-slides](https://github.com/yanchen184/popularize-slides)
+- **Repo**: [github.com/yanchen184/ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)
 - **Live 站台**: [yanchen184.github.io/popularize-slides](https://yanchen184.github.io/popularize-slides/)
 - **Superpowers plugin（第四堂介紹的）**: [github.com/obra/superpowers](https://github.com/obra/superpowers)
 - **Claude Code 官方**: [claude.com/claude-code](https://claude.com/claude-code)

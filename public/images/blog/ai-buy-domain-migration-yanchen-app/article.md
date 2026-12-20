@@ -24,7 +24,7 @@
 
 ## 為什麼會想搬家
 
-我原本的站長這樣：`https://yanchen184.github.io/ai-lecturer-bob/`。
+我原本的站長這樣：`https://yanchen.app/`。
 
 不要笑，這個 URL 有四個問題：
 
@@ -121,7 +121,7 @@ gh api repos/yanchen184/ai-lecturer-bob/pages \
 
 ## Step 5：站台程式碼批次改 URL（AI 全包）
 
-我的站裡共有 **17 個檔案**硬編碼了舊 URL `https://yanchen184.github.io/ai-lecturer-bob`：
+我的站裡共有 **17 個檔案**硬編碼了舊 URL `https://yanchen.app/`：
 
 - `astro.config.mjs` 的 `site:` 設定
 - `.github/workflows/deploy.yml` 的 `PUBLIC_SITE_URL` 環境變數

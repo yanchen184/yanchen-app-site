@@ -1,7 +1,7 @@
 # 個人形象網站 2026-05 內容優化提案
 
 > 狀態：草稿，待作者審核後實作。本提案只動文字，不動結構與程式碼。
-> 站點：`https://yanchen184.github.io/ai-lecturer-bob/`
+> 站點：`https://yanchen.app/`
 > 技術棧：Astro 6 + React 19 + Tailwind 4，base = `/ai-lecturer-bob`
 
 ---
