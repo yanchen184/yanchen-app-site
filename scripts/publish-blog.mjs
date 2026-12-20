@@ -8063,6 +8063,40 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'papercraft-claude-code-pop-up-book-skill',
+    title: 'papercraft 實測：一段話讓 Claude Code 做出台北 101 夜市立體書，11 分鐘、能走進去逛',
+    metaDescription:
+      'papercraft 是讓 coding agent 做紙雕立體書網頁與短片的開源 skill，不用生圖模型。我用 Claude Code 重做台北 101 夜市（11 分鐘、US$3.66、242 張紙卡）、把 yanchen.app 首頁做成立體書，並實測直式短片輸出、FPS 與載入時間。',
+    excerpt:
+      'papercraft 是 xikhar 在 2026-11 開源的 agent skill（MIT），讓 Claude Code、Codex、Cursor 用 three.js 寫出紙雕立體書風格的互動網頁和短片，卡紙、陰影、紙片聲全由程式算，不用生圖模型。我照 IG 貼文重做台北 101 夜市，11 分鐘、US$3.66 做出 242 張立著的紙卡——貼文說的 370 張沒重現，載入要 12 秒，適合活動頁和小遊戲，不適合一般資訊網站。',
+    category: 'AI 工具',
+    tags: ['papercraft', 'Claude Code', 'Skills', 'Three.js', '立體書', 'AI 網頁設計', 'AI 影片', '開源'],
+    publishDate: '2027-01-21',
+    faqItems: [
+      {
+        q: 'papercraft 要付費嗎？',
+        a: 'skill 本身是 MIT、免費。花的是 agent 用量：我用 Claude Code 做一個場景約 US$3 到 4（API 計價等值），訂閱方案則是扣用量額度。',
+      },
+      {
+        q: 'papercraft 一定要用 Claude Code 嗎？',
+        a: '不用。它是 Agent Skills 格式，README 列了 Claude Code、Codex、Cursor、Gemini CLI、OpenCode。我只實測了 Claude Code。',
+      },
+      {
+        q: 'papercraft 做出來的網頁怎麼打開？',
+        a: '在資料夾裡跑 python -m http.server，瀏覽器開 http://localhost:8000/。直接雙擊 HTML 不行，而且要連網從 CDN 載入 three.js。',
+      },
+      {
+        q: '台北 101 夜市真的會有 370 張紙卡嗎？',
+        a: '不一定。我同一個題目做出 269 個零件、畫面裡 242 張立著的紙卡。數量看 agent 放了多少人群和攤位，每次都不同。',
+      },
+      {
+        q: 'papercraft 可以做 IG Reels 嗎？',
+        a: '可以。skill 附的 capture.py 用 --size reel 輸出 1080×1920 的 MP4，--audio 會混進程式合成的紙片聲。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
