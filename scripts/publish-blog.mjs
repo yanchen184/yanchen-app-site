@@ -5661,6 +5661,10 @@ const posts = [
         q: 'Windows 可以跑 LLM Wiki 嗎？',
         a: '可以。我在 Windows 11 用 Claude Code 2.1.318 和 Git Bash 跑完整套。唯一要注意的是自動化迴圈是 bash 語法，PowerShell 要改寫，或直接用 Git Bash 執行。',
       },
+      {
+        q: '讓 Claude Code 幫現有筆記自動補 [[連結]]，準嗎？',
+        a: '我從自己 397 張卡的 vault 抽 50 張實測：sonnet 跑 132 秒補出 47 對雙向連結、0 死連結，寫卡時順手連的只有 15 對。從新增的 38 對抽 20 條人工核對，15 條成立、5 條牽強、沒有捏造；但原本的 15 對它只補回 9 對，補完還是要人掃一遍。',
+      },
     ],
     featured: false,
   },
