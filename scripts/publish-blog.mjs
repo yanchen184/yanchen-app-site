@@ -8033,6 +8033,36 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'lemo-opuscar-claude-code-99-film-styles',
+    title: 'lemo-opuscar 實測：Claude Code 用程式拍 99 種風格短片，一支 20 秒片 11 到 15 分鐘',
+    metaDescription:
+      'lemo-opuscar 是讓 Claude Code 照 99 種風格說明書寫程式、渲成 MP4 的外掛，不用影片生成模型。我用 Opus 5.5 做水彩、瑞士平面、CRT 終端機三支 20 秒片，全部一次出片，每支 US$2.90 到 US$4.77，並逐段讀 LICENSE 釐清能不能營利。',
+    excerpt:
+      'lemo-opuscar 是 LemoLab 的 Claude Code 外掛（v2.0.0，3.1 萬星），內建 15 類 99 種影片風格說明書，Claude 照著寫 Canvas、Three.js 程式渲成 1080p MP4，不用影片生成模型。我做了三支 20 秒片，每支 11 到 15 分鐘、US$2.90 到 US$4.77 全部一次出片——但風格說明書是 CC BY-NC，「微軟開源的曉甄」其實是微軟線上語音服務，商用前要先看條款。',
+    category: 'AI 工具',
+    tags: ['lemo-opuscar', 'Claude Code', 'AI 影片', '動畫', 'Three.js', 'Claude Code plugin', '授權', '開源'],
+    publishDate: '2027-01-18',
+    faqItems: [
+      {
+        q: 'lemo-opuscar 要錢嗎？',
+        a: '外掛和程式是 MIT、免費。花的是 Claude 用量：我用 Opus 5.5 做 20 秒片，claude -p 回報 US$2.90 到 US$4.77 的 API 計價等值，訂閱方案則是扣用量額度。',
+      },
+      {
+        q: 'lemo-opuscar 做的片子可以放 YouTube 營利嗎？',
+        a: 'LICENSE 的 FILMS YOU MAKE 段寫明，用它做出來的片子歸你、包括商用、不用標註。要另外確認的是配音服務（例如微軟 Edge TTS）、Clawd 角色與第三方素材的條款，風格說明書本身是 CC BY-NC，不能轉賣。',
+      },
+      {
+        q: '曉甄配音是開源模型嗎？',
+        a: '不是。lemo-opuscar 用 edge-tts 呼叫微軟線上語音服務，原始碼註明要連網、商用前請自己看微軟條款。離線的 Kokoro 中文在我實測時，Whisper 聽寫不出原句。',
+      },
+      {
+        q: 'lemo-opuscar 一定要用 Opus 嗎？',
+        a: 'README 寫它為 Claude 打造、建議 effort 開 high。我只測了 Opus 5.5 effort high，三支片都一次成功，其他模型沒有測。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
