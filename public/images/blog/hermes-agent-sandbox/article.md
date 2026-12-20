@@ -6,16 +6,14 @@
 
 ---
 
-> **📚 Hermes Agent 系列 — 這是第 3 篇 / 共 5 篇**
+> **📚 Hermes Agent 系列：這是第 2 篇 / 共 3 篇**
 >
-> 1. [入門篇](/blog/hermes-agent-intro/) — 這 AI 工具到底在幹嘛?
-> 2. [最簡安裝](/blog/hermes-agent-quickstart/) — 5 分鐘把它跑起來
-> 3. **👉 沙盒篇(你在這)— 怎麼讓它不弄壞電腦**
-> 4. [Mac 安裝實戰](/blog/hermes-agent-mac-install/) — 接公司內網 LLM(工程師硬版)
-> 5. [結構分析](/blog/hermes-agent-academic/) — 為什麼它擠進 OpenRouter #2
+> 1. [入門篇](/blog/hermes-agent-intro/)：這 AI 工具到底在幹嘛，以及它為什麼擠進 OpenRouter 應用榜第 2
+> 2. **👉 沙盒篇（你在這）：怎麼讓它不弄壞電腦**
+> 3. [Mac 安裝實戰](/blog/hermes-agent-mac-install/)：公開 API 三選一 15 分鐘跑起來，或接公司內網 LLM
 >
-> **建議順序**:[入門](/blog/hermes-agent-intro/)→ [最簡安裝](/blog/hermes-agent-quickstart/)(先跑起來)→ 這篇(學會保護)→ 開始實戰
-> **這篇何時看**:你已經能跑 `hermes -z`、開始想讓它做「動真格的事」(刪檔、改 git、跑網路爬蟲)的那一刻
+> **建議順序**：[入門](/blog/hermes-agent-intro/) → [Mac 安裝實戰](/blog/hermes-agent-mac-install/)（先跑起來）→ 這篇（學會保護）→ 開始實戰
+> **這篇何時看**：你已經能跑 `hermes -z`、開始想讓它做「動真格的事」(刪檔、改 git、跑網路爬蟲)的那一刻
 
 ## 📌 這篇要回答的問題
 
