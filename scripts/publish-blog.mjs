@@ -5466,7 +5466,7 @@ const posts = [
     excerpt:
       'MiroFish 是大四生郭航江開源的群體智能預測引擎（AGPL-3.0、8.3 萬星），把新聞或公告變成一群有人設的 AI 在模擬社群裡互動，再由 ReportAgent 寫推演報告。我用 122 行 Python 做了縮小版，8 個 AI 推演珍奶漲 10 元，平均購買機率從 49% 到 55%——適合預演公告話術，數字是 AI 自評，別當市調。',
     category: 'AI 工具',
-    tags: ['MiroFish', '群體智能', '多 agent', 'OASIS', '社群模擬', 'Claude Code', 'Python'],
+    tags: ['MiroFish', '群體智能', '多 agent', 'OASIS', '社群模擬', 'Claude Code', 'Python', 'Ollama'],
     publishDate: '2026-11-03',
     faqItems: [
       {
@@ -5484,6 +5484,10 @@ const posts = [
       {
         q: 'MiroFish 可以放進公司產品嗎？',
         a: '授權是 AGPL-3.0。修改後透過網路提供服務，就要對使用者公開修改後的原始碼。只在內部發想時拿來跑沒有這個問題，要包成對外服務前先確認公司的授權政策。',
+      },
+      {
+        q: '用 7B 本機模型可以跑 MiroFish 嗎？',
+        a: '縮小版 MiniFish 跑得完：qwen2.5:7b 在 GTX 1060 3GB 加 16GB RAM 上，8 個 agent 跑 3 輪要 17 分鐘，JSON 沒出錯，但角色立場趨同，也沒算出關鍵價格。原版 MiroFish 另外需要 Zep Cloud key、function calling 和夠長的 context，7B 本機模型適合拿來看懂流程。',
       },
     ],
     featured: false,
