@@ -21,6 +21,7 @@ export const PERSON_ALTERNATE_NAMES = [
 export const PERSON_SAME_AS = [
   'https://github.com/yanchen184',
   'https://www.linkedin.com/in/yanchen184/',
+  'https://www.instagram.com/yanchen0402/',
 ];
 
 export const ABOUT_PATH = '/about/';
