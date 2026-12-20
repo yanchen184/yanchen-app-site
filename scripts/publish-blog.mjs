@@ -7221,13 +7221,13 @@ const posts = [
   },
   {
     slug: 'sprite-stacking-skill-pseudo-3d-pixel-art',
-    title: 'Sprite Stacking 是什麼？用 AI skill 把 4 張像素圖疊成可旋轉的偽 3D，實測做成小遊戲',
+    title: 'Sprite Stacking 是什麼？用 AI skill 把 4 張像素圖疊成可旋轉的偽 3D，實測做成小遊戲與台北導覽',
     metaDescription:
-      'sprite-stacking 是 2026-11 開源的 agent skill：畫俯視、側視、前視、後視 4 張像素圖，它雕成幾十層切片，疊起來就是能轉 360 度的偽 3D 物件。我實測做出 4 個物件和一款可玩小遊戲，附安裝、渲染器寫法與 4 個坑。',
+      'sprite-stacking 是 2026-11 開源的 agent skill：畫俯視、側視、前視、後視 4 張像素圖，它雕成幾十層切片，疊起來就是能轉 360 度的偽 3D 物件。我實測做出小遊戲和台北 101、中正紀念堂、龍山寺的像素導覽頁，附安裝、渲染器寫法與 6 個坑。',
     excerpt:
-      'danielwh2/sprite-stacking 是 2026-11-20 開源的 MIT agent skill，把 4 張正交像素圖雕成一排俯視切片，每層旋轉後抬 1px 疊起來，就是能轉 360 度的偽 3D 物件。4 天 772 星，我實測切出機車、房子、樹、珍奶杯並接成小遊戲——適合俯視角道具與建築，做會動的角色成本就高了。',
+      'danielwh2/sprite-stacking 是 2026-11-20 開源的 MIT agent skill，把 4 張正交像素圖雕成一排俯視切片，每層旋轉後抬 1px 疊起來，就是能轉 360 度的偽 3D 物件。我實測切出機車、房子、樹、珍奶杯接成小遊戲，再用 103 張切片做出 3 個台北地標的導覽頁——適合俯視角道具與建築，做會動的角色成本就高了。',
     category: 'AI 工具',
-    tags: ['sprite stacking', '偽 3D', '像素藝術', 'Claude Code skill', 'agent skill', 'Canvas', '小遊戲'],
+    tags: ['sprite stacking', '偽 3D', '像素藝術', 'Claude Code skill', 'agent skill', 'Canvas', '小遊戲', '台北 101', '像素地圖'],
     publishDate: '2026-11-25',
     faqItems: [
       {
@@ -7245,6 +7245,14 @@ const posts = [
       {
         q: '為什麼我的圓形物件被雕成方柱？',
         a: '圓形部分比底座窄時（塔、氣球、杯子），要加 --round 參數，俯視圖也要畫成像素圓形，否則雕刻結果會是方的。',
+      },
+      {
+        q: '4 視圖要不要加深色外框？',
+        a: '自己用程式畫 4 視圖時建議不要。切片器會把外框換成內側顏色而不是刪掉，每層輪廓都往外胖 1 格。我做台北 101 時，加外框會把每節外擴 1 格的竹節填平；不加外框、--dark-thresh 0 重切後，跟原始模型的 IoU 是 1.0。',
+      },
+      {
+        q: '白色或淺色的建築要注意什麼？',
+        a: '4 視圖要用透明底。白色建築放在白底上，切片器去背時會把建築一起去掉，我做中正紀念堂時就因此切壞，改透明底後正常。',
       },
     ],
     featured: false,

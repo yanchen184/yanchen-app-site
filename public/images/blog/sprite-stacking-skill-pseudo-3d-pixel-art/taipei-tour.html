@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>台北像素導覽｜sprite stacking 偽 3D demo</title>
+<style>
+:root{color-scheme:light dark;font:100%/1.5 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1d2430;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center}
+canvas#view{image-rendering:pixelated;image-rendering:crisp-edges;cursor:grab;display:block}
+canvas#view:active{cursor:grabbing}
+#labels{position:fixed;inset:0;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-100%);padding:2px 8px;border-radius:999px;background:rgba(20,24,32,.72);color:#fff;font-size:.78rem;font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:opacity .2s}
+.pin.on{background:#e8442f}
+#card{position:fixed;left:12px;top:12px;max-width:min(320px,calc(100vw - 24px));padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);color:#141820;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#card h1{margin:0;font-size:1.15rem;line-height:1.2;letter-spacing:-.01em}
+#card .en{margin:0 0 6px;font-size:.75rem;opacity:.65;letter-spacing:.02em}
+#card p{margin:0;font-size:.85rem;line-height:1.55}
+#card .meta{margin-top:6px;font-size:.72rem;opacity:.7;font-variant-numeric:tabular-nums}
+#bar{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:16px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#bar button{appearance:none;border:0;border-radius:11px;padding:8px 12px;min-width:44px;min-height:40px;background:rgba(20,24,32,.08);color:#141820;font:inherit;font-size:.85rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:transform .1s ease-out,background .15s}
+#bar button:active{transform:scale(.96);background:rgba(20,24,32,.18)}
+#bar button[aria-pressed=true]{background:#141820;color:#fff}
+#mini{position:fixed;right:12px;top:12px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);image-rendering:pixelated;width:150px}
+#hint{position:fixed;right:12px;bottom:max(12px,env(safe-area-inset-bottom));color:rgba(255,255,255,.6);font-size:.72rem;text-align:right}
+@media (max-width:640px){#hint{display:none}#mini{width:96px}#card{max-width:calc(100vw - 132px)}#bar button{padding:8px 10px}}
+@media (prefers-reduced-transparency:reduce){#card,#bar{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view" aria-label="台北地標偽 3D 地圖，可拖曳旋轉"></canvas></div>
+<div id="labels"></div>
+<section id="card" aria-live="polite"><h1 id="cName"></h1><p class="en" id="cEn"></p><p id="cText"></p><div class="meta" id="cMeta"></div></section>
+<canvas id="mini" width="200" height="90" aria-hidden="true"></canvas>
+<nav id="bar">
+  <button id="bPrev" aria-label="上一站">◀</button>
+  <button id="bPlay" aria-pressed="false">導覽</button>
+  <button id="bNext" aria-label="下一站">▶</button>
+  <button id="bNight" aria-pressed="false">夜景</button>
+</nav>
+<div id="hint">拖曳旋轉　Q／E 轉鏡頭　←／→ 換站　空白鍵導覽　N 夜景</div>
+<script>
+const STRIPS = {"longshan": {"count": 21, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfgAAAAQCAYAAAD6SG0kAAAEGElEQVR4nO2dX0gUQRzHx/5gZVmPmVKY50GYf5M6C1J6CCLwMfwTmYmJEhYEWZkhaX8IgjRR1NQszOhRiKCHUKM8xez8R3BeRaHZY11Z+XQxd3vBXne3c7MzeXd+Py+3v53dz8Le7vx2d3ZmIyrLix1EIrFxsTL1pKq6PkLqBgDQQW/+DqnnV37vWxz/AACvrPI+GwAQKgzWHJByEbG/7jkuHgAIhwS/MNZPDN8JsW1wxXSawhtHZeSoNmTt6xHqN+YWqvwle+IdIv0dwx9UlVupKd5hsBNii1aWtyvLc8btZrX/ZNZ2R6KdkBmlnE5TeOO2ofcqf5lgf6uHv3xvglB/y6t3Kn/FvgSH0U6IVSmn0xTeuPml2t+YbBCaJCsnbSp/rCFGpJ7M2eaF+oB++oqShBxDud3TuLACYhO8O8Hpxe3xrH5E+8n/9tsF+X143AlOL4lh6ncnaL2I8vCQFLdRiGd69tuS+MHSM3b1oK6LiIzqZ7h4WM6P6G+eSCOPm6cIWe2KM38rBQzxkYqdpK3B4neDoe6/Uaz2Z/xS+/zF1H9Xw3/9eKrLr/wz6T+VAoaY+jsbx/36r3n40zx8/mLq79Lw1xeluPwrXXHKglLAEFN/950Jv/66Y4p/hStO/qEUMMTU/6DJv7/wVLLLzwH19zRNai6nx8+CbH9LaiJXkikfn2FKLq2c/jJGf3uakctfarEy+eOMfO8dzVrnSDDw5vQurv2T3vAaFw9BBtrgAQBAMF9snwNafrNhS9D45+2LAblBiCZ4U47SYKmBuZ/vuSf82D84fnB++WI3Y/0zwln/ZGYrL9xoMDrA1/4XEx0pNaGGuh8scYI/szXN+bv41f0cVU3kpijnbx4Z5No4/Ng/OH5wfumtHwok1z9HyQup/qqp4WXhN9XkObytr+X3LDfXPfLaFGC6nO/0m6/0SinPvlXiLB842+G1PKu2wFk+VPuQa30tPj497Fx/26EnzOsrLZUAAAAAWDZ38Lc/+X8hjChPxsycG4cf+wfHD84vvfXDiOT6Z1Syf36Z+H3deYvC1523qHKtO29fd+6s62sRyJ07U4LnbVtnBX7sHxw/OL9Et62zwtu2zorstulQ9wP54C16AAAQTKBvxQeTn/XlOhCCCf5cp4WQNXwjwWn1IQ8H//kuCyFr+Uay0+oDT7lwb5yQdXwjwWn1gadc1OHX6gNPudQ9QUgUn1+rDzyl5v4EIev5RrLT6gNPYenHrndd1v7mvMj2s/Zn54W1PzsvrP3ZeQmW/uy8oD97GCZ4muhEjAb3d6haL/NF+o2S/f/MjxYzmp074XtCE52I0eBmwtRPE7WIUejcCX8pkD1CHEagC38wEh0IhAh8TQ6A0P6aHD42AwDwBtrgAQhx8NU3AADxwh9FLNe+cBSppQAAAABJRU5ErkJggg=="}, "cks": {"count": 25, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAiYAAAAWCAYAAAD0K1fCAAAEkklEQVR4nO2dbWhTVxjHUztKKaV0JV8KOmWsczplVF1lqG3tG12ZILO6yVAwtisb3We1dSlW2+nXrXvp7Bw4Nt2sIlSq+FK1KmO+FZlrddmXbR/6JdRSSimF0mFGoEducl6SY26S3w/C7clz+d9ycs5znpyb+zwZbW0H5zwWWLhwiQ1ZT2PjjgwrwgAAAJBwFiT6HwAAAAAI80L4j8zMTE88mJ2dFdqjo//GRbewcJHQbm/vjMtOj9/fIuzAHDt2Ii66Pt92dnYAAABMAxMAgFSiaFNXTF8yAn3NfLkAcENgYrpz8uxOSbLrjo7+Y6RbWPhSVHtHxxEjZ9nauieqkzx+/JSR7s6dW3G+AJq8vWfAaL6dP1LBfAOQwI4JSOnvvyQ44dNtzYJ9y4EuoV1XV63kfC9cuCLo9n76sWCvP/iV0K6trVTSvXjxqqB7av9Hgn3roa+Fdk3NRiXdy5evC7q/tDQJ9m2d3UK7qqpMSXdg4Iag+/O+RsH+3mdHhXZFxQYl3WvXbgm6J/c2CPb3D/cI7fLydUq6g4O/ai3KpaVvKenevPmblu769WuVdF9ZvlxH1vPX8LDW+enO0s3dWp/b47NNBGdgFpgUF69SWoiGhu5HvwK6z7UfvN58Jd1gcFxLFyCZObDlRaXz2k4/cYXu7dtDSot9SUmx1iJ/9+4DJd01a95wRfDwTqsYXEfiXIdaUA0psGPi9XpDx6YvTzrag8Gg0UXRpR/mU1BQEDp+GGGcjY2NGY2z/Pz/g7TGrhOO9vFxs+AsLy8vdGyIoDsxMWGkm5ubGzru/sJZd3Jy0kg3JycndPR9/pOjfWpqykg3Ozs7qn16etpINysrK6p9ZmbGSBfsUvT6iqj2wB8PXfURLH23J2rQ8/hMA8GOW2/l7Dh8z/H9H/aujunC6NIPjAfmBf4hMX7yg847ju//2PJmTLqBkRHH94uWLXOlri02+Z1vS/a1q91+THeUfmPy6oqVQvvPh7/H5eLo0g+MB+YF/gE/mYrrhS1eq/9eCHoe9e7KSNsEa4Hh4dAr3qBLPzAemBf4B/wk60XiuddbOvf0FW/dv69Uzz19qZ5P5lcAAABIvseFizQfuUOXfmA8MC/wD/hJ1ovkYXX9oJXbQosrL2XEPTCxdc8NXfqB8cC8wD/gJ1NxvbDFoxT8TYl2YBLrr7/RpR8YD8wL/IO7/GSsT99EwtZTMm59+iYSPH1jMTAJ5ymRZfrUBV36wSlPiSzzqy7hPCWyzK+6hPOUyDK/6hLOUyLL/KpLOE+JLPOrLqZ5SmSQpyQ5cVueEhnkKUnCwGR+xtGXN/si2nRB124/zM/oWvbJoYg2gHRCN/NqonV1M7qq4paMrqqQ0TU9oVYOSJHVvvmurtqoF2W1b3pqK410ZbVvjtZsNNKV1b75tqrMSFdW+6a7YoORrqz2zTfl64x0VWvf6KJa+0YXat/Yhdo3YD0wkVXdNSXZdGVVgk2RVQk2hSrBAM8PqgQD2IMdEwBISQJ9zUl12wIAnglM7O08LLKi6/e3WHE6Pt92nBkAAECCIPMrAAAAeNzCf4Zy3MTBZjxfAAAAAElFTkSuQmCC"}, "taipei101": {"count": 57, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA5AAAAAQCAYAAABgFJBhAAAGaklEQVR4nO2da2wUVRTHZ6Gf1PJITAgKCGLjB56FuvS1pdgWjBgQ4qYELKBAebQsIi3vWipvCiLPlgJaqBDIGhAixr4EyvbBUiiP8sFUBAElJCa81E/AmEWrmfXOzLkzLb3X/f+SIbkTftxzNrsz9zJzz3V4PNNUxRYOW7bbnWrLd7mS7AUAAAAAAAAAAIBEmCIAfn+9Jc/pjGrxWAAAAAAAAAAAmEwg3e5xCg9e7wFbTxK93oO2JoNWJ50AAAAAAAAAAFrgCeSyI4dI0rLRY9nn29hPysogvY5buX4b87XXIVPGk/zTu/cz/eTsTJJfkb+V3f/UCbT+d+1j+inzZ5P88nVbmH70tHdJft3OL9j9L/DQ+l+7md1/OrH/Inb/wxfOIfllazYx/Zj0NJJfW1Qi5GvTsTMmkeKvKdzDjH9+8WaSv26yR8j842ZNJsVfvb2YGf+ikm0kf3VahpD5x2e+T4rft/UzZvxL9heS/JXjZwiZv8szlRT/qc27mPHnHCwi+ctT04XMP+GDdFL8VZ8WMePP/XI3yc97Z4qQ+Q/9cDop/pOf7GDGn3e4mOTnjpksZP6JWTNJ8Z9YX8CMf8XREpK/dFSakPkPy6aN/47ns8d/q47tI/mLR04QMn8AQvIVVgD+L8RMn2h4E6rdsdfw5jNi8VxDv3TVRqFvXrEzjSdxNQXsyVszbyydZ+h/u2KD0PnHZbxnGH/1ts8N43/zo2xD/5uP84XOP372FMP4fVt2G8Y/Mm+BoX8sd63Q+bvmGNcUOLVpp2H8by1fZOh/nbNa6PwT5hpP4qo2sidvzYxaucTQP7pkpdD5D503wzD+kxsKDeMfvSbH0D+ycLnQ+SdmzTKM/8T67Ybxv70u19D/an6e0PkDoIT6BPKPBw+Yf/mZ8HDSPyq73y6MPa9+/PAhyf/9/n3m+Wc7dKD13749u/9Hj0j+b/fuMc8/17EjyXe0a8c8rz5+TOv/7l12/5060fp36PSv0vp/cOcO83x4584kX3Ho3KNUm/WmnhY24/edPsc8Hz9kkBIK+VfVsV+PT4iOCon8T9aeYZ4fGvOaEgr5n6hh558YGxr5H6/2M88Pi3MqoZD/d7465vnX46MVOdCbY9Hyr6iqZZ5PTohRZKBP3z7M85cbL5P8X35lj59eeJ42fsrcs535QW+dNIs0+c3cU6Djz8TkGcjxBHJwrPZiebaGfVGFj88P35+W//1EvBqhaTd938TlD4rWDvbO1fml8l+J6K1p/9B0hcuPdGoH+w3+M1L5L/fupWn/eOUqlz8warCmfb7+rFR+r54vadpXr/3E5Q8YFKlpXzjXIJXfs0d3Tfva9Rtcfv+BAzTti+cvSOX36Paipn395s9cfr/+/TXtSxcvSuV379pV075x6xaX37dfX0278VKjVH63Ll007Zu3b3P5oU7l3rGaSWjSxENck8/KkiA/jc8HoQH7Uc/fjHFUPDmsAh+fH74/+P3g+oHrJ+4fuH9i/IDxE8aPPOPn8ieHrJSW+tTAYdUvK/OpgcO6X60GDqt+eXmNGjis+hUVtWrgaCu/srJODRxW/YaGJjVwWJ5AAgAAAAAAAAAApCI6h9VkxQ7w8fnh+4PfD64fuH7i/oH7J8YPGD9h/Mgzfk5RZGbEiHhbr70OH27Xj7Plp6TE2vKTk2Pa1E9KirblR0ZGOCxPIHnXbMHH54fvT8v9fnjXPAbDu+ZQNJ93zWMwvGsORfN51zwGw7vmUDSfd81jMLxrDkXzedc8BsO75lA0n3fNYzC8aw5F83nXPAbDu+ZQNB9rHu3Bu+bxPz7WPAICYXaqleohu0+ttqoHtdqqbv/Eaqt6UKut6kGttqrbP7Haqm7/xGqrepCrreoHoEiNzfilqbbaSvlLU221lfKXptpqK+UvTbXVVspfmmqrrZS/PNVW9bCXvyzVVvWgVlvVg1ptVQ9qtVV9H9VWgRxgH0gAWhCzfR7NEH2fRzPM9nk0Q/R9Hs0w2+fRDNH3eTTDbJ9HM0Tf59EMs30ezRB9n0czzPZ5NEP0fR7NMNvn0QzR93k0w2yfRzOwzyMA8uDweP7a+NjtHscler0Hmv+JJ3+63amc/sF/PL+/XnE6+f7Xv9lxuZKkvuACAAAAAAAAgHRPIP+dEFqjeUJolcCEEAAAAAAAAACAuAjxCivv00cAAAAAAAAAAMpT509iGV96bo/OCAAAAABJRU5ErkJggg=="}, "tree": {"count": 14, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAAAKCAYAAABmKbb7AAADzElEQVR4nO2Yy0tUURzHz73j+CjzmTnj+IBok/0HGloZYbkIW4RY2GMTBC0iaBHVoqJFEBFB0KaHlUiLpEUlkZWS/gfVLkqbl6aOo+YL58bv3PmOvzlzZnxQ0FTfzT33nC/nnnvuZ36/3xlD/MNqvdNk+QMTsu125YuOE88Nna/hcp1FV5c7TwT8YdFzoU/r23213nK784Xfb8/5+lyv1nekfb/l89mesrJ88aDtmdb3JyptFroatdzeZwWiILhc+aLz5AtDBQVtDgy1OTgABXJFgVHBIVDg4cBAAIdAQR8Hhto6cPZc22mVeQqEzxuS96/OvtV+r+OdByx4yH+35elv+64ZIo108FajFQyGZbu0NE88OdWdsDE7LtbGYCFRm/reXeo3VEicOU5RtaVEfpDvEz/ixrgcWQ75IXzekGwTLFwECSk4MikcmQ5hZpj2Gks2xPkAiWEawlNRKOfzB8JxYxwWdR3Up0LTeH1XDBY5jzck+7rPvEnYm703GiyPp1B4vePy/uXpHuOvjTD152sSNpDUe2Ug9g4EBl1zCrMF35iZ8Vl5JWgQXTJzM0VwOBznK92UJ+an5mU7ODwprxWbi7W+oc+jsm047MeXVxVpfd++jsm2p7wg6je1PmsxItsUZY4+bpZr1PlI9w91yYcSGDEAmc+K2FvFoSFY5DqYLxU0zfearMrKInGz4aGRMsK01GyVE3cOfEoJU2ut7evoT+07vL1a+h69/5jS11a3Tfra+z5ofRRRSO7qEjE4OCacU4upphPri3NE9vSMmA3ZsOiii8Npxvno17kwsyDHTdOOEjKqaHxqdEnmi42z6KLz4SNjLlKq5670fdfiAyy0z9TuOrZU26VNSkIqWsh1xN1zUb1Cyt24Tr4sflFTWXa6UUVj3Df4ZXRpLrcN6MjYtNbnio6jXqE0pPNhnEBZyXNXuj4SpUn5bNOM80UiEe1cJO5LJsCCNlcCMMtFFmi5yAItF1mgZJFFFUUWHSwk1C45c3OCh1+kJBIVtUhJCM3w0QdASkKdQilJ5xtSUhL16XxISVTU2n5T60NKwlwknY8LEQcwwsejFcTTkJqWVFEaSpaS0qaGQR1DqQnA8PpFrWMQcQARL3p5HcNPF4BFPSURNNw3FIVFPSVRHcN9gEU9JRE03MfrF6wRdQz38foFQh0DD/zJil4OzFqK3rRJSckAUUVgcGjQx+/5URo1C2DRnZIAiMu9VOxyoU4hQHCsBiwYU4/SiAKART0lERiAhvepzyYwODTo0+3NWgBRlVYR5lfr/x93YtX6CbIrnOHXuNWsAAAAAElFTkSuQmCC"}};
+const W = 320, H = 200, SQUASH = 0.72, SPACING = 1;
+const LANDMARKS = [
+  { key:'longshan', name:'艋舺龍山寺', en:'Bangka Lungshan Temple', x:52, y:72, turn:0,
+    text:'1738 年建廟的萬華信仰中心，屋脊兩端上翹的燕尾和中央寶塔是辨識重點。' },
+  { key:'cks', name:'中正紀念堂', en:'Chiang Kai-shek Memorial Hall', x:150, y:80, turn:0,
+    text:'白牆、藍色琉璃瓦八角屋頂，坐在三層臺基上，前面是大片廣場。' },
+  { key:'taipei101', name:'台北 101', en:'Taipei 101', x:356, y:74, turn:Math.PI/4,
+    text:'8 節往外擴的塔身像竹節，每節 8 層樓。2004 年完工，高 508 公尺。' },
+];
+const ROUTE = [[52,96],[150,96],[150,104],[356,104],[356,96]];
+const STOPS = [0, 1, 4];               // route vertex index for each landmark
+const ROAD_Y = [96,104];
+const $ = id => document.getElementById(id);
+const view = $('view'), ctx = view.getContext('2d');
+view.width = W; view.height = H;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fit(){
+  const s = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
+  view.style.width = W * s + 'px'; view.style.height = H * s + 'px'; return s;
+}
+let scale = fit(); addEventListener('resize', () => scale = fit());
+
+async function loadStrip(src, count){
+  const img = new Image(); img.src = src; await img.decode();
+  const w = img.width / count, h = img.height, slices = [];
+  for (let z = 0; z < count; z++){
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, z * w, 0, w, h, 0, 0, w, h); slices.push(c);
+  }
+  return { w, h, count, slices };
+}
+
+// deterministic trees and city blocks
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const trees = [];
+for (let i = 0; i < 70; i++){
+  const x = 20 + rnd() * 370, y = 40 + rnd() * 100;
+  if (ROAD_Y.some(r => Math.abs(y - r) < 8) || [52,100,150,220,290,356].some(r => Math.abs(x - r) < 7) || Math.abs(y - 33) < 6 || x < 12) continue;
+  if (LANDMARKS.some(l => Math.hypot(l.x - x, l.y - y) < 22)) continue;
+  trees.push({ x, y, turn: rnd() * 6.28 });
+}
+
+const cam = { x: LANDMARKS[0].x, y: LANDMARKS[0].y, a: -0.6, vx: 0, vy: 0, va: 0, tx: LANDMARKS[0].x, ty: LANDMARKS[0].y };
+let night = false, nightMix = 0, current = 0, playing = false, stopT = 0, routeS = 0;
+
+function toScreen(x, y){
+  const dx = x - cam.x, dy = y - cam.y, c = Math.cos(-cam.a), s = Math.sin(-cam.a);
+  return { x: W / 2 + dx * c - dy * s, y: H / 2 + 34 + (dx * s + dy * c) * SQUASH };
+}
+function drawStack(S, x, y, turn){
+  for (let z = 0; z < S.count; z++){
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y - z * SPACING));
+    ctx.scale(1, SQUASH); ctx.rotate(turn);
+    ctx.drawImage(S.slices[z], -(S.w - 1) / 2 - 0.5, -(S.h - 1) / 2 - 0.5);
+    ctx.restore();
+  }
+}
+function drawGround(){
+  ctx.save();
+  ctx.translate(W / 2, H / 2 + 34); ctx.scale(1, SQUASH); ctx.rotate(-cam.a); ctx.translate(-cam.x, -cam.y);
+  ctx.fillStyle = '#7fae62'; ctx.fillRect(-200, -150, 800, 450);
+  ctx.fillStyle = '#4f8fc0'; ctx.fillRect(-34, -150, 38, 450);             // 淡水河
+  ctx.fillStyle = '#6d9e55'; ctx.fillRect(122, 52, 56, 40);                 // 紀念堂園區
+  ctx.fillStyle = '#d9d3c3'; ctx.fillRect(142, 88, 16, 8);                  // 廣場
+  ctx.fillStyle = '#5d6470';
+  ctx.fillRect(4, 92, 600, 16);                                             // 主幹道
+  for (const x of [52, 100, 150, 220, 290, 356, 420]) ctx.fillRect(x - 3, -150, 6, 450);
+  ctx.fillRect(4, 30, 600, 6); ctx.fillRect(4, 150, 600, 6);
+  ctx.fillStyle = '#e9e2c8';
+  for (let x = 8; x < 600; x += 8) ctx.fillRect(x, 99.5, 4, 1);
+  // route
+  ctx.strokeStyle = '#3d8bff'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+  ROUTE.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  ctx.restore();
+}
+const routeLen = ROUTE.slice(1).map((p, i) => Math.hypot(p[0] - ROUTE[i][0], p[1] - ROUTE[i][1]));
+const stopS = STOPS.map(k => routeLen.slice(0, k).reduce((a, b) => a + b, 0));
+function pointAt(s){
+  for (let i = 0; i < routeLen.length; i++){
+    if (s <= routeLen[i]){ const t = s / routeLen[i], a = ROUTE[i], b = ROUTE[i + 1];
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
+    s -= routeLen[i];
+  }
+  return ROUTE[ROUTE.length - 1];
+}
+
+let models;
+const labels = $('labels');
+const pins = LANDMARKS.map(l => { const d = document.createElement('div'); d.className = 'pin'; d.textContent = l.name; labels.appendChild(d); return d; });
+
+function showCard(i){
+  const l = LANDMARKS[i], S = models[l.key];
+  $('cName').textContent = `${i + 1}／${LANDMARKS.length}　${l.name}`;
+  $('cEn').textContent = l.en; $('cText').textContent = l.text;
+  $('cMeta').textContent = `${S.count} 張切片 · 每張 ${S.w}×${S.h} px`;
+  pins.forEach((p, k) => p.classList.toggle('on', k === i));
+}
+function goTo(i){
+  current = (i + LANDMARKS.length) % LANDMARKS.length;
+  cam.tx = LANDMARKS[current].x; cam.ty = LANDMARKS[current].y;
+  routeS = stopS[current]; stopT = 0; showCard(current);
+  if (reduceMotion){ cam.x = cam.tx; cam.y = cam.ty; }
+}
+function setPlay(on){ playing = on; $('bPlay').setAttribute('aria-pressed', on); $('bPlay').textContent = on ? '暫停' : '導覽'; stopT = 0; }
+function setNight(on){ night = on; $('bNight').setAttribute('aria-pressed', on); }
+
+// drag to rotate, 1:1 with inertia on release
+let drag = null;
+view.addEventListener('pointerdown', e => { view.setPointerCapture(e.pointerId); drag = { x: e.clientX, hist: [[e.clientX, performance.now()]] }; cam.va = 0; });
+view.addEventListener('pointermove', e => {
+  if (!drag) return;
+  cam.a -= (e.clientX - drag.x) / (scale * 90); drag.x = e.clientX;
+  drag.hist.push([e.clientX, performance.now()]); if (drag.hist.length > 5) drag.hist.shift();
+});
+const endDrag = () => {
+  if (!drag) return; const h = drag.hist, a = h[0], b = h[h.length - 1], dt = (b[1] - a[1]) / 1000;
+  cam.va = dt > 0 && !reduceMotion ? -((b[0] - a[0]) / (scale * 90)) / dt : 0; drag = null;
+};
+view.addEventListener('pointerup', endDrag); view.addEventListener('pointercancel', endDrag);
+addEventListener('keydown', e => {
+  if (e.key === 'q' || e.key === 'Q') cam.va = -2.2;
+  else if (e.key === 'e' || e.key === 'E') cam.va = 2.2;
+  else if (e.key === 'ArrowLeft') { setPlay(false); goTo(current - 1); }
+  else if (e.key === 'ArrowRight') { setPlay(false); goTo(current + 1); }
+  else if (e.key === ' ') { e.preventDefault(); setPlay(!playing); }
+  else if (e.key === 'n' || e.key === 'N') setNight(!night);
+});
+$('bPrev').onclick = () => { setPlay(false); goTo(current - 1); };
+$('bNext').onclick = () => { setPlay(false); goTo(current + 1); };
+$('bPlay').onclick = () => setPlay(!playing);
+$('bNight').onclick = () => setNight(!night);
+
+function spring(pos, vel, target, dt, response = 0.45){   // critically damped
+  const w = 2 * Math.PI / response, x = pos - target;
+  const a = -w * w * x - 2 * w * vel; vel += a * dt; return [pos + vel * dt, vel];
+}
+
+const mini = $('mini'), mctx = mini.getContext('2d');
+function drawMini(markerXY){
+  const sx = mini.width / 410, sy = mini.height / 150;
+  mctx.fillStyle = '#7fae62'; mctx.fillRect(0, 0, mini.width, mini.height);
+  mctx.fillStyle = '#4f8fc0'; mctx.fillRect(0, 0, 5 * sx + 10, mini.height);
+  mctx.fillStyle = '#5d6470'; mctx.fillRect(10 * sx, 92 * sy - 20 * sy, 380 * sx, 16 * sy);
+  mctx.strokeStyle = '#3d8bff'; mctx.lineWidth = 3; mctx.beginPath();
+  ROUTE.forEach(([x, y], i) => { const X = x * sx, Y = (y - 20) * sy; i ? mctx.lineTo(X, Y) : mctx.moveTo(X, Y); }); mctx.stroke();
+  LANDMARKS.forEach((l, i) => { mctx.fillStyle = i === current ? '#e8442f' : '#141820'; mctx.beginPath(); mctx.arc(l.x * sx, (l.y - 20) * sy, 5, 0, 7); mctx.fill(); });
+  if (markerXY){ mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(markerXY[0] * sx, (markerXY[1] - 20) * sy, 4, 0, 7); mctx.fill(); }
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  // tour: drive the marker along the route, pause 4 s at each stop
+  let marker = null;
+  if (playing){
+    const target = stopS[(current + 1) % LANDMARKS.length];
+    stopT += dt;
+    if (stopT > 4){
+      if (target < routeS){ goTo(0); stopT = 0; }
+      else {
+        routeS = Math.min(target, routeS + dt * 60); marker = pointAt(routeS);
+        cam.tx = marker[0]; cam.ty = marker[1] - 22;
+        if (routeS >= target){ goTo(current + 1); }
+      }
+    } else if (!drag && !reduceMotion) cam.va = 0.35;
+  }
+  if (reduceMotion){ cam.x = cam.tx; cam.y = cam.ty; }
+  else { [cam.x, cam.vx] = spring(cam.x, cam.vx, cam.tx, dt); [cam.y, cam.vy] = spring(cam.y, cam.vy, cam.ty, dt); }
+  if (!drag){ cam.a += cam.va * dt; if (!playing || stopT > 4) cam.va *= Math.pow(0.04, dt); }
+  nightMix += ((night ? 1 : 0) - nightMix) * Math.min(1, dt * 4);
+
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = '#7fae62'; ctx.fillRect(0, 0, W, H);
+  drawGround();
+  const items = [];
+  for (const t of trees){ const p = toScreen(t.x, t.y); if (p.x > -20 && p.x < W + 20 && p.y > -10 && p.y < H + 60) items.push({ S: models.tree, p, turn: t.turn - cam.a }); }
+  LANDMARKS.forEach((l, i) => { const p = toScreen(l.x, l.y); items.push({ S: models[l.key], p, turn: l.turn - cam.a, i }); });
+  items.sort((a, b) => a.p.y - b.p.y);
+  for (const it of items){
+    ctx.fillStyle = 'rgba(20,30,20,.28)'; ctx.beginPath();
+    ctx.ellipse(it.p.x + 2, it.p.y + 1, it.S.w * 0.55, it.S.w * 0.55 * SQUASH, 0, 0, 7); ctx.fill();
+    drawStack(it.S, it.p.x, it.p.y, it.turn);
+  }
+  if (marker){ const p = toScreen(marker[0], marker[1]); ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(p.x) - 2, Math.round(p.y) - 4, 5, 5); ctx.fillStyle = '#e8442f'; ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 3, 3, 3); }
+  if (nightMix > 0.01){
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = `rgba(${255 - 205 * nightMix},${255 - 190 * nightMix},${255 - 120 * nightMix},1)`; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (const it of items){ if (it.i === undefined) continue;
+      const top = it.p.y - it.S.count * SPACING, g = ctx.createRadialGradient(it.p.x, top + 4, 1, it.p.x, top + 4, 18);
+      g.addColorStop(0, `rgba(255,214,140,${0.55 * nightMix})`); g.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.fillStyle = g; ctx.fillRect(it.p.x - 20, top - 16, 40, 40); }
+    for (let x = 20; x < 390; x += 24){ const p = toScreen(x, 100); ctx.fillStyle = `rgba(255,220,150,${0.8 * nightMix})`; ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  // labels in CSS pixels
+  const r = view.getBoundingClientRect();
+  LANDMARKS.forEach((l, i) => { const p = toScreen(l.x, l.y), S = models[l.key];
+    pins[i].style.left = r.left + p.x * scale + 'px'; pins[i].style.top = r.top + (p.y - S.count * SPACING - 6) * scale + 'px';
+    pins[i].style.opacity = p.x < 0 || p.x > W || p.y < 0 || p.y > H ? 0 : 1; });
+  drawMini(marker);
+  requestAnimationFrame(frame);
+}
+
+(async () => {
+  models = {};
+  for (const [k, v] of Object.entries(STRIPS)) models[k] = await loadStrip(v.src, v.count);
+  goTo(0); requestAnimationFrame(frame);
+  const q = new URLSearchParams(location.search);
+  if (q.has('night')) setNight(true);
+  if (q.has('stop')) goTo(+q.get('stop'));
+  if (q.has('angle')) cam.a = +q.get('angle');
+  if (q.has('play')) setPlay(true);
+})();
+</script>
+</body>
+</html>
