@@ -6582,6 +6582,10 @@ const posts = [
         q: '轉出來的 Markdown 可以直接餵給 AI 嗎？',
         a: 'display:none、visibility:hidden、font-size:0 和 script 都會清掉，但 HTML 的 hidden 屬性段落會留在輸出裡。餵給 agent 前要自己補這條過濾。',
       },
+      {
+        q: 'Scrapling 能讀 Threads 和 IG 的留言嗎？',
+        a: '我在 2026-12-20 用 0.5.4、未登入實測：IG Reel 用 HTTP 請求約 1 秒就拿到說明文字和 12 則留言。Threads 的 Markdown 裡沒有留言，要解析頁面內嵌的 JSON，6 次都拿到約 20 則，只有第一批；要看更多得登入。',
+      },
     ],
     featured: false,
   },
