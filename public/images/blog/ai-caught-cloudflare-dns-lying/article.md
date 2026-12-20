@@ -82,7 +82,7 @@ dig @208.67.222.222 yanchen.app NS +short # → anirban.ns.cloudflare.com.
 
 技術上的解釋很無聊但要交代一下，不然這篇變成情緒勒索文。
 
-DNS resolver 是有 **negative cache** 的。當你在 NS 還沒切換的時候打 `1.1.1.1`，它會去問 root server → TLD server → 取得當時的 NS 紀錄（Porkbun 的）→ 快取一段時間（通常是 TTL 的時長，可能 1 小時或更長）。
+DNS resolver 會把查到的紀錄**快取到 TTL 到期**。這是一般的正向快取，不是 negative cache（negative cache 指的是把「查無此紀錄」的結果也快取起來）。當你在 NS 還沒切換的時候打 `1.1.1.1`，它會去問 root server → TLD server → 取得當時的 NS 紀錄（Porkbun 的）→ 依紀錄的 TTL 快取一段時間（可能 1 小時或更長）。
 
 然後你切了 NS。但 `1.1.1.1` 不會主動去 refetch — 它要等自己的 cache TTL 到期才會去重抓。
 

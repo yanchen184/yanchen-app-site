@@ -11,6 +11,7 @@
  */
 import type { BlogPost } from '../lib/firestore';
 import { withBase } from '../lib/url';
+import { coverWebpVariant } from '../lib/blog-cover';
 
 interface Props {
   post: BlogPost;
@@ -20,6 +21,7 @@ interface Props {
 
 const { post, views, rank } = Astro.props;
 const cover = post.coverImage;
+const coverWebp = coverWebpVariant(cover);
 const formatDate = (d: string) => d.replaceAll('-', '/');
 const formatViews = (n: number): string => {
   if (n >= 1000) return `${(n / 1000).toFixed(1)}k`;
@@ -47,15 +49,18 @@ const metaRight = hasViews ? `${formatViews(views!)} reads` : `${post.readingTim
   >
     {cover && (
       <div class="cover-frame relative aspect-[16/10] border-b-2 border-black bg-[var(--color-sink)] overflow-hidden">
-        <img
-          src={withBase(cover)}
-          alt={post.title}
-          width="400"
-          height="250"
-          loading="lazy"
-          decoding="async"
-          class="cover-img absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-        />
+        <picture>
+          {coverWebp && <source type="image/webp" srcset={withBase(coverWebp)} />}
+          <img
+            src={withBase(cover)}
+            alt={post.title}
+            width="400"
+            height="250"
+            loading="lazy"
+            decoding="async"
+            class="cover-img absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </picture>
         {/* 統一調性：薄黃 overlay + 黑框內陰影，76 張不同原圖拉齊到同一視覺調 */}
         <span aria-hidden="true" class="cover-wash absolute inset-0 pointer-events-none"></span>
       </div>

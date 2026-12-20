@@ -14,6 +14,7 @@ import TerminalCover from '../../components/TerminalCover.astro';
 import { getAllPublishedPosts, isListed, type BlogPost } from '../../lib/firestore';
 import { renderMarkdown, inlineKrokiImages, stripManualTableOfContents } from '../../lib/markdown';
 import { withBase } from '../../lib/url';
+import { coverWebpVariant } from '../../lib/blog-cover';
 import { isSiteOwner, personRef } from '../../lib/site-identity';
 import { renderMissingFaq } from '../../lib/faq-section';
 
@@ -31,6 +32,7 @@ interface Props {
 }
 
 const { post, allPosts } = Astro.props;
+const coverWebp = coverWebpVariant(post.coverImage);
 
 const articleContent = stripManualTableOfContents(post.content);
 const { html: rawHtml, toc: bodyToc } = renderMarkdown(articleContent);
@@ -240,14 +242,17 @@ const jsonLdSchemas = faqSchema
               style="container-type: inline-size;"
             >
               {post.coverIsExplicit && post.coverImage ? (
-                <img
-                  src={withBase(post.coverImage)}
-                  alt={post.title}
-                  loading="eager"
-                  fetchpriority="high"
-                  decoding="async"
-                  class="absolute inset-0 w-full h-full object-cover"
-                />
+                <picture>
+                  {coverWebp && <source type="image/webp" srcset={withBase(coverWebp)} />}
+                  <img
+                    src={withBase(post.coverImage)}
+                    alt={post.title}
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="absolute inset-0 w-full h-full object-cover"
+                  />
+                </picture>
               ) : (
                 <TerminalCover />
               )}

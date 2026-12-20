@@ -8262,6 +8262,42 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: "ai-caught-cloudflare-dns-lying",
+    title: "Cloudflare 換 NS 後 1.1.1.1 還查到舊的？用 4 家 DNS resolver 對驗切換有沒有生效",
+    excerpt: "網域 NS 從 Porkbun 切到 Cloudflare 後，dig @1.1.1.1 連續 30 分鐘回舊 NS，同一時間 8.8.8.8、9.9.9.9、208.67.222.222 三家都已回新 NS——切換其實早就生效，是 1.1.1.1 的快取還沒過期。文內附一次打 4 家 resolver 的 dig 迴圈與判讀規則，以及用 dig +trace、直接問權威 NS 確認的做法。",
+    category: "AI 部署",
+    tags: ["DNS", "Cloudflare", "1.1.1.1", "AI 協作", "Claude Code", "網域註冊", "SRE", "DevOps", "DNS 多解析器"],
+    publishDate: "2026-05-21",
+    updateDate: "2026-12-20",
+    faqItems: [
+      {
+        q: "我可以直接設 TTL 很短來避免這問題嗎？",
+        a: "可以但有副作用。把 TTL 設成 60 秒，cache 失效快、切換驗證輕鬆，但 DNS 查詢量會暴漲、終端使用者的瀏覽延遲也會增加。建議只在「準備切換的前 24 小時」把 TTL 暫時降到 60-300 秒，切完再調回正常的 3600-86400。",
+      },
+      {
+        q: "為什麼 Cloudflare 1.1.1.1 cache 這麼激進？",
+        a: "因為 Cloudflare 主推「全球最快的 resolver」這個賣點。激進 cache 是達成「最快」的手段之一，trade-off 就是「切 DNS 的時候會看到舊資料比較久」。對一般人是優點，對在做 DNS 切換的人是惡夢。Cloudflare 沒做錯什麼，是 cache 策略選擇的問題。",
+      },
+      {
+        q: "如果四家 resolver 都不一致怎麼辦？",
+        a: "那真的是有東西壞了。順序：（1）跑 dig +trace yanchen.app NS 看權威 NS 是什麼；（2）對著權威 NS 直接問 dig @<authoritative-ns> yanchen.app NS；（3）如果連權威 NS 都回奇怪結果，回 registrar 後台看 NS 設定有沒有打錯字。99% 是第一步就破案。",
+      },
+      {
+        q: "這個經驗對非 DNS 場景有什麼啟發？",
+        a: "「同一個事實，問多個來源交叉驗證」這件事在很多 infra debug 場景都成立。例子：API status 不一致 → 同時打 production / staging / 從不同地區的 server；SSL 憑證問題 → 同時用 curl / openssl s_client / 瀏覽器 / SSL Labs；GitHub Actions 跑很久 → 同時看 workflow log / API status / Twitter @githubstatus。AI 在「我懶得多查」這個地方贏很多次。",
+      },
+      {
+        q: "那我以後就不用 1.1.1.1 了嗎？",
+        a: "不用為了這件事換 resolver。日常瀏覽 1.1.1.1 真的最快，繼續用。但做 DNS 切換的時候多開幾個對驗，就好。",
+      },
+      {
+        q: "AI 怎麼知道要打多家？是它聰明還是它被訓練過？",
+        a: "兩者都有，但更接近後者。Claude / GPT 這類 LLM 在訓練資料裡看過大量「DNS debug」的對話、文章、Stack Overflow 答案，「stale cache 就要多家對驗」這個 pattern 在資料裡反覆出現。所以它不是即時推理出來的 — 是「這類問題的標準操作」內化在裡面。但這已經夠用了，因為人類連這個標準操作都常常忘記。",
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
@@ -8442,6 +8478,7 @@ function buildFields(post) {
       readingTime: { integerValue: String(readingTime) },
       featured: { booleanValue: !!post.featured },
       published: { booleanValue: post.published !== false },
+      ...(post.updateDate ? { updateDate: { stringValue: post.updateDate } } : {}),
       ...(post.noindex ? { noindex: { booleanValue: true } } : {}),
       ...(post.canonicalSlug ? { canonicalSlug: { stringValue: post.canonicalSlug } } : {}),
       faqItems: {

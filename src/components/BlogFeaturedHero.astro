@@ -10,6 +10,7 @@
  */
 import type { BlogPost } from '../lib/firestore';
 import { withBase } from '../lib/url';
+import { coverWebpVariant } from '../lib/blog-cover';
 import TerminalCover from './TerminalCover.astro';
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
 
 const { post, views, label = 'Latest · 最新文章' } = Astro.props;
 const cover = post.coverImage;
+const coverWebp = coverWebpVariant(cover);
 // 有顯式 cover → 用圖；只有 fallback 撿到的弱圖 → 改 render 程式畫的 terminal 封面
 const useTerminalCover = !post.coverIsExplicit;
 const formatDate = (d: string) => d.replaceAll('-', '/');
@@ -51,13 +53,16 @@ const formatViews = (n: number): string => {
       {useTerminalCover ? (
         <TerminalCover />
       ) : (
-        <img
-          src={withBase(cover)}
-          alt={post.title}
-          loading="eager"
-          decoding="async"
-          class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-        />
+        <picture>
+          {coverWebp && <source type="image/webp" srcset={withBase(coverWebp)} />}
+          <img
+            src={withBase(cover)}
+            alt={post.title}
+            loading="eager"
+            decoding="async"
+            class="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          />
+        </picture>
       )}
     </div>
 

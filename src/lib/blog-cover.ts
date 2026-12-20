@@ -66,3 +66,15 @@ export function detectCover(slug: string): CoverDetection {
 export function detectCoverImage(slug: string): string | undefined {
   return detectCover(slug).src;
 }
+
+const WEBP_SOURCE_PATTERN = /^\/images\/blog\/[^/]+\/[^/]+\.(png|jpe?g)$/i;
+
+/**
+ * 封面 png/jpg 在 build 後會由 `integrations/cover-webp.mjs` 轉出 `<原檔名>.webp`。
+ * 回傳該 webp 路徑；不在 public/images/blog 下或原檔不存在時回 undefined。
+ */
+export function coverWebpVariant(src: string | undefined): string | undefined {
+  if (!src || !WEBP_SOURCE_PATTERN.test(src)) return undefined;
+  if (!existsSync(join(process.cwd(), 'public', src))) return undefined;
+  return `${src}.webp`;
+}

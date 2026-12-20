@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { lastmodFor } from './src/lib/sitemap-lastmod';
 import { getAllPublishedPosts, isListed } from './src/lib/firestore';
+import coverWebp from './integrations/cover-webp.mjs';
 
 // 自訂網域 yanchen.app（2026-05-20 從 yanchen184.github.io/ai-lecturer-bob 遷移）。
 // CI 仍可透過 PUBLIC_SITE_URL + PUBLIC_BASE 覆寫，本地 build 直接走新網址。
@@ -32,6 +33,10 @@ export default defineConfig({
         if (!lastmod) console.warn(`[sitemap] 沒有 lastmod：${item.url}`);
         return lastmod ? { ...item, lastmod } : item;
       },
+    }),
+    coverWebp({
+      getCoverPaths: async () =>
+        (await getAllPublishedPosts()).flatMap((p) => (p.coverImage ? [p.coverImage] : [])),
     }),
   ],
   vite: {
