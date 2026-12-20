@@ -320,11 +320,11 @@ const breadcrumbSchema = {
           pre: { idle: '← 左右滑動看程式碼 →', end: '← 回到程式碼開頭' },
         };
         function decorate() {
-          const targets = document.querySelectorAll('article.blog-prose table, article.blog-prose pre');
+          const targets = document.querySelectorAll('article.blog-prose .table-scroll, article.blog-prose pre');
           targets.forEach((el) => {
             if (el.dataset.scrollHinted) return;
             if (el.scrollWidth <= el.clientWidth + 1) return;
-            const kind = el.tagName === 'TABLE' ? 'table' : 'pre';
+            const kind = el.tagName === 'PRE' ? 'pre' : 'table';
             const labels = LABELS[kind];
             const hint = document.createElement('div');
             hint.className = 'scroll-hint';

@@ -219,7 +219,6 @@ details[open] > summary .toc-caret {
   box-shadow: 5px 5px 0 #000;
   font-size: 0.875rem;
   line-height: 1.6;
-  -webkit-overflow-scrolling: touch;
   /* 程式碼塊保留橫向捲動，但塊本身永遠塞進容器，不外溢成頁面層級 overflow */
   max-width: 100%;
   min-width: 0;
@@ -396,7 +395,6 @@ details[open] > summary .toc-caret {
   margin: 1.5rem 0;
   max-width: 100%;
   overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   border: 3px solid #000;
   box-shadow: 5px 5px 0 #000;
   background: var(--color-paper, #FAFAF8);
@@ -432,8 +430,6 @@ details[open] > summary .toc-caret {
   color: inherit !important;
 }
 
-/* Table 用 wrapper 處理手機捲動（:has() 可簡化，但避免瀏覽器相容性問題
-   用外層 .blog-prose 觸發捲動 overflow fallback） */
 /* Scroll hint：JS 動態加在會 overflow 的 table / pre 前 */
 .blog-prose .scroll-hint {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -449,17 +445,22 @@ details[open] > summary .toc-caret {
   color: #a3a3a3;
 }
 
-/* Table：永遠塞進容器、不橫捲。寬內容換行往下長，欄寬依內容自然分配。
- * 註：刻意「不」用 display:block + overflow-x。那會讓 thead / tbody 各自
- * 變成獨立佈局表、各自算欄寬 → 標題線跟內容線對不齊（2026-06-05 事故）。 */
+/* Table：外層 .table-scroll 負責橫向捲動，頁面本身不跟著變寬。
+ * table 本身維持 display:table，thead / tbody 共用同一組欄寬。 */
+.blog-prose .table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  margin: 2rem 0;
+}
 .blog-prose table {
   width: 100%;
-  max-width: 100%;
   border-collapse: collapse;
   margin: 2rem 0;
   border: 2px solid #000;
   table-layout: auto;
 }
+.blog-prose .table-scroll > table { margin: 0; }
 .blog-prose th, .blog-prose td {
   border: 1px solid #000;
   padding: 0.75rem;
@@ -475,19 +476,6 @@ details[open] > summary .toc-caret {
   font-weight: 800;
 }
 .blog-prose td { min-width: 6ch; }
-/* 捲動提示：表格外層有 data-attr 時顯示 */
-.blog-prose .table-wrap {
-  position: relative;
-  margin: 2rem 0;
-}
-.blog-prose .table-wrap > .table-hint {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.75rem;
-  opacity: 0.55;
-  text-align: right;
-  margin-bottom: 0.375rem;
-  letter-spacing: 0.05em;
-}
 @media (max-width: 640px) {
   .blog-prose table { font-size: 0.875rem; border-width: 2px; }
   .blog-prose th, .blog-prose td {

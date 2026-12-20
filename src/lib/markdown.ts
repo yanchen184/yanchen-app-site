@@ -327,7 +327,7 @@ export function renderMarkdown(source: string): RenderedMarkdown {
       )
       .join('');
 
-    return `<table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+    return `<div class="table-scroll"><table><thead><tr>${headHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`;
   });
 
   // YouTube 嵌入：@[youtube](VIDEO_ID) 或 @[youtube](https://youtu.be/VIDEO_ID)
