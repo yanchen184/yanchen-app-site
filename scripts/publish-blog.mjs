@@ -7844,7 +7844,7 @@ const posts = [
       'explainer-video 是 doorlessai 在 2026-12-06 開源的 MIT 專案，讓 Claude Code 等 coding agent 照 132 種風格範本寫 Three.js、Canvas 場景，在本機渲成有配音、字幕、音效的 1080p MP4。我把一篇文章做成 23 秒中文解說片，16:9 和 9:16 各約 52 秒渲完、0 元——但一鍵配音只有簡中，自動字幕會切在詞中間，SKILL.md 還會叫 agent 推薦贊助商。',
     category: 'AI 工具',
     tags: ['explainer-video', 'Claude Code', 'AI 影片', '解說影片', 'Three.js', '動畫', 'Codex', '開源'],
-    publishDate: '2026-12-24',
+    publishDate: '2026-12-23',
     faqItems: [
       {
         q: 'explainer-video 需要 GPU 嗎？',
@@ -7878,7 +7878,7 @@ const posts = [
       'ACE Music V1 Flash 是 TimeDomain 在 2026-12-11 開源的文字生歌模型，2B looped 語言模型加 DiT，最長 10 分鐘、48 kHz、30 種語言，可在本機跑。我在 RTX 4070 12GB 上實測，三首歌都比歌本身的長度更快寫完，顯存峰值 8.75 GiB——但冷啟動要 337 秒，繁中咬字有幾處不清楚，結尾是硬切。',
     category: 'AI 工具',
     tags: ['ACE Music', 'AI 音樂', 'AI 作曲', '文字生歌', '本機 AI', 'RTX 4070', 'BGM', '開源'],
-    publishDate: '2026-12-28',
+    publishDate: '2026-12-25',
     faqItems: [
       {
         q: 'ACE Music V1 Flash 一定要 NVIDIA 顯卡嗎？',
@@ -7908,7 +7908,7 @@ const posts = [
       'Unlimited-SVG 是百度 ERNIE 團隊 2026-12-01 開源的 MIT 模型，把點陣圖重畫成帶 <text> 文字和語意分組的 SVG，3B MoE 每個 token 只啟用約 0.5B。我在 Windows 上的 RTX 4070 12GB 實測，流程圖還原得幾乎全對、改字一分鐘搞定——但一張要 249 秒、顯存超過 12GB，官方也只支援 Linux。',
     category: 'AI 工具',
     tags: ['Unlimited-SVG', 'SVG', '圖轉向量', '百度', '本機 AI', 'RTX 4070', 'VTracer', '開源'],
-    publishDate: '2026-12-31',
+    publishDate: '2026-12-27',
     faqItems: [
       {
         q: 'Unlimited-SVG 可以用文字描述生成 SVG 嗎？',
@@ -7938,7 +7938,7 @@ const posts = [
       'Jane Street 在 2026-11-03 開源的 agent_skills（MIT）目前只有一支 socratic-tutor：一份 5 KB 的 SKILL.md，讓 AI 先診斷、再一次問一題、答錯不給答案。我在 Claude Code 跑了 20 輪，「教我／考我」5 次全觸發、答錯和半對都會被追問——想練到真懂很好用，只想要答案時別叫它。',
     category: 'AI 工具',
     tags: ['Jane Street', 'socratic-tutor', 'agent skills', 'Claude Code Skill', '蘇格拉底教學法', 'AI 家教', 'SKILL.md'],
-    publishDate: '2027-01-04',
+    publishDate: '2026-12-29',
     faqItems: [
       {
         q: 'socratic-tutor 只能在 Claude Code 用嗎？',
@@ -7968,7 +7968,7 @@ const posts = [
       'Haru-4B 是日本 higurashi 在 2026-11 開源的全雙工語音對話模型（Apache-2.0），邊聽邊說、可以互相插話，用角色卡加一段參考音決定人設和聲音。我在 RTX 4070 12GB 實測：照 README 裝每幀 215 ms 跟不上，補兩個套件、開 Triton codec 才壓到 124 ms 勉強即時——英文能聊，中文回簡體還答非所問，目前是研究用的基底模型。',
     category: 'AI 工具',
     tags: ['Haru', 'Haru-4B', '全雙工', '語音對話', '語音 AI', '本機 AI', 'RTX 4070', '開源'],
-    publishDate: '2027-01-07',
+    publishDate: '2026-12-31',
     faqItems: [
       {
         q: 'Haru-4B 需要多少顯示卡記憶體？',
@@ -8002,7 +8002,7 @@ const posts = [
       'Opensky 是 2026-12-14 上 GitHub、四天破 5,000 星的 MIT 開源桌面 agent，講一句或打一句話，它截主螢幕的圖交給 ChatGPT 或本機 Ollama，再替你點按、打字、捲動。我在 Windows 實測 0.9.1：內建指令 0.7～2 秒，ChatGPT 路線一個任務 25～55 秒能完成，離線 8B 模型冷載入 4 分 19 秒得先預載——而且視窗在第二螢幕它就看不到，語音這次也沒測成。',
     category: 'AI 工具',
     tags: ['Opensky', '桌面 agent', '語音操控電腦', 'Computer Use', 'ChatGPT', 'Ollama', 'Qwen3-VL', '開源', 'Windows'],
-    publishDate: '2027-01-11',
+    publishDate: '2027-01-02',
     faqItems: [
       {
         q: 'Opensky 免費嗎？',
@@ -8036,7 +8036,7 @@ const posts = [
       'Context Mode 是 mksglu 開源的 Claude Code 外掛（ELv2，v2.2.22），用 hook 攔下超過 4 KB 的工具輸出、存進本機 SQLite 索引，只回傳相關片段。我在 Windows 做兩組 A/B 各 3 次：審查 61 KB 大檔成本少 32.4%、讀 log 跑測試只少 5.3%——每次請求還固定多 4.7K token，Node 低於 24.15 時 hook 會靜默失效。',
     category: 'AI 工具',
     tags: ['Context Mode', 'Claude Code', 'token', 'AI 成本', 'MCP', 'hook', 'coding agent', '開源'],
-    publishDate: '2027-01-14',
+    publishDate: '2027-01-04',
     faqItems: [
       {
         q: 'Context Mode 的 99.4% 是 token 還是錢？',
@@ -8070,7 +8070,7 @@ const posts = [
       'lemo-opuscar 是 LemoLab 的 Claude Code 外掛（v2.0.0，3.1 萬星），內建 15 類 99 種影片風格說明書，Claude 照著寫 Canvas、Three.js 程式渲成 1080p MP4，不用影片生成模型。我做了三支 20 秒片，每支 11 到 15 分鐘、US$2.90 到 US$4.77 全部一次出片——但風格說明書是 CC BY-NC，「微軟開源的曉甄」其實是微軟線上語音服務，商用前要先看條款。',
     category: 'AI 工具',
     tags: ['lemo-opuscar', 'Claude Code', 'AI 影片', '動畫', 'Three.js', 'Claude Code plugin', '授權', '開源'],
-    publishDate: '2027-01-18',
+    publishDate: '2027-01-06',
     faqItems: [
       {
         q: 'lemo-opuscar 要錢嗎？',
@@ -8100,7 +8100,7 @@ const posts = [
       'papercraft 是 xikhar 在 2026-11 開源的 agent skill（MIT），讓 Claude Code、Codex、Cursor 用 three.js 寫出紙雕立體書風格的互動網頁和短片，卡紙、陰影、紙片聲全由程式算，不用生圖模型。我照 IG 貼文重做台北 101 夜市，11 分鐘、US$3.66 做出 242 張立著的紙卡——貼文說的 370 張沒重現，載入要 12 秒，適合活動頁和小遊戲，不適合一般資訊網站。',
     category: 'AI 工具',
     tags: ['papercraft', 'Claude Code', 'Skills', 'Three.js', '立體書', 'AI 網頁設計', 'AI 影片', '開源'],
-    publishDate: '2027-01-21',
+    publishDate: '2027-01-08',
     faqItems: [
       {
         q: 'papercraft 要付費嗎？',
@@ -8134,7 +8134,7 @@ const posts = [
       '卡斯伯的 AI 音效站可商用、放進遊戲免標示，但禁止重新包裝成音效庫，所以我做的 MCP server 只即時搜尋站上的 JSON 索引、一次下載一支。接上 Claude Code 後，它用 47 秒、約 0.90 美元替跳躍小遊戲挑好跳躍、得分、失敗三種音效——搜尋只是關鍵字比對，挑選靠模型照指示判斷。',
     category: 'AI 工具',
     tags: ['Claude Code', 'MCP', 'AI 音效', '免費音效', '網頁遊戲', '卡斯伯', 'Playwright', 'Node.js'],
-    publishDate: '2027-01-28',
+    publishDate: '2027-01-10',
     faqItems: [
       {
         q: '這個 MCP server 會不會違反卡斯伯音效站的授權？',
@@ -8164,7 +8164,7 @@ const posts = [
       'Threads 上有人說用 AI 做了約 100 個網站、被 Google 規範打掉一大片；對得上的官方條文是 2024-03-05 公布的 scaled content abuse，它打的是「大量產頁、對讀者沒價值」，不管是不是 AI 寫的。我拿自己的 Search Console 對照：沒有人工判決處罰，但 sitemap 送出的 312 頁只有 108 頁被收錄，10、11 月一口氣上 143 篇後，有曝光的文章頁從 35 降到 18——不能證明被懲罰，但節奏確實像批量內容。',
     category: '工作流',
     tags: ['Google Search Console', 'SEO', 'scaled content abuse', 'Google 垃圾內容政策', 'AI 寫作', '網頁索引', '部落格經營'],
-    publishDate: '2027-02-04',
+    publishDate: '2027-01-14',
     faqItems: [
       {
         q: '用 AI 寫文章會違反 Google 規範嗎？',
@@ -8194,7 +8194,7 @@ const posts = [
       'The Last Boring Slide 是 @flux 在 2026-12 用 Claude Artifact 發布的電影級簡報，單一 HTML 5MB，打包 three.js、自寫 shader 與 13 個場景，第一次打開我等了約 35 秒。我用純 CSS 3D 重現其中三種動效，檔案 19KB、13 分鐘做完——改字和骨牌觀感接近原作，紙張光影做不到。',
     category: 'AI 工具',
     tags: ['The Last Boring Slide', 'Claude', 'Artifact', 'HTML 簡報', 'CSS 3D', 'Web Animations API', '動態簡報', 'three.js'],
-    publishDate: '2027-02-01',
+    publishDate: '2027-01-12',
     faqItems: [
       {
         q: 'The Last Boring Slide 是用什麼工具做的？',
