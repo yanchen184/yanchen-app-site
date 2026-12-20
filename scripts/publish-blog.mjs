@@ -8215,6 +8215,40 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'nvidia-parakeet-vs-whisper-chinese-broadcast',
+    title: 'NVIDIA Parakeet 能做中文逐字稿嗎？RTX 4070 實測對上 Whisper，順便裝好 NVIDIA Broadcast',
+    metaDescription:
+      'Parakeet TDT 0.6B v3 沒有中文：實測中文字錯誤率 99.4%，Whisper turbo 只有 3.9%。附英文與 5.6 分鐘長音檔速度、顯存比較，以及 NVIDIA Broadcast 2.3 MCP 去雜音實測。',
+    excerpt:
+      'NVIDIA 開源的語音辨識模型 Parakeet TDT 0.6B v3 只支援 25 種歐洲語言，我在 RTX 4070 上拿同一段 TTS 音檔對上 Whisper large-v3 與 turbo。中文它錯 99.4%、Whisper turbo 錯 3.9%——中文逐字稿選 turbo，Parakeet 只適合大量英文；另外實測 Broadcast 去雜音把雜訊壓低 16 dB。',
+    category: 'AI 工具',
+    tags: ['NVIDIA', 'Parakeet', 'Whisper', '語音辨識', '逐字稿', 'NVIDIA Broadcast', 'MCP', 'RTX 4070'],
+    publishDate: '2027-01-16',
+    faqItems: [
+      {
+        q: 'Parakeet 有中文版嗎？',
+        a: 'Hugging Face 上開放下載的 Parakeet 沒有中文版，最新多語版 v3 只支援 25 種歐洲語言。NVIDIA Riva／NIM 目錄有簡體中文的 parakeet-ctc-0.6b-zh-cn，要走 NVIDIA 的推論服務，這篇沒測。',
+      },
+      {
+        q: '中文逐字稿用 Whisper turbo 還是 large-v3？',
+        a: '實測兩者在純中文都是 3.9% 字錯誤率，turbo 快 3.7 倍、顯存少一半，選 turbo。中英混雜 large-v3 準一點（8.0% 對 10.2%），在意專有名詞可以用 large-v3。',
+      },
+      {
+        q: 'Parakeet 長音檔為什麼這麼慢？',
+        a: '5.6 分鐘整段直接丟，顯存漲到約 9 GB、要 141 秒。先用 Silero VAD 切成短段再轉，只要 6.23 秒。',
+      },
+      {
+        q: '沒有 webcam 能用 NVIDIA Broadcast 嗎？',
+        a: '可以。麥克風去雜音、去回音和喇叭去雜音不需要鏡頭；鏡頭特效要接上實體 webcam 才能開。',
+      },
+      {
+        q: 'Broadcast 去雜音會讓 Whisper 更準嗎？',
+        a: '這次測的噪音下不會，加噪音版和去雜音版 Whisper turbo 錯誤率都是 1.2%。去雜音主要改善聽感。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
