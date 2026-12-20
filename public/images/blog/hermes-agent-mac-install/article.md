@@ -1,20 +1,19 @@
-> **TL;DR**
-> - 本文解決：想在 Mac 上裝 Hermes Agent 接自家內網 LLM，但官方文件只示範 OpenAI / Anthropic，跳過「半套 OpenAI-compatible 後端」這條路
-> - 推薦給：手上有內網 LLM wrapper、想跑離線 CLI agent、不想再被雲端 API key 卡住的工程師
-> - 讀完你會知道：Hermes Agent 是什麼、Mac 從 0 安裝完整步驟、為什麼不能直接接 wrapper、要補哪 4 件事才會通
+> **懶人包**
+> - Hermes Agent 是 NousResearch 開源的 CLI agent，可以想成 provider-agnostic 的 Claude Code；Mac 上用 uv 裝，5 分鐘能跑。
+> - 沒有內網 LLM 的新手：公開 API 三選一，Anthropic（最穩）、OpenAI、本機 Ollama（免費、資料不出電腦），第 3 節有比較表和移除步驟。
+> - 接內網「號稱 OpenAI-compatible」的 wrapper 會撞牆：`hermes -z` exit 0 但 stdout 全空，沒錯誤、沒 log。
+> - 根因是半套相容；寫一支 proxy 補齊四件事後跑通，再用 launchd 開機自啟動。
+> - 這篇省你兩天：完整踩坑清單與排查心法在第 9 節。
 
 ---
 
-> **📚 Hermes Agent 系列 — 這是第 4 篇 / 共 5 篇**
+> **📚 Hermes Agent 系列：這是第 3 篇 / 共 3 篇**
 >
-> 1. [入門篇](/blog/hermes-agent-intro/) — 這 AI 工具到底在幹嘛?(新手)
-> 2. [最簡安裝](/blog/hermes-agent-quickstart/) — 5 分鐘公開 API 版(新手)
-> 3. [沙盒篇](/blog/hermes-agent-sandbox/) — 怎麼讓它不弄壞電腦
-> 4. **👉 Mac 安裝實戰(你在這)— 接公司內網 LLM(工程師硬版)**
-> 5. [結構分析](/blog/hermes-agent-academic/) — 為什麼它擠進 OpenRouter #2
+> 1. [入門篇](/blog/hermes-agent-intro/)：這 AI 工具到底在幹嘛，以及它為什麼擠進 OpenRouter 應用榜第 2
+> 2. [沙盒篇](/blog/hermes-agent-sandbox/)：怎麼讓它不弄壞電腦
+> 3. **👉 Mac 安裝實戰（你在這）：公開 API 最簡安裝＋接公司內網 LLM**
 >
-> **這篇給誰看**:已經會用 CLI / 看得懂 Python / 手上有內網 OpenAI-compatible wrapper 想接的工程師
-> **完全新手**:先看[入門篇](/blog/hermes-agent-intro/) + [最簡安裝](/blog/hermes-agent-quickstart/),那兩篇 15 分鐘讓你跑起來 / 不需要寫 proxy
+> **完全新手**：先看[入門篇](/blog/hermes-agent-intro/)，再看本篇第 3 節的「公開 API 三選一」，15 分鐘跑起來，不需要寫 proxy。
 
 我手上有一台跑著 **MediaTek-Research/Llama-Breeze2-8B-Instruct** 的內網機器（`http://<INTERNAL_LLM_HOST>:<PORT>`），公司另一個同事寫了 OpenAI-compatible wrapper 暴露 `/v1/chat/completions`。理論上，**任何吃 OpenAI API 的 client 都能直接接**。
 
@@ -49,7 +48,7 @@
 它的定位是 **CLI 上的 universal agent**：
 
 - 一個 `hermes` 指令，後面接 prompt 或進互動 REPL
-- 支援多 provider：OpenAI、Anthropic、Google、Alibaba (DashScope)、xAI、Groq、Together、LM Studio、Ollama
+- 支援多 provider：OpenAI、Anthropic、Google、Alibaba （DashScope）、xAI、Groq、Together、LM Studio、Ollama
 - 內建工具：bash、edit、read、search、MCP、screenshot、TTS、agent fork
 - 結構化 session 存在 `~/.hermes/sessions/`，每一輪 message 都是 JSON
 
@@ -66,7 +65,7 @@ v0.13.0 一次塞進來的東西包括：multi-agent delegation、provider 自�
 | Open source | ✓ | ✗ | ✗ |
 | 自架 LLM 後端 | ✓ | ✗ | ✗ |
 | Provider 數量 | 9+ | 1 (Anthropic) | 多家但綁定服務 |
-| CLI / REPL | ✓ | ✓ | ✗ (IDE 為主) |
+| CLI / REPL | ✓ | ✓ | ✗ （IDE 為主） |
 | Session 結構化 JSON | ✓ | ✓ | △ |
 | MCP 支援 | ✓ | ✓ | ✓ |
 | 適合場景 | 多 provider、離線、自架 | Anthropic only、生產級 CLI | IDE-first 開發 |
@@ -143,6 +142,55 @@ hermes -z "say hi"
 ```
 
 有回應就表示 Hermes 本體已通。**現在進入麻煩的部分：接內網 LLM。**
+
+### 沒有內網 LLM？公開 API 三選一
+
+只是想試水溫的話，不必走後面的 proxy。用 `uv tool install` 裝成全域指令（跟上面的 `uvx` 擇一即可）：
+
+```bash
+uv tool install hermes-cli
+hermes --version
+```
+
+出現 `command not found: hermes`，是 PATH 沒有 uv 的 bin 目錄，把這行加進 `~/.zshrc`：
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+Hermes 本身不是 LLM，是個殼，真正回答的是後面的模型。三家擇一：
+
+```bash
+# A. Anthropic（console.anthropic.com → API Keys）
+export ANTHROPIC_API_KEY="sk-ant-api03-你的key"
+
+# B. OpenAI（platform.openai.com/api-keys，要先儲值）
+export OPENAI_API_KEY="sk-proj-你的key"
+
+# C. 本機 Ollama（不用 key，走 OpenAI 相容端點）
+brew install ollama && ollama serve &
+ollama pull llama3.2
+export OPENAI_API_KEY="ollama"   # 隨便填，Ollama 不檢查
+export OPENAI_BASE_URL="http://localhost:11434/v1"
+```
+
+| 項目 | Anthropic Claude | OpenAI GPT | Ollama（本機） |
+|---|---|---|---|
+| 新手友善度 | ⭐⭐⭐⭐⭐ | ⭐⭐⭐⭐ | ⭐⭐ |
+| 效果 | 寫 code 強 | 通用 | 看 model 大小，中文偏弱 |
+| 價格 | 用多少算多少 | 須先儲值 | 免費（要硬體，Mac M 系列 16GB 以上） |
+| 資料隱私 | 傳到 Anthropic | 傳到 OpenAI | 完全在你電腦 |
+| 適合誰 | 第一次玩、寫 code | 已經有 OpenAI 帳號 | 隱私敏感、不想付錢 |
+
+`hermes -z "你好，你是誰？用繁體中文回答"` 是一次性模式，給一句、回一段、結束，適合第一次測試；`hermes -z "幫我看現在這個資料夾有幾個檔案"` 會看到它自己跑 `ls | wc -l` 再回答，這才是 Agent 的味道。不帶參數打 `hermes` 進互動模式，`/exit` 或 Ctrl+D 離開。
+
+試完不想要，這樣移除：
+
+```bash
+uv tool uninstall hermes-cli
+rm -rf ~/.hermes            # 設定檔與 .env
+# 再把 ~/.zshrc 裡 export 的 API key 那行刪掉
+```
 
 ## 🚧 接內網 LLM 的第一次嘗試（失敗）
 
@@ -351,7 +399,7 @@ DASHSCOPE_API_KEY=dummy
 DASHSCOPE_BASE_URL=http://127.0.0.1:8910/v1
 ```
 
-**為什麼借 `alibaba`？** 因為 OpenAI 系列 provider 在 Hermes 內部會多打 organization probe，DashScope (`alibaba`) provider 在 Hermes 內部走純 OpenAI 協定、無私有探測，只多注入一句 "You are powered by ..." system prompt（[`run_agent.py:6019`](https://github.com/NousResearch/hermes-agent/blob/main/run_agent.py)），對本地實驗無傷大雅。
+**為什麼借 `alibaba`？** 因為 OpenAI 系列 provider 在 Hermes 內部會多打 organization probe，DashScope (`alibaba`) provider 在 Hermes 內部走純 OpenAI 協定、無私有探測，只多注入一句 "You are powered by ⋯⋯" system prompt（[`run_agent.py:6019`](https://github.com/NousResearch/hermes-agent/blob/main/run_agent.py)），對本地實驗無傷大雅。
 
 ## ⚙️ 設 launchd 開機自啟動
 
@@ -369,22 +417,22 @@ DASHSCOPE_BASE_URL=http://127.0.0.1:8910/v1
 
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/yanchen/workspace/breeze2-proxy/.venv/bin/uvicorn</string>
+    <string>/Users/<你的帳號>/workspace/breeze2-proxy/.venv/bin/uvicorn</string>
     <string>proxy:app</string>
     <string>--host</string><string>127.0.0.1</string>
     <string>--port</string><string>8910</string>
   </array>
 
   <key>WorkingDirectory</key>
-  <string>/Users/yanchen/workspace/breeze2-proxy</string>
+  <string>/Users/<你的帳號>/workspace/breeze2-proxy</string>
 
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><true/>
 
   <key>StandardOutPath</key>
-  <string>/Users/yanchen/workspace/breeze2-proxy/proxy.log</string>
+  <string>/Users/<你的帳號>/workspace/breeze2-proxy/proxy.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/yanchen/workspace/breeze2-proxy/proxy.err.log</string>
+  <string>/Users/<你的帳號>/workspace/breeze2-proxy/proxy.err.log</string>
 </dict>
 </plist>
 ```
@@ -473,4 +521,4 @@ LiteLLM 是 Python library 加 server，**它自己也吃 OpenAI strict 協定**
 - [Hermes Agent v0.13.0 Release Notes](https://github.com/NousResearch/hermes-agent/releases/tag/v0.13.0)
 - [Apple Developer — Daemons and Services Programming Guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
 - [OpenAI API — Chat Completions Reference](https://platform.openai.com/docs/api-reference/chat)
-- 我的學術篇姊妹文：[Hermes Agent 為什麼擠進 OpenRouter 前段班](/blog/hermes-agent-academic/)
+- 姊妹文：[Hermes Agent 入門篇](/blog/hermes-agent-intro/)，含它為什麼擠進 OpenRouter 應用榜前段班

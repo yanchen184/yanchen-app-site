@@ -20,7 +20,7 @@ import BlogCardListItem from '../../components/BlogCardListItem.astro';
 import BlogFeaturedHero from '../../components/BlogFeaturedHero.astro';
 import BlogSeriesBlock from '../../components/BlogSeriesBlock.astro';
 import {
-  getAllPublishedPosts,
+  getListedPosts,
   getTopViewedSlugs,
   getViewsMap,
 } from '../../lib/firestore';
@@ -29,7 +29,7 @@ import { getAllK8sLessons, groupMeta, type K8sLesson } from '../../lib/k8s';
 import { withBase } from '../../lib/url';
 import { isSiteOwner, personRef } from '../../lib/site-identity';
 
-const posts = await getAllPublishedPosts();
+const posts = await getListedPosts();
 const viewsMap = await getViewsMap();
 
 const categories = [...new Set(posts.map((p) => p.category))].sort();

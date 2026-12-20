@@ -2,7 +2,7 @@
  * /llms.txt 與 /llms-full.txt 共用的資料與文字（https://llmstxt.org/）。
  * 兩份檔案列的文章集合相同：Firestore 已發布文章 + 已發布的 K8s 系列。
  */
-import { getAllPublishedPosts } from './firestore';
+import { getListedPosts } from './firestore';
 import { getAllK8sLessons } from './k8s';
 import { withBase } from './url';
 
@@ -19,7 +19,7 @@ export interface LlmsDoc {
 export const K8S_SECTION = 'Kubernetes 教學系列';
 
 export async function getLlmsDocs(site: string): Promise<LlmsDoc[]> {
-  const posts = (await getAllPublishedPosts()).map((post) => ({
+  const posts = (await getListedPosts()).map((post) => ({
     title: post.title,
     url: `${site}${withBase(`/blog/${post.slug}`)}`,
     excerpt: post.excerpt,

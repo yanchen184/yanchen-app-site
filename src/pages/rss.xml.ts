@@ -4,11 +4,11 @@
  */
 import rss from '@astrojs/rss';
 import type { APIContext } from 'astro';
-import { getAllPublishedPosts } from '../lib/firestore';
+import { getListedPosts } from '../lib/firestore';
 import { withBase } from '../lib/url';
 
 export async function GET(context: APIContext): Promise<Response> {
-  const posts = await getAllPublishedPosts();
+  const posts = await getListedPosts();
   const site = context.site?.toString() ?? 'http://localhost:4321/';
 
   return rss({

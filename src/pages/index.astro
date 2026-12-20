@@ -10,14 +10,14 @@ import FooterNeub from '../components/FooterNeub.astro';
 // 暫時隱藏：等累積真實學員 / 客戶具名回饋再放回（避免樣板回饋反而傷信任）
 import MessageBoard from '../components/MessageBoard.tsx';
 import CharacterCompanion from '../components/CharacterCompanion.tsx';
-import { getAllPublishedPosts } from '../lib/firestore';
+import { getListedPosts } from '../lib/firestore';
 import { withBase } from '../lib/url';
 import { personRef } from '../lib/site-identity';
 import AboutBio from '../components/AboutBio.astro';
 import { courses, faqs } from '../data/services';
 import { portfolio } from '../data/portfolio';
 
-const posts = await getAllPublishedPosts();
+const posts = await getListedPosts();
 const latest = posts.slice(0, 3);
 const formatDate = (d: string) => d.replaceAll('-', '/');
 

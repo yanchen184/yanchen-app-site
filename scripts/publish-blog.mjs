@@ -654,6 +654,7 @@ const posts = [
   },
   {
     slug: 'claude-code-teams-plugin-auto-update',
+    canonicalSlug: 'claude-code-teams-plugin-webhook-setup',
     title: 'Claude Code Teams Plugin 為什麼不會自動更新？根因 + 3 步修法',
     excerpt:
       'Claude Code Teams Plugin 永遠不更新的根因：version string 兩端相等。3 步修法：git SHA 比對 + GitHub Action 自動 bump + Managed Settings 推 SessionStart hook，session 啟動自動拉最新。',
@@ -737,6 +738,7 @@ const posts = [
   },
   {
     slug: 'gemma4-31b-cloud-free-no-gpu',
+    canonicalSlug: 'ollama-cloud-hermes-langchain',
     title: '不用 GPU，免費跑 31B 開源模型：gemma4:31b-cloud 完整使用指南',
     excerpt:
       'Google DeepMind 的 Gemma 4 31B 在 Arena AI 開源模型榜排第 3，AIME 2026 數學推理 89.2%、Codeforces ELO 2150。Ollama 的 gemma4:31b-cloud 把計算搬到雲端——一行 ollama run gemma4:31b-cloud 就能用，不用下載 20GB 模型、不需要 GPU。本文完整介紹三條免費取得路線（Ollama Cloud、Google AI Studio、OpenRouter）、256K context 與 thinking mode 的用法、以及實際踩過的 4 個坑。',
@@ -1612,6 +1614,7 @@ const posts = [
   },
   {
     slug: 'langgraph-conditional-edge-reducer',
+    canonicalSlug: 'langgraph-state-node-edge',
     title:
       'LangGraph Conditional Edge + Reducer:讓 graph 會分流、會重試',
     excerpt:
@@ -1653,6 +1656,7 @@ const posts = [
   },
   {
     slug: 'langgraph-llm-node-structured-output',
+    canonicalSlug: 'langgraph-state-node-edge',
     title:
       'LangGraph LLM Node:結構化輸出 + Few-shot + 業務驗證',
     excerpt:
@@ -1694,6 +1698,7 @@ const posts = [
   },
   {
     slug: 'langgraph-full-pipeline-hitl',
+    canonicalSlug: 'langgraph-state-node-edge',
     title:
       'LangGraph 完整 Pipeline + Human-in-the-loop:8 步決策管線全貌',
     excerpt:
@@ -1862,6 +1867,7 @@ const posts = [
   },
   {
     slug: 'hermes-agent-quickstart',
+    canonicalSlug: 'hermes-agent-mac-install',
     publishDate: '2026-05-15',
     title:
       'Hermes Agent 最簡安裝指南:5 分鐘新手版(macOS/Linux/Windows)',
@@ -1954,6 +1960,7 @@ const posts = [
   },
   {
     slug: 'hermes-agent-academic',
+    canonicalSlug: 'hermes-agent-intro',
     publishDate: '2026-05-15',
     title:
       'Hermes Agent 為什麼擠進 OpenRouter App 排行榜第 2?結構性原因解析',
@@ -1995,6 +2002,7 @@ const posts = [
   },
   {
     slug: 'claude-code-two-lessons-astro-and-tasklist',
+    noindex: true,
     publishDate: '2026-05-15',
     title:
       '兩個教訓:Astro base path 不會自動套 markdown 連結、跨多檔案任務該開 TaskList',
@@ -2970,6 +2978,7 @@ const posts = [
   },
   {
     slug: 'grilling-ai-agent-vs-pm-interview',
+    noindex: true,
     title: 'AI 逼問法 vs 需求訪談：grilling skill 三代拆解',
     excerpt:
       'mattpocock/skills(183k star)裡的 grilling 系列 skill,把「AI 動手前先逼問使用者」拆成三代演化:一次一題、一次一輪、邊問邊產文件。拆開三份 SKILL.md 原始碼,對照人類需求訪談「一次一題 vs 一次一輪」的老權衡,附今天這篇文章寫作過程本身當真實案例。',
@@ -8433,6 +8442,8 @@ function buildFields(post) {
       readingTime: { integerValue: String(readingTime) },
       featured: { booleanValue: !!post.featured },
       published: { booleanValue: post.published !== false },
+      ...(post.noindex ? { noindex: { booleanValue: true } } : {}),
+      ...(post.canonicalSlug ? { canonicalSlug: { stringValue: post.canonicalSlug } } : {}),
       faqItems: {
         arrayValue: {
           values: post.faqItems.map((item) => ({

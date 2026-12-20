@@ -9,7 +9,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { getAllPublishedPosts } from './firestore';
+import { getListedPosts } from './firestore';
 import { getAllK8sLessons } from './k8s';
 import { topics } from './topics';
 
@@ -62,7 +62,7 @@ function sourceDate(pathname: string): string | undefined {
 
 async function buildIndex(): Promise<DateMap> {
   const index: DateMap = new Map();
-  const posts = await getAllPublishedPosts();
+  const posts = await getListedPosts();
   const lessons = getAllK8sLessons();
 
   const postDate = new Map(posts.map((p) => [p.slug, toDate(p.updateDate) ?? toDate(p.publishDate)]));

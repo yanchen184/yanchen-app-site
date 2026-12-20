@@ -35,6 +35,8 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** true = 禁止索引（如 /admin） */
   noindex?: boolean;
+  /** robots meta 內容；只改搜尋引擎指令，不影響 noindex 對 EventTicker 與追蹤的作用 */
+  robots?: string;
   /** 文章頁傳入：og:type 改為 article 並輸出 article:* meta */
   article?: {
     publishedTime: string;
@@ -63,8 +65,11 @@ const {
   ogImage = '/og-default.png',
   jsonLd,
   noindex = false,
+  robots,
   article,
 } = Astro.props;
+
+const robotsContent = robots ?? (noindex ? 'noindex, nofollow' : undefined);
 
 const metaDescription = clampDescription(description);
 
@@ -148,7 +153,7 @@ const allJsonLd = Array.isArray(jsonLd)
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
     <meta name="description" content={metaDescription} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {robotsContent && <meta name="robots" content={robotsContent} />}
     {googleSiteVerification && (
       <meta name="google-site-verification" content={googleSiteVerification} />
     )}

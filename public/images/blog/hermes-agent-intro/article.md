@@ -1,21 +1,20 @@
-> **TL;DR**（一分鐘看懂）
-> - **Hermes Agent 是什麼**：一個會「自己動手做事」的 AI 助理，住在你電腦的終端機裡
-> - **跟 ChatGPT 差在哪**：ChatGPT 只會回字、要你自己動手。Hermes Agent 會幫你動手——查檔、改檔、跑指令、上網查資料，做完才回報
-> - **跟 Claude Code 差在哪**：基本上同類產品，但 Hermes Agent 是免費開源、可以用任何家的 AI（包括你公司內網的）
-> - **安不安全**：預設會直接動你電腦的檔案，**但可以叫它關進「沙盒」**——一個隔離的小房間，弄壞了砍掉重來，你的電腦完全沒事
+> **懶人包**
+> - **Hermes Agent 是什麼**：一個會「自己動手做事」的 AI 助理，住在你電腦的終端機裡，查檔、改檔、跑指令、上網查資料，做完才回報。
+> - **跟 ChatGPT 差在哪**：ChatGPT 只會回字、要你自己動手；Hermes Agent 會幫你動手。
+> - **跟 Claude Code 差在哪**：同類產品，但 Hermes Agent 免費開源、可以接任何一家 AI（包括公司內網的）。
+> - **為什麼突然紅**：它衝上 OpenRouter 應用榜第 2，僅次於 ChatGPT；原因是不綁 provider、CLI 適合重度自動化、NousResearch 的開源信任。
+> - **安不安全**：預設會直接動你電腦的檔案，但可以關進「沙盒」，弄壞了砍掉重來。
 
 ---
 
-> **📚 Hermes Agent 系列 — 這是第 1 篇 / 共 5 篇**
+> **📚 Hermes Agent 系列：這是第 1 篇 / 共 3 篇**
 >
-> 1. **👉 入門篇（你在這）— 這 AI 工具到底在幹嘛?**
-> 2. [最簡安裝](/blog/hermes-agent-quickstart/) — 5 分鐘把它跑起來
-> 3. [沙盒篇](/blog/hermes-agent-sandbox/) — 怎麼讓它不弄壞電腦
-> 4. [Mac 安裝實戰](/blog/hermes-agent-mac-install/) — 接公司內網 LLM(工程師硬版)
-> 5. [結構分析](/blog/hermes-agent-academic/) — 為什麼它擠進 OpenRouter #2
+> 1. **👉 入門篇（你在這）：這 AI 工具到底在幹嘛，以及它為什麼擠進 OpenRouter 應用榜第 2**
+> 2. [沙盒篇](/blog/hermes-agent-sandbox/)：怎麼讓它不弄壞電腦
+> 3. [Mac 安裝實戰](/blog/hermes-agent-mac-install/)：公開 API 最簡安裝＋接公司內網 LLM
 >
-> **建議順序**:這篇 → 最簡安裝(動手玩) → 沙盒(玩出感覺後再學保護自己)
-> **只想看一篇**:就是這篇,看完知道這工具在幹嘛、要不要繼續
+> **建議順序**：這篇 → Mac 安裝實戰的「公開 API 三選一」（動手玩）→ 沙盒篇（玩出感覺後再學保護自己）
+> **只想看一篇**：就是這篇，看完知道這工具在幹嘛、要不要繼續
 
 ## 📌 這篇要回答的問題
 
@@ -24,8 +23,9 @@
 3. [Hermes Agent 實際能幫我做什麼](#hermes-agent-實際能幫我做什麼)
 4. [「沙盒」是什麼？為什麼很重要](#沙盒是什麼為什麼很重要)
 5. [跟 Claude Code、Cursor 怎麼選](#跟-claude-codecursor-怎麼選)
-6. [怎麼開始用（一句話版）](#怎麼開始用一句話版)
-7. [常見疑問](#常見疑問)
+6. [為什麼它擠進 OpenRouter 應用榜第 2](#為什麼它擠進-openrouter-應用榜第-2)
+7. [怎麼開始用（一句話版）](#怎麼開始用一句話版)
+8. [常見疑問](#常見疑問)
 
 ---
 
@@ -140,9 +140,9 @@ hermes -z "把這個資料夾裡用不到的檔案刪掉"
 
 電腦的沙盒就是：**給 AI 一個假電腦，它在裡面動所有事，但你的真電腦完全沒事**。
 
-Hermes Agent 提供 **7 種隔離環境**(從「直接動你電腦」到「跑在別人雲端」)讓你選,**新手最常用 Docker**——你電腦上的隔離盒子,免費、夠安全。
+Hermes Agent 提供 **7 種隔離環境**（從「直接動你電腦」到「跑在別人雲端」）讓你選，**新手最常用 Docker**——你電腦上的隔離盒子，免費、夠安全。
 
-**完整 7 種對照、Docker 怎麼設、Vercel Sandbox 是什麼,看[沙盒篇](/blog/hermes-agent-sandbox/)**——這篇先記得「Hermes 有沙盒可以開」就好。
+**完整 7 種對照、Docker 怎麼設、Vercel Sandbox 是什麼，看[沙盒篇](/blog/hermes-agent-sandbox/)**——這篇先記得「Hermes 有沙盒可以開」就好。
 
 ## ⚖️ 跟 Claude Code、Cursor 怎麼選
 
@@ -163,17 +163,48 @@ Hermes Agent 提供 **7 種隔離環境**(從「直接動你電腦」到「跑�
 - 你寫 code 為主、喜歡 IDE 介面 → **Cursor**
 - 你在公司用內網 AI / 想免費 / 想自由 → **Hermes Agent**
 
+## 📈 為什麼它擠進 OpenRouter 應用榜第 2
+
+2026 上半年 OpenRouter 的 [App & Agent Rankings](https://openrouter.ai/rankings)，第一名是 OpenAI 自家的 ChatGPT 客戶端，第二名是 **Hermes Agent**：一個沒有 sales、沒有 GUI、沒有訂閱方案的開源 CLI，把 Kilo Code、Claude Code、Cline 壓在後面。
+
+<img src="/images/blog/hermes-agent-academic/openrouter-apps-ranking.png" alt="OpenRouter App & Agent Rankings 截圖，Hermes Agent 在 Most Popular 區塊排名第 2，僅次於 OpenAI" style="border-radius: 8px; margin: 1rem 0; width: 100%;" />
+
+先分清楚兩個榜：**App Rankings** 是誰透過 OpenRouter 燒最多 token（衡量用戶基數與使用強度），**Model Rankings** 是哪個模型被打最多次。Hermes 上的是 App 榜，代表它的用戶真的在大量使用。
+
+三個結構性原因：
+
+1. **Provider-agnostic 直接吃 OpenRouter 紅利**：OpenRouter 本身是 OpenAI 相容 API，Hermes 改一行 `OPENAI_BASE_URL` 就接上。Claude Code 只連 Anthropic API，Cursor 用自己的 router；想在 Hermes 裡玩多模型，OpenRouter 幾乎是必經之路。
+2. **開源＋CLI 吃到重度使用者**：CI／GitHub Actions 跑 agent、上層 agent 呼叫下層 agent、法務醫療等只能用內網 LLM 的場景，都需要 CLI。這群人數量不如 ChatGPT 的一般用戶，但一個跑 24/7 agent loop 的工程師，token 用量抵得上大量偶爾提問的使用者。
+3. **NousResearch 的開源信任**：Hermes 系列模型權重全部公開、論文齊全、Discord 活躍，Agent 一發布就有現成社群寫 plugin、回報 bug。
+
+| 維度 | Hermes Agent | Claude Code | Kilo Code | Cline |
+|------|:---:|:---:|:---:|:---:|
+| 開源 | ✓ | ✗ | ✓ | ✓ |
+| Provider 數 | 9+ | 1 | 多 | 多 |
+| OpenRouter 原生 | ✓ | ✗ | ✓ | ✓ |
+| CLI／REPL | ✓ | ✓ | △（VS Code 為主） | △（VS Code 為主） |
+| Multi-agent delegation | ✓ | △ | ✗ | ✗ |
+| MCP 支援 | ✓ | ✓ | ✓ | ✓ |
+
+功能其實大同小異，差別在**綁定強度**：Claude Code 綁 Anthropic、Kilo／Cline 綁 VS Code、Hermes 什麼都不綁。OpenRouter 的排名反映的是「我要自己組合」這群人。社群活躍度也看得到：v0.13.0（2026.5.7，「The Tenacity Release」）一次新增 128.5k 行、282 位 contributors。
+
+反方也要講，免得變業配：
+
+- **Silent fail 折磨人**：OpenAI SDK strict 模式下，回應格式少一個欄位（缺 `usage`、缺 `/v1/models`、stream 格式不對）就靜默丟掉，exit 0、stdout 空白、沒 log。接內網 LLM 的踩坑見 [Mac 安裝實戰](/blog/hermes-agent-mac-install/)。
+- **文件落後 release**：新功能常常只能讀原始碼＋release notes。
+- **客製化是自由也是時間黑洞**：skill、MCP server、prompt 都能改；只想「能跑就好」的話，Claude Code 反而省事。
+
 ## 🚀 怎麼開始用（一句話版）
 
-三步驟,15 分鐘:
+三步驟，15 分鐘：
 
-1. **裝 uv**(Python 套件管理器):一行 curl 指令
-2. **裝 hermes-cli**:一行 `uv tool install`
-3. **給它一把 API key**:去 Anthropic 申請,新帳號送 5 美金試用
+1. **裝 uv**（Python 套件管理器）：一行 curl 指令
+2. **裝 hermes-cli**：一行 `uv tool install`
+3. **給它一把 API key**：去 Anthropic 申請，新帳號送 5 美金試用
 
-**完整步驟、複製貼上就能跑、含 Anthropic / OpenAI / Ollama 三家比較,看[最簡安裝篇](/blog/hermes-agent-quickstart/)**——那篇是 5 分鐘新手版,跑完回來繼續看下面 FAQ。
+**完整步驟、複製貼上就能跑、含 Anthropic / OpenAI / Ollama 三家比較，看 [Mac 安裝實戰篇](/blog/hermes-agent-mac-install/)第 3 節的「公開 API 三選一」**，跑完回來繼續看下面 FAQ。
 
-**想接公司內網 LLM**(不用付錢給 OpenAI / Anthropic)?看[Mac 安裝實戰篇](/blog/hermes-agent-mac-install/),工程師版,要寫 proxy。
+**想接公司內網 LLM**（不用付錢給 OpenAI / Anthropic）？同一篇後半段是工程師版，要寫 proxy。
 
 ## ❓ 常見疑問
 
@@ -212,10 +243,10 @@ Hermes Agent 提供 **7 種隔離環境**(從「直接動你電腦」到「跑�
 
 ## 📚 下一站
 
-讀完這篇你知道 Hermes Agent 是什麼了。**最自然的下一站是去動手玩一次** → [最簡安裝篇:5 分鐘把它跑起來](/blog/hermes-agent-quickstart/)。
+讀完這篇你知道 Hermes Agent 是什麼了。**最自然的下一站是去動手玩一次** → [Mac 安裝實戰篇的「公開 API 三選一」](/blog/hermes-agent-mac-install/)，5 分鐘把它跑起來。
 
-如果還想看別的:
+如果還想看別的：
 - 🌐 **官方 GitHub**:[NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent)
 - 🌐 **官方文件**:[hermes-agent.nousresearch.com/docs](https://hermes-agent.nousresearch.com/docs)
 
-(系列其他 4 篇連結在文章開頭的導引 block,捲回去看)
+（系列其他 2 篇連結在文章開頭的導引 block，捲回去看）

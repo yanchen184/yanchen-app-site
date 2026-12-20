@@ -11,7 +11,7 @@ import ReadingProgress from '../../components/ReadingProgress.astro';
 import GiscusComments from '../../components/GiscusComments.astro';
 import ConsultCTA from '../../components/ConsultCTA.astro';
 import TerminalCover from '../../components/TerminalCover.astro';
-import { getAllPublishedPosts, type BlogPost } from '../../lib/firestore';
+import { getAllPublishedPosts, isListed, type BlogPost } from '../../lib/firestore';
 import { renderMarkdown, inlineKrokiImages, stripManualTableOfContents } from '../../lib/markdown';
 import { withBase } from '../../lib/url';
 import { isSiteOwner, personRef } from '../../lib/site-identity';
@@ -45,7 +45,7 @@ const html = (await inlineKrokiImages(rawHtml)) + (faqSection?.html ?? '');
 const related = (() => {
   const currentTags = new Set(post.tags);
   const scored = allPosts
-    .filter((p) => p.id !== post.id)
+    .filter((p) => p.id !== post.id && isListed(p))
     .map((p) => ({
       post: p,
       tagMatches: p.tags.filter((t) => currentTags.has(t)).length,
@@ -76,6 +76,11 @@ const related = (() => {
 })();
 
 const formatDate = (d: string) => d.replaceAll('-', '/');
+
+// 已併入他文：canonical 指向目標文並 noindex；目標文不存在時退回自己的網址。
+const mergedInto = post.canonicalSlug ? allPosts.find((p) => p.slug === post.canonicalSlug) : undefined;
+const canonicalPath = `/blog/${mergedInto?.slug ?? post.slug}`;
+const robots = isListed(post) ? undefined : 'noindex, follow';
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? '';
 const absoluteUrl = (p: string) => `${siteOrigin}${withBase(p)}`;
 
@@ -137,7 +142,8 @@ const jsonLdSchemas = faqSchema
 <RootLayout
   title={post.title}
   description={post.excerpt}
-  canonical={`/blog/${post.slug}`}
+  canonical={canonicalPath}
+  robots={robots}
   ogImage={post.coverIsExplicit && post.coverImage ? post.coverImage : undefined}
   jsonLd={jsonLdSchemas}
   article={{
@@ -194,6 +200,12 @@ const jsonLdSchemas = faqSchema
                 </span>
               )}
             </div>
+
+            {mergedInto && (
+              <p class="mb-5 border-2 border-black bg-[var(--color-neub-yellow)] px-3 py-2 text-sm font-bold" data-merged-into={mergedInto.slug}>
+                本文內容已併入〈<a href={withBase(`/blog/${mergedInto.slug}/`)} class="underline underline-offset-2">{mergedInto.title}</a>〉
+              </p>
+            )}
 
             <h1 class="text-3xl md:text-4xl lg:text-[2.65rem] font-black leading-[1.12] tracking-tight mb-5">
               {post.title}

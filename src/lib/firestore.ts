@@ -67,7 +67,14 @@ export interface BlogPost {
    * - false：字母序 fallback 撿到的圖（品質不保證）→ 消費端可改 render TerminalCover
    */
   coverIsExplicit?: boolean;
+  /** true：頁面輸出 robots noindex，且不列在 sitemap、列表、RSS、llms.txt。 */
+  noindex?: boolean;
+  /** 本文已併入的目標文 slug：canonical 指向目標文，並套用 noindex 的全部行為。 */
+  canonicalSlug?: string;
 }
+
+/** 文章是否出現在 sitemap、列表、RSS、llms.txt 等索引入口。 */
+export const isListed = (post: BlogPost): boolean => !post.noindex && !post.canonicalSlug;
 
 let db: Firestore | null = null;
 const getDb = (): Firestore => {
@@ -106,6 +113,8 @@ const mapDoc = (id: string, data: Record<string, unknown>): BlogPost => ({
         )
         .map((it) => ({ q: it.q, a: it.a }))
     : undefined,
+  noindex: data.noindex === true,
+  canonicalSlug: typeof data.canonicalSlug === 'string' && data.canonicalSlug ? data.canonicalSlug : undefined,
 });
 
 /**
@@ -122,6 +131,11 @@ function getToday(): string {
 }
 
 let cache: BlogPost[] | null = null;
+
+/** getAllPublishedPosts 去掉 noindex / canonicalSlug 的文章；列表、RSS、sitemap 用這支。 */
+export async function getListedPosts(): Promise<BlogPost[]> {
+  return (await getAllPublishedPosts()).filter(isListed);
+}
 
 /**
  * 取得所有已發布文章。

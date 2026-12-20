@@ -9,11 +9,11 @@ import FooterNeub from '../components/FooterNeub.astro';
 import AboutBio from '../components/AboutBio.astro';
 import { portfolio } from '../data/portfolio';
 import { CONTACT_EMAIL } from '../data/services';
-import { getAllPublishedPosts } from '../lib/firestore';
+import { getListedPosts } from '../lib/firestore';
 import { withBase } from '../lib/url';
 import { aboutUrl, personId, PERSON_NAME, PERSON_SAME_AS } from '../lib/site-identity';
 
-const latest = (await getAllPublishedPosts()).slice(0, 5);
+const latest = (await getListedPosts()).slice(0, 5);
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? '';
 
 const profilePageJsonLd = {

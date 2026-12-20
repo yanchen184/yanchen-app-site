@@ -1,16 +1,13 @@
-# 讓 Claude 每天早上幫你寫一封 SEO 解讀信：cron + claude -p stateless 走 Max 訂閱 0 元 pipeline
+> **懶人包**
+> - 舊版每天寄一封 SEO 數字信（UV、PV、GSC Top 查詢），**看了但沒人解讀**，信看完就關掉。
+> - 新版在寄信前把昨天的 GSC＋Firestore 數字丟給 `claude -p`，要它用繁體中文寫三段：一句總評、需要注意、今天可以做，整段 ≤ 250 字。
+> - 成本 **0 元**：走 Claude Code Max 訂閱的 stateless `claude -p` 模式；原本 213 行 bash 只加 35 行，整個 round-trip 32 秒。
+> - 底層 raw 數據 pipeline 是 launchd → bash → GSC API＋Firestore runQuery → Python 組信 → SMTP_SSL 465，第 3 節一次講完，連同 5 個踩坑（GSC 延遲 3～4 天、`sc-domain%3A` 編碼、`+08:00` 時區、`certifi`、`launchctl bootstrap`）。
+> - Claude 分析這層（prompt＋stateless＋fallback）可以套到任何「raw 數字 → 想要 LLM 解讀」的場景。
 
-> 系列前篇：[我請 AI 每天早上 9 點寄 SEO 報告給我，從想到能用花了 1 小時](/blog/ai-daily-seo-email-bot/)。前篇是「故事版」，這篇是「實作版」 — 把那套 raw 數據報表升級成「**Claude 本人寫的分析信**」。
+舊版每天寄一封信給我：`UV 17 人 / PV 4 次 / 過去 7 天 Top 5 查詢 ⋯⋯` 一坨數字。我得自己腦補「這算多還是少？」「為什麼這個 query 掉了？」「今天要不要動什麼？」，然後通常就懶得想。新版信打開，Claude 的分析在上面、數字在下面，**先看到「今天值不值得花 5 分鐘動手」**。
 
-## TL;DR
-
-舊版每天寄一封信給我：`UV 17 人 / PV 4 次 / 過去 7 天 Top 5 查詢 ...` 一坨數字。**看是看了，但沒人解讀**。我得自己腦補「這算多還是少？」「為什麼這個 query 掉了？」「今天要不要動什麼？」 — 然後通常就懶得想，信看完關掉。
-
-新版加了一個 step：**在寄信前，把昨天的 GSC + Firestore 數字丟給 `claude -p`，要它用繁體中文吐回三段：一句總評、需要注意、今天可以做**。整段 ≤ 250 字、直接、不奉承。寄到信箱時數字在下面、Claude 分析在上面 — **打開信先看到「今天值不值得花 5 分鐘動手」**。
-
-成本：**0 元**（走 Claude Code Max 訂閱、stateless `claude -p` 模式）。原本 213 行 bash 加了 35 行（一個 prompt + 一個 `claude -p` 呼叫 + fallback），整個 round-trip 32 秒。
-
-這篇講怎麼做 — 環境準備、prompt 設計、改腳本、跑一次驗證、踩坑、抄回家自己用。
+這篇講怎麼做：先把 raw 數據 pipeline 架起來，再接 Claude 分析、跑一次驗證、踩坑、抄回家自己用。
 
 ## 目錄
 
@@ -95,11 +92,52 @@ launchd 07:07
 
 ## 3. Step 1：先有 raw 數據 pipeline（前提）
 
-如果你還沒有「每天自動抓 SEO 數字 + 寄信」的 pipeline，先去看[前篇文章](/blog/ai-daily-seo-email-bot/)的 step-by-step。簡述前提：
+這套 raw 數據 pipeline 是 Claude Code 花 1 小時寫完的，我自己只做三件事：建 Gmail 應用程式密碼（要登入＋2FA，AI 不能代做）、把 plist 放進 LaunchAgents 並 bootstrap、手動跑一次確認信有寄到。
 
-- macOS launchd plist（cron 也行，Linux 用 systemd-timer）每天觸發 `daily-seo-email.sh`
-- 腳本內含 GSC OAuth refresh token、Firestore REST API、Gmail SMTP App Password
-- 完整 213 行 bash 在 `/Users/yanchen/.claude/scripts/daily-seo-email.sh`
+```
+macOS launchd（每天 09:00 Asia/Taipei）
+  → daily-seo-email.sh（bash，213 行）
+      ├─ curl GSC Search Analytics API（OAuth refresh token 換 access token）
+      └─ curl Firestore runQuery（bob_visitors / bob_post_views 數昨天的 UV / PV）
+  → Python heredoc 組信內文
+  → smtplib.SMTP_SSL 465 寄到 Gmail
+```
+
+GSC 查四個視角，對照著看：
+
+| Query | dateRange | dimensions | rowLimit |
+|---|---|---|---|
+| 單日 | yesterday-4d | query | 10 |
+| 近 7 天 Top 查詢 | last 7 days | query | 5 |
+| 近 7 天 Top 頁面 | last 7 days | page | 5 |
+| 近 28 天 Top 10 | last 28 days | query | 10 |
+
+Firestore 的 UV / PV 用 `runQuery` 加時間區間 filter 數筆數，時區要寫進 timestamp：
+
+```bash
+START_TS="${YESTERDAY}T00:00:00+08:00"
+END_TS="${YESTERDAY}T23:59:59+08:00"
+# 用 timestampValue 做 GREATER_THAN_OR_EQUAL / LESS_THAN_OR_EQUAL filter
+```
+
+寄信走 SMTP_SSL 465＋應用程式密碼，CA 明確指定 `certifi`：
+
+```python
+ctx = ssl.create_default_context(cafile=certifi.where())
+with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=20, context=ctx) as s:
+    s.login(GMAIL_USER, GMAIL_PASS)
+    s.send_message(msg)
+```
+
+### raw pipeline 的 5 個踩坑
+
+1. **GSC 資料延遲 3～4 天**：單日查詢用 `yesterday` 會一直拿到「無曝光數據」，改用 `yesterday-4d` 才有資料。GSC 不是即時分析，是 Google 批次處理完才放出來。
+2. **Domain property 要寫 `sc-domain:` 前綴**：API 的 site path 是 `sc-domain:yanchen.app`，URL encode 成 `sc-domain%3Ayanchen.app`；直接寫 `yanchen.app` 會 404。
+3. **Firestore timestamp 要帶 `+08:00`**：時區寫錯會少算 8 小時的資料。
+4. **macOS 自帶 Python 找不到系統 CA**：SMTP_SSL 要指定 `certifi.where()`，不然 TLS 驗證失敗。
+5. **launchd 用 `bootstrap` 不用 `load`**：`launchctl load` 是舊 API，macOS 12 以後用 `launchctl bootstrap gui/$(id -u) <plist>`；macOS 上 cron 官方標為 deprecated，定時任務走 launchd，Linux 用 systemd-timer 或 crontab。
+
+腳本放在 `~/.claude/scripts/daily-seo-email.sh`，每次執行寫 log 到 `~/.claude/logs/`。GSC OAuth client 沒設過的話，流程是 console.cloud.google.com 開 project → 啟用 Search Console API → 建 OAuth client → 拿 refresh token。
 
 如果你完全沒有 SEO 數據可分析，這篇對你還是有用 — Claude 分析這層的設計（prompt + stateless + fallback）可以套到**任何「raw 數字 → 想要 LLM 解讀」的場景**：每日銷售報表、weekly RSS 摘要、log 異常分析、stock 開盤前的快訊 ⋯ 邏輯都一樣。
 
@@ -395,7 +433,6 @@ A：技術上可以 — `claude -p` 配 MCP server 接 GSC API，讓 Claude 自�
 
 ## 延伸資源
 
-- 系列前篇（故事版）：[我請 AI 每天早上 9 點寄 SEO 報告給我](/blog/ai-daily-seo-email-bot/)
 - 系列主文：[我把買網域+整站搬家交給 AI 跑](/blog/ai-buy-domain-migration-yanchen-app/)
 - Claude Code CLI 官方：https://claude.com/code
 - Claude Code stateless mode（`claude -p`）官方說明：https://docs.claude.com/en/docs/claude-code/cli-reference
