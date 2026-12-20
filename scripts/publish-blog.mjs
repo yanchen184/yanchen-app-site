@@ -8143,6 +8143,36 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'ai-scaled-content-gsc-check',
+    title: 'AI 大量產文會被 Google 打掉嗎？對照 scaled content abuse 規範看 yanchen.app 的 GSC',
+    metaDescription:
+      'Google 2024-03-05 公布的 scaled content abuse 規範打的是「大量產頁、沒價值」，不是 AI 本身。我拿 yanchen.app 的 Search Console 對照：沒有人工判決處罰，但 312 頁只有 108 頁被收錄，10、11 月發了 143 篇。',
+    excerpt:
+      'Threads 上有人說用 AI 做了約 100 個網站、被 Google 規範打掉一大片；對得上的官方條文是 2024-03-05 公布的 scaled content abuse，它打的是「大量產頁、對讀者沒價值」，不管是不是 AI 寫的。我拿自己的 Search Console 對照：沒有人工判決處罰，但 sitemap 送出的 312 頁只有 108 頁被收錄，10、11 月一口氣上 143 篇後，有曝光的文章頁從 35 降到 18——不能證明被懲罰，但節奏確實像批量內容。',
+    category: '工作流',
+    tags: ['Google Search Console', 'SEO', 'scaled content abuse', 'Google 垃圾內容政策', 'AI 寫作', '網頁索引', '部落格經營'],
+    publishDate: '2027-02-04',
+    faqItems: [
+      {
+        q: '用 AI 寫文章會違反 Google 規範嗎？',
+        a: '不會。Google 2023-02-08 的公告寫明「Appropriate use of AI or automation is not against our guidelines」。違規的是用自動化大量產生內容、主要目的是操縱排名、對讀者沒價值，這屬於 scaled content abuse，人寫的也算。',
+      },
+      {
+        q: 'scaled content abuse 是什麼時候開始的？',
+        a: 'Google 在 2024-03-05 隨 3 月核心更新公布這條垃圾內容政策，延伸自舊的 automatically-generated content 政策。同一天公布的 site reputation abuse 從 2024-05-05 起生效。',
+      },
+      {
+        q: 'Search Console 顯示「已找到－目前尚未建立索引」是被懲罰嗎？',
+        a: '不是懲罰標籤。Google 說明這代表找到網址但還沒爬，通常是怕一次爬太多拖垮網站而改期。被懲罰要看「人工判決處罰」報表；但大量新頁長期卡在這個狀態，代表 Google 對它們不急。',
+      },
+      {
+        q: '怎麼確認自己的網站有沒有被 Google 人工處罰？',
+        a: '打開 Search Console 的「安全性與人工判決處罰 → 人工判決處罰」。顯示「未偵測到任何問題」就是沒有人工處罰；有的話報表會寫出是哪一類問題。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
