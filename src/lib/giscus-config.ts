@@ -8,7 +8,7 @@
  */
 export const GISCUS = {
   /** owner/repo */
-  repo: 'yanchen184/ai-lecturer-bob' as const,
+  repo: 'yanchen184/yanchen-app-site' as const,
   /** giscus.app 給的 data-repo-id（R_kg... 開頭），開好 Discussions 後填入 */
   repoId: '',
   /** Discussions 分類名稱，建議用 "Announcements"（只有維護者能開新討論，避免灌水） */
