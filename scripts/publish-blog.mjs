@@ -8109,6 +8109,36 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'claude-code-mcp-casper-sound-effects-game',
+    title: '讓 Claude Code 自動替小遊戲配音效：把卡斯伯音效站做成 MCP，47 秒挑好跳躍、得分、失敗',
+    metaDescription:
+      '把卡斯伯的免費 AI 音效站做成 MCP server：讀授權頁劃界線、用站上的 JSON 搜尋索引免爬網頁，Claude Code 47 秒替跳躍小遊戲挑好三種音效，Playwright 驗證 7 次播放全部成功。附 Node.js 程式與限制。',
+    excerpt:
+      '卡斯伯的 AI 音效站可商用、放進遊戲免標示，但禁止重新包裝成音效庫，所以我做的 MCP server 只即時搜尋站上的 JSON 索引、一次下載一支。接上 Claude Code 後，它用 47 秒、約 0.90 美元替跳躍小遊戲挑好跳躍、得分、失敗三種音效——搜尋只是關鍵字比對，挑選靠模型照指示判斷。',
+    category: 'AI 工具',
+    tags: ['Claude Code', 'MCP', 'AI 音效', '免費音效', '網頁遊戲', '卡斯伯', 'Playwright', 'Node.js'],
+    publishDate: '2027-01-28',
+    faqItems: [
+      {
+        q: '這個 MCP server 會不會違反卡斯伯音效站的授權？',
+        a: '我照授權頁做了三個限制：索引不存磁碟、一次只下載一支、不提供批次下載。單支音效放進自己的遊戲是條款明確允許的用法；整庫鏡像或拿去訓練模型就違反條款。',
+      },
+      {
+        q: '用了卡斯伯音效站的音效一定要標示出處嗎？',
+        a: '不用。授權頁寫不一定要標示，有片尾名單或說明欄的話，歡迎寫「音效：www.casper.tw/sound-effects」。',
+      },
+      {
+        q: '一定要用 Claude Code 嗎？',
+        a: '不用。它是標準 stdio MCP server，支援 MCP 的客戶端都能接。我只實測了 Claude Code。',
+      },
+      {
+        q: '中文關鍵字搜得到嗎？',
+        a: '搜得到已經翻譯的名稱和分類，例如「跳躍」會找到 arcade-jump-pop。英文關鍵字的結果比較多，站上搜尋頁自己也建議用英文。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
