@@ -612,8 +612,25 @@
     },
     "skipped": "a 類「陳彥彤」→ / 是站主本名，首頁 title 已以「陳彥彤 YC」開頭且 Person JSON-LD 已含此名，28 天僅 2 曝光，無可對準的欄位；b 類 kubernetes-intro／deployment-intro／topics／ohwx-companion／ai-video／pollinations／nodeport 在觀察期；/style/ 為不在觀察期、28 天曝光最多（19）且從未優化的頁",
     "reviewDate": "2026-12-22",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-09",
+        "end": "2026-12-20",
+        "days": 12,
+        "note": "public/gsc-daily 最新到 2026-12-20，改後 14 天只有 12 天資料"
+      },
+      "impressions": 1,
+      "clicks": 0,
+      "position": 2,
+      "compareTo": {
+        "start": "2026-11-25",
+        "end": "2026-12-08",
+        "impressions": 9,
+        "clicks": 0,
+        "position": 3
+      }
+    },
+    "resultNote": "改後 12 天 1 次曝光（12-16，排名 2）、0 點擊；改前 14 天 9 次曝光（排名 3）、0 點擊。曝光明顯下降，點擊仍為 0。此頁歷史唯一回傳 query 是「ai講師」，新 title 拿掉了「AI 講師」字樣，下降可能與此有關，但 query 匿名化無法證實。排名 2–3 不符改標題條件（只限排名 5–20），本次不回滾；建議下次回看再比一次，若持續低於改前再考慮把「AI 講師」放回 title。"
   },
   {
     "date": "2026-12-09",
@@ -650,8 +667,26 @@
     },
     "skipped": "a 類「陳彥彤」→ / 12-08 已判定不改；b 類 /style/、kubernetes-intro、deployment-intro、topics、ai-video、ohwx-companion、pollinations、nodeport 在觀察期；deployment-scale 為不在觀察期、28 天曝光最多（3）且排名 8.7 在第一頁邊緣的頁。c 類首頁內鏈留待之後",
     "reviewDate": "2026-12-23",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-10",
+        "end": "2026-12-20",
+        "days": 11,
+        "note": "public/gsc-daily 最新到 2026-12-20，改後 14 天只有 11 天資料"
+      },
+      "impressions": 0,
+      "clicks": 0,
+      "position": null,
+      "compareTo": {
+        "start": "2026-11-26",
+        "end": "2026-12-09",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 8
+      },
+      "indexStatus": "GSC URL Inspection 2026-12-23：已提交並建立索引"
+    },
+    "resultNote": "改後 11 天 0 曝光；改前 14 天 1 次曝光（排名 8）、全期（9/1 起）6 次曝光 0 點擊。頁面仍在索引中，樣本太小看不出 title/description 改動效果，維持現狀，不回滾也不再改。"
   },
   {
     "date": "2026-12-10",
@@ -1336,6 +1371,133 @@
     "sideFix": "claude-code-lesson-4 內文 15 個內部連結帶舊 /ai-lecturer-bob/blog/ 前綴（production 404，8 個目標頁改 /blog/ 後皆 200），patch-article-content.mjs 偵測到會拒寫，同次改成 /blog/",
     "reviewDate": "2027-01-03",
     "indexingRequestedDate": "2026-12-20",
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2026-12-23",
+    "type": "a_indexing",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 302 個 /blog/ 網址重查，179 已提交並建立索引、63 已找到-目前尚未建立索引、54 Google 無法辨識的網址、6 已檢索-目前尚未建立索引",
+    "targets": [
+      {
+        "page": "/blog/codegraph-code-knowledge-graph/",
+        "url": "https://yanchen.app/blog/codegraph-code-knowledge-graph/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "CodeGraph 是什麼 / CodeGraph 安裝 / 程式碼知識圖譜 Claude Code",
+        "whySelected": "CodeGraph 安裝、核心指令與本機指令紀錄，官方 7 個 codebase benchmark 對照表（VS Code 少 81% tool call），CodeGraph vs grep vs LSP 比較，2 張圖；全站 /blog/ 已收錄頁內文 0 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-23",
+            "end": "2026-12-20",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "public/gsc-daily 全期此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/tokeneconomizer-claude-code-token-test/",
+            "url": "https://yanchen.app/blog/tokeneconomizer-claude-code-token-test/",
+            "field": "content（Firestore）",
+            "before": "「跟其他省 token 的做法差在哪？」表格列「Graphify、CodeGraph 這類知識圖」無連結",
+            "after": "CodeGraph 加連結 → /blog/codegraph-code-knowledge-graph/"
+          },
+          {
+            "page": "/blog/claude-code-ultracode-ultrathink/",
+            "url": "https://yanchen.app/blog/claude-code-ultracode-ultrathink/",
+            "field": "content（Firestore）",
+            "before": "Q2「開 ultracode 會很燒 token 嗎？」無連到 CodeGraph",
+            "after": "Q2 答案末加一句含連結「CodeGraph 程式碼知識圖譜」 → /blog/codegraph-code-knowledge-graph/"
+          }
+        ],
+        "topicPage": "/blog/topics/claude-code/ 已列出此文（tagMatchers 'Claude Code'），topics.ts 不改"
+      },
+      {
+        "page": "/blog/whisperx-word-timestamps-diarization/",
+        "url": "https://yanchen.app/blog/whisperx-word-timestamps-diarization/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "WhisperX 教學 / WhisperX 語者分離 / 字級時間戳 中文",
+        "whySelected": "M2 MacBook 純 CPU 實測 17.66 秒中文語音，86 個字全部拿到 start/end/score，pyannote 語者分離、中文對齊模型與 torchcodec 警告三個實際坑；全站已收錄頁內文 0 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-23",
+            "end": "2026-12-20",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "public/gsc-daily 全期此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/whisper-cpp-local-speech-to-text/",
+            "url": "https://yanchen.app/blog/whisper-cpp-local-speech-to-text/",
+            "field": "content（Firestore）",
+            "before": "「WhisperX 那類方案更適合」無站內連結",
+            "after": "句末加「我另外寫了 WhisperX 字級時間戳與語者分離實測」 → /blog/whisperx-word-timestamps-diarization/"
+          },
+          {
+            "page": "/blog/superpower-what-if-shorts-story-script-edge-tts/",
+            "url": "https://yanchen.app/blog/superpower-what-if-shorts-story-script-edge-tts/",
+            "field": "content（Firestore）",
+            "before": "「字幕和語音真的對得上嗎？」段只提 faster-whisper",
+            "after": "段末加一句含連結「WhisperX」 → /blog/whisperx-word-timestamps-diarization/"
+          }
+        ],
+        "topicPage": "無音訊類主題頁；首頁觀察期到 12-26 不動"
+      },
+      {
+        "page": "/blog/voicestudio-local-tts-voice-cloning-test/",
+        "url": "https://yanchen.app/blog/voicestudio-local-tts-voice-cloning-test/",
+        "coverageState": "已找到 - 目前尚未建立索引",
+        "targetQuery": "本機 TTS / ElevenLabs 替代 開源 / 聲音複製 中文",
+        "whySelected": "Windows 安裝 25 分鐘／13 GB 實測、151 字中文 RTX 4070 3 秒 vs CPU 56 秒、Whisper 回聽字元錯誤率 5–9%、15 秒參考音聲音複製音高 194 vs 195 Hz、OmniVoice 權重 CC-BY-NC 授權限制，3 張圖；全站已收錄頁內文 0 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-23",
+            "end": "2026-12-20",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "public/gsc-daily 全期此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/superpower-what-if-shorts-story-script-edge-tts/",
+            "url": "https://yanchen.app/blog/superpower-what-if-shorts-story-script-edge-tts/",
+            "field": "content（Firestore）",
+            "before": "edge-tts 發音問題段無延伸",
+            "after": "段末加一句含連結「VoiceStudio 本機 TTS 實測」 → /blog/voicestudio-local-tts-voice-cloning-test/"
+          },
+          {
+            "page": "/blog/whisper-cpp-local-speech-to-text/",
+            "url": "https://yanchen.app/blog/whisper-cpp-local-speech-to-text/",
+            "field": "content（Firestore）",
+            "before": "「也有很多包好圖形介面的工具可以選」無例子",
+            "after": "加「例如在本機跑、內建轉錄功能的 VoiceStudio」 → /blog/voicestudio-local-tts-voice-cloning-test/"
+          }
+        ],
+        "topicPage": "無音訊類主題頁；首頁觀察期到 12-26 不動"
+      }
+    ],
+    "publishMethod": "scripts/patch-article-content.mjs <slug> --apply（只更新 content + updateDate）；Firestore 寫入後 push 觸發 deploy",
+    "skipped": "首頁觀察期到 12-26 不動；12-17～12-20 的目標頁不當目標、14 天內改過內容的頁（12-17～12-20 的連結來源、personal-knowledge-base-obsidian-claude-code）不當連結來源；llm-token-counting-methods 內文帶舊 /ai-lecturer-bob/ 圖片前綴，patch 腳本會拒寫，不當來源；touchdesigner-rfid、threejs-low-poly-game-map 仍無同主題已收錄文章可自然連過去",
+    "reviewDate": "2027-01-06",
+    "indexingRequestedDate": null,
     "result": null,
     "resultNote": null
   }
