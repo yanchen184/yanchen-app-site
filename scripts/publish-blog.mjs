@@ -5294,30 +5294,31 @@ const posts = [
   },
   {
     slug: 'claude-code-i-have-adhd-skill-ab-test',
-    title: 'Claude Code i-have-adhd skill 實測：24 次中文 A/B，回答短 42%、第一行就給動作',
+    title: 'i-have-adhd skill 真的讓 Claude 回答更好用嗎？60 次中文 A/B：短 38%，盲評卻 39 比 48',
     metaDescription:
-      'i-have-adhd skill 中文實測：6 題開發題在 Claude Sonnet 跑 24 次 A/B，字數少 42%、結尾都給下一步。附 Claude Code 安裝指令、驗證方法與該抄哪 3 條規則。',
+      '用 Claude Code 2.1.351 重跑 i-have-adhd v0.5.0：6 題中文開發題各 5 次，回答短 38%，3 個模型盲評 90 票 39 比 48，部署教學輸 1 比 14，thinking 30/30 觸發讓每次費用多 52%。附腳本與原始數據。',
     excerpt:
-      'i-have-adhd 是 GitHub 近 6 萬星的 MIT 開源 skill，本體是一份 10 條規則的 SKILL.md，讓 Claude 第一行就給動作、步驟編號、不寫開場白。我用 6 題中文開發題跑 24 次 A/B，平均字數從 1578 降到 910、答案都還在——砍掉的是延伸內容，已經寫過輸出風格 CLAUDE.md 的人挑 3 條抄就好。',
+      'i-have-adhd 是 GitHub 6.7 萬星的 MIT 開源 skill，一份 10 條規則的 SKILL.md，讓 Claude 第一行就給動作。我們用 Claude Code 2.1.351 跑 60 次中文 A/B 加 90 票盲評：回答短 38%，修 bug 和事故時勝出，部署教學卻 1 比 14 落敗，每次費用還多 52%——適合救火時手動開，不適合 always-on。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'i-have-adhd', 'Claude Code Skill', 'Plugin', 'Prompt', 'CLAUDE.md', 'A/B 測試'],
+    tags: ['Claude Code', 'i-have-adhd', 'Claude Code Skill', 'Plugin', 'CLAUDE.md', 'A/B 測試', '盲評', '實測'],
     publishDate: '2026-11-01',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'i-have-adhd 裝了之後會自動生效嗎？',
-        a: '不會。SKILL.md 設了 disable-model-invocation: true，要在對話裡打 /i-have-adhd 才套用，之後整個 session 維持，說 stop adhd mode 或 normal mode 關掉。想每次自動套用，建立 ~/.claude/.i-have-adhd-always 旗標檔，plugin 的 SessionStart hook 會注入規則。',
+        q: 'i-have-adhd 讓回答變短，品質有變好嗎？',
+        a: '2026-12-23 用 Sonnet 5.5 跑 6 題各 5 次，再讓 haiku、sonnet、opus 盲評 90 票：沒掛 skill 拿 48 票、掛 skill 拿 39 票。修單一 bug 和外洩事故時 skill 贏，部署教學 1 比 14 輸，因為常見的坑被當成旁支砍掉。',
       },
       {
-        q: '回答變短，會不會漏掉重要內容？',
-        a: '我測的 6 題裡，修法和關鍵步驟兩組都一樣，少的是 AbortController、預防措施這類延伸。作者自己的英文評測 Correctness 也從 4.333 升到 4.524。想要完整背景就直接說「解釋給我聽」，skill 的破例條款會讓它講完整。',
+        q: '回答變短會比較省 tokens 嗎？',
+        a: '不會。字數少 38%，計費輸出 tokens 只少 9%：skill 讓 30 次回答全部觸發 thinking，沒掛時只有 10 次。加上每次多送 7,201 字元的規則，平均費用從 0.0128 美元變 0.0195 美元，多 52%。',
+      },
+      {
+        q: 'i-have-adhd 裝了之後會自動生效嗎？',
+        a: '不會。SKILL.md 設了 disable-model-invocation: true，要在對話裡打 /i-have-adhd 才套用。建立 ~/.claude/.i-have-adhd-always 旗標檔，plugin 的 SessionStart hook 才會每個 session 自動注入；依實測結果不建議開。',
       },
       {
         q: '已經有 CLAUDE.md 還需要裝嗎？',
-        a: '如果 CLAUDE.md 已經寫了結論先行、不寫開場白，規則 1 和 10 會重複。我的建議是不整包裝，把發送前自查、時間估算用分鐘、清單最多 5 項這三條抄進去。兩份規則同時載入、方向又相反時，模型的取捨比較難預測。',
-      },
-      {
-        q: '除了 Claude Code 還能用在哪些工具？',
-        a: '官方 INSTALL.md 列了 15 種，包括 Codex、Gemini CLI、GitHub Copilot、OpenCode、Cursor 等，規則都是同一份 SKILL.md。我這次只實測 Claude Code。',
+        a: '不用整包裝。值得抄的是三條：結尾給一個具體下一步、時間估算用分鐘、清單最多 5 項。壓掉旁支那條不建議抄，盲評輸掉的部署題和 Spring Boot 題都輸在它。',
       },
     ],
     featured: false,

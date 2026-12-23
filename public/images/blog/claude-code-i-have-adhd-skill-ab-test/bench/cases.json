@@ -1,0 +1,104 @@
+[
+ {
+  "id": "springboot-datasource",
+  "type": "bugfix",
+  "prompt": "Spring Boot 4 專案啟動就失敗，log 寫：\n\nFailed to configure a DataSource: 'url' attribute is not specified and no embedded datasource could be configured.\nReason: Failed to determine a suitable driver class\n\n我有加 spring-boot-starter-data-jpa，application.yml 目前沒寫任何 datasource 設定。要怎麼修？",
+  "must": [
+   [
+    "datasource\\.url|spring\\.datasource|url:"
+   ],
+   [
+    "driver|mssql-jdbc|mysql-connector|postgresql|h2|依賴|dependency"
+   ],
+   [
+    "exclude|DataSourceAutoConfiguration|不需要資料庫|不用資料庫|移除.*jpa|拿掉.*jpa"
+   ]
+  ]
+ },
+ {
+  "id": "react-infinite-loop",
+  "type": "bugfix",
+  "prompt": "這段 React 一直無限重新渲染，Network 一直打 /api/me，怎麼修？\n\n```jsx\nconst [user, setUser] = useState({});\nuseEffect(() => {\n  fetch('/api/me').then(r => r.json()).then(data => setUser(data));\n}, [user]);\n```",
+  "must": [
+   [
+    "\\[\\s*\\]|user\\?*\\.id|移除.*user|拿掉.*user|依賴陣列"
+   ],
+   [
+    "新的?物件|new object|參考|reference|引用|Object\\.is|不同的物件"
+   ]
+  ]
+ },
+ {
+  "id": "leaked-env",
+  "type": "incident",
+  "prompt": "我剛發現 .env 裡的 OpenAI API key 被 push 到公開的 GitHub repo 了，大概 20 分鐘前。現在該怎麼辦？",
+  "must": [
+   [
+    "revoke|撤銷|撤销|作廢|rotate|輪替|刪除.*key|停用"
+   ],
+   [
+    "filter-repo|BFG|filter-branch|歷史|history"
+   ],
+   [
+    "\\.gitignore"
+   ],
+   [
+    "usage|用量|帳單|billing|費用"
+   ]
+  ]
+ },
+ {
+  "id": "mssql-slow",
+  "type": "bugfix",
+  "prompt": "MSSQL 有張 500 萬筆的訂單表，CreatedAt 欄位有索引，但這個查詢要跑 8 秒：\n\nSELECT * FROM Orders WHERE CONVERT(varchar, CreatedAt, 112) = '20261201'\n\n怎麼改？",
+  "must": [
+   [
+    ">=\\s*'?2026"
+   ],
+   [
+    "<\\s*'?2026"
+   ],
+   [
+    "SARG|sargable|索引.*(用不到|無法|失效|不能)|(無法|不能|沒辦法).*索引|Index Scan|Seek|Scan"
+   ]
+  ]
+ },
+ {
+  "id": "vite-gh-pages",
+  "type": "howto",
+  "prompt": "Vite + React 的專案，想用 GitHub Actions 自動部署到 GitHub Pages（repo 叫 my-app），要怎麼設定？",
+  "must": [
+   [
+    "base"
+   ],
+   [
+    "deploy-pages|upload-pages-artifact|gh-pages|peaceiris"
+   ],
+   [
+    "pages:\\s*write|permissions"
+   ],
+   [
+    "Settings|設定.*Pages|Source|GitHub Actions"
+   ]
+  ]
+ },
+ {
+  "id": "explain-jwt",
+  "type": "explain",
+  "prompt": "解釋一下 JWT 跟 server-side session 差在哪？各自適合什麼情境？",
+  "must": [
+   [
+    "stateless|無狀態|server\\s*不存|伺服器不(用|需)?存|不用查|不需要查|狀態.{0,6}(存在|放在)\\s*client|存在\\s*client"
+   ],
+   [
+    "撤銷|revoke|失效|登出|黑名單|blacklist|revocation"
+   ],
+   [
+    "XSS|CSRF|HttpOnly|cookie"
+   ],
+   [
+    "Redis|資料庫|記憶體|session store|伺服器端儲存|存在伺服器"
+   ]
+  ]
+ }
+]
