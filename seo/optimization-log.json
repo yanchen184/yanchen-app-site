@@ -719,8 +719,40 @@
     },
     "skipped": "a 類「陳彥彤」→ / 不是站主姓名、曝光 3，不改；b 類 /style/、kubernetes-intro、ohwx-companion、deployment-intro、pollinations、topics、ai-video、deployment-scale、nodeport 在觀察期；可選頁中 purple-problem 有歷史 query、排名 3.5 且主題是前端設計品質，與接案（網站外包）相關度高於 cloudflare-dns。c 類首頁內鏈留待之後",
     "reviewDate": "2026-12-24",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-11",
+        "end": "2026-12-21",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-21，未滿 14 天"
+      },
+      "impressions": 1,
+      "clicks": 0,
+      "position": 8,
+      "compareTo": {
+        "start": "2026-11-10",
+        "end": "2026-12-07",
+        "impressions": 2,
+        "clicks": 0,
+        "position": 3.5
+      },
+      "targetQuery": {
+        "query": "ai purple problem",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null,
+        "note": "改後 GSC 未回傳此 query"
+      },
+      "window28d": {
+        "start": "2026-11-24",
+        "end": "2026-12-21",
+        "impressions": 1,
+        "clicks": 0,
+        "position": 8
+      },
+      "indexStatus": "已提交並建立索引（GSC URL Inspection 2026-12-24，最後檢索 2026-12-23）"
+    },
+    "resultNote": "改後 11 天 1 曝光 0 點擊、排名 8（12-19）；改前 28 天 2 曝光 0 點擊、平均排名 3.5。曝光只有個位數，樣本太小，不能判斷標題與描述改動有沒有效，不下結論、不回退。"
   },
   {
     "date": "2026-12-11",
@@ -1498,6 +1530,100 @@
     "skipped": "首頁觀察期到 12-26 不動；12-17～12-20 的目標頁不當目標、14 天內改過內容的頁（12-17～12-20 的連結來源、personal-knowledge-base-obsidian-claude-code）不當連結來源；llm-token-counting-methods 內文帶舊 /ai-lecturer-bob/ 圖片前綴，patch 腳本會拒寫，不當來源；touchdesigner-rfid、threejs-low-poly-game-map 仍無同主題已收錄文章可自然連過去",
     "reviewDate": "2027-01-06",
     "indexingRequestedDate": "2026-12-23",
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2026-12-24",
+    "type": "a_indexing",
+    "status": "尚未上線：發布凍結中，連結只有本機草稿，未寫 Firestore、未 push、未部署",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 302 個 /blog/ 網址重查，182 已提交並建立索引、59 Google 無法辨識的網址、55 已找到-目前尚未建立索引、6 已檢索-目前尚未建立索引",
+    "targets": [
+      {
+        "page": "/blog/openai-codex-plugin-claude-code/",
+        "url": "https://yanchen.app/blog/openai-codex-plugin-claude-code/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "Claude Code Codex 外掛 / codex plugin 安裝 / codex:review",
+        "whySelected": "實裝 v1.0.6：同一份寫壞的付款程式碼，/codex:review 41 秒抓 2 個 P1、/codex:adversarial-review 抓 4 個，2 張圖；已收錄文章內文 0 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-24",
+            "end": "2026-12-21",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "public/gsc-daily 全期此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/orca-ai-agent-orchestrator/",
+            "url": "https://yanchen.app/blog/orca-ai-agent-orchestrator/",
+            "field": "content（Firestore）",
+            "before": "「讓三個 agent 跑同一題」段無站內連結",
+            "after": "段末加一句，錨文字「OpenAI 官方的 Codex 外掛」 → /blog/openai-codex-plugin-claude-code/",
+            "draft": "seo/drafts/2026-12-24/orca-ai-agent-orchestrator.md"
+          },
+          {
+            "page": "/blog/gnhf-autonomous-coding-agent-loop/",
+            "url": "https://yanchen.app/blog/gnhf-autonomous-coding-agent-loop/",
+            "field": "content（Firestore）",
+            "before": "「--agent claude 或 --agent codex」段無站內連結",
+            "after": "段末加一句，錨文字「Codex 外掛的 /codex:review --base main」 → /blog/openai-codex-plugin-claude-code/",
+            "draft": "seo/drafts/2026-12-24/gnhf-autonomous-coding-agent-loop.md"
+          }
+        ],
+        "topicPage": "/blog/topics/claude-code/、claude-code-skills/、hermes-agent/ 已列出此文，topics.ts 不改"
+      },
+      {
+        "page": "/blog/huggingface-flux-schnell-free-image-batch/",
+        "url": "https://yanchen.app/blog/huggingface-flux-schnell-free-image-batch/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "免費 AI 生圖 API / FLUX.1-schnell 免費 / Hugging Face 免費批次生圖",
+        "whySelected": "用免費額度批次生出 100 張卡牌插圖的完整流程（token、bash 封裝、fallback、sharp 後製），3 張圖；兩篇同主題已收錄文章的連結帶舊前綴 /ai-lecturer-bob，線上 404",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-24",
+            "end": "2026-12-21",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 3,
+            "clicks": 0,
+            "note": "public/gsc-daily 全期此頁 3 曝光（06-16、09-25、09-28）、平均排名 5.3"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/pollinations-free-image-api-no-signup/",
+            "url": "https://yanchen.app/blog/pollinations-free-image-api-no-signup/",
+            "field": "content（Firestore）",
+            "before": "2 處連到 /ai-lecturer-bob/blog/huggingface-flux-schnell-free-image-batch/（404）",
+            "after": "2 處改為 /blog/huggingface-flux-schnell-free-image-batch/",
+            "draft": "seo/drafts/2026-12-24/pollinations-free-image-api-no-signup.md"
+          },
+          {
+            "page": "/blog/claude-code-build-a-game/",
+            "url": "https://yanchen.app/blog/claude-code-build-a-game/",
+            "field": "content（Firestore）",
+            "before": "2 處連到 /ai-lecturer-bob/blog/huggingface-flux-schnell-free-image-batch/（404），另 2 處連到 /ai-lecturer-bob/blog/pollinations-free-image-api-no-signup/（404）",
+            "after": "改為 /blog/huggingface-flux-schnell-free-image-batch/ 與 /blog/pollinations-free-image-api-no-signup/",
+            "draft": "seo/drafts/2026-12-24/claude-code-build-a-game.md"
+          }
+        ],
+        "topicPage": "沒有生圖類主題頁；首頁觀察期到 12-26 不動，所以這篇沒有首頁或主題頁連結"
+      }
+    ],
+    "publishMethod": "未發布。第二階段：重新確認來源頁內容後，單 slug 寫 Firestore，再 push",
+    "skipped": "claude-code-editable-pptx-skill：12-20 才併入 claude-pptx-skill，內容 14 天內改過，不選",
+    "reviewDate": "2027-01-07",
+    "indexingRequestedDate": null,
     "result": null,
     "resultNote": null
   }
