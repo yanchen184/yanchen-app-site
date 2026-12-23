@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山海經神獸分鏡產生器 v2｜15 秒一鏡到底</title>
+<meta name="description" content="選一隻《山海經》神獸，得到 15 秒一鏡到底的分鏡、每一拍的人物高度、中英 prompt、原文出處與版本異文。">
+<style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--sub:#66625a;--line:#dedad1;--accent:#b23a26;--on:#fff;--soft:#f0ede6;font:100%/1.55 system-ui,"Noto Sans TC",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#161513;--card:#211f1c;--ink:#f1eee7;--sub:#aba59a;--line:#3a3732;--accent:#f0836d;--on:#1c1210;--soft:#2b2824}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:70rem;margin:auto;padding:1.5rem 1rem 4rem}
+h1{font-size:clamp(1.6rem,4.5vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:.5rem 0}
+h2{font-size:1.2rem;line-height:1.3;margin:0 0 .75rem}
+p{margin:.4rem 0}.sub{color:var(--sub)}
+.grid{display:grid;gap:1rem;margin-top:1rem}
+.grid>*{min-width:0}
+@media(min-width:52rem){.grid{grid-template-columns:19rem 1fr}.wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem}
+label.f{display:block;font-size:.9rem;color:var(--sub);margin:.7rem 0 .2rem}
+select,button{font:inherit;color:inherit;min-height:2.75rem;border-radius:.65rem;border:1px solid var(--line);background:var(--soft);padding:.4rem .75rem;touch-action:manipulation}
+select{width:100%}
+button{cursor:pointer;transition:transform 100ms ease-out}button:active{transform:scale(.97)}
+button.main{background:var(--accent);color:var(--on);border-color:transparent;font-weight:600}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stage{display:grid;gap:1rem;grid-template-columns:minmax(0,17.5rem) minmax(0,1fr);align-items:start}
+@media(max-width:34rem){.stage{grid-template-columns:1fr}.stage>svg{max-width:13rem;margin:auto}}
+.stage>svg{width:100%;height:auto;border-radius:.8rem;display:block}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+input[type=range]{width:100%;height:2.75rem;accent-color:var(--accent);touch-action:pan-y}
+.now{font-size:1.5rem;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:500;white-space:nowrap}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.on td{background:var(--soft)}
+blockquote{margin:.3rem 0;font-family:"Noto Serif TC","Songti TC",PMingLiU,serif;font-size:1.15rem;line-height:1.8}
+.trait{display:flex;gap:.6rem;align-items:center;min-height:2.75rem;cursor:pointer}
+.trait input{width:1.25rem;height:1.25rem;accent-color:var(--accent)}
+.tag{font-size:.82rem;color:var(--sub)}
+.prompt{border:1px solid var(--line);border-radius:.8rem;padding:.8rem;margin:.75rem 0}
+.prompt pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:.5rem 0 0;font:.88rem/1.6 ui-monospace,Consolas,monospace}
+.prompt .row{justify-content:space-between}
+.poem{white-space:pre-line}
+a{color:var(--accent)}
+@media(prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="sub">神獸短片分鏡工具 v2</p>
+<h1>山海經神獸分鏡產生器</h1>
+<p>人物高度的四條曲線，來自我們逐格量過的 10 支巨獸短片。先拖時間軸看比例，再複製 prompt。prompt 裡的百分比是目標值，生圖工具會不會照做還沒驗證，生完請自己量。</p>
+<div class="grid">
+<section class="card" aria-label="設定">
+<label class="f" for="beast">神獸</label><select id="beast"></select>
+<label class="f" for="look">外形</label><select id="look"><option value="canon">照原文畫</option><option value="pop">大眾化外形</option></select>
+<label class="f" for="place">場景</label><select id="place"></select>
+<label class="f" for="twist">結局</label><select id="twist"></select>
+<label class="f" for="curve">人物放大的方式</label><select id="curve"></select>
+<label class="f" for="mode">拍法</label><select id="mode"><option value="one">15 秒一鏡到底</option><option value="seg">3 段各 5 秒接起來</option><option value="six">舊版 6 鏡 20 秒</option></select>
+<label class="f" for="robe">人物衣色</label><select id="robe"></select>
+</section>
+<section class="card" aria-label="比例預覽">
+<h2>比例預覽</h2>
+<div class="stage">
+<svg id="view" viewBox="0 0 180 320" role="img" aria-label="巨獸與人物比例示意圖"></svg>
+<div>
+<p class="now" id="now" aria-live="off"></p>
+<p id="beatnow"></p>
+<input id="time" type="range" min="0" max="15" step="0.1" value="0" aria-label="影片秒數">
+<div class="row"><button class="main" id="play">播放 15 秒</button></div>
+<p class="sub">輪廓只示意大小，不代表神獸長相。「腳出畫」之後的大小是我們往後推的。</p>
+<p class="sub" id="curvenote"></p>
+</div></div>
+</section>
+<section class="card wide" id="beats"></section>
+<section class="card wide" id="source"></section>
+<section class="card wide" id="prompts"></section>
+<section class="card wide" id="copybox"></section>
+</div>
+<p class="sub" id="status" role="status"></p>
+</main>
+<script>
+/*CORE*/
+const WS = "https://zh.wikisource.org/wiki/%E5%B1%B1%E6%B5%B7%E7%B6%93/";
+const BEASTS = {
+  kaiming:{name:"開明獸",en:"Kaiming Beast",book:"海內西經",at:"昆侖",atEn:"Kunlun",
+    text:"昆侖南淵深三百仞。開明獸身大類虎而九首，皆人面，東嚮立昆侖上。",
+    variant:"古騰堡版「昆侖」作「崙」、「東嚮」作「東向」，外形描述相同。",
+    canon:"a colossal tiger-bodied guardian with nine human-faced heads, standing and facing east",
+    pop:"a colossal white shaggy guardian beast with a wolf-like face and rust-brown markings",
+    traits:[["身大類虎",0],["九個頭",0],["每張都是人臉",0],["面向東站立",0]]},
+  luwu:{name:"陸吾",en:"Luwu",book:"西山經",at:"昆侖之丘",atEn:"the hill of Kunlun",
+    text:"其神狀虎身而九尾，人面而虎爪；是神也，司天之九部及帝之囿時。",
+    variant:"郭璞注說牠就是「肩吾」。",
+    canon:"a giant tiger-bodied deity with nine tails, a solemn human face and tiger claws",
+    pop:"a giant striped tiger spirit with nine flowing tails glowing faintly gold",
+    traits:[["虎身",1],["九條尾巴",1],["人臉",0],["虎爪",1]]},
+  yingzhao:{name:"英招",en:"Yingzhao",book:"西山經",at:"槐江之山",atEn:"Mount Huaijiang",
+    text:"實惟帝之平圃，神英招司之，其狀馬身而人面，虎文而鳥翼，徇于四海，其音如榴。",
+    variant:"郭璞注「招，音韶」，所以念「英韶」。",
+    canon:"a towering horse-bodied deity with a calm human face, tiger stripes and vast bird wings",
+    pop:"a towering winged white horse with tiger stripes",
+    traits:[["馬身",1],["人臉",0],["老虎斑紋",1],["鳥翼",1]]},
+  dijiang:{name:"帝江",en:"Dijiang",book:"西山經",at:"天山",atEn:"the Heavenly Mountain",
+    text:"有神焉，其狀如黃囊，赤如丹火，六足四翼，渾敦無面目，是識歌舞，實為帝江也。",
+    variant:"古騰堡版作「赤如丹水」「渾敦無而目」；後者對照維基文庫的「無面目」，看起來是錄入錯字。",
+    canon:"a huge faceless yellow sack-like deity glowing red as cinnabar fire, six legs and four wings",
+    pop:"a huge round glowing creature like a floating lantern, six small legs, four translucent wings, faceless",
+    traits:[["像黃色的囊袋",0],["紅得像丹火",0],["六隻腳",1],["四隻翅膀",1],["沒有臉",1]]},
+  jiuwei:{name:"九尾狐",en:"Nine-tailed Fox",book:"南山經",at:"青丘之山",atEn:"the Green Hills",
+    text:"有獸焉，其狀如狐而九尾，其音如嬰兒，能食人；食者不蠱。",
+    variant:"原文寫牠會吃人，沒有寫毛色。白色是後人的畫法。",
+    canon:"an enormous wild fox with nine tails",
+    pop:"an enormous snow-white fox with nine luminous tails",
+    traits:[["像狐狸",1],["九條尾巴",1]]},
+  zhuyin:{name:"燭陰",en:"Zhuyin, the Torch Dragon",book:"海外北經",at:"鍾山",atEn:"Mount Zhong",
+    text:"鍾山之神名曰燭陰，視為晝，瞑為夜，吹為冬，呼為夏，不飲，不食，不息，息為風，身長千里。……其為物，人面，蛇身，赤色，居鍾山下。",
+    variant:"〈大荒北經〉另有一段寫牠在章尾山，稱「燭九陰」「燭龍」，並多出「直目正乘」。",
+    canon:"a crimson serpent of immense length with a vast human face",
+    pop:"a crimson serpent dragon coiled around the mountain range with glowing eyes",
+    traits:[["人臉",0],["蛇身",1],["紅色",1],["身長千里",1]]}
+};
+const PLACES = {
+  gate:{zh:"山門長階",en:"an ancient temple gate with long stone stairs and old pines",open:["山門寂靜，松風穿過長階。","The mountain gate lies silent; wind moves through old pines."]},
+  snow:{zh:"雪原古道",en:"a snowy plateau road lined with weathered stone pillars",open:["雪落無聲，古道只剩一行腳印。","Snow falls without a sound; one line of footprints marks the road."]},
+  sea:{zh:"海上石橋",en:"a long stone bridge over a misty sea at dawn",open:["潮聲很遠，石橋伸進霧裡。","The tide is distant; the stone bridge disappears into fog."]},
+  forest:{zh:"竹林深處",en:"a towering bamboo forest with shafts of light",open:["竹影搖晃，林中只聽見呼吸。","Bamboo shadows sway; you hear only your own breath."]}
+};
+const TWISTS = {
+  meet:{zh:"它是來見你的",line:["它不是來攔路的。\n它是來見你的。","It did not come to bar your way.\nIt came to see you."],act:"It lowers its head until its face is level with the traveler, and holds still."},
+  guide:{zh:"它是來帶路的",line:["它不是來驅趕你的。\n它是來為你引路的。","It did not come to drive you away.\nIt came to show you the way."],act:"It lowers its head to the traveler, then slowly turns its gaze toward the clearing mist."},
+  old:{zh:"它等了你很久",line:["它不是偶然出現。\n它在這裡，等了你很久。","It did not appear by chance.\nIt has been waiting for you."],act:"It lowers its head and slowly closes its eyes; the traveler reaches out a hand."}
+};
+const TIMES = [0,2,4,6,8,10,12,14];
+const CURVES = {
+  median:{zh:"10 支的中位數",h:[5.5,7.3,10.3,13,16,23.5,null,null],tail:[42,60],note:"10 支每 2 秒取一次中位數。第 12 秒起，至少一半的片腳已經出畫。"},
+  rush:{zh:"慢熱後急推（白狼型）",h:[3,4,6,9.5,13.5,38,60,null],tail:[72],note:"前 8 秒人只從 3% 長到 13.5%，8 到 10 秒一口氣推到 38%。"},
+  early:{zh:"前段就推近（黑鱗龍型）",h:[7,10,19,29,32,32,32,null],tail:[40],note:"前 6 秒推到 29%，後面停住，把戲留給巨獸的動作。"},
+  hold:{zh:"幾乎不推近（神鳥型）",h:[9.5,10,12,12.5,14,15,13.5,14],tail:[],note:"人物一直維持在 10–15%。10 支裡只有 1 支這樣拍。"}
+};
+const ROBES = {red:["紅","red"],white:["白","white"],orange:["橘粉披風","pale robe with an orange-pink cape"]};
+const STYLE = "cinematic, epic scale contrast, volumetric mist, soft god rays, muted earthy palette, photoreal, 35mm film grain, eastern fantasy, vertical 9:16";
+const BEATS = [[0,2,"巨獸已經在畫面裡，隔著霧"],[2,6,"霧散開，巨獸往前走"],[6,10,"鏡頭往人物推近"],[10,12,"巨獸低頭"],[12,15,"對望，停住"]];
+const SIX = [["遠景・固定",3],["中景・人物背影",3],["大遠景・巨影奔來",4],["低角度・停步",3],["特寫・低頭對望",4],["遠景・餘韻",3]];
+
+function points(curve){
+  const c = CURVES[curve]; let k = 0;
+  return TIMES.map((t,i) => c.h[i] === null ? {t,v:c.tail[k++],cut:true} : {t,v:c.h[i],cut:false});
+}
+function heightAt(curve, t){
+  const p = points(curve), last = p[p.length-1];
+  if (t >= last.t) return {v:last.v,cut:last.cut};
+  const i = p.findIndex(q => q.t > t), a = p[i-1], b = p[i];
+  return {v:a.v+(b.v-a.v)*(t-a.t)/(b.t-a.t),cut:a.cut};
+}
+function sizeText(curve, t){
+  const h = heightAt(curve, t);
+  return h.cut ? "腳出畫" : (Math.round(h.v*10)/10)+"%";
+}
+function sizeEn(curve, t){
+  const h = heightAt(curve, t);
+  return h.cut ? "is framed from the waist up, feet out of frame" : `is about ${Math.round(h.v)}% of the frame height`;
+}
+function build(o){
+  const b = BEASTS[o.beast], p = PLACES[o.place], t = TWISTS[o.twist], c = o.curve;
+  const who = `a lone traveler in a ${ROBES[o.robe][1]}${o.robe === "orange" ? "" : " robe"}, seen from behind`;
+  const first = `Vertical 9:16 film still of ${b[o.look]}, already visible but veiled by mist, towering over ${p.en}. At the bottom of the frame, ${who}, ${sizeEn(c,0).replace("is ","")}. ${STYLE}`;
+  const acts = [
+    `The beast is already in frame, half hidden by mist. The traveler ${sizeEn(c,0)}.`,
+    `Mist thins and the beast steps forward; dust drifts at its feet. By 6s the traveler ${sizeEn(c,6)}.`,
+    `${c === "hold" ? "The camera drifts sideways and keeps its distance" : "The camera pushes in toward the traveler"}. By 10s the traveler ${sizeEn(c,10)}.`,
+    `The beast lowers its head toward the traveler. By 12s the traveler ${sizeEn(c,12)}.`,
+    `${t.act} Hold the frame to the end.`
+  ];
+  const beats = BEATS.map(([a,z,zh],i) => ({from:a,to:z,zh,start:sizeText(c,a),end:sizeText(c,Math.min(z,14)),en:acts[i]}));
+  let prompts;
+  if (o.mode === "one") prompts = [["起始畫面（生圖）",first],["15 秒動作（圖生影片）",`One continuous shot, no cuts, 15 seconds.\n`+beats.map(x=>`[${x.from}-${x.to}s] ${x.en}`).join("\n")]];
+  else if (o.mode === "seg") prompts = [["起始畫面（生圖）",first],
+    ["第 1 段・0–5 秒",`Continuous shot, no cuts, 5 seconds. ${acts[0]} Mist thins and the beast steps forward. End with the traveler at ${sizeText(c,5).replace("腳出畫","waist-up framing")} of the frame height.`],
+    ["第 2 段・5–10 秒（用第 1 段最後一格當起始畫面）",`Continuous shot, no cuts, 5 seconds. ${acts[2]}`],
+    ["第 3 段・10–15 秒（用第 2 段最後一格當起始畫面）",`Continuous shot, no cuts, 5 seconds. ${acts[3]} ${acts[4]}`]];
+  else {
+    const cam = ["Wide establishing shot, static camera, no beast yet",`Medium shot of ${who}; small stones tremble on the ground`,`Extreme wide shot, ${b[o.look]} charging out of the fog`,`Low angle, ${b[o.look]} stopping right before ${who}`,`Close-up, ${b[o.look]} lowering its head to eye level with the traveler`,"Wide shot, both silhouettes in the mist, camera pulling back"];
+    prompts = SIX.map(([zh,s],i) => [`第 ${i+1} 鏡・${zh}（${s} 秒）`,`${cam[i]}, ${p.en}. ${STYLE}`]);
+  }
+  const zh = `${p.open[0]}\n巨影立在${b.at}的霧裡，低頭看你。\n${t.line[0]}`;
+  const en = `${p.open[1]}\nA vast shadow stands in the mist of ${b.atEn} and looks down at you.\n${t.line[1]}`;
+  const cite = `出處：《山海經・${b.book}》「${b.text}」`;
+  const kept = b.traits.filter(x => o.look === "canon" || x[1]).length;
+  return {b,p,t,beats,prompts,zh,en,cite,kept,total:b.traits.length,url:WS+encodeURIComponent(b.book),seconds:o.mode==="six"?20:15};
+}
+/*END*/
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fill = (id,obj,f) => { $(id).innerHTML = Object.entries(obj).map(([k,v]) => `<option value="${k}">${esc(f(v))}</option>`).join(""); };
+fill("beast",BEASTS,b=>`${b.name}（${b.book}）`); fill("place",PLACES,p=>p.zh); fill("twist",TWISTS,t=>t.zh); fill("curve",CURVES,c=>c.zh); fill("robe",ROBES,r=>r[0]);
+const ids = ["beast","look","place","twist","curve","mode","robe"];
+const opts = () => Object.fromEntries(ids.map(i => [i,$(i).value]));
+const COLORS = {red:"#c0392b",white:"#f4f1ea",orange:"#e58a6a"};
+
+function draw(){
+  const t = +$("time").value, o = opts(), h = heightAt(o.curve,t);
+  const px = h.v*3.2, zoom = 1 + Math.min(h.v,60)/75, clear = Math.min(1,.35+t/9);
+  const foot = h.cut ? 330+px*.25 : 296;
+  const head = 95 + Math.max(0,Math.min(1,(t-9)/3))*50;
+  $("view").innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fa0a6"/><stop offset="1" stop-color="#ddd6c6"/></linearGradient></defs>
+  <rect width="180" height="320" fill="url(#g)"/>
+  <g fill="#37413f" opacity="${clear.toFixed(2)}" transform="translate(${(90-90*zoom).toFixed(1)} ${(250-250*zoom).toFixed(1)}) scale(${zoom.toFixed(3)})">
+  <ellipse cx="90" cy="130" rx="52" ry="62"/><rect x="46" y="150" width="24" height="112" rx="10"/><rect x="110" y="150" width="24" height="112" rx="10"/>
+  <ellipse cx="90" cy="${head}" rx="30" ry="34"/><path d="M64 ${head-18}l-4-30 22 16zM116 ${head-18}l4-30-22 16z"/>
+  <g fill="#f3e3b0"><ellipse cx="79" cy="${head}" rx="4" ry="2.4"/><ellipse cx="101" cy="${head}" rx="4" ry="2.4"/></g></g>
+  <rect y="262" width="180" height="58" fill="#cfc7b4"/>
+  <g transform="translate(112 ${foot})"><path d="M0 ${-px*.86}L${px*.2} 0H${-px*.2}Z" fill="${COLORS[o.robe]}" stroke="#222" stroke-width=".4"/><circle cy="${-px*.9}" r="${px*.1}" fill="#1d1a18"/></g>`;
+  $("now").textContent = `${t.toFixed(1)} 秒・人物 ${h.cut ? "腳出畫" : h.v.toFixed(1)+"%"}`;
+  const i = BEATS.findIndex(b => t < b[1]), k = i < 0 ? BEATS.length-1 : i;
+  $("beatnow").textContent = BEATS[k][2];
+  document.querySelectorAll("#beats tr[data-k]").forEach(r => r.classList.toggle("on",+r.dataset.k===k));
+}
+function render(){
+  const o = opts(), d = build(o);
+  $("curvenote").textContent = CURVES[o.curve].note;
+  $("beats").innerHTML = `<h2>15 秒的五拍</h2><div class="scroll"><table><thead><tr><th>秒數</th><th>畫面</th><th>人物高度</th></tr></thead><tbody>${d.beats.map((x,i)=>`<tr data-k="${i}"><td class="n">${x.from}–${x.to}</td><td>${esc(x.zh)}</td><td class="n">${x.start===x.end?x.start:x.start+" → "+x.end}</td></tr>`).join("")}</tbody></table></div>${o.mode==="six"?'<p class="sub">你選了舊版 6 鏡，下方 prompt 是 6 鏡版；五拍只供對照。</p>':""}`;
+  $("source").innerHTML = `<h2>${esc(d.b.name)}的原文</h2><blockquote>${esc(d.b.text)}</blockquote><p>《山海經・${esc(d.b.book)}》，<a href="${d.url}" target="_blank" rel="noopener">維基文庫</a></p><p class="sub">版本與註解：${esc(d.b.variant)}</p>
+  <h2 style="margin-top:1rem">生完圖，逐項勾</h2><p>${o.look==="canon"?`原文寫了 ${d.total} 個特徵，prompt 全部放進去了。`:`大眾化外形保留原文 ${d.total} 個特徵裡的 ${d.kept} 個。發片時建議寫「改編自」。`}</p>
+  ${d.b.traits.map(x=>`<label class="trait"><input type="checkbox"><span>${esc(x[0])}${o.look==="pop"&&!x[1]?' <span class="tag">（這個外形沒有照原文）</span>':""}</span></label>`).join("")}`;
+  $("prompts").innerHTML = `<h2>Prompt（共 ${d.seconds} 秒）</h2>${d.prompts.map(([n,s])=>`<div class="prompt"><div class="row"><b>${esc(n)}</b><button data-copy>複製</button></div><pre>${esc(s)}</pre></div>`).join("")}`;
+  $("copybox").innerHTML = `<h2>雙語文案</h2>${[["中文",d.zh],["英文",d.en],["出處",d.cite]].map(([n,s])=>`<div class="prompt"><div class="row"><b>${n}</b><button data-copy>複製</button></div><pre>${esc(s)}</pre></div>`).join("")}`;
+  draw();
+}
+let raf = 0, base = 0;
+function stop(){ cancelAnimationFrame(raf); raf = 0; $("play").textContent = "播放 15 秒"; }
+function tick(now){
+  const t = (now-base)/1000; $("time").value = Math.min(15,t); draw();
+  if (t < 15) raf = requestAnimationFrame(tick); else stop();
+}
+$("play").onclick = () => {
+  if (raf) return stop();
+  const from = +$("time").value >= 15 ? 0 : +$("time").value;
+  base = performance.now()-from*1000; $("play").textContent = "暫停"; raf = requestAnimationFrame(tick);
+};
+$("time").addEventListener("pointerdown",stop); $("time").oninput = () => { if (raf) stop(); draw(); };
+ids.forEach(i => { $(i).onchange = render; });
+document.addEventListener("click",async e => {
+  const btn = e.target.closest("[data-copy]"); if (!btn) return;
+  const pre = btn.closest(".prompt").querySelector("pre");
+  try { await navigator.clipboard.writeText(pre.textContent); btn.textContent = "已複製"; }
+  catch { const r = document.createRange(); r.selectNodeContents(pre); const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = "已選取，請按 Ctrl+C"; }
+  setTimeout(() => { btn.textContent = "複製"; },1600);
+});
+render();
+</script>
+</body>
+</html>
