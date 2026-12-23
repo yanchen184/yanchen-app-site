@@ -4,7 +4,8 @@
  * Client SDK 跑在 Node（Astro build 環境）。Firestore `bob_blog_posts`
  * collection 設計為 public read，無需 service account。
  *
- * Fallback：Firestore 失敗時，讀取 `src/data/blogPosts.ts` 靜態陣列。
+ * 本機：Firestore 失敗時，讀取 `src/data/staticPosts.ts` 靜態陣列。
+ * CI：Firestore 失敗或篇數低於 MIN_CI_POSTS 時拋錯，讓 build 失敗。
  */
 
 import { initializeApp, getApps } from 'firebase/app';
@@ -31,6 +32,11 @@ const firebaseConfig = {
 };
 
 const POSTS_COLLECTION = 'bob_blog_posts';
+
+/** GitHub Actions 會設定 CI=true。 */
+const IS_CI = process.env.CI === 'true';
+/** CI build 可接受的最少已發布篇數，低於此數不部署。 */
+const MIN_CI_POSTS = 200;
 
 /**
  * 部落格文章（build-time 靜態資料結構）
@@ -144,7 +150,9 @@ export async function getListedPosts(): Promise<BlogPost[]> {
  * 過濾條件：published=true AND publishDate <= today
  * （未來日的文章不會出現在前台，靠 daily cron rebuild 自動上線）
  *
- * Fallback 順序：
+ * CI：讀取失敗或少於 MIN_CI_POSTS 篇就拋錯，不使用靜態 fallback。
+ *
+ * 本機 fallback 順序：
  *   1. Firestore 拉到合格文章
  *   2. Firestore 為空 / 全為未來排程 → 靜態 fallback（同樣套 publishDate 過濾）
  *   3. Firestore 失敗 → 靜態 fallback（不讓 build 掛掉）
@@ -165,7 +173,7 @@ export async function getAllPublishedPosts(): Promise<BlogPost[]> {
     const posts = allPosts.filter((p) => p.publishDate && p.publishDate <= today);
     const scheduled = allPosts.length - posts.length;
 
-    if (posts.length === 0) {
+    if (!IS_CI && posts.length === 0) {
       console.warn('[firestore] bob_blog_posts 為空（或全為未來排程），使用靜態 fallback');
       cache = withCoverImages(
         staticPosts.filter((p) => p.publishDate && p.publishDate <= today),
@@ -197,6 +205,10 @@ export async function getAllPublishedPosts(): Promise<BlogPost[]> {
     unique.sort((a, b) => (a.publishDate < b.publishDate ? 1 : -1));
     const dupes = posts.length - unique.length;
 
+    if (IS_CI && unique.length < MIN_CI_POSTS) {
+      throw new Error(`只讀到 ${unique.length} 篇已發布文章，低於 CI 下限 ${MIN_CI_POSTS} 篇`);
+    }
+
     if (scheduled > 0 || dupes > 0) {
       console.log(`[firestore] 載入 ${unique.length} 篇文章（${scheduled} 排程 / ${dupes} 重複已去重）`);
     } else {
@@ -205,6 +217,9 @@ export async function getAllPublishedPosts(): Promise<BlogPost[]> {
     cache = withCoverImages(unique);
     return cache;
   } catch (error) {
+    if (IS_CI) {
+      throw new Error('[firestore] 文章讀取失敗，CI build 中止', { cause: error });
+    }
     console.error('[firestore] fetch 失敗，使用靜態 fallback:', error);
     cache = withCoverImages(
       staticPosts.filter((p) => p.publishDate && p.publishDate <= today),
