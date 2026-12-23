@@ -1,0 +1,12 @@
+{
+ "prompts": {
+  "count": "幫我設計一張有 30 個怪物區域的遊戲地圖。\n",
+  "plain": "幫我設計一張有 30 個怪物區域的遊戲地圖。\n",
+  "topo": "幫我設計一張有 30 個怪物區域的遊戲地圖。請先做關卡拓撲設計：先拉一條從起點到 Boss 的主線，再加入循環（例如鑰匙在一條繞路上、門在主線後段的鑰匙環，替代路線，從後段回到據點的單向捷徑），最後把剩下的區域做成尾端有寶物的支線。確認玩家一定走得到 Boss、每一區都去得到，而且每道鎖都真的擋路。\n"
+ },
+ "schemas": {
+  "count": "只輸出一個 JSON 物件，不要任何說明文字、不要 markdown code fence。格式：\n{\"zones\":[{\"id\":1,\"name\":\"區域名\",\"type\":\"start|boss|zone|key|treasure\",\"key\":\"鑰匙代號，只有 type=key 才填\"}],\n \"edges\":[{\"from\":1,\"to\":2,\"kind\":\"path|lock|oneway\",\"key\":\"lock 才填，對應哪把鑰匙\"}]}\npath 是雙向通道；lock 是雙向但要先拿到同代號鑰匙才能通過；oneway 只能從 from 走到 to。剛好一個 start、一個 boss。\n",
+  "plain": "只輸出一個 JSON 物件，不要任何說明文字、不要 markdown code fence。格式：\n{\"zones\":[{\"id\":1,\"name\":\"區域名\",\"type\":\"start|boss|zone\"}],\"edges\":[{\"from\":1,\"to\":2,\"kind\":\"path\"}]}\nedges 是區域之間的雙向通道。剛好一個 start、一個 boss。\n",
+  "topo": "只輸出一個 JSON 物件，不要任何說明文字、不要 markdown code fence。格式：\n{\"zones\":[{\"id\":1,\"name\":\"區域名\",\"type\":\"start|boss|zone|key|treasure\",\"key\":\"鑰匙代號，只有 type=key 才填\"}],\n \"edges\":[{\"from\":1,\"to\":2,\"kind\":\"path|lock|oneway\",\"key\":\"lock 才填，對應哪把鑰匙\"}]}\npath 是雙向通道；lock 是雙向但要先拿到同代號鑰匙才能通過；oneway 只能從 from 走到 to。剛好一個 start、一個 boss。\n"
+ }
+}
