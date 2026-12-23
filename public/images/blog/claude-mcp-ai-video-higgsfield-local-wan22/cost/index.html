@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 影片成本試算：Higgsfield 各方案一支多少錢</title>
+<meta name="description" content="選方案、模型與每月支數，算出每支成本與點數夠不夠用。價格為 2026-12-24 查詢的官方價目。">
+<style>
+:root{color-scheme:light dark;--bg:#f7f6f3;--card:#fff;--ink:#1c1b19;--sub:#66625b;--line:#dedad2;--acc:#1757ac;--bad:#a83a16;--on:#e6effb}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#201f1e;--ink:#efede8;--sub:#a5a097;--line:#383631;--acc:#84b9f3;--bad:#ff9d78;--on:#1c2b3d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:860px;margin:auto;padding:44px 20px 60px}h1{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.2;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:1.15rem;margin:32px 0 8px}p{max-width:44em;margin:0 0 10px}.s{color:var(--sub);font-size:.94rem}a{color:var(--acc)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:24px 0}label{display:block;font-weight:600}
+select,input{font:inherit;color:inherit;display:block;width:100%;margin-top:6px;padding:10px 12px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:400}
+output{display:block;border-top:2px solid var(--ink);padding-top:16px}.big{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;letter-spacing:-.02em;font-weight:700;font-variant-numeric:tabular-nums}.no{color:var(--bad)}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}tr.on td{background:var(--on);font-weight:600}th{font-weight:600;color:var(--sub);font-size:.9rem}
+</style></head><body><main>
+<h1>用 MCP 做 AI 影片，一支多少錢？</h1>
+<p>選模型和每月支數，看每個方案夠不夠用。透過 MCP 生成一律扣點，這裡不計入網頁版的 Unlimited。</p>
+<form><label>方案<select id="p"></select></label><label>模型與規格<select id="m"></select></label><label>每月支數<input id="n" type="number" min="1" max="9999" value="30" inputmode="numeric"></label><label>每支成品生成幾次<input id="r" type="number" min="1" max="50" value="3" inputmode="numeric"></label></form>
+<output id="o" aria-live="polite"></output>
+<h2>同樣的量，換方案的結果</h2><div class="w"><table><thead><tr><th>方案</th><th>月費</th><th>點數</th><th>需要點數</th><th>每支成品</th><th>夠用嗎</th></tr></thead><tbody id="t"></tbody></table></div>
+<h2>數字從哪來</h2>
+<p class="s">月費與點數：Higgsfield 官方價目（<a href="https://higgsfield.ai/pricing.md" rel="nofollow">pricing.md</a>，美國價，2026-12-24 查詢），採月繳原價，不含首月折扣與稅。</p>
+<p class="s">每支點數：第三方在 Ultra 帳號的實測（<a href="https://pctechmag.com/2026/12/higgsfield-ai-pricing-in-2026-what-a-video-clip-really-costs/" rel="nofollow">PC Tech Magazine 轉述，2026-12</a>），我們沒有自己扣點驗證。送出前以生成按鈕上顯示的點數為準。</p>
+<p class="s">每支成品＝月費 ÷ 點數 × 每次點數 × 生成次數，假設點數剛好用完。用不完的月點數不會結轉，實際單價會更高。</p>
+<p><a href="/blog/claude-mcp-ai-video-higgsfield-local-wan22/">回到研究文章</a></p>
+</main><script>
+const P=[['Starter',19,270],['Plus',59,1200],['Ultra 3,000',129,3000],['Ultra 6,000',250,6000],['Ultra 9,000',375,9000]],M=[['Kling 3.0，5 秒 720p',7.5],['Kling 3.0，5 秒 4K',30],['Seedance 2.5，5 秒 720p',35],['Seedance 2.5，5 秒 1080p',80]];
+const $=i=>document.getElementById(i),f=x=>x.toLocaleString('en-US',{maximumFractionDigits:0}),u=x=>'US$'+x.toFixed(2);
+P.forEach((x,i)=>$('p').add(new Option(`${x[0]}，每月 US$${x[1]}`,i)));M.forEach((x,i)=>$('m').add(new Option(`${x[0]}（${x[1]} 點）`,i)));$('p').value=1;
+function go(){const c=e=>Math.min(+e.max,Math.max(1,Math.floor(+e.value)||1)),n=c($('n')),r=c($('r')),k=M[$('m').value][1],need=n*r*k,s=+$('p').value,[,fee,pt]=P[s],ok=need<=pt;
+$('o').innerHTML=`<div class="big">${u(fee/pt*k*r)}</div><p>每支成品的點數成本。每月要 ${f(need)} 點，方案給 ${f(pt)} 點，${ok?`夠用，剩 ${f(pt-need)} 點。`:`<strong class="no">不夠，最多做 ${f(Math.floor(pt/k/r))} 支。</strong>`}</p>`;
+$('t').innerHTML=P.map((x,i)=>`<tr class="${i===s?'on':''}"><td>${x[0]}</td><td>US$${x[1]}</td><td>${f(x[2])}</td><td>${f(need)}</td><td>${u(x[1]/x[2]*k*r)}</td><td>${need<=x[2]?'夠':'不夠'}</td></tr>`).join('')}
+document.querySelector('form').addEventListener('input',go);go();
+</script></body></html>

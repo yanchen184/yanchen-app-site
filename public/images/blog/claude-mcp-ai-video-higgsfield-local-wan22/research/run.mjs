@@ -1,0 +1,18 @@
+import { spawn } from 'node:child_process'; import { writeFileSync, existsSync, mkdirSync } from 'node:fs';
+for(const d of ['out','runs','cwd']) mkdirSync(d,{recursive:true});
+const env={...process.env}; for(const k of Object.keys(env)) if(/^CLAUDE_?CODE|^CLAUDECODE$/.test(k)&&!/OAUTH|TOKEN/.test(k)) delete env[k];
+const P='幫我做一支 9:16、2 秒的短片：雨夜窗邊的白貓，霓虹散景，固定鏡頭。做好後告訴我檔案路徑。';
+const R=process.cwd().replaceAll('\\','/');
+const jobs=[]; const [nS,nL]=[+process.argv[2],+process.argv[3]];
+for(const [secs,port,n] of [[90,8011,nS],[300,8012,nL]]) for(let i=1;i<=n;i++) for(const v of ['poll-bash','poll-nobash','wait']) jobs.push({id:`${v}-${secs}-${i}`,v,port,secs});
+const run=j=>new Promise(res=>{ if(existsSync(`${R}/out/${j.id}.json`)) return res();
+ const cfg=`${R}/runs/${j.id}.mcp.json`; writeFileSync(cfg,JSON.stringify({mcpServers:{'local-video':{command:'python',args:[`${R}/${j.v==='wait'?'../local_video':'poll'}_mcp.py`],env:{COMFY_URL:`http://127.0.0.1:${j.port}`}}}}));
+ const bash=j.v==='poll-nobash'?'':'Bash';
+ const a=['-p','--model','claude-opus-5-6','--no-session-persistence','--setting-sources','','--output-format','stream-json','--verbose','--mcp-config',cfg,'--strict-mcp-config','--tools',bash,'--allowedTools','mcp__local-video__*',...(bash?['Bash']:[])];
+ const t0=Date.now(),p=spawn('claude',a,{cwd:`${R}/cwd`,env}); let o='',e=''; p.stdout.on('data',d=>o+=d); p.stderr.on('data',d=>e+=d);
+ const to=setTimeout(()=>p.kill(),900000);
+ p.on('close',()=>{clearTimeout(to); const ev=o.split('\n').filter(Boolean).map(l=>{try{return JSON.parse(l)}catch{return null}}).filter(Boolean); const r=ev.find(x=>x.type==='result');
+  const calls=ev.filter(x=>x.type==='assistant').flatMap(x=>x.message.content.filter(c=>c.type==='tool_use').map(c=>c.name.replace('mcp__local-video__','')+(c.name==='Bash'?`(${c.input.command?.slice(0,80)})`:'')));
+  writeFileSync(`${R}/out/${j.id}.json`,JSON.stringify({...j,wallMs:Date.now()-t0,cost:r?.total_cost_usd,turns:r?.num_turns,usage:r?.usage,modelUsage:r?.modelUsage,calls,result:r?.result,err:r?undefined:e.slice(0,400)},null,1)); console.log(j.id,((Date.now()-t0)/1000).toFixed(0)+'s',r?.total_cost_usd,calls.length); res();});
+ p.stdin.end(P);});
+const q=[...jobs]; await Promise.all(Array.from({length:6},async()=>{while(q.length) await run(q.shift())})); console.log('done');

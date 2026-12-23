@@ -14,7 +14,7 @@ import uuid
 from mcp.server.fastmcp import FastMCP
 
 COMFY_URL = os.environ.get("COMFY_URL", "http://127.0.0.1:8000")
-COMFY_OUTPUT = os.environ.get("COMFY_OUTPUT", "C:/Users/user/Documents/ComfyUI/output")
+COMFY_OUTPUT = os.environ.get("COMFY_OUTPUT", os.path.expanduser("~/Documents/ComfyUI/output"))
 FPS = 24
 MAX_SECONDS = 5
 NEGATIVE_DEFAULT = (
