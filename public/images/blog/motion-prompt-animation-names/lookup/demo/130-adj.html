@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=640">
+<title>HAPPY FRIDAY</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #120a2e;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: radial-gradient(circle at 50% 40%, #4a2f8f 0%, #22124f 55%, #120a2e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  h1 {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-family: "Arial Black", Arial, Helvetica, sans-serif;
+    font-size: 64px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+  h1.wobble {
+    animation: wob 0.8s ease-in-out 2s both;
+  }
+  .ch {
+    display: inline-block;
+    color: var(--c);
+    opacity: 0;
+    transform: translateY(-120px) rotate(-30deg) scale(0.4);
+    animation: drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    animation-delay: var(--d);
+    text-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+  }
+  .sp {
+    display: inline-block;
+    width: 0.3em;
+  }
+  .bit {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--c);
+    opacity: 0;
+    pointer-events: none;
+    animation: burst 1.5s ease-out forwards;
+  }
+  .bit.round {
+    border-radius: 50%;
+    width: 9px;
+    height: 9px;
+  }
+  @keyframes drop {
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes wob {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25%      { transform: rotate(-3deg) scale(1.06); }
+    50%      { transform: rotate(3deg) scale(1.04); }
+    75%      { transform: rotate(-1deg) scale(1.01); }
+  }
+  @keyframes burst {
+    0% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(0.2) rotate(0deg);
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--r));
+    }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <h1 id="title" aria-label="HAPPY FRIDAY"></h1>
+</div>
+<script>
+(function () {
+  const text = "HAPPY FRIDAY";
+  const colors = ["#ff6b6b", "#ffd93d", "#6bcB77", "#4d96ff", "#ff9ff3", "#48dbfb", "#feca57"];
+  const title = document.getElementById("title");
+  const stage = document.getElementById("stage");
+
+  // Build letters with staggered drop-in
+  let i = 0;
+  for (const ch of text) {
+    const span = document.createElement("span");
+    if (ch === " ") {
+      span.className = "sp";
+    } else {
+      span.className = "ch";
+      span.textContent = ch;
+      span.style.setProperty("--c", colors[i % colors.length]);
+      span.style.setProperty("--d", (i * 0.07).toFixed(2) + "s");
+    }
+    title.appendChild(span);
+    i++;
+  }
+
+  // Wobble celebration after letters land (2.0s → 2.8s)
+  title.classList.add("wobble");
+
+  // Confetti burst (1.2s → 2.7s)
+  const rand = (a, b) => a + Math.random() * (b - a);
+  for (let n = 0; n < 48; n++) {
+    const bit = document.createElement("div");
+    bit.className = "bit" + (Math.random() < 0.35 ? " round" : "");
+    bit.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+    bit.style.setProperty("--dx", rand(-280, 280).toFixed(0) + "px");
+    bit.style.setProperty("--dy", rand(-170, 170).toFixed(0) + "px");
+    bit.style.setProperty("--r", rand(-540, 540).toFixed(0) + "deg");
+    bit.style.animationDelay = rand(1.2, 1.4).toFixed(2) + "s";
+    stage.appendChild(bit);
+  }
+})();
+</script>
+</body>
+</html>

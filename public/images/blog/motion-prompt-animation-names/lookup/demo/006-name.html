@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>今天想喝點什麼？</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1e1b18;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    width: 640px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1e1b18;
+    overflow: hidden;
+  }
+  #text {
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", "Heiti TC", "Microsoft YaHei", sans-serif;
+    font-size: 48px;
+    color: #f5ead6;
+    letter-spacing: 4px;
+    white-space: nowrap;
+    min-height: 1.4em;
+  }
+  #cursor {
+    display: inline-block;
+    width: 3px;
+    height: 1em;
+    margin-left: 4px;
+    vertical-align: -0.1em;
+    background: #f5ead6;
+    animation: blink 0.5s steps(1, end) infinite;
+  }
+  #cursor.done {
+    display: none;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <span id="text"></span><span id="cursor"></span>
+</div>
+<script>
+  (function () {
+    var message = "今天想喝點什麼？";
+    var textEl = document.getElementById("text");
+    var cursorEl = document.getElementById("cursor");
+    var chars = Array.from(message);
+    var total = chars.length;
+    // 8 字在約 2.4 秒內打完，整體動畫在 3 秒內結束
+    var interval = 300;
+    var startDelay = 200;
+    var index = 0;
+
+    function typeNext() {
+      if (index < total) {
+        textEl.textContent += chars[index];
+        index++;
+        setTimeout(typeNext, interval);
+      } else {
+        cursorEl.classList.add("done");
+      }
+    }
+
+    setTimeout(typeNext, startDelay);
+  })();
+</script>
+</body>
+</html>

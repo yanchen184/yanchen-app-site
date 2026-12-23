@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>圓形變星星</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0b0f1a;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    width: 640px;
+    height: 360px;
+    position: relative;
+    background: radial-gradient(ellipse at center, #1a2340 0%, #0b0f1a 75%);
+    overflow: hidden;
+  }
+  svg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 640px;
+    height: 360px;
+  }
+  #glow {
+    filter: url(#blur);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="blur" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="6"/>
+      </filter>
+      <linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#8ef6ff"/>
+        <stop offset="50%" stop-color="#b9a8ff"/>
+        <stop offset="100%" stop-color="#ffd1f0"/>
+      </linearGradient>
+    </defs>
+    <g id="sparkles"></g>
+    <path id="glow" fill="url(#grad)" opacity="0.6"/>
+    <path id="shape" fill="url(#grad)" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2"/>
+  </svg>
+</div>
+<script>
+(function () {
+  const W = 640, H = 360;
+  const CX = W / 2, CY = H / 2;
+  const R_OUT = 80;
+  const R_IN = 34;
+  const POINTS = 5;
+  const DURATION = 2800; // ms，確保 3 秒內播完
+
+  const shape = document.getElementById('shape');
+  const glow = document.getElementById('glow');
+  const sparkleGroup = document.getElementById('sparkles');
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  // 圓形取樣點數，星形同樣數量，確保插值平滑
+  const N = POINTS * 2 * 12; // 120 點
+
+  function circlePoints() {
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+      pts.push([CX + R_OUT * Math.cos(a), CY + R_OUT * Math.sin(a)]);
+    }
+    return pts;
+  }
+
+  function starPoints() {
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const t = i / N * POINTS * 2; // 0 ~ 10
+      const idx = Math.floor(t);
+      const frac = t - idx;
+      // 星形的頂點（交替外圈/內圈），沿邊線性插值
+      const a0 = (idx / (POINTS * 2)) * Math.PI * 2 - Math.PI / 2;
+      const a1 = ((idx + 1) / (POINTS * 2)) * Math.PI * 2 - Math.PI / 2;
+      const r0 = idx % 2 === 0 ? R_OUT : R_IN;
+      const r1 = (idx + 1) % 2 === 0 ? R_OUT : R_IN;
+      const p0 = [CX + r0 * Math.cos(a0), CY + r0 * Math.sin(a0)];
+      const p1 = [CX + r1 * Math.cos(a1), CY + r1 * Math.sin(a1)];
+      pts.push([p0[0] + (p1[0] - p0[0]) * frac, p0[1] + (p1[1] - p0[1]) * frac]);
+    }
+    return pts;
+  }
+
+  const CIRCLE = circlePoints();
+  const STAR = starPoints();
+
+  // 用 smoothstep 讓變形有加速減速感
+  function ease(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  // 每個點的錯開延遲，讓變形像波紋一樣傳開
+  function morphPoint(i, p) {
+    const phase = i / N;
+    // 波紋延遲範圍 0 ~ 0.35
+    const delay = Math.sin(phase * Math.PI) * 0.0 + phase * 0.35;
+    return delay;
+  }
+
+  function buildPath(pts) {
+    let d = '';
+    for (let i = 0; i < pts.length; i++) {
+      d += (i === 0 ? 'M' : 'L') + pts[i][0].toFixed(2) + ' ' + pts[i][1].toFixed(2);
+    }
+    return d + 'Z';
+  }
+
+  // 閃爍小星點
+  function spawnSparkle(x, y, delay) {
+    const c = document.createElementNS(SVG_NS, 'circle');
+    c.setAttribute('cx', x);
+    c.setAttribute('cy', y);
+    c.setAttribute('r', '0');
+    c.setAttribute('fill', '#ffffff');
+    sparkleGroup.appendChild(c);
+    const start = performance.now() + delay;
+    const life = 600;
+    function step(now) {
+      const t = (now - start) / life;
+      if (t < 0) { requestAnimationFrame(step); return; }
+      if (t >= 1) { c.remove(); return; }
+      const r = Math.sin(t * Math.PI) * 3.2;
+      c.setAttribute('r', r.toFixed(2));
+      c.setAttribute('opacity', (1 - t).toFixed(2));
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  const startTime = performance.now() + 150; // 稍微停頓後開始
+  let sparkled = false;
+
+  function frame(now) {
+    const elapsed = now - startTime;
+    const t = Math.min(Math.max(elapsed / DURATION, 0), 1);
+
+    // 旋轉：整體順時針旋轉一圈半，帶動魔幻感
+    const rot = ease(t) * 540;
+    // 縮放脈衝：中段微微膨脹
+    const pulse = 1 + Math.sin(t * Math.PI) * 0.08;
+
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const d = morphPoint(i, 0);
+      let local = (t - d) / (1 - 0.35);
+      local = Math.min(Math.max(local, 0), 1);
+      const e = ease(local);
+      const x = CIRCLE[i][0] + (STAR[i][0] - CIRCLE[i][0]) * e;
+      const y = CIRCLE[i][1] + (STAR[i][1] - CIRCLE[i][1]) * e;
+      // 加入少量正弦抖動，讓邊緣有液態感
+      const wob = Math.sin(elapsed * 0.012 + i * 0.7) * 1.2 * Math.sin(t * Math.PI);
+      const dx = x - CX, dy = y - CY;
+      const ang = Math.atan2(dy, dx);
+      const rr = Math.hypot(dx, dy) * pulse + wob;
+      pts.push([CX + rr * Math.cos(ang), CY + rr * Math.sin(ang)]);
+    }
+
+    const transform = 'rotate(' + rot.toFixed(2) + ' ' + CX + ' ' + CY + ')';
+    const d = buildPath(pts);
+    shape.setAttribute('d', d);
+    shape.setAttribute('transform', transform);
+    glow.setAttribute('d', d);
+    glow.setAttribute('transform', transform);
+    glow.setAttribute('opacity', (0.35 + 0.4 * Math.sin(t * Math.PI)).toFixed(2));
+
+    // 星形完成時噴出閃光
+    if (t > 0.9 && !sparkled) {
+      sparkled = true;
+      for (let k = 0; k < STAR_TIPS.length; k++) {
+        spawnSparkle(STAR_TIPS[k][0], STAR_TIPS[k][1], k * 40);
+      }
+    }
+
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      shape.setAttribute('d', buildPath(STAR.map(p => [p[0], p[1]])));
+      shape.setAttribute('transform', 'rotate(540 ' + CX + ' ' + CY + ')');
+    }
+  }
+
+  // 星形五個外角點（供閃光使用），旋轉 540 度後角度 = 540 mod 360 = 180 度
+  const STAR_TIPS = [];
+  for (let k = 0; k < POINTS; k++) {
+    const a = (k * 2 / (POINTS * 2)) * Math.PI * 2 - Math.PI / 2;
+    STAR_TIPS.push([CX + (R_OUT + 6) * Math.cos(a + Math.PI), CY + (R_OUT + 6) * Math.sin(a + Math.PI)]);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

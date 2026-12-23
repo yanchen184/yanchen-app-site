@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>黃色小球動畫</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1a1a2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    background: #16213e;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  #ball {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff9a6, #ffd700 45%, #e6a800);
+    box-shadow: 0 0 18px rgba(255, 215, 0, 0.6);
+    will-change: transform;
+  }
+  #trail {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: 10px;
+    margin-top: -5px;
+    width: 0;
+    border-radius: 5px;
+    background: linear-gradient(to right, rgba(255,215,0,0), rgba(255,215,0,0.5));
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="trail"></div>
+  <div id="ball"></div>
+</div>
+<script>
+(function () {
+  const ball = document.getElementById('ball');
+  const trail = document.getElementById('trail');
+  const W = 640, H = 360, SIZE = 48;
+  const startX = 0, endX = W - SIZE;
+  const DURATION = 2.8; // 秒，確保 3 秒內播完
+
+  // 速度感：ease-in 加速起步，中段快速衝刺，結尾稍微減速後停在右側
+  // 使用自訂曲線：先慢後快（easeInQuad 感覺），再於結尾微微煞停
+  function easeSpeed(t) {
+    // 三次方加速 + 結尾回彈感的煞車
+    if (t < 0.85) {
+      const u = t / 0.85;
+      return 0.92 * (u * u * u * 0.4 + u * 0.6);
+    }
+    const u = (t - 0.85) / 0.15;
+    return 0.92 + 0.08 * (1 - Math.pow(1 - u, 3));
+  }
+
+  let start = null;
+
+  function frame(ts) {
+    if (start === null) start = ts;
+    let t = (ts - start) / (DURATION * 1000);
+    if (t > 1) t = 1;
+
+    const p = easeSpeed(t);
+    const x = startX + (endX - startX) * p;
+
+    // 拉伸與壓扁：速度越快越長，營造速度感
+    const speed = Math.abs(easeSpeed(Math.min(t + 0.01, 1)) - easeSpeed(t)) * 100;
+    const stretch = 1 + Math.min(speed * 0.9, 0.45);
+    const squash = 1 / Math.sqrt(stretch);
+
+    ball.style.transform =
+      `translateX(${x}px) scale(${stretch}, ${squash})`;
+    ball.style.transformOrigin = 'center center';
+
+    // 殘影尾跡
+    const trailLen = Math.min(speed * 60, 140);
+    trail.style.width = trailLen + 'px';
+    trail.style.transform = `translateX(${x - trailLen + SIZE / 2}px)`;
+    trail.style.opacity = t < 1 ? Math.min(speed * 2, 1) : 0;
+
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      ball.style.transform = `translateX(${endX}px)`;
+      trail.style.opacity = 0;
+    }
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

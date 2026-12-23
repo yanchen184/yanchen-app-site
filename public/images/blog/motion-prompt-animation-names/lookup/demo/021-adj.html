@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>恭喜中獎</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at center, #1a1040 0%, #07031a 100%);
+    overflow: hidden;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+  #stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 640px;
+    height: 360px;
+    transform: translate(-50%, -50%);
+    perspective: 1000px;
+  }
+  #sparkles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffe27a;
+    box-shadow: 0 0 8px #ffd700, 0 0 14px #ff9f1c;
+    opacity: 0;
+  }
+  #card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 180px;
+    height: 250px;
+    margin-left: -90px;
+    margin-top: -125px;
+    transform-style: preserve-3d;
+    transform: translateY(-400px) rotateY(0deg) scale(0.6);
+    opacity: 0;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  }
+  .front {
+    background: linear-gradient(160deg, #6a5cff 0%, #b35cff 50%, #ff5cb3 100%);
+    border: 3px solid #ffffff55;
+    color: #fff;
+    font-size: 110px;
+    font-weight: 900;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.35);
+  }
+  .back {
+    background: linear-gradient(160deg, #fff7c2 0%, #ffd34d 50%, #ffb300 100%);
+    border: 3px solid #fff8;
+    transform: rotateY(180deg);
+    flex-direction: column;
+    color: #7a3e00;
+    text-align: center;
+  }
+  .back .title {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 0 #fff8;
+  }
+  .back .sub {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .back .stars {
+    margin-top: 14px;
+    font-size: 22px;
+    letter-spacing: 4px;
+  }
+  #flash {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, #fff 0%, #fff0 70%);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="flash"></div>
+  <div id="sparkles"></div>
+  <div id="card">
+    <div class="face front">?</div>
+    <div class="face back">
+      <div class="title">恭喜中獎</div>
+      <div class="sub">幸運之星降臨！</div>
+      <div class="stars">★ ★ ★</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const card = document.getElementById('card');
+  const flash = document.getElementById('flash');
+  const sparkles = document.getElementById('sparkles');
+
+  const TIMINGS = {
+    drop: 500,
+    shake: 700,
+    flip: 900,
+    burst: 300
+  };
+
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+
+  function animate(duration, step, done) {
+    const start = performance.now();
+    function frame(now) {
+      const t = Math.min((now - start) / duration, 1);
+      step(ease(t), t);
+      if (t < 1) requestAnimationFrame(frame);
+      else if (done) done();
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function wait(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  function burstSparkles() {
+    const colors = ['#ffe27a', '#ffd700', '#ff9f1c', '#fff', '#ff6ec7'];
+    for (let i = 0; i < 28; i++) {
+      const s = document.createElement('div');
+      s.className = 'spark';
+      s.style.background = colors[i % colors.length];
+      s.style.left = '320px';
+      s.style.top = '180px';
+      sparkles.appendChild(s);
+
+      const angle = (Math.PI * 2 * i) / 28 + Math.random() * 0.3;
+      const dist = 140 + Math.random() * 140;
+      const dx = Math.cos(angle) * dist;
+      const dy = Math.sin(angle) * dist;
+      const size = 4 + Math.random() * 6;
+      s.style.width = s.style.height = size + 'px';
+
+      s.animate([
+        { transform: 'translate(-50%,-50%) scale(0.2)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1)`, opacity: 1, offset: 0.6 },
+        { transform: `translate(calc(-50% + ${dx * 1.1}px), calc(-50% + ${dy * 1.1 + 30}px)) scale(0)`, opacity: 0 }
+      ], { duration: 900, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+    }
+  }
+
+  function flashScreen() {
+    flash.animate([
+      { opacity: 0 },
+      { opacity: 0.95, offset: 0.2 },
+      { opacity: 0 }
+    ], { duration: 350, easing: 'ease-out' });
+  }
+
+  async function play() {
+    // 1. 從上方落下並放大
+    card.style.transition = 'none';
+    await wait(50);
+    card.style.transition = `transform ${TIMINGS.drop}ms cubic-bezier(.2,1.4,.4,1), opacity ${TIMINGS.drop}ms ease-out`;
+    card.style.opacity = '1';
+    card.style.transform = 'translateY(0) rotateY(0deg) scale(1)';
+    await wait(TIMINGS.drop);
+
+    // 2. 左右晃動蓄力
+    card.style.transition = 'transform 90ms linear';
+    const shakes = ['rotateZ(-6deg)', 'rotateZ(6deg)', 'rotateZ(-4deg)', 'rotateZ(4deg)', 'rotateZ(0deg)'];
+    for (const s of shakes) {
+      card.style.transform = `translateY(0) ${s} scale(1.06)`;
+      await wait(90);
+    }
+    await wait(TIMINGS.shake - shakes.length * 90 > 0 ? TIMINGS.shake - shakes.length * 90 : 0);
+
+    // 3. 翻牌（先 scale 放大再翻）
+    card.style.transition = `transform ${TIMINGS.flip}ms cubic-bezier(.3,1.2,.4,1)`;
+    card.style.transform = 'translateY(0) rotateY(180deg) scale(1.15)';
+    await wait(TIMINGS.flip * 0.5);
+    flashScreen();
+    burstSparkles();
+    await wait(TIMINGS.flip * 0.5);
+
+    // 4. 回落定格
+    card.style.transition = 'transform 200ms ease-out';
+    card.style.transform = 'translateY(0) rotateY(180deg) scale(1)';
+  }
+
+  play();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Mask Transition</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    overflow: hidden;
+    background: #0b1d3a;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 6px;
+    user-select: none;
+  }
+  #scene1 {
+    background: #0b1d3a;
+    z-index: 1;
+  }
+  #scene2 {
+    background: #f28c28;
+    z-index: 2;
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0px, #000 0px);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 0px, #000 0px);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene1" class="scene">第一章</div>
+  <div id="scene2" class="scene">第二章</div>
+</div>
+<script>
+  (function () {
+    const scene2 = document.getElementById('scene2');
+    const DURATION = 2400; // ms，轉場時間，總長控制在 3 秒內
+    const DELAY = 300;     // ms，開場停留
+    const MAX_R = Math.ceil(Math.sqrt(320 * 320 + 180 * 180)) + 10;
+
+    function setMask(r) {
+      const v = `radial-gradient(circle at 50% 50%, transparent ${r}px, #000 ${r + 1}px)`;
+      scene2.style.webkitMaskImage = v;
+      scene2.style.maskImage = v;
+    }
+
+    function easeInOut(t) {
+      return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    function run() {
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min((now - start) / DURATION, 1);
+        setMask(easeInOut(t) * MAX_R);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          scene2.style.webkitMaskImage = 'none';
+          scene2.style.maskImage = 'none';
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    setMask(0);
+    setTimeout(run, DELAY);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Q 彈球落地</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1e1e2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    background: #2a2a3d;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="360"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+const W = 640, H = 360;
+const GROUND_Y = 300;
+const R = 30;
+const COLOR = '#20c4b0';
+const DURATION = 2.8; // seconds, total under 3s
+
+// Easing functions
+const easeOutQuad = t => 1 - (1 - t) * (1 - t);
+const easeInQuad = t => t * t;
+
+// Keyframes for squash & stretch bounce
+// Phase 1: fall (0 - 0.8s)
+// Phase 2: squash on impact (0.8 - 0.95s)
+// Phase 3: bounce up (0.95 - 1.7s)
+// Phase 4: small squash (1.7 - 1.85s)
+// Phase 5: settle (1.85 - 2.8s)
+
+function getState(t) {
+  let y, sx = 1, sy = 1;
+  const fallEnd = 0.8;
+  const squash1End = 0.95;
+  const up1End = 1.7;
+  const squash2End = 1.85;
+  const settleEnd = DURATION;
+  const startY = 60;
+  const bounceH = 90;
+
+  if (t < fallEnd) {
+    const p = t / fallEnd;
+    y = startY + (GROUND_Y - R - startY) * easeInQuad(p);
+    // stretch while falling
+    const v = easeInQuad(p);
+    sy = 1 + 0.15 * v;
+    sx = 1 - 0.08 * v;
+  } else if (t < squash1End) {
+    const p = (t - fallEnd) / (squash1End - fallEnd);
+    y = GROUND_Y - R;
+    // squash hard on impact
+    const s = Math.sin(p * Math.PI);
+    sy = 1 - 0.4 * s;
+    sx = 1 + 0.35 * s;
+  } else if (t < up1End) {
+    const p = (t - squash1End) / (up1End - squash1End);
+    const peak = GROUND_Y - R - bounceH;
+    // parabolic arc
+    y = peak + (GROUND_Y - R - peak) * (4 * p * (p - 1) * -1) * (p < 0.5 ? 1 : 1) ;
+    y = (GROUND_Y - R) - bounceH * 4 * p * (1 - p);
+    // stretch in direction of motion
+    const vel = 1 - 2 * p;
+    sy = 1 + 0.18 * Math.abs(vel);
+    sx = 1 - 0.1 * Math.abs(vel);
+  } else if (t < squash2End) {
+    const p = (t - up1End) / (squash2End - up1End);
+    y = GROUND_Y - R;
+    const s = Math.sin(p * Math.PI);
+    sy = 1 - 0.22 * s;
+    sx = 1 + 0.18 * s;
+  } else {
+    const p = Math.min(1, (t - squash2End) / (settleEnd - squash2End));
+    y = GROUND_Y - R;
+    // damped wobble to rest
+    const decay = Math.exp(-6 * p);
+    const wob = Math.sin(p * Math.PI * 4) * decay;
+    sy = 1 + 0.06 * wob;
+    sx = 1 - 0.06 * wob;
+  }
+  return { y, sx, sy };
+}
+
+function drawGround() {
+  ctx.strokeStyle = '#6c6f93';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, GROUND_Y);
+  ctx.lineTo(W, GROUND_Y);
+  ctx.stroke();
+}
+
+function drawBall(x, y, sx, sy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+  ctx.fillStyle = COLOR;
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.fill();
+  // highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  ctx.beginPath();
+  ctx.arc(-R * 0.35, -R * 0.35, R * 0.22, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Shadow under ball
+function drawShadow(x, yBall, sx) {
+  const dist = Math.max(0, GROUND_Y - yBall - R);
+  const scale = Math.max(0.3, 1 - dist / 200);
+  ctx.save();
+  ctx.globalAlpha = 0.3 * scale;
+  ctx.fillStyle = '#000';
+  ctx.beginPath();
+  ctx.ellipse(x, GROUND_Y + 2, R * scale * sx, 6 * scale, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+const startTime = performance.now();
+function frame(now) {
+  const t = Math.min((now - startTime) / 1000, DURATION);
+  const { y, sx, sy } = getState(t);
+  ctx.clearRect(0, 0, W, H);
+  drawGround();
+  drawShadow(W / 2, y, sx);
+  drawBall(W / 2, y, sx, sy);
+  if (t < DURATION) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>冬季新品上市</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0b1d2e;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    width: 640px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #0b1d2e 0%, #1c3d5a 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  h1 {
+    margin: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: #f0f8ff;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+    animation: reveal 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.4s forwards;
+  }
+  @keyframes reveal {
+    from { clip-path: inset(0 100% 0 0); }
+    to   { clip-path: inset(0 0 0 0); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <h1>冬季新品上市</h1>
+  </div>
+</body>
+</html>

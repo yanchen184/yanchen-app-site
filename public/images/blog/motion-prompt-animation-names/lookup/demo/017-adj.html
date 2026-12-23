@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>第一章 → 第二章</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    margin: 0 auto;
+    top: 50%;
+    transform: translateY(-50%);
+    overflow: hidden;
+    background: #0a1a33;
+    font-family: "Georgia", "Times New Roman", "Noto Serif TC", serif;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+  }
+  #ch1 {
+    background: radial-gradient(ellipse at center, #1c3a66 0%, #0a1a33 70%, #050d1a 100%);
+  }
+  #ch2 {
+    background: radial-gradient(ellipse at center, #ffb35c 0%, #e8731e 60%, #8a3a0c 100%);
+  }
+  .title {
+    color: #e8f0ff;
+    font-size: 40px;
+    letter-spacing: 0.3em;
+    text-shadow: 0 0 12px rgba(120, 170, 255, 0.6);
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    filter: blur(6px);
+  }
+  #ch2 .title {
+    color: #fff4e6;
+    text-shadow: 0 0 14px rgba(255, 220, 160, 0.7);
+  }
+  .grain {
+    position: absolute;
+    inset: -50%;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+    background-size: 3px 3px;
+    mix-blend-mode: overlay;
+    opacity: 0;
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    background: #000;
+    z-index: 5;
+  }
+  #barTop { top: 0; }
+  #barBot { bottom: 0; }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    z-index: 6;
+    pointer-events: none;
+  }
+
+  /* 動畫時間軸（總長 3s）*/
+  #ch1 { animation: ch1Out 0.6s ease-in 2.2s forwards; }
+  #ch1 .title { animation: titleIn 0.9s cubic-bezier(.2,.7,.2,1) 0.2s forwards, titleOut 0.5s ease-in 1.8s forwards; }
+  #ch1 .grain { animation: grainFlicker 3s steps(6) 0s forwards; }
+
+  #ch2 { animation: ch2In 0.7s ease-out 2.25s forwards; }
+  #ch2 .title { animation: titleIn 0.8s cubic-bezier(.2,.7,.2,1) 2.7s forwards; }
+  #ch2 .grain { animation: grainFlicker 3s steps(6) 2.25s forwards; }
+
+  #barTop { animation: barIn 0.4s ease-out 0.05s forwards, barOut 0.4s ease-in 2.6s forwards; }
+  #barBot { animation: barIn 0.4s ease-out 0.05s forwards, barOut 0.4s ease-in 2.6s forwards; }
+
+  #flash { animation: flash 0.35s ease-out 2.2s forwards; }
+
+  @keyframes titleIn {
+    0%   { opacity: 0; transform: translateY(12px) scale(0.96); filter: blur(6px); letter-spacing: 0.5em; }
+    100% { opacity: 1; transform: translateY(0) scale(1);       filter: blur(0);   letter-spacing: 0.3em; }
+  }
+  @keyframes titleOut {
+    to { opacity: 0; filter: blur(4px); }
+  }
+  @keyframes ch2In {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes ch1Out {
+    0%   { opacity: 1; filter: brightness(1); }
+    100% { opacity: 0; filter: brightness(0.4); }
+  }
+  @keyframes barIn {
+    from { height: 0; }
+    to   { height: 40px; }
+  }
+  @keyframes barOut {
+    from { height: 40px; }
+    to   { height: 0; }
+  }
+  @keyframes flash {
+    0%   { opacity: 0; }
+    30%  { opacity: 0.85; }
+    100% { opacity: 0; }
+  }
+  @keyframes grainFlicker {
+    0%, 100% { opacity: 0.25; transform: translate(0,0); }
+    20%  { opacity: 0.4;  transform: translate(-1px, 1px); }
+    40%  { opacity: 0.2;  transform: translate(1px, -1px); }
+    60%  { opacity: 0.35; transform: translate(-2px, 0); }
+    80%  { opacity: 0.3;  transform: translate(2px, 1px); }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="ch1" class="scene">
+    <div class="grain"></div>
+    <div class="title">第一章</div>
+  </div>
+  <div id="ch2" class="scene">
+    <div class="grain"></div>
+    <div class="title">第二章</div>
+  </div>
+  <div id="barTop" class="bar"></div>
+  <div id="barBot" class="bar"></div>
+  <div id="flash" class="flash"></div>
+</div>
+<script>
+  // 純 CSS 動畫自動於頁面載入後播放（總長約 3 秒）。
+  // 這裡僅確保字體與渲染就緒後再啟動，避免首幀閃爍。
+  document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('stage').style.visibility = 'visible';
+  });
+</script>
+</body>
+</html>

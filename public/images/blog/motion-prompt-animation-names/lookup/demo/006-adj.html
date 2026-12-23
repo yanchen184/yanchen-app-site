@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>今天想喝點什麼？</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1e1b2e;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #stage {
+    width: 640px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 40%, #2e2850, #1e1b2e);
+    overflow: hidden;
+  }
+  .bubble {
+    position: relative;
+    background: #fff;
+    color: #2d2a40;
+    border-radius: 28px;
+    padding: 22px 36px;
+    min-width: 80px;
+    min-height: 40px;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+    font-size: 36px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    transform: translateY(16px) scale(0.9);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+  .bubble.show {
+    opacity: 1;
+    transform: none;
+  }
+  /* 氣泡尾巴 */
+  .bubble::after {
+    content: "";
+    position: absolute;
+    left: 28px;
+    bottom: -10px;
+    width: 22px;
+    height: 22px;
+    background: #fff;
+    transform: rotate(45deg);
+    border-radius: 4px;
+  }
+  /* 打字中的三個點 */
+  .dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    height: 36px;
+  }
+  .dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #9b93b8;
+    animation: bob 0.5s infinite alternate;
+  }
+  .dots span:nth-child(2) { animation-delay: 0.1s; }
+  .dots span:nth-child(3) { animation-delay: 0.2s; }
+  @keyframes bob {
+    to { transform: translateY(-8px); opacity: 0.4; }
+  }
+  #text {
+    display: none;
+    white-space: nowrap;
+  }
+  #text::after {
+    content: "|";
+    margin-left: 2px;
+    color: #7c6fd6;
+    animation: blink 0.5s steps(1) infinite;
+  }
+  .bubble.done #text::after {
+    display: none;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bubble" id="bubble">
+    <div class="dots" id="dots">
+      <span></span><span></span><span></span>
+    </div>
+    <div id="text"></div>
+  </div>
+</div>
+<script>
+  (function () {
+    const msg = "今天想喝點什麼？";
+    const chars = Array.from(msg);
+    const bubble = document.getElementById("bubble");
+    const dots = document.getElementById("dots");
+    const text = document.getElementById("text");
+
+    // 0ms：氣泡彈出
+    setTimeout(() => bubble.classList.add("show"), 50);
+
+    // 650ms：三個點消失，開始逐字打出文字
+    setTimeout(() => {
+      dots.style.display = "none";
+      text.style.display = "block";
+      let i = 0;
+      const timer = setInterval(() => {
+        text.textContent += chars[i];
+        i++;
+        if (i >= chars.length) {
+          clearInterval(timer);
+          // 打完後停止游標，確保在 3 秒內結束
+          setTimeout(() => bubble.classList.add("done"), 300);
+        }
+      }, 190);
+    }, 650);
+  })();
+</script>
+</body>
+</html>

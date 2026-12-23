@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>按讚動畫</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #111;
+    overflow: hidden;
+  }
+  .stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    margin: 0 auto;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-wrap {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .heart-box {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .heart {
+    width: 120px;
+    height: 120px;
+    fill: none;
+    stroke: #888;
+    stroke-width: 8;
+    stroke-linejoin: round;
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
+    animation:
+      heartIn 0.6s cubic-bezier(.2,1.6,.4,1) 0.3s forwards,
+      heartLike 0.7s ease-in-out 1.1s forwards;
+    transform-origin: center;
+  }
+  .heart.liked {
+    fill: #ff3b6b;
+    stroke: #ff3b6b;
+  }
+  @keyframes heartIn {
+    0%   { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+  @keyframes heartLike {
+    0%   { transform: scale(1);   fill: #888; stroke: #888; }
+    30%  { transform: scale(0.8); }
+    60%  { transform: scale(1.35); fill: #ff3b6b; stroke: #ff3b6b; }
+    80%  { transform: scale(0.95); }
+    100% { transform: scale(1);   fill: #ff3b6b; stroke: #ff3b6b; }
+  }
+  .burst {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--c);
+    opacity: 0;
+    pointer-events: none;
+    animation: burstAnim 0.8s ease-out 1.6s forwards;
+  }
+  @keyframes burstAnim {
+    0%   { opacity: 1; transform: translate(0,0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.2); }
+  }
+  .ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 120px;
+    height: 120px;
+    margin: -60px 0 0 -60px;
+    border-radius: 50%;
+    border: 4px solid #ff3b6b;
+    opacity: 0;
+    pointer-events: none;
+    animation: ringAnim 0.7s ease-out 1.5s forwards;
+  }
+  @keyframes ringAnim {
+    0%   { opacity: 0.9; transform: scale(0.6); }
+    100% { opacity: 0;   transform: scale(2.2); }
+  }
+  .sparkle {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    background: #ffd54a;
+    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+    opacity: 0;
+    pointer-events: none;
+    animation: sparkAnim 0.6s ease-out 1.7s forwards;
+  }
+  @keyframes sparkAnim {
+    0%   { opacity: 0; transform: translate(0,0) scale(0.3) rotate(0deg); }
+    40%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(180deg); }
+  }
+  .counter {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    margin-top: 12px;
+    transform: translateX(-50%);
+    color: #ff3b6b;
+    font: 700 20px system-ui, sans-serif;
+    opacity: 0;
+    animation: counterAnim 0.9s ease-out 1.6s forwards;
+    white-space: nowrap;
+  }
+  @keyframes counterAnim {
+    0%   { opacity: 0; transform: translate(-50%, 8px); }
+    30%  { opacity: 1; transform: translate(-50%, -4px); }
+    100% { opacity: 1; transform: translate(-50%, -12px); }
+  }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="stage">
+    <div class="heart-box">
+      <div class="ring"></div>
+      <svg class="heart" id="heart" viewBox="0 0 24 24" aria-label="讚">
+        <path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.9 2.4 5 6.2 5c2.2 0 3.5 1.2 4.3 2.3C11.3 6.2 12.6 5 14.8 5c3.8 0 5.3 3.9 3.8 6.9C19.5 16.4 12 21 12 21z"/>
+      </svg>
+      <div class="counter">+1 ❤</div>
+    </div>
+  </div>
+</div>
+<script>
+  (function () {
+    var heart = document.getElementById('heart');
+    var box = document.querySelector('.heart-box');
+    var colors = ['#ff3b6b', '#ffd54a', '#7dd3fc', '#c084fc', '#86efac', '#fb923c'];
+    var PARTICLES = 14;
+
+    // 1.1s 時愛心開始 "按讚"：加上 liked class 讓顏色立即轉換（與 CSS 動畫同步的備援）
+    setTimeout(function () { heart.classList.add('liked'); }, 1100);
+
+    // 1.5s 時在愛心周圍爆出粒子
+    setTimeout(function () {
+      for (var i = 0; i < PARTICLES; i++) {
+        var p = document.createElement('div');
+        p.className = 'burst';
+        var angle = (Math.PI * 2 * i) / PARTICLES + (Math.random() * 0.3);
+        var dist = 70 + Math.random() * 50;
+        p.style.setProperty('--x', (Math.cos(angle) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--y', (Math.sin(angle) * dist).toFixed(1) + 'px');
+        p.style.setProperty('--c', colors[i % colors.length]);
+        p.style.animationDelay = (1.6 + Math.random() * 0.1) + 's';
+        box.appendChild(p);
+      }
+      for (var j = 0; j < 6; j++) {
+        var s = document.createElement('div');
+        s.className = 'sparkle';
+        var a = Math.random() * Math.PI * 2;
+        var d = 90 + Math.random() * 40;
+        s.style.setProperty('--x', (Math.cos(a) * d).toFixed(1) + 'px');
+        s.style.setProperty('--y', (Math.sin(a) * d).toFixed(1) + 'px');
+        s.style.animationDelay = (1.7 + Math.random() * 0.2) + 's';
+        box.appendChild(s);
+      }
+    }, 1500);
+  })();
+</script>
+</body>
+</html>

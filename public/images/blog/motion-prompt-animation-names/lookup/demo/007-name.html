@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>累計訂單</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    width: 640px;
+    height: 360px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    background: #0f172a;
+    color: #f8fafc;
+    font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  }
+  .number {
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+  }
+  .label {
+    margin-top: 16px;
+    font-size: 24px;
+    color: #94a3b8;
+    letter-spacing: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="number" id="count">0</div>
+  <div class="label">累計訂單</div>
+</div>
+<script>
+  (function () {
+    var target = 12480;
+    var duration = 3000;
+    var el = document.getElementById('count');
+    var fmt = new Intl.NumberFormat('en-US');
+    var start = null;
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function frame(ts) {
+      if (start === null) start = ts;
+      var elapsed = ts - start;
+      var t = Math.min(elapsed / duration, 1);
+      var value = Math.round(target * easeOutCubic(t));
+      el.textContent = fmt.format(value);
+      if (t < 1) {
+        requestAnimationFrame(frame);
+      } else {
+        el.textContent = fmt.format(target);
+      }
+    }
+
+    requestAnimationFrame(frame);
+  })();
+</script>
+</body>
+</html>

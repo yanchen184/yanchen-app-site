@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>上半場 → 下半場</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    margin: 0 auto;
+    top: 50%;
+    transform: translateY(-50%);
+    overflow: hidden;
+    background: #fff;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 56px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    user-select: none;
+  }
+  #first {
+    background: #fff;
+    color: #222;
+    animation: wipeOut 3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  #second {
+    background: #7b2fbe;
+    color: #fff;
+    clip-path: inset(0 100% 0 0);
+    animation: wipeIn 3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+  .text {
+    animation: fadeText 3s ease forwards;
+  }
+  @keyframes wipeOut {
+    0%   { clip-path: inset(0 0 0 0); }
+    45%  { clip-path: inset(0 0 0 0); }
+    100% { clip-path: inset(0 100% 0 0); }
+  }
+  @keyframes wipeIn {
+    0%   { clip-path: inset(0 100% 0 0); }
+    45%  { clip-path: inset(0 100% 0 0); }
+    100% { clip-path: inset(0 0 0 0); }
+  }
+  @keyframes fadeText {
+    0%, 100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="screen" id="first"><span class="text">上半場</span></div>
+  <div class="screen" id="second"><span class="text">下半場</span></div>
+</div>
+</body>
+</html>

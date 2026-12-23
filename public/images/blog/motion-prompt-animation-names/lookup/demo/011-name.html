@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>Squash & Stretch Ball</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1a1a2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  canvas {
+    background: #16213e;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="360"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const W = 640, H = 360;
+  const GROUND_Y = 300;
+  const BALL_R = 30;
+  const COLOR = '#20c9a6';
+  const DURATION = 3000; // ms, 總長 3 秒
+  const START_Y = 60;    // 起始高度（球心）
+
+  // 落下時間 0~1.4s，接地壓扁 1.4~1.7s，回彈上升 1.7~2.4s，最高點停留後再落 2.4~3.0s 並接地壓扁
+  // 為簡潔起見採用：落下 → 接地擠壓 → 彈起 → 接地擠壓結束
+  const KEYS = [
+    { t: 0,    y: START_Y, sx: 1,    sy: 1 },    // 靜止懸空
+    { t: 0.45, y: GROUND_Y - BALL_R, sx: 1, sy: 1, ease: 'in' }, // 落地前（加速）
+    { t: 0.55, y: GROUND_Y - BALL_R, sx: 1.35, sy: 0.65 },      // 接地擠壓
+    { t: 0.75, y: GROUND_Y - BALL_R - 110, sx: 0.8, sy: 1.25, ease: 'out' }, // 拉伸上升
+    { t: 1.15, y: GROUND_Y - BALL_R - 110, sx: 1, sy: 1 },      // 最高點回正
+    { t: 1.5,  y: GROUND_Y - BALL_R, sx: 0.85, sy: 1.2, ease: 'in' }, // 下落拉伸
+    { t: 1.6,  y: GROUND_Y - BALL_R, sx: 1.4, sy: 0.6 },       // 第二次擠壓
+    { t: 1.85, y: GROUND_Y - BALL_R - 40, sx: 0.9, sy: 1.12, ease: 'out' }, // 小彈
+    { t: 2.1,  y: GROUND_Y - BALL_R, sx: 1.15, sy: 0.88, ease: 'in' }, // 再落
+    { t: 2.25, y: GROUND_Y - BALL_R, sx: 1.25, sy: 0.75 },    // 第三次擠壓
+    { t: 2.5,  y: GROUND_Y - BALL_R, sx: 1, sy: 1 },          // 回正
+    { t: 3.0,  y: GROUND_Y - BALL_R, sx: 1, sy: 1 }
+  ];
+
+  function easeIn(p) { return p * p; }
+  function easeOut(p) { return 1 - (1 - p) * (1 - p); }
+
+  function sample(t) {
+    for (let i = 0; i < KEYS.length - 1; i++) {
+      const a = KEYS[i], b = KEYS[i + 1];
+      if (t >= a.t && t <= b.t) {
+        let p = (t - a.t) / (b.t - a.t);
+        const ease = b.ease || a.ease;
+        if (ease === 'in') p = easeIn(p);
+        else if (ease === 'out') p = easeOut(p);
+        else p = p * p * (3 - 2 * p); // smoothstep
+        return {
+          y:  a.y  + (b.y  - a.y)  * p,
+          sx: a.sx + (b.sx - a.sx) * p,
+          sy: a.sy + (b.sy - a.sy) * p
+        };
+      }
+    }
+    const last = KEYS[KEYS.length - 1];
+    return { y: last.y, sx: last.sx, sy: last.sy };
+  }
+
+  function drawGround() {
+    ctx.fillStyle = '#0f3460';
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+    ctx.strokeStyle = '#e94560';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(W, GROUND_Y);
+    ctx.stroke();
+  }
+
+  function drawShadow(x, y, scale) {
+    const dist = Math.max(0, (GROUND_Y - (y + BALL_R)));
+    const s = Math.max(0.3, 1 - dist / 250);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(x, GROUND_Y + 2, BALL_R * 0.9 * s * scale, 6 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBall(x, y, sx, sy) {
+    // 接地點固定於底部，擠壓時球心下移以保持底部貼地
+    const rx = BALL_R * sx;
+    const ry = BALL_R * sy;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = COLOR;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // 高光
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath();
+    ctx.ellipse(-rx * 0.35, -ry * 0.4, rx * 0.25, ry * 0.18, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let startTime = null;
+  function frame(now) {
+    if (startTime === null) startTime = now;
+    const elapsed = Math.min(now - startTime, DURATION);
+    const t = elapsed / 1000;
+    const s = sample(t);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#16213e';
+    ctx.fillRect(0, 0, W, H);
+    drawGround();
+
+    // 橫向位置固定於中央
+    const x = W / 2;
+    drawShadow(x, s.y, 1);
+    drawBall(x, s.y, s.sx, s.sy);
+
+    if (elapsed < DURATION) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

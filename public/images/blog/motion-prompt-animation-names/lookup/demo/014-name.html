@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>黃色小球 Motion Trail</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #1a1a2e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    background: #16213e;
+    display: block;
+    width: 640px;
+    height: 360px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c" width="640" height="360"></canvas>
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  const W = 640, H = 360;
+  const R = 18;                 // 小球半徑
+  const DURATION = 3000;        // 動畫總長 (ms)，需 ≤ 3 秒
+  const START_X = -R;           // 從左側螢幕外進場
+  const END_X = W + R;          // 移到右側螢幕外離場
+  const Y = H / 2;
+  const TRAIL_LEN = 18;         // 殘影數量
+  const trail = [];
+
+  function easeInOut(t) {
+    return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  }
+
+  function drawBall(x, y, r, alpha, color) {
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  const start = performance.now();
+
+  function frame(now) {
+    const elapsed = Math.min(now - start, DURATION);
+    const t = elapsed / DURATION;
+    const x = START_X + (END_X - START_X) * easeInOut(t);
+
+    trail.push({ x, y: Y });
+    if (trail.length > TRAIL_LEN) trail.shift();
+
+    ctx.clearRect(0, 0, W, H);
+
+    // 殘影：由舊到新，透明度與大小逐漸增加
+    for (let i = 0; i < trail.length; i++) {
+      const p = trail[i];
+      const k = (i + 1) / trail.length;   // 0~1
+      const r = R * (0.3 + 0.7 * k);
+      const alpha = 0.05 + 0.5 * k * k;
+      drawBall(p.x, p.y, r, alpha, '#ffd700');
+    }
+
+    // 主球
+    drawBall(x, Y, R, 1, '#ffeb3b');
+    ctx.globalAlpha = 1;
+
+    if (elapsed < DURATION) {
+      requestAnimationFrame(frame);
+    }
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

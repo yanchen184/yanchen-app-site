@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=640">
+<title>折線圖動畫</title>
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #0f1117;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #chart {
+    width: 640px;
+    height: 360px;
+    display: block;
+  }
+  .grid line {
+    stroke: #1f2535;
+    stroke-width: 1;
+  }
+  .line {
+    fill: none;
+    stroke: url(#lineGrad);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .area {
+    fill: url(#areaGrad);
+  }
+  .dot {
+    fill: #0f1117;
+    stroke: #7dd3fc;
+    stroke-width: 2.5;
+  }
+  .halo {
+    fill: #7dd3fc;
+  }
+</style>
+</head>
+<body>
+<svg id="chart" viewBox="0 0 640 360" width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38bdf8" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <g class="grid" id="grid"></g>
+  <path class="area" id="area" d="" opacity="0"/>
+  <path class="line" id="line" d=""/>
+  <g id="halos"></g>
+  <g id="dots"></g>
+</svg>
+
+<script>
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  const DURATION = 3000;          // 總長 3 秒
+  const LINE_START = 300;         // 線條開始繪製
+  const LINE_END = 2100;          // 線條繪製完成
+  const AREA_START = 900;
+  const AREA_END = 2400;
+  const DOT_LEAD = 350;           // 每個點的彈出時間
+
+  const values = [0.35, 0.6, 0.42, 0.8, 0.62, 0.9];
+  const left = 80, right = 560, top = 70, bottom = 290;
+  const n = values.length;
+
+  const pts = values.map((v, i) => ({
+    x: left + (i * (right - left)) / (n - 1),
+    y: bottom - v * (bottom - top)
+  }));
+
+  // Catmull-Rom 轉 Bezier，讓曲線更圓潤
+  function smoothPath(p) {
+    let d = `M${p[0].x.toFixed(2)},${p[0].y.toFixed(2)}`;
+    for (let i = 0; i < p.length - 1; i++) {
+      const p0 = p[i - 1] || p[i];
+      const p1 = p[i];
+      const p2 = p[i + 1];
+      const p3 = p[i + 2] || p2;
+      const c1x = p1.x + (p2.x - p0.x) / 6;
+      const c1y = p1.y + (p2.y - p0.y) / 6;
+      const c2x = p2.x - (p3.x - p1.x) / 6;
+      const c2y = p2.y - (p3.y - p1.y) / 6;
+      d += ` C${c1x.toFixed(2)},${c1y.toFixed(2)} ${c2x.toFixed(2)},${c2y.toFixed(2)} ${p2.x.toFixed(2)},${p2.y.toFixed(2)}`;
+    }
+    return d;
+  }
+
+  const lineD = smoothPath(pts);
+  const areaD = lineD + ` L${right},${bottom} L${left},${bottom} Z`;
+
+  const svgNS = (tag, attrs, parent) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(el);
+    return el;
+  };
+
+  // 背景格線
+  const grid = document.getElementById('grid');
+  [0.25, 0.5, 0.75].forEach(f => {
+    const y = bottom - f * (bottom - top);
+    svgNS('line', { x1: left, x2: right, y1: y, y2: y }, grid);
+  });
+  svgNS('line', { x1: left, x2: right, y1: bottom, y2: bottom }, grid);
+
+  const area = document.getElementById('area');
+  area.setAttribute('d', areaD);
+
+  const line = document.getElementById('line');
+  line.setAttribute('d', lineD);
+  const LEN = line.getTotalLength();
+  line.style.strokeDasharray = LEN;
+  line.style.strokeDashoffset = LEN;
+
+  // 建立點與光暈
+  const haloG = document.getElementById('halos');
+  const dotG = document.getElementById('dots');
+  const halos = pts.map(p => svgNS('circle', { cx: p.x, cy: p.y, r: 0, class: 'halo', opacity: 0 }, haloG));
+  const dots = pts.map(p => svgNS('circle', { cx: p.x, cy: p.y, r: 0, class: 'dot' }, dotG));
+
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const easeInOutCubic = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  const easeOutCubic = p => 1 - Math.pow(1 - p, 3);
+  const easeOutBack = p => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
+  };
+
+  // 每個點對應到線條上的時間點（依索引均分）
+  const reachTime = i => LINE_START + (i / (n - 1)) * (LINE_END - LINE_START);
+
+  const start = performance.now();
+
+  function frame(now) {
+    const t = Math.min(now - start, DURATION);
+
+    // 線條繪製
+    const lp = easeInOutCubic(clamp((t - LINE_START) / (LINE_END - LINE_START)));
+    line.style.strokeDashoffset = LEN * (1 - lp);
+
+    // 面積漸層
+    area.setAttribute('opacity', easeOutCubic(clamp((t - AREA_START) / (AREA_END - AREA_START))));
+
+    // 各點彈出 + 光暈擴散
+    for (let i = 0; i < n; i++) {
+      const p = clamp((t - reachTime(i)) / DOT_LEAD);
+      const e = easeOutBack(p);
+      dots[i].setAttribute('r', Math.max(0, 5 * e).toFixed(2));
+      dots[i].setAttribute('opacity', p);
+
+      const hp = easeOutCubic(p);
+      halos[i].setAttribute('r', (14 * hp).toFixed(2));
+      halos[i].setAttribute('opacity', (0.22 * (1 - hp)).toFixed(3));
+    }
+
+    if (t < DURATION) {
+      requestAnimationFrame(frame);
+    }
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

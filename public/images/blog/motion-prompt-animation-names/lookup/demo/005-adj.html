@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=640, initial-scale=1">
+<title>冬季新品上市</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #05080c;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage {
+    width: 640px;
+    height: 360px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 42%, #1c2e42 0%, #0c1622 55%, #05080c 100%);
+  }
+
+  h1 {
+    position: relative;
+    margin: 0;
+    padding-left: 0.12em; /* 抵消結尾字距，維持視覺置中 */
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", system-ui, sans-serif;
+    font-weight: 300;
+    font-size: 64px;
+    line-height: 1.2;
+    color: #f4f7fb;
+    white-space: nowrap;
+    text-shadow: 0 0 24px rgba(160, 200, 255, 0.25);
+    letter-spacing: 0.5em;
+    animation: track 1.6s cubic-bezier(.3, .6, .1, 1) 0.2s forwards;
+  }
+  @keyframes track {
+    to { letter-spacing: 0.12em; }
+  }
+
+  .ch {
+    display: inline-block;
+    opacity: 0;
+    filter: blur(10px);
+    transform: translateY(18px) scale(1.08);
+    animation: charIn 0.8s cubic-bezier(.2, .7, .1, 1) forwards;
+    animation-delay: var(--d);
+  }
+  @keyframes charIn {
+    to { opacity: 1; filter: blur(0); transform: none; }
+  }
+
+  .rule {
+    position: relative;
+    margin-top: 22px;
+    width: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #cfe3ff, transparent);
+    box-shadow: 0 0 8px rgba(160, 200, 255, 0.6);
+    animation: rule 0.8s cubic-bezier(.4, 0, .2, 1) 1.5s forwards;
+  }
+  @keyframes rule {
+    to { width: 180px; }
+  }
+
+  .sheen {
+    position: absolute;
+    top: -20%;
+    bottom: -20%;
+    left: 0;
+    width: 40%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.0) 30%, rgba(255, 255, 255, 0.35) 50%, rgba(255, 255, 255, 0.0) 70%, transparent 100%);
+    mix-blend-mode: overlay;
+    transform: translateX(-120%) skewX(-14deg);
+    animation: sweep 1.2s cubic-bezier(.45, 0, .2, 1) 1.0s forwards;
+  }
+  @keyframes sweep {
+    to { transform: translateX(320%) skewX(-14deg); }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <h1 id="title" aria-label="冬季新品上市"></h1>
+    <div class="rule"></div>
+    <div class="sheen"></div>
+  </div>
+
+  <script>
+    (function () {
+      var text = "冬季新品上市";
+      var title = document.getElementById("title");
+      var chars = Array.from(text);
+      chars.forEach(function (c, i) {
+        var span = document.createElement("span");
+        span.className = "ch";
+        span.setAttribute("aria-hidden", "true");
+        span.style.setProperty("--d", (0.2 + i * 0.1).toFixed(2) + "s");
+        span.textContent = c;
+        title.appendChild(span);
+      });
+    })();
+  </script>
+</body>
+</html>

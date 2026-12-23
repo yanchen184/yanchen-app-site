@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>上半場 → 下半場 Blinds Transition</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  #stage {
+    position: relative;
+    width: 640px;
+    height: 360px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    background: #fff;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    font-size: 64px;
+    font-weight: bold;
+    color: #fff;
+    user-select: none;
+  }
+  #scene1 {
+    background: #fff;
+    color: #222;
+    z-index: 1;
+  }
+  #scene2 {
+    background: #7b2cbf;
+    color: #fff;
+    z-index: 0;
+  }
+  .blind {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 80px;
+    background: #fff;
+    z-index: 2;
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene2" class="scene">下半場</div>
+  <div id="scene1" class="scene">上半場</div>
+</div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var scene1 = document.getElementById('scene1');
+  var COLS = 8;
+  var W = 640, H = 360;
+  var colW = W / COLS;
+  var TOTAL = 3000;
+  var STAGGER = 0.15;
+  var DUR = TOTAL / 1000 * (1 - STAGGER) / 1;
+
+  var blinds = [];
+  for (var i = 0; i < COLS; i++) {
+    var strip = document.createElement('div');
+    strip.className = 'blind';
+    strip.style.left = (i * colW) + 'px';
+    strip.style.width = colW + 'px';
+    strip.style.background = '#fff';
+    stage.appendChild(strip);
+    blinds.push(strip);
+  }
+
+  // 每個百葉條用不同的 wipe：上半場白色 → 紫色下半場
+  // 做法：每條 blind 是白色面板，從上往下收合（scaleY 1→0），露出後方紫色下半場
+  var anims = blinds.map(function (el, i) {
+    var delay = i * STAGGER * (TOTAL / COLS) * 0.5;
+    var dur = TOTAL * 0.6;
+    return el.animate(
+      [
+        { transform: 'scaleY(1)' },
+        { transform: 'scaleY(0)' }
+      ],
+      {
+        duration: dur,
+        delay: delay,
+        easing: 'cubic-bezier(0.65, 0, 0.35, 1)',
+        fill: 'forwards'
+      }
+    );
+  });
+
+  // 上半場文字在百葉窗合上前保持可見，之後隱藏
+  var lastEnd = 0;
+  blinds.forEach(function (el, i) {
+    var end = i * STAGGER * (TOTAL / COLS) * 0.5 + TOTAL * 0.6;
+    if (end > lastEnd) lastEnd = end;
+  });
+
+  setTimeout(function () {
+    scene1.style.display = 'none';
+  }, lastEnd + 50);
+
+  // 播完後清理（保留紫色畫面）
+  Promise.all(anims.map(function (a) { return a.finished; })).then(function () {
+    blinds.forEach(function (el) { el.remove(); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>圓形變星星 - Shape Morph</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: #0f1224;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  svg {
+    width: 640px;
+    height: 360px;
+    background: #0f1224;
+  }
+  #shape {
+    fill: #ffd54a;
+    stroke: #fff3b0;
+    stroke-width: 2;
+  }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 640 360" width="640" height="360" xmlns="http://www.w3.org/2000/svg">
+  <path id="shape" d=""/>
+</svg>
+<script>
+(function () {
+  const path = document.getElementById('shape');
+  const CX = 320, CY = 180;
+  const N = 120;          // 取樣點數，讓圓與星星的點數一致以利插值
+  const R_CIRCLE = 110;
+  const R_OUTER = 130;    // 星星外角半徑
+  const R_INNER = 56;     // 星星內凹半徑
+  const POINTS = 5;
+  const DURATION = 2400;  // 動畫時長（毫秒），3 秒內播完
+  const HOLD = 400;       // 結束後停留時間
+  // 總時長約 2.8 秒，符合 3 秒內播完
+
+  // 圓形的 N 個取樣點
+  function circlePoints() {
+    const pts = [];
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+      pts.push([CX + R_CIRCLE * Math.cos(a), CY + R_CIRCLE * Math.sin(a)]);
+    }
+    return pts;
+  }
+
+  // 星星的 N 個取樣點（沿輪廓均勻取樣，讓點數對應）
+  function starVertices() {
+    const verts = [];
+    for (let i = 0; i < POINTS * 2; i++) {
+      const r = i % 2 === 0 ? R_OUTER : R_INNER;
+      const a = (i / (POINTS * 2)) * Math.PI * 2 - Math.PI / 2;
+      verts.push([CX + r * Math.cos(a), CY + r * Math.sin(a)]);
+    }
+    return verts;
+  }
+
+  // 沿多邊形輪廓做等距取樣，得到 N 個點
+  function resample(vertices, n) {
+    const segs = [];
+    let total = 0;
+    for (let i = 0; i < vertices.length; i++) {
+      const a = vertices[i];
+      const b = vertices[(i + 1) % vertices.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      segs.push({ a, b, len, start: total });
+      total += len;
+    }
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const d = (k / n) * total;
+      const seg = segs.find(s => d >= s.start && d < s.start + s.len) || segs[segs.length - 1];
+      const t = seg.len === 0 ? 0 : (d - seg.start) / seg.len;
+      out.push([
+        seg.a[0] + (seg.b[0] - seg.a[0]) * t,
+        seg.a[1] + (seg.b[1] - seg.a[1]) * t
+      ]);
+    }
+    return out;
+  }
+
+  function toPath(pts) {
+    return 'M' + pts.map(p => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' L') + ' Z';
+  }
+
+  // 讓星星的取樣起點對齊圓的起點，減少扭轉
+  const from = circlePoints();
+  const to = resample(starVertices(), N);
+
+  // 緩動函式：easeInOutCubic
+  function ease(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  }
+
+  // 初始畫面：圓形
+  path.setAttribute('d', toPath(from));
+
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = now - start;
+    const t = Math.min(elapsed / DURATION, 1);
+    const e = ease(t);
+    const cur = from.map((p, i) => [
+      p[0] + (to[i][0] - p[0]) * e,
+      p[1] + (to[i][1] - p[1]) * e
+    ]);
+    path.setAttribute('d', toPath(cur));
+    if (t < 1) {
+      requestAnimationFrame(frame);
+    }
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
