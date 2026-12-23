@@ -4406,30 +4406,35 @@ const posts = [
   },
   {
     slug: 'graphify-token-savings-benchmark',
-    title: 'Graphify 省 70% token？實測算上補讀只剩 54%，跟 CodeGraph 打平',
+    title: 'Graphify 真的幫 Claude Code 省 token 嗎？3 個 repo、22 題實測：比 grep 多花 49%',
     metaDescription:
-      'Graphify 號稱幫 Claude Code 省 70% token。62 檔專案實測 3 題：只看查圖少 72%，算上補讀檔案少 54%，CodeGraph 少 56%。附數據表與重跑指令。',
+      '讓 Claude Code 在 ky、hono、vite 回答 22 題，比較 grep、CodeGraph MCP、Graphify MCP。grep 63.7 萬 token 最省，Graphify 多 49% 且 MCP 一次都沒被呼叫。附腳本與原始數據。',
     excerpt:
-      'Graphify 是用 tree-sitter 在本機把專案建成知識圖譜的開源工具，IG Reel 宣傳它能讓 Claude Code 省 70% token。我在 62 個 TS 檔的專案量了 3 題：只看查圖確實少 72%，但它只給符號名稱和行號、還得補讀檔案，算進去是少 54%——跟直接附原始碼的 CodeGraph（少 56%）打平。',
+      '我們讓 Claude Code 在 ky、hono、vite 三個開源 repo 回答 22 題，量 grep、CodeGraph MCP、Graphify MCP 實際吃掉的 input token 與答對率。grep 合計 63.7 萬最省，Graphify 多 49% 而且 22 題一次都沒被呼叫，要求先查圖後更是多 89%，答對率三組都在 96% 以上。',
     category: 'AI 工具',
-    tags: ['Graphify', 'Claude Code', 'CodeGraph', 'Token', '知識圖譜', 'AI Coding'],
+    tags: ['Graphify', 'Claude Code', 'CodeGraph', 'Token', '知識圖譜', 'AI Coding', 'MCP'],
     publishDate: '2026-10-27',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'Graphify 建圖要花 token 嗎？',
-        a: '程式碼部分不用。tree-sitter 在本機解析，報告寫 Token cost: 0 input · 0 output，62 個 TS 檔花 41 秒。文件、PDF、圖片的語意抽取才會呼叫模型。',
+        q: '掛了 Graphify MCP，Claude Code 會自己用嗎？',
+        a: '這次 22 題、3 個 repo 都沒有。MCP 狀態是 connected、13 支工具都在清單裡，但呼叫次數是 0，讀檔與 grep 次數跟不掛時幾乎一樣。',
       },
       {
-        q: 'Graphify 的 70% 是哪裡來的數字？',
-        a: '實測 72% 是「只看查圖輸出」對「grep 後整份讀檔」。Graphify 只回符號名稱、檔名與行號，補讀 2 個關鍵檔案後是少 54%。付費雲端版頁面寫的 80% 是廠商宣稱，沒有實測。',
+        q: '沒被呼叫的 MCP 工具也會花 token 嗎？',
+        a: '會。工具定義每個回合都會重送。隔離環境下 Graphify 的 13 支工具每回合多約 3.4k token，乘上 93 個回合約 31 萬，跟它比 grep 多出的 30.9 萬是同一個量級。',
       },
       {
-        q: '已經裝了 CodeGraph，還要裝 Graphify 嗎？',
-        a: '只為了省 token 不用，實測三題合計 CodeGraph 13,285 token、Graphify 加補讀 13,746 token。想要互動架構圖，或要把規格書、PDF 跟程式碼放進同一張圖時，Graphify 比較合適。',
+        q: '在提示語要求先查圖會比較省嗎？',
+        a: '不會。hono 與 vite 16 題每題呼叫 1 次 query_graph，之後仍讀檔 31 次，input 從 40.7 萬變 77.0 萬（+89%），答對率沒有提高。',
       },
       {
-        q: 'Graphify 的 query 結果被截斷怎麼辦？',
-        a: '輸出會寫出需要的預算，例如 --budget 3461。也可以用 explain 查單一符號，或用 --seed 指定起點。',
+        q: '舊版說省 54%，這次說多 49%，差在哪？',
+        a: '舊版是人工操作，基準是 grep 後整份讀檔。這次量的是 agent 自己決定的完整迴圈，grep 會用片段與局部讀檔，而且每回合都要付工具定義的成本。',
+      },
+      {
+        q: '什麼情況索引工具比較划算？',
+        a: '大型 repo 裡答案分散在多個檔案的題目。CodeGraph 在 vite 的 3 題上比 grep 少約 32%，但在 ky、hono 這類中小型 repo 比 grep 貴。',
       },
     ],
     featured: false,

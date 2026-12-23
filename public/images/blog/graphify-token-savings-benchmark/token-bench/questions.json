@@ -1,0 +1,52 @@
+{
+  "hono": [
+    {"id": "H1", "q": "When you call app.route('/api', subApp), how are the sub-app's routes mounted, and how are the base path and route path combined?",
+     "facts": ["route() calls this.basePath(path) to clone the app with a new _basePath", "it iterates subApp.routes and re-adds each with #addRoute", "paths are joined with mergePath (utils/url.ts)", "if the sub-app has a custom errorHandler, each handler is wrapped so the sub-app's onError applies"]},
+    {"id": "H2", "q": "Which router does `new Hono()` use by default, and how does it decide which underlying router to use?",
+     "facts": ["default is SmartRouter wrapping RegExpRouter and TrieRouter (hono.ts)", "on the first match() it adds all routes to each router in order", "a router throwing UnsupportedPathError is skipped and the next one is tried", "the first router that works becomes the only active router (match is rebound to it)"]},
+    {"id": "H3", "q": "How does c.json() build the response, and how is the Content-Type header set?",
+     "facts": ["json() serializes with JSON.stringify", "it calls the private #newResponse in context.ts", "setDefaultContentType sets 'application/json' only if the user did not set Content-Type"]},
+    {"id": "H4", "q": "If a handler throws, how does Hono turn the error into a response, and what does the default error handler do with an HTTPException?",
+     "facts": ["errors are caught in #dispatch / compose and passed to #handleError -> this.errorHandler", "the default errorHandler checks 'getResponse' in err and returns err.getResponse() for HTTPException", "other errors are logged with console.error and return 'Internal Server Error' with status 500"]},
+    {"id": "H5", "q": "In Hono's middleware composition, what happens if a middleware calls next() twice?",
+     "facts": ["compose.ts dispatch(i) tracks the last index", "if i <= index it throws Error('next() called multiple times')"]},
+    {"id": "H6", "q": "How do the basicAuth and bearerAuth middlewares compare credentials to avoid timing attacks?",
+     "facts": ["both use timingSafeEqual from utils/buffer.ts", "timingSafeEqual hashes both inputs (default sha256, or options.hashFunction)", "it compares hashes and the original strings with constantTimeEqualString and requires both to match"]},
+    {"id": "H7", "q": "How does the JWT middleware find the token, and what happens when the Authorization header is malformed?",
+     "facts": ["it reads the header named options.headerName, default 'Authorization'", "the header is split on whitespace and must be exactly 'Bearer <token>'", "otherwise it throws HTTPException(401) with error 'invalid_request' and a WWW-Authenticate header", "if there is no header it can read the token from a cookie (getCookie / getSignedCookie) when options.cookie is set"]},
+    {"id": "H8", "q": "How does the CORS middleware respond to a preflight OPTIONS request?",
+     "facts": ["when c.req.method === 'OPTIONS' it returns early without calling next()", "it sets Access-Control-Allow-Methods and Access-Control-Allow-Headers (falling back to Access-Control-Request-Headers) and optionally Max-Age", "it deletes Content-Length and Content-Type", "it returns a Response with status 204 No Content"]},
+    {"id": "H9", "q": "How does HonoRequest let you read the body more than once (e.g. validator then handler)?",
+     "facts": ["HonoRequest keeps a bodyCache object", "the private #cachedBody(key) reuses cached text/arrayBuffer/blob promises with ??=", "json() is implemented as #cachedBody('text') then JSON.parse", "the validator reuses c.req.bodyCache.formData for form bodies"]},
+    {"id": "H10", "q": "How does Hono handle a HEAD request and a request that matches no route?",
+     "facts": ["#dispatch with method HEAD re-dispatches as GET and returns new Response(null, res) with the body cancelled", "unmatched requests go to #notFoundHandler", "the default notFoundHandler returns c.text('404 Not Found', 404)"]}
+  ],
+  "ky": [
+    {"id": "K1", "q": "What is ky's default retry policy (limit, methods, status codes)?",
+     "facts": ["defaults are in defaultRetryOptions in source/utils/normalize.ts", "limit 2", "methods get, put, head, delete, options, trace (and query)", "statusCodes 408, 413, 429, 500, 502, 503, 504", "afterStatusCodes 413, 429, 503"]},
+    {"id": "K2", "q": "How does ky compute the delay between retries, and how are Retry-After style headers handled?",
+     "facts": ["default delay is 0.3 * 2^(attemptCount-1) * 1000 ms", "optional jitter, then capped with Math.min(retry.backoffLimit, ...)", "for statuses in afterStatusCodes, retry timing headers are used and capped by maxRetryAfter", "header delays bypass jitter and backoffLimit"]},
+    {"id": "K3", "q": "How is the request timeout implemented in ky and what is the default?",
+     "facts": ["source/utils/timeout.ts wraps fetch in a Promise with setTimeout", "on timeout it calls abortController.abort() and rejects with TimeoutError", "default timeout is 10000 ms (withAttemptDefaults in Ky.ts)", "timeouts are not retried by default (retryOnTimeout: false)"]},
+    {"id": "K4", "q": "Where and when does ky throw HTTPError?",
+     "facts": ["in Ky.ts #run, after afterResponse hooks run", "only when response is not ok, not opaque, and #shouldThrowHttpErrors(response) is true", "throwHttpErrors can be a boolean or a function of status", "the error gets response data attached (httpError.data)"]},
+    {"id": "K5", "q": "In what order do ky's hooks run during a request that eventually fails with a retriable status?",
+     "facts": ["beforeRequest hooks run first (#runBeforeRequestHooks)", "afterResponse hooks run on each response", "beforeRetry hooks run before each retry attempt", "beforeError hooks run before the final error is thrown"]},
+    {"id": "K6", "q": "Which response headers does ky read for retry timing, and in what precedence?",
+     "facts": ["getRetryTimingHeader in source/core/retry-timing.ts", "Retry-After first and authoritative", "then RateLimit-Reset, X-RateLimit-Retry-After, X-RateLimit-Reset, X-Rate-Limit-Reset", "reset headers may be interpreted as Unix timestamps"]}
+  ],
+  "vite": [
+    {"id": "V1", "q": "In the Vite dev server, when does a file change trigger a full page reload instead of an HMR update?",
+     "facts": ["handleHMRUpdate / updateModules in packages/vite/src/node/server/hmr.ts", "propagateUpdate walks importers looking for accepting boundaries; a dead end (no boundary) forces full reload", "a circular import invalidate also forces full reload", "an HTML change (isClientHtmlChange) also triggers full-reload", "changes to the config file, its dependencies or .env files restart the server instead"]},
+    {"id": "V2", "q": "How does Vite load a vite.config.ts file?",
+     "facts": ["loadConfigFromFile in packages/vite/src/node/config.ts", "configLoader option: 'bundle' (default), 'runner', or 'native'", "the bundle path uses bundleConfigFile, which bundles the config with rolldown", "the runner path uses runnerImport"]},
+    {"id": "V3", "q": "Where does Vite store pre-bundled dependencies and how does it decide the cache is stale?",
+     "facts": ["cache dir is <cacheDir>/deps (getDepsCacheDir in optimizer/index.ts), cacheDir defaults to node_modules/.vite", "metadata is stored in _metadata.json", "getDepHash combines getLockfileHash and getConfigHash", "a lockfile hash or config hash mismatch invalidates the cache"]},
+    {"id": "V4", "q": "Which .env files does Vite load for a given mode, and which variables are exposed to client code?",
+     "facts": ["getEnvFilesForMode in packages/vite/src/node/env.ts", "order: .env, .env.local, .env.[mode], .env.[mode].local", "only variables with envPrefix (default 'VITE_') are exposed", "an empty-string envPrefix is rejected because it could expose sensitive variables"]},
+    {"id": "V5", "q": "How does the Vite dev server enforce server.fs.allow when serving files?",
+     "facts": ["isFileServingAllowed / isFileLoadingAllowed in server/middlewares/static.ts", "if server.fs.strict is false everything is allowed", "checkLoadingAccess returns allowed, denied, or fallback (fallback when the file does not exist)", "respondWithAccessDenied returns HTTP 403 with a 'Restricted' page listing the allow list"]},
+    {"id": "V6", "q": "During HMR propagation, what counts as an accepting boundary?",
+     "facts": ["propagateUpdate in server/hmr.ts", "a module with isSelfAccepting is a boundary (only js and css can self-accept)", "an importer that accepts the dependency via import.meta.hot.accept is a boundary", "modules not yet analyzed (isSelfAccepting undefined) stop propagation"]}
+  ]
+}
