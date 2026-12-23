@@ -27,7 +27,9 @@
   <table>
     <thead><tr><th>檔案</th><th>做什麼</th></tr></thead>
     <tbody>
-      <tr><td><a href="tools/wan_lab.py"><code>wan_lab.py</code></a></td><td>讀 JSONL 工作清單，透過 ComfyUI API 批次跑 Wan2.2（t2v、i2v 5B／14B、首尾格、文生圖），記錄秒數與平均瓦數。</td></tr>
+      <tr><td><a href="tools/wan_lab.py"><code>wan_lab.py</code></a></td><td>讀 JSONL 工作清單，透過 ComfyUI API 批次跑 Wan2.2（t2v、i2v 5B／14B、首尾格、文生圖），記錄秒數與平均瓦數；5B 可指定 fp8 模型檔（<code>"unet"</code>）與分塊解碼（<code>"tiled_decode"</code>）。</td></tr>
+      <tr><td><a href="tools/convert_fp8.py"><code>convert_fp8.py</code></a></td><td>把 Wan2.2 5B fp16 模型先轉成 fp8_e4m3fn 檔（10 GB → 5 GB），配合 <code>wan_lab.py</code> 的 <code>"unet"</code> 欄位使用。</td></tr>
+      <tr><td><a href="tools/pour_meter.py"><code>pour_meter.py</code></a></td><td>量「倒東西」鏡頭：黃色像素比例、相對畫面的下落光流、落下柱的垂直覆蓋，並輸出 6 格接觸印樣供人工標註。</td></tr>
       <tr><td><a href="tools/footage_meter.py"><code>footage_meter.py</code></a></td><td>量影片的亮度、高頻雜訊、晃動（相位相關平移）、剪接點與色溫。</td></tr>
       <tr><td><a href="tools/consistency_score.py"><code>consistency_score.py</code></a></td><td>用 CLIP ViT-B/32 與 DINOv2-small 算影片格跟參考圖的相似度。</td></tr>
       <tr><td><a href="tools/avatar_sprite_builder.py"><code>avatar_sprite_builder.py</code></a></td><td>把頭像格子打包成 JPEG／WebP／AVIF sprite，並算相鄰格 1−SSIM。</td></tr>
@@ -35,6 +37,12 @@
     </tbody>
   </table>
   <p class="muted">共用數據：<a href="data/source-metrics-2026-12-23.json">研究起點貼文的 2026-12-23 互動數</a>、<a href="data/higgsfield-2026-12-23.json">Higgsfield 方案與每秒成本（2026-12-23 查）</a>。</p>
+
+  <section id="stunt">
+    <h2>荒謬特技「倒玉米進火山」：文生影片 vs 先生關鍵格再圖生影片</h2>
+    <p>同一句 prompt、seed 1–5，Wan2.2 ti2v 5B fp8，480×832、73 格。人工標註「桶子傾倒、玉米落進火山口」：文生影片 5 支可用 4 支，關鍵格＋圖生影片 5 支可用 2 支；每支可用鏡的 GPU 時間 206 秒 vs 360 秒。自動指標和人工判斷 10 支一致 6 支。量測日期 2026-12-24。</p>
+    <p><a href="../images/blog/ai-absurd-stunt-reel-corn-volcano-wan22/pour-grid.mp4">10 支試片並排</a> ・ <a href="data/a1-1-pour-2026-12-24.json">原始數據</a>（<a href="data/a1-1-pour-2026-12-24.csv">CSV</a>）・ <a href="data/a1-1-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="data/a1-1-t2v-workflow-api.json">ComfyUI API workflow</a> ・ <a href="data/a1-1-comments-2026-12-24.json">原片留言抽樣</a> ・ <a href="https://yanchen.app/blog/ai-absurd-stunt-reel-corn-volcano-wan22/">文章</a></p>
+  </section>
 
   <section id="avatar">
     <h2>跟著游標轉頭的頭像：95 格 vs 21 格</h2>

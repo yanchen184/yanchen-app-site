@@ -6,7 +6,10 @@ Usage:
 Each line of jobs.jsonl is one job:
   {"id": "a1-1/t2v-s1", "mode": "t2v" | "i2v5b" | "i2v14b" | "flf14b" | "t2i",
    "prompt": "...", "image": "start.png", "end_image": "end.png",
-   "seed": 1, "frames": 49, "width": 480, "height": 832, "steps": 20, "out": "path.mp4"}
+   "seed": 1, "frames": 49, "width": 480, "height": 832, "steps": 20, "out": "path.mp4",
+   "weight_dtype": "fp8_e4m3fn",   # optional, 5B only; casts the UNET to fp8 at load time
+   "unet": "wan2.2_ti2v_5B_fp8_e4m3fn.safetensors",   # optional, 5B only; default wan2.2_ti2v_5B_fp16.safetensors
+   "tiled_decode": true}   # optional; VAEDecodeTiled instead of VAEDecode
 
 Jobs whose "out" file already exists are skipped, so the batch can be resumed.
 GPU power is sampled with nvidia-smi every second while a job runs; energy_wh is the integral.
@@ -31,11 +34,20 @@ NEGATIVE = (
 )
 
 
+def decode_node(job, samples, vae):
+    if not job.get("tiled_decode"):
+        return {"class_type": "VAEDecode", "inputs": {"samples": samples, "vae": vae}}
+    return {"class_type": "VAEDecodeTiled",
+            "inputs": {"samples": samples, "vae": vae, "tile_size": 256, "overlap": 64,
+                       "temporal_size": 32, "temporal_overlap": 8}}
+
+
 def wf_5b(job, image_name):
     save_image = job["mode"] == "t2i"
     wf = {
         "1": {"class_type": "UNETLoader",
-              "inputs": {"unet_name": "wan2.2_ti2v_5B_fp16.safetensors", "weight_dtype": "default"}},
+              "inputs": {"unet_name": job.get("unet", "wan2.2_ti2v_5B_fp16.safetensors"),
+                         "weight_dtype": job.get("weight_dtype", "default")}},
         "2": {"class_type": "CLIPLoader",
               "inputs": {"clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors", "type": "wan", "device": "default"}},
         "3": {"class_type": "VAELoader", "inputs": {"vae_name": "wan2.2_vae.safetensors"}},
@@ -49,7 +61,7 @@ def wf_5b(job, image_name):
               "inputs": {"model": ["4", 0], "positive": ["5", 0], "negative": ["6", 0], "latent_image": ["7", 0],
                          "seed": job["seed"], "steps": job.get("steps", 20), "cfg": job.get("cfg", 5.0),
                          "sampler_name": "uni_pc", "scheduler": "simple", "denoise": 1.0}},
-        "9": {"class_type": "VAEDecode", "inputs": {"samples": ["8", 0], "vae": ["3", 0]}},
+        "9": decode_node(job, ["8", 0], ["3", 0]),
     }
     if save_image:
         wf["11"] = {"class_type": "SaveImage", "inputs": {"images": ["9", 0], "filename_prefix": "ailab/img"}}
