@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouTube 收益回推試算器｜兒童內容版</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#1d1d1f;--mute:#6e6e73;--line:#e4e1da;--acc:#c2410c;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--ink:#f2f2f2;--mute:#a1a1a6;--line:#2c2c2e;--acc:#fb923c;--card:#1c1c1e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.7rem;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;color:var(--mute);margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.seg button{font:inherit;font-size:.85rem;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button:active{transform:scale(.97)}
+.big{font-size:2rem;font-weight:700;letter-spacing:-.02em;color:var(--acc);line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:560px){.kpis{grid-template-columns:1fr}}
+.kpi small{display:block;color:var(--mute);font-size:.8rem}
+.kpi b{font-size:1.25rem}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:.82rem;color:var(--mute)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>YouTube 收益回推試算器</h1>
+<p class="sub">輸入目標收入和單價，算出每天要多少觀看，再跟兩個真實兒童頻道的實測觀看量比較。</p>
+
+<div class="card">
+  <div class="row">
+    <div><label for="amt">目標收入（美元）</label><input id="amt" type="number" min="0" step="1" value="557"></div>
+    <div><label for="per">期間</label><select id="per"><option value="1">每天</option><option value="30">每月（30 天）</option></select></div>
+  </div>
+  <div class="seg" aria-label="情境">
+    <button data-amt="557" data-per="1" data-mode="shorts">情境：童謠 Shorts 日賺 557 美元</button>
+    <button data-amt="14594" data-per="30" data-mode="long">情境：兒童卡通月入 14,594 美元</button>
+  </div>
+</div>
+
+<div class="card">
+  <label for="mode">收入來源</label>
+  <select id="mode"><option value="shorts">Shorts（分潤池，看 RPM）</option><option value="long">長片（觀看頁廣告，看 CPM）</option></select>
+
+  <div id="shortsBox" style="margin-top:12px">
+    <label for="rpm">Shorts RPM（每千次觀看實拿，美元）</label>
+    <input id="rpm" type="number" min="0" step="0.005" value="0.05">
+    <div class="seg">
+      <button data-rpm="0.02">0.02 兒童大頻道下緣</button>
+      <button data-rpm="0.05">0.05 兒童大頻道上緣</button>
+      <button data-rpm="0.10">0.10 一般頻道上緣</button>
+    </div>
+    <p class="note">0.02–0.05：AIR Media-Tech 2026 Kids &amp; Teens 大型頻道中位數。0.03–0.10：vidIQ 2026-12-01 版一般 Shorts 區間。Shorts RPM 已扣掉 YouTube 的分成（創作者拿分配金額的 45%）。</p>
+  </div>
+
+  <div id="longBox" class="hide" style="margin-top:12px">
+    <div class="row">
+      <div><label for="cpm">CPM（每千次廣告曝光，美元）</label><input id="cpm" type="number" min="0" step="0.1" value="2"></div>
+      <div><label for="fill">出現廣告的觀看比例（%）</label><input id="fill" type="number" min="0" max="100" step="5" value="50"></div>
+    </div>
+    <p class="note">兒童內容 CPM 1–3 美元是 vidIQ 的第三方估計。觀看頁廣告創作者拿 55%。Made for Kids 內容不能投個人化廣告。廣告比例是假設值，請照自己的後台數字改。</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="kpis">
+    <div class="kpi"><small>每天要的觀看</small><div class="big" id="oDay">–</div></div>
+    <div class="kpi"><small>每月要的觀看</small><b id="oMonth">–</b></div>
+    <div class="kpi"><small>等於每千次實拿</small><b id="oRpm">–</b></div>
+  </div>
+  <p id="oYpp" class="note" style="margin-top:12px"></p>
+</div>
+
+<div class="card">
+  <b>跟真實兒童頻道比</b>
+  <p class="note" style="margin:4px 0 10px" id="snapNote"></p>
+  <table>
+    <thead><tr><th>頻道（實測）</th><th class="n">近期每天觀看</th><th class="n">要幾個這種頻道</th><th class="n">它照這個單價一天賺</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table>
+</div>
+
+<p class="note">資料與算式來源：yanchen.app 兩篇兒童 AI 影片收益研究。結果是估算，不是任何頻道的實際收入。</p>
+</main>
+<script>
+const SNAP = __SNAP__;
+const $ = id => document.getElementById(id);
+const fmt = n => !isFinite(n) ? '–' : n >= 1e8 ? (n/1e8).toFixed(2)+' 億' : n >= 1e4 ? Math.round(n/1e4).toLocaleString()+' 萬' : Math.round(n).toLocaleString();
+const usd = n => '$' + (n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2));
+
+function perThousand() {
+  if ($('mode').value === 'shorts') return +$('rpm').value;
+  return (+$('cpm').value) * (+$('fill').value / 100) * 0.55;
+}
+function render() {
+  const shorts = $('mode').value === 'shorts';
+  $('shortsBox').classList.toggle('hide', !shorts);
+  $('longBox').classList.toggle('hide', shorts);
+  const daily = (+$('amt').value) / (+$('per').value);
+  const pt = perThousand();
+  const vDay = pt > 0 ? daily / pt * 1000 : NaN;
+  $('oDay').textContent = fmt(vDay);
+  $('oMonth').textContent = fmt(vDay * 30);
+  $('oRpm').textContent = usd(pt);
+  $('oYpp').textContent = shorts
+    ? `90 天累計約 ${fmt(vDay*90)} 次。2027-02-01 起，每個月都要「近 90 天合格 Shorts 觀看滿 1,000 萬」才分得到 Shorts 分潤池。`
+    : `每月觀看 ${fmt(vDay*30)} 次。長片的營利門檻是 1,000 訂閱加 12 個月 4,000 小時公開觀看時數。`;
+  $('snapNote').textContent = SNAP.note;
+  $('cmp').innerHTML = SNAP.channels.map(c => {
+    const per = shorts ? c.shorts_per_day : c.long_per_day;
+    return `<tr><td>${c.name}<br><span class="note">${shorts ? 'Shorts' : '長片'}・${c.subs}</span></td>` +
+      `<td class="n">${fmt(per)}</td><td class="n">${per > 0 ? (vDay/per).toFixed(1) : '–'}</td>` +
+      `<td class="n">${usd(per*pt/1000)}</td></tr>`;
+  }).join('');
+}
+document.querySelectorAll('[data-rpm]').forEach(b => b.onclick = () => { $('rpm').value = b.dataset.rpm; render(); });
+document.querySelectorAll('[data-amt]').forEach(b => b.onclick = () => {
+  $('amt').value = b.dataset.amt; $('per').value = b.dataset.per; $('mode').value = b.dataset.mode; render();
+});
+document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
