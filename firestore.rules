@@ -176,6 +176,21 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // ---- 文章互動頁的匿名作答：只能新增，不收個資 ----
+    match /bob_poll_votes/{doc} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['poll', 'item', 'choice', 'createdAt'])
+                    && request.resource.data.item is string
+                    && request.resource.data.item.size() > 0
+                    && request.resource.data.item.size() <= 40
+                    && request.resource.data.createdAt == request.time
+                    && ((request.resource.data.poll == 'last-train-ep1'
+                          && request.resource.data.choice in ['A', 'B'])
+                        || (request.resource.data.poll == 'real-or-ai-2026'
+                          && request.resource.data.choice in ['real', 'ai']));
+      allow update, delete: if false;
+    }
+
     // ---- 其餘一律拒絕 ----
     match /{document=**} {
       allow read, write: if false;
