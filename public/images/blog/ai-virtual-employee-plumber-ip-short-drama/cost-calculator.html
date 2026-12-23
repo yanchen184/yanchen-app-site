@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 虛擬員工短劇成本試算｜一集多少錢、要接幾件案子回本</title>
+<meta name="description" content="選片型、生成方案、工時與每件毛利，算出一集 AI 短劇的成本、實際被收幾秒，以及每月要多接幾件案子才打平。">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17191c;--sub:#5c636d;--line:#dfe3e8;--ac:#1f6fcb;--soft:#e8f1fc;--grey:#a9b0b9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--card:#1d2023;--ink:#f0f2f4;--sub:#a6adb6;--line:#343a40;--ac:#6cabf5;--soft:#1f2f42;--grey:#6c747d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:auto;padding:2rem 1.1rem 4rem}
+h1{font-size:clamp(1.55rem,4.6vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.2rem;margin:2rem 0 .7rem}
+.lead{color:var(--sub);margin:0 0 1.3rem;max-width:42rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.9rem}
+label{display:grid;gap:.3rem;align-content:start;font-size:.86rem;color:var(--sub)}label output{color:var(--ink);font-weight:700}
+input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;min-height:44px;width:100%}
+input[type=range]{padding:0;accent-color:var(--ac)}
+[hidden]{display:none!important}h2+.grid+h2,form h2{margin-top:1.6rem}details{margin-top:1rem}details .grid{margin-top:.7rem}summary{cursor:pointer;padding:.6rem 0}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+button{font:inherit;font-weight:600;min-height:44px;border:0;border-radius:10px;padding:.4rem 1rem;background:var(--soft);color:var(--ac);cursor:pointer}
+button:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+input[type=number]{font-variant-numeric:tabular-nums}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:1rem;margin:0 0 1.1rem}
+.big div{display:grid;gap:.1rem}.big b{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.big span{font-size:.86rem;color:var(--sub)}
+.bar{display:flex;height:30px;gap:2px;border-radius:6px;overflow:hidden;margin:.3rem 0 .5rem}.bar i{display:block;min-width:0}.g{background:var(--ac)}.l{background:var(--grey)}.v{background:#c78a2c}
+.key{display:flex;flex-wrap:wrap;gap:.3rem 1.1rem;font-size:.88rem;margin:0 0 .8rem}.key i{display:inline-block;width:.75rem;height:.75rem;border-radius:3px;margin-right:.35rem}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:.55rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;white-space:normal}@media(max-width:30rem){table{font-size:.84rem}th,td{padding:.5rem .25rem}}th{color:var(--sub);font-weight:600}tr.on td{background:var(--soft);font-weight:600}
+.cap{font-size:.86rem;color:var(--sub);margin:.4rem 0}#msg{color:#b3261e;min-height:1.4em;margin:.5rem 0 0;font-size:.9rem}a{color:var(--ac)}
+@media(prefers-color-scheme:dark){#msg{color:#ff9a90}.v{background:#d9a04a}}
+</style></head><body><main>
+<h1>AI 虛擬員工短劇成本試算</h1>
+<p class="lead">選一種片型和生成方案，填你的工時與每件毛利。數字會即時重算，資料只留在你的瀏覽器裡。</p>
+<h2>結果</h2><div class="card" aria-live="polite"><div class="big" id="big"></div><div class="bar" id="bar"></div><p class="key" id="key"></p><p class="cap" id="note"></p></div>
+<h2>片子</h2><form id="f" class="card" onsubmit="return false"><div class="grid">
+<label>片型<select name="preset"><option value="DegkYkkiVOC">短梗：單身日記（26.5 秒、15 鏡，實測）</option><option value="DgHjpo8scaL">連續劇完結篇（130.0 秒、71 鏡，實測）</option><option value="DgCZc6vMgVm">連續劇前情回顧（136.0 秒、84 鏡，實測）</option><option value="Dfg8XWbj9Tz">連續劇：水電危機（72.5 秒、40 鏡，實測）</option><option value="Dft0Q7rFEGF">短梗：腦迴路（22.0 秒、9 鏡，實測）</option><option value="DfCC0BNCNb_">短梗：朋友（16.7 秒、11 鏡，實測）</option><option value="ep1">我們的《換殼急救隊》第 1 集（42.0 秒、24 鏡，分鏡）</option><option value="custom">自己填秒數與鏡長</option></select></label>
+<label>生成方案<select name="plan"></select></label>
+<label class="cu" hidden>片長（秒）<input type="number" name="total" min="3" max="600" value="40" inputmode="decimal"></label>
+<label class="cu" hidden>平均一鏡（秒）<input type="number" name="avg" min="0.5" max="15" step="0.1" value="1.8" inputmode="decimal"></label>
+<label>每段生成幾次才能用 <output id="o1"></output><input type="range" name="takes" min="1" max="6" step="0.5" value="2"></label>
+<label>可重用的鏡頭 <output id="o2"></output><input type="range" name="reuse" min="0" max="60" step="1" value="16"></label></div>
+<h2>人工與回本</h2><div class="grid">
+<label>一集人工（小時） <output id="o3"></output><input type="range" name="hours" min="0" max="40" step="0.5" value="8"></label>
+<label>時薪（元）<input type="number" name="wage" min="0" value="196" inputmode="decimal"></label>
+<label>配音與其他（元／集）<input type="number" name="voice" min="0" value="0" inputmode="decimal"></label>
+<label>一個月幾集 <output id="o4"></output><input type="range" name="perMonth" min="1" max="30" step="1" value="16"></label>
+<label>一件案子的毛利（元）<input type="number" name="profit" min="1" value="2000" inputmode="decimal"></label></div>
+<details><summary>匯率、電價、剪輯預留</summary><div class="grid"><label>美元兌台幣<input type="number" name="fx" step="0.01" min="0" value="33.03" inputmode="decimal"></label><label>每度電（元）<input type="number" name="kwh" step="0.0001" min="0" value="3.7823" inputmode="decimal"></label><label>每鏡多生幾秒給剪輯<input type="number" name="handle" step="0.1" min="0" value="0.5" inputmode="decimal"></label></div></details>
+<div class="btns"><button type="reset">還原預設值</button></div><p id="msg" role="alert"></p></form>
+<h2>同一支片換方案</h2><div class="card tw"><table><thead><tr><th>方案</th><th>生成秒數</th><th>生成費</th><th>一集總成本</th></tr></thead><tbody id="cmp"></tbody></table></div>
+<h2>算式與來源</h2><div class="card"><p class="cap">一鏡要生成的秒數 ＝ 鏡長 ＋ 剪輯預留，再補到該模型的最短片長。總生成秒數 ＝ 各鏡加總 ×（1 − 重用比例）× 生成次數。</p>
+<p class="cap">生成單價與最短片長：fal.ai 各模型頁與 API schema（2026-12-24 查）。匯率：2026-12-21 銀行間收盤。電價：2026 年 10 月起全國平均每度 3.7823 元。時薪預設為 2026 年最低工資，2027-01-01 起是 205 元。</p>
+<p class="cap">實測：片長與每一鏡長度、重用比例（43 鏡實際 36 段）、RTX 4070 一段 3 秒片 105 秒。假設值，請換成你的：生成次數、工時、配音、每件毛利。沒有算進去：顯卡購置、雇主負擔的勞健保、廣告費。</p></div>
+</main><script id="core">
+(function(root){
+/* 單價單位：美元／生成秒，2026-12-24 查 fal.ai 各模型頁與 API schema */
+const PLANS={
+ wan480:{name:'Wan 2.2（480p，無聲）',usd:.04,min:17/16,max:161/16},
+ wan720:{name:'Wan 2.2（720p，無聲）',usd:.08,min:17/16,max:161/16},
+ kling:{name:'Kling v3 標準（無聲）',usd:.084,steps:[3,4,5,6,7,8,9,10,11,12,13,14,15]},
+ klinga:{name:'Kling v3 標準（含聲音）',usd:.126,steps:[3,4,5,6,7,8,9,10,11,12,13,14,15]},
+ veo:{name:'Veo 3.1 Fast（含聲音）',usd:.15,steps:[4,6,8]},
+ local:{name:'自己的 RTX 4070（Wan 2.2 5B）',local:true,clip:3,sec:105,watt:200}};
+/* 一段影片實際會被收幾秒；超過單段上限就拆段 */
+function billed(p,need){
+ const max=p.local?p.clip:p.steps?p.steps[p.steps.length-1]:p.max,k=Math.max(1,Math.ceil(need/max-1e-9)),one=need/k;
+ const u=p.local?p.clip:p.steps?p.steps.find(s=>s>=one-1e-9):Math.max(p.min,one);
+ return{clips:k,seconds:k*u}}
+function cost(o){
+ const p=PLANS[o.plan];if(!p)throw Error('沒有這個方案');
+ const L=o.lens.map(Number);if(!L.length||L.some(x=>!(x>0)))throw Error('鏡長要大於 0');
+ for(const k of['handle','reuse','takes','hours','wage','voice','perMonth','fx','kwh'])if(!(+o[k]>=0))throw Error('數字不能是負的或空白');
+ if(o.reuse>=1)throw Error('重用比例要小於 100%');
+ if(o.takes<1)throw Error('每段至少生成 1 次');
+ const screen=L.reduce((a,b)=>a+b,0),keep=1-o.reuse;let s=0,c=0;
+ for(const x of L){const b=billed(p,x+ +o.handle);s+=b.seconds;c+=b.clips}
+ const clips=c*keep*o.takes,seconds=s*keep*o.takes;
+ const gen=p.local?clips*p.sec*p.watt/3.6e6*o.kwh:seconds*p.usd*o.fx,labor=o.hours*o.wage,total=gen+labor+ +o.voice;
+ return{screen,shots:L.length,clips,seconds,gen,labor,voice:+o.voice,total,month:total*o.perMonth,machineHours:p.local?clips*p.sec/3600:0,
+  jobs:o.profit>0?Math.ceil(total*o.perMonth/o.profit-1e-9):null}}
+root.Cost={PLANS,billed,cost};
+if(typeof module!=='undefined')module.exports=root.Cost;
+})(typeof window!=='undefined'?window:globalThis);
+</script><script>
+const EP={"DgHjpo8scaL":{"name":"連續劇完結篇","len":[4.0,2.67,1.33,4.0,4.0,1.47,2.53,0.3,0.67,1.8,0.76,0.47,4.0,0.83,3.17,0.37,3.63,2.5,1.5,2.83,1.17,2.5,1.5,1.07,1.3,1.63,2.63,1.37,1.33,1.27,1.4,4.0,3.2,0.8,0.73,2.4,0.87,2.3,1.7,1.63,1.47,0.9,1.17,2.7,3.66,0.47,3.2,0.8,1.53,2.47,4.0,0.33,1.34,1.76,0.57,0.93,0.77,1.7,0.6,1.37,1.46,1.17,1.93,1.9,2.74,1.43,1.07,2.93,0.9,3.1,2.0]},"DgCZc6vMgVm":{"name":"連續劇前情回顧","len":[4.0,4.0,0.87,1.46,1.4,1.64,1.86,0.6,0.67,1.03,1.47,0.7,0.3,0.5,0.33,2.6,0.57,1.03,2.97,4.0,2.17,1.36,0.47,1.7,1.57,0.73,2.97,1.03,0.9,2.63,0.47,1.57,1.9,0.53,1.27,2.16,0.57,1.53,2.47,0.4,3.43,1.6,2.57,4.0,1.4,2.6,1.13,2.87,4.0,2.63,0.77,0.6,0.63,3.37,1.73,2.27,3.3,0.7,0.97,0.76,0.64,0.83,0.8,2.33,1.67,4.0,1.4,1.63,0.97,0.7,0.37,0.4,1.0,1.53,0.4,2.8,0.8,0.5,2.13,1.37,0.5,1.03,2.3,4.17]},"Dfg8XWbj9Tz":{"name":"連續劇：水電危機","len":[3.63,0.37,2.17,1.83,4.0,4.0,1.6,2.4,0.43,0.67,1.8,0.77,0.33,4.03,0.94,3.03,0.5,3.5,2.63,1.37,2.97,1.03,2.63,1.37,1.2,1.3,1.5,2.77,1.23,0.37,1.1,1.26,1.27,0.43,3.57,3.33,0.67,1.0,3.0,0.5]},"ep1":{"name":"我們的《換殼急救隊》第 1 集","len":[2.2, 1.2, 1.6, 2.0, 1.0, 1.4, 2.4, 1.6, 1.2, 2.0, 2.2, 1.4, 1.2, 2.4, 1.6, 1.8, 2.4, 1.4, 1.8, 1.6, 2.2, 1.6, 2.2, 1.6]},"DegkYkkiVOC":{"name":"短梗：單身日記","len":[1.27,1.4,1.8,1.06,2.6,1.87,1.97,1.8,0.53,1.4,2.47,1.56,2.67,0.87,3.23]},"Dft0Q7rFEGF":{"name":"短梗：腦迴路","len":[3.5,2.37,1.63,0.8,1.87,1.2,1.7,2.03,6.9]},"DfCC0BNCNb_":{"name":"短梗：朋友","len":[0.57,2.66,1.9,0.57,2.1,1.53,0.87,1.13,1.24,0.7,3.43]}};
+const f=document.getElementById('f'),$=i=>document.getElementById(i),E=f.elements,N=n=>Math.round(n).toLocaleString('zh-TW');
+E.plan.innerHTML=Object.entries(Cost.PLANS).map(([k,p])=>`<option value="${k}"${k==='klinga'?' selected':''}>${p.name}</option>`).join('');
+function read(){const cu=E.preset.value==='custom';document.querySelectorAll('.cu').forEach(x=>x.hidden=!cu);let lens;
+ if(cu){const t=+E.total.value,a=+E.avg.value;if(!(t>=3&&t<=600))throw Error('片長要在 3 到 600 秒之間');if(!(a>=.5&&a<=15))throw Error('平均一鏡要在 0.5 到 15 秒之間');const n=Math.max(1,Math.round(t/a));lens=Array(n).fill(t/n)}else lens=EP[E.preset.value].len;
+ const o={plan:E.plan.value,lens,reuse:E.reuse.value/100};for(const k of['takes','hours','wage','voice','perMonth','profit','fx','kwh','handle']){if(E[k].value==='')throw Error('每一格都要填數字');o[k]=+E[k].value}return o}
+function draw(){
+ $('o1').textContent=E.takes.value+' 次';$('o2').textContent=E.reuse.value+'%';$('o3').textContent=E.hours.value+' 小時';$('o4').textContent=E.perMonth.value+' 集';
+ let o,r;try{o=read();r=Cost.cost(o);$('msg').textContent=''}catch(e){$('msg').textContent=e.message;return}
+ $('big').innerHTML=`<div><b>${N(r.total)} 元</b><span>一集成本</span></div><div><b>${N(r.month)} 元</b><span>一個月 ${o.perMonth} 集</span></div><div><b>${r.jobs===null?'—':N(r.jobs)+' 件'}</b><span>每月要多接幾件才打平</span></div>`;
+ const T=r.total||1;$('bar').innerHTML=[['g',r.gen],['l',r.labor],['v',r.voice]].filter(x=>x[1]>0).map(([c,v])=>`<i class="${c}" style="width:${v/T*100}%"></i>`).join('');
+ $('key').innerHTML=[['g','生成',r.gen],['l','人工',r.labor],['v','配音與其他',r.voice]].filter(x=>x[2]>0).map(([c,n,v])=>`<span><i class="${c}"></i>${n} ${N(v)} 元（${Math.round(v/T*100)}%）</span>`).join('');
+ $('note').textContent=`成片 ${r.screen.toFixed(1)} 秒、${r.shots} 鏡，要生成 ${N(r.clips)} 段、共 ${N(r.seconds)} 秒，是成片的 ${(r.seconds/r.screen).toFixed(1)} 倍。`+(r.machineHours?`顯示卡要跑 ${r.machineHours.toFixed(1)} 小時。`:'');
+ $('cmp').innerHTML=Object.entries(Cost.PLANS).map(([k,p])=>{const x=Cost.cost({...o,plan:k});return`<tr class="${k===o.plan?'on':''}"><td>${p.name}</td><td>${N(x.seconds)}</td><td>${x.gen<10?x.gen.toFixed(1):N(x.gen)}</td><td>${N(x.total)}</td></tr>`}).join('')}
+f.addEventListener('input',draw);f.addEventListener('reset',()=>setTimeout(draw));draw();
+</script></body></html>
