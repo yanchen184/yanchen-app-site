@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中文短影音腳本估時頁</title><meta name="description" content="貼上中文短影音腳本，在瀏覽器裡估口播秒數、拆鏡頭，並標出 AI 常用的固定用語。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--fg:#1d1d1f;--sub:#5b5b60;--card:#fff;--line:#d9d9de;--ac:#0a5fc4;--on:#fff;--bad:#b3261e;--warn:#8a5300;--ok:#1b6e33}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f2f2f4;--sub:#a9a9b0;--card:#1c1c1f;--line:#37373c;--ac:#6cb0ff;--on:#111113;--bad:#ff9a92;--warn:#ffc266;--ok:#7ddc95}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:auto;padding:2rem 1rem 3rem}h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.15rem;margin:0 0 .4rem}p{margin:.4rem 0;color:var(--sub)}
+section{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem;margin:1.2rem 0}
+textarea,input{font:inherit;font-size:1rem;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.7rem}textarea{width:100%;min-height:9rem;resize:vertical}input{width:6rem;min-height:44px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}ul{list-style:none;padding:0;margin:.8rem 0 0}li{display:grid;grid-template-columns:4.6rem 1fr;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li small{display:block;color:var(--sub);font-size:.92rem}
+.t{font-weight:650}.擋下,.FAIL{color:var(--bad)}.提醒,.WARN{color:var(--warn)}.通過,.PASS{color:var(--ok)}.fold{white-space:pre-wrap;border-left:3px solid var(--ac);padding:.2rem .8rem;margin:.8rem 0;overflow-wrap:anywhere}
+.time{font-variant-numeric:tabular-nums;color:var(--sub)}.big{font-size:1.5rem;line-height:1.25;letter-spacing:-.01em;color:var(--fg);font-weight:650}.row{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:center}em{font-style:normal;color:var(--warn);font-weight:600}</style></head><body><main>
+<h1>中文短影音腳本估時頁</h1><p>貼上腳本，馬上看到每一拍幾秒。內容留在你的瀏覽器裡。</p>
+<section><h2>腳本：一行一拍</h2><textarea id="t" aria-label="短影音腳本" spellcheck="false"></textarea>
+<div class="row"><label>每秒幾個單位 <input id="c" type="number" min="2" max="9" step="0.1"></label><label>我實際念了幾秒 <input id="s" type="number" min="1" max="600" step="0.5" placeholder="選填"></label></div>
+<p>中文字、英文單字、每一位數字各算一個單位。念一次並填入秒數，就會改用你的語速。</p>
+<p class="big" id="sum" aria-live="polite"></p><p id="range"></p><ul id="o"></ul></section>
+<section><h2>寫作訊號</h2><p id="r"></p><p id="k"></p><p>這個分數比對的是 2022 年的 ChatGPT。分數低不代表是人寫的，我們拿 2026 年的 Opus 測，40 篇只抓到 2 篇。</p></section>
+</main><script type="module">
+import { CPS, SLOW, FAST, units, plan, analyze } from './zh-script.js';
+const $ = (id) => document.getElementById(id);
+const clamp = (v, lo, hi, d) => (Number(v) > 0 ? Math.min(hi, Math.max(lo, Number(v))) : d);
+$('c').value = CPS;
+$('t').value = '我把 3 個月的帳單丟給 Claude\n它找出 7 筆我忘記取消的訂閱\n最貴的一筆，每個月扣 890 元，我已經整整一年沒有打開過那個程式了\n作法很簡單，把明細匯出成 CSV，請它依照商家分組';
+const row = (b) => {
+  const li = document.createElement('li'), t = document.createElement('span'), d = document.createElement('div');
+  t.className = 'time'; t.textContent = `${b.start.toFixed(1)} 秒`; d.textContent = b.text;
+  const s = document.createElement('small'); s.textContent = `${b.secs.toFixed(1)} 秒`;
+  if (b.note) { const e = document.createElement('em'); e.textContent = `　${b.note}`; s.append(e); }
+  d.append(s); li.append(t, d); return li;
+};
+const run = () => {
+  const text = $('t').value, n = units(text), timed = Number($('s').value) > 0 && n > 0;
+  const cps = timed ? n / clamp($('s').value, 1, 600, 1) : clamp($('c').value, 2, 9, CPS);
+  $('c').disabled = timed;
+  $('sum').textContent = n ? `約 ${(n / cps).toFixed(1)} 秒，${n} 個單位` : '還沒有可以念的字';
+  $('range').textContent = !n ? '' : timed ? `你的語速是每秒 ${cps.toFixed(2)} 個單位` : `念得快到慢：${Math.round(n / FAST)} 到 ${Math.round(n / SLOW)} 秒`;
+  $('o').replaceChildren(...plan(text, cps).map(row));
+  const a = analyze(text);
+  $('r').textContent = a.resemblance === null ? `只有 ${a.han} 個中文字，少於 60 個，不判斷相似度。` : `跟 2022 年 ChatGPT 中文長答的相似度：${Math.round(a.resemblance * 100)}%`;
+  $('k').textContent = `固定用語：${a.stock.join('、') || '沒有找到'}`;
+};
+for (const id of ['t', 'c', 's']) $(id).addEventListener('input', run);
+run();
+</script></body></html>

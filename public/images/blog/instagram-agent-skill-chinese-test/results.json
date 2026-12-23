@@ -1,0 +1,168 @@
+{
+  "speech": {
+    "A": {
+      "clips": 82,
+      "channels": 62,
+      "rate_p10_p50_p90": [
+        3.03,
+        4.47,
+        5.8
+      ],
+      "original_165wpm": {
+        "n": 82,
+        "bias": -1.0,
+        "median_abs_error": 1.0,
+        "within_20pct": 0.0
+      },
+      "fixed_4.5": {
+        "n": 82,
+        "bias": -0.007,
+        "median_abs_error": 0.18,
+        "within_20pct": 0.524
+      },
+      "own_voice": {
+        "n": 20,
+        "bias": 0.007,
+        "median_abs_error": 0.081,
+        "within_20pct": 0.6
+      }
+    },
+    "B": {
+      "clips": 27,
+      "channels": 6,
+      "rate_p10_p50_p90": [
+        4.3,
+        5.35,
+        6.23
+      ],
+      "original_165wpm": {
+        "n": 27,
+        "bias": -0.982,
+        "median_abs_error": 0.982,
+        "within_20pct": 0.0
+      },
+      "fixed_4.5": {
+        "n": 27,
+        "bias": 0.188,
+        "median_abs_error": 0.188,
+        "within_20pct": 0.519
+      },
+      "own_voice": {
+        "n": 27,
+        "bias": 0.012,
+        "median_abs_error": 0.119,
+        "within_20pct": 0.926
+      }
+    }
+  },
+  "detection": {
+    "en_open_qa": {
+      "human": 130,
+      "human_original_flagged": 38,
+      "chatgpt2022": {
+        "n": 130,
+        "original_flagged": 89,
+        "original_auc": 0.775
+      }
+    },
+    "en_medicine": {
+      "human": 400,
+      "human_original_flagged": 112,
+      "chatgpt2022": {
+        "n": 400,
+        "original_flagged": 387,
+        "original_auc": 0.923
+      }
+    },
+    "zh_open_qa": {
+      "human": 400,
+      "human_original_flagged": 91,
+      "human_zh_over_half": [
+        11,
+        393
+      ],
+      "chatgpt2022": {
+        "n": 400,
+        "original_flagged": 52,
+        "original_auc": 0.52,
+        "zh_auc": 0.954,
+        "zh_over_half": [
+          247,
+          381
+        ]
+      }
+    },
+    "zh_psychology": {
+      "human": 400,
+      "human_original_flagged": 90,
+      "human_zh_over_half": [
+        18,
+        400
+      ],
+      "chatgpt2022": {
+        "n": 400,
+        "original_flagged": 18,
+        "original_auc": 0.395,
+        "zh_auc": 0.982,
+        "zh_over_half": [
+          354,
+          393
+        ]
+      }
+    },
+    "zh_law": {
+      "human": 37,
+      "human_original_flagged": 6,
+      "human_zh_over_half": [
+        6,
+        37
+      ],
+      "chatgpt2022": {
+        "n": 37,
+        "original_flagged": 0,
+        "original_auc": 0.398,
+        "zh_auc": 0.89,
+        "zh_over_half": [
+          30,
+          36
+        ]
+      }
+    },
+    "zh_psychology_40": {
+      "human": 40,
+      "human_original_flagged": 7,
+      "human_zh_over_half": [
+        2,
+        40
+      ],
+      "opus2026": {
+        "n": 40,
+        "original_flagged": 0,
+        "original_auc": 0.4,
+        "zh_auc": 0.707,
+        "zh_over_half": [
+          2,
+          40
+        ]
+      },
+      "opus2026_casual": {
+        "n": 40,
+        "original_flagged": 0,
+        "original_auc": 0.4,
+        "zh_auc": 0.352,
+        "zh_over_half": [
+          1,
+          40
+        ]
+      }
+    },
+    "zh_spoken": {
+      "human": 27,
+      "human_original_flagged": 0,
+      "human_zh_over_half": [
+        0,
+        27
+      ]
+    }
+  }
+}

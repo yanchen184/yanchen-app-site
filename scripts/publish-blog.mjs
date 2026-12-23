@@ -5026,31 +5026,19 @@ const posts = [
   },
   {
     slug: 'instagram-agent-skill-chinese-test',
-    title: 'instagram-agent-skill 中文實測：137 字腳本被算成 2.9 秒，我寫補丁修好估時和套話清理',
+    title: '中文短影音腳本怎麼估秒數、抓 AI 腔？實測 109 段口播與 1,821 篇問答',
     metaDescription:
-      'instagram-agent-skill 是 3,778 星的免費 Claude IG Skill。我用中英文樣本實測 5 支 Python 工具：英文照宣傳能用，中文幾乎全失效，附安裝步驟與中文補丁。',
+      '英文短影音工具把 74 個單位的中文腳本估成 1.8 秒。我們量了 109 段中文口播，用自己的語速校準後誤差 11.9%；中文 AI 偵測抓得到 2022 年 ChatGPT 90%，2026 年 Opus 只有 5%。附估時頁與工具。',
     excerpt:
-      'instagram-agent-skill 是 Jake Schincariol 9 月開源的 MIT Claude Skill 包，13 個 IG 經營指令加 5 支本機 Python 工具，只產出文字、不幫你發文。英文實測跟 README 一致，中文卻幾乎全失效——137 字腳本被算成 8 個字、2.9 秒，提示詞能照用，工具的數字要換中文補丁才能信。',
+      '我們用 109 段真實中文口播和 1,821 篇中文問答，測試英文短影音工具能不能估中文秒數、抓 AI 腔。估時用自己的語速校準後，誤差降到 11.9%；AI 偵測抓得到 2022 年 ChatGPT 的 90%，2026 年的 Opus 卻只抓到 5%。',
     category: 'AI 工具',
-    tags: ['instagram-agent-skill', 'Claude Code', 'Claude Skill', 'Instagram', 'Reels', '中文化', 'Python'],
+    tags: ['instagram-agent-skill', 'Claude Code', 'Claude Skill', 'Instagram', 'Reels', '短影音腳本', 'AI 偵測', '中文化', 'Python'],
     publishDate: '2026-10-30',
+    updateDate: '2026-12-24',
     faqItems: [
-      {
-        q: 'instagram-agent-skill 會幫我自動發 IG 嗎？',
-        a: '不會。每個 Skill 最後都是一段可複製的文字，由你自己貼。README 的理由是自動發文、留言、追蹤靠瀏覽器自動化或第三方工具，違反 Instagram 使用條款，帳號會被限制。',
-      },
-      {
-        q: '用中文經營 IG，裝了還有用嗎？',
-        a: '13 份 SKILL.md 是提示詞，填好 voice.md 後中文 Claude 照樣能產出腳本、文案和週計畫。5 支 Python 工具只會切英文字，中文腳本估時、套話清理、AI 味評分的數字都不能信。',
-      },
-      {
-        q: 'Windows 跑 hookscore.py 出現 UnicodeEncodeError 怎麼辦？',
-        a: '繁中 Windows 的標準輸出是 cp950，沒有 emoji。執行時加 python -X utf8，或設定環境變數 PYTHONUTF8=1。',
-      },
-      {
-        q: 'hookscore 的分數高就代表會爆嗎？',
-        a: '不代表。作者用 74 個真實開場實測，抓爛開場的 AUC 是 0.83，從同一個創作者的作品裡挑贏家只有 0.56，接近擲硬幣。適合拿來刷掉明顯爛的開場。',
-      },
+      { q: '60 秒的中文短影音要寫幾個字？', a: '語速中等大約 270 個單位，慢的人約 180 個，快的人約 350 個。中文字、英文單字、每一位數字各算一個單位。先念一次校準，比套用平均值準。' },
+      { q: '英文的 instagram-agent-skill 可以估中文腳本秒數嗎？', a: '不行。原版只數英文字母和數字，把一份 74 個單位的中文腳本算成 5 個字、1.8 秒。在 27 段約 40 秒的中文口播上，少估了 98%。' },
+      { q: 'AI 偵測分數很低，就代表是真人寫的嗎？', a: '不代表。我們的中文偵測器抓得到 2022 年 ChatGPT 的 90%，但 40 篇 2026 年 Opus 寫的回答只抓到 2 篇。' },
     ],
     featured: false,
   },
