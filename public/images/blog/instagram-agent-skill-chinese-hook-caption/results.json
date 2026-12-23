@@ -1,0 +1,131 @@
+{
+  "title_winner_vs_loser": {
+    "orig": {
+      "channels": 15,
+      "auc": 0.472,
+      "ci95": [
+        0.388,
+        0.567
+      ],
+      "channels_above_half": 6
+    },
+    "v1": {
+      "channels": 15,
+      "auc": 0.467,
+      "ci95": [
+        0.357,
+        0.586
+      ],
+      "channels_above_half": 6
+    }
+  },
+  "bad_vs_real": {
+    "orig": {
+      "auc": 0.645,
+      "ci95": [
+        0.6,
+        0.69
+      ],
+      "median_real": 8.4,
+      "median_bad": 8.4,
+      "bad_below_real_median": 0,
+      "distinct_scores": 14
+    },
+    "v1": {
+      "auc": 0.877,
+      "ci95": [
+        0.759,
+        0.986
+      ],
+      "median_real": 49.0,
+      "median_bad": 26.95,
+      "bad_below_real_median": 10,
+      "distinct_scores": 51
+    }
+  },
+  "blocks": {
+    "v1_block": {
+      "real": 2,
+      "bad": 7
+    },
+    "new_block": {
+      "real": 13,
+      "bad": 10
+    }
+  },
+  "new_verdict_on_real": {
+    "擋下": 13,
+    "提醒": 66,
+    "通過": 21
+  },
+  "hashtags": {
+    "descriptions": 654,
+    "with_tags": 414,
+    "new": 3683,
+    "orig": 898,
+    "over5_new": 216,
+    "over5_orig": 31
+  },
+  "cta": {
+    "set1": {
+      "orig": {
+        "tp": 0,
+        "fp": 0,
+        "positives": 57,
+        "precision": null,
+        "recall": 0.0
+      },
+      "v1": {
+        "tp": 52,
+        "fp": 5,
+        "positives": 57,
+        "precision": 0.91,
+        "recall": 0.91
+      },
+      "tight": {
+        "tp": 42,
+        "fp": 4,
+        "positives": 57,
+        "precision": 0.91,
+        "recall": 0.74
+      },
+      "new": {
+        "tp": 53,
+        "fp": 2,
+        "positives": 57,
+        "precision": 0.96,
+        "recall": 0.93
+      }
+    },
+    "set2": {
+      "orig": {
+        "tp": 0,
+        "fp": 0,
+        "positives": 29,
+        "precision": null,
+        "recall": 0.0
+      },
+      "v1": {
+        "tp": 29,
+        "fp": 0,
+        "positives": 29,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "tight": {
+        "tp": 26,
+        "fp": 0,
+        "positives": 29,
+        "precision": 1.0,
+        "recall": 0.9
+      },
+      "new": {
+        "tp": 29,
+        "fp": 0,
+        "positives": 29,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    }
+  }
+}

@@ -1,43 +1,61 @@
 #!/usr/bin/env python3
-"""zh_ig_lint.py - 繁中版 IG hook / caption / 去 AI 味檢查（只用標準函式庫，不連網）。
+"""zh_ig_lint.py v2 - 繁中短影音開場、文案、套話檢查（只用標準函式庫，不連網）。
 
-原版 Jakeschincariol/instagram-agent-skill 的規則以英文單字為單位，中文輸入會被誤判。
-本檔把同樣的三個檢查改成以中文字元計算。
+  python zh_ig_lint.py hook    hooks.txt               一行一個開場
+  python zh_ig_lint.py caption caption.txt [--keywords 重構,Claude]
+  python zh_ig_lint.py human   draft.txt [--write cleaned.txt]
 
-用法
-  python -X utf8 zh_ig_lint.py hook    hooks.txt         # 一行一個 hook，排名
-  python -X utf8 zh_ig_lint.py caption caption.txt [--keywords 重構,Claude]
-  python -X utf8 zh_ig_lint.py human   draft.txt [--write cleaned.txt]
+hook 模式不給總分。結論只有三種：擋下、提醒、通過。
 """
-
 import argparse
 import re
 import sys
 import unicodedata
 
-CHARS_PER_SEC = 4.5          # 中文口播語速（字/秒）的假設值，可用 --cps 覆寫
-FEED_WINDOW = 125            # 沿用原版的 125 字元摺疊假設
-HASHTAG_CAP = 5              # 沿用原版：2025-12-18 起每篇 5 個
+CHARS_PER_SEC = 4.5
+HOOK_WINDOW = 3.0
+FEED_WINDOW = 125
+HASHTAG_CAP = 5
+CAPTION_LIMIT = 2200
+OPENING = 14                 # 打招呼、自報家門只看開頭幾個字
 
-CJK = r"\u3400-\u9fff\uf900-\ufaff"
-HAN_RE = re.compile(f"[{CJK}]")
-LATIN_WORD_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9$%.,'-]*")
-NUM_RE = re.compile(r"\d[\d,]*(?:\.\d+)?|[一二兩三四五六七八九十百千萬億]+(?:個|次|年|天|分鐘|小時|行|萬|倍|%|元|塊)")
-PROPER_RE = re.compile(r"\b[A-Z][A-Za-z]+\b")
-HASHTAG_RE = re.compile(r"#[^\s#]+")
-EMOJI_RE = re.compile(r"[\U0001F300-\U0001FAFF☀-➿]")
-INVISIBLE_RE = re.compile(r"[​-‏⁠-⁤﻿­᠎\U000E0000-\U000E007F]")
+HAN_RE = re.compile(r"[\u3400-\u9fff\uf900-\ufaff]")
+LATIN_RE = re.compile(r"[A-Za-z][A-Za-z'’-]*")
+DIGIT_RE = re.compile(r"[0-9０-９]")
+CN_NUM = "一二兩三四五六七八九十百千萬億半幾"
+NUM_RE = re.compile(
+    r"[0-9０-９][0-9０-９,]*(?:\.[0-9０-９]+)?"
+    rf"|百分之[{CN_NUM}]+"
+    rf"|[二兩三四五六七八九十百千萬億]+(?:個|次|年|天|分鐘|小時|秒|行|倍|元|塊|歲|支|套|集|種|招|步|月|號|成|件|句|名|人|張|本|家|公斤|公分)")
+NAME_RE = re.compile(r"(?<![A-Za-z])[A-Z][A-Za-z]+")
+HASHTAG_RE = re.compile(r"[#＃][^\s#＃]+")
+URL_RE = re.compile(r"https?://\S+")
+EMOJI_RE = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+INVISIBLE_RE = re.compile("[\u200b-\u200f\u2060-\u2064\ufeff\u00ad\u180e\U000E0000-\U000E007F]")
 
-GREETINGS = ["哈囉", "嗨大家", "大家好", "各位好", "hello", "hi 大家"]
-PREAMBLES = ["今天想跟", "今天要跟", "今天來", "在今天的影片", "這支影片", "這集我們", "本集"]
-ATTENTION_BEGS = ["停止滑動", "先別滑", "不要滑走", "等等先別走"]
-STAKES_WORDS = ["虧", "損失", "賠", "刪掉", "省下", "多賺", "失敗", "錯誤", "後悔", "被開除",
-                "沒人告訴", "沒有人告訴", "千萬別", "不要再", "其實", "真相", "秘密", "一行都沒",
-                "白花", "浪費", "危險", "最可怕"]
-ADDRESS_WORDS = ["你", "妳", "你們"]
-CTA_PATTERNS = [r"留言", r"私訊", r"點.*連結", r"收藏", r"分享給", r"追蹤", r"按讚"]
+BLOCKS = [
+    ("打招呼", OPENING, re.compile(
+        r"^\W*(?:ok|好|嗯|欸)?\W*(?:哈囉|哈啰|嗨|(?:hello|hi|hey)(?![a-z])|大家好|各位|早安|晚安|午安|新年快樂|你們好|歡迎(?:來到|回到|收看))"
+        r"|大家好|歡迎(?:來到|回到|收看)", re.I)),
+    ("自報家門", OPENING, re.compile(r"(?:^|[\s,，。!！])我是[^,，。!！?？]{1,12}|^[^,，。]{1,5}(?:姐|哥|老師|醫師|教練)說")),
+    ("前言", 40, re.compile(
+        r"今天[^,，。!！?？]{0,6}(?:要|想|來)[^,，。!！?？]{0,4}(?:跟|教|和|為|分享|講|聊|說|介紹|談)"
+        r"|(?:這支|這部|本|這)(?:影片|集)|在今天的影片|(?:上一|上)(?:集|段|支|期)|延續")),
+    ("要求注意力", 40, re.compile(r"停止滑動|(?:先|不要|別)(?:別|再)?滑(?:走|掉|開)?|等等先別走|看到最後")),
+    ("開場放 hashtag", 400, HASHTAG_RE),
+    ("開場放 emoji", 400, EMOJI_RE),
+]
 
-# 中文 AI 味詞庫：(詞, 替換)；替換為空字串 = 直接刪
+CTA = [
+    ("留言", re.compile(r"(?<!不用)(?<!置頂)(?<!要)留言(?!才|區(?!分享|告訴)|處|喇|數|破)")),
+    ("私訊", re.compile(r"(?<!多人)(?<!不用)私訊(?!給你|數)")),
+    ("點連結", re.compile(r"(?:點|按|選擇)[^，。\n]{0,8}(?:連結|鏈接)|連結在(?:首頁|簡介|留言)|(?:首頁|簡介)(?:的)?連結")),
+    ("收藏", re.compile(r"(?:先|記得|趕快|快|建議|點讚|按讚)[^，。\n]{0,3}收藏|值得收藏|收藏(?:起來|這)")),
+    ("分享", re.compile(r"分享給(?!大家)|分享出去|轉(?:發|傳)給")),
+    ("追蹤", re.compile(r"(?:^|[^\u3400-\u9fffA-Za-z0-9#＃]|記得|可以|歡迎|快|先|請)追蹤(?!氣味|獵物)", re.M)),
+    ("按讚", re.compile(r"(?<![#＃])(?:按|點)(?:個)?讚(?!數|破)")),
+]
+
 SLOP = [
     ("停止滑動！", ""), ("停止滑動", ""), ("在今天的影片中，", ""), ("在今天的影片中", ""),
     ("讓我們深入探討", "來看"), ("深入探討", "看"), ("改變遊戲規則的", "很大的"),
@@ -49,131 +67,125 @@ SLOP = [
 ]
 STRUCTURAL = [
     (re.compile(r"不僅僅?是.{1,20}?[，,]\s*更是"), "「不只是 X，更是 Y」：直接講你真正要講的那一個"),
-    (re.compile(r"[✅✔️👉🔥]\s*\S+\s*[✅✔️👉🔥]"), "emoji 條列：改成換行或「-」"),
-    (re.compile(r"[🚀🔥💡✨🎯]"), "火箭/火/燈泡/閃亮/飛鏢 emoji：最多一個"),
-    (re.compile(r"(\S{1,4})、(\S{1,4})、(\S{1,4})"), "三連排比：留一個最具體的"),
+    (re.compile("[✅✔👉🔥][^\n]{1,30}\n\\s*[✅✔👉🔥]"), "emoji 條列：改成換行或「-」"),
+    (re.compile("[🚀🔥💡✨🎯]"), "火箭／火／燈泡／閃亮／飛鏢 emoji：最多一個"),
+    (re.compile(r"([^\s、，。]{1,4})、([^\s、，。]{1,4})、([^\s、，。]{1,4})"), "三連排比：留一個最具體的"),
 ]
 TYPO = [("——", "，"), ("—", "，"), ("–", "-"), ("…", "..."), ("“", "「"), ("”", "」")]
 
 
-def say_seconds(text, cps):
-    han = len(HAN_RE.findall(text))
-    latin = len(LATIN_WORD_RE.findall(text))
-    return (han + latin * 1.5) / cps     # 一個英文字/數字約等於 1.5 個中文字的口播時間
+def spoken_units(text):
+    """口播單位：中文字、阿拉伯數字各算 1，英文單字算 1.5。"""
+    return len(HAN_RE.findall(text)) + len(DIGIT_RE.findall(text)) + 1.5 * len(LATIN_RE.findall(text))
 
 
-def score_hook(hook, cps):
-    secs = say_seconds(hook, cps)
-    length = 100 if secs <= 3 else max(0, 100 - (secs - 3) * 40)
-    concrete = len(NUM_RE.findall(hook)) + len(PROPER_RE.findall(hook))
-    specificity = min(100, 25 + concrete * 35)
-    stakes = min(100, 30 + 35 * sum(w in hook for w in STAKES_WORDS))
-    head = hook[:8]
-    frontload = 100 if (NUM_RE.search(head) or any(w in head for w in STAKES_WORDS + ["我"])) else 50
-    address = 100 if any(w in hook for w in ADDRESS_WORDS) else 70
-    parts = {"長度": length, "具體": specificity, "利害": stakes, "前置": frontload, "對象": address}
-    score = sum(parts.values()) / len(parts)
-    deal = []
-    low = hook.lower()
-    if any(low.startswith(g) or g in hook[:6] for g in GREETINGS):
-        deal.append("開場打招呼：沒人是來被打招呼的")
-    if any(p in hook for p in PREAMBLES):
-        deal.append("前言句（今天想跟大家…）：直接講重點")
-    if any(a in hook for a in ATTENTION_BEGS):
-        deal.append("要求注意力（停止滑動）：要求本身就證明你還沒贏得注意")
-    if EMOJI_RE.search(hook):
-        deal.append("hook 裡有 emoji：上字幕時位置該留給字")
-    score = score * (0.5 ** len(deal))
-    return {"hook": hook, "score": round(score, 1), "secs": round(secs, 1), "parts": parts, "deal": deal}
+def say_seconds(text, cps=CHARS_PER_SEC):
+    return spoken_units(text) / cps
 
 
-def cmd_hook(text, args):
-    rows = [score_hook(h.strip(), args.cps) for h in text.splitlines() if h.strip()]
-    rows.sort(key=lambda r: -r["score"])
-    print("HOOK 排名（繁中）\n" + "=" * 60)
-    for i, r in enumerate(rows):
-        verdict = "強" if r["score"] >= 70 else "可" if r["score"] >= 50 else "弱"
-        weakest = min(r["parts"], key=r["parts"].get)
-        print(f"{'->' if i == 0 else '  '} {r['score']:5.1f} {verdict}  {r['hook']}")
-        print(f"       約 {r['secs']}s 說完 · 最弱：{weakest}({r['parts'][weakest]:.0f})")
-        for d in r["deal"]:
-            print(f"       ✗ {d}")
-    return 0 if rows and rows[0]["score"] >= 50 else 1
+def blocks(hook):
+    return [name for name, span, rx in BLOCKS if rx.search(hook[:span])]
 
 
-def cmd_caption(text, args):
+def concrete(text):
+    return NUM_RE.findall(text) + NAME_RE.findall(text)
+
+
+def check_hook(hook, cps=CHARS_PER_SEC):
+    first = re.split(r"[。！？!?，]|,(?!\d)", hook.strip(), maxsplit=1)[0]
+    secs, first_secs = say_seconds(hook, cps), say_seconds(first, cps)
+    notes = []
+    if first_secs > HOOK_WINDOW:
+        notes.append(f"第一個停頓在 {first_secs:.1f} 秒，超過 {HOOK_WINDOW:.0f} 秒")
+    if not concrete(hook):
+        notes.append("沒有數字或英文專有名詞")
+    hit = blocks(hook)
+    return {"hook": hook, "verdict": "擋下" if hit else "提醒" if notes else "通過",
+            "blocks": hit, "notes": notes, "secs": round(secs, 1)}
+
+
+def hashtags(text):
+    return HASHTAG_RE.findall(URL_RE.sub("", text))
+
+
+def find_ctas(body):
+    hits = [name for name, rx in CTA if rx.search(body)]
+    return [h for h in hits if h != "私訊"] if "留言" in hits else hits
+
+
+def check_caption(text, keywords=()):
     body = text.strip()
-    tags = HASHTAG_RE.findall(body)
+    tags = hashtags(body)
     visible = body[:FEED_WINDOW]
-    first_line = body.splitlines()[0] if body else ""
-    ctas = [p for p in CTA_PATTERNS if re.search(p, body)]
-    if "留言" in ctas and "私訊" in ctas:     # 「留言關鍵字 → 私訊給你」是同一個 ask
-        ctas = [p for p in ctas if p != "私訊"]
-    checks = []
-    checks.append(("PASS" if len(body) <= 2200 else "FAIL", "長度", f"{len(body)} / 2200 字元"))
-    checks.append(("PASS" if len(first_line) <= FEED_WINDOW else "WARN", "首行",
-                   f"{len(first_line)} 字元" + ("" if len(first_line) <= FEED_WINDOW else f"，會在第 {FEED_WINDOW} 字被切")))
-    concrete = len(NUM_RE.findall(visible)) + len(PROPER_RE.findall(visible))
-    checks.append(("PASS" if concrete else "WARN", "可見區具體度", f"{concrete} 個數字或專有名詞"))
-    checks.append(("PASS" if len(tags) <= HASHTAG_CAP else "FAIL", "Hashtag", f"{len(tags)} 個：{' '.join(tags)}"))
-    tag_in_view = any(t in visible for t in tags) and len(body) > FEED_WINDOW
-    checks.append(("WARN" if tag_in_view else "PASS", "Hashtag 位置", "在摺疊前" if tag_in_view else "在摺疊後或全文可見"))
-    checks.append(("PASS" if len(ctas) == 1 else "WARN", "行動呼籲", f"{len(ctas)} 種：{ctas}" if ctas else "沒有，這篇要觀眾做什麼？"))
-    if args.keywords:
-        kws = [k.strip() for k in args.keywords.split(",") if k.strip()]
-        miss = [k for k in kws if k not in body]
-        checks.append(("PASS" if not miss else "WARN", "搜尋關鍵字", f"{len(kws) - len(miss)}/{len(kws)}" + (f"，缺：{','.join(miss)}" if miss else "")))
-    print("CAPTION 檢查（繁中）\n" + "=" * 60)
-    print("  動態牆可見區（前 %d 字元）：" % FEED_WINDOW)
-    for line in visible.splitlines():
-        print("  │ " + line)
-    print("  └─ " + ("... 更多" if len(body) > FEED_WINDOW else "（全文可見）"))
-    for status, name, msg in checks:
-        print(f"  {status:<4}  {name:<8}  {msg}")
-    bad = [c for c in checks if c[0] != "PASS"]
-    print("-" * 60 + f"\n  結論：{'OK' if not bad else 'REVIEW'}")
-    return 0 if not bad else 1
+    first = body.splitlines()[0] if body else ""
+    asks = find_ctas(body)
+    folded = len(body) > FEED_WINDOW
+    tag_early = folded and any(t in visible for t in tags)
+    found = concrete(HASHTAG_RE.sub("", visible))
+    checks = [
+        ("PASS" if len(body) <= CAPTION_LIMIT else "FAIL", "長度", f"{len(body)} / {CAPTION_LIMIT} 字元"),
+        ("PASS" if len(first) <= FEED_WINDOW else "WARN", "首行", f"{len(first)} 字元"),
+        ("PASS" if found else "WARN", "可見區具體度", f"{len(found)} 個數字或英文專有名詞"),
+        ("PASS" if len(tags) <= HASHTAG_CAP else "FAIL", "Hashtag 數", f"{len(tags)} 個，上限 {HASHTAG_CAP}"),
+        ("WARN" if tag_early else "PASS", "Hashtag 位置", "在摺疊前" if tag_early else "在摺疊後或全文可見"),
+        ("PASS" if len(asks) == 1 else "WARN", "行動呼籲", "、".join(asks) if asks else "沒有"),
+    ]
+    missing = [k for k in keywords if k not in body]
+    if keywords:
+        checks.append(("WARN" if missing else "PASS", "搜尋關鍵字", "缺：" + "、".join(missing) if missing else "都有"))
+    return {"visible": visible, "folded": folded, "checks": checks}
 
 
-def cmd_human(text, args):
+def clean_text(text):
     changes = []
     inv = INVISIBLE_RE.findall(text)
     out = INVISIBLE_RE.sub("", text)
     for c in sorted(set(inv)):
-        changes.append(f"不可見字元 U+{ord(c):04X} {unicodedata.name(c, '?')} ×{inv.count(c)} → 刪除")
-    for a, b in TYPO:
+        changes.append(f"不可見字元 U+{ord(c):04X} {unicodedata.name(c, '?')} ×{inv.count(c)}")
+    for a, b in TYPO + SLOP:
         n = out.count(a)
         if n:
             out = out.replace(a, b)
-            changes.append(f"標點 {a} ×{n} → {b}")
-    for a, b in SLOP:
-        n = out.count(a)
-        if n:
-            out = out.replace(a, b)
-            changes.append(f"AI 味詞「{a}」×{n} → {('「' + b + '」') if b else '刪除'}")
-    out = re.sub(r"^[，、。！\s]+", "", out, flags=re.M)        # 刪詞後留在行首的殘標點
-    out = re.sub(r"[ \t]{2,}", " ", out)
+            changes.append(f"「{a}」×{n} → {('「' + b + '」') if b else '刪除'}")
+    out = re.sub(r"^[，、。！\s]+", "", out, flags=re.M)
     flags = [msg for rx, msg in STRUCTURAL if rx.search(out)]
-    tags = HASHTAG_RE.findall(out)
-    if len(tags) > HASHTAG_CAP:
-        flags.append(f"hashtag {len(tags)} 個，超過 {HASHTAG_CAP}")
-    han = max(1, len(HAN_RE.findall(text)))
-    slop_hits = sum(1 for c in changes if c.startswith("AI 味詞"))
-    density = slop_hits / han * 100
-    score = max(0, 100 - density * 15 - len(inv) * 10 - len(flags) * 8)
-    print("去 AI 味報告（繁中）\n" + "=" * 60)
-    print(f"  自動修正 {len(changes)} 項，需手改 {len(flags)} 項 · AI 味詞密度 {density:.1f}/100 字")
+    return out, changes, flags
+
+
+def cmd_hook(text, args):
+    rows = [check_hook(h.strip(), args.cps) for h in text.splitlines() if h.strip()]
+    for r in rows:
+        print(f"{r['verdict']}  {r['secs']:>4}s  {r['hook']}")
+        for m in r["blocks"]:
+            print(f"        ✗ {m}")
+        for m in r["notes"]:
+            print(f"        ! {m}")
+    return 1 if any(r["verdict"] == "擋下" for r in rows) else 0
+
+
+def cmd_caption(text, args):
+    kws = [k.strip() for k in (args.keywords or "").split(",") if k.strip()]
+    r = check_caption(text, kws)
+    print("可見區：")
+    for line in r["visible"].splitlines():
+        print("  │ " + line)
+    print("  └─ " + ("... 更多" if r["folded"] else "（全文可見）"))
+    for status, name, msg in r["checks"]:
+        print(f"  {status:<4}  {name}  {msg}")
+    return 1 if any(c[0] != "PASS" for c in r["checks"]) else 0
+
+
+def cmd_human(text, args):
+    out, changes, flags = clean_text(text)
     for c in changes:
         print("  ✓ " + c)
     for f in flags:
         print("  ! " + f)
-    after_score = max(0, 100 - len(flags) * 8)
-    print(f"  人味分數：修前 {score:.0f} → 修後 {after_score:.0f}（剩下的要自己改寫）")
-    print("-" * 60 + "\n" + out)
+    print("-" * 40 + "\n" + out)
     if args.write:
         with open(args.write, "w", encoding="utf-8") as fh:
             fh.write(out)
-    return 0 if after_score >= 70 else 1
+    return 1 if flags else 0
 
 
 def main():
@@ -182,10 +194,9 @@ def main():
     ap.add_argument("file")
     ap.add_argument("--keywords")
     ap.add_argument("--write")
-    ap.add_argument("--cps", type=float, default=CHARS_PER_SEC)
+    ap.add_argument("--cps", type=float, default=CHARS_PER_SEC, help="每秒幾個口播單位；中文字、英文單字、數字各算一個")
     args = ap.parse_args()
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8")
+    sys.stdout.reconfigure(encoding="utf-8")
     with open(args.file, encoding="utf-8") as fh:
         text = fh.read()
     sys.exit({"hook": cmd_hook, "caption": cmd_caption, "human": cmd_human}[args.mode](text, args))

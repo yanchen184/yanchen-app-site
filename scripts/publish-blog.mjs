@@ -5082,26 +5082,27 @@ const posts = [
   },
   {
     slug: 'instagram-agent-skill-chinese-hook-caption',
-    title: 'instagram-agent-skill 中文 hook 評分與文案檢查：原版 5 句全判弱，補上繁中規則後排序正確',
+    title: '中文短影音開場評分有用嗎？實測 1,484 支 Shorts：抓得到爛開場，挑不出爆款',
     metaDescription:
-      'instagram-agent-skill 的 hookscore 和 caption 只認英文：中文開場 5 句全判 WEAK，中文 hashtag 與「留言拿教學」漏判。我寫了繁中版規則，附設計、程式碼與 7 項測試。',
+      '用 15 個中文頻道、1,484 支 Shorts 實測開場評分：挑爆款 AUC 0.47，跟擲硬幣差不多；抓爛開場 0.88。原版只數到 24% 的中文 hashtag。附線上檢查頁、Python 工具與匿名資料。',
     excerpt:
-      '學長 Ethan 推的 13 個免費 Claude IG skill，原始出處是 4,214 星的 instagram-agent-skill，其中 hook 評分和文案檢查的規則寫死成英文。中文開場丟進去 5 句全判 WEAK、「哈囉大家好」沒被擋，換成繁中規則後排序變成 88.4 到 12.8，爛開場正確墊底——但權重是假設值，只適合刷掉爛開場。',
+      '我們用 15 個中文頻道的 1,484 支 Shorts、100 句真實口播開場和 654 則影片說明，重做一次 instagram-agent-skill 的開場評分驗證。評分挑爆款的 AUC 只有 0.47，抓爛開場有 0.88，所以我們拿掉總分，改成擋下、提醒、通過三種結論。',
     category: 'AI 工具',
-    tags: ['instagram-agent-skill', 'Claude Skill', 'Instagram', 'Reels', 'hook', '中文化', 'Python'],
+    tags: ['instagram-agent-skill', 'Claude Skill', 'Instagram', 'Reels', '短影音開場', 'hashtag', '中文化', 'Python'],
     publishDate: '2026-11-01',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '原版 hookscore 為什麼把中文開場都判成 WEAK？',
-        a: '它用 [A-Za-z0-9$%-]+ 這類 regex 定義一個字，中文字不算字。一句中文開場只數得到 Claude、4000 這種英文 token，長度、前置、利害的判斷全部失準，打招呼清單也只有 hey、hi、hello。',
+        q: '開場評分高，影片就會紅嗎？',
+        a: '不會。15 個中文頻道的實測裡，評分把爆款排在前面的機率是 47%，跟擲硬幣差不多。它適合用來刪掉爛開場。',
       },
       {
-        q: '原版 caption.py 為什麼數不到中文 hashtag？',
-        a: 'hashtag 的 regex 是 #[A-Za-z0-9_]+，#程式設計、#重構 不符合。行動呼籲的 pattern 也全是英文，所以「留言 PROMPT 我私訊你」會被判成沒有 CTA。',
+        q: 'Instagram 的 hashtag 最多能放幾個？',
+        a: '5 個。Instagram 在 2025 年 12 月宣布逐步把貼文和 Reels 的上限改成 5 個。原版工具只認英數標籤，檢查中文文案時要換掉規則。',
       },
       {
-        q: '中文版的分數可以拿來預測哪支 Reel 會爆嗎？',
-        a: '不行。中文版的權重與每秒 4.5 字的語速是假設值，沒有用留存資料驗證。原版作者實測挑贏家的 AUC 也只有 0.56，這類工具適合刷掉打招呼、前言、太長的爛開場。',
+        q: '我的開場被擋下，一定要改嗎？',
+        a: '建議先看原因。100 句真實開場裡有 1 句是誤擋，另外 12 句確實是打招呼或前言。這些影片照樣有人看，擋下的意思是前 3 秒沒有講到重點。',
       },
     ],
     featured: false,

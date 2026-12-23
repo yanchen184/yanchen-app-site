@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中文短影音開場與文案檢查頁</title><meta name="description" content="貼上中文短影音開場或貼文文案，在瀏覽器裡檢查打招呼、前言、口播秒數、hashtag 數量與行動呼籲。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--fg:#1d1d1f;--sub:#5b5b60;--card:#fff;--line:#d9d9de;--ac:#0a5fc4;--on:#fff;--bad:#b3261e;--warn:#8a5300;--ok:#1b6e33}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f2f2f4;--sub:#a9a9b0;--card:#1c1c1f;--line:#37373c;--ac:#6cb0ff;--on:#111113;--bad:#ff9a92;--warn:#ffc266;--ok:#7ddc95}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:auto;padding:2rem 1rem 3rem}h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.15rem;margin:0 0 .4rem}p{margin:.4rem 0;color:var(--sub)}
+section{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem;margin:1.2rem 0}
+textarea,input{font:inherit;font-size:1rem;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.7rem}textarea{width:100%;min-height:9rem;resize:vertical}input{width:6rem;min-height:44px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}ul{list-style:none;padding:0;margin:.8rem 0 0}li{display:grid;grid-template-columns:4.6rem 1fr;gap:.6rem;padding:.6rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}li small{display:block;color:var(--sub);font-size:.92rem}
+.t{font-weight:650}.擋下,.FAIL{color:var(--bad)}.提醒,.WARN{color:var(--warn)}.通過,.PASS{color:var(--ok)}.fold{white-space:pre-wrap;border-left:3px solid var(--ac);padding:.2rem .8rem;margin:.8rem 0;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>中文短影音開場與文案檢查頁</h1><p>邊打邊檢查，內容留在你的瀏覽器裡。它抓的是明顯該改的開場，不預測哪一支會紅。</p>
+<section><h2>開場：一行一句</h2><textarea id="h" aria-label="開場，一行一句" spellcheck="false"></textarea>
+<p><label>每秒幾個口播單位 <input id="c" type="number" min="2" max="9" step="0.1"></label> 預設 4.5 接近我們量到的中位數 4.47；多數人落在 3.0 到 5.8，建議自己念一次計時再改。</p><ul id="ho" aria-live="polite"></ul></section>
+<section><h2>文案：整段貼上</h2><textarea id="t" aria-label="貼文文案" spellcheck="false"></textarea><p>前 125 字元的可見區：</p><div class="fold" id="v"></div><ul id="to" aria-live="polite"></ul></section>
+</main><script type="module">
+import { CHARS_PER_SEC, checkHook, checkCaption } from './zh-ig-lint.js';
+const $ = (id) => document.getElementById(id);
+$('c').value = CHARS_PER_SEC;
+$('h').value = '大家好，今天要來跟大家分享三個省錢方法\n這 3 筆錢，90% 的人每個月都白繳\n你有沒有想過為什麼存不到錢';
+$('t').value = '這 3 筆錢，很多家庭每個月都白繳。\n\n留言「省錢」，我把檢查表私訊給你。\n\n#省錢 #理財 #家計';
+const row = (cls, head, sub) => { const li = document.createElement('li'), b = document.createElement('span'), d = document.createElement('div'), s = document.createElement('small'); b.className = `t ${cls}`; b.textContent = cls; d.textContent = head; s.textContent = sub; d.append(s); li.append(b, d); return li; };
+const hooks = () => { const cps = Math.min(9, Math.max(2, Number($('c').value) || CHARS_PER_SEC)); $('ho').replaceChildren(...$('h').value.split('\n').filter((x) => x.trim()).map((x) => { const r = checkHook(x.trim(), cps); return row(r.verdict, x.trim(), [`約 ${r.secs.toFixed(1)} 秒`, ...r.blocks.map((b) => `擋下原因：${b}`), ...r.notes].join('；')); })); };
+const caption = () => { const r = checkCaption($('t').value); $('v').textContent = r.visible + (r.folded ? ' … 更多' : ''); $('to').replaceChildren(...r.checks.map(([s, n, m]) => row(s, n, m))); };
+$('h').addEventListener('input', hooks); $('c').addEventListener('input', hooks); $('t').addEventListener('input', caption); hooks(); caption();
+</script></body></html>
