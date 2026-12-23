@@ -5675,30 +5675,31 @@ const posts = [
   },
   {
     slug: 'hyperframes-claude-code-animation-skills',
-    title: 'HyperFrames 是什麼？「9 個 Claude 動畫 Skill」實測：Claude Code 寫 HTML 算出 8 秒水墨動畫',
+    title: '裝了 Claude 動畫 skill 真的有差嗎？同一支水墨片頭跑 20 次，量出差在哪裡',
     metaDescription:
-      'HyperFrames 教學：HeyGen 開源的 HTML 轉影片框架，9 個 Claude Skill 清單、安裝指令與實測。Claude Code 寫 149 行 HTML，29 秒渲染出 1920×1080 水墨山水 MP4。',
+      'HyperFrames 動畫 skill 對照實驗：同一支 8 秒水墨片頭讓 Claude Code 做 20 次，比較初稿錯誤、費用與盲看結果，附官方 10 個 skill 用途表與中文字型檢查腳本。',
     excerpt:
-      'IG 上「9 個 Claude 動畫 Skill」那種水墨動畫，是 Claude 寫 HTML 與 GSAP 動畫，再由 HeyGen 開源的 HyperFrames 逐格截圖編成 MP4。我用 Claude Code 做了 8 秒、1920×1080 的山水片頭，149 行 HTML、29 秒渲染完——適合片頭與資料動畫，要寫實畫面還是得找影片生成模型。',
+      '我們用同一份需求讓 Claude Code 做 8 秒水墨片頭，四種條件各跑 5 次。裝 HyperFrames 核心 skill 的初稿 5 次全過檢查，沒有說明的 5 次全沒過；只抄一條字型規則，標題字型就 5 次都對。成品 20 支全過，文中附中文字型檢查腳本。',
     category: 'AI 工具',
     tags: ['HyperFrames', 'Claude Code', 'Claude Skills', 'GSAP', '程式碼動畫', 'HeyGen', 'Remotion'],
     publishDate: '2026-11-04',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'HyperFrames 要錢嗎？',
-        a: 'HyperFrames 本體是 Apache-2.0 開源，本機渲染不用付費。9 個 skill 裡的 /reverse-any-video 和 /style-sampling 標明屬於 HyperFrames Pro，我沒有測。',
+        a: 'HyperFrames 本體是 Apache-2.0 開源，本機算圖不用付費。官方 10 個 skill 裡的 reverse-any-video 和 style-sampling 需要 HyperFrames Pro，我們沒有測。用 Claude Code 做一支 8 秒片頭，這次 20 支的 API 牌價是 US$0.51 到 1.26。',
       },
       {
         q: 'HyperFrames 和 Remotion 怎麼選？',
-        a: '兩者都用無頭 Chrome 逐格截圖再交給 FFmpeg。HyperFrames 寫純 HTML、不需要建置步驟、授權是 Apache 2.0；Remotion 寫 React 元件、需要 bundler、雲端渲染的 Lambda 比較成熟，授權是 Remotion 自有的 source-available 授權。',
+        a: '兩者都用無頭 Chrome 逐格截圖再交給 FFmpeg。HyperFrames 寫純 HTML、不需要建置步驟、授權是 Apache 2.0；Remotion 寫 React 元件、需要打包，授權是 Remotion 自有條款，公司使用前要先看人數限制。',
       },
       {
-        q: '影片裡的中文字為什麼變成預設字體？',
-        a: '渲染器只認得有 @font-face 宣告的字型。我第一次用 CSS 字型名稱指楷體，check 回報 font_family_without_font_face；把字型檔放進 assets/fonts/ 並用 @font-face 宣告後就正常了。',
+        q: '影片裡的中文字為什麼變成黑體？',
+        a: 'HyperFrames 0.10.65 有一張字型別名表，會把標楷體、新細明體、微軟正黑體都換成 Noto Sans TC。只寫一個「標楷體」時 check 不會報錯。解法是把字型檔放進 assets/fonts/，再用 @font-face 的 url() 指過去。',
       },
       {
         q: '不裝 skill 也能用 HyperFrames 嗎？',
-        a: '可以。hyperframes init 產生的專案裡有一份 CLAUDE.md，寫了指令與規則，我這次就是加 --skip-skills 只在專案內使用。裝 skill 的好處是 Agent 會先讀到渲染規則，例如動畫要註冊在 window.__timelines、不能用 Math.random()。',
+        a: '可以。我們沒裝 skill 的 15 次，成品最後都通過檢查，差別在初稿。只在專案的 CLAUDE.md 加一條字型規則，5 份初稿的標題字型就全部正確。',
       },
     ],
     featured: false,
