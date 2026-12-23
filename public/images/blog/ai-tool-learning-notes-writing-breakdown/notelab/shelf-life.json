@@ -1,0 +1,1609 @@
+{
+ "since": "2026-05-29",
+ "versions": 169,
+ "entries": 9604,
+ "kinds": [
+  [
+   "Fixed",
+   4783
+  ],
+  [
+   "[VSCode]",
+   1070
+  ],
+  [
+   "Changed",
+   891
+  ],
+  [
+   "Improved",
+   846
+  ],
+  [
+   "Added",
+   642
+  ],
+  [
+   "[Claude",
+   453
+  ],
+  [
+   "Self-hosted",
+   151
+  ],
+  [
+   "Windows:",
+   112
+  ]
+ ],
+ "topics": {
+  "MCP": {
+   "entries": 621,
+   "added": 40,
+   "changed": 72,
+   "first_change": "2026-07-16",
+   "changes": [
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed MCP sign-ins that Claude starts to finish from your browser again, without the second question in Claude Code that 2.1.353 added"
+    },
+    {
+     "version": "2.1.353",
+     "date": "2026-12-18",
+     "text": "Changed MCP sign-ins from a link that Claude gives you: after you finish in your browser, Claude Code asks you to confirm, with No selected; sessions that can't ask are sent to `/mcp`"
+    },
+    {
+     "version": "2.1.352",
+     "date": "2026-12-17",
+     "text": "Changed subscriptions to events from MCP servers to no longer end after 30 minutes in Remote Control, VS Code and Claude Desktop sessions"
+    },
+    {
+     "version": "2.1.352",
+     "date": "2026-12-17",
+     "text": "Removed the experimental `CLAUDE_CODE_ENABLE_XAA` sign-in for MCP servers (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaIdp`); these servers now use normal OAuth sign-in in `/mcp`"
+    },
+    {
+     "version": "2.1.347",
+     "date": "2026-12-14",
+     "text": "Changed `/logout` and `claude auth logout` to ask MCP servers to revoke recently used logins where possible; some servers also sign you out on your other computers"
+    },
+    {
+     "version": "2.1.346",
+     "date": "2026-12-11",
+     "text": "Changed `claude mcp get` to hide secret header and environment values, such as `Authorization` tokens; scripts that read them now get `[REDACTED]`"
+    },
+    {
+     "version": "2.1.346",
+     "date": "2026-12-11",
+     "text": "Changed results of background MCP tools over 50,000 characters to be saved to a file, to use less context; a tool can raise this with `anthropic/maxResultSizeChars`"
+    },
+    {
+     "version": "2.1.341",
+     "date": "2026-12-09",
+     "text": "Changed how MCP sign-in picks its local port: if your provider accepts only one port, set it with `--callback-port`"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed auto mode to block browser and simulator actions from MCP servers, such as Playwright clicks, when its safety check flags them, even if a rule allows them"
+    },
+    {
+     "version": "2.1.337",
+     "date": "2026-12-04",
+     "text": "Changed sign-in to an Enterprise Admin Console organization to keep the computer's managed allow rules and default mode, and its status line and MCP server list unless the console has its own"
+    },
+    {
+     "version": "2.1.336",
+     "date": "2026-12-03",
+     "text": "Changed managed hooks, managed MCP servers and credential helpers to no longer get an `ANTHROPIC_BASE_URL` that an Enterprise Admin Console organization sets"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed Claude Code in an organization managed in Anthropic's Enterprise Admin Console to stop local MCP servers when \"Allow local MCP servers\" is off, unless an admin's allowlist names them"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed turning on computer use in `/mcp` on macOS to ask first in a dialog with its warnings; people who already have it on aren't asked"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed `/mcp enable` and `/mcp disable` with no server name in the terminal to open the MCP screen; type `all` to change every server"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed `claude mcp add-from-claude-desktop` on WSL to skip and name servers with values that look like Windows paths or use unset variables, and to say which config file it imports from"
+    },
+    {
+     "version": "2.1.329",
+     "date": "2026-11-19",
+     "text": "Changed Code Mode so a PreToolUse hook that errors no longer refuses a script's tool call, as outside Code Mode; set `\"onFailure\": \"block\"` on a command, HTTP or MCP tool hook that must refuse"
+    },
+    {
+     "version": "2.1.329",
+     "date": "2026-11-19",
+     "text": "Changed the `/tasks` header and the footer's background count to one number covering shells, monitors, MCP calls, agents, workflows and scheduled tasks"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed `claude mcp add --scope project` to stop, instead of overwriting the file, when `.mcp.json` lists its servers at the top level with no `mcpServers` key"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed MCP server logs to record the mode, action, and field names of elicitation requests and hook answers, not their full contents"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed a `managed-mcp.json` added mid-session so it may apply at the next check; restart open sessions for it to apply in full"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed `claude mcp serve` to ignore `sandbox.excludedCommands`"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed enabled plugins that were refused for a malformed `plugin.json` display field: they now load, with their hooks and MCP servers; administrators should check the plugins they deploy"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed plugin uninstall to also delete the files extracted from the plugin's MCP bundles (`.mcpb`, `.dxt`), unless another plugin uses the same bundle"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed plugin MCP bundles (`.mcpb`, `.dxt`) to unpack under the plugins directory, not `.mcpb-cache` in the plugin's folder, so read-only plugin folders load; one fetched by URL downloads again once"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed Esc on a background MCP task's question to \"answer later\": nothing is sent to the server, and the question stays in `/tasks`"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `MCP_SDK_GENERATION=v1` to run the v2 MCP client in a compatibility mode (earlier handshake, relaxed OAuth sign-in checks), because the v1 MCP client is removed"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed the tool Claude uses to finish an MCP server sign-in so that it asks you to confirm, even in bypass and auto modes; where nobody can be asked, such as in `dontAsk` mode, use `/mcp`"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed the `claude mcp add --help` example to a local command"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed project (`.mcp.json`) MCP server approvals to match the server's exact name; an approval entry written in another spelling now asks again"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed which MCP servers are reported by name in OpenTelemetry exports to follow the current connector directory"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `/logout` in a background session, which had no effect: it now signs out every session on the computer, deletes stored MCP logins and plugin secrets, and ends the session, as in a terminal"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed mods' own tool calls (`$.tool.call`, `$.mcp.call`) to raise no permission prompt, even under your own ask rules or in `dontAsk` and `-p` runs; deny rules and organization policy still apply"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed `policy_mode: layered` in the Claude apps gateway: managed MCP servers now add up over every matching policy, `match: {}` included, so a gateway already on it serves more after the upgrade"
+    },
+    {
+     "version": "2.1.319",
+     "date": "2026-11-06",
+     "text": "Changed MCP tasks to work in the terminal without feature-flag fetching (Bedrock, Vertex, Foundry, LLM gateways, `DISABLE_TELEMETRY`); set `CLAUDE_CODE_DISABLE_MCP_TASKS=1` to turn them off"
+    },
+    {
+     "version": "2.1.318",
+     "date": "2026-11-03",
+     "text": "Changed `/claude-api managed-agents-onboard` to give a new agent's built-in tools, and a quickstart template's MCP tools, the `auto` permission policy (\"Judge risky actions\") by default, matching the Claude Console; say \"run without asking\" to opt out"
+    },
+    {
+     "version": "2.1.314",
+     "date": "2026-10-30",
+     "text": "Changed auto mode in Cowork cloud sessions: a hook's allow of an MCP tool call now counts as no answer, so the classifier or a permission prompt decides"
+    },
+    {
+     "version": "2.1.312",
+     "date": "2026-10-27",
+     "text": "Changed OpenTelemetry `mcp_server.name` to report the real name of fixed-URL remote MCP servers declared by plugins from the official Anthropic marketplace, instead of `custom`"
+    },
+    {
+     "version": "2.1.310",
+     "date": "2026-10-23",
+     "text": "Changed the error for an MCP tool call that times out in a non-interactive session while the server's elicitation is unanswered: it now tells Claude that no answer came and not to repeat the call"
+    },
+    {
+     "version": "2.1.305",
+     "date": "2026-10-20",
+     "text": "Changed `allowedMcpServers` to stop filtering `managed-mcp.json` stdio servers that use `${VAR}` only in `env`: one your allowlist left out now loads on upgrade; use `deniedMcpServers` to keep it off"
+    },
+    {
+     "version": "2.1.302",
+     "date": "2026-10-16",
+     "text": "Changed fork subagents (`subagent_type: \"fork\"`) to be on by default in `claude -p`, the Agent SDK, the desktop app and VS Code, as they already are in the terminal; `CLAUDE_CODE_FORK_SUBAGENT=0` turns them off, and `claude mcp serve` never offers them"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed requests to claude.ai's connector proxy and to Anthropic-hosted MCP servers to no longer follow HTTP redirects; redirects by a connector's own server are unaffected"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed MCP requests in cloud and self-hosted runner sessions to no longer follow HTTP redirects from the session's MCP proxy"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed MCP allow rules to reach only the server they name: `mcp__a` no longer allows a server named `a__b` or `a_`; write `mcp__<server>__*` with the server's whole normalized name"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed agent `tools:` lists to take only the named MCP server's tools; list a server whose name contains `__` as `mcp__<whole name>__*`"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed cloud session and Remote Control MCP connectors to negotiate MCP protocol version 2026-07-28 by default on installs that fetch no flags; `MCP_PROTOCOL_NEGOTIATION=legacy` opts out"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed MCP tool descriptions and server instructions from Anthropic's first-party MCP servers at `api.anthropic.com` to reach Claude in full instead of being cut at 4,096 characters"
+    },
+    {
+     "version": "2.1.296",
+     "date": "2026-10-09",
+     "text": "Changed the default limit on MCP tool descriptions sent up front and on MCP server instructions from 2,048 to 4,096 characters"
+    },
+    {
+     "version": "2.1.295",
+     "date": "2026-10-08",
+     "text": "Changed MCP tool descriptions the model loads through tool search to be cut at 16,384 characters instead of 2,048"
+    },
+    {
+     "version": "2.1.295",
+     "date": "2026-10-08",
+     "text": "Changed claude.ai connectors to negotiate MCP protocol version 2026-07-28 by default on installs that fetch no flags; `MCP_PROTOCOL_NEGOTIATION=legacy` opts out"
+    },
+    {
+     "version": "2.1.295",
+     "date": "2026-10-08",
+     "text": "Changed WebSocket (`ws`) MCP servers: a message over 16 MiB is no longer parsed and closes the connection, the limit the other transports already have"
+    },
+    {
+     "version": "2.1.293",
+     "date": "2026-10-07",
+     "text": "Changed the order of agent lists and of MCP servers announced to the model: names with non-ASCII characters now sort after ASCII names"
+    },
+    {
+     "version": "2.1.293",
+     "date": "2026-10-07",
+     "text": "Changed OpenTelemetry `claude_code.at_mention` logging to emit at most 100 agent and 100 MCP-resource events each time a prompt is read"
+    },
+    {
+     "version": "2.1.292",
+     "date": "2026-10-06",
+     "text": "Changed local (stdio) MCP server connections to negotiate protocol version 2026-07-28 by default on every install, including Bedrock, Vertex and Foundry; `MCP_PROTOCOL_NEGOTIATION=legacy` opts out"
+    },
+    {
+     "version": "2.1.288",
+     "date": "2026-10-02",
+     "text": "Changed MCP URL prompts from servers that can't report when you're done to wait for \"I'm done, continue\" before the tool call continues, so you can finish in the browser first"
+    },
+    {
+     "version": "2.1.287",
+     "date": "2026-10-01",
+     "text": "Changed MCP server `alwaysLoad: false` to defer all of that server's tools behind tool search"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed `--bare` to connect only the MCP servers named on the command line, send the model no system reminders, and start no background tasks; under `--bare`, a shell command that reaches its timeout now stops instead of moving to the background"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed list screens (`/artifacts`, `/mcp`, `/skills`, `/hooks` and others) to always line up each row's details in one column after the names"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed MCP tools so a tool that sets its own `_meta['anthropic/alwaysLoad']` to false stays deferred when its `--mcp-config`, Agent SDK or plugin server is set to `alwaysLoad`"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed the MCP server name `widgets` to be reserved in cloud sessions and on self-hosted runners: your own server under it, or a close spelling such as `widgets_`, no longer loads, so rename it"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed `claude mcp get` to hide the command, arguments, and environment values of stdio MCP servers provided by plugins; variable names are still shown"
+    },
+    {
+     "version": "2.1.284",
+     "date": "2026-09-28",
+     "text": "Changed the non-interactive first turn to still wait up to 2s for connecting MCP servers named by `--allowedTools` or an `mcp_tool` hook, even when `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` is `0`"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed MCP servers configured under the name `anthropic-skills` or `claude-ai` to list no skills or prompts (their tools still work); rename the server in your MCP configuration to list them again"
+    },
+    {
+     "version": "2.1.281",
+     "date": "2026-09-23",
+     "text": "Changed /mcp: each server's row now starts with its status icon and name, says its state once, and in a narrow terminal drops trailing facts like \"managed\" before shortening the name"
+    },
+    {
+     "version": "2.1.281",
+     "date": "2026-09-23",
+     "text": "Changed MCP resource lists (the resource list tool and @-mention suggestions) to skip MCP Apps UI resources; reading one by URI still works"
+    },
+    {
+     "version": "2.1.274",
+     "date": "2026-09-16",
+     "text": "Changed Bedrock, Vertex, Foundry and telemetry-disabled installs to use the v2 MCP client and MCP 2026-07-28 negotiation with direct HTTP servers by default, as other installs already do (opt out: `MCP_SDK_GENERATION=v1` or `MCP_PROTOCOL_NEGOTIATION=legacy`)"
+    },
+    {
+     "version": "2.1.274",
+     "date": "2026-09-16",
+     "text": "Changed `\"type\": \"sdk\"` MCP entries in `.mcp.json`, settings, plugins and agent files to be skipped with a warning: only an SDK host application can register in-process servers"
+    },
+    {
+     "version": "2.1.273",
+     "date": "2026-09-15",
+     "text": "Changed `OTEL_LOG_TOOL_DETAILS=1` to also include real agent, skill, plugin and MCP server names on cost and token metrics"
+    },
+    {
+     "version": "2.1.268",
+     "date": "2026-09-10",
+     "text": "Changed the \"N MCP servers need authentication\" startup notice to announce each server once instead of at every launch"
+    },
+    {
+     "version": "2.1.259",
+     "date": "2026-09-02",
+     "text": "Changed `allowedMcpServers` to govern only servers users add: a literal `managed-mcp.json` server your allowlist used to filter out now loads on upgrade; use `deniedMcpServers` to keep it off"
+    },
+    {
+     "version": "2.1.238",
+     "date": "2026-08-20",
+     "text": "Changed `claude mcp list` and `claude mcp get` to show disabled servers as `⊘ Disabled` instead of connecting to them for a health check"
+    },
+    {
+     "version": "2.1.219",
+     "date": "2026-07-24",
+     "text": "Changed managed MCP allowlist/denylist `${VAR}` entries to resolve from the startup environment and managed-settings env instead of settings-file env"
+    },
+    {
+     "version": "2.1.212",
+     "date": "2026-07-16",
+     "text": "Changed agent view / `claude agents --json`: sessions waiting on a sandbox, MCP-input, or managed-settings prompt now show as \"Needs input\" instead of \"Working\""
+    }
+   ]
+  },
+  "Skill": {
+   "entries": 307,
+   "added": 24,
+   "changed": 47,
+   "first_change": "2026-07-22",
+   "changes": [
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed skills and commands with `model: opus`, `sonnet` or `haiku` on Amazon Bedrock, Google Cloud's Agent Platform and Microsoft Foundry to use the session's version of that family"
+    },
+    {
+     "version": "2.1.348",
+     "date": "2026-12-15",
+     "text": "Changed OpenTelemetry cost, token and API request data, when you're signed in to Claude, to name third-party plugins and their skills; to keep those names out, set `OTEL_LOG_TOOL_DETAILS=0`"
+    },
+    {
+     "version": "2.1.348",
+     "date": "2026-12-15",
+     "text": "Changed `claude -p` and piped runs: `!` shell lines in skills and commands that use piped arguments, beyond one plain word, are left for Claude to run; pass arguments you trust in the prompt instead"
+    },
+    {
+     "version": "2.1.347",
+     "date": "2026-12-14",
+     "text": "Changed a `$N` written after one or two capitals, such as `ID$1`, to stay as written in skills and commands; use `$ARGUMENTS[1]` instead"
+    },
+    {
+     "version": "2.1.346",
+     "date": "2026-12-11",
+     "text": "Changed `claude -p` with text or JSON output to exit with status 1, not 0, when a skill or custom command can't build its prompt, such as when its shell command fails"
+    },
+    {
+     "version": "2.1.345",
+     "date": "2026-12-10",
+     "text": "Changed auto mode to ignore approvals from hooks of skills, commands and agents; hooks in your settings and plugins can still approve"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed skills, commands, and agents from a project or plugin to not load if the frontmatter at the top of their file is over 64 KB; `/status` names the file"
+    },
+    {
+     "version": "2.1.332",
+     "date": "2026-11-24",
+     "text": "Changed `computer-use` to a reserved skill name on Macs with computer use on: your own skill or command of that name stops loading, and a start-up notice says to rename it"
+    },
+    {
+     "version": "2.1.330",
+     "date": "2026-11-20",
+     "text": "Changed skills that Claude runs with a `model` setting, other than `context: fork` skills, to leave subagents, forks, compaction and `/recap` on the session's model"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed the `/claude-api` skill to build agents on Managed Agents by default, unless you want to host the agent loop yourself"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed scheduled tasks and `/loop` to ask before running a skill that declares `allowed-tools` or hooks; add `Skill(name)` to `permissions.allow` to run it unattended"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed the sandbox to refuse sandboxed writes to `.claude` settings, skills, agents, commands and hooks in added directories, as it does in the launch folder"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed nested skill loading: `.claude/skills` folders in `--plugin-dir` plugins no longer load from a session started above them; start Claude Code in the plugin folder instead"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `/security-review` to ask before Claude runs it, and skills' inline git commands to stop in bare-repository worktrees and similar folders until you allow them, outside auto mode and bypass"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed a `/skill` or `@file` typed between two files picked in claude.ai or the desktop app, or after a picked file and a link, to no longer take effect"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed what Claude is told after safeguards stop a forked skill or a workflow agent: retry with a narrower prompt or tell you, instead of doing the work itself"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed nested skill loading: `.claude/skills` folders inside `~/.claude/plugins` no longer load when Claude works on files there"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed headless sessions to reload mods in `.claude/skills` when their files change; set `CLAUDE_CODE_PLUGIN_DIR_WATCH=0` to turn this off"
+    },
+    {
+     "version": "2.1.319",
+     "date": "2026-11-06",
+     "text": "Changed nested skill loading: with the Bash sandbox on, skills in `.claude/skills` folders below the starting folder load only if you start Claude Code there or `/cd` there"
+    },
+    {
+     "version": "2.1.317",
+     "date": "2026-11-02",
+     "text": "Changed the built-in `plugin-authoring` skill to offer once, after a mod you built works, to help share the mod"
+    },
+    {
+     "version": "2.1.314",
+     "date": "2026-10-30",
+     "text": "Changed the `claude-api` skill to ask to read a Managed Agents workflow run's workflow before changing the agent to improve that run"
+    },
+    {
+     "version": "2.1.311",
+     "date": "2026-10-26",
+     "text": "Changed sessions that set `CLAUDE_CODE_SYNC_SKILLS` with feature-flag fetching off to reuse a claude.ai skills list up to 10 minutes old that another session on the machine fetched"
+    },
+    {
+     "version": "2.1.309",
+     "date": "2026-10-22",
+     "text": "Changed the `/claude-api` skill to build Managed Agents subagent teams on `multiagent_20261001` with dynamic workflows on by default, instead of `coordinator`"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed compaction to send Claude the skill list again afterwards; `/reload-skills` now sends only new or changed skills"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skill hooks: the skills of one source (a repo, your own folder, or a plugin) can register at most 1,024 hooks and 16,384 matcher characters per session"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skills under a policy that allows hooks from plugins only: a skill used in the main conversation whose hooks are kept out no longer gets its `allowed-tools`"
+    },
+    {
+     "version": "2.1.300",
+     "date": "2026-10-14",
+     "text": "Changed the `claude-api` skill to leave Managed Agents sessions in place unless you ask to archive or delete them"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed skill and command loading: one whose file or folder name has hidden, direction-changing or blank-like characters, `<` or `>` is no longer offered until renamed; such a `name:` is ignored"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed `UserPromptSubmit` hooks to run before a skill or custom slash command expands, so a hook that blocks the prompt now also stops its embedded shell commands"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed a skill's own front-matter `UserPromptSubmit` hook to first run on the prompt after the one that invokes the skill"
+    },
+    {
+     "version": "2.1.295",
+     "date": "2026-10-08",
+     "text": "Changed subagents to preload at most 32 skills from the `skills` field, each once; a subagent with the Skill tool can still invoke the rest"
+    },
+    {
+     "version": "2.1.293",
+     "date": "2026-10-07",
+     "text": "Changed claude.ai skill syncing to check for changes about every 40 minutes, instead of every 10, while no session is in use"
+    },
+    {
+     "version": "2.1.292",
+     "date": "2026-10-06",
+     "text": "Changed agent names to allow at most 256 characters: a longer one is rejected, and a skill's or a plugin file's `name` longer than that is ignored"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed skills and custom commands to refuse a `!` shell command that contains raw control characters other than tab and newline, with a message that shows where they are"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed the `claude-api` skill's Managed Agents examples to turn off the web tools unless the agent needs them and to use the `auto` permission policy"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed the send-now key (ctrl+enter) to move a skill's own shell command to the background instead of ending it"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed list screens (`/artifacts`, `/mcp`, `/skills`, `/hooks` and others) to always line up each row's details in one column after the names"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed the `claude-api` skill's Managed Agents examples to create environments with limited networking"
+    },
+    {
+     "version": "2.1.283",
+     "date": "2026-09-25",
+     "text": "Changed `Skill(anthropic-skills:<name>)` deny rules to also block that skill when Claude Desktop delivers it as a plugin, and `Skill(skill:<name>)` denies to match the skill's alias and display name"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed `Skill(anthropic-skills:*)` and `Skill(claude-ai:*)` allow rules to cover only skills synced from claude.ai, not plugins or other skills that merely use such a name"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed skill folders, command files and workflow commands in the `anthropic-skills` or `claude-ai` namespace to no longer load; a plugin so named still loads but yields name ties to synced skills"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed MCP servers configured under the name `anthropic-skills` or `claude-ai` to list no skills or prompts (their tools still work); rename the server in your MCP configuration to list them again"
+    },
+    {
+     "version": "2.1.273",
+     "date": "2026-09-15",
+     "text": "Changed `OTEL_LOG_TOOL_DETAILS=1` to also include real agent, skill, plugin and MCP server names on cost and token metrics"
+    },
+    {
+     "version": "2.1.271",
+     "date": "2026-09-14",
+     "text": "Changed auto mode so that a skill's or slash command's inline `!` shell commands follow default-mode permission rules instead of the classifier; a command no rule decides runs as a reviewed tool call"
+    },
+    {
+     "version": "2.1.269",
+     "date": "2026-09-11",
+     "text": "Changed skills synced from claude.ai in cloud sessions to be named `anthropic-skills:<name>`, matching Claude Desktop; the bare name still works when nothing else uses it"
+    },
+    {
+     "version": "2.1.221",
+     "date": "2026-08-03",
+     "text": "Changed plugins to accept `\".\"` as a `skills` path, and the root-level `SKILL.md` validation error now suggests using the plugin root"
+    },
+    {
+     "version": "2.1.218",
+     "date": "2026-07-22",
+     "text": "Changed skills with `context: fork` to run in the background by default; opt out per skill with `background: false`"
+    }
+   ]
+  },
+  "Plugin": {
+   "entries": 681,
+   "added": 73,
+   "changed": 93,
+   "first_change": "2026-06-01",
+   "changes": [
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed plugins installed from npm to need npm 7 or later; a wrapper around `npm` has to pass on `NODE_OPTIONS` and stay in the same folder"
+    },
+    {
+     "version": "2.1.353",
+     "date": "2026-12-18",
+     "text": "Changed `claude plugin disable --all` to leave built-in plugins that are on by default alone; if an earlier run turned one off, run `claude plugin enable cc-plugin-<name>@builtin`"
+    },
+    {
+     "version": "2.1.352",
+     "date": "2026-12-17",
+     "text": "Changed `claude plugin list --json` to show `${user_config.*}` placeholders for a plugin's `.mcpb` or `.dxt` server, as it does for other plugin servers"
+    },
+    {
+     "version": "2.1.349",
+     "date": "2026-12-16",
+     "text": "Changed interactive sessions to stop loading uninstalled plugins from a project's `enabledPlugins` when its `extraKnownMarketplaces` are set up. Install them, or run `/reload-plugins`"
+    },
+    {
+     "version": "2.1.349",
+     "date": "2026-12-16",
+     "text": "Changed startup to stop downloading a plugin from your own `enabledPlugins` when only the project declares its marketplace or the project sets custom environment variables; run `claude plugin install`"
+    },
+    {
+     "version": "2.1.348",
+     "date": "2026-12-15",
+     "text": "Changed OpenTelemetry cost, token and API request data, when you're signed in to Claude, to name third-party plugins and their skills; to keep those names out, set `OTEL_LOG_TOOL_DETAILS=0`"
+    },
+    {
+     "version": "2.1.348",
+     "date": "2026-12-15",
+     "text": "Changed signing out in a container that mounts `.credentials.json` to also sign out the host and erase its saved plugin secrets"
+    },
+    {
+     "version": "2.1.347",
+     "date": "2026-12-14",
+     "text": "Changed `claude remote-control --only-plugins claude-science`: root can use it with `--dangerously-skip-sandbox`, it asks about GPUs where there's a job scheduler, and most updates don't make it ask"
+    },
+    {
+     "version": "2.1.346",
+     "date": "2026-12-11",
+     "text": "Changed `claude plugin validate` to report files in a plugin's `bin/` folder as a note, not a warning, so `--strict` no longer fails on them"
+    },
+    {
+     "version": "2.1.345",
+     "date": "2026-12-10",
+     "text": "Changed auto mode to ignore approvals from hooks of skills, commands and agents; hooks in your settings and plugins can still approve"
+    },
+    {
+     "version": "2.1.341",
+     "date": "2026-12-09",
+     "text": "Changed the \"You should know\" plugin to show notes less often"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed plugins from third-party marketplaces: most edits to a plugin's marketplace listing now reach you only with a new version or a reinstall"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed plugin downloads to fail when git can't apply an address rewrite (`insteadOf`) from your git template"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed skills, commands, and agents from a project or plugin to not load if the frontmatter at the top of their file is over 64 KB; `/status` names the file"
+    },
+    {
+     "version": "2.1.340",
+     "date": "2026-12-08",
+     "text": "Changed the \"You should know\" plugin to ask why you dismissed a note only about one time in five"
+    },
+    {
+     "version": "2.1.339",
+     "date": "2026-12-07",
+     "text": "Changed edits to a plugin loaded from a local marketplace folder to ask first in default and accept edits modes"
+    },
+    {
+     "version": "2.1.339",
+     "date": "2026-12-07",
+     "text": "Changed `/plugin install <name>@<marketplace>` to install at user scope right away when you type it, instead of opening the details screen"
+    },
+    {
+     "version": "2.1.339",
+     "date": "2026-12-07",
+     "text": "Changed open sessions to load newly installed plugins on their own, instead of asking or waiting for `/reload-plugins`"
+    },
+    {
+     "version": "2.1.337",
+     "date": "2026-12-04",
+     "text": "Changed `claude plugin configure`, `claude plugin install --config` and `/plugin install` to refuse options for a plugin that your organization blocks"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed the managed settings approval dialog to stop showing when an organization only enables a plugin"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed plugins fetched during a headless first start (`-p`, Agent SDK): they may not load until a later start or an SDK reload"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed the You should know plugin: a topic from an earlier session can come up again in different words, though exact repeats are still dropped"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed the terminal progress bar, now following the tab's busy status, `/radio`, spinner tips and the tab title's busy mark into built-in plugins you can turn off in `/plugin`"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed `/stickers`, `/radio`, shipped spinner tips and words, example prompts and the tab title's mark to need their built-in plugins running; `spinnerTipsOverride` tips and `spinnerVerbs` still show"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed the message for a command whose built-in plugin is off or not running to name the plugin as `/plugin` lists it"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed the spinner and turn-end words into a built-in mod you can turn off in `/plugin`"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed command answers to name only the plugin that wrote them"
+    },
+    {
+     "version": "2.1.331",
+     "date": "2026-11-23",
+     "text": "Changed in a future release, on or after November 30, 2026: plugin marketplaces in managed `extraKnownMarketplaces` will auto-update by default. To opt one out, set `\"autoUpdate\": false` on its entry"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed artifact approval in organizations that require it for each new artifact: an artifact that only a plugin created or allowed can be refused"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed `claude plugin eval` to keep its deny rules over a plugin's permission hook, and to flag calls the hook let through"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed restarted background subagents, and turns that start by themselves, to wait for plugins to load"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed Anthropic-hosted cloud sessions to ignore more of a repository's flag and plugin delivery settings; its `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` now acts at most as `DISABLE_TELEMETRY`"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed enabled plugins that were refused for a malformed `plugin.json` display field: they now load, with their hooks and MCP servers; administrators should check the plugins they deploy"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed plugin uninstall to also delete the files extracted from the plugin's MCP bundles (`.mcpb`, `.dxt`), unless another plugin uses the same bundle"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed some worktree sessions to skip some plugin settings; a notice names what was skipped"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed `/plugin` uninstall, remove and switch questions to lists answered with the arrow keys and Enter, or Esc to cancel; `y`, `n` and `u` no longer answer them"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed plugin MCP bundles (`.mcpb`, `.dxt`) to unpack under the plugins directory, not `.mcpb-cache` in the plugin's folder, so read-only plugin folders load; one fetched by URL downloads again once"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed plugins of a remote marketplace that managed settings declare, enable and list in `prependPlugins` or `appendPlugins` to count as the organization's; `pluginDigests` is deprecated and ignored"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed plugin loading to skip, and `claude plugin validate` to report, some unsafe paths and links in a plugin's folder"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed nested skill loading: `.claude/skills` folders in `--plugin-dir` plugins no longer load from a session started above them; start Claude Code in the plugin folder instead"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed plugin marketplace and plugin downloads to use a CONNECT tunnel when `ALL_PROXY` is the only proxy set; a proxy that refuses CONNECT now fails them"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `claude plugin validate` to fail a mod whose `engine.create` hook isn't written in the one accepted form; installed mods keep loading"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed marketplace and plugin installs to fail when a git submodule isn't on the commit its repository records"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed self-hosted runners under `--trust-workspace false` and VS Code sessions in an untrusted folder: the repository's settings can no longer disable your hooks or turn plugins on or off"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `tool.list` plugin hooks so the tools they add or remove apply to the model and every agent"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `claude plugin install` and `/plugin` to show a warning instead of success when a plugin's install command writes to stderr"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed claude.ai chats and Cowork tasks to check a plugin file for secret keys before sending it, and to ask first if it may hold one"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `/logout` in a background session, which had no effect: it now signs out every session on the computer, deletes stored MCP logins and plugin secrets, and ends the session, as in a terminal"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Deprecated a plugin's `agent` setting: it still applies, and now warns at startup, in `claude plugin list` and in `claude plugin validate`"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed nested skill loading: `.claude/skills` folders inside `~/.claude/plugins` no longer load when Claude works on files there"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed managed `extraKnownMarketplaces`: a declared name can't be added from another source, an entry from elsewhere is hidden, and plugins the declared marketplace lists are reinstalled from it"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed managed `extraKnownMarketplaces` take-overs from an undeclared source: saved data is set aside for `cleanupPeriodDays`, and options and secrets until `claude plugin restore-set-aside`"
+    },
+    {
+     "version": "2.1.319",
+     "date": "2026-11-06",
+     "text": "Changed auto mode so that a project's settings files or a plugin can no longer switch its server-side check back on once you have switched it off outside the project"
+    },
+    {
+     "version": "2.1.317",
+     "date": "2026-11-02",
+     "text": "Changed exit to skip the \"Background work is running\" prompt for plugin monitors"
+    },
+    {
+     "version": "2.1.317",
+     "date": "2026-11-02",
+     "text": "Changed the built-in `plugin-authoring` skill to offer once, after a mod you built works, to help share the mod"
+    },
+    {
+     "version": "2.1.312",
+     "date": "2026-10-27",
+     "text": "Changed OpenTelemetry `mcp_server.name` to report the real name of fixed-URL remote MCP servers declared by plugins from the official Anthropic marketplace, instead of `custom`"
+    },
+    {
+     "version": "2.1.305",
+     "date": "2026-10-20",
+     "text": "Changed plugins that Claude Desktop mounts by path to no longer keep their `allowed-tools` when your organization's managed settings set `allowManagedPermissionRulesOnly`"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skill hooks: the skills of one source (a repo, your own folder, or a plugin) can register at most 1,024 hooks and 16,384 matcher characters per session"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skills under a policy that allows hooks from plugins only: a skill used in the main conversation whose hooks are kept out no longer gets its `allowed-tools`"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Removed the notes from `claude plugin validate` that predicted where a mod's hooks would run"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed plugin hooks and workflow scripts to refuse values they hand back that nest deeper than 28,000 levels, with an error naming the limit (workflow scripts allowed 100,000)"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed actions a plugin hook can block to be refused, not let through, when the hook cannot be handed them or cannot hand back its answer; a tool that already ran has its result withheld"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed `ui.render` trees in `claude plugin test`: each mod's Box or Text root now carries `part: { plugin }` naming the mod, so exact-tree assertions must include it"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed `claude plugin test` to fail a call to a mod's served `$` method that has not answered within ten seconds, as a session does"
+    },
+    {
+     "version": "2.1.295",
+     "date": "2026-10-08",
+     "text": "Changed what Claude and you read when a mod denies a tool call after the tool ran: it now says the tool ran and a plugin withheld its result"
+    },
+    {
+     "version": "2.1.292",
+     "date": "2026-10-06",
+     "text": "Changed `claude plugin test`: a failed `expect` inside a hook the test registered, or a stub answer the engine refuses, now fails the test instead of passing silently"
+    },
+    {
+     "version": "2.1.292",
+     "date": "2026-10-06",
+     "text": "Changed agent names to allow at most 256 characters: a longer one is rejected, and a skill's or a plugin file's `name` longer than that is ignored"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed what a mod's `$.process.spawn` rejects with when another mod denies it after the child ran: it now says the call ran and a plugin withheld its result"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed plugin hooks so long text is clipped and logged instead of being refused or dropped silently"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed `claude plugin update` on a plugin loaded from a directory to print just its reason, without the \"Failed to update plugin\" prefix, as for built-in plugins"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed plugin installs to refuse npm sources that are git repositories or folders, and to install plugin dependencies only from registry packages"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed MCP tools so a tool that sets its own `_meta['anthropic/alwaysLoad']` to false stays deferred when its `--mcp-config`, Agent SDK or plugin server is set to `alwaysLoad`"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed `claude mcp get` to hide the command, arguments, and environment values of stdio MCP servers provided by plugins; variable names are still shown"
+    },
+    {
+     "version": "2.1.284",
+     "date": "2026-09-28",
+     "text": "Changed `/artifacts` to show its filter tabs beside the title with one-word labels (All, Mine, Shared), using the same tab bar as `/config` and `/plugin`"
+    },
+    {
+     "version": "2.1.283",
+     "date": "2026-09-25",
+     "text": "Changed `Skill(anthropic-skills:<name>)` deny rules to also block that skill when Claude Desktop delivers it as a plugin, and `Skill(skill:<name>)` denies to match the skill's alias and display name"
+    },
+    {
+     "version": "2.1.283",
+     "date": "2026-09-25",
+     "text": "Changed `claude plugin eval` to require git 2.31 or later when git is installed; a run on an older git is refused with a message naming the version"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed `Skill(anthropic-skills:*)` and `Skill(claude-ai:*)` allow rules to cover only skills synced from claude.ai, not plugins or other skills that merely use such a name"
+    },
+    {
+     "version": "2.1.282",
+     "date": "2026-09-24",
+     "text": "Changed skill folders, command files and workflow commands in the `anthropic-skills` or `claude-ai` namespace to no longer load; a plugin so named still loads but yields name ties to synced skills"
+    },
+    {
+     "version": "2.1.281",
+     "date": "2026-09-23",
+     "text": "Changed `claude plugin uninstall --json` and the /plugin dialog to say a plugin's data was kept when its folder stays because another installed plugin uses it or install records cannot be read"
+    },
+    {
+     "version": "2.1.280",
+     "date": "2026-09-22",
+     "text": "Changed plugin marketplaces whose name imitates a reserved marketplace name to be refused when added, and to stop loading if one was already added"
+    },
+    {
+     "version": "2.1.275",
+     "date": "2026-09-17",
+     "text": "Changed plugins installed from an npm source to be fetched with `npm pack --ignore-scripts` and integrity-verified, so a package's install scripts no longer run"
+    },
+    {
+     "version": "2.1.274",
+     "date": "2026-09-16",
+     "text": "Changed `\"type\": \"sdk\"` MCP entries in `.mcp.json`, settings, plugins and agent files to be skipped with a warning: only an SDK host application can register in-process servers"
+    },
+    {
+     "version": "2.1.274",
+     "date": "2026-09-16",
+     "text": "Changed plugin and marketplace clones to leave Git LFS files as pointers instead of downloading them; `git lfs pull` in the checkout fetches them"
+    },
+    {
+     "version": "2.1.273",
+     "date": "2026-09-15",
+     "text": "Changed `OTEL_LOG_TOOL_DETAILS=1` to also include real agent, skill, plugin and MCP server names on cost and token metrics"
+    },
+    {
+     "version": "2.1.273",
+     "date": "2026-09-15",
+     "text": "Changed sign-in with a Claude account to also request access to your claude.ai plugins"
+    },
+    {
+     "version": "2.1.265",
+     "date": "2026-09-08",
+     "text": "Changed plugin display metadata to prefer the marketplace entry over `plugin.json` on the Installed tab and `claude plugin details`, filling gaps from `plugin.json`"
+    },
+    {
+     "version": "2.1.251",
+     "date": "2026-08-28",
+     "text": "Changed plugin/LSP install suggestions and the auto-mode default offer to wait until you've sent or cleared what you're typing, so the Enter that sends your prompt can't answer them"
+    },
+    {
+     "version": "2.1.246",
+     "date": "2026-08-25",
+     "text": "Changed OpenTelemetry plugin events for plugins synced from claude.ai: `plugin_id_hash` now reflects the plugin's real marketplace, and `enabled_via` is `admin-install` for admin-installed plugins"
+    },
+    {
+     "version": "2.1.221",
+     "date": "2026-08-03",
+     "text": "Changed `/plugin install` to refresh a stale marketplace catalog and retry before reporting a plugin not found"
+    },
+    {
+     "version": "2.1.221",
+     "date": "2026-08-03",
+     "text": "Changed plugins installed from `/plugin` to activate immediately when safe, instead of always requiring `/reload-plugins`"
+    },
+    {
+     "version": "2.1.221",
+     "date": "2026-08-03",
+     "text": "Changed plugins to accept `\".\"` as a `skills` path, and the root-level `SKILL.md` validation error now suggests using the plugin root"
+    },
+    {
+     "version": "2.1.218",
+     "date": "2026-07-22",
+     "text": "Changed agent markdown files to reject agent names containing `:`, which is reserved for plugin namespacing"
+    },
+    {
+     "version": "2.1.160",
+     "date": "2026-06-01",
+     "text": "Removed the JetBrains plugin install suggestion from startup"
+    }
+   ]
+  },
+  "CLAUDE.md 與記憶": {
+   "entries": 77,
+   "added": 7,
+   "changed": 10,
+   "first_change": "2026-08-03",
+   "changes": [
+    {
+     "version": "2.1.348",
+     "date": "2026-12-15",
+     "text": "Changed auto memory so that `MEMORY.md` is no longer presented to Claude as instructions it must follow exactly; put strict rules in `CLAUDE.md`"
+    },
+    {
+     "version": "2.1.347",
+     "date": "2026-12-14",
+     "text": "Changed (breaking) `CLAUDE_CONFIG_DIR`: when it's set, `~/.claude` instructions stop loading. To keep them, add `@~/.claude/CLAUDE.md` to its `CLAUDE.md` and link its `rules` to `~/.claude/rules`"
+    },
+    {
+     "version": "2.1.345",
+     "date": "2026-12-10",
+     "text": "Changed auto memory: Claude can again act on a go-ahead that you asked it to remember, such as \"always push after you commit\", without asking each time"
+    },
+    {
+     "version": "2.1.328",
+     "date": "2026-11-18",
+     "text": "Changed `/code-review` on most models to report only bugs and CLAUDE.md violations; run `/simplify` for reuse, simplification and efficiency cleanups"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` in Anthropic-hosted cloud sessions to stop applying to auto-memory extraction and, in some sessions, to `/btw`; the main conversation still follows it"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed `/code-review` at medium effort to also report cleanup and CLAUDE.md conventions findings on models without tuned review settings, including Opus 5.5 and Sonnet 5.5"
+    },
+    {
+     "version": "2.1.285",
+     "date": "2026-09-29",
+     "text": "Changed /memory so that Auto-memory can no longer be turned on from a background session or from a session one of Claude Code's own tools started; turning it off there still works"
+    },
+    {
+     "version": "2.1.260",
+     "date": "2026-09-03",
+     "text": "Changed server-managed settings so a managed CLAUDE.md (`claudeMd`) no longer triggers the security approval dialog; hooks, shell-command, sandbox, and unsafe `env` settings still require approval"
+    },
+    {
+     "version": "2.1.224",
+     "date": "2026-08-07",
+     "text": "Changed the feedback-survey transcript share: with your consent it now also uploads the last request's model settings — the system prompt (which includes your `CLAUDE.md` instructions), tool definitions, and model parameters. Secrets are redacted as before, and these fields are dropped first if the share is too large"
+    },
+    {
+     "version": "2.1.221",
+     "date": "2026-08-03",
+     "text": "Changed background sessions to commit and push to preserve work, open a draft PR only when the task calls for one, follow your CLAUDE.md git instructions, and always end by reporting where the work lives"
+    }
+   ]
+  },
+  "Plan Mode": {
+   "entries": 39,
+   "added": 1,
+   "changed": 7,
+   "first_change": "2026-07-22",
+   "changes": [
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed `/rewind` to keep the current permission mode when you pick a prompt from before a resume or `/branch`; a plan mode prompt still turns plan mode on (anthropics/claude-code#104342)"
+    },
+    {
+     "version": "2.1.347",
+     "date": "2026-12-14",
+     "text": "Changed plan mode to ask you more often before it plans, where what you want is unclear"
+    },
+    {
+     "version": "2.1.345",
+     "date": "2026-12-10",
+     "text": "Changed plan mode: Claude now decides whether to use Explore and Plan agents, and suggests plan mode only when the right approach is unclear"
+    },
+    {
+     "version": "2.1.332",
+     "date": "2026-11-24",
+     "text": "Changed plan mode in the desktop app's Code tab and VS Code to ask for approval instead of refusing when no auto mode safety check can judge a command, for plans entered from Manual or Accept edits"
+    },
+    {
+     "version": "2.1.328",
+     "date": "2026-11-18",
+     "text": "Changed plan mode and Bash prompts for Opus 4.6 and Sonnet 4.6 on third-party providers to use and offer auto mode, as on newer models; `disableAutoMode` turns both off"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed automatic compaction in plan mode to use the model answering you, such as Opus with `opusplan`, so it can cost more"
+    },
+    {
+     "version": "2.1.218",
+     "date": "2026-07-22",
+     "text": "Changed plan mode with auto to no longer prompt for Bash commands the static analyzer can't prove read-only; the auto-mode classifier judges them instead"
+    }
+   ]
+  },
+  "Hook": {
+   "entries": 483,
+   "added": 48,
+   "changed": 75,
+   "first_change": "2026-07-18",
+   "changes": [
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed `mcp_tool` hooks to retry, so they may run twice, instead of blocking when their server restarts or its connection keeps dropping; set `\"onFailure\": \"block\"` to block if the retry fails"
+    },
+    {
+     "version": "2.1.354",
+     "date": "2026-12-21",
+     "text": "Changed managed `PostToolUse` hooks: a failed tool call now stays an error when they rewrite its output, so they can't turn it into a success"
+    },
+    {
+     "version": "2.1.353",
+     "date": "2026-12-18",
+     "text": "Changed the folder trust dialog at launch to show only the folder or repository being trusted, one warning and a docs link, in place of lists of its rules, hooks and settings files"
+    },
+    {
+     "version": "2.1.353",
+     "date": "2026-12-18",
+     "text": "Changed `mcp_tool` hooks to block the action they guard in some cases when their server's connection or session is lost; set `\"onFailure\": \"continue\"` on the hook to let the action go ahead"
+    },
+    {
+     "version": "2.1.352",
+     "date": "2026-12-17",
+     "text": "Changed `PostToolUse` hooks to see an empty success, with no output, for a command moved this way; `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` avoids this but turns off all background tasks"
+    },
+    {
+     "version": "2.1.349",
+     "date": "2026-12-16",
+     "text": "Changed `PostToolUse` hooks to get little or no output from a command with `sleep` that moves to the background; `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` avoids this but turns off all background tasks"
+    },
+    {
+     "version": "2.1.346",
+     "date": "2026-12-11",
+     "text": "Changed auto mode to check Claude's edits to scripts that your `PreToolUse` and `PermissionRequest` hooks run"
+    },
+    {
+     "version": "2.1.345",
+     "date": "2026-12-10",
+     "text": "Changed auto mode to ignore approvals from hooks of skills, commands and agents; hooks in your settings and plugins can still approve"
+    },
+    {
+     "version": "2.1.339",
+     "date": "2026-12-07",
+     "text": "Changed how HTTP hooks are sent behind a company proxy with the Bash sandbox on; list each hook's host in `sandbox.network.allowedDomains`"
+    },
+    {
+     "version": "2.1.336",
+     "date": "2026-12-03",
+     "text": "Changed managed hooks, managed MCP servers and credential helpers to no longer get an `ANTHROPIC_BASE_URL` that an Enterprise Admin Console organization sets"
+    },
+    {
+     "version": "2.1.335",
+     "date": "2026-12-02",
+     "text": "Changed Read's PDF page images: hooks and scripts should read them while the call and the `PostToolUse` hooks it waits for run, not later"
+    },
+    {
+     "version": "2.1.334",
+     "date": "2026-12-01",
+     "text": "Changed managed `PostToolUse` hooks so that when a tool can't use a rewrite, Claude gets an error that says so; return the tool's own output shape to keep the rewrite"
+    },
+    {
+     "version": "2.1.333",
+     "date": "2026-11-30",
+     "text": "Changed `prompt.attachment` hooks so a resume reuses a hook's rewrite or leave-out of an attachment without asking again, unless a new mod hooks it or `$.ui.invalidate('prompt.attachment')` is called"
+    },
+    {
+     "version": "2.1.332",
+     "date": "2026-11-24",
+     "text": "Changed the `hint` a mod's `PromptHint` hook receives to leave out the hint for selected text when the fullscreen footer has a label on its right"
+    },
+    {
+     "version": "2.1.331",
+     "date": "2026-11-23",
+     "text": "Changed what a `PermissionDenied` hook's `retry: true` tells Claude: make the refused call again only if you asked for that call"
+    },
+    {
+     "version": "2.1.330",
+     "date": "2026-11-20",
+     "text": "Changed self-hosted runners to stop a session's start at once, without trying other runners, when a checkout hook exits with status 108"
+    },
+    {
+     "version": "2.1.330",
+     "date": "2026-11-20",
+     "text": "Changed prompt hooks to accept model aliases such as `haiku` or `sonnet` in their `model` field"
+    },
+    {
+     "version": "2.1.329",
+     "date": "2026-11-19",
+     "text": "Changed Code Mode so a PreToolUse hook that errors no longer refuses a script's tool call, as outside Code Mode; set `\"onFailure\": \"block\"` on a command, HTTP or MCP tool hook that must refuse"
+    },
+    {
+     "version": "2.1.329",
+     "date": "2026-11-19",
+     "text": "Changed Stop and SubagentStop hooks to list a Monitor's script as `monitor`, not `shell`, in `background_tasks`"
+    },
+    {
+     "version": "2.1.328",
+     "date": "2026-11-18",
+     "text": "Changed Code Mode to no longer run UserPromptSubmit hooks, managed ones included, on scripts' output; to redact that output, use a PostToolUse hook with `updatedToolOutput`"
+    },
+    {
+     "version": "2.1.328",
+     "date": "2026-11-18",
+     "text": "Changed managed `PostToolUse` hooks to no longer fire for calls refused before they ran: no log entry, rewrite, block or stop there; `PostToolBatch` gets most, not marked as refused"
+    },
+    {
+     "version": "2.1.328",
+     "date": "2026-11-18",
+     "text": "Changed a shell command rewritten by a PermissionRequest hook to a sandbox-excluded command to run outside the sandbox"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed `claude plugin eval` to keep its deny rules over a plugin's permission hook, and to flag calls the hook let through"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed MCP server logs to record the mode, action, and field names of elicitation requests and hook answers, not their full contents"
+    },
+    {
+     "version": "2.1.327",
+     "date": "2026-11-17",
+     "text": "Changed Code Mode to no longer refuse to start when an installed mod hooks tool calls; an administrator can still keep Code Mode off in managed settings"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed a hook's `\"decision\": \"block\"` to hold in more cases, so a hook that always prints one may start blocking calls"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed commands that a permission hook or SDK host rewrites while approving to stay in the sandbox if the original was checked as sandboxed; the approver can add `dangerouslyDisableSandbox: true`"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed enabled plugins that were refused for a malformed `plugin.json` display field: they now load, with their hooks and MCP servers; administrators should check the plugins they deploy"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed how `allowedHttpHookUrls` and `httpHookAllowedEnvVars` apply to hooks from managed settings"
+    },
+    {
+     "version": "2.1.326",
+     "date": "2026-11-16",
+     "text": "Changed HTTP hooks to ignore `Content-Length` and `Transfer-Encoding` in their `headers` setting; the request's length comes from its body"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed scheduled tasks and `/loop` to ask before running a skill that declares `allowed-tools` or hooks; add `Skill(name)` to `permissions.allow` to run it unattended"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed the sandbox to refuse sandboxed writes to `.claude` settings, skills, agents, commands and hooks in added directories, as it does in the launch folder"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed EnterWorktree to refuse a `WorktreeCreate` hook path that goes through a symlink inside the project; have the hook print the real path"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed requests for settings, permission rules, hooks or status over a cloud or self-hosted session's connection to return less or be refused; what applies in the session is unchanged"
+    },
+    {
+     "version": "2.1.325",
+     "date": "2026-11-13",
+     "text": "Changed self-hosted runners to refuse a session whose session folder or repository path is a symbolic link, other than a `checkout` hook's checkout"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed Claude Code's own ripgrep and most internal git commands to run without most of its sign-in tokens and API keys, so a credential helper or hook under such a git command no longer finds them"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed what happens when a tool's permission check fails with an error after a `PreToolUse` hook returned \"allow\": Claude Code now decides the call as if no hook had answered"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed what happens when a tool's permission check fails on input that a `PermissionRequest` hook rewrote: Claude Code now asks again, or refuses the call where nobody can answer"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed mods: a `*`, namespace or negated hook on `engine.create` now only observes. To add or withhold a `$` noun, hook `engine.create` by name"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `claude plugin validate` to fail a mod whose `engine.create` hook isn't written in the one accepted form; installed mods keep loading"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed self-hosted runners under `--trust-workspace false` and VS Code sessions in an untrusted folder: the repository's settings can no longer disable your hooks or turn plugins on or off"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed `tool.list` plugin hooks so the tools they add or remove apply to the model and every agent"
+    },
+    {
+     "version": "2.1.323",
+     "date": "2026-11-12",
+     "text": "Changed cloud scheduled tasks: a `PostToolUse` hook from your own settings can no longer replace the plan in `ExitPlanMode`'s result"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed OpenTelemetry hook events in non-interactive sessions to leave two built-in hooks out of `num_hooks` and `num_success` after Bash and PowerShell calls"
+    },
+    {
+     "version": "2.1.321",
+     "date": "2026-11-09",
+     "text": "Changed Cowork cloud sessions: a PostToolUse hook can no longer replace the answer to AskUserQuestion or the plan in ExitPlanMode's result; Claude reads the originals"
+    },
+    {
+     "version": "2.1.319",
+     "date": "2026-11-06",
+     "text": "Changed PostToolUse hooks to run, with up to 10 seconds to finish, on tool calls that finish after a new message interrupts the turn"
+    },
+    {
+     "version": "2.1.314",
+     "date": "2026-10-30",
+     "text": "Changed auto mode in Cowork cloud sessions: a hook's allow of an MCP tool call now counts as no answer, so the classifier or a permission prompt decides"
+    },
+    {
+     "version": "2.1.314",
+     "date": "2026-10-30",
+     "text": "Changed hook `if` conditions such as `Monitor(tail *)` to match the Monitor tool's shell commands as `Bash(tail *)` matches Bash's"
+    },
+    {
+     "version": "2.1.312",
+     "date": "2026-10-27",
+     "text": "Changed prompt and agent hooks to run at most 24 at a time per session, sub-agents included, plus at most 12 that have waited longer than their event's timeout; a `timeout` under 1 second now counts as 1 second"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed mods' `settings.read` hooks to receive each settings layer and rewrite the merged settings, so a managed mod can make an organization's setting a ceiling, including the `cleanupPeriodDays` the retention sweep uses"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skill hooks: the skills of one source (a repo, your own folder, or a plugin) can register at most 1,024 hooks and 16,384 matcher characters per session"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Changed skills under a policy that allows hooks from plugins only: a skill used in the main conversation whose hooks are kept out no longer gets its `allowed-tools`"
+    },
+    {
+     "version": "2.1.304",
+     "date": "2026-10-19",
+     "text": "Removed the notes from `claude plugin validate` that predicted where a mod's hooks would run"
+    },
+    {
+     "version": "2.1.302",
+     "date": "2026-10-16",
+     "text": "Changed prompt and agent hooks so that at most 12 of one event run at a time; the rest wait their turn"
+    },
+    {
+     "version": "2.1.301",
+     "date": "2026-10-15",
+     "text": "Changed a mod hook's `.catch` handler to run only when the hook throws or times out; events raised beneath the hook's own calls now skip that hook without asking its `.catch`"
+    },
+    {
+     "version": "2.1.300",
+     "date": "2026-10-14",
+     "text": "Changed `PermissionRequest` hooks in Cowork cloud sessions: a `setMode` update in a hook's allow is now ignored; the rest of the approval still applies"
+    },
+    {
+     "version": "2.1.300",
+     "date": "2026-10-14",
+     "text": "Changed hooks: `updatedInput` from PreToolUse and PermissionRequest hooks is now validated like Claude's own input: unknown keys are dropped, and input the tool rejects denies the call"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed plugin hooks and workflow scripts to refuse values they hand back that nest deeper than 28,000 levels, with an error naming the limit (workflow scripts allowed 100,000)"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed actions a plugin hook can block to be refused, not let through, when the hook cannot be handed them or cannot hand back its answer; a tool that already ran has its result withheld"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed auto mode in Cowork cloud sessions: a `PermissionRequest` hook can no longer approve shell commands or subagents; those prompts wait or are denied"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed `UserPromptSubmit` hooks to run before a skill or custom slash command expands, so a hook that blocks the prompt now also stops its embedded shell commands"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed a skill's own front-matter `UserPromptSubmit` hook to first run on the prompt after the one that invokes the skill"
+    },
+    {
+     "version": "2.1.299",
+     "date": "2026-10-14",
+     "text": "Changed the `turn.start` mod hook to also hear subagents' and teammates' turns, not only the main loop's; tell them apart by `e.agentId` (absent on the main loop)"
+    },
+    {
+     "version": "2.1.292",
+     "date": "2026-10-06",
+     "text": "Changed `claude plugin test`: a failed `expect` inside a hook the test registered, or a stub answer the engine refuses, now fails the test instead of passing silently"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed plugin hooks so long text is clipped and logged instead of being refused or dropped silently"
+    },
+    {
+     "version": "2.1.290",
+     "date": "2026-10-05",
+     "text": "Changed an in-process teammate's `agent_id` in Agent results to its agent ID (its `name@team` address stays in `teammate_id`); TeammateIdle hooks no longer fire from its subagents or forks"
+    },
+    {
+     "version": "2.1.287",
+     "date": "2026-10-01",
+     "text": "Changed whole-tool `Bash` allow rules and allowing hooks to prompt for, not run, shell writes to files Claude Code's file tools refuse outright (the Anthropic profile store, the host credentials file)"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed list screens (`/artifacts`, `/mcp`, `/skills`, `/hooks` and others) to always line up each row's details in one column after the names"
+    },
+    {
+     "version": "2.1.286",
+     "date": "2026-09-30",
+     "text": "Changed `/hooks` to open on one list of your configured hooks grouped by event, so viewing a hook takes one Enter instead of three"
+    },
+    {
+     "version": "2.1.284",
+     "date": "2026-09-28",
+     "text": "Changed the non-interactive first turn to still wait up to 2s for connecting MCP servers named by `--allowedTools` or an `mcp_tool` hook, even when `CLAUDE_CODE_MCP_STARTUP_WAIT_MS` is `0`"
+    },
+    {
+     "version": "2.1.281",
+     "date": "2026-09-23",
+     "text": "Changed self-hosted runners to pass system prompts to Claude Code as private files instead of command-line text, so large prompts no longer fail the launch; a wrapper or `command` hook that appends `--system-prompt` or `--append-system-prompt` must switch to `--system-prompt-file` or `--append-system-prompt-file`"
+    },
+    {
+     "version": "2.1.280",
+     "date": "2026-09-22",
+     "text": "Changed `PermissionRequest` hooks: an agent-type hook no longer runs there, since its answer could never allow or deny the request; it now shows an error pointing to command or http hooks"
+    },
+    {
+     "version": "2.1.260",
+     "date": "2026-09-03",
+     "text": "Changed server-managed settings so a managed CLAUDE.md (`claudeMd`) no longer triggers the security approval dialog; hooks, shell-command, sandbox, and unsafe `env` settings still require approval"
+    },
+    {
+     "version": "2.1.214",
+     "date": "2026-07-18",
+     "text": "Changed single-segment `dir/**` hook `if:` conditions to match only `<cwd>/dir`; write `**/dir/**` for any-depth matching. `deny`/`ask` permission rules keep their any-depth match."
+    },
+    {
+     "version": "2.1.214",
+     "date": "2026-07-18",
+     "text": "Changed SessionStart hooks to report source `\"fork\"` when a session begins as a fork instead of `\"resume\"`"
+    }
+   ]
+  }
+ }
+}
