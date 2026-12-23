@@ -1,0 +1,81 @@
+**src/http-exception.ts** — 79 lines, 9 symbols · used by 21 files: src/helper/handler/define-handler.test.ts, src/helper/handler/define-handler.ts, src/helper/proxy/index.ts, src/hono.test.ts, src/http-exception.test.ts, src/middleware/basic-auth/index.ts, src/middleware/bearer-auth/index.ts, src/middleware/body-limit/index.ts, +13 more
+
+1	/**
+2	 * @module
+3	 * This module provides the `HTTPException` class.
+4	 */
+5	
+6	import type { ContentfulStatusCode } from './utils/http-status'
+7	
+8	/**
+9	 * Options for creating an `HTTPException`.
+10	 * @property res - Optional response object to use.
+11	 * @property message - Optional custom error message.
+12	 * @property cause - Optional cause of the error.
+13	 */
+14	type HTTPExceptionOptions = {
+15	  res?: Response
+16	  message?: string
+17	  cause?: unknown
+18	}
+19	
+20	/**
+21	 * `HTTPException` must be used when a fatal error such as authentication failure occurs.
+22	 *
+23	 * @see {@link https://hono.dev/docs/api/exception}
+24	 *
+25	 * @param {StatusCode} status - status code of HTTPException
+26	 * @param {HTTPExceptionOptions} options - options of HTTPException
+27	 * @param {HTTPExceptionOptions["res"]} options.res - response of options of HTTPException
+28	 * @param {HTTPExceptionOptions["message"]} options.message - message of options of HTTPException
+29	 * @param {HTTPExceptionOptions["cause"]} options.cause - cause of options of HTTPException
+30	 *
+31	 * @example
+32	 * ```ts
+33	 * import { HTTPException } from 'hono/http-exception'
+34	 *
+35	 * // ...
+36	 *
+37	 * app.post('/auth', async (c, next) => {
+38	 *   // authentication
+39	 *   if (authorized === false) {
+40	 *     throw new HTTPException(401, { message: 'Custom error message' })
+41	 *   }
+42	 *   await next()
+43	 * })
+44	 * ```
+45	 */
+46	export class HTTPException extends Error {
+47	  readonly res?: Response
+48	  readonly status: ContentfulStatusCode
+49	
+50	  /**
+51	   * Creates an instance of `HTTPException`.
+52	   * @param status - HTTP status code for the exception. Defaults to 500.
+53	   * @param options - Additional options for the exception.
+54	   */
+55	  constructor(status: ContentfulStatusCode = 500, options?: HTTPExceptionOptions) {
+56	    super(options?.message, { cause: options?.cause })
+57	    this.res = options?.res
+58	    this.status = status
+59	  }
+60	
+61	  /**
+62	   * Returns the response object associated with the exception.
+63	   * If a response object is not provided, a new response is created with the error message and status code.
+64	   * @returns The response object.
+65	   */
+66	  getResponse(): Response {
+67	    if (this.res) {
+68	      const newResponse = new Response(this.res.body, {
+69	        status: this.status,
+70	        headers: this.res.headers,
+71	      })
+72	      return newResponse
+73	    }
+74	    return new Response(this.message, {
+75	      status: this.status,
+76	    })
+77	  }
+78	}
+79	

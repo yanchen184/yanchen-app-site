@@ -1,0 +1,7 @@
+ambiguous: 'getPath' matches 6 definitions; disambiguate with Class.method or FILE:NAME:
+  adapters/aws-lambda/src/handler.ts:289  protected abstract getPath(event: E): string
+  adapters/aws-lambda/src/handler.ts:420  protected getPath(event: APIGatewayProxyEventV2): string {
+  adapters/aws-lambda/src/handler.ts:459  protected getPath(event: APIGatewayProxyEvent): string {
+  adapters/aws-lambda/src/handler.ts:541  protected getPath(event: ALBProxyEvent): string {
+  adapters/aws-lambda/src/handler.ts:600  protected getPath(event: LatticeProxyEventV2): string {
+  src/utils/url.ts:111  export const getPath = (request: Request): string => {

@@ -1,0 +1,5 @@
+239:            return (await compose([], app.errorHandler)(c, () => r.handler(c, next))).res
+341:  #dispatch(
+350:        const res = await this.#dispatch(request, executionCtx, env, 'GET')
+390:    const composed = compose(matchResult[0], this.errorHandler, this.#notFoundHandler)
+424:    return this.#dispatch(request, rest[1], rest[0], request.method)

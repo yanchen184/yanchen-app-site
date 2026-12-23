@@ -1,0 +1,46 @@
+
+Search Results for "compose":
+
+function    compose
+  src/compose.ts:18
+  (
+  middleware: [[Function, unknown], unknown][] | [[Function]][],
+  onError?: ErrorHandler<E>,
+  onNotFound?: NotFoundHandler<E>
+): ((context: Context, next?: Next) => Promise<Context>)
+
+interface   ComposeHandlers
+  src/helper/handler/compose-handlers.ts:30
+
+function    composeHandlers
+  src/helper/handler/compose-handlers.ts:63
+  (...handlers: H[]): any
+
+file        compose.ts
+  src/compose.ts:1
+
+function    composeRef
+  src/jsx/dom/intrinsic-element/components.ts:24
+  (
+  ref: RefObject<T | null> | Function | undefined,
+  cb: (e: T) => void | (() => void)
+): ((e: T) => () => void)
+
+file        compose-handlers.ts
+  src/helper/handler/compose-handlers.ts:1
+
+constant    COMPOSED_HANDLER
+  src/utils/constants.ts:4
+  = '__COMPOSED_HANDLER'
+
+import      ../../compose
+  src/helper/handler/compose-handlers.ts:1
+  import { toError } from '../../compose'
+
+file        compose.test.ts
+  src/compose.test.ts:1
+
+function    dispatch
+  src/compose.ts:35
+  (i: number): Promise<Context>
+

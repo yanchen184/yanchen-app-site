@@ -1,0 +1,43 @@
+src/hono-base.ts:239  .route()
+src/hono-base.ts:390  .#dispatch()
+src/middleware/combine/index.ts:106  every()
+rg found 39 call line(s) the graph has no edge for (graph-miss):
+  src/compose.test.ts:47  const composed = compose(middleware)
+  src/compose.test.ts:56  const composed = compose(middleware)
+  src/compose.test.ts:83  const composed = compose(handlers)
+  src/compose.test.ts:115  const composed = compose(middleware)
+  src/compose.test.ts:141  const composed = compose(middleware)
+  src/compose.test.ts:167  const composed = compose(middleware, undefined, onNotFound)
+  src/compose.test.ts:177  const composed = compose(middleware, undefined, onNotFoundAsync)
+  src/compose.test.ts:203  const composed = compose(middleware)
+  src/compose.test.ts:230  const composed = compose(middleware)
+  src/compose.test.ts:263  const composed = compose(middleware, onError)
+  src/compose.test.ts:283  await expect(compose(middleware)(new Context(new Request('http://localhost/')))).rejects.toBe(
+  src/compose.test.ts:297  const composed = compose(middleware, onError)
+  src/compose.test.ts:328  const composed = compose(middleware, onError, onNotFound)
+  src/compose.test.ts:346  const composed = compose(middleware, onError)
+  src/compose.test.ts:370  const composed = compose(middlewares)
+  src/compose.test.ts:391  const composed = compose(middleware, undefined, onNotFound)
+  src/compose.test.ts:405  const composed = compose(middleware2, undefined, onNotFound)
+  src/compose.test.ts:427  const composed = compose(middleware)
+  src/compose.test.ts:472  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:509  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:541  const fn = compose(stack)
+  src/compose.test.ts:571  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:580  await compose([])(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:594  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:608  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:641  await compose(stack)(ctx)
+  src/compose.test.ts:669  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:676  await compose([])(new Context(new Request('http://localhost/')), async () => {
+  src/compose.test.ts:692  await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:703  await compose([
+  src/compose.test.ts:705  compose([
+  src/compose.test.ts:727  await compose([
+  src/compose.test.ts:741  await compose([
+  src/compose.test.ts:743  compose([
+  src/compose.test.ts:782  const res = await compose(stack)(new Context(new Request('http://localhost/')))
+  src/compose.test.ts:797  compose(middleware)
+  src/compose.test.ts:817  await compose(middleware)(ctx, ((ctx: Context, next: Next) => {
+  src/hono.test.ts:53  // In other words, this is a test for cases that do not use `compose()`
+  src/hono.test.ts:144  // when using `compose()`

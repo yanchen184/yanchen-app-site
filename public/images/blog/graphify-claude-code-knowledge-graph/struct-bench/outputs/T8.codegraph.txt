@@ -1,0 +1,30 @@
+
+Callers of "getPath" (9):
+
+method      #dispatch
+  src/hono-base.ts:341
+
+file        index.test.ts
+  src/middleware/mount/index.test.ts:1
+
+route       ALL /api/:id{[a-z]+}/:id{[0-9]+}/*
+  src/middleware/mount/index.test.ts:324
+
+file        mount.test.ts
+  src/utils/mount.test.ts:1
+
+file        url.test.ts
+  src/utils/url.test.ts:1
+
+function    getPathNoStrict
+  src/utils/url.ts:154
+
+file        hono-base.ts
+  src/hono-base.ts:1
+
+file        hono.test.ts
+  src/hono.test.ts:1
+
+method      createRequest
+  adapters/aws-lambda/src/handler.ts:328
+
