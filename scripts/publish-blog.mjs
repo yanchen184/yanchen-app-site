@@ -7014,26 +7014,35 @@ const posts = [
   },
   {
     slug: 'java-interview-questions-tier-list-2026',
-    title: 'Java 面試題從夯到拉：2026 年 23 題八股文排行，附每題 30 秒答案與可錄影排行板',
+    title: 'Java 面試題還能照背嗎？我們掃 18 個題庫、在 JDK 8／21／25 實跑：23 題排行附 30 秒答案',
     metaDescription:
-      '用中文網路的「從夯到拉」五級排行整理 23 題 Java 面試題：哪些每場必考、哪些已經過時。每題附 30 秒答案，版本相關內容對照 OpenJDK JEP，另附可拖曳、可切 9:16 錄影模式的排行板。',
+      '我們掃描 18 個公開 Java 面試題庫，並把考題寫成程式在 JDK 8、21、25 實跑。虛擬執行緒在 synchronized 裡阻塞，JDK 21 要 5.4 秒，25 只要 0.1 秒。附 23 題 30 秒答案與原始碼。',
     excerpt:
-      '「從夯到拉」是中文網路版的 Tier List，IG 工程師用它排 Java 八股文面試題，同系列 SQL 版在 8.5k 粉絲帳號拿到 3 到 6 萬觀看。我照這個格式排了 23 題並附 30 秒答案——HashMap、執行緒池這類五題必考，CMS、finalize 答得出「已過時」就夠。',
+      '18 個 Java 面試題庫都寫到 HashMap，只有 4 個寫到虛擬執行緒。我們把 23 題考題能跑的都寫成程式，在 JDK 8、21、25 各跑一次，標出哪些答案過期、哪些仍成立，每題附 30 秒答案。',
     category: '工程實作',
-    tags: ['Java', 'Java 面試題', '八股文', 'Tier List', '從夯到拉', 'JVM', 'Spring Boot', '短影音'],
+    tags: ['Java', '面試', 'JDK 25', '虛擬執行緒', 'Spring Boot', '後端'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '2026 年準備 Java 面試，最先要準備哪幾題？',
-        a: 'HashMap、ConcurrentHashMap、執行緒池、JVM 記憶體區域、synchronized 與 ReentrantLock。這五題彼此相關，HashMap 講完通常接著問 ConcurrentHashMap，再問鎖。',
+        q: '2026 年準備 Java 面試，最先準備哪幾題？',
+        a: 'HashMap、ConcurrentHashMap、執行緒池七個參數、JVM 記憶體區域、synchronized 與 ReentrantLock。HashMap 在我們掃描的 18 個題庫裡全部出現，這五題也常互相延伸追問。',
+      },
+      {
+        q: '虛擬執行緒裡可以用 synchronized 嗎？',
+        a: '看 JDK 版本。我們用 200 個虛擬執行緒、4 條載體執行緒在鎖內睡 100 毫秒，JDK 21 要約 5.4 秒，JDK 25 約 0.1 秒。JDK 21 的鎖內阻塞操作建議改用 ReentrantLock，JDK 24 起由 JEP 491 解決。',
       },
       {
         q: 'CMS 和 finalize 還需要背嗎？',
-        a: '不用背細節。CMS 在 JDK 14 已移除（JEP 363），finalize 在 JDK 18 標記準備移除（JEP 421）。答得出現在改用 G1／ZGC、try-with-resources 或 Cleaner 就夠了。',
+        a: '知道替代方案就夠。CMS 在 JDK 14 移除，JDK 25 帶 UseConcMarkSweepGC 參數會無法啟動。finalize 在 JDK 18 標記準備移除，改用 try-with-resources 或 Cleaner。',
       },
       {
-        q: '排行板可以換成別的題庫嗎？',
-        a: '題庫寫在 HTML 裡的陣列，每題是題目、級別、評語、答案四個欄位。換成 SQL、Spring 或前端題目，改這個陣列就能做同一系列的其他集。',
+        q: 'LinkedList 插入真的比 ArrayList 快嗎？',
+        a: '只有開頭插入成立。10 萬筆清單在中間插入 1,000 次，ArrayList 約 6 到 8 毫秒，LinkedList 要 106 到 263 毫秒，因為要先走到那個節點。',
+      },
+      {
+        q: 'Spring Boot 4 還能用循環依賴嗎？',
+        a: '預設會啟動失敗。Spring Boot 4.0.3 開啟 spring.main.allow-circular-references 後，欄位注入可以啟動，建構子注入仍然失敗。建議拆開職責。',
       },
     ],
     featured: false,
