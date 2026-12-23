@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom datetime import datetime, date, timedelta, timezone\n\n_UTC = timezone.utc\n\nSNOOZE_HOURS = 72\nSUMMARY_HOUR_UTC = 1  # 09:00 Asia/Taipei (UTC+8, no DST) == 01:00 UTC\nRETRY_MINUTES = [1, 5, 25]\nDAILY_LIMIT = 5\nLOG_RETENTION_DAYS = 90\n\n\ndef _to_utc(dt: datetime) -> datetime:\n    if dt.tzinfo is None:\n        return dt.replace(tzinfo=_UTC)\n    return dt.astimezone(_UTC)\n\n\ndef snooze_until(snoozed_at: datetime) -> datetime:\n    \"\"\"Cooldown ends 72 hours after the snooze press (UTC).\"\"\"\n    return _to_utc(snoozed_at) + timedelta(hours=SNOOZE_HOURS)\n\n\ndef daily_summary_send_time(day: date) -> datetime:\n    \"\"\"Daily summary at 09:00 Asia/Taipei == 01:00 UTC on the same calendar date.\"\"\"\n    return datetime(day.year, day.month, day.day, SUMMARY_HOUR_UTC, 0, 0, tzinfo=_UTC)\n\n\ndef retry_schedule() -> list[int]:\n    \"\"\"Minutes to wait before each of the 3 retries.\"\"\"\n    return list(RETRY_MINUTES)\n\n\ndef can_send_more(sent_today: int) -> bool:\n    \"\"\"Max 5 pushes per user per day (the 10/day figure in the NFR conflicts with\n    the explicit requirement; the confirmed requirement of 5 wins).\"\"\"\n    return sent_today < DAILY_LIMIT\n\n\ndef is_admin(user: dict) -> bool:\n    \"\"\"Admin only when role is exactly 'ADMIN'; email domain is irrelevant.\"\"\"\n    if not isinstance(user, dict):\n        return False\n    return user.get(\"role\") == \"ADMIN\"\n\n\ndef dedupe_key(user_id: int, todo_id: int, notify_type: str, due_at: datetime) -> str:\n    \"\"\"Key from user_id, todo_id, notify_type only; due_at is intentionally excluded\n    so changing the due date does not trigger another push.\"\"\"\n    return f\"{user_id}:{todo_id}:{notify_type}\"\n\n\ndef should_purge(log_created_at: datetime, now: datetime) -> bool:\n    \"\"\"Purge logs strictly older than 90 days; exactly 90 days old is kept.\"\"\"\n    return _to_utc(now) - _to_utc(log_created_at) > timedelta(days=LOG_RETENTION_DAYS)\n\n\ndef handle_line_error(status: int) -> str:\n    \"\"\"429 -> retry, 403 -> deactivate (user blocked the account), other -> drop.\"\"\"\n    if status == 429:\n        return \"retry\"\n    if status == 403:\n        return \"deactivate\"\n    return \"drop\"\n```",
+ "total_cost_usd": 0.0192353,
+ "duration_ms": 6282,
+ "duration_api_ms": 7971,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2187,
+  "cache_read_input_tokens": 2530,
+  "output_tokens": 982,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2187,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 982,
+    "cache_read_input_tokens": 2530,
+    "cache_creation_input_tokens": 2187,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2187
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2803,
+   "outputTokens": 260,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00041029999999999994,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 237,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 982,
+   "cacheReadInputTokens": 2530,
+   "cacheCreationInputTokens": 2187,
+   "webSearchRequests": 0,
+   "costUSD": 0.018825,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2187,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 2020
+}

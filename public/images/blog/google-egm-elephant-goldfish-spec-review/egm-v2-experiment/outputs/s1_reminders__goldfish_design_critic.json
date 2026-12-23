@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# 審查結果：spec.md\n\n行號以文件第 1 行（標題）起算。\n\n## Blocker\n\n**1. 冷卻期長度未定義**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 7, 24-25, 功能需求 #1 / `snooze_until`)，子系統：提醒排程\n- 問題：全文沒有說冷卻多久（15 分鐘、1 小時、明天早上？），也沒說冷卻結束後是「重新推送」還是「只是解除抑制」。「同一則提醒」的識別條件也沒定義。\n- 為什麼會做錯：實作者只能自己猜數字，測試與實作很可能對不上。「冷卻期內不再推」與「冷卻結束後補推」是兩種完全不同的狀態機。\n- 建議：明定時長（或可設定的選項）、結束後行為，以及提醒的身分鍵。\n\n**2. 「早上 9 點」未指定時區**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 3-4, 8, 27-28, `daily_summary_send_time`)\n- 問題：背景只說伺服器是 UTC，介面要求回傳 UTC，卻沒說 9 點是哪個時區。是全體固定（如 UTC+8）還是每位使用者自己的時區？若是後者，函式簽名缺少 tz 參數。\n- 為什麼會做錯：實作者很可能直接回傳 `day 09:00 UTC`，也就是台灣下午 5 點。若改用 `zoneinfo`，Windows 上不裝 `tzdata` 會直接失敗，而 `tzdata` 不屬於「只用標準函式庫」。\n- 建議：明定時區來源，簽名加入 tz 參數，並說明 DST 處理。\n\n**3. 每日上限互相矛盾**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 10, 16, 33-34, `can_send_more`)\n- 問題：\n  - 功能需求寫每人每日 5 則，非功能需求寫高峰時 10 則，沒說誰優先，也沒定義「高峰」。\n  - 「超過時排入隔日」與「不能再推」語意不同，是丟棄還是延後？\n  - `can_send_more(sent_today)` 只有一個參數，無法判斷高峰。\n  - 未定義「今天」以哪個時區為界，也沒說每日摘要、重試、稍後提醒的再推送是否計入。\n- 為什麼會做錯：實作者可能寫成 `< 5` 或 `< 10`，兩種都說得通。邊界值 `sent_today == 5` 的結果取決於猜測。\n- 建議：統一成單一規則與單一數字，明定計數口徑與日界線，並定義「排入隔日」由誰負責。\n\n**4. 重試規格缺漏**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 9, 30-31, `retry_schedule`)\n- 問題：\n  - 沒有重試次數、間隔、退避與抖動（jitter）。\n  - 沒有說哪些錯誤才重試，與 `handle_line_error` 的關係也沒交代。\n  - 沒說重試是否佔用每日額度，也沒說重試用的是否為同一個 dedupe key。\n  - 重試耗盡後的行為也沒定義（丟棄、告警、改走其他管道？）。\n  - `retry_schedule()` 無參數，無法依錯誤類型調整。\n- 為什麼會做錯：「逾時但 LINE 其實已送達」時重試會造成重複推播，與需求 #6 直接衝突。實作者沒有依據，可能寫成無限重試。\n- 建議：明定次數與間隔表，並規定重試必須沿用同一個 idempotency key。\n\n**5. `dedupe_key` 與稍後提醒衝突，且鍵的語意不明**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 12, 39-40, `dedupe_key`)\n- 問題：\n  - 稍後提醒後再推送的是「同一則」，key 若相同會被去重擋掉，導致冷卻結束後永遠不會再推。\n  - 同一時刻的不同 tz 表示（`+08:00` 與 `UTC`）若直接字串化，會產生不同 key，卻是同一個 instant。\n  - 使用者改了 `due_at` 後，是新推播還是同一則？\n  - `notify_type` 沒有列舉值，每日摘要沒有 `todo_id` 與 `due_at` 可填。\n  - 欄位以分隔符串接可能碰撞（`1,23` 與 `12,3`）。\n  - 沒有去重儲存的 TTL，也沒有並行下的原子性（多 worker 同時檢查）。\n- 為什麼會做錯：實作者會在「過度去重（漏推）」與「去重不足（重複推）」之間隨機選一邊。\n- 建議：規定先正規化為 UTC、固定格式、明定分隔與雜湊方式，並寫出 snooze 的 key 策略（例如納入 snooze 次數）。\n\n**6. 清除規則完全沒有需求依據**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 42-43, `should_purge`)，功能需求中無對應條目\n- 問題：保留期限未定義，也沒有邊界（`>=` 或 `>`）。清除還有兩個副作用沒處理：\n  - 紀錄清掉後 dedupe 記憶消失，可能重複推播。\n  - 清掉後，需求 #5 的管理員稽核也看不到。\n- 為什麼會做錯：實作者要自己發明保留天數。\n- 建議：新增保留需求，明定天數與邊界，並說明 dedupe 狀態與稽核紀錄是否與一般紀錄分開保留。\n\n**7. `handle_line_error` 沒有狀態碼對照表**\n- 嚴重度：Blocker\n- 位置：`spec.md` (lines 13, 45-46, `handle_line_error`)\n- 問題：\n  - 「適當處理」不是規格。400、401、403、404、409、429、5xx 各自該回傳 `retry`、`deactivate` 還是 `drop`，沒有表。\n  - `deactivate` 的對象沒說清楚：是停用單一使用者（對方封鎖官方帳號）還是整個 channel（token 失效）？\n  - 429 的 `Retry-After` 如何處理沒說。\n  - 若 LINE 回 409（retry key 已被接受），應視為成功，而不是重試或丟棄。\n  - 逾時、連線錯誤沒有 status，無法呼叫此函式。\n  - 2xx 與未知狀態碼的預設值未定義。\n- 為什麼會做錯：實作者可能把 401 判成 `deactivate` 而停用全體使用者，或把所有 4xx 都丟棄。\n- 建議：給出完整對照表、預設值與停用範圍。\n\n## Major\n\n**8. 到期前提醒缺少時間規格**\n- 嚴重度：Major\n- 位置：`spec.md` (line 4)\n- 問題：「到期前推一則提醒」沒說提前多久，介面也沒有計算提醒時間的函式。這是核心功能卻沒有對應介面。\n- 為什麼會做錯：這一塊會被各自實作，且與 snooze、dedupe 的 `due_at` 欄位互相牽動。\n\n**9. 需求與介面沒有一一對應，系統層面完全缺席**\n- 嚴重度：Major\n- 位置：`spec.md` (lines 6-13, 18-46)\n- 問題：\n  - 需求 #5（管理員查看紀錄）與 #7 只有判斷函式，沒有查詢、分頁、紀錄資料模型。\n  - 沒有排程觸發者、儲存、並行模型。\n  - 每日 9 點全體使用者同時觸發，沒有分散尖峰，也沒有 LINE 速率限制的處理。\n  - 沒有 LINE push 訊息的月額度與成本估算。\n- 為什麼會做錯：純函式能通過單元測試，但整體仍可能在大量使用者上線時失敗。實作者不知道這些函式要被誰、在什麼並行條件下呼叫。\n\n**10. `is_admin` 判定規則不明，且管理員可看全部紀錄有隱私風險**\n- 嚴重度：Major\n- 位置：`spec.md` (lines 11, 36-37, `is_admin`)\n- 問題：\n  - 範例是 `\"role\": \"USER\"` 加 `email`，沒說管理員是 `role == \"ADMIN\"`、大小寫是否敏感、有無 `SUPERADMIN`，也沒說是否與 email 網域有關。\n  - 缺少 key 或值為 `None` 時怎麼辦（回傳 False 還是丟例外）？\n  - 管理員可看所有人的推播內容（含 LINE ID 等個資），沒有存取稽核、欄位遮罩或範圍限制。\n- 為什麼會做錯：實作者可能用 email 網域判斷，產生權限提升漏洞。\n- 建議：明定唯一判斷依據（只看 `role`、精確比對、缺省為 False），並補存取稽核需求。\n\n**11. tz-aware 約定不足以涵蓋實際輸入**\n- 嚴重度：Major\n- 位置：`spec.md` (line 19, 所有 datetime 介面)\n- 問題：\n  - 輸入可能是任何 tz（例如 +08:00），輸出要求「UTC」，但沒說是否需要轉換。\n  - 收到 naive datetime 時是丟例外還是假設 UTC？\n  - `should_purge` 與 `dedupe_key` 的輸入若 tz 不同，比較結果是否正確，沒有說明。\n- 為什麼會做錯：實作者可能直接 `replace(tzinfo=UTC)` 而非 `astimezone(UTC)`，造成偏移數小時的錯誤。\n\n## Nit\n\n**12. 回傳字串缺少列舉與契約**\n- 嚴重度：Nit\n- 位置：`spec.md` (lines 30-31, 45-46)\n- 問題：`handle_line_error` 回傳魔術字串，應改為 `Enum` 或 `Literal`。`retry_schedule` 回傳單位為分鐘的 `list[int]`，應註明是否可為空、是否可變。\n\n**13. 缺少成功指標與驗收條件**\n- 嚴重度：Nit\n- 位置：`spec.md` 全文\n- 問題：沒有送達率、延遲、重複率等指標，無法判斷實作是否合格。",
+ "total_cost_usd": 0.07949629999999999,
+ "duration_ms": 47261,
+ "duration_api_ms": 49353,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5023,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 5879,
+  "output_tokens_details": {
+   "thinking_tokens": 2158
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5023,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5879,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 5023,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5023
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3729,
+   "outputTokens": 345,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005454,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 323,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5879,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 5023,
+   "webSearchRequests": 0,
+   "costUSD": 0.07895089999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2158,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5023,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5779
+}

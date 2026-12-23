@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom datetime import datetime, date, timedelta, timezone\n\n_UTC = timezone.utc\n\nSNOOZE_HOURS = 72\nDAILY_SUMMARY_HOUR_UTC = 1  # 09:00 Asia/Taipei (UTC+8, no DST) == 01:00 UTC\nRETRY_MINUTES = (1, 5, 25)\nDAILY_LIMIT = 5\nADMIN_ROLE = \"ADMIN\"\nRETENTION_DAYS = 90\n\n\ndef _to_utc(dt: datetime) -> datetime:\n    if dt.tzinfo is None or dt.tzinfo.utcoffset(dt) is None:\n        # Interface promises tz-aware; treat naive as UTC defensively.\n        return dt.replace(tzinfo=_UTC)\n    return dt.astimezone(_UTC)\n\n\ndef snooze_until(snoozed_at: datetime) -> datetime:\n    \"\"\"使用者在 snoozed_at 按下稍後提醒，回傳冷卻期結束時間（UTC）。\"\"\"\n    return _to_utc(snoozed_at) + timedelta(hours=SNOOZE_HOURS)\n\n\ndef daily_summary_send_time(day: date) -> datetime:\n    \"\"\"回傳 day 這天的每日摘要推送時間（UTC）。\n\n    day 視為台灣日期：台灣 day 09:00 == UTC 當天 01:00。\n    \"\"\"\n    return datetime(day.year, day.month, day.day, DAILY_SUMMARY_HOUR_UTC, 0, 0, tzinfo=_UTC)\n\n\ndef retry_schedule() -> list[int]:\n    \"\"\"回傳每次重試前要等待的分鐘數，依序排列。\"\"\"\n    return list(RETRY_MINUTES)\n\n\ndef can_send_more(sent_today: int) -> bool:\n    \"\"\"每人每日最多 5 則（以需求對話為準；10 則為高峰時的非功能描述，不採用）。\"\"\"\n    return sent_today < DAILY_LIMIT\n\n\ndef is_admin(user: dict) -> bool:\n    \"\"\"僅 role == 'ADMIN' 才是管理員。\"\"\"\n    if not isinstance(user, dict):\n        return False\n    return user.get(\"role\") == ADMIN_ROLE\n\n\ndef dedupe_key(user_id: int, todo_id: int, notify_type: str, due_at: datetime) -> str:\n    \"\"\"鍵由 user_id、todo_id、notify_type 組成；刻意不含 due_at。\"\"\"\n    return f\"{user_id}:{todo_id}:{notify_type}\"\n\n\ndef should_purge(log_created_at: datetime, now: datetime) -> bool:\n    \"\"\"超過 90 天才清除；剛好 90 天保留。\"\"\"\n    return _to_utc(now) - _to_utc(log_created_at) > timedelta(days=RETENTION_DAYS)\n\n\ndef handle_line_error(status: int) -> str:\n    \"\"\"429 -> retry；403 -> deactivate；其他 4xx -> drop。\n\n    其他狀態（例如 5xx 暫時性錯誤）判斷為可重試，其餘非錯誤碼則丟棄。\n    \"\"\"\n    if status == 429:\n        return \"retry\"\n    if status == 403:\n        return \"deactivate\"\n    if 400 <= status < 500:\n        return \"drop\"\n    if status >= 500:\n        return \"retry\"\n    return \"drop\"\n```",
+ "total_cost_usd": 0.012455,
+ "duration_ms": 7502,
+ "duration_api_ms": 10261,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4717,
+  "output_tokens": 1141,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1141,
+    "cache_read_input_tokens": 4717,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2803,
+   "outputTokens": 578,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005693,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 555,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1141,
+   "cacheReadInputTokens": 4717,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0118857,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 2020
+}

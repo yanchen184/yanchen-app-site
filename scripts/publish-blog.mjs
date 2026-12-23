@@ -4556,30 +4556,34 @@ const posts = [
   },
   {
     slug: 'google-egm-elephant-goldfish-spec-review',
-    title: 'Google 大象與金魚（EGM）實測：規格沒寫清楚，AI 實作者只猜對 46% 參數',
+    title: '規格交給 AI 實作前要審嗎？大象與金魚（EGM）90 份實作對照：不審只過 4 成，金魚漏掉 8/9 個舊值',
     metaDescription:
-      'Google 開源的 Elephant-Goldfish（EGM）讓零上下文金魚審 AI 寫的規格。我埋 8 個缺陷實測：金魚抓到 6 到 8 個，實作者照初稿只填對 46%，附免裝 plugin 的腳本。',
+      '我們寫 3 份規格各埋 8 個缺陷，用 5 種審查方式交給 90 位 AI 實作者、隱藏測試打分：不審查只過 38–44%，EGM 與大象自審都 100%，但對話改口留下的舊值金魚 9 個漏 8 個。',
     excerpt:
-      'Elephant-Goldfish Model（EGM）是 Google 開源的 Apache 2.0 外掛，讓看過完整對話的「大象」寫規格、零上下文的「金魚」subagent 挑毛病，可裝進 Claude Code 與 Codex。我埋 8 個缺陷實測，金魚抓到 6 到 8 個，但規格交給全新 session 實作只對 46%，冷卻期 72 小時 3 次都被填成 4 小時——補完值的 v2 才到 100%。',
+      '我們研究 AI 寫的規格交給另一個 AI 實作前，用 Google 開源的大象與金魚（EGM）審一輪值不值得。3 份規格各埋 8 個缺陷、配 24 支隱藏測試，5 種審查方式 × 3 位全新 claude -p 實作者跑兩組情境：不審查只過 38–44%，EGM、大象自審、直接給對話都是 72/72；金魚遇到對話中途改口的舊數字，9 個漏 8 個，EGM 的成本約是大象自審的 7 倍。',
     category: 'AI 工具',
-    tags: ['Elephant-Goldfish', 'EGM', 'Claude Code', 'Codex', 'Spec-Driven Development', 'AI Coding', '規格審查'],
+    tags: ['Elephant-Goldfish', 'EGM', 'Claude Code', 'Spec-Driven Development', 'AI Coding', '規格審查', '對照實驗'],
     publishDate: '2026-10-27',
     faqItems: [
       {
         q: 'EGM 是 Google 官方產品嗎？',
-        a: 'repo 放在 google 組織下，描述是 created at Google 的開源方法與 skill 集，授權 Apache 2.0；README 頁尾寫明 This is not an officially supported Google product。',
+        a: '不是官方支援的產品。repo 在 google 組織下，README 頁尾寫明 This is not an officially supported Google product，授權 Apache 2.0；2026-12-23 查詢有 28,059 顆星，最新 release 是 v0.2.0。',
       },
       {
         q: '金魚審查和叫同一個 AI 再檢查一次有什麼不同？',
-        a: '差在 context。同一個 session 自審時，AI 會用對話記憶把文件的空白自動補上，看不出缺漏；金魚只看文件，補不了，就會把空白指出來。EGM 的 brainstorm skill 在沒有 subagent 時會直接拒絕執行。',
+        a: '金魚看不到對話，能抓出文件自己說不清楚的地方，實驗中介面上的缺口 8/8 全抓到；看得到對話的大象自審能把值補回去，兩組實驗都 100%。最後決定實作對不對的是值有沒有回到規格上。',
       },
       {
-        q: '金魚抓不到的缺陷怎麼辦？',
-        a: '實測中金魚最常漏的是只在對話講過、文件完全沒寫的需求（6 次只抓到 1 次）。這類缺漏要靠大象或人拿對話紀錄回頭比對，或另開全新 session 當實作者填參數，看哪些被猜錯。',
+        q: '金魚抓不到的缺陷有哪些？',
+        a: '兩類：對話後來改口、規格還寫舊值的，9 個漏掉 8 個；只在對話講過、文件和介面都沒痕跡的需求，10 月實驗 6 次只抓到 1 次。這兩類都要拿對話回頭比對。',
       },
       {
         q: '一定要裝 EGM plugin 嗎？',
-        a: '不用。核心是另開全新 session 只讀規格，claude -p、Codex 或任何 subagent 都做得到。想要現成的多 persona 審查與 /egm-resolve 修正流程再裝 plugin。',
+        a: '不用。實驗直接把官方 persona 當 prompt，用 claude -p --setting-sources "" 開乾淨的 session。要多階段流程、/egm-resolve、/egm-drift-report 再裝 plugin，小改動可先試 egm-lite。',
+      },
+      {
+        q: '怎麼重跑這個實驗？',
+        a: '腳本、情境、隱藏測試、參考實作與 150 次呼叫的完整輸出都在文章附的 egm-v2-experiment 資料夾。裝好 Claude Code CLI 後跑 python run.py，python run.py --score 只重新打分。',
       },
     ],
     featured: false,

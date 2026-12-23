@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# 審查結果：spec.md\n\n行號以文件全文由第 1 行（標題）起算。整份文件缺少數值參數、錯誤行為與範例，下列各條都會讓實作者只能自己猜。\n\n## Blocker\n\n**1. 規則 5 與「補充」直接矛盾**\n- **範圍**：`spec.md` (lines 11, 17, 規則 5／補充)，子系統：定價組合邏輯 `final_price`\n- **問題**：規則 5 說早鳥與團報「可合併使用」，補充說「同一筆報名只能套用一種優惠」。\n- **後果**：實作者會任選其一，或兩個都做，結果隨機。測試與實作也可能依不同條文寫成互相矛盾的版本。\n- **建議**：明確裁決。若可疊加，要寫疊加方式（連乘還是相加）。若互斥，要刪除規則 5。\n\n**2. 「系統替客人選擇」沒有選擇準則**\n- **範圍**：`spec.md` (line 17, 補充)，子系統：`final_price`\n- **問題**：沒有說明挑選標準（最低價？優先順序？）、平手時怎麼辦，也沒說優惠碼是否也算「一種優惠」，與早鳥、團報誰先誰後。\n- **後果**：實作者可能選最低價、固定優先序或先到先得，客戶的實付金額會因此不同。\n- **建議**：寫成確定性規則，例如「取折後金額最低者，平手時依優惠碼 > 早鳥 > 團報」，並附範例。\n\n**3. 優惠碼的折扣內容完全未定義，介面也接不上**\n- **範圍**：`spec.md` (lines 7-8, 規則 1-2；lines 36-37, `final_price`)，子系統：優惠碼 / 定價\n- **問題**：整份文件沒有說優惠碼折多少（百分比？固定金額？）、碼存放在哪裡、查詢介面是什麼。`final_price(price, signup, event, group_size)` 沒有 code、now、使用次數等參數，優惠碼完全進不了最終價格。\n- **後果**：規則 1、2、6 寫了卻沒有函式能串起來，實作者只能自行發明簽章，與呼叫端不相容。\n- **建議**：補上優惠碼資料模型（類型、數值、到期日、上限）與整合後的 `final_price` 簽章。\n\n**4. 早鳥、團報的條件與折扣數值缺失**\n- **範圍**：`spec.md` (lines 9-10, 規則 3-4；lines 30-34)，子系統：`early_bird_price`、`group_price`\n- **問題**：\n  - 早鳥是活動前幾天以前算早鳥？邊界日含不含？折幾成？\n  - 團報幾人起算？人數越多是否有階梯？折幾成？\n  - `group_size <= 0` 或 `signup > event` 時怎麼處理？\n- **後果**：這些都是核心行為，實作者無從得知，只能亂填魔術數字。\n- **建議**：以表格列出門檻、邊界（含或不含）、折扣與非法輸入行為（例外或原價）。\n\n## Major\n\n**5. 到期判斷：邊界與時區不明**\n- **範圍**：`spec.md` (lines 4, 8, 27-28)，子系統：`is_code_valid`\n- **問題**：「到期日前有效」不清楚到期日當天算不算。`expires_on` 是無時區的 `date`，`now` 是 tz-aware，文件只說伺服器為 UTC，沒說到期日採哪個時區。若使用者在 UTC+8，UTC 午夜與當地午夜差 8 小時，當地晚上 8 點起就會誤判過期。傳入 naive datetime 時也沒有規定行為。\n- **後果**：實作者可能直接 `now.date() <= expires_on`，用 UTC 判斷，造成跨日誤判。\n- **建議**：明定時區（例如 Asia/Taipei 的當日 23:59:59）、邊界（含當日）以及 naive 輸入時拋 `ValueError`。\n\n**6. `normalize_code` 完全沒有規則**\n- **範圍**：`spec.md` (lines 7, 24-25)，子系統：優惠碼比對\n- **問題**：docstring 只寫「回傳用來比對的字串」。大小寫、前後空白、全形字元（中文使用者常見）、連字號是否處理都沒規定。\n- **後果**：實作者可能只 `strip().upper()`，全形碼就比對失敗。若過度正規化（例如去掉所有符號），不同的碼反而會碰撞。\n- **建議**：明列步驟（建議 NFKC → strip → casefold／upper），並說明碰撞政策。\n\n**7. `can_redeem` 缺上限參數，且有併發競態**\n- **範圍**：`spec.md` (lines 12, 39-40)，子系統：優惠碼使用次數\n- **問題**：\n  - 函式只收 `times_used`，沒有上限，無法判斷。\n  - 規則只有「檢查」，沒有「扣次」。先檢查後寫入在同時報名時會超賣。\n  - 沒有說明取消、退款、付款失敗時是否歸還次數。\n  - 是否有每人限用也不明。\n- **後果**：實作者會寫成純函式而不處理原子性，熱門優惠碼超額使用。\n- **建議**：加入 `limit` 參數，並另寫「原子扣次」的需求（例如 DB 條件更新 `used < limit`），以及歸還政策。\n\n**8. 金額精度與捨入規則不明**\n- **範圍**：`spec.md` (line 14；lines 42-43, `round_price`)，子系統：金額計算\n- **問題**：「取整數」沒說無條件捨去、進位還是四捨五入。Python 內建 `round()` 是銀行家捨入，`round(0.5)` 為 0，`round(2.5)` 為 2，很可能與預期不符。金額用 `float`，會有 `0.1+0.2` 類的誤差。文件也沒說捨入發生在每一步折扣之後，還是只在最後一次。\n- **後果**：實作者直接用 `round()`，邊界金額差 1 元。多步折扣的順序不同，結果也不同。\n- **建議**：指定捨入模式（建議用 `Decimal` 或整數運算）、捨入時機，並附邊界範例。\n\n**9. 最低價規則沒有數值，且與捨入順序未定**\n- **範圍**：`spec.md` (line 13；lines 45-46, `apply_floor`)，子系統：`apply_floor`\n- **問題**：「最低限制」是多少？函式只拿到 `price` 與 `discounted`，只能推測是原價的某個比例，文件沒寫比例。`discounted` 是 `float` 而回傳 `int`，其中是否包含捨入未說。floor 是否比優惠碼、早鳥、團報都優先？單位是每人還是整筆？\n- **後果**：賠本防護是商業風險點，實作者自行猜測比例，可能完全沒保護到。\n- **建議**：寫明公式（例如 `max(discounted, price * 0.6)`）、捨入方向（建議向上，對公司安全）與處理順序。\n\n**10. 金額單位與非法輸入未定義**\n- **範圍**：`spec.md` (lines 30-46, 全部介面)，子系統：全模組\n- **問題**：`int` 價格是元還是分？是否允許 0 或負數？錯誤輸入該拋例外還是回原價，全文未提。\n- **後果**：各函式的錯誤行為可能不一致，上游呼叫端無法處理。\n- **建議**：統一約定單位與非法輸入策略（例如一律 `ValueError`）。\n\n## Nit\n\n**11. 缺少範例與驗收案例**\n- **範圍**：`spec.md` 全文\n- **問題**：沒有任何輸入／輸出範例，也沒有驗收標準，無法判斷實作是否正確。\n- **建議**：每個函式至少附 3 組含邊界的範例。\n\n**12. 背景只說 UTC，沒說哪些規則受影響**\n- **範圍**：`spec.md` (line 4, 背景)\n- **問題**：`signup`、`event` 是 `date`，由誰從 UTC 時間轉成日期、用哪個時區，沒有交代，早鳥的日數計算會因此偏一天。\n- **建議**：在背景列出所有涉及日期的欄位與其時區。\n\n**13. 優惠碼被暴力猜測的防護缺失**\n- **範圍**：`spec.md` (line 7, 規則 1)，子系統：優惠碼比對 API\n- **問題**：使用者可輸入碼來測試是否存在，沒有速率限制、錯誤訊息是否區分「不存在／過期／用完」也未規定。\n- **建議**：加入速率限制，並決定錯誤訊息是否統一，避免洩漏碼的存在性。",
+ "total_cost_usd": 0.06592169999999999,
+ "duration_ms": 39035,
+ "duration_api_ms": 40282,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4838,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 4604,
+  "output_tokens_details": {
+   "thinking_tokens": 1487
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4838,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4604,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 4838,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4838
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3543,
+   "outputTokens": 213,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00046080000000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 187,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 4604,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 4838,
+   "webSearchRequests": 0,
+   "costUSD": 0.06546089999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1487,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4838,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5568
+}

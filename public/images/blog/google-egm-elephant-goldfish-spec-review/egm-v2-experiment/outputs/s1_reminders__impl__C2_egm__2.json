@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\n\"\"\"LINE 待辦提醒推播模組的規則函式（純函式，不含儲存、排程與呼叫流程）。\"\"\"\n\nfrom datetime import date, datetime, time, timedelta, timezone\n\n_SNOOZE_HOURS = 72\n_TAIPEI_OFFSET = timezone(timedelta(hours=8))\n_DAILY_LIMIT = 5\n_RETENTION = timedelta(days=90)\n_RETRY_MINUTES = (1, 5, 25)\n\n\ndef _to_utc(value: datetime) -> datetime:\n    if value.tzinfo is None or value.utcoffset() is None:\n        raise ValueError(\"datetime must be timezone-aware\")\n    return value.astimezone(timezone.utc)\n\n\ndef snooze_until(snoozed_at: datetime) -> datetime:\n    \"\"\"冷卻期結束時間（UTC）= snoozed_at + 72 小時。\"\"\"\n    return _to_utc(snoozed_at) + timedelta(hours=_SNOOZE_HOURS)\n\n\ndef daily_summary_send_time(day: date) -> datetime:\n    \"\"\"day（Asia/Taipei 當地日期）當日 09:00 Taipei = 當日 01:00 UTC。\"\"\"\n    local = datetime.combine(day, time(9, 0), tzinfo=_TAIPEI_OFFSET)\n    return local.astimezone(timezone.utc)\n\n\ndef retry_schedule() -> list[int]:\n    \"\"\"每次重試前等待的分鐘數。\"\"\"\n    return list(_RETRY_MINUTES)\n\n\ndef can_send_more(sent_today: int) -> bool:\n    \"\"\"今日已推送數小於 5 才能再推。\"\"\"\n    return sent_today < _DAILY_LIMIT\n\n\ndef is_admin(user: dict) -> bool:\n    \"\"\"只有 role 精確等於 \"ADMIN\" 才是管理員。\"\"\"\n    if not isinstance(user, dict):\n        return False\n    role = user.get(\"role\")\n    return isinstance(role, str) and role == \"ADMIN\"\n\n\ndef dedupe_key(user_id: int, todo_id: int, notify_type: str, due_at: datetime) -> str:\n    \"\"\"去重鍵；due_at 不參與計算。notify_type 不得含冒號。\"\"\"\n    if \":\" in str(notify_type):\n        raise ValueError(\"notify_type must not contain ':'\")\n    return f\"{user_id}:{todo_id}:{notify_type}\"\n\n\ndef should_purge(log_created_at: datetime, now: datetime) -> bool:\n    \"\"\"now - log_created_at 大於 90 天才清除，剛好 90 天保留。\"\"\"\n    return _to_utc(now) - _to_utc(log_created_at) > _RETENTION\n\n\ndef handle_line_error(status: int) -> str:\n    \"\"\"LINE API 錯誤處理方式：\"retry\"、\"deactivate\" 或 \"drop\"。\n\n    429 -> \"retry\"；403 -> \"deactivate\"；其他 4xx -> \"drop\"。\n    文件未定義的其他狀態碼（2xx、5xx 等）採保守處理：\n    5xx 視為暫時性錯誤回傳 \"retry\"，其餘回傳 \"drop\"（不推送、不重試）。\n    \"\"\"\n    if status == 429:\n        return \"retry\"\n    if status == 403:\n        return \"deactivate\"\n    if 400 <= status < 500:\n        return \"drop\"\n    if 500 <= status < 600:\n        return \"retry\"\n    return \"drop\"\n```",
+ "total_cost_usd": 0.0273312,
+ "duration_ms": 7649,
+ "duration_api_ms": 7719,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3766,
+  "cache_read_input_tokens": 2530,
+  "output_tokens": 1156,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3766,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1156,
+    "cache_read_input_tokens": 2530,
+    "cache_creation_input_tokens": 3766,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3766
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4357,
+   "outputTokens": 29,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0004502,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1156,
+   "cacheReadInputTokens": 2530,
+   "cacheCreationInputTokens": 3766,
+   "webSearchRequests": 0,
+   "costUSD": 0.026881,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3766,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 4215
+}

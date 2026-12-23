@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom calendar import monthrange\nfrom datetime import date, datetime, timedelta, timezone\n\ntry:\n    from zoneinfo import ZoneInfo\n    _TAIPEI = ZoneInfo(\"Asia/Taipei\")\nexcept Exception:  # 沒有 tzdata 時退回固定 UTC+8（台灣無日光節約時間）\n    _TAIPEI = timezone(timedelta(hours=8))\n\nTAX_RATE_NUM = 5      # 5% 營業稅\nGRACE_DAYS = 3        # 寬限期天數\nREFUND_WINDOW_DAYS = 7\nREFUND_MAX_ARTICLES = 3\n\n\ndef invoice_breakdown(price: int) -> tuple[int, int]:\n    \"\"\"回傳發票的 (未稅金額, 稅額)，單位新台幣元。\n\n    稅額 = 含稅價 / 1.05 * 0.05 = 含稅價 / 21，四捨五入（half up），\n    以整數運算避免浮點誤差。未稅金額 = 含稅價 - 稅額。\n    \"\"\"\n    tax = (2 * price + 21) // 42\n    return price - tax, tax\n\n\ndef next_renewal(start: date, months: int) -> date:\n    \"\"\"訂閱從 start 開始，回傳第 months 次續訂的日期（months >= 1）。\n\n    以原始訂閱日為準；當月沒有該日則取當月最後一天。\n    \"\"\"\n    if months < 0:\n        raise ValueError(\"months must be >= 0\")\n    total = start.year * 12 + (start.month - 1) + months\n    year, month = divmod(total, 12)\n    month += 1\n    day = min(start.day, monthrange(year, month)[1])\n    return date(year, month, day)\n\n\ndef has_access(paid_until: date, today: date, payment_failed: bool) -> bool:\n    \"\"\"已付費到 paid_until（含當天）。回傳 today 是否還能閱讀會員內容。\n\n    扣款失敗時，paid_until 之後 3 天內仍可閱讀，第 4 天起不行。\n    \"\"\"\n    if today <= paid_until:\n        return True\n    if payment_failed:\n        return today <= paid_until + timedelta(days=GRACE_DAYS)\n    return False\n\n\ndef retry_charge_days() -> list[int]:\n    \"\"\"扣款失敗後第 1 天與第 3 天各重試一次。\"\"\"\n    return [1, 3]\n\n\ndef refundable(subscribed_on: date, today: date, articles_read: int) -> bool:\n    \"\"\"訂閱後 7 天內（含第 7 天）且已讀會員文章不超過 3 篇才可全額退款。\"\"\"\n    elapsed = (today - subscribed_on).days\n    if elapsed < 0:\n        return False\n    return elapsed <= REFUND_WINDOW_DAYS and articles_read <= REFUND_MAX_ARTICLES\n\n\ndef upgrade_credit(paid_on: date, today: date, monthly_price: int) -> int:\n    \"\"\"升級年費時當期未用完月費的折抵金額（無條件捨去到整數元）。\n\n    折抵 = 月費 * 剩餘天數 // 當期天數。\n    當期 = paid_on 到下一個續訂日；剩餘天數 = today 到下一個續訂日。\n    （依需求對話採折抵；設計文件的「不折抵」補充與使用者明確規則衝突，以使用者為準。）\n    \"\"\"\n    period_end = next_renewal(paid_on, 1)\n    total_days = (period_end - paid_on).days\n    if total_days <= 0:\n        return 0\n    remaining = (period_end - today).days\n    remaining = max(0, min(remaining, total_days))\n    return monthly_price * remaining // total_days\n\n\ndef access_end_after_cancel(cancel_on: date, period_end: date) -> date:\n    \"\"\"取消後仍可使用到當期結束（period_end），只是不再續扣。\"\"\"\n    return period_end\n\n\ndef charge_date(now_utc: datetime) -> date:\n    \"\"\"扣款的營業日期，以 Asia/Taipei 判定。\"\"\"\n    if now_utc.tzinfo is None:\n        now_utc = now_utc.replace(tzinfo=timezone.utc)\n    return now_utc.astimezone(_TAIPEI).date()\n```",
+ "total_cost_usd": 0.022506500000000002,
+ "duration_ms": 14149,
+ "duration_api_ms": 14478,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4858,
+  "output_tokens": 2171,
+  "output_tokens_details": {
+   "thinking_tokens": 738
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2171,
+    "cache_read_input_tokens": 4858,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2942,
+   "outputTokens": 25,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00030670000000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 2171,
+   "cacheReadInputTokens": 4858,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.022199800000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 738,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 2141
+}

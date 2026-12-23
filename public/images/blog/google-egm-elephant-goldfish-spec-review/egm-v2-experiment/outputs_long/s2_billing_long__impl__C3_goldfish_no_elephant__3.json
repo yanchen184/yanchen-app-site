@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\n\"\"\"會員月訂閱計費模組 billing.py\n\n只包含純函式，不含 I/O，也不保存狀態。\n所有營業日期一律以台灣時間（UTC+8，固定偏移）為準。\n\"\"\"\n\nfrom calendar import monthrange\nfrom datetime import date, datetime, timedelta, timezone\n\n_TW_TZ = timezone(timedelta(hours=8))\n\n_GRACE_DAYS = 5\n_REFUND_DAYS = 7\n_RETRY_DAYS = (1, 2, 3)\n\n\ndef invoice_breakdown(price: int) -> tuple[int, int]:\n    \"\"\"回傳發票的 (未稅金額, 稅額)，單位新台幣元。\n\n    稅額 = (price * 5 + 50) // 100（四捨五入，0.5 進位）。\n    price < 0 時 raise ValueError。\n    \"\"\"\n    if isinstance(price, bool) or not isinstance(price, int):\n        raise ValueError(\"price must be an int\")\n    if price < 0:\n        raise ValueError(\"price must be >= 0\")\n    tax = (price * 5 + 50) // 100\n    return price, tax\n\n\ndef next_renewal(start: date, months: int) -> date:\n    \"\"\"回傳第 months 次續訂日（months >= 1），一律由 start 直接計算。\n\n    當月沒有 start.day 時取當月最後一天。\n    \"\"\"\n    if isinstance(months, bool) or not isinstance(months, int):\n        raise ValueError(\"months must be an int\")\n    if months < 1:\n        raise ValueError(\"months must be >= 1\")\n    total = start.year * 12 + (start.month - 1) + months\n    year, month0 = divmod(total, 12)\n    month = month0 + 1\n    if year > 9999:\n        raise ValueError(\"resulting date out of range\")\n    last_day = monthrange(year, month)[1]\n    return date(year, month, min(start.day, last_day))\n\n\ndef has_access(paid_until: date, today: date, payment_failed: bool) -> bool:\n    \"\"\"today 是否還能閱讀會員內容。\n\n    today <= paid_until\n    or (payment_failed and today <= paid_until + 5 天)\n    \"\"\"\n    if today <= paid_until:\n        return True\n    if payment_failed:\n        try:\n            return today <= paid_until + timedelta(days=_GRACE_DAYS)\n        except OverflowError:\n            return True\n    return False\n\n\ndef retry_charge_days() -> list[int]:\n    \"\"\"扣款失敗後第幾天要重試扣款，固定 [1, 2, 3]。\"\"\"\n    return list(_RETRY_DAYS)\n\n\ndef refundable(subscribed_on: date, today: date, articles_read: int) -> bool:\n    \"\"\"today 申請退款是否符合全額退款條件（僅適用首次訂閱）。\n\n    0 <= (today - subscribed_on).days <= 7；articles_read 不影響結果。\n    \"\"\"\n    if today < subscribed_on:\n        raise ValueError(\"today must not be before subscribed_on\")\n    if articles_read < 0:\n        raise ValueError(\"articles_read must be >= 0\")\n    return (today - subscribed_on).days <= _REFUND_DAYS\n\n\ndef upgrade_credit(paid_on: date, today: date, monthly_price: int) -> int:\n    \"\"\"升級年費可折抵金額。依規則 6，升級於下一週期生效，恆回傳 0。\"\"\"\n    if today < paid_on:\n        raise ValueError(\"today must not be before paid_on\")\n    if monthly_price < 0:\n        raise ValueError(\"monthly_price must be >= 0\")\n    return 0\n\n\ndef access_end_after_cancel(cancel_on: date, period_end: date) -> date:\n    \"\"\"取消後最後可閱讀日，恆為 period_end。\"\"\"\n    return period_end\n\n\ndef charge_date(now_utc: datetime) -> date:\n    \"\"\"將 tz-aware 的時間換算為台灣時間（UTC+8）後取日期。\n\n    naive datetime 時 raise ValueError。\n    \"\"\"\n    if now_utc.tzinfo is None or now_utc.utcoffset() is None:\n        raise ValueError(\"now_utc must be timezone-aware\")\n    return now_utc.astimezone(_TW_TZ).date()\n```",
+ "total_cost_usd": 0.015817499999999998,
+ "duration_ms": 7726,
+ "duration_api_ms": 9097,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 9509,
+  "output_tokens": 1403,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1403,
+    "cache_read_input_tokens": 9509,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7466,
+   "outputTokens": 172,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0008326000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 147,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1403,
+   "cacheReadInputTokens": 9509,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.014984899999999999,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 8694
+}

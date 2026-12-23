@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "## What this proposes\n\n文件要為待辦 App 新增一個 LINE 推播模組 `reminders.py`。待辦到期前推一則提醒，每天早上 9 點推一則每日摘要。使用者可按「稍後提醒」，之後一段冷卻期內不再推同一則提醒。推送失敗要自動重試，每人每日有推播上限，同一則推播不可重複送出，LINE API 錯誤要分類處理，並有管理員可查看的推播紀錄。模組以 8 個純函式表達這些規則：算冷卻結束時間、摘要時間、重試等待時間、是否還能推、是否管理員、去重鍵、紀錄是否該清除、錯誤處置。\n\n## How the existing system works, per this document\n\n文件幾乎沒有描述現有系統。只知道有一個待辦 App、伺服器時區是 UTC、使用者有 `id`、`role`、`email`，且 LINE API 回傳 HTTP status。排程、儲存、使用者與 LINE 帳號的綁定、實際送出訊息的元件都沒寫。因此我無法說明這 8 個函式如何組成一條推播流程，這點列為 Blocker（見 #1）。\n\n## 發現\n\n**1. [Blocker] 整體 (第 18-47 行，介面)：只有規則函式，沒有流程**\n- 文件稱 `reminders.py` 是推播模組，卻只給 8 個彼此獨立的函式。誰呼叫它們、順序為何（先 `can_send_more` 還是先 `dedupe_key`？重試是否也消耗額度？）、資料存在哪裡，全都沒寫。\n- 實作者只能猜組合方式，各函式的行為在邊界情況下很可能互相矛盾。\n\n**2. [Blocker] 功能需求 4 vs 非功能需求 (第 10 行、第 16 行)：每日上限 5 則與 10 則矛盾**\n- 一處寫「每人每日最多 5 則」，另一處寫「高峰時每人每日最多 10 則」。\n- 「高峰」未定義，不知如何判斷、由誰判斷。`can_send_more(sent_today)` 只收一個整數，無法得知是否處於高峰，實作者只能硬編 5 或 10。\n- 「超過時排入隔日」也沒說明：\n  - 排到隔日幾點？\n  - 是否佔用隔日額度？\n  - 已過期的提醒還要不要送？\n  - 每日摘要與到期提醒是否共用額度、哪個優先？\n\n**3. [Blocker] `should_purge` (第 42-43 行)：完全沒有保留期限**\n- 需求 1 到 7 都沒提到紀錄清除，也沒給保留天數，函式無從實作。\n- 它與需求 5（管理員查看紀錄）及需求 6（去重）的關係也不明。清除後去重鍵是否一併消失，導致可再次推送？\n- 邊界 `now - created == 保留期` 時是否清除，也未定義。\n\n**4. [Major] 需求 1、`snooze_until` (第 7 行、第 24-25 行)：冷卻期長度未定義**\n- 沒寫是 10 分鐘、1 小時還是隔天。\n- 「同一則提醒」未定義，不知是以待辦、`due_at` 還是 `dedupe_key` 區分。\n- 冷卻結束後是否要再推一次，文件沒說。若要再推，會與需求 6 的去重互相衝突（見 #7）。\n- 冷卻期若超過待辦到期時間，該怎麼處理也沒寫。\n\n**5. [Major] 需求 2、`daily_summary_send_time` (第 8 行、第 27-28 行)：「早上 9 點」的時區不明**\n- 背景只說伺服器是 UTC，沒說使用者在哪個時區。\n- 實作者可能直接回傳 09:00 UTC（台灣是下午 5 點），也可能轉成 UTC+8，結果完全不同。\n- 簽名只收 `date`，表示所有人共用同一時區嗎？`day` 是 UTC 日期還是本地日期？\n- 摘要內容、沒有待辦時是否仍推送，也都沒寫。\n\n**6. [Major] 需求 3、`retry_schedule` (第 9 行、第 30-31 行)：重試規格全缺**\n- 重試幾次、間隔多久、是否遞增退避，都沒寫。回傳的 list 長度即重試次數，但沒有數字依據。\n- 哪些失敗要重試，要看 `handle_line_error`，但兩者沒有互相引用。\n- 重試是否佔用每日額度、是否沿用同一個 `dedupe_key`，也沒說明。\n- 全部重試失敗後怎麼辦，也沒寫。\n\n**7. [Major] 需求 6、`dedupe_key` (第 12 行、第 39-40 行)：「重複」的定義不清**\n- 鍵含 `due_at`：待辦改期後 `due_at` 變了，會產生新鍵，是否算新提醒？是預期行為嗎？\n- `notify_type` 的合法值沒列（例如 reminder、summary？是否含 snooze 再提醒？）。\n- 若 snooze 後再提醒與原提醒鍵相同，就會被去重擋掉，與需求 1 衝突。\n- `due_at` 的精度（秒、微秒）與時區正規化沒規定，同一時間不同表示法會產生不同鍵。\n- 鍵的格式（雜湊或字串拼接）與去重有效期也未規定。\n\n**8. [Major] 需求 7、`handle_line_error` (第 13 行、第 45-46 行)：狀態碼對應表缺失**\n- 只說回傳 `\"retry\"`、`\"deactivate\"`、`\"drop\"`，沒有 status 到處置的對照。\n- 未說明 400、401、403、404、429、5xx 各歸哪一類。\n- `\"deactivate\"` 停用的是什麼（使用者的 LINE 綁定、推播開關還是 token）？`\"drop\"` 是丟棄後記錄還是靜默？\n- 2xx 或未知 status 的行為也沒寫。\n- 「適當處理」不可驗證。\n\n**9. [Major] 需求 5、`is_admin` (第 11 行、第 36-37 行)：管理員判斷依據不明**\n- 範例只出現 `\"role\": \"USER\"`，沒列管理員的值（`\"ADMIN\"`？大小寫？是否有多種角色）。\n- 範例含 `email` 欄位，但不知是否也可用 email 網域判定。\n- 「查看推播紀錄」本身沒有對應函式或介面，也沒提紀錄含哪些欄位、是否涉及個資。\n- `role` 缺失或 `user` 為不完整字典時怎麼辦，也沒寫。\n\n**10. [Major] 「每日」與「今天」(第 10 行、第 16 行、第 33-34 行)：一天的邊界未定義**\n- `can_send_more(sent_today)` 與「排入隔日」都依賴「日」的定義，是 UTC 日、使用者本地日，還是以 9 點為界，未寫。\n- 失敗的推送、重試、被去重擋掉的推送是否計入 `sent_today`，也沒寫。\n\n**11. [Major] 背景 (第 4 行)：「到期前」提前多久未定義**\n- 沒寫提前多久推送提醒，也沒有計算提醒時間的函式。\n- 沒有此值，就無法判斷需求 1 的冷卻期是否合理，也無法判斷提醒是否因額度被排到隔日而已過期。\n\n**12. [Nit] 介面 (第 19 行)：tz-aware 的契約不完整**\n- 只說輸入與回傳都是 tz-aware，沒說傳入 naive datetime 或非 UTC 時區時，是拋例外還是自動轉換。\n- 回傳「UTC」是指 `tzinfo` 必須為 `timezone.utc`，還是只要換算後等價即可，也沒說。\n\n**13. [Nit] 功能需求 (第 7-13 行)：需求缺少可驗收的數值與情境**\n- 多數需求只有形容詞（「適當」、「避免打擾」、「自動」），沒有範例輸入輸出或驗收條件，實作者與測試者容易各自詮釋。\n\n**14. [Nit] 背景 (第 4 行)：未定義的專案詞彙**\n- 「稍後提醒」是按鈕還是 LINE 訊息中的 postback 動作、「冷卻期」、「每日摘要」都沒有定義或連結。\n- 使用者如何綁定 LINE 帳號也沒交代。",
+ "total_cost_usd": 0.067438,
+ "duration_ms": 37717,
+ "duration_api_ms": 39698,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5322,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 4549,
+  "output_tokens_details": {
+   "thinking_tokens": 1547
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5322,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4549,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 5322,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5322
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4026,
+   "outputTokens": 377,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005911,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 353,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 4549,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 5322,
+   "webSearchRequests": 0,
+   "costUSD": 0.0668469,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1547,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5322,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 6674
+}

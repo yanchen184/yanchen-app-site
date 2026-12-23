@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom datetime import date, datetime, timedelta, timezone\nfrom decimal import Decimal, ROUND_HALF_UP\n\n_TAIPEI = timezone(timedelta(hours=8))  # 台灣無日光節約時間，固定 UTC+8\n_EARLY_BIRD_DAYS = 14\n_EARLY_BIRD_NUM, _EARLY_BIRD_DEN = 8, 10  # 8 折\n_GROUP_MIN_SIZE = 3\n_GROUP_DISCOUNT = 300\n_MAX_REDEEM = 50\n_FLOOR_RATIO = Decimal(\"0.5\")\n\n\ndef normalize_code(raw: str) -> str:\n    \"\"\"回傳用來比對的優惠碼字串（去前後空白、轉大寫）。\"\"\"\n    return (raw or \"\").strip().upper()\n\n\ndef is_code_valid(expires_on: date, now: datetime) -> bool:\n    \"\"\"到期日當天台灣時間 23:59:59 前（含）有效。\"\"\"\n    if now.tzinfo is None:\n        now = now.replace(tzinfo=timezone.utc)  # 伺服器為 UTC\n    local = now.astimezone(_TAIPEI)\n    return local.date() <= expires_on\n\n\ndef round_price(amount: float) -> int:\n    \"\"\"四捨五入到十位數，個位數 5 進位。\"\"\"\n    d = Decimal(repr(amount)) if isinstance(amount, float) else Decimal(amount)\n    return int((d / 10).quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP) * 10)\n\n\ndef apply_floor(price: int, discounted: float) -> int:\n    \"\"\"折後價不得低於原價 50%，並取整到十位。\"\"\"\n    floor = Decimal(price) * _FLOOR_RATIO\n    value = Decimal(repr(discounted)) if isinstance(discounted, float) else Decimal(discounted)\n    if value < floor:\n        value = floor\n    return round_price(float(value))\n\n\ndef _early_bird_raw(price: int, signup: date, event: date):\n    if (event - signup).days >= _EARLY_BIRD_DAYS:\n        return price * _EARLY_BIRD_NUM / _EARLY_BIRD_DEN\n    return None\n\n\ndef _group_raw(price: int, group_size: int):\n    if group_size >= _GROUP_MIN_SIZE:\n        return price - _GROUP_DISCOUNT\n    return None\n\n\ndef early_bird_price(price: int, signup: date, event: date) -> int:\n    raw = _early_bird_raw(price, signup, event)\n    if raw is None:\n        return price\n    return apply_floor(price, raw)\n\n\ndef group_price(price: int, group_size: int) -> int:\n    raw = _group_raw(price, group_size)\n    if raw is None:\n        return price\n    return apply_floor(price, raw)\n\n\ndef final_price(price: int, signup: date, event: date, group_size: int) -> int:\n    \"\"\"早鳥與團報擇一，取對客人最划算者（不疊加）。\"\"\"\n    return min(\n        price,\n        early_bird_price(price, signup, event),\n        group_price(price, group_size),\n    )\n\n\ndef can_redeem(times_used: int) -> bool:\n    return times_used < _MAX_REDEEM\n```",
+ "total_cost_usd": 0.021065999999999998,
+ "duration_ms": 14478,
+ "duration_api_ms": 15018,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 4407,
+  "output_tokens": 2036,
+  "output_tokens_details": {
+   "thinking_tokens": 933
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2036,
+    "cache_read_input_tokens": 4407,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2493,
+   "outputTokens": 24,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0002613,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 2036,
+   "cacheReadInputTokens": 4407,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0208047,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 933,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 1666
+}

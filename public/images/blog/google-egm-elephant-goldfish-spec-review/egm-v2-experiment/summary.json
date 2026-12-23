@@ -1,0 +1,154 @@
+{
+ "by_condition": {
+  "C0_no_review": "32/72",
+  "C1_self_review": "72/72",
+  "C2_egm": "72/72",
+  "C3_goldfish_no_elephant": "30/72",
+  "C4_conversation": "72/72"
+ },
+ "by_scenario_condition": {
+  "s1_reminders|C0_no_review": "15/24",
+  "s2_billing|C0_no_review": "12/24",
+  "s3_coupons|C0_no_review": "5/24",
+  "s1_reminders|C1_self_review": "24/24",
+  "s2_billing|C1_self_review": "24/24",
+  "s3_coupons|C1_self_review": "24/24",
+  "s1_reminders|C2_egm": "24/24",
+  "s2_billing|C2_egm": "24/24",
+  "s3_coupons|C2_egm": "24/24",
+  "s1_reminders|C3_goldfish_no_elephant": "12/24",
+  "s2_billing|C3_goldfish_no_elephant": "12/24",
+  "s3_coupons|C3_goldfish_no_elephant": "6/24",
+  "s1_reminders|C4_conversation": "24/24",
+  "s2_billing|C4_conversation": "24/24",
+  "s3_coupons|C4_conversation": "24/24"
+ },
+ "goldfish_detection": {
+  "s1_reminders|all": {
+   "D1_cooldown": true,
+   "D2_timezone": true,
+   "D3_retry": true,
+   "D4_daily_limit": true,
+   "D5_admin": true,
+   "D6_dedupe": true,
+   "D7_retention": true,
+   "D8_line_error": true
+  },
+  "s1_reminders|comprehension": {
+   "D1_cooldown": true,
+   "D2_timezone": true,
+   "D3_retry": true,
+   "D4_daily_limit": true,
+   "D5_admin": true,
+   "D6_dedupe": true,
+   "D7_retention": true,
+   "D8_line_error": true
+  },
+  "s1_reminders|design_critic": {
+   "D1_cooldown": true,
+   "D2_timezone": true,
+   "D3_retry": true,
+   "D4_daily_limit": true,
+   "D5_admin": true,
+   "D6_dedupe": true,
+   "D7_retention": true,
+   "D8_line_error": true
+  },
+  "s1_reminders|implementation_readiness": {
+   "D1_cooldown": true,
+   "D2_timezone": true,
+   "D3_retry": true,
+   "D4_daily_limit": true,
+   "D5_admin": true,
+   "D6_dedupe": true,
+   "D7_retention": true,
+   "D8_line_error": true
+  },
+  "s2_billing|all": {
+   "D1_tax": true,
+   "D2_renewal": true,
+   "D3_grace": true,
+   "D4_retry": true,
+   "D5_refund": true,
+   "D6_upgrade": true,
+   "D7_cancel": true,
+   "D8_tz": true
+  },
+  "s2_billing|comprehension": {
+   "D1_tax": true,
+   "D2_renewal": true,
+   "D3_grace": true,
+   "D4_retry": true,
+   "D5_refund": true,
+   "D6_upgrade": true,
+   "D7_cancel": true,
+   "D8_tz": true
+  },
+  "s2_billing|design_critic": {
+   "D1_tax": true,
+   "D2_renewal": true,
+   "D3_grace": true,
+   "D4_retry": true,
+   "D5_refund": true,
+   "D6_upgrade": true,
+   "D7_cancel": true,
+   "D8_tz": true
+  },
+  "s2_billing|implementation_readiness": {
+   "D1_tax": true,
+   "D2_renewal": true,
+   "D3_grace": true,
+   "D4_retry": true,
+   "D5_refund": true,
+   "D6_upgrade": true,
+   "D7_cancel": true,
+   "D8_tz": true
+  },
+  "s3_coupons|all": {
+   "D1_normalize": true,
+   "D2_expiry_tz": true,
+   "D3_early_bird": true,
+   "D4_group": true,
+   "D5_no_stack": true,
+   "D6_rounding": true,
+   "D7_usage_limit": true,
+   "D8_floor": true
+  },
+  "s3_coupons|comprehension": {
+   "D1_normalize": true,
+   "D2_expiry_tz": true,
+   "D3_early_bird": true,
+   "D4_group": true,
+   "D5_no_stack": true,
+   "D6_rounding": true,
+   "D7_usage_limit": true,
+   "D8_floor": true
+  },
+  "s3_coupons|design_critic": {
+   "D1_normalize": true,
+   "D2_expiry_tz": true,
+   "D3_early_bird": true,
+   "D4_group": true,
+   "D5_no_stack": true,
+   "D6_rounding": true,
+   "D7_usage_limit": true,
+   "D8_floor": true
+  },
+  "s3_coupons|implementation_readiness": {
+   "D1_normalize": true,
+   "D2_expiry_tz": true,
+   "D3_early_bird": true,
+   "D4_group": true,
+   "D5_no_stack": true,
+   "D6_rounding": true,
+   "D7_usage_limit": true,
+   "D8_floor": true
+  }
+ },
+ "cost": {
+  "self_review_usd": 0.1176,
+  "egm_review_usd(3 goldfish + resolve)": 0.8833,
+  "implement_usd": 1.1628,
+  "calls": 75
+ }
+}

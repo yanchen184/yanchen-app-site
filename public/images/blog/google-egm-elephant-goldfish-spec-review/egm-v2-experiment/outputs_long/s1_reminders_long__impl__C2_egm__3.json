@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\n\"\"\"LINE 待辦提醒推播模組：無狀態的純函式規則庫。\n\n排程、實際發送、重試執行、紀錄儲存、管理員查詢介面皆由其他模組負責。\n\"\"\"\n\nfrom datetime import date, datetime, timedelta, timezone\n\n__all__ = [\n    \"snooze_until\",\n    \"daily_summary_send_time\",\n    \"retry_schedule\",\n    \"can_send_more\",\n    \"is_admin\",\n    \"dedupe_key\",\n    \"should_purge\",\n    \"handle_line_error\",\n]\n\nTAIPEI_TZ = timezone(timedelta(hours=8))\n\nSNOOZE_HOURS = 72\nDAILY_SUMMARY_HOUR_TAIPEI = 9\nRETRY_WAIT_MINUTES = (1, 5, 25)\nDAILY_SEND_LIMIT = 5\nLOG_RETENTION_DAYS = 90\n\nADMIN_ROLE = \"ADMIN\"\n\n\ndef _require_aware(value: datetime, name: str) -> None:\n    \"\"\"datetime 必須帶時區，否則拋出 ValueError。\"\"\"\n    if not isinstance(value, datetime):\n        raise ValueError(f\"{name} 必須是 datetime\")\n    if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:\n        raise ValueError(f\"{name} 必須帶有時區資訊\")\n\n\ndef snooze_until(snoozed_at: datetime) -> datetime:\n    \"\"\"回傳稍後提醒冷卻期結束時間（UTC）：snoozed_at 轉 UTC 後加 72 小時。\"\"\"\n    _require_aware(snoozed_at, \"snoozed_at\")\n    return snoozed_at.astimezone(timezone.utc) + timedelta(hours=SNOOZE_HOURS)\n\n\ndef daily_summary_send_time(day: date) -> datetime:\n    \"\"\"回傳 day（台灣日期）當天 09:00 Asia/Taipei，即當天 UTC 01:00。\"\"\"\n    if not isinstance(day, date):\n        raise ValueError(\"day 必須是 date\")\n    local = datetime(\n        day.year,\n        day.month,\n        day.day,\n        DAILY_SUMMARY_HOUR_TAIPEI,\n        tzinfo=TAIPEI_TZ,\n    )\n    return local.astimezone(timezone.utc)\n\n\ndef retry_schedule() -> list[int]:\n    \"\"\"回傳每次重試前要等待的分鐘數（相對上一次失敗）：[1, 5, 25]。\"\"\"\n    return list(RETRY_WAIT_MINUTES)\n\n\ndef can_send_more(sent_today: int) -> bool:\n    \"\"\"今天已推送 sent_today 則，是否還能再推（上限 5 則）。\"\"\"\n    return sent_today < DAILY_SEND_LIMIT\n\n\ndef is_admin(user: dict) -> bool:\n    \"\"\"僅當 user[\"role\"] 精確等於 \"ADMIN\" 時為 True；其他一律 False。\"\"\"\n    if not isinstance(user, dict):\n        return False\n    return user.get(\"role\") == ADMIN_ROLE\n\n\ndef dedupe_key(user_id: int, todo_id: int, notify_type: str, due_at: datetime) -> str:\n    \"\"\"回傳防重複推播鍵；due_at 保留於簽名但不參與計算。\"\"\"\n    return f\"{user_id}:{todo_id}:{notify_type}\"\n\n\ndef should_purge(log_created_at: datetime, now: datetime) -> bool:\n    \"\"\"now 時間點是否該清除該推播紀錄：超過 90 天才清除，剛好 90 天保留。\"\"\"\n    _require_aware(log_created_at, \"log_created_at\")\n    _require_aware(now, \"now\")\n    return now - log_created_at > timedelta(days=LOG_RETENTION_DAYS)\n\n\ndef handle_line_error(status: int) -> str:\n    \"\"\"依 LINE API 的 HTTP status 回傳處理方式。\n\n    429 -> \"retry\"；403 -> \"deactivate\"；其他 4xx -> \"drop\"。\n    設計文件僅定義 4xx，其餘狀態（2xx、5xx 等）拋出 ValueError，\n    由呼叫端自行處理。\n    \"\"\"\n    if isinstance(status, bool) or not isinstance(status, int):\n        raise ValueError(\"status 必須是整數\")\n    if status == 429:\n        return \"retry\"\n    if status == 403:\n        return \"deactivate\"\n    if 400 <= status < 500:\n        return \"drop\"\n    raise ValueError(f\"不支援的狀態碼：{status}，僅處理 4xx 錯誤\")\n```",
+ "total_cost_usd": 0.0200107,
+ "duration_ms": 11758,
+ "duration_api_ms": 11974,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5932,
+  "output_tokens": 1900,
+  "output_tokens_details": {
+   "thinking_tokens": 335
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1900,
+    "cache_read_input_tokens": 5932,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 4000,
+   "outputTokens": 27,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0004135,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1900,
+   "cacheReadInputTokens": 5932,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0195972,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 335,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 3588
+}

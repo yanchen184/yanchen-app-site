@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom datetime import date, datetime\nfrom fractions import Fraction\nfrom math import floor\nfrom zoneinfo import ZoneInfo\n\n_TAIPEI = ZoneInfo(\"Asia/Taipei\")\n_MAX_REDEEM = 50\n_EARLY_BIRD_DAYS = 14\n_GROUP_MIN_SIZE = 3\n_GROUP_DISCOUNT = 300\n\n\ndef _to_fraction(value) -> Fraction:\n    \"\"\"Convert int/float/Fraction to an exact Fraction (floats via their repr).\"\"\"\n    if isinstance(value, Fraction):\n        return value\n    if isinstance(value, int):\n        return Fraction(value)\n    return Fraction(str(value))\n\n\ndef _round_half_up(value: Fraction) -> int:\n    \"\"\"Round a Fraction to the nearest integer, halves going up.\"\"\"\n    return floor(value + Fraction(1, 2))\n\n\ndef _early_bird_exact(price: int, signup: date, event: date) -> Fraction:\n    if (event - signup).days >= _EARLY_BIRD_DAYS:\n        return Fraction(price) * Fraction(4, 5)\n    return Fraction(price)\n\n\ndef _group_exact(price: int, group_size: int) -> Fraction:\n    if group_size >= _GROUP_MIN_SIZE:\n        return Fraction(max(price - _GROUP_DISCOUNT, 0))\n    return Fraction(price)\n\n\ndef normalize_code(raw: str) -> str:\n    \"\"\"回傳用來比對的優惠碼字串。（strip 後轉大寫）\"\"\"\n    return raw.strip().upper()\n\n\ndef is_code_valid(expires_on: date, now: datetime) -> bool:\n    \"\"\"now 轉為 Asia/Taipei 後，日期 <= expires_on 即有效。naive 則拋 ValueError。\"\"\"\n    if now.tzinfo is None or now.tzinfo.utcoffset(now) is None:\n        raise ValueError(\"now must be a timezone-aware datetime\")\n    return now.astimezone(_TAIPEI).date() <= expires_on\n\n\ndef early_bird_price(price: int, signup: date, event: date) -> int:\n    \"\"\"(event - signup).days >= 14 時為 8 折，否則原價。\"\"\"\n    return _round_half_up(_early_bird_exact(price, signup, event))\n\n\ndef group_price(price: int, group_size: int) -> int:\n    \"\"\"group_size >= 3 時每人折 300，否則原價。\"\"\"\n    return _round_half_up(_group_exact(price, group_size))\n\n\ndef can_redeem(times_used: int) -> bool:\n    \"\"\"times_used < 50 才可再使用。\"\"\"\n    return times_used < _MAX_REDEEM\n\n\ndef round_price(amount: float) -> int:\n    \"\"\"四捨五入到十位數（個位 5 進位，round half up）；金額不為負。\"\"\"\n    value = _to_fraction(amount)\n    if value <= 0:\n        return 0\n    return floor(value / 10 + Fraction(1, 2)) * 10\n\n\ndef apply_floor(price: int, discounted: float) -> int:\n    \"\"\"折後價不低於原價 50%，結果取整為 int。\"\"\"\n    floor_value = Fraction(price) / 2\n    value = _to_fraction(discounted)\n    if value < floor_value:\n        value = floor_value\n    return round_price(value)\n\n\ndef final_price(price: int, signup: date, event: date, group_size: int) -> int:\n    \"\"\"早鳥與團報擇優（取較低者，不疊加），再套用 50% 下限與取整。\"\"\"\n    early = _early_bird_exact(price, signup, event)\n    group = _group_exact(price, group_size)\n    discounted = min(early, group)\n    return int(apply_floor(price, discounted))\n```",
+ "total_cost_usd": 0.019810100000000004,
+ "duration_ms": 13052,
+ "duration_api_ms": 12773,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 5631,
+  "output_tokens": 1886,
+  "output_tokens_details": {
+   "thinking_tokens": 640
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1886,
+    "cache_read_input_tokens": 5631,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3700,
+   "outputTokens": 26,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00038300000000000004,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1886,
+   "cacheReadInputTokens": 5631,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.019427100000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 640,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 3437
+}

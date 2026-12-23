@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom datetime import datetime, date, timedelta, timezone\n\n_UTC = timezone.utc\n_SNOOZE_HOURS = 48\n_DAILY_LIMIT = 10\n_RETENTION_DAYS = 90\n_RETRY_SCHEDULE = (1, 5, 15)\n_NOTIFY_TYPES = (\"reminder\", \"daily_summary\")\n\n\ndef _to_utc(value: datetime, name: str = \"datetime\") -> datetime:\n    if not isinstance(value, datetime):\n        raise TypeError(f\"{name} must be a datetime\")\n    if value.tzinfo is None or value.tzinfo.utcoffset(value) is None:\n        raise ValueError(f\"{name} must be timezone-aware\")\n    return value.astimezone(_UTC)\n\n\ndef _check_id(value, name: str) -> None:\n    if isinstance(value, bool) or not isinstance(value, int):\n        raise TypeError(f\"{name} must be an int\")\n    if value < 0:\n        raise ValueError(f\"{name} must be non-negative\")\n\n\ndef snooze_until(snoozed_at: datetime) -> datetime:\n    \"\"\"使用者在 snoozed_at 按下稍後提醒，回傳冷卻期結束時間（UTC）。\"\"\"\n    return _to_utc(snoozed_at, \"snoozed_at\") + timedelta(hours=_SNOOZE_HOURS)\n\n\ndef daily_summary_send_time(day: date) -> datetime:\n    \"\"\"回傳 day（業務日）的每日摘要推送時間（UTC）：09:00 UTC+8 = 01:00 UTC。\"\"\"\n    if isinstance(day, datetime) or not isinstance(day, date):\n        raise TypeError(\"day must be a date\")\n    return datetime(day.year, day.month, day.day, 1, 0, tzinfo=_UTC)\n\n\ndef retry_schedule() -> list[int]:\n    \"\"\"每次重試前相對於上一次失敗的等待分鐘數。\"\"\"\n    return list(_RETRY_SCHEDULE)\n\n\ndef can_send_more(sent_today: int) -> bool:\n    \"\"\"今天已推送 sent_today 則，是否還能再推。\"\"\"\n    if isinstance(sent_today, bool) or not isinstance(sent_today, int):\n        raise TypeError(\"sent_today must be an int\")\n    if sent_today < 0:\n        raise ValueError(\"sent_today must be non-negative\")\n    return sent_today < _DAILY_LIMIT\n\n\ndef is_admin(user: dict) -> bool:\n    \"\"\"只看 role 欄位，精確比對 \"ADMIN\"；其餘一律 False（fail closed）。\"\"\"\n    if not isinstance(user, dict):\n        return False\n    role = user.get(\"role\")\n    return isinstance(role, str) and role == \"ADMIN\"\n\n\ndef dedupe_key(user_id: int, todo_id: int, notify_type: str, due_at: datetime) -> str:\n    \"\"\"防重複推播鍵；due_at 為推播基準時間（anchor）。\"\"\"\n    _check_id(user_id, \"user_id\")\n    _check_id(todo_id, \"todo_id\")\n    if not isinstance(notify_type, str):\n        raise TypeError(\"notify_type must be a str\")\n    if notify_type not in _NOTIFY_TYPES:\n        raise ValueError(f\"invalid notify_type: {notify_type!r}\")\n    anchor = _to_utc(due_at, \"due_at\").replace(microsecond=0)\n    return f\"{user_id}|{todo_id}|{notify_type}|{anchor.strftime('%Y-%m-%dT%H:%M:%SZ')}\"\n\n\ndef should_purge(log_created_at: datetime, now: datetime) -> bool:\n    \"\"\"now - log_created_at >= 90 天 即清除；時鐘倒退則不清除。\"\"\"\n    created = _to_utc(log_created_at, \"log_created_at\")\n    current = _to_utc(now, \"now\")\n    return current - created >= timedelta(days=_RETENTION_DAYS)\n\n\ndef handle_line_error(status: int) -> str:\n    \"\"\"依 HTTP status 回傳 \"retry\"、\"deactivate\" 或 \"drop\"。\"\"\"\n    if isinstance(status, bool) or not isinstance(status, int):\n        raise TypeError(\"status must be an int\")\n    if status == 0:\n        return \"retry\"\n    if status in (403, 404):\n        return \"deactivate\"\n    if status == 429 or 500 <= status <= 599:\n        return \"retry\"\n    return \"drop\"\n```",
+ "total_cost_usd": 0.0167509,
+ "duration_ms": 10017,
+ "duration_api_ms": 10377,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 9457,
+  "output_tokens": 1504,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1504,
+    "cache_read_input_tokens": 9457,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 7477,
+   "outputTokens": 27,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0007612,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1504,
+   "cacheReadInputTokens": 9457,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0159897,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 8075
+}

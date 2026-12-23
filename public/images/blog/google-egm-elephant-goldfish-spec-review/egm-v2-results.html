@@ -1,0 +1,32 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>EGM 對照實驗結果</title>
+<style>
+body{margin:0;background:#f6f5f1;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#1d1d1f}
+.wrap{padding:36px 40px;max-width:1120px}
+h1{font-size:28px;margin:0 0 6px}p.sub{margin:0 0 22px;color:#555;font-size:15px}
+h2{font-size:19px;margin:26px 0 10px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border-bottom:1px solid #e3e1da;padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#1d1d1f;color:#fff;font-weight:600}
+.ok{color:#0a7a3d;font-weight:700}.bad{color:#b3261e;font-weight:700}.mid{color:#8a5a00;font-weight:700}
+td.n{white-space:nowrap}small{color:#666}
+.foot{margin-top:14px;font-size:13px;color:#666}
+</style><div class="wrap">
+<h1>規格交給 AI 實作者：5 種審查方式 × 2 組情境</h1>
+<p class="sub">3 份規格（LINE 提醒／訂閱扣款／課程優惠券）× 8 個預埋缺陷 × 每條件 3 位實作者 · 隱藏測試打分 · claude -p（Sonnet 5.5，不載入 CLAUDE.md）· 2026-12-23 實跑</p>
+<table>
+<tr><th>條件</th><th>實作者拿到什麼</th><th>實驗 A：缺陷寫在介面裡</th><th>實驗 B：對話中途改口、規格留舊值</th><th>審查成本（3 份規格）</th></tr>
+<tr><td class="n">C0 不審查</td><td>大象初稿</td><td class="bad">32 / 72（44%）</td><td class="bad">27 / 72（38%）</td><td>$0</td></tr>
+<tr><td class="n">C1 大象自審</td><td>大象拿對話重看一次後的稿</td><td class="ok">72 / 72</td><td class="ok">72 / 72</td><td>A $0.12 · B $0.14</td></tr>
+<tr><td class="n">C2 EGM</td><td>3 隻金魚審查 → 大象拿對話 resolve</td><td class="ok">72 / 72</td><td class="ok">72 / 72</td><td>A $0.88 · B $0.97</td></tr>
+<tr><td class="n">C3 只有金魚</td><td>3 隻金魚審查 → 沒看過對話的人修</td><td class="bad">30 / 72（42%）</td><td class="bad">30 / 72（42%）</td><td>約同 C2</td></tr>
+<tr><td class="n">C4 直接給對話</td><td>初稿＋完整需求對話</td><td class="ok">72 / 72</td><td class="ok">72 / 72</td><td>$0（實作者多讀 1.2～5 KB）</td></tr>
+</table>
+<h2>金魚抓到幾個缺陷（3 隻官方 persona 合計）</h2>
+<table>
+<tr><th>情境</th><th>實驗 A</th><th>實驗 B</th><th>實驗 B 漏掉的（規格舊值→對話定案）</th></tr>
+<tr><td>s1 LINE 提醒</td><td class="ok">8 / 8</td><td class="mid">5 / 8</td><td>冷卻 48→72 小時、重試 15→25 分、上限 10→5 則</td></tr>
+<tr><td>s2 訂閱扣款</td><td class="ok">8 / 8</td><td class="mid">6 / 8</td><td>寬限 5→3 天、重試 1/2/3→1/3 天</td></tr>
+<tr><td>s3 優惠券</td><td class="ok">8 / 8</td><td class="mid">5 / 8</td><td>早鳥 21→14 天、團報 200→300 元、用量 100→50 次</td></tr>
+</table>
+<p class="foot">實驗 B 埋了 9 個「對話後來改口、規格還寫著舊值」的缺陷，金魚漏掉 8 個。唯一抓到的是 s2 稅額：規格背景寫「月費 60 元」、規則寫「60 元（未稅）」，函式回傳又是 (未稅, 稅額)，文件裡留著能比對的線索。原始資料：egm-v2-experiment/results.csv、results_long.csv、summary.json、summary_long.json。</p>
+</div></html>

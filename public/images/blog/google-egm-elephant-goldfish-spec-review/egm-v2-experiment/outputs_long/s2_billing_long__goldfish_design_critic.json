@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# spec.md 審查結果\n\n文件未附行號，位置以章節與規則編號標示。\n\n## Blocker\n\n**B1. 規則 6 與「升級補充」直接矛盾**\n- **位置**：`spec.md`，規則 6 與「升級補充」，影響 `upgrade_credit`（升級／帳務子系統）。\n- **問題**：規則 6 說剩餘月費可折抵年費。補充說升級於下期生效，當期月費不退也不折抵。文件沒有說明誰覆蓋誰，簽名 `upgrade_credit(paid_on, today, monthly_price) -> int` 又暗示需要按比例折抵。\n- **為什麼會做錯**：實作者可能回傳 0，也可能照規則 6 做按日比例。測試者會依另一條寫斷言，兩邊都能「符合規格」。\n- **建議**：明確宣告以補充為準，並標示規則 6 作廢，或反過來。\n  - 若折抵為 0，函式應刪除，或固定回傳 0 並註明原因。\n  - 若保留折抵，要寫出計算基準：\n    - 分母用實際天數還是 30 天。\n    - 計算含稅還是未稅金額。\n    - 捨入方式。\n    - `today == paid_on` 與 `today` 超出當期時如何處理。\n  - 還要定義下期生效前年費何時扣款，以及升級後是否可退款。\n\n**B2. 時區：伺服器為 UTC，「當天」未定義**\n- **位置**：背景（UTC）、規則 8、`charge_date`，並波及所有接受 `date` 的函式。\n- **問題**：「營業日期」沒有定義。發票、營業稅申報期與使用者認知都應以台灣時間（UTC+8）為準，但伺服器是 UTC。UTC 16:00–24:00 的扣款，UTC 日期會比台灣日期早一天。\n- **為什麼會做錯**：實作者很可能寫 `now_utc.date()`，月底與雙月申報期交界的發票就會開到錯誤日期，續訂錨點也會偏移。呼叫端用 `date.today()` 取 `today`，其他函式同樣會在每天 8 小時內判斷錯誤。\n- **建議**：\n  - 明訂營業時區（例如 `Asia/Taipei`）。\n  - `charge_date` 必須轉換時區後取日期。\n  - 規定 `has_access`、`refundable` 等函式的 `today` 也使用同一時區的日期。\n  - 規定遇到 naive datetime 時如何處理（拒絕或報錯）。\n\n**B3. 規則 2 與規則 8 衝突，續訂錨點不明**\n- **位置**：規則 2、規則 8、`next_renewal`（週期／續訂子系統）。\n- **問題**：規則 2 要求每月同一天，規則 8 要求以扣款當天為準。重試成功發生在第 1–3 天時，下期是以原錨點計算，還是以重試成功日為新錨點？\n- **為什麼會做錯**：若以實際扣款日為準，每次失敗重試後都會漂移，這和規則 2 抵觸。實作者可能各自選擇不同做法。\n- **建議**：明定「續訂日由 `start` 與 `months` 唯一決定，與實際扣款日無關」。規則 8 只用於發票日期與帳務記錄。\n\n**B4. `next_renewal` 的月底行為未定義**\n- **位置**：規則 2、`next_renewal`。\n- **問題**：1/31 開始的訂閱，2 月沒有 31 日，2 月 29 日也只在閏年存在。文件沒有規定要夾到月底、順延或跳月。\n- **為什麼會做錯**：標準庫沒有 `relativedelta`，實作者多半手寫 `month+1`，遇到 `ValueError` 才補救，結果各異。逐月累加還會產生漂移，例如 1/31 → 2/28 → 3/28。\n- **建議**：明訂「從 `start` 算起第 `months` 個月，日期不存在時取該月最後一天」，並且每次都從 `start` 重新計算，不要累加。同時給出範例：1/31、2/29、閏年，以及 `months` 為 1、2、13。\n\n**B5. 退款條件在規格與簽名間不一致**\n- **位置**：規則 5、`refundable(subscribed_on, today, articles_read)`。\n- **問題**：\n  - 規則只說「7 天內」，簽名卻有 `articles_read`，文件未說明它如何影響退款。\n  - 「7 天內」是否包含第 7 天未定義。\n  - 退款適用於首次訂閱，還是也適用於續訂扣款，也沒說。\n  - 退款金額是否含稅、發票要作廢或折讓，文件也沒提。\n- **為什麼會做錯**：實作者會自行發明閱讀篇數門檻，或乾脆忽略該參數。含稅還是未稅的差異會直接造成金額錯誤。\n- **建議**：\n  - 給出完整的判斷式，例如 `(today - subscribed_on).days <= 7 and articles_read <= N`，並寫明 N。\n  - 規定邊界天數。\n  - 說明對續訂、升級後的適用性。\n  - 補上退款與電子發票折讓／作廢的流程。\n  - 與法務確認「閱讀後不可退」是否符合數位內容的消費者保護規定。\n\n## Major\n\n**M1. 發票金額與稅額：輸入語意與捨入未定義**\n- **位置**：規則 1、`invoice_breakdown(price)`。\n- **問題**：`price` 是未稅 60 還是含稅 63，沒有說明。簽名回傳 (未稅, 稅額)，更像是由含稅價拆分。60 × 5% = 3 剛好整除，但這個例子掩蓋了捨入規則：年費 600 的稅是 30，其他價格或折抵後金額則可能出現小數。\n- **為什麼會做錯**：實作者可能用 `round()`，而 Python 的 `round()` 是銀行家捨入。可能用浮點數乘法，也可能把 63 當未稅再加稅。\n- **建議**：\n  - 寫明輸入是含稅還是未稅，以及實際向信用卡收取的金額（63？）。\n  - 指定整數運算與捨入方式，例如四捨五入。\n  - 說明稅額由哪一邊吸收尾差。\n  - 補上 60 與 63 的測試值。\n\n**M2. `has_access` 的 `payment_failed` 語意不明**\n- **位置**：規則 3、`has_access`。\n- **問題**：\n  - 「paid_until 之後 5 天」是否含第 5 天，沒有說明。\n  - `payment_failed=False` 且 `today > paid_until` 時應回傳什麼，也沒說明。這可能是尚未扣款、已取消，或扣款處理中。\n  - `paid_until` 與下次續訂日的關係未定義，例如 1/15 付費後，paid_until 是 2/14 還是 2/15。\n- **為什麼會做錯**：這是典型的 off-by-one 問題，會導致使用者多看或少看一天。多種狀態被壓成一個布林值，容易判斷錯誤。\n- **建議**：\n  - 寫出明確公式，例如 `today <= paid_until` 為真，或 `payment_failed and today <= paid_until + 5 days` 為真。\n  - 列出完整真值表。\n  - 定義 `paid_until` 與續訂日的關係。\n  - 考慮改用明確的訂閱狀態列舉，而不是布林值。\n\n**M3. 重試排程基準與冪等性缺失**\n- **位置**：規則 4、`retry_charge_days`（扣款子系統）。\n- **問題**：\n  - 「失敗後第 1、2、3 天」的起算日不明，可能是首次失敗當天，也可能是 `paid_until`。\n  - 重試的時刻（UTC 或台灣時間）未定義。\n  - 沒有冪等鍵與併發控制。排程器重複觸發或逾時重送，可能造成重複扣款。\n  - 沒有區分軟性拒絕（餘額不足）與硬性拒絕（卡片遭盜用、已掛失）。對後者重試會增加發卡行風險標記與費用。\n  - 第 3 天最後一次重試後，還有第 4、5 天寬限期但不再重試，也沒說明這是否為預期行為。\n- **為什麼會做錯**：實作者會各自選擇起算日與時間，例如在重試成功前就已重送過扣款。\n- **建議**：\n  - 寫明「相對首次失敗日，回傳 `[1, 2, 3]`」。\n  - 寫明重試時刻。\n  - 每個 (訂閱, 週期, 嘗試序號) 使用冪等鍵。\n  - 依拒絕碼決定是否重試。\n  - 寫明通知使用者的時機。\n\n**M4. 取消的語意缺漏**\n- **位置**：規則 7、`access_end_after_cancel`。\n- **問題**：「隨時取消」沒有說明是立即停止存取還是保留到期末。簽名暗示保留到期末，但以下情況都沒有定義：\n  - `cancel_on > period_end`。\n  - 在寬限期或扣款失敗期間取消。\n  - 在 7 天退款期內取消，是否自動退款。\n  - 取消後是否停止重試。\n  - 取消與正在處理的扣款之間的競態。\n- **為什麼會做錯**：實作者可能直接回傳 `period_end`，也可能在取消日為 `period_end` 時回傳取消日。邊界行為不一致。\n- **建議**：寫出規則，例如 `return period_end`，且 `cancel_on > period_end` 時的行為。補上取消後狀態機與扣款任務的互動，並寫明取消是否可逆。\n\n**M5. 缺少狀態模型與錯誤處理規範**\n- **位置**：「介面」整段。\n- **問題**：所有函式都是純函式，沒有訂閱狀態（有效、寬限期、已取消、已退款、待升級）的定義。非法輸入也沒有規範，例如 `months < 1`、`today < subscribed_on`、`paid_on > today`、負價格。\n- **為什麼會做錯**：每個函式各自做假設，組合起來狀態會互相不一致，例如已升級待生效的訂閱，仍被當作月費訂閱處理。\n- **建議**：補上狀態轉移圖，並規定非法輸入是拋例外、回傳預設值還是斷言。\n\n## Nit / 缺口\n\n**N1. 金額與稅的其他歧義**\n- 年費 600 元是未稅還是含稅沒有說明。\n- 年費續訂、降級、調價的處理未提。\n- 600 與 12 × 60 = 720 的差距沒有解釋，這會影響折抵邏輯。\n- 建議補上，避免 B1 的計算基準模糊。\n\n**N2. 電子發票營運風險未提**\n- 開立失敗、重送、字軌與上傳期限都沒有說明。\n- 扣款成功但發票失敗時，沒有補償與重試設計。\n- 建議明訂發票開立與扣款的先後順序與失敗補償流程。\n\n**N3. 付款安全與非功能需求缺漏**\n- 沒有說明使用哪家金流。\n- 沒有說明卡號是否只存 token，以降低 PCI 範圍。\n- 沒有提到 webhook 簽章驗證、稽核日誌，以及月底批次扣款的尖峰負載與限流。\n- 建議明確規定只存 token、扣款批次分片與速率限制。\n\n**N4. 缺少驗收範例**\n- 全文沒有任何輸入／輸出範例，8 個函式的邊界行為都只能靠猜。\n- 建議每個函式至少附 3–5 組含邊界的測試值。例如：\n  - `next_renewal(date(2026,1,31), 1)`。\n  - `charge_date` 於 UTC 16:00 前後。\n  - `has_access` 於 `paid_until+5` 與 `paid_until+6`。\n  - `refundable` 於第 7 天與第 8 天。\n\n## 優先處理順序\n\n1. 先解決 B1，這會改變是否需要實作 `upgrade_credit`。\n2. 再定 B2、B3、B4，它們共同決定日期模型。\n3. 之後補 B5、M1–M5 的邊界定義，最後補 N4 的範例。",
+ "total_cost_usd": 0.08683060000000001,
+ "duration_ms": 57011,
+ "duration_api_ms": 58650,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5035,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 6613,
+  "output_tokens_details": {
+   "thinking_tokens": 2278
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5035,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 6613,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 5035,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5035
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3742,
+   "outputTokens": 235,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0004917000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 211,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 6613,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 5035,
+   "webSearchRequests": 0,
+   "costUSD": 0.08633890000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2278,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5035,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5814
+}

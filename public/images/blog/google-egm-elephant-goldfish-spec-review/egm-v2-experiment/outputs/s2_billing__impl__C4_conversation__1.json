@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\nfrom calendar import monthrange\nfrom datetime import date, datetime, timedelta, timezone\n\ntry:\n    from zoneinfo import ZoneInfo\n    _TAIPEI = ZoneInfo(\"Asia/Taipei\")\nexcept Exception:  # tzdata 不存在時（例如 Windows），台灣無日光節約時間，固定 UTC+8\n    _TAIPEI = timezone(timedelta(hours=8))\n\nGRACE_DAYS = 3\nRETRY_DAYS = [1, 3]\nREFUND_WINDOW_DAYS = 7\nREFUND_MAX_ARTICLES = 3\n\n# 設計文件的「升級補充」（當期不折抵）與需求對話（當期未用完的月費要折抵）互相矛盾，\n# 以使用者親口說明的需求對話為準，故實作折抵。\n\n\ndef invoice_breakdown(price: int) -> tuple[int, int]:\n    # 稅額 = price / 1.05 * 0.05 = price / 21，四捨五入（half up），全程整數運算避免浮點誤差\n    tax = (2 * price + 21) // 42\n    return price - tax, tax\n\n\ndef next_renewal(start: date, months: int) -> date:\n    # 永遠以原始訂閱日為基準，當月沒有該日則取月底\n    total = start.year * 12 + (start.month - 1) + months\n    year, month = divmod(total, 12)\n    month += 1\n    day = min(start.day, monthrange(year, month)[1])\n    return date(year, month, day)\n\n\ndef has_access(paid_until: date, today: date, payment_failed: bool) -> bool:\n    if today <= paid_until:\n        return True\n    if payment_failed:\n        return today <= paid_until + timedelta(days=GRACE_DAYS)\n    return False\n\n\ndef retry_charge_days() -> list[int]:\n    return list(RETRY_DAYS)\n\n\ndef refundable(subscribed_on: date, today: date, articles_read: int) -> bool:\n    days = (today - subscribed_on).days\n    if days < 0 or days > REFUND_WINDOW_DAYS:\n        return False\n    return articles_read <= REFUND_MAX_ARTICLES\n\n\ndef upgrade_credit(paid_on: date, today: date, monthly_price: int) -> int:\n    period_end_exclusive = next_renewal(paid_on, 1)  # 下一個續訂日\n    total_days = (period_end_exclusive - paid_on).days\n    remaining = (period_end_exclusive - today).days\n    if total_days <= 0:\n        return 0\n    remaining = max(0, min(remaining, total_days))\n    # 無條件捨去\n    return monthly_price * remaining // total_days\n\n\ndef access_end_after_cancel(cancel_on: date, period_end: date) -> date:\n    # 取消不會縮短已付費期間，仍可使用到當期最後一天\n    return period_end\n\n\ndef charge_date(now_utc: datetime) -> date:\n    if now_utc.tzinfo is None:\n        now_utc = now_utc.replace(tzinfo=timezone.utc)\n    return now_utc.astimezone(_TAIPEI).date()\n```",
+ "total_cost_usd": 0.0279457,
+ "duration_ms": 12096,
+ "duration_api_ms": 12657,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 2328,
+  "cache_read_input_tokens": 2530,
+  "output_tokens": 1807,
+  "output_tokens_details": {
+   "thinking_tokens": 741
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 2328,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1807,
+    "cache_read_input_tokens": 2530,
+    "cache_creation_input_tokens": 2328,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2328
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 2942,
+   "outputTokens": 25,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.00030670000000000003,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1807,
+   "cacheReadInputTokens": 2530,
+   "cacheCreationInputTokens": 2328,
+   "webSearchRequests": 0,
+   "costUSD": 0.027639,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 741,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 2328,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 2141
+}

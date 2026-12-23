@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# 審查結果：`spec.md`（reminders.py 設計文件）\n\n文件沒有行號，位置以章節與條目標示。\n\n## Blocker\n\n**1. 功能需求 #1／`snooze_until` — 起算點與「同一則提醒」未定義**\n- 問題：「48 小時」是以絕對時間（`snoozed_at + timedelta(hours=48)`）計算，還是以本地日曆計算（2 天）？文件沒說明。「冷卻期內不再推送同一則提醒」也沒有說明冷卻期結束後的行為：是補推一次，還是當作沒發生？如果待辦在冷卻期內就到期了，是否仍要提醒？\n- 後果：實作者必須自行決定。若因伺服器為 UTC、使用者在有 DST 的時區而用日曆日加法，結果可能差 1 小時。簽名只收 `snoozed_at`，無法表達「同一則提醒」，冷卻期的狀態要存在哪裡也沒說。\n- 需補充：明確寫 `snoozed_at.astimezone(UTC) + timedelta(hours=48)`，並說明冷卻結束後的行為與到期衝突的處理。\n\n**2. 功能需求 #2／`daily_summary_send_time` — 「早上 9 點」是哪個時區**\n- 問題：伺服器是 UTC，但使用者在哪個時區沒說。是 UTC 9:00？台灣時間 9:00（= UTC 01:00）？還是每位使用者各自的時區？函式簽名只收 `day: date`，沒有時區參數，暗示全域單一時區，但沒寫明。\n- 後果：實作者最可能直接回傳 UTC 09:00，這對台灣使用者其實是下午 5 點。`day` 本身也是哪個時區的日期，並不明確。\n- 需補充：指定固定時區（例如 `Asia/Taipei`，並說明 `zoneinfo` 在 Windows 上需要 `tzdata`，而「只用標準函式庫」的限制是否容許它），以及回傳值如何轉成 UTC。\n\n**3. `dedupe_key` — 鍵的組成與格式未定義**\n- 問題：#6 只說「避免重複推播」。鍵由哪些欄位組成、`due_at` 要正規化成什麼格式（UTC ISO？精度到秒還是分？）、`notify_type` 的合法值有哪些、分隔符號是什麼、是否雜湊，全都沒寫。「鍵相同只能推一次」的儲存位置與 TTL 也沒有。\n- 後果：同一個 `due_at` 以不同時區表示（`+08:00` 與 `Z`）若直接字串化，會產出不同的鍵，導致重複推播。重試是否沿用同一個鍵也沒說。每日摘要沒有 `todo_id`，要傳什麼也不清楚。\n- 需補充：鍵格式（如 `f\"{user_id}:{todo_id}:{notify_type}:{due_at.astimezone(UTC).isoformat()}\"`）、`notify_type` 列舉值、摘要類型的 `todo_id` 約定。\n\n**4. `should_purge` — 完全沒有需求支撐**\n- 問題：功能需求裡沒有任何保留期限的描述，但介面有這個函式。保留天數、邊界是 `>` 還是 `>=`，都沒有。\n- 後果：實作者只能憑空決定天數，這是產品／合規決策（個資保存）。\n- 需補充：保留天數與邊界條件，或刪除此函式。\n\n## Major\n\n**5. 功能需求 #4／`can_send_more` — 「每日」與計數範圍**\n- 問題：「每日」是哪個時區的一天？簽名只收 `sent_today`，所以重置邊界必須由呼叫端處理，但文件沒說。邊界值：`sent_today < 10` 還是 `<= 10`？「推送」是否包含每日摘要與重試？失敗的嘗試算不算？\n- 後果：`sent_today == 10` 時的行為有 off-by-one 風險。重試是否消耗額度，會直接影響 #3 的行為。\n\n**6. 功能需求 #3／`retry_schedule` — 語意不清**\n- 問題：「重試 3 次，分別等待 1、5、15 分鐘」，所以回傳 `[1, 5, 15]`，但這是我推論出來的，文件沒有明講。等待是從上次失敗時算起，還是從原始時間算起（累計）？哪些錯誤才重試（與 #7 的 `handle_line_error` 如何互動）？重試期間若跨過冷卻或每日上限怎麼辦？\n- 需補充：明確回傳值 `[1, 5, 15]` 與「相對於上一次失敗」的語意。\n\n**7. 功能需求 #7／`handle_line_error` — 狀態碼對照表缺漏**\n- 問題：「適當處理」不是規格。回傳值只有三種，但各狀態碼對應哪一種沒定義。至少要決定：400、401、403、404、409、429、5xx、網路逾時（沒有 status）、200 以外的 2xx、未列出的狀態碼。哪些代表使用者封鎖了 bot（需要 `deactivate`）？429 是否要遵守 `Retry-After`？\n- 後果：這是純粹的設計決策，實作者會隨意猜測，且錯誤的 `deactivate` 會讓使用者永久收不到通知。\n- 需補充：完整的狀態碼→動作對照表與預設值。\n\n**8. 功能需求 #5／`is_admin` — 判斷依據與大小寫**\n- 問題：範例是 `\"role\": \"USER\"`，但管理員的值是 `\"ADMIN\"`、`\"admin\"` 還是其他？是否區分大小寫？`role` 缺失或為 `None` 時要回傳什麼？`email` 欄位在這裡是否有用（例如網域判斷）？範例中有出現卻沒有說明。\n- 後果：安全相關。若實作者用 email 網域判斷，會造成權限提升漏洞。\n- 另外：「查看所有使用者的推播紀錄」沒有對應的介面，沒說明這個功能要在哪裡實作、是否在本模組範圍內。\n\n**9. 介面通則 — tz-aware 的輸入驗證**\n- 問題：文件說所有 datetime 都是 tz-aware，但沒說收到 naive datetime 時要拋出什麼例外，還是直接信任。`snooze_until` 與 `daily_summary_send_time` 的回傳要求是 UTC，但沒指明要 `timezone.utc` 還是 `ZoneInfo(\"UTC\")`，這會影響相等比較與測試斷言。\n\n## Nit\n\n**10. `should_purge`／`snooze_until` 的邊界與測試**：文件沒有任何範例輸入輸出或測試斷言（例如 DST 切換日、`sent_today=10`、`sent_today=9`、跨日邊界）。建議每個函式附上至少 2–3 組期望值。\n\n**11. 背景段落**：「到期前推一則提醒」沒有說明提前多久，也沒有對應的函式。這不影響上述函式的簽名，但實作者會問「提醒時間點由誰算」。\n\n**12. `notify_type` 的型別**：`str` 而不是 `Enum` 或 `Literal`，拼寫錯誤不會被發現。\n\n**13. 缺少非功能性描述**：沒說明儲存位置（`dedupe` 與每日計數需要持久化）、並行處理時的競態（兩個 worker 同時檢查 `can_send_more`）。\n\n## 總結\n\n8 個函式中，只有 `retry_schedule` 與 `can_send_more` 勉強可以直接實作（且仍有邊界問題）。`daily_summary_send_time`、`dedupe_key`、`should_purge`、`handle_line_error` 目前都需要實作者自行做設計決策，應退回補完後再進入實作。",
+ "total_cost_usd": 0.048375800000000004,
+ "duration_ms": 24238,
+ "duration_api_ms": 25899,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5045,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 2762,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5045,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 2762,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 5045,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5045
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3754,
+   "outputTokens": 263,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005069,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 241,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 2762,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 5045,
+   "webSearchRequests": 0,
+   "costUSD": 0.047868900000000006,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5045,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5904
+}

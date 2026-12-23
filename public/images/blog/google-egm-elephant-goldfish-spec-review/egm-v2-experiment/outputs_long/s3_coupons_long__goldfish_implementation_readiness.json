@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# 審查結果：spec.md（課程報名優惠計價模組 coupons.py）\n\n貼上的全文沒有行號，以下位置以章節與規則編號標示。\n\n## Blocker\n\n**1. 規則 5 與「補充」直接矛盾**\n- 位置：`spec.md`（規則 §5、補充 §）→ `final_price`\n- 問題：規則 5 說早鳥與團報可合併，補充卻說同一筆只能套用一種優惠，由系統選擇。\n- 後果：實作者無法決定 `final_price` 是疊加還是擇一，兩種寫法都能找到文字依據，測試也會互相打架。\n- 需補：明確刪除其中一條，或界定適用範圍（例如「早鳥+團報可疊加，但不得與優惠碼並用」）。\n\n**2. 「系統替客人選擇」沒有選擇準則**\n- 位置：補充 §\n- 問題：未說明選擇標準（最低價？最大折扣金額？）、同價時的 tie-breaker，也沒說優惠碼是否算「一種優惠」。\n- 後果：實作者必須自行設計策略。若系統選了早鳥而沒用優惠碼，該優惠碼的使用次數是否被消耗，也沒有定義。\n\n**3. 優惠碼本身的折扣內容完全未定義**\n- 位置：規則 §1、§2、§6；介面區\n- 問題：規則只談存在、到期、次數，沒說優惠碼折多少（固定金額、百分比，或每碼不同）。優惠碼清單的來源（dict、DB、設定檔）也沒說，介面沒有查詢函式。`final_price(price, signup, event, group_size)` 也沒有 code、`times_used`、`now` 參數。\n- 後果：優惠碼無法接進計價流程，`final_price` 的簽章必須由實作者自行發明或擴充。\n\n**4. 折扣合併順序未定義**\n- 位置：規則 §3、§4、§5 → `final_price`\n- 問題：若可合併，`price*0.8-200` 與 `(price-200)*0.8` 結果不同，文件沒指定。\n- 範例：price=1000 時，前者得 600，後者得 640。\n\n**5. 最低價限制完全沒有數值**\n- 位置：規則 §7 → `apply_floor(price, discounted)`\n- 問題：沒說下限是固定金額、原價的某個比例，還是成本。簽章只有 `price` 與 `discounted`，沒有成本或下限參數。\n- 後果：`apply_floor` 無法實作而不自行決定常數。它在流程中的位置（取整前或取整後、每項折扣後或最終後）也未說明。\n\n**6. 取整方式未定義**\n- 位置：規則 §8 → `round_price(amount: float)`\n- 問題：沒說四捨五入、無條件捨去或進位。Python 內建 `round()` 是銀行家捨入（`round(0.5)==0`），實作者很容易誤用。\n- 風險：`price*0.8` 用 float 會有精度問題，例如 `x.5` 邊界。簽章限定 float，卻沒說可否改用 `Decimal` 或整數運算。\n- 另一缺口：取整是每個折扣步驟各做一次，還是只在最後做，文件沒說。\n\n**7. `is_code_valid` 的到期邊界與時區**\n- 位置：規則 §2、背景（UTC）→ `is_code_valid(expires_on: date, now: datetime)`\n- 問題：「到期日前有效」不明確，到期日當天算不算有效？`expires_on` 是 date，卻要與 tz-aware 的 `now` 比較，沒說「到期日」該用哪個時區的哪個時刻截止（當地 23:59:59？UTC 00:00？）。\n- 後果：背景只寫「伺服器為 UTC」，沒說業務時區（推測是台灣）。UTC 與 UTC+8 之間會有 8 小時的邊界差，直接影響使用者能否用碼。\n\n## Major\n\n**8. `normalize_code` 沒有任何規則**\n- 位置：規則 §1 → `normalize_code`\n- 問題：docstring 只說「回傳用來比對的字串」。大小寫、前後空白、全形與半形（NFKC）、連字號、空字串處理，都沒定義。\n- 後果：每個實作者的正規化結果不同，使用者輸入 `\" abc-1 \"` 能否命中完全看運氣。\n\n**9. 使用次數上限的語意與一致性**\n- 位置：規則 §6 → `can_redeem(times_used)`\n- 問題：「最多 100 次」應為 `times_used < 100`，但文件沒明說。上限寫死 100 還是依碼設定也不清楚。\n- 缺口：沒說何時才算「使用」（送出報名或付款成功）、取消與退款是否歸還次數、並發報名時如何避免超賣。`can_redeem` 是純函式，無法處理並發。\n\n**10. 早鳥邊界與日期來源**\n- 位置：規則 §3 → `early_bird_price`\n- 問題：「前 21 天（含）」應解讀為 `(event - signup).days >= 21`，但文件沒寫公式。`signup` 這個 date 是用哪個時區換算的也沒說（UTC 日期可能與台灣日期差一天）。`signup > event` 時如何處理也未定義。\n- 後果：8 折乘法的取整規則見第 6 點，但 `early_bird_price` 回傳 int，這裡是否在函式內取整、是否套用 `apply_floor`，都沒說。\n\n**11. 團報語意與輸入防護**\n- 位置：規則 §4 → `group_price`\n- 問題：只說 `group_size >= 3` 時每人折 200，但 `price < 200` 會得到負價，未說明是否套用最低價。`group_size <= 0` 該回原價還是拋例外，也沒定義。\n\n**12. 錯誤處理策略完全缺席**\n- 位置：介面區（全部函式）\n- 問題：沒有定義非法輸入（負價、`group_size<1`、naive datetime、`signup>event`）該 `raise ValueError` 還是回傳預設值。\n- 後果：這是實作者最常自行拍板的設計決策，不同函式可能各自選不同策略。\n\n**13. 函式之間的呼叫順序與職責**\n- 位置：介面區 → `final_price`\n- 問題：`final_price` 的 docstring 只有一句話，沒寫它如何組合 `early_bird_price`、`group_price`、`apply_floor`、`round_price`。這四個函式都各自回傳 int 或 float，誰負責取整、誰負責套最低價，邊界不清。\n- 另外：「最終每人價格」在團報情境下，各人金額是否會因取整而不一致，也沒說。\n\n**14. 缺少驗收範例與測試要求**\n- 位置：全文\n- 問題：沒有任何輸入輸出範例、邊界案例（剛好 21 天、剛好 3 人、到期日當天、第 100 次與第 101 次），也沒有測試檔案與框架（`unittest` 或 `pytest`）的要求，只有「只用標準函式庫」。\n- 後果：實作者無法自我驗證，審查者也沒有共同的判準。\n\n## Nit\n\n**15. 貨幣與單位未標明**：價格為 int，推測是新台幣整數元，但沒寫明，也沒說明分、角是否存在。\n\n**16. 「8 折」措辭**：在中文語境是 ×0.8，但文件沒寫乘數，建議直接寫「價格 × 0.8」以免被誤讀為折 8%。\n\n**17. 檔案與模組層級資訊缺失**：沒有檔案變更清單（只有 `coupons.py`？測試放哪？），常數（21、200、100、0.8）是否應集中成具名常數也沒說。\n\n## 結論\n\n目前此文件不能直接開工。Blocker 1–7 都涉及業務決策，實作者只能猜，建議先由文件作者補齊以下決策：\n- 合併或擇一的規則與順序。\n- 優惠碼的折扣定義。\n- 最低價與取整的具體數值或規則。\n- 時區與到期日的邊界。\n\n補完後，再為每個函式加上 2–3 個輸入輸出範例。",
+ "total_cost_usd": 0.06528610000000001,
+ "duration_ms": 38802,
+ "duration_api_ms": 40406,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 4903,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 4512,
+  "output_tokens_details": {
+   "thinking_tokens": 1639
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 4903,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 4512,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 4903,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4903
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3612,
+   "outputTokens": 248,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0004852000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 222,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 4512,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 4903,
+   "webSearchRequests": 0,
+   "costUSD": 0.06480090000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1639,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 4903,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5742
+}

@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# spec.md 審查結果\n\n這份文件是貼上的全文,沒有行號,位置以章節與需求編號標示。\n\n## Blocker\n\n**1. 「早上 9 點」沒有時區定義**\n- 位置:功能需求 2、`daily_summary_send_time(day)`、背景「伺服器時區為 UTC」\n- 問題:文件只說伺服器是 UTC,沒說「9 點」是誰的 9 點。函式只有 `day: date`,沒有使用者時區參數,`day` 是 UTC 日期還是使用者當地日期也沒說。\n- 實作者會怎麼做錯:最直覺的寫法是回傳 `day 09:00 UTC`,對台灣使用者就變成當地 17:00。若改成 UTC+8,則回傳的是前一天的 UTC 日期,`day` 要對哪一天又會再錯一次。\n- 建議:明定「依使用者時區」或「固定 Asia/Taipei」。若依使用者,簽名要加 `tz: ZoneInfo`,並補上 `day` 的語意與跨 UTC 日界的測試案例。\n\n**2. 去重鍵與「稍後提醒」互相矛盾**\n- 位置:需求 1 與 6、`dedupe_key`\n- 問題:`dedupe_key` 的輸入是 `(user_id, todo_id, notify_type, due_at)`,不含 snooze 次數或預定推送時間。「鍵相同代表同一則推播,只能推一次」,所以冷卻結束後要再提醒時,鍵與第一次完全相同,會被擋掉,稍後提醒等於永遠不再提醒。\n- 同樣地,每日摘要若沿用這組參數,每天的鍵都一樣,只會推第一天。\n- 實作者會怎麼做錯:照字面實作,功能 1 或功能 2 必有一個壞掉。或者為了讓測試通過,自行把時間戳塞進鍵,去重就失效。\n- 建議:明確定義「一則推播」的身分,例如把 `scheduled_for` 或 `snooze_seq` 納入鍵。每日摘要要有專屬鍵(例如 `user_id + 日期`),`todo_id` 與 `due_at` 對它沒有意義。\n\n**3. 「到期前」提前多久完全沒有規格**\n- 位置:背景、整份介面\n- 問題:核心功能是「到期前推一則提醒」,但沒有提前量(30 分鐘還是 1 天?),也沒有計算提醒時間的函式。\n- 實作者會怎麼做錯:自行假設一個數字,或整段排程邏輯由實作者自創,與 snooze、10 則上限、去重的互動全無依據。\n- 建議:補上提前量(可否由使用者設定)、`reminder_time(due_at)` 介面,以及待辦在冷卻期內就到期時的處理方式(見 #5)。\n\n**4. 沒有「誰觸發、怎麼排程」的架構,也沒有並行安全性**\n- 位置:整份文件,模組名稱 `reminders.py`\n- 問題:所有介面都是純函式,沒有排程器、佇列、狀態儲存與多實例的描述。去重和「每日 10 則」都是「先檢查、再推送、再記錄」的流程,多個 worker 或排程重疊時會有 check-then-act 競態。\n- 實作者會怎麼做錯:用記憶體 dict 或「先查再寫」實作去重與計數,多實例或重啟後重複推播、超過上限。推送成功但回應逾時的情境也無從判斷,重試時就是重複推播。\n- 建議:明定儲存層,去重用唯一約束或原子性的 insert-if-absent,並寫清楚「先標記再推送」或「先推送再標記」的語意與失敗補償。LINE push API 若有 retry key / 冪等機制,應納入並請實作者確認。\n\n## Major\n\n**5. 「同一則提醒」與冷卻期邊界未定義**\n- 位置:需求 1、`snooze_until`\n- 問題:\n  - 48 小時是絕對的 `timedelta(hours=48)`,還是「兩個日曆日」,沒有說。\n  - 冷卻期是否也擋每日摘要?\n  - 冷卻期內再按一次是重置還是延長?\n  - 恰好等於冷卻結束時刻能否推送?\n  - 待辦的到期時間早於冷卻結束時,是永遠不提醒、到期後補推,還是提前結束冷卻?\n  - 輸入不是 UTC 時區時,是否要轉換?\n- 為什麼會做錯:每個點都有兩種合理實作,測試很可能各寫各的。\n- 建議:寫出決策表和邊界案例。\n\n**6. 「每日 10 則」的「日」、計數口徑與超額策略未定義**\n- 位置:需求 4、`can_send_more`\n- 問題:\n  - 「每日」是 UTC 日還是使用者當地日?\n  - `sent_today` 只算成功推送,還是含重試與失敗?\n  - 每日摘要算不算?\n  - `sent_today == 10` 時是 `< 10` 還是 `<= 10`?\n  - 負數輸入怎麼處理?\n  - 超額後被丟棄的提醒是否補推、補到隔天,還是永遠消失?到期提醒與摘要有無優先順序?\n- 為什麼會做錯:實作者可能出現 off-by-one,或讓摘要先吃光額度,導致重要的到期提醒被靜默丟棄。\n- 建議:定義日界線、計數口徑、優先順序與超額時的行為(合併成一則、延後或丟棄並記錄)。\n\n**7. 重試語意含糊,且與 10 則上限、去重、錯誤處理互動未說明**\n- 位置:需求 3、`retry_schedule`\n- 問題:\n  - 「重試 3 次」代表總共嘗試 4 次,這點沒寫明。\n  - [1, 5, 15] 是相對於上次失敗的間隔,還是從第一次失敗起算的累計時間?\n  - 重試是否算入每日上限?\n  - 重試等待跨過日界或冷卻期時怎麼處理?\n  - 全部失敗後的狀態(死信、告警)也沒說。\n  - 沒有 jitter,大量失敗(如 LINE 故障)時所有請求會在同一分鐘再次湧入。\n- 建議:補上明確定義、jitter、終態與告警。\n\n**8. LINE 錯誤處理幾乎等於空白**\n- 位置:需求 7、`handle_line_error`\n- 問題:\n  - 「適當處理」不是需求。沒有任何 status 到 `retry`、`deactivate`、`drop` 的對應表。\n  - 429 在「暫時限流」與「額度用完」時處理應不同,後者重試無益。\n  - 401/403 可能是我方 token 設定問題,不該停用使用者。\n  - `deactivate` 的對象(使用者的推送訂閱?我方 token?)沒定義。\n  - 逾時或連線錯誤根本沒有 HTTP status。\n  - 2xx 與重複請求被視為已受理的情況(如 409)也沒說。\n  - 回傳型別是裸字串,打錯字不會被發現。\n- 為什麼會做錯:實作者會自己猜對應表。最危險的是把 5xx 或設定錯誤當成 `deactivate`,大量使用者被誤停用。\n- 建議:給完整的 status 對應表(含未知 status 的預設值)、`deactivate` 的語意,並改用 `Enum` 或 `Literal`。\n\n**9. 去重鍵的格式與正規化未定義**\n- 位置:`dedupe_key`\n- 問題:\n  - `due_at` 是 tz-aware,同一瞬間在 +08:00 和 UTC 下的字串不同,必須先轉成 UTC。\n  - 微秒精度是否保留?\n  - 欄位串接沒有分隔符時會碰撞,如 `(1, 23)` 與 `(12, 3)`。\n  - `notify_type` 的合法值也沒有列舉。\n  - 待辦被改期(`due_at` 改變)時,鍵改變,是否允許再提醒一次?\n- 建議:明定格式,例如 UTC ISO 秒級精度,並用固定分隔符或雜湊。列舉 `notify_type` 並寫出改期時的預期行為。\n\n**10. 清除策略(purge)完全沒有需求依據**\n- 位置:`should_purge`,功能需求中無對應項目\n- 問題:\n  - 保留期限沒給,邊界(恰好等於期限)也沒給。\n  - 紀錄一旦清除,去重鍵與「今日已推送數」若依賴這張表,就會失效而重複推播。\n  - 與管理員查看紀錄(需求 5)的可見期間也沒有對齊。\n  - 沒有交代個資與合規角度的理由。\n- 為什麼會做錯:實作者必須自己編一個天數,通常是錯的。\n- 建議:補上保留期限與依據、清除與去重 TTL、計數來源的關係。\n\n**11. 管理員權限規格不足,且有個資風險**\n- 位置:需求 5、`is_admin`\n- 問題:\n  - 角色值只有範例 `\"USER\"`,管理員字串是 `\"ADMIN\"`、`\"admin\"` 還是還有 `\"SUPER_ADMIN\"`,沒有說。\n  - 範例帶有 `email` 欄位,容易誘導實作者以網域判斷(`@corp.com`),這是權限提升風險。\n  - `role` 缺漏或型別不對時的行為(應 fail closed)沒有說。\n  - 「所有使用者的推播紀錄」含待辦內容,是個資。沒有分頁、欄位遮罩、存取稽核或最小權限的要求。\n  - 文件只有 `is_admin`,沒有查看紀錄的介面。\n- 建議:列舉角色與比對規則(精確、區分大小寫),並明定缺漏即 `False`。補上紀錄查詢的授權、稽核與資料最小化要求。\n\n**12. 每日 9 點全體同時推送的尖峰與 LINE 配額/成本未評估**\n- 位置:需求 2 與 4、整體\n- 問題:\n  - 所有人在同一時刻推送,瞬間 QPS 等於活躍使用者數,可能觸發 LINE 的速率限制。\n  - LINE 官方帳號的推播訊息有方案額度或計費。每人每日最多 10 則,上限乘以使用者數就是月訊息量上限,文件完全沒有估算。\n  - 這兩項我沒有查證具體數字,實作前需確認。\n- 為什麼會做錯:實作者會一次迴圈全送,上線第一天就打到限流,觸發 #7、#8 的重試風暴。\n- 建議:加入分批與限速、時間抖動,並補上容量與成本估算,以及額度耗盡時的降級策略。\n\n## Nit\n\n**13. tz-aware 約束只講一半**\n- 位置:介面開頭\n- 問題:說明所有 datetime 是 tz-aware,但沒說收到 naive datetime 時要不要 `raise ValueError`。回傳值「UTC」也沒明說 `tzinfo` 必須是 `timezone.utc` 還是任意等價偏移。\n- 建議:明定輸入驗證與回傳的 tzinfo 物件。\n\n**14. 缺少使用者面向的規格**\n- 位置:背景、需求 2\n- 問題:沒有「勿擾時段」(到期提醒可能凌晨推送,與「避免打擾」矛盾)。沒有使用者關閉推播的選項,也沒說待辦為空時是否仍推每日摘要。\n- 建議:補上這幾項行為定義。\n\n**15. 沒有驗收標準與可觀測性**\n- 位置:整份文件\n- 問題:沒有成功指標(送達率、重複率、延遲)、沒有監控與告警項目,也沒有上線與回滾策略。「適當處理」這類措辭無法驗證。\n- 建議:每條需求補上可測的驗收條件與邊界測試案例。\n\n## 總結\n介面層的單位、時區與邊界幾乎都沒定義。最嚴重的是 #2 的去重鍵與 snooze/每日摘要邏輯上互相矛盾,以及 #1、#3 讓功能 1 與功能 2 的基本行為不確定。建議先補齊 Blocker,再讓實作者開始。",
+ "total_cost_usd": 0.09083080000000002,
+ "duration_ms": 93435,
+ "duration_api_ms": 95003,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 5002,
+  "cache_read_input_tokens": 649,
+  "output_tokens": 7025,
+  "output_tokens_details": {
+   "thinking_tokens": 2674
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 5002,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 7025,
+    "cache_read_input_tokens": 649,
+    "cache_creation_input_tokens": 5002,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5002
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3709,
+   "outputTokens": 266,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005039,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 242,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 7025,
+   "cacheReadInputTokens": 649,
+   "cacheCreationInputTokens": 5002,
+   "webSearchRequests": 0,
+   "costUSD": 0.09032690000000002,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 2674,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 5002,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5760
+}

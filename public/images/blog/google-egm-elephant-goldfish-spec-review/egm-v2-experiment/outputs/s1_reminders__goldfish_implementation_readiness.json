@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "# spec.md 實作就緒度審查（Mode: REVIEW）\n\nspec.md 沒有行號，以下位置以章節與條目編號標示。\n\n整體結論：**不可直接開工**。8 個函式中，除 `is_admin` 外，沒有一個能只靠文件寫出確定的實作。多數規則要靠實作者自行猜測，且需求之間有互相衝突之處。\n\n---\n\n## Blocker\n\n**1. 每日推播上限互相矛盾**\n- **位置**：`spec.md`「功能需求 #4」與「非功能需求」，介面 `can_send_more`\n- **問題**：功能需求寫每人每日最多 5 則，非功能需求寫高峰時最多 10 則。「高峰」沒有定義，`can_send_more(sent_today)` 也沒有任何參數能表示是否處於高峰。\n- **為何會做錯**：實作者只能在 5 與 10 之間任選一個寫死，或自行發明高峰判斷。「超過時排入隔日」是延遲佇列的行為，介面中沒有對應函式，也沒說明由誰負責排程。\n- **還缺的規則**：\n  - 「今天」的日界線是 UTC 還是使用者當地時間。\n  - 每日摘要與重試是否計入上限。\n  - 邊界值：`sent_today == 5` 時回傳 False，是否正確。\n  - `sent_today` 為負數時的處理。\n\n**2. 冷卻期長度未定義**\n- **位置**：功能需求 #1，`snooze_until`\n- **問題**：全文沒有冷卻時間（15 分鐘、1 小時，或隔天某時刻）。「同一則提醒」的範圍也不清楚。\n- **為何會做錯**：`snooze_until` 的回傳值完全由實作者決定，測試無法寫出預期值。\n- **還缺的規則**：\n  - 冷卻期是固定長度，還是遞增。\n  - 冷卻中再按一次稍後提醒，是重算還是忽略。\n  - 冷卻結束後是否自動重推，這會影響 #6（見下一條）。\n  - 回傳值必須是 UTC，若傳入非 UTC 的 tz-aware 值是否要轉換。\n\n**3. 每日摘要「早上 9 點」的時區與日期語意不明**\n- **位置**：功能需求 #2，背景「伺服器時區為 UTC」，`daily_summary_send_time(day)`\n- **問題**：9 點是哪個時區沒有說明。介面只收 `day: date`，沒有使用者時區參數，也沒說 `day` 是當地日期還是 UTC 日期。\n- **為何會做錯**：實作者可能直接回傳 `day 09:00 UTC`，等於台灣使用者下午 5 點才收到。若各使用者時區不同，這個簽名根本無法表達。\n- **補充**：若要用 `zoneinfo`，Windows 環境不保證有系統時區資料庫，需額外安裝 `tzdata`，這已超出「只用標準函式庫」。文件必須明講是固定偏移（例如 UTC+8，無日光節約）還是 IANA 時區名稱。\n\n**4. 重試策略完全沒有數值**\n- **位置**：功能需求 #3，`retry_schedule() -> list[int]`\n- **問題**：重試次數、每次間隔（例如 1、5、30 分鐘）、是否指數退避、是否有抖動都沒寫。\n- **為何會做錯**：回傳的 list 內容沒有依據。重試是否計入 #4 的每日上限、是否沿用同一個 `dedupe_key`，也沒說明，兩者處理不當會造成重複推播或超量推播。\n- **還缺的規則**：重試耗盡後的行為（放棄、通知管理員、標記失敗）。\n\n**5. `dedupe_key` 的組成與語意不足，且與稍後提醒衝突**\n- **位置**：功能需求 #6，`dedupe_key(user_id, todo_id, notify_type, due_at)`\n- **問題**：\n  - 鍵的格式沒寫：分隔符、是否雜湊、`due_at` 要先轉 UTC 並用哪種精度（秒、微秒、ISO 字串）。不同實作會產生不同的鍵。\n  - `notify_type` 的合法值沒列。\n  - 每日摘要沒有 `todo_id` 與 `due_at`，無法套用這個簽名。\n  - 稍後提醒後要「再推一次」同一待辦，但鍵由同樣四個欄位組成，必定相同，會被去重擋掉，與 #1 衝突。\n  - 待辦的 `due_at` 被修改後，要視為新推播還是舊推播，沒有說明。\n- **為何會做錯**：實作者必須自行決定要不要加入 snooze 次數或排程時間，這是設計決策。\n- **還缺的規則**：誰儲存已推送的鍵、保存多久、如何做原子性的「檢查並寫入」。\n\n**6. `should_purge` 沒有任何保留期限規則**\n- **位置**：介面 `should_purge`，功能需求中無對應條目\n- **問題**：全文沒有提到推播紀錄要保留多久，函式卻已存在。\n- **為何會做錯**：保留天數、邊界（`>` 還是 `>=`）都要實作者自己發明，而且這是刪除資料的行為，錯誤代價高。\n- **還缺的規則**：與管理員檢視紀錄（#5）的關係，被清除前管理員是否仍能看到。\n\n**7. `handle_line_error` 的狀態碼對應表缺失**\n- **位置**：功能需求 #7，`handle_line_error(status)`\n- **問題**：「適當處理」不是規格。哪些 status 對應 `retry`、`deactivate`、`drop` 都沒列。\n- **為何會做錯**：實作者要自己判斷 400、401、403、404、409、429、5xx，以及網路層無 status 的錯誤。判斷錯誤的後果嚴重，例如把暫時性錯誤判成 `deactivate`，會讓使用者永遠收不到推播。\n- **還缺的規則**：\n  - 2xx 或未知碼的預設值。\n  - 429 是否尊重 `Retry-After`。\n  - 409（重送已被接受）應視為成功還是 drop。\n  - 「停用」是停用誰：該使用者、該 LINE 綁定，還是整個推播功能。\n\n---\n\n## Major\n\n**8. `is_admin` 的管理員判定值未寫明**\n- **位置**：功能需求 #5，`is_admin`\n- **問題**：範例只出現 `\"role\": \"USER\"`，沒說管理員的值是 `\"ADMIN\"` 還是別的，是否區分大小寫，是否有 `SUPERADMIN` 等其他角色。\n- **為何會做錯**：也可能有人誤用 email 網域判斷。`role` 缺漏或值為 `None` 時應回傳 False 還是丟例外，也沒寫。\n\n**9. 「管理員查看所有推播紀錄」沒有任何對應的實作項目**\n- **位置**：功能需求 #5\n- **問題**：沒有查詢介面、分頁、篩選條件，也沒有紀錄的資料結構（欄位、儲存位置）。\n- **為何會做錯**：實作者無法得知紀錄要存哪些欄位，連帶使 #6、`should_purge` 也沒有可依據的資料模型。個資遮罩與存取稽核也未定義。\n\n**10. 「到期前」提醒時間沒有計算函式或規則**\n- **位置**：背景「待辦到期前推一則提醒」\n- **問題**：提前多久推送沒有規定，介面也沒有計算提醒時間的函式。\n- **為何會做錯**：這是核心功能，實作者必須自行決定提前量與計算位置。\n\n**11. 缺少實作計畫所需的結構性內容**\n- **位置**：全文\n- **問題**：\n  - 沒有檔案變更清單，只有 `reminders.py` 的函式簽名。\n  - 沒有資料結構與儲存層（去重鍵、推播計數、紀錄存在哪）。\n  - 沒有呼叫端與排程器（誰呼叫這些函式）。\n  - 沒有驗證測試與驗收範例（輸入對應輸出）。\n- **為何會做錯**：這些函式都是純計算，卻依賴外部狀態才有意義，實作者無從確認整合方式。\n\n---\n\n## Nit\n\n**12. 輸入驗證與例外行為未定義**\n- **位置**：介面開頭「所有 datetime 參數與回傳值都是 tz-aware」\n- **問題**：傳入 naive datetime 時要丟 `ValueError` 還是假設 UTC，沒有寫。`should_purge` 的 `now` 與 `log_created_at` 時區不同時，是否直接比較也沒說。\n- **為何會做錯**：不同實作者會有不同的容錯方式，測試不易一致。\n\n**13. 需求分類不當**\n- **位置**：「非功能需求」章節\n- **問題**：每日 10 則上限與排入隔日是功能行為，不是非功能需求，放在此處容易被漏讀，這也是 #1 矛盾未被發現的原因之一。\n\n**14. 需求用語缺乏可驗證性**\n- **位置**：功能需求 #3「自動重試」、#6「避免重複」、#7「適當處理」\n- **問題**：這些句子沒有可檢驗的標準，需改寫成具體條件與預期結果。\n\n---\n\n## 建議補齊順序\n1. 先統一每日上限（5 或 10）與「今天」的時區定義。\n2. 再確定時區策略，並給出 `daily_summary_send_time`、`snooze_until` 的具體數值。\n3. 補齊 `retry_schedule`、`should_purge`、`handle_line_error` 的數值與對應表。\n4. 重新設計 `dedupe_key`，使它能區分稍後提醒後的重推，並涵蓋每日摘要。\n5. 補上資料模型、管理員查詢介面與每個函式的輸入輸出測試範例。",
+ "total_cost_usd": 0.0665229,
+ "duration_ms": 45283,
+ "duration_api_ms": 46426,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 3185,
+  "cache_read_input_tokens": 2530,
+  "output_tokens": 5300,
+  "output_tokens_details": {
+   "thinking_tokens": 1788
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 3185,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 5300,
+    "cache_read_input_tokens": 2530,
+    "cache_creation_input_tokens": 3185,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3185
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 3774,
+   "outputTokens": 297,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0005259,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 275,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 5300,
+   "cacheReadInputTokens": 2530,
+   "cacheCreationInputTokens": 3185,
+   "webSearchRequests": 0,
+   "costUSD": 0.065997,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 1788,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 3185,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 5923
+}

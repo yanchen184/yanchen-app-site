@@ -1,0 +1,80 @@
+{
+ "type": "result",
+ "subtype": "success",
+ "is_error": false,
+ "result": "```python\n\"\"\"課程報名優惠計價模組。\n\n純函式，不讀寫資料庫、不保存狀態。金額單位為新台幣整數元（含稅），\n回傳值為每人價格。\n\"\"\"\n\nimport math\nimport unicodedata\nfrom datetime import date, datetime, timedelta, timezone\nfrom decimal import Decimal, ROUND_HALF_UP\n\nBUSINESS_TZ = timezone(timedelta(hours=8))\nEARLY_BIRD_DAYS = 21\nEARLY_BIRD_RATE = 0.8\nGROUP_MIN_SIZE = 3\nGROUP_DISCOUNT = 200\nCODE_MAX_USES = 100\nFLOOR_RATE = 0.5\n\n\ndef _check_price(price: int) -> None:\n    if isinstance(price, bool) or not isinstance(price, int):\n        raise TypeError(\"price must be an int\")\n    if price < 0:\n        raise ValueError(\"price must be >= 0\")\n\n\ndef normalize_code(raw: str) -> str:\n    \"\"\"回傳用來比對的優惠碼字串。\"\"\"\n    if not isinstance(raw, str):\n        raise TypeError(\"raw must be a str\")\n    s = unicodedata.normalize(\"NFKC\", raw)\n    s = \"\".join(ch for ch in s if not ch.isspace())\n    s = s.replace(\"-\", \"\").replace(\"_\", \"\")\n    return s.upper()\n\n\ndef is_code_valid(expires_on: date, now: datetime) -> bool:\n    \"\"\"優惠碼在 expires_on 當天（業務時區）整天有效。\"\"\"\n    if now.tzinfo is None or now.tzinfo.utcoffset(now) is None:\n        raise ValueError(\"now must be timezone-aware\")\n    return now.astimezone(BUSINESS_TZ).date() <= expires_on\n\n\ndef round_price(amount: float) -> int:\n    \"\"\"四捨五入（ROUND_HALF_UP），0.5 一律遠離 0 進位。\"\"\"\n    if isinstance(amount, bool):\n        raise TypeError(\"amount must be a number\")\n    if isinstance(amount, int):\n        return amount\n    if isinstance(amount, float):\n        if math.isnan(amount) or math.isinf(amount):\n            raise ValueError(\"amount must be finite\")\n    d = Decimal(str(amount))\n    if not d.is_finite():\n        raise ValueError(\"amount must be finite\")\n    return int(d.quantize(Decimal(\"1\"), rounding=ROUND_HALF_UP))\n\n\ndef early_bird_price(price: int, signup: date, event: date) -> int:\n    \"\"\"開課前 21 天（含）以前報名，價格 × 0.8；否則回原價。\"\"\"\n    _check_price(price)\n    if (event - signup).days >= EARLY_BIRD_DAYS:\n        # 等同 price * 0.8 做 ROUND_HALF_UP，以整數運算避免浮點誤差\n        return (price * 8 + 5) // 10\n    return price\n\n\ndef group_price(price: int, group_size: int) -> int:\n    \"\"\"group_size >= 3 時每人折 200 元，不得為負。\"\"\"\n    _check_price(price)\n    if isinstance(group_size, bool) or not isinstance(group_size, int):\n        raise TypeError(\"group_size must be an int\")\n    if group_size < 1:\n        raise ValueError(\"group_size must be >= 1\")\n    if group_size >= GROUP_MIN_SIZE:\n        return max(price - GROUP_DISCOUNT, 0)\n    return price\n\n\ndef apply_floor(price: int, discounted: float) -> int:\n    \"\"\"折後價不得低於原價的 50%（四捨五入）。\"\"\"\n    _check_price(price)\n    floor = (price + 1) // 2\n    return max(round_price(discounted), floor)\n\n\ndef final_price(price: int, signup: date, event: date, group_size: int) -> int:\n    \"\"\"早鳥 → 團報 → 最低價，回傳最終每人價格。\"\"\"\n    p1 = early_bird_price(price, signup, event)\n    p2 = group_price(p1, group_size)\n    return apply_floor(price, p2)\n\n\ndef can_redeem(times_used: int) -> bool:\n    \"\"\"優惠碼是否還有名額（僅供預檢）。\"\"\"\n    if isinstance(times_used, bool) or not isinstance(times_used, int):\n        raise TypeError(\"times_used must be an int\")\n    if times_used < 0:\n        raise ValueError(\"times_used must be >= 0\")\n    return times_used < CODE_MAX_USES\n```",
+ "total_cost_usd": 0.0165814,
+ "duration_ms": 8378,
+ "duration_api_ms": 8852,
+ "num_turns": 1,
+ "usage": {
+  "input_tokens": 2,
+  "cache_creation_input_tokens": 0,
+  "cache_read_input_tokens": 8465,
+  "output_tokens": 1507,
+  "output_tokens_details": {
+   "thinking_tokens": 0
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "global",
+  "iterations": [
+   {
+    "input_tokens": 2,
+    "output_tokens": 1507,
+    "cache_read_input_tokens": 8465,
+    "cache_creation_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-5-5": {
+   "inputTokens": 6479,
+   "outputTokens": 26,
+   "cacheReadInputTokens": 0,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0006609000000000001,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-haiku-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  },
+  "claude-sonnet-5-5": {
+   "inputTokens": 2,
+   "outputTokens": 1507,
+   "cacheReadInputTokens": 8465,
+   "cacheCreationInputTokens": 0,
+   "webSearchRequests": 0,
+   "costUSD": 0.0159205,
+   "contextWindow": 1000000,
+   "maxOutputTokens": 128000,
+   "thinkingTokens": 0,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 0,
+   "canonicalModel": "claude-sonnet-5-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "stop_reason": "end_turn",
+ "_prompt_chars": 7166
+}
