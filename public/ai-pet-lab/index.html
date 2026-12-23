@@ -38,6 +38,7 @@
       <tr><td><a href="tools/comfyui_readonly_mmap/__init__.py"><code>comfyui_readonly_mmap</code></a></td><td>ComfyUI 節點：以唯讀對映載入模型檔，減少 Windows 的記憶體認可用量。</td></tr>
       <tr><td><a href="tools/series_runner/series_runner.py"><code>series_runner.py</code></a></td><td>讀一集的 YAML，依序做關鍵格、圖生影片、剪接，並記錄每一步的秒數。</td></tr>
       <tr><td><a href="tools/clip_giant.py"><code>clip_giant.py</code></a></td><td>用 CLIP ViT-B/32 算圖片比較像「巨大動物」還是「普通大小」。</td></tr>
+      <tr><td><a href="tools/join_shots.py"><code>join_shots.py</code></a></td><td>取第一鏡的某一格當第二鏡起始圖，再把兩鏡接起來並丟掉重複格</td></tr>
       <tr><td><a href="tools/subject_motion.py"><code>subject_motion.py</code></a></td><td>扣掉運鏡後，量畫面裡的主體還動了多少。</td></tr>
       <tr><td><a href="tools/pet_short/fc-i2v.txt"><code>pet_short/</code></a></td><td>18 秒萌寵短片的 ffmpeg 濾鏡腳本，分<a href="tools/pet_short/fc-static.txt">靜態圖版</a>與<a href="tools/pet_short/fc-i2v.txt">圖生影片版</a>，配音稿在 <a href="tools/pet_short/lines.tsv">lines.tsv</a>。</td></tr>
     </tbody>
@@ -71,6 +72,11 @@
     <h2>靜態圖＋運鏡 vs 圖生影片</h2>
     <p>同三張關鍵格、同一份配音，各做一支 18 秒短片。扣掉運鏡後，靜態版有 0% 的畫面在動，圖生影片版 21.7%；後者多花 653 秒 GPU（4 支、33.6 Wh），清晰度較低。量測日期 2026-12-24。</p>
     <p><a href="../images/blog/realistic-ai-pet-short-codex-cli-ffmpeg/static-vs-i2v.mp4">並排影片</a> ・ <a href="data/a1-8-static-i2v-2026-12-24.json">原始數據</a> ・ <a href="data/a1-8-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="https://yanchen.app/blog/realistic-ai-pet-short-codex-cli-ffmpeg/">文章</a></p>
+  </section>
+  <section id="split-shot">
+    <h2>一鏡到底 vs 拆兩鏡 vs 指定最後一格</h2>
+    <p>貓被魚打翻的鏡頭，同一張起始圖、Wan2.2 14B。最後一格整顆貓頭還在畫面裡：2/10、10/10、5/5；被打到就順勢倒下：10/10、0/10、0/5。平均每支能用的 GPU 時間 857、543、325 秒。量測日期 2026-12-24。</p>
+    <p><a href="../images/blog/ai-cat-fishing-fail-reel-wan22-split-shot/one-shot-vs-split-vs-end-frame.mp4">並排影片</a> ・ <a href="data/a1-3-split-shot-2026-12-24.json">逐支標註</a> ・ <a href="data/a1-3-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="https://yanchen.app/blog/ai-cat-fishing-fail-reel-wan22-split-shot/">文章</a></p>
   </section>
 </main>
 </body>
