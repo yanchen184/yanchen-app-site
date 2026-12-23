@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一座火山，10 種動畫風格 — Claude 寫程式動畫 POC</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 30 L13 12 L19 12 L30 30Z' fill='%23593'/%3E%3Cpath d='M13 12 L19 12 L17 18 L15 18Z' fill='%23f60'/%3E%3Ccircle cx='16' cy='6' r='4' fill='%23f90'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f1ea;--fg:#1d1b18;--mut:#6b655c;--card:#fff;--line:#e2ddd2}
+@media (prefers-color-scheme:dark){:root{--bg:#141311;--fg:#eee9df;--mut:#9a9387;--card:#1f1d1a;--line:#34302a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,"Noto Sans TC",sans-serif}
+header{max-width:1100px;margin:0 auto;padding:32px 20px 8px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut)}
+.grid{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+canvas{display:block;width:100%;aspect-ratio:9/16;height:auto}
+figcaption{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+figcaption b{font-size:14px}
+button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;padding:2px 10px;cursor:pointer}
+button:hover{color:var(--fg)}
+dialog{max-width:640px;width:92vw;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg)}
+dialog pre{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:12px;border-radius:8px}
+footer{max-width:1100px;margin:0 auto;padding:8px 20px 40px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>一座火山，10 種動畫風格</h1>
+<p>每格都是純 Canvas 程式動畫，由 Claude 依「同一主題 + 風格規則」寫出。點「Prompt」看該風格的提示詞。</p>
+</header>
+<main class="grid" id="grid"></main>
+<dialog id="dlg"><h3 id="dt"></h3><pre id="dp"></pre><form method="dialog"><button>關閉</button></form></dialog>
+<footer>POC · 2026-11-24 · 靈感來源：IG @matt_penny_applied_ai「10 Claude Animation styles」</footer>
+<script>
+const W=270,H=480,TAU=Math.PI*2;
+const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(42);
+const BASE="Animate one volcano erupting as a looping 9:16 HTML canvas animation (270x480, 6s loop, no libraries). Cone sits in the lower third, crater at center. Eruption: rising lava column, flying ember particles, drifting smoke/ash. Style: ";
+// cone silhouette helper
+function cone(c,x0,x1,top,yb,cw=22){c.beginPath();c.moveTo(x0,yb);c.lineTo(W/2-cw,top);c.lineTo(W/2+cw,top);c.lineTo(x1,yb);c.closePath();}
+// generic particle system per style
+function parts(n,opt={}){return Array.from({length:n},()=>({a:rnd(),v:.6+rnd()*.8,dx:(rnd()-.5)*(opt.spread||2),s:rnd()}));}
+function ember(p,t,top,g=1){const ph=(t*p.v*.35+p.a)%1;const x=W/2+p.dx*ph*90;const y=top-ph*260+ph*ph*260*g;return {x,y,ph};}
+
+const STYLES=[
+{name:"Ink-Wash 水墨",prompt:"Chinese ink-wash painting. Rice-paper beige background, black ink only with grey washes, brush-stroke edges, ink blooms for smoke, a single red seal stamp in a corner.",
+init(){this.p=parts(40);this.sm=parts(18,{spread:1})},
+draw(c,t){c.fillStyle="#efe6d2";c.fillRect(0,0,W,H);
+ // far mountains
+ c.fillStyle="rgba(60,60,60,.15)";c.beginPath();c.moveTo(0,330);for(let x=0;x<=W;x+=10)c.lineTo(x,300+Math.sin(x*.03)*18);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+ const g=c.createLinearGradient(0,250,0,420);g.addColorStop(0,"#111");g.addColorStop(1,"rgba(20,20,20,.25)");c.fillStyle=g;cone(c,-20,W+20,262,430,20);c.fill();
+ this.sm.forEach(p=>{const ph=(t*.08*p.v+p.a)%1;c.fillStyle=`rgba(30,30,30,${.18*(1-ph)})`;c.beginPath();c.arc(W/2+p.dx*60*ph+Math.sin(ph*6+p.s*9)*10,255-ph*230,10+ph*40,0,TAU);c.fill();});
+ this.p.forEach(p=>{const e=ember(p,t,258);c.fillStyle=`rgba(0,0,0,${1-e.ph})`;c.beginPath();c.arc(e.x,e.y,2.2*(1-e.ph)+.6,0,TAU);c.fill();});
+ c.fillStyle="#b3261e";c.fillRect(W-38,H-52,20,26);c.fillStyle="#efe6d2";c.font="bold 11px serif";c.fillText("火",W-34,H-35);}},
+{name:"Pixel-Art 像素",prompt:"16-bit pixel art. Render at 90x160 then scale up with no smoothing. Limited 12-color palette, starry purple night, full moon, dithered sky gradient, chunky lava pixels, reflection in water.",
+init(){this.o=document.createElement("canvas");this.o.width=90;this.o.height=160;this.p=parts(30)},
+draw(c,t){const o=this.o.getContext("2d"),w=90;const sky=["#1b1036","#2d1b4e","#4a2462","#7a2f6a","#b1456b"];sky.forEach((col,i)=>{o.fillStyle=col;o.fillRect(0,i*20,w,20)});
+ o.fillStyle="#fff";for(let i=0;i<20;i++){if((i*7+Math.floor(t*2))%5)o.fillRect((i*37)%w,(i*23)%60,1,1)}
+ o.fillStyle="#f6e7a1";o.fillRect(14,14,9,9);o.fillRect(13,16,11,5);
+ o.fillStyle="#3b2440";for(let y=70;y<120;y++){const hw=4+(y-70)*.9;o.fillRect(45-hw,y,hw*2,1)}
+ o.fillStyle="#5c3349";for(let y=70;y<120;y++){const hw=(y-70)*.35;o.fillRect(45-hw,y,hw,1)}
+ const hgt=20+Math.sin(t*3)*4;o.fillStyle="#ff9c2a";o.fillRect(43,70-hgt,4,hgt);o.fillStyle="#ffe14d";o.fillRect(44,70-hgt,2,hgt);
+ this.p.forEach(p=>{const ph=(t*p.v*.35+p.a)%1;const x=45+p.dx*ph*28,y=66-ph*60+ph*ph*70;o.fillStyle=ph<.5?"#ffe14d":"#ff5a2a";o.fillRect(x|0,y|0,1,1)});
+ o.fillStyle="#1d3b6b";o.fillRect(0,120,w,40);o.fillStyle="#2f5c99";for(let i=0;i<12;i++)o.fillRect(((i*13+t*8)%w)|0,124+i*3,6,1);
+ o.fillStyle="#ff9c2a";o.fillRect(43,122+Math.floor(t*4)%3,4,1);
+ c.imageSmoothingEnabled=false;c.drawImage(this.o,0,0,W,H);}},
+{name:"Blueprint 藍圖",prompt:"Engineering blueprint. Prussian-blue background, white 1px line work only, grid, dimension lines and labels (e.g. 'MAGMA CHAMBER', 'VENT ⌀ 40m'), dashed trajectories for ejecta, cross-section of the cone showing the magma conduit.",
+init(){this.p=parts(14)},
+draw(c,t){c.fillStyle="#0e3a6e";c.fillRect(0,0,W,H);c.strokeStyle="rgba(255,255,255,.08)";c.lineWidth=1;for(let i=0;i<W;i+=15){c.beginPath();c.moveTo(i,0);c.lineTo(i,H);c.stroke()}for(let i=0;i<H;i+=15){c.beginPath();c.moveTo(0,i);c.lineTo(W,i);c.stroke()}
+ c.strokeStyle="#fff";c.lineWidth=1.2;cone(c,10,W-10,260,400,20);c.stroke();
+ c.setLineDash([4,3]);c.beginPath();c.moveTo(W/2-6,262);c.lineTo(W/2-10,400);c.moveTo(W/2+6,262);c.lineTo(W/2+10,400);c.stroke();
+ c.beginPath();c.ellipse(W/2,425,50,18,0,0,TAU);c.stroke();
+ this.p.forEach(p=>{c.beginPath();for(let k=0;k<=20;k++){const ph=k/20;c.lineTo(W/2+p.dx*ph*90,258-ph*260+ph*ph*260)}c.stroke()});c.setLineDash([]);
+ this.p.forEach(p=>{const e=ember(p,t,258);c.beginPath();c.arc(e.x,e.y,3,0,TAU);c.stroke()});
+ const lv=(t*.5)%1;c.fillStyle="rgba(255,255,255,.5)";c.fillRect(W/2-7,400-lv*140,14,6);
+ c.fillStyle="#fff";c.font="9px monospace";c.fillText("MAGMA CHAMBER",W/2-34,452);c.fillText("VENT Ø 40m",W/2+26,256);c.fillText("EJECTA TRAJ.",8,40);c.fillText("SHEET 02/10  SCALE 1:5000",8,H-10);}},
+{name:"Synthwave 霓虹",prompt:"80s synthwave / outrun. Black-to-magenta sky, striped retro sun, neon wireframe cone with glow (shadowBlur), scrolling perspective grid floor, cyan and hot-pink palette.",
+init(){this.p=parts(40)},
+draw(c,t){const g=c.createLinearGradient(0,0,0,300);g.addColorStop(0,"#0a0016");g.addColorStop(1,"#5a0b5e");c.fillStyle=g;c.fillRect(0,0,W,H);
+ const sg=c.createLinearGradient(0,90,0,230);sg.addColorStop(0,"#ffd23f");sg.addColorStop(1,"#ff2fa0");c.fillStyle=sg;c.beginPath();c.arc(W/2,190,80,Math.PI,0);c.fill();
+ c.fillStyle="#2a0634";for(let i=0;i<6;i++)c.fillRect(W/2-80,130+i*11,160,2+i);
+ c.fillStyle="#08000f";c.fillRect(0,300,W,H);c.strokeStyle="#ff2fa0";c.shadowColor="#ff2fa0";c.shadowBlur=8;c.lineWidth=1;
+ for(let i=-10;i<=10;i++){c.beginPath();c.moveTo(W/2+i*8,300);c.lineTo(W/2+i*60,H);c.stroke()}
+ for(let i=0;i<10;i++){const z=((i+t*1.5)%10)/10;const y=300+z*z*180;c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+ c.strokeStyle="#2ff6ff";c.shadowColor="#2ff6ff";c.fillStyle="#08000f";cone(c,40,W-40,230,300,16);c.fill();c.stroke();
+ for(let k=1;k<4;k++){c.beginPath();c.moveTo(W/2-16-k*14,230+k*18);c.lineTo(W/2+16+k*14,230+k*18);c.stroke()}
+ this.p.forEach(p=>{const e=ember(p,t,228);c.fillStyle=e.ph<.4?"#2ff6ff":"#ff2fa0";c.shadowColor=c.fillStyle;c.fillRect(e.x-1.5,e.y-1.5,3,3)});c.shadowBlur=0;}},
+{name:"Paper-Cut 剪紙",prompt:"Layered paper-cutout diorama. 5 flat colour layers with soft drop shadows between them, slight parallax sway, lava as paper ribbons, smoke as paper circles, warm craft palette.",
+init(){this.p=parts(12)},
+draw(c,t){c.fillStyle="#fbe3c0";c.fillRect(0,0,W,H);const sw=Math.sin(t*.8);
+ const layer=(col,yb,amp,off)=>{c.save();c.shadowColor="rgba(0,0,0,.25)";c.shadowBlur=8;c.shadowOffsetY=4;c.fillStyle=col;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=6)c.lineTo(x,yb+Math.sin(x*.04+off)*amp+sw*off);c.lineTo(W,H);c.fill();c.restore()};
+ layer("#f7c59f",220,14,1);
+ c.save();c.shadowColor="rgba(0,0,0,.3)";c.shadowBlur=10;c.shadowOffsetY=5;c.fillStyle="#8c4a3b";cone(c,0,W,250+sw,420,24);c.fill();c.restore();
+ this.p.forEach((p,i)=>{const ph=(t*.12*p.v+p.a)%1;c.save();c.shadowColor="rgba(0,0,0,.2)";c.shadowBlur=6;c.fillStyle=i%2?"#fff7ea":"#e9d8c4";c.beginPath();c.arc(W/2+Math.sin(ph*5+i)*30,240-ph*220,12+ph*24,0,TAU);c.fill();c.restore()});
+ c.save();c.shadowColor="rgba(0,0,0,.3)";c.shadowBlur=6;c.shadowOffsetY=3;c.fillStyle="#e8553e";c.beginPath();c.moveTo(W/2-14,252);for(let y=252;y<380;y+=8)c.lineTo(W/2-14+Math.sin(y*.08+t*2)*8+(y-252)*.25,y);for(let y=380;y>=252;y-=8)c.lineTo(W/2-2+Math.sin(y*.08+t*2)*8+(y-252)*.25,y);c.fill();c.restore();
+ layer("#5a7d5a",400,10,2);layer("#3e5c45",440,8,3);}},
+{name:"Low-Poly 低多邊形",prompt:"Low-poly 3D look. Flat-shaded triangles with per-face lighting from top-left, teal dusk sky, faceted lava blob that pulses, triangular debris that tumbles.",
+init(){this.tri=[];const pts=[];for(let r=0;r<6;r++)for(let k=0;k<=r;k++){const y=255+r*30,x=W/2+(k-r/2)*(30+r*4)+(rnd()-.5)*8;pts.push([x,y,r,k])}
+ for(let r=0;r<5;r++){const row=pts.filter(p=>p[2]===r),nx=pts.filter(p=>p[2]===r+1);for(let k=0;k<row.length;k++){this.tri.push([row[k],nx[k],nx[k+1]]);if(k<row.length-1)this.tri.push([row[k],row[k+1],nx[k+1]])}}
+ this.p=parts(18);},
+draw(c,t){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#1f4e5f");g.addColorStop(1,"#f3a76b");c.fillStyle=g;c.fillRect(0,0,W,H);
+ this.tri.forEach((tr,i)=>{const shade=40+((tr[0][0]<W/2?30:0)+(i*13)%25);c.fillStyle=`hsl(18,25%,${shade-10}%)`;c.beginPath();tr.forEach(p=>c.lineTo(p[0],p[1]));c.fill()});
+ c.fillStyle="#2c3e3a";c.fillRect(0,405,W,H);
+ const pu=1+Math.sin(t*4)*.15;c.fillStyle="#ff7a1a";c.beginPath();for(let i=0;i<7;i++){const a=i/7*TAU;c.lineTo(W/2+Math.cos(a)*18*pu,240+Math.sin(a)*14*pu)}c.fill();
+ this.p.forEach(p=>{const e=ember(p,t,245);c.save();c.translate(e.x,e.y);c.rotate(t*3*p.v);c.fillStyle=e.ph<.5?"#ffb347":"#d9481c";c.beginPath();c.moveTo(0,-5);c.lineTo(4,4);c.lineTo(-4,4);c.fill();c.restore()});}},
+{name:"ASCII 字元",prompt:"ASCII art terminal. Black background, monospace characters on a character grid only — cone made of '/' '\\' '#', lava as '|' and '^' in amber, sparks as '*' '.', green scanline flicker.",
+init(){this.p=parts(30)},
+draw(c,t){c.fillStyle="#050805";c.fillRect(0,0,W,H);c.font="10px monospace";const cw=7,ch=12;
+ for(let r=22;r<36;r++){const hw=2+(r-22)*1.4;for(let k=-Math.floor(hw);k<=hw;k++){const ch2=k===-Math.floor(hw)?"/":k>=Math.floor(hw)?"\\":"#%@&"[(r*k+r)&3];c.fillStyle="#5d8a5d";c.fillText(ch2,W/2+k*cw,r*ch)}}
+ const hgt=6+Math.round(Math.sin(t*3)*2);for(let i=0;i<hgt;i++){c.fillStyle="#ffb000";c.fillText(i%2?"|":"^",W/2,(21-i)*ch)}
+ this.p.forEach(p=>{const e=ember(p,t,252);c.fillStyle="#ffcf5a";c.fillText(e.ph<.5?"*":".",Math.round(e.x/cw)*cw,Math.round(e.y/ch)*ch)});
+ c.fillStyle="#3f6";c.fillText("$ ./erupt --style ascii",6,14);c.fillText("> magma pressure: "+(80+Math.round(Math.sin(t)*15))+"%",6,28);
+ c.fillStyle="rgba(0,255,80,.05)";c.fillRect(0,(t*120)%H,W,18);}},
+{name:"Ukiyo-e 浮世繪",prompt:"Japanese ukiyo-e woodblock print. Flat indigo, vermilion and cream, bold black outlines, stylised swirling clouds as spirals, Hokusai-like wave band at the bottom, visible paper texture.",
+init(){this.p=parts(10)},
+draw(c,t){c.fillStyle="#f1e3c3";c.fillRect(0,0,W,H);c.fillStyle="rgba(150,120,80,.06)";for(let i=0;i<300;i++)c.fillRect((i*53)%W,(i*97)%H,2,1);
+ c.fillStyle="#d1453b";c.beginPath();c.arc(70,90,28,0,TAU);c.fill();
+ c.strokeStyle="#1a1a1a";c.lineWidth=2.5;c.fillStyle="#2b3a67";cone(c,10,W-10,250,400,24);c.fill();c.stroke();
+ c.fillStyle="#f1e3c3";c.beginPath();c.moveTo(W/2-24,250);c.lineTo(W/2+24,250);c.lineTo(W/2+40,280);c.lineTo(W/2+12,272);c.lineTo(W/2,290);c.lineTo(W/2-14,272);c.lineTo(W/2-40,282);c.fill();c.stroke();
+ this.p.forEach((p,i)=>{const ph=(t*.1*p.v+p.a)%1;const x=W/2+Math.sin(ph*4+i)*40,y=240-ph*200;c.lineWidth=2;c.strokeStyle="#1a1a1a";c.fillStyle="#e9d9b6";c.beginPath();c.arc(x,y,12+ph*10,0,TAU);c.fill();c.stroke();c.beginPath();for(let a=0;a<TAU*1.5;a+=.3)c.lineTo(x+Math.cos(a+t)*a*2.5,y+Math.sin(a+t)*a*2.5);c.stroke()});
+ c.fillStyle="#c8432b";c.strokeStyle="#1a1a1a";c.beginPath();c.moveTo(W/2-8,250);c.quadraticCurveTo(W/2-20+Math.sin(t*3)*6,200,W/2,150+Math.sin(t*2)*10);c.quadraticCurveTo(W/2+20,200,W/2+8,250);c.fill();c.stroke();
+ c.fillStyle="#2b3a67";c.beginPath();c.moveTo(0,H);for(let x=0;x<=W;x+=4)c.lineTo(x,410+Math.sin(x*.06+t*2)*10);c.lineTo(W,H);c.fill();c.stroke();
+ c.strokeStyle="#f1e3c3";c.lineWidth=1.5;for(let x=10;x<W;x+=30){c.beginPath();c.arc(x+(t*20)%30,418,6,Math.PI,TAU);c.stroke()}}},
+{name:"Swiss Minimal 瑞士極簡",prompt:"Swiss International Style poster. Off-white background, strict grid, only black + one red, geometric shapes (triangle cone, circle ejecta), big Helvetica-style type 'VOLCANO' and a small caption, motion via precise easing.",
+init(){this.p=parts(8,{spread:2.4})},
+draw(c,t){c.fillStyle="#f2f0eb";c.fillRect(0,0,W,H);c.fillStyle="#111";c.font="bold 44px Helvetica,Arial,sans-serif";c.fillText("VOL",16,64);c.fillText("CANO",16,106);
+ c.font="9px Helvetica,Arial";c.fillText("ERUPTION — 06 / 10",16,124);c.fillRect(16,130,W-32,1);
+ c.beginPath();c.moveTo(30,420);c.lineTo(W/2,280);c.lineTo(W-30,420);c.fill();
+ const k=(t*.5)%1,e=1-Math.pow(1-k,3);c.fillStyle="#e2231a";c.fillRect(W/2-4,280-e*120,8,e*120);
+ this.p.forEach(p=>{const q=ember(p,t,280);c.beginPath();c.arc(q.x,q.y,6*(1-q.ph)+2,0,TAU);c.fill()});
+ c.fillStyle="#111";c.fillRect(16,440,W-32,1);c.fillText("Claude · canvas 2d",16,456);}},
+{name:"Chalkboard 粉筆",prompt:"Classroom chalkboard. Dark green slate, chalk strokes with jitter and dusty texture, hand-written labels with arrows ('lava', 'ash cloud', 'magma'), elements look sketched with slight wobble each frame.",
+init(){this.p=parts(20)},
+draw(c,t){c.fillStyle="#2f4b3a";c.fillRect(0,0,W,H);c.fillStyle="rgba(255,255,255,.03)";c.fillRect(0,0,W,H);
+ const j=()=> (rnd()-.5)*1.6;c.lineWidth=2;c.lineCap="round";
+ const chalk=(col,pts)=>{c.strokeStyle=col;c.beginPath();pts.forEach(p=>c.lineTo(p[0]+j(),p[1]+j()));c.stroke()};
+ chalk("rgba(240,240,230,.85)",[[20,410],[W/2-22,260],[W/2+22,260],[W-20,410]]);chalk("rgba(240,240,230,.6)",[[10,410],[W-10,410]]);
+ chalk("rgba(255,170,120,.9)",[[W/2-6,400],[W/2-4,330],[W/2,262]]);chalk("rgba(255,170,120,.9)",[[W/2+6,400],[W/2+4,330],[W/2,262]]);
+ c.strokeStyle="rgba(240,240,230,.7)";c.beginPath();c.ellipse(W/2+j(),432,44,14,0,0,TAU);c.stroke();
+ const ph=(t*.3)%1;for(let i=0;i<4;i++){c.beginPath();c.arc(W/2+(i-1.5)*26+j(),170-ph*20,22+i%2*6,0,TAU);c.strokeStyle="rgba(230,230,230,.5)";c.stroke()}
+ this.p.forEach(p=>{const e=ember(p,t,258);c.fillStyle="rgba(255,200,140,.9)";c.fillRect(e.x+j(),e.y+j(),2.5,2.5)});
+ c.fillStyle="rgba(250,250,240,.9)";c.font="italic 13px 'Comic Sans MS',cursive";c.fillText("ash cloud",170,140);c.fillText("lava",190,250);c.fillText("magma",190,450);c.fillText("Volcano 101",16,34);
+ chalk("rgba(250,250,240,.8)",[[188,246],[W/2+14,250]]);chalk("rgba(250,250,240,.8)",[[186,446],[W/2+46,436]]);}}
+];
+const grid=document.getElementById("grid");
+STYLES.forEach((s,i)=>{const f=document.createElement("figure");const cv=document.createElement("canvas");cv.width=W;cv.height=H;
+ const cap=document.createElement("figcaption");cap.innerHTML=`<b>${i+1}. ${s.name}</b>`;const b=document.createElement("button");b.textContent="Prompt";
+ b.onclick=()=>{dt.textContent=`${i+1}. ${s.name}`;dp.textContent=BASE+s.prompt;dlg.showModal()};cap.append(b);f.append(cv,cap);grid.append(f);
+ s.c=cv.getContext("2d");s.init();});
+const t0=performance.now();
+(function loop(now){const t=(now-t0)/1000;STYLES.forEach(s=>{s.c.save();s.draw(s.c,t);s.c.restore()});requestAnimationFrame(loop)})(t0);
+</script>
+</body>
+</html>

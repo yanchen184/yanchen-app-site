@@ -4272,6 +4272,7 @@ const posts = [
     category: '工程實作',
     tags: ['程式碼畫圖', '水彩動畫', 'Canvas', 'Generative Art', 'Claude Code', '可重現性'],
     publishDate: '2026-10-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Canvas 2D 怎麼模擬水彩暈染？',
@@ -6185,30 +6186,31 @@ const posts = [
   },
   {
     slug: 'claude-code-remotion-kinetic-typography',
-    title: 'Claude Code 加 Remotion 做文字動畫：不寫程式，一段中文 5 分鐘出片',
+    title: 'Claude 加 Remotion 做中文文字動畫要多少錢？5 段文案做 10 支，每支 US$0.44 到 1.18',
     metaDescription:
-      'Claude Code 裝 Remotion 官方 Agent Skills，只給中文描述就寫出 276 行 TSX 並輸出 MP4。我實測五步流程：5 分 18 秒、US$1.66，6 項效果全做到，附描述範本與授權限制。',
+      '我們用 9 到 195 字的 5 段中文文案，請 Claude Code 加 Remotion 做了 10 支直式文字動畫：每支 US$0.44 到 1.18，字數 22 倍、費用 2.4 倍。附完整需求、驗收方法、可下載的模板和 2026-12 授權費用表。',
     excerpt:
-      'Remotion 是用 React 寫影片的框架，裝上官方 Agent Skills 後，Claude Code 能把一段中文畫面描述寫成程式並渲染成 MP4。我照 IG 上的 Reel 教學實測：第一版 5 分 18 秒、US$1.66，壓扁回彈、選取框、逐字出現 6 項全對——程式一次跑通，構圖還是要人看過再下一句修改。',
+      '我們用 9 到 195 字的 5 段中文文案，請 Claude 加 Remotion 做了 10 支文字動畫，逐支驗收規格、文案和邊界，10 支都通過。每支花 US$0.44 到 1.18，字數變 22 倍、費用只變 2.4 倍；整理成模板後，換文案的 Claude 費用是 US$0，文末可以下載。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Remotion', 'Agent Skills', '文字動畫', 'Kinetic Typography', '程式化影片', 'React'],
     publishDate: '2026-11-10',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '用 Claude Code 加 Remotion 做動畫，真的不用會寫程式嗎？',
-        a: '不用寫 React，但要會開終端機：先裝 Node.js 與 Claude Code，再用 npm 裝 Remotion、用 npx remotion skills add 裝官方 skill。之後只要用中文描述畫面，程式由 Claude 寫。我實測一段 6 項要求的描述，第一版就全部做到。',
+        q: '用 Claude Code 加 Remotion 做文字動畫，要會寫程式嗎？',
+        a: '不用寫 React，但要會開終端機：先裝 Node.js 和 Claude Code，再用中文描述畫面。我們做的 10 支都是 Claude 寫程式，規格和文案全部驗收通過。使用文中的模板時，只需要改一個 JSON 檔。',
       },
       {
-        q: 'Remotion Agent Skills 怎麼安裝？',
-        a: '在 Remotion 專案資料夾執行 npx remotion skills add，會把 13 個 skill 裝進 .agents/skills，並把 .claude/skills 建成指向它的 symlink。官方文件也列出 npx skills add remotion-dev/skills 與 gh skill install remotion-dev/skills 兩種裝法。',
+        q: 'Claude Code 做一支 Remotion 文字動畫要花多少錢？',
+        a: '用 Claude Opus 5.5、以 API 牌價計算，10 支的費用是 US$0.44 到 1.18，中位數 US$0.75。9 字的影片平均 US$0.45，195 字的平均 US$1.07。改用模板換文案，Claude 費用是 US$0。',
       },
       {
-        q: 'Claude Code 做一支 Remotion 動畫要花多少錢？',
-        a: '我用 Claude Opus 5.5 以 API 牌價計算，6 秒直式文字動畫第一版 24 回合、5 分 18 秒、US$1.66；接續對話下一句修改，JSON 累計 US$2.32，推算這一句約 US$0.66。',
+        q: '一定要裝 Remotion 官方 skill 嗎？',
+        a: '純文字動畫不一定要。我們的專案裝了 14 個官方 skill，10 次執行都沒有讀取，成品仍然全部通過驗收。想讓 Claude 使用某個 skill，要在需求裡直接點名。',
       },
       {
-        q: 'Remotion 可以免費商用嗎？',
-        a: '個人、非營利組織、員工 3 人以下的營利公司可以免費使用，包含商業用途。超過 3 人的營利公司要購買 Company License。',
+        q: '公司可以免費使用 Remotion 嗎？',
+        a: '個人、非營利組織和總人數 3 人以下的公司可以免費商用。4 人以上的公司要買授權：員工自己做影片是每席每月 US$25，系統自動產生影片是每次算圖 US$0.01、每月最低 US$100。以上是 2026-12-24 官網的價格。',
       },
     ],
     featured: false,
@@ -7536,30 +7538,31 @@ const posts = [
   },
   {
     slug: 'claude-canvas-animation-10-styles-one-volcano',
-    title: '一座火山 10 種動畫風格怎麼做？拆解 Matt Penny 的 Claude Reel，用 Canvas 程式動畫重做一版',
+    title: '同一座火山用 Canvas 畫 10 種畫風：單檔 12 KB，循環接縫逐像素量到 0',
     metaDescription:
-      '拆解 IG「10 Claude Animation styles」火山 Reel：把 prompt 拆成固定主題加風格規則，Claude 寫出水墨、像素、藍圖、霓虹等 10 支 Canvas 動畫，單一 16 KB HTML、無套件。附 prompt、程式結構、Playwright 驗證與限制。',
+      '我們把同一座火山寫成 10 種 Canvas 畫風，用假時鐘逐像素檢查 6 秒循環：第一版 10 種全部接不上，重寫後差異是 0。附 5 種出錯寫法、可操作的切換器、原始碼，以及一次做 10 種和分開做的費用對照。',
     excerpt:
-      'Matt Penny 在 2026-11-21 發的 IG Reel 把同一座火山做成 10 種 Claude 動畫風格，984 讚、569 則留言，留言多是因為「留言 VOLCANO 拿 prompt」。我把 prompt 拆成固定主題加風格規則，讓 Claude 寫出 10 支 Canvas 動畫放進一個 16 KB 的 HTML——零 GPU、換主題就能再出一支，但只做得出幾何類風格。',
+      '我們把同一座火山寫成 10 種畫風的 Canvas 動畫，用假時鐘逐像素檢查循環：第一版 10 種全部接不上，最多差 24.8%，重寫後是 0，單檔只有 12,364 bytes。再請 Claude 生成 50 支比較：一次做 10 種平均 US$2.58，分開做 US$3.78，1 支循環有錯。',
     category: 'AI 工具',
     tags: ['Claude', 'Claude Code', 'Canvas', '程式動畫', '動畫風格', 'Instagram Reels', 'prompt 設計', 'Playwright'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '「10 Claude Animation styles」的畫面是 Claude 生成的影片嗎？',
-        a: '不是影片模型生成的。Claude 寫的是程式，每種風格是一支 HTML Canvas 動畫，在瀏覽器裡跑起來再錄成影片。我照這個做法重做的 10 格都是 Canvas 2D 程式畫的。',
+        q: 'Canvas 動畫標榜 6 秒循環，為什麼接回開頭會跳一下？',
+        a: '因為有動作不是在 6 秒內走完整數圈，例如粒子速度用了隨機小數，或正弦波的週期是 2.09 秒。我們第一版 10 種畫風都有這個問題，第 12 秒和第 18 秒最多有 24.8% 的像素不同。改成每個動作 6 秒走整數圈後，差異是 0。',
       },
       {
-        q: '要怎麼讓 10 種風格的構圖一致？',
-        a: '把 prompt 拆成兩段：固定的 BASE 寫死尺寸、山的位置、火山口、熔岩柱和火花，只換後面的風格規則。程式上把山形和粒子拋物線抽成共用函式，每種風格只負責外觀。',
+        q: '10 種畫風的動畫放進一個 HTML 要多大？',
+        a: '我們的最小頁是 12,364 bytes，gzip 後 4,719 bytes，沒有圖片也沒有套件。同樣 6 秒的內容輸出成 10 支 MP4，合計 1,028,725 bytes。',
       },
       {
-        q: '原帖的 10 組 prompt 去哪拿？',
-        a: '原帖要留言 VOLCANO 才會私訊。我沒有留言去拿，文章裡的 10 條風格規則是我自己寫的，完整 prompt 可以在 html.yanchen.app/volcano-10-styles 每一格的 Prompt 按鈕看到。',
+        q: '請 Claude 一次做 10 種畫風，還是一種一種做？',
+        a: '要做風格比較影片就一次做 10 種：三次平均 US$2.58，構圖也統一。已經選定一種畫風就單獨做，一支約 US$0.22 到 US$0.56，單張細節比較多。分開做滿 10 種要 US$3.78。',
       },
       {
-        q: '這種程式動畫能做黏土或寫實風格嗎？',
-        a: '很難。Canvas 畫的是線條、色塊和粒子，適合水墨、像素、藍圖、極簡這類幾何風格。黏土、羊毛氈、寫實這種靠材質的風格，要改用圖像或影片模型。',
+        q: '要怎麼確認循環真的接得上？',
+        a: '用眼睛看不準。文中的 measure.mjs 會把瀏覽器時鐘換成假時鐘，停在第 12 秒和第 18 秒各存一格，再計算有幾個像素不同。我們生成的 50 支裡，就有 1 支靠它找出 12.5% 的差異。',
       },
     ],
     featured: false,

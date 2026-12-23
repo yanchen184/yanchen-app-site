@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一座火山，10 種畫風：Canvas 切換器與原始碼檢視器</title>
+<style>
+:root{color-scheme:light;--bg:#f4f2ec;--card:#fffdf8;--ink:#1d1b18;--sub:#625c52;--line:#d9d3c6;--acc:#b23a22;font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1120px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:clamp(1.35rem,3.2vw,1.9rem);line-height:1.25;letter-spacing:-.01em;margin:0 0 .25rem}
+.lead{margin:0 0 1.25rem;color:var(--sub);max-width:46rem}
+.app{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1.5rem;align-items:start}
+canvas#stage{display:block;width:100%;aspect-ratio:9/16;border-radius:14px;box-shadow:0 10px 30px rgba(40,30,10,.18);touch-action:manipulation;cursor:pointer}
+.bar{display:flex;align-items:center;gap:.75rem;margin-top:.85rem}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.45rem .9rem;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97);transition:transform .1s ease-out}
+button:focus-visible,input:focus-visible,pre:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#play{min-width:4.6rem}
+input[type=range]{flex:1;min-width:0;height:44px;accent-color:var(--acc);touch-action:pan-y}
+output{font-variant-numeric:tabular-nums;min-width:3.4rem;text-align:right;color:var(--sub)}
+.thumbs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:.5rem;margin:0 0 1.1rem;padding:0;list-style:none}
+.thumbs button{display:block;width:100%;padding:0;border:2px solid transparent;background:none;border-radius:9px;min-height:0;font-size:.78rem;line-height:1.3;color:var(--sub)}
+.thumbs canvas{display:block;width:100%;aspect-ratio:9/16;border-radius:6px;margin-bottom:.25rem}
+.thumbs button[aria-pressed=true]{color:var(--ink);font-weight:700}
+.thumbs button[aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+.panel h2{font-size:1.2rem;margin:0;line-height:1.3}
+.meta{margin:.1rem 0 .9rem;color:var(--sub);font-size:.92rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#copy{margin-left:auto}
+pre{margin:0;height:21rem;overflow:auto;background:#211f1b;color:#f1ecdf;border-radius:10px;padding:.9rem 1rem;font:13px/1.55 ui-monospace,Consolas,monospace;tab-size:2}
+pre.wrap{white-space:pre-wrap}
+.check{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:.9rem}
+#res{color:var(--sub);font-size:.95rem}
+.keys{color:var(--sub);font-size:.88rem;margin:1rem 0 0}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.left{max-width:300px;width:100%;margin:0 auto}.thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}pre{height:17rem}#copy{margin-left:0}}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>一座火山，10 種畫風</h1>
+<p class="lead">每種畫風是一支 <code>draw(c, t)</code> 函式，6 秒一輪。選一種畫風，拖曳時間軸停在任何一格，右邊就是正在執行的那段程式。</p>
+<ul class="thumbs" id="thumbs" aria-label="選擇畫風"></ul>
+<div class="app">
+  <div class="left">
+    <canvas id="stage" width="540" height="960" role="img" aria-label="火山噴發動畫"></canvas>
+    <div class="bar"><button id="play">暫停</button><input id="time" type="range" min="0" max="6" step="0.01" value="0" aria-label="時間（秒）"><output id="sec">0.00 秒</output></div>
+  </div>
+  <section class="panel" aria-live="off">
+    <h2 id="name"></h2>
+    <p class="meta" id="meta"></p>
+    <div class="tabs"><button data-v="code" aria-pressed="true">原始碼</button><button data-v="prompt" aria-pressed="false">Prompt</button><button data-v="lib" aria-pressed="false">共用函式</button><button id="copy">複製</button></div>
+    <pre id="src" tabindex="0"></pre>
+    <div class="check"><button id="seam">比對第 0 秒與第 6 秒</button><span id="res" role="status">按下後，在你的瀏覽器裡重畫兩格，逐像素比對。</span></div>
+    <p class="keys">鍵盤：← → 換畫風，1 到 0 直接選，空白鍵播放或暫停。</p>
+  </section>
+</div>
+</main>
+<script>
+// 所有會動的值都只由 t 決定，而且週期能整除 LOOP，所以 t=0 與 t=LOOP 是同一格。
+const W = 270, H = 480, TAU = Math.PI * 2, LOOP = 6;
+const prng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+// 6 秒走 k 圈的鋸齒波（0→1）與正弦波；k 必須是整數
+const saw = (t, k, a = 0) => (((t / LOOP) * k + a) % 1 + 1) % 1;
+const wave = (t, k, a = 0) => Math.sin(TAU * (saw(t, k) + a));
+
+function cone(c, x0, x1, top, yb, cw = 22) {
+  c.beginPath(); c.moveTo(x0, yb); c.lineTo(W / 2 - cw, top);
+  c.lineTo(W / 2 + cw, top); c.lineTo(x1, yb); c.closePath();
+}
+// 粒子：a 起始相位、k 每輪噴幾次、dx 水平方向、s 個別差異
+function parts(n, seed, spread = 2) {
+  const r = prng(seed);
+  return Array.from({ length: n }, () => ({ a: r(), k: 1 + Math.floor(r() * 3), dx: (r() - .5) * spread, s: r() }));
+}
+function ember(p, t, top) {
+  const ph = saw(t, p.k, p.a);
+  return { ph, x: W / 2 + p.dx * ph * 90, y: top - ph * 260 + ph * ph * 260 };
+}
+
+const STYLES = [
+{ id: 'ink', name: '水墨', en: 'Ink-wash',
+  init() { this.p = parts(40, 11); this.sm = parts(18, 12, 1); },
+  draw(c, t) {
+    c.fillStyle = '#efe6d2'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(60,60,60,.15)'; c.beginPath(); c.moveTo(0, 330);
+    for (let x = 0; x <= W; x += 10) c.lineTo(x, 300 + Math.sin(x * .03) * 18);
+    c.lineTo(W, H); c.lineTo(0, H); c.fill();
+    const g = c.createLinearGradient(0, 250, 0, 420);
+    g.addColorStop(0, '#111'); g.addColorStop(1, 'rgba(20,20,20,.25)');
+    c.fillStyle = g; cone(c, -20, W + 20, 262, 430, 20); c.fill();
+    this.sm.forEach(p => {
+      const ph = saw(t, 1, p.a);
+      const x = W / 2 + p.dx * 60 * ph + Math.sin(ph * 6 + p.s * 9) * 10, y = 255 - ph * 230, r = 10 + ph * 40;
+      const b = c.createRadialGradient(x, y, 0, x, y, r), a = .3 * (1 - ph) * Math.min(1, ph * 8);
+      b.addColorStop(0, `rgba(30,30,30,${a})`); b.addColorStop(.7, `rgba(30,30,30,${a * .6})`); b.addColorStop(1, 'rgba(30,30,30,0)');
+      c.fillStyle = b; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+    });
+    this.p.forEach(p => {
+      const e = ember(p, t, 258);
+      c.fillStyle = `rgba(0,0,0,${1 - e.ph})`; c.beginPath(); c.arc(e.x, e.y, 2.2 * (1 - e.ph) + .6, 0, TAU); c.fill();
+    });
+    c.fillStyle = '#b3261e'; c.fillRect(W - 40, H - 54, 22, 26);
+    c.fillStyle = '#efe6d2'; c.font = 'bold 14px serif'; c.fillText('火', W - 36, H - 36);
+  } },
+{ id: 'pixel', name: '像素', en: 'Pixel art',
+  init() { this.o = document.createElement('canvas'); this.o.width = 90; this.o.height = 160; this.p = parts(30, 21); },
+  draw(c, t) {
+    const o = this.o.getContext('2d'), w = 90;
+    const sky = ['#1b1036', '#2d1b4e', '#4a2462', '#7a2f6a', '#b1456b'];
+    sky.forEach((col, i) => {
+      o.fillStyle = col; o.fillRect(0, i * 24, w, 24);
+      // 棋盤抖色：兩色交界 4 列，密度逐列遞減
+      if (i) { o.fillStyle = sky[i - 1]; for (let y = 0; y < 4; y++) for (let x = (y & 1); x < w; x += y < 2 ? 2 : 4) o.fillRect(x, i * 24 + y, 1, 1); }
+    });
+    o.fillStyle = '#fff';
+    for (let i = 0; i < 20; i++) if ((i * 7 + Math.floor(saw(t, 1) * 10)) % 5) o.fillRect((i * 37) % w, (i * 23) % 60, 1, 1);
+    o.fillStyle = '#f6e7a1'; o.fillRect(14, 14, 9, 9); o.fillRect(13, 16, 11, 5);
+    o.fillStyle = '#3b2440'; for (let y = 70; y < 120; y++) { const h = 4 + (y - 70) * .9 | 0; o.fillRect(45 - h, y, h * 2, 1); }
+    o.fillStyle = '#5c3349'; for (let y = 70; y < 120; y++) { const h = (y - 70) * .35 | 0; o.fillRect(45 - h, y, h, 1); }
+    const top = Math.round(20 + wave(t, 3) * 4);
+    o.fillStyle = '#ff9c2a'; o.fillRect(43, 70 - top, 4, top); o.fillStyle = '#ffe14d'; o.fillRect(44, 70 - top, 2, top);
+    this.p.forEach(p => {
+      const ph = saw(t, p.k, p.a);
+      o.fillStyle = ph < .5 ? '#ffe14d' : '#ff5a2a'; o.fillRect(45 + p.dx * ph * 28 | 0, 66 - ph * 60 + ph * ph * 70 | 0, 1, 1);
+    });
+    o.fillStyle = '#1d3b6b'; o.fillRect(0, 120, w, 40);
+    o.fillStyle = '#2f5c99'; for (let i = 0; i < 12; i++) o.fillRect((i * 13 + saw(t, 1) * w | 0) % w, 124 + i * 3, 6, 1);
+    o.fillStyle = '#ff9c2a'; for (let i = 0; i < 6; i++) o.fillRect(43 + Math.round(wave(t, 3, i / 6)), 122 + i * 3, 4, 1);
+    c.imageSmoothingEnabled = false; c.drawImage(this.o, 0, 0, W, H);
+  } },
+{ id: 'blueprint', name: '藍圖', en: 'Blueprint',
+  init() { this.p = parts(14, 31); },
+  draw(c, t) {
+    c.fillStyle = '#0e3a6e'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 1; c.beginPath();
+    for (let i = 0; i < W; i += 15) { c.moveTo(i, 0); c.lineTo(i, H); }
+    for (let i = 0; i < H; i += 15) { c.moveTo(0, i); c.lineTo(W, i); }
+    c.stroke();
+    c.strokeStyle = '#fff'; c.lineWidth = 1.2; cone(c, 10, W - 10, 260, 400, 20); c.stroke();
+    c.setLineDash([4, 3]); c.beginPath();
+    c.moveTo(W / 2 - 6, 262); c.lineTo(W / 2 - 10, 400); c.moveTo(W / 2 + 6, 262); c.lineTo(W / 2 + 10, 400); c.stroke();
+    c.beginPath(); c.ellipse(W / 2, 422, 50, 18, 0, 0, TAU); c.stroke();
+    c.strokeStyle = 'rgba(255,255,255,.45)';
+    this.p.forEach(p => { c.beginPath(); for (let k = 0; k <= 20; k++) { const f = k / 20; c.lineTo(W / 2 + p.dx * f * 90, 258 - f * 260 + f * f * 260); } c.stroke(); });
+    c.setLineDash([]); c.strokeStyle = '#fff';
+    this.p.forEach(p => { const e = ember(p, t, 258); c.beginPath(); c.arc(e.x, e.y, 3, 0, TAU); c.stroke(); });
+    for (let i = 0; i < 3; i++) { const lv = saw(t, 1, i / 3); c.fillStyle = `rgba(255,255,255,${.7 * Math.sin(lv * Math.PI)})`; c.fillRect(W / 2 - 7, 400 - lv * 140, 14, 6); }
+    c.fillStyle = '#fff'; c.font = '9px monospace';
+    c.fillText('MAGMA CHAMBER', W / 2 - 34, 454); c.fillText('VENT Ø 40m', W / 2 + 50, 274);
+    c.fillText('EJECTA TRAJ.', 8, 40); c.fillText('SHEET 03/10  SCALE 1:5000', 8, H - 10);
+  } },
+{ id: 'synth', name: '霓虹', en: 'Synthwave',
+  init() { this.p = parts(40, 41); },
+  draw(c, t) {
+    const g = c.createLinearGradient(0, 0, 0, 300); g.addColorStop(0, '#0a0016'); g.addColorStop(1, '#5a0b5e');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    const s = c.createLinearGradient(0, 110, 0, 230); s.addColorStop(0, '#ffd23f'); s.addColorStop(1, '#ff2fa0');
+    c.save(); c.beginPath(); c.arc(W / 2, 190, 80, 0, TAU); c.clip(); c.fillStyle = s; c.fillRect(0, 100, W, 200);
+    c.fillStyle = '#2a0634'; for (let i = 0; i < 8; i++) c.fillRect(0, 150 + i * 13, W, 1.5 + i * .8); c.restore();
+    c.fillStyle = '#08000f'; c.fillRect(0, 300, W, H);
+    c.strokeStyle = c.shadowColor = '#ff2fa0'; c.shadowBlur = 8; c.lineWidth = 1; c.beginPath();
+    for (let i = -10; i <= 10; i++) { c.moveTo(W / 2 + i * 8, 300); c.lineTo(W / 2 + i * 60, H); }
+    for (let i = 0; i < 10; i++) { const z = (i + saw(t, 9)) / 10, y = 300 + z * z * 180; c.moveTo(0, y); c.lineTo(W, y); }
+    c.stroke();
+    c.strokeStyle = c.shadowColor = '#2ff6ff'; c.fillStyle = '#08000f'; cone(c, 40, W - 40, 230, 300, 16); c.fill(); c.stroke();
+    c.beginPath(); for (let k = 1; k < 4; k++) { const h = 16 + k * 18 * 79 / 70; c.moveTo(W / 2 - h, 230 + k * 18); c.lineTo(W / 2 + h, 230 + k * 18); } c.stroke();
+    this.p.forEach(p => { const e = ember(p, t, 228); c.fillStyle = c.shadowColor = e.ph < .4 ? '#2ff6ff' : '#ff2fa0'; c.globalAlpha = Math.min(1, (1 - e.ph) * 3); c.fillRect(e.x - 1.5, e.y - 1.5, 3, 3); });
+    c.globalAlpha = 1; c.shadowBlur = 0;
+  } },
+{ id: 'paper', name: '剪紙', en: 'Paper-cut',
+  init() { this.p = parts(12, 51); this.p.forEach((p, i) => p.a = i / 12); },
+  draw(c, t) {
+    c.fillStyle = '#fbe3c0'; c.fillRect(0, 0, W, H);
+    const sw = wave(t, 1), S = (b, y, a) => { c.shadowColor = `rgba(0,0,0,${a})`; c.shadowBlur = b; c.shadowOffsetY = y; };
+    const layer = (col, yb, amp, off) => {
+      S(8, 4, .25); c.fillStyle = col; c.beginPath(); c.moveTo(0, H);
+      for (let x = 0; x <= W; x += 6) c.lineTo(x, yb + Math.sin(x * .04 + off) * amp + sw * off);
+      c.lineTo(W, H); c.fill();
+    };
+    layer('#f7c59f', 220, 14, 1);
+    S(10, 5, .3); c.fillStyle = '#8c4a3b'; cone(c, 0, W, 250 + sw, 420, 24); c.fill();
+    this.p.forEach((p, i) => {
+      const ph = saw(t, 1, p.a); S(6, 0, .2); c.fillStyle = i % 2 ? '#fff7ea' : '#e9d8c4';
+      c.beginPath(); c.arc(W / 2 + Math.sin(ph * 5 + i) * 30, 240 - ph * 280, 36 * Math.min(1, ph * 3), 0, TAU); c.fill();
+    });
+    S(6, 3, .3); c.fillStyle = '#e8553e'; c.beginPath();
+    const rib = y => W / 2 - 14 + Math.sin(y * .08 - TAU * saw(t, 2)) * 8 + (y - 252) * .25;
+    for (let y = 252; y <= 380; y += 8) c.lineTo(rib(y), y);
+    for (let y = 380; y >= 252; y -= 8) c.lineTo(rib(y) + 14, y);
+    c.fill();
+    layer('#5a7d5a', 400, 10, 2); layer('#3e5c45', 440, 8, 3);
+  } },
+{ id: 'poly', name: '低多邊形', en: 'Low-poly',
+  init() {
+    const r = prng(61), rows = [];
+    for (let i = 0; i < 6; i++) rows.push(Array.from({ length: i + 2 }, (_, k) => [W / 2 + (k - (i + 1) / 2) * (30 + i * 4) + (r() - .5) * 8, 255 + i * 30]));
+    this.tri = [];
+    for (let i = 0; i < 5; i++) rows[i].forEach((p, k) => {
+      this.tri.push([p, rows[i + 1][k], rows[i + 1][k + 1]]);
+      if (rows[i][k + 1]) this.tri.push([p, rows[i][k + 1], rows[i + 1][k + 1]]);
+    });
+    this.p = parts(18, 62);
+  },
+  draw(c, t) {
+    const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1f4e5f'); g.addColorStop(1, '#f3a76b');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    this.tri.forEach((q, i) => {
+      const cx = (q[0][0] + q[1][0] + q[2][0]) / 3, l = 34 + (W / 2 - cx) * .14 + (i * 37) % 17;
+      c.fillStyle = c.strokeStyle = `hsl(18,25%,${l}%)`; c.beginPath(); q.forEach(p => c.lineTo(p[0], p[1])); c.closePath(); c.fill(); c.stroke();
+    });
+    c.fillStyle = '#2c3e3a'; c.fillRect(0, 400, W, H);
+    const pu = 1 + wave(t, 4) * .15;
+    for (let i = 0; i < 7; i++) {
+      const a = i / 7 * TAU, b = (i + 1) / 7 * TAU;
+      c.fillStyle = `hsl(${20 + i * 4},100%,${62 - Math.abs(i - 4) * 5}%)`; c.beginPath(); c.moveTo(W / 2 - 3, 236);
+      c.lineTo(W / 2 + Math.cos(a) * 20 * pu, 242 + Math.sin(a) * 15 * pu); c.lineTo(W / 2 + Math.cos(b) * 20 * pu, 242 + Math.sin(b) * 15 * pu); c.fill();
+    }
+    this.p.forEach(p => {
+      const e = ember(p, t, 245); c.save(); c.translate(e.x, e.y); c.rotate(TAU * saw(t, p.k * 2));
+      c.fillStyle = e.ph < .5 ? '#ffb347' : '#d9481c'; c.beginPath(); c.moveTo(0, -5); c.lineTo(4, 4); c.lineTo(-4, 4); c.fill(); c.restore();
+    });
+  } },
+{ id: 'ascii', name: 'ASCII 字元', en: 'ASCII',
+  init() { this.p = parts(30, 71); },
+  draw(c, t) {
+    c.fillStyle = '#050805'; c.fillRect(0, 0, W, H); c.font = '11px monospace';
+    const cw = 7, ch = 12;
+    for (let r = 22; r < 36; r++) {
+      const h = Math.floor(2 + (r - 22) * 1.2);
+      for (let k = -h; k <= h; k++) { c.fillStyle = '#5d8a5d'; c.fillText(k === -h ? '/' : k === h ? '\\' : '#%@&'[(r * 7 + k * k + r * k) & 3], W / 2 + k * cw, r * ch); }
+    }
+    this.p.slice(0, 14).forEach(p => { const ph = saw(t, 1, p.a); c.fillStyle = `rgba(120,150,120,${1 - ph})`; c.fillText('~o°'[p.s * 3 | 0], W / 2 + Math.round(p.dx * ph * 12) * cw, Math.round((250 - ph * 200) / ch) * ch); });
+    const n = 6 + Math.round(wave(t, 3) * 2);
+    c.fillStyle = '#ffb000'; for (let i = 0; i < n; i++) c.fillText(i % 2 ? '|' : '^', W / 2, (21 - i) * ch);
+    c.fillStyle = '#ffcf5a'; this.p.forEach(p => { const e = ember(p, t, 252); c.fillText(e.ph < .5 ? '*' : '.', W / 2 + Math.round((e.x - W / 2) / cw) * cw, Math.round(e.y / ch) * ch); });
+    c.fillStyle = '#3f6'; c.fillText('$ ./erupt --style ascii', 6, 16); c.fillText('> magma pressure: ' + (80 + Math.round(wave(t, 1) * 15)) + '%', 6, 30);
+    c.fillStyle = 'rgba(0,255,80,.06)'; c.fillRect(0, saw(t, 2) * (H + 18) - 18, W, 18);
+  } },
+{ id: 'ukiyo', name: '浮世繪', en: 'Ukiyo-e',
+  init() { this.p = parts(7, 81); this.p.forEach((p, i) => p.a = i / 7); },
+  draw(c, t) {
+    c.fillStyle = '#f1e3c3'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(150,120,80,.12)'; for (let i = 0; i < 300; i++) c.fillRect((i * 53) % W, (i * 97) % H, 2, 1);
+    c.fillStyle = '#d1453b'; c.beginPath(); c.arc(62, 92, 28, 0, TAU); c.fill();
+    c.strokeStyle = '#1a1a1a'; c.lineJoin = 'round'; c.lineWidth = 2.5; c.fillStyle = '#2b3a67'; cone(c, 10, W - 10, 250, 400, 24); c.fill(); c.stroke();
+    c.fillStyle = '#f1e3c3'; c.beginPath();
+    [[-24, 250], [24, 250], [43, 275], [14, 270], [0, 290], [-14, 270], [-43, 275]].forEach(q => c.lineTo(W / 2 + q[0], q[1])); c.closePath(); c.fill(); c.stroke();
+    // 雲由遠（大）到近（小）畫；半徑在頭尾縮到 0，換輪時看不到跳動
+    [...this.p].map((p, i) => ({ ph: saw(t, 1, p.a), i })).sort((a, b) => b.ph - a.ph).forEach(({ ph, i }) => {
+      const x = W / 2 + Math.sin(ph * 4 + i) * 42 + ph * 30, y = 232 - ph * 200, r = 24 * Math.min(1, ph * 5, (1 - ph) * 5);
+      if (r < .5) return;
+      c.lineWidth = 2; c.fillStyle = '#e9d9b6'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); c.stroke();
+      c.lineWidth = 1.5; c.beginPath(); for (let a = 0; a < TAU * 2; a += .2) { const q = r * .85 * a / (TAU * 2); c.lineTo(x + Math.cos(a + i) * q, y + Math.sin(a + i) * q); } c.stroke();
+    });
+    c.lineWidth = 2; c.fillStyle = '#c8432b'; c.beginPath(); c.moveTo(W / 2 - 9, 250);
+    c.quadraticCurveTo(W / 2 - 20 + wave(t, 3) * 6, 200, W / 2, 160 + wave(t, 2) * 10); c.quadraticCurveTo(W / 2 + 20, 200, W / 2 + 9, 250); c.fill(); c.stroke();
+    [[400, 1, 2], [425, -1, 3]].forEach(([y0, dir, k]) => {
+      const f = x => y0 + Math.sin(x * TAU / 90 - dir * TAU * saw(t, k)) * 9;
+      c.fillStyle = y0 < 410 ? '#49619a' : '#2b3a67'; c.strokeStyle = '#1a1a1a'; c.lineWidth = 2; c.beginPath(); c.moveTo(-4, H + 4);
+      for (let x = -4; x <= W + 4; x += 3) c.lineTo(x, f(x)); c.lineTo(W + 4, H + 4); c.fill(); c.stroke();
+      c.strokeStyle = '#f1e3c3'; c.lineWidth = 3; c.beginPath(); for (let x = -4; x <= W + 4; x += 3) c.lineTo(x, f(x) + 6); c.stroke();
+    });
+  } },
+{ id: 'swiss', name: '瑞士極簡', en: 'Swiss minimal',
+  init() { this.p = parts(8, 91, 2.4); },
+  draw(c, t) {
+    c.fillStyle = '#f2f0eb'; c.fillRect(0, 0, W, H); c.fillStyle = '#111';
+    c.font = 'bold 44px Helvetica,Arial,sans-serif'; c.fillText('VOL', 16, 64); c.fillText('CANO', 16, 106);
+    c.font = '9px Helvetica,Arial,sans-serif'; c.fillText('ERUPTION, 09 / 10', 16, 124); c.fillRect(16, 130, W - 32, 1);
+    c.beginPath(); c.moveTo(30, 420); c.lineTo(W / 2, 280); c.lineTo(W - 30, 420); c.fill();
+    const k = saw(t, 3), up = 1 - Math.pow(1 - Math.min(1, k * 2), 3), dn = k < .5 ? 0 : Math.pow(k * 2 - 1, 3);
+    c.fillStyle = '#e2231a'; c.fillRect(W / 2 - 4, 280 - up * 120, 8, (up - dn) * 120);
+    this.p.forEach(p => { const e = ember(p, t, 280); c.beginPath(); c.arc(e.x, e.y, 8 * Math.sin(Math.PI * Math.min(1, e.ph * 1.05)), 0, TAU); c.fill(); });
+    c.fillStyle = '#111'; c.fillRect(16, 440, W - 32, 1); c.fillText('Canvas 2D, 6 s loop', 16, 456);
+  } },
+{ id: 'chalk', name: '粉筆', en: 'Chalkboard',
+  init() { this.p = parts(20, 101); },
+  draw(c, t) {
+    c.fillStyle = '#2f4b3a'; c.fillRect(0, 0, W, H);
+    // 每秒換 8 次抖動種子，6 秒共 48 組，第 6 秒回到第 0 組
+    const r = prng(1000 + Math.floor(saw(t, 1) * LOOP * 8)), j = () => (r() - .5) * 1.6; r();
+    c.lineWidth = 2; c.lineCap = 'round';
+    const chalk = (col, q) => { c.strokeStyle = col; c.beginPath(); q.forEach(p => c.lineTo(p[0] + j(), p[1] + j())); c.stroke(); };
+    chalk('rgba(240,240,230,.85)', [[20, 410], [W / 2 - 22, 260], [W / 2 + 22, 260], [W - 20, 410]]); chalk('rgba(240,240,230,.6)', [[10, 410], [W - 10, 410]]);
+    [-1, 1].forEach(s => chalk('rgba(255,170,120,.9)', [[W / 2 + 6 * s, 414], [W / 2 + 4 * s, 330], [W / 2 + 5 * s, 262]]));
+    c.strokeStyle = 'rgba(240,240,230,.7)'; c.beginPath(); c.ellipse(W / 2 + j(), 432, 44, 14, 0, 0, TAU); c.stroke();
+    for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(W / 2 + (i - 1.5) * 26 + j(), 165 + wave(t, 1, i / 4) * 8, 22 + i % 2 * 6, 0, TAU); c.strokeStyle = 'rgba(230,230,230,.5)'; c.stroke(); }
+    this.p.forEach(p => { const e = ember(p, t, 258); c.fillStyle = `rgba(255,200,140,${.9 * (1 - e.ph)})`; c.fillRect(e.x + j(), e.y + j(), 2.5, 2.5); });
+    c.fillStyle = 'rgba(250,250,240,.9)'; c.font = "italic 13px 'Comic Sans MS',cursive";
+    c.fillText('ash cloud', 196, 128); c.fillText('lava', 200, 244); c.fillText('magma', 200, 456); c.fillText('Volcano 101', 16, 34);
+    chalk('rgba(250,250,240,.8)', [[196, 240], [W / 2 + 14, 252]]); chalk('rgba(250,250,240,.8)', [[196, 452], [W / 2 + 46, 438]]);
+  } },
+];
+
+const PROMPTS = ["Chinese ink-wash painting. Rice-paper beige background, black ink only with grey washes, brush-stroke edges, ink blooms for smoke, a single red seal stamp in a corner.","16-bit pixel art. Render at 90x160 then scale up with no smoothing. Limited 12-color palette, starry purple night, full moon, dithered sky gradient, chunky lava pixels, reflection in water.","Engineering blueprint. Prussian-blue background, white 1px line work only, grid, dimension lines and labels (e.g. 'MAGMA CHAMBER', 'VENT ⌀ 40m'), dashed trajectories for ejecta, cross-section of the cone showing the magma conduit.","80s synthwave / outrun. Black-to-magenta sky, striped retro sun, neon wireframe cone with glow (shadowBlur), scrolling perspective grid floor, cyan and hot-pink palette.","Layered paper-cutout diorama. 5 flat colour layers with soft drop shadows between them, slight parallax sway, lava as paper ribbons, smoke as paper circles, warm craft palette.","Low-poly 3D look. Flat-shaded triangles with per-face lighting from top-left, teal dusk sky, faceted lava blob that pulses, triangular debris that tumbles.","ASCII art terminal. Black background, monospace characters on a character grid only — cone made of '/' '\\\\' '#', lava as '|' and '^' in amber, sparks as '*' '.', green scanline flicker.","Japanese ukiyo-e woodblock print. Flat indigo, vermilion and cream, bold black outlines, stylised swirling clouds as spirals, Hokusai-like wave band at the bottom, visible paper texture.","Swiss International Style poster. Off-white background, strict grid, only black + one red, geometric shapes (triangle cone, circle ejecta), big Helvetica-style type 'VOLCANO' and a small caption, motion via precise easing.","Classroom chalkboard. Dark green slate, chalk strokes with jitter and dusty texture, hand-written labels with arrows ('lava', 'ash cloud', 'magma'), elements look sketched with slight wobble each frame."];
+const BASE = 'Animate one volcano erupting as a looping 9:16 HTML canvas animation (270x480, 6s loop, no libraries). Cone sits in the lower third, crater at center. Eruption: rising lava column, flying ember particles, drifting smoke/ash. Style: ';
+const LOOP_LINE = '\n\nLoop contract: every moving value must be a pure function of (t mod 6 seconds), so the frame at t = 6 s is pixel-identical to the frame at t = 0. Do not call Math.random() while drawing; if you need randomness, precompute it once with a seeded generator.';
+const $ = id => document.getElementById(id);
+const paint = (s, ctx, t, k) => { ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); s.draw(ctx, t); ctx.restore(); };
+const stage = $('stage').getContext('2d');
+let cur = 0, view = 'code', t = 0, last = 0, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+STYLES.forEach((s, i) => {
+  s.init();
+  const li = document.createElement('li'), b = document.createElement('button'), v = document.createElement('canvas');
+  v.width = W / 2; v.height = H / 2; paint(s, v.getContext('2d'), 2, .5);
+  b.append(v, s.name); b.onclick = () => select(i); li.append(b); $('thumbs').append(li); s.b = b;
+});
+const dedent = f => f.toString().replace(/\n {2}/g, '\n');
+const text = () => { const s = STYLES[cur];
+  if (view === 'prompt') return BASE + PROMPTS[cur] + LOOP_LINE;
+  if (view === 'lib') return [`const W = ${W}, H = ${H}, TAU = Math.PI * 2, LOOP = ${LOOP};`, 'const prng = ' + prng + ';', 'const saw = ' + saw + ';', 'const wave = ' + wave + ';', cone, parts, ember].join('\n');
+  return dedent(s.init) + '\n\n' + dedent(s.draw); };
+function show() { $('src').textContent = text(); $('src').className = view === 'prompt' ? 'wrap' : ''; $('src').scrollTop = 0;
+  document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === view)); }
+function select(i) { cur = (i + 10) % 10; const s = STYLES[cur];
+  STYLES.forEach(x => x.b.setAttribute('aria-pressed', x === s));
+  $('name').textContent = `${cur + 1}. ${s.name}`;
+  $('meta').textContent = `${s.en}，這段程式 ${new Blob([s.init.toString() + s.draw.toString()]).size.toLocaleString()} bytes`;
+  $('res').textContent = '按下後，在你的瀏覽器裡重畫兩格，逐像素比對。'; show(); render(); }
+function render() { paint(STYLES[cur], stage, t, 2); $('time').value = t; $('sec').textContent = t.toFixed(2) + ' 秒'; }
+function setPlay(p) { playing = p; $('play').textContent = p ? '暫停' : '播放'; }
+$('play').onclick = $('stage').onclick = () => setPlay(!playing);
+$('time').oninput = e => { setPlay(false); t = +e.target.value; render(); };
+document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; show(); });
+$('copy').onclick = async () => { let ok = true; try { await navigator.clipboard.writeText(text()); } catch { ok = false; const r = document.createRange(); r.selectNodeContents($('src')); getSelection().removeAllRanges(); getSelection().addRange(r); }
+  $('copy').textContent = ok ? '已複製' : '已選取'; setTimeout(() => $('copy').textContent = '複製', 1500); };
+$('seam').onclick = () => { const f = q => { const v = document.createElement('canvas'); v.width = W; v.height = H; const c = v.getContext('2d', { willReadFrequently: true }); paint(STYLES[cur], c, q, 1); return new Uint32Array(c.getImageData(0, 0, W, H).data.buffer); };
+  const n = (a, b) => a.reduce((k, x, i) => k + (x !== b[i]), 0), a = f(0);
+  $('res').textContent = `第 0 秒對第 6 秒：${n(a, f(LOOP)).toLocaleString()} 個像素不同；對照組第 0 秒對第 1 秒：${n(a, f(1)).toLocaleString()} 個（共 129,600）。`; };
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const tag = e.target.tagName;
+  if (/^\d$/.test(e.key)) select((+e.key + 9) % 10);
+  else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && tag !== 'INPUT' && tag !== 'PRE') select(cur + (e.key === 'ArrowRight' ? 1 : -1));
+  else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'PRE') { e.preventDefault(); setPlay(!playing); } });
+requestAnimationFrame(function tick(now) { if (playing) { t = (t + Math.min(.1, (now - last) / 1000)) % LOOP; render(); } last = now; requestAnimationFrame(tick); });
+setPlay(playing); select(0);
+</script>
+</body>
+</html>
