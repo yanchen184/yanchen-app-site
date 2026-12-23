@@ -4677,26 +4677,39 @@ const posts = [
   },
   {
     slug: 'free-agentic-ai-courses-2026',
-    title: '免費 Agentic AI 課程怎麼選？7 門逐一查證：3 門限時免費、AutoGen 已封存',
+    title: '7 門免費 Agentic AI 課 2026-12 重查：AutoGen 已正式封存，我們在 CPU 上實作 HF Unit 1',
     metaDescription:
-      'Hugging Face、微軟、LangChain、DeepLearning.AI 共 7 門免費 Agentic AI 課程逐一連線查證：份量、免費條件、框架是否還在維護，附建議學習順序。',
+      '2026-12-23 重查 7 門免費 Agentic AI 課：全部 HTTP 200、AutoGen repo 已 archived。在 CPU 上實作 Hugging Face Unit 1：不設 stop 時 20 次全捏造工具結果，工具改丟例外後答對率 1/5 變 5/5。',
     excerpt:
-      '一支 Reels 列出 7 門免費 Agentic AI 課、要留言才給連結；其實全是公開官網，我寫腳本逐一連線，2026-10-27 全部回 200，份量從 54 分鐘到 6 小時。要注意的是 DeepLearning.AI 三門只是平台 beta 期間限時免費、AutoGen 官方 README 已宣告封存——建議從 Hugging Face 或微軟入門，主力上 LangGraph。',
+      '我們在 2026-12-23 用腳本重查 7 門免費 Agentic AI 課，7 個網址全部 200，AutoGen 的 repo 已正式切成 archived。接著在 CPU 上用 ollama 實作 Hugging Face 課的 Unit 1：不設 stop=["Observation:"] 時 2 個模型共 20 次全都自己編工具結果；smolagents 範例的工具改成出錯就丟例外後，答對率從 1/5 變成 5/5。',
     category: 'AI 教學',
-    tags: ['AI Agent', 'Agentic AI', '免費課程', 'LangGraph', 'crewAI', 'AutoGen', 'Hugging Face', 'DeepLearning.AI'],
+    tags: ['AI Agent', 'Agentic AI', '免費課程', 'LangGraph', 'smolagents', 'AutoGen', 'Hugging Face', 'ollama'],
     publishDate: '2026-10-27',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: '這 7 門 Agentic AI 課真的都免費嗎？',
-        a: 'Hugging Face、微軟和 LangChain Academy 的 4 門免費。DeepLearning.AI 的 3 門課程頁寫的是平台 beta 期間限時免費，結業成就要 PRO 方案，beta 何時結束頁面沒寫。以上是 2026-10-27 讀官方頁的結果。',
+        a: 'Hugging Face、微軟和 LangChain Academy 的 4 門免費。DeepLearning.AI 的 3 門在 2026-12-23 仍寫「平台 beta 期間限時免費」，從 10 月掛到 12 月都沒寫結束日期。',
       },
       {
         q: '完全沒基礎，該先上哪一門？',
-        a: 'Hugging Face AI Agents Course 或微軟 AI Agents for Beginners 擇一。前者一門課看過 smolagents、LlamaIndex、LangGraph 三個框架；後者 18 課、repo 內有台灣繁中翻譯。上完再進 LangChain Academy 的 LangGraph 課。',
+        a: 'Hugging Face AI Agents Course 或微軟 AI Agents for Beginners 擇一。前者一門課看過 smolagents、LlamaIndex、LangGraph；後者 repo 內有台灣繁中翻譯。上完再進 LangChain Academy 的 LangGraph 課（55 課、6 小時）。',
       },
       {
         q: 'AutoGen 封存了，那門課還要上嗎？',
-        a: '當選修。AutoGen 的 GitHub README 已宣告封存、微軟不再提供 bug 與安全修正，繼任者是 Microsoft Agent Framework。課程教的 reflection、tool use、planning、多 agent 協作這些設計模式換框架一樣適用，但不要拿 AutoGen 開新專案。',
+        a: '當選修。2026-12-23 GitHub API 已回 archived: true（10 月時還是 false），微軟不再提供 bug 與安全修正，繼任者是 Microsoft Agent Framework。課程教的設計模式換框架一樣適用，但不要拿 AutoGen 開新專案。',
+      },
+      {
+        q: '沒有 GPU 能做 Hugging Face 課的 Unit 1 嗎？',
+        a: '可以。我們用 ollama 加 options.num_gpu=0（或 Modelfile 的 PARAMETER num_gpu 0）只用 CPU 跑 hermes3:8b，單次回答約 16–18 秒，第一次要多等模型載入約 57 秒。smolagents 用 LiteLLMModel 接 ollama 就不需要 HF token。',
+      },
+      {
+        q: '手寫 ReAct 迴圈為什麼一定要設 stop=["Observation:"]？',
+        a: '不設的話模型寫完 Action 不會停下來等工具，而是自己編一段 Observation 接著寫答案。我們用 2 個本機模型各跑 10 次，20 次全部捏造；設了 stop 之後 0 次捏造，20 次都用到真的工具結果。',
+      },
+      {
+        q: 'smolagents 的工具出錯時，該回傳錯誤字串還是丟例外？',
+        a: '丟例外。回傳字串時 agent 分不出那是錯誤，我們 5 次有 4 次直接把錯誤訊息當最終答案；改成 raise ValueError 並在訊息寫出正確格式後，smolagents 會把錯誤交回模型重試，5 次全對。',
       },
     ],
     featured: false,

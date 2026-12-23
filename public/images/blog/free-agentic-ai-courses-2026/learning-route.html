@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>免費 Agentic AI 課程學習路線（2026-12-23 查核）</title>
+<style>
+:root{--ink:#1d1b16;--bg:#fbf8f1;--line:#1d1b16;--warn:#b4471a;--ok:#2f6b3a;--mute:#6b665c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC",system-ui,sans-serif;padding:20px 16px 40px}
+h1{font-size:26px;line-height:1.3;margin:0 0 6px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 22px}
+h2{font-size:18px;margin:28px 0 10px;padding-top:10px;border-top:2px solid var(--line)}
+.card{border:2px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 14px;background:#fff;box-shadow:4px 4px 0 var(--line)}
+.card h3{margin:0 0 6px;font-size:17px;line-height:1.35}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;color:#fff;background:var(--ok)}
+.tag.warn{background:var(--warn)}
+dl{display:grid;grid-template-columns:4em minmax(0,1fr);gap:2px 10px;margin:8px 0 0;font-size:14px}
+dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere;min-width:0}
+a{color:#1f4fbf}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+</style>
+</head>
+<body>
+<h1>免費 Agentic AI 課程學習路線</h1>
+<p class="sub">查核：陳彥彤與 AI 團隊｜2026-12-23 重新連線 7 門課，全部 HTTP 200｜依學習階段排序</p>
+
+<h2>第 1 階段：建立觀念（擇一）</h2>
+<div class="card"><h3><span class="tag">免費</span>Hugging Face AI Agents Course</h3>
+<dl><dt>份量</dt><dd>4 個單元；Unit 1 共 15 節、原文約 1.4 萬個英文單字，官方建議每單元 1 週、每週 3–4 小時</dd>
+<dt>框架</dt><dd>smolagents、LlamaIndex、LangGraph</dd>
+<dt>實測</dt><dd>我們在 CPU 上跑完 Unit 1 的兩個實作節</dd>
+<dt>網址</dt><dd><a href="https://huggingface.co/learn/agents-course/unit0/introduction">huggingface.co/learn/agents-course</a></dd></dl></div>
+<div class="card"><h3><span class="tag">免費開源</span>Microsoft AI Agents for Beginners</h3>
+<dl><dt>份量</dt><dd>18 課＋課前設定，有繁中翻譯 translations/zh-TW</dd>
+<dt>框架</dt><dd>Microsoft Agent Framework</dd>
+<dt>熱度</dt><dd>GitHub 83,978 stars（2026-12-23）</dd>
+<dt>網址</dt><dd><a href="https://github.com/microsoft/ai-agents-for-beginners">github.com/microsoft/ai-agents-for-beginners</a></dd></dl></div>
+
+<h2>第 2 階段：深入一個主力框架</h2>
+<div class="card"><h3><span class="tag">免費</span>LangChain Academy：Introduction to LangGraph</h3>
+<dl><dt>份量</dt><dd>55 課、6 小時影片</dd><dt>框架</dt><dd>LangGraph</dd>
+<dt>網址</dt><dd><a href="https://academy.langchain.com/courses/intro-to-langgraph">academy.langchain.com/courses/intro-to-langgraph</a></dd></dl></div>
+<div class="card"><h3><span class="tag">免費</span>LangChain Academy：Introduction to LangChain</h3>
+<dl><dt>份量</dt><dd>30 課、1.5 小時影片</dd><dt>框架</dt><dd>LangChain（create_agent）</dd>
+<dt>網址</dt><dd><a href="https://academy.langchain.com/courses/foundation-introduction-to-langchain-python">academy.langchain.com</a></dd></dl></div>
+
+<h2>第 3 階段：依專案挑專題</h2>
+<div class="card"><h3><span class="tag warn">限時免費</span>DeepLearning.AI：Multi AI Agent Systems with crewAI</h3>
+<dl><dt>份量</dt><dd>18 支影片、7 個程式範例</dd><dt>條件</dt><dd>平台 beta 期間限時免費；成就證明要 PRO</dd>
+<dt>網址</dt><dd><a href="https://www.deeplearning.ai/courses/multi-ai-agent-systems-with-crewai">deeplearning.ai</a></dd></dl></div>
+<div class="card"><h3><span class="tag warn">限時免費</span>DeepLearning.AI：Building Agentic RAG with LlamaIndex</h3>
+<dl><dt>份量</dt><dd>6 支影片、4 個程式範例</dd><dt>條件</dt><dd>同上</dd>
+<dt>網址</dt><dd><a href="https://www.deeplearning.ai/courses/building-agentic-rag-with-llamaindex">deeplearning.ai</a></dd></dl></div>
+<div class="card"><h3><span class="tag warn">框架已封存</span>DeepLearning.AI：AI Agentic Design Patterns with AutoGen</h3>
+<dl><dt>份量</dt><dd>8 支影片、6 個程式範例</dd>
+<dt>狀態</dt><dd>microsoft/autogen 在 GitHub 已是 archived（10 月時還不是）；只當設計模式選修</dd>
+<dt>網址</dt><dd><a href="https://www.deeplearning.ai/courses/ai-agentic-design-patterns-with-autogen">deeplearning.ai</a></dd></dl></div>
+
+<p class="note">資料來源：各課官方頁與 GitHub API，2026-12-23 讀取。檢查腳本 check_courses.py 與輸出放在同一個資料夾。</p>
+</body>
+</html>
