@@ -1,0 +1,5 @@
+(pass) an opened card of dense lines stays under the engine's 20000-node ceiling, drawing the lines past its node allowance plain [2275.51ms]
+(fail) five opened shell edit cards of dense lines share one node allowance and stay under the ceiling [5026.32ms]
+  Error: timed out after 5000 ms
+(pass) clickable diff rows, a new file's preview, and new and removed files spend the same node allowance and stay under the ceiling [698.34ms]
+(pass) an opened new file of long lines past the node allowance keeps each plain line as one row and stays under the ceiling [595.29ms]

@@ -6518,30 +6518,31 @@ const posts = [
   },
   {
     slug: 'claude-code-mods-prismantis-flightdeck-usage-guard',
-    title: 'Claude Code Mods 推薦：Prismantis、Flightdeck、Usage Guard 實測，該先裝哪個？',
+    title: 'Claude Code 三個熱門 mod 值得裝嗎？4 個版本相容性＋開機時間實測，Prismantis 多 1.7 秒',
     metaDescription:
-      'IG 推薦的三個 Claude Code mods 實測：Usage Guard 上限設 1 派 3 個子代理、2 個被擋；Prismantis 把表格和 mermaid 畫成圖；Flightdeck 測試 59/59。附安裝指令與版本需求。',
+      'Prismantis、Flightdeck、Usage Guard 在 Claude Code 2.1.287 到 2.1.357 跑官方測試：2.1.325 起全綠，Flightdeck 在 2.1.287 掛 41 支。開機中位數各多 99、261、1672 ms，只有 Prismantis 會執行外部程式。',
     excerpt:
-      'Prismantis、Flightdeck、Usage Guard 是三個 MIT 授權的 Claude Code mods，分別改回覆畫面、加代理儀表板、在額度燒光前擋子代理，用 /plugin 就能裝。我在 2.1.325 實測：Usage Guard 上限設 1 派 3 個子代理，2 個在啟動前被擋並把理由回給模型——只裝一個就裝它。',
+      '我們把 Prismantis、Flightdeck、Usage Guard 放到 4 個 Claude Code 版本跑官方測試，並各量 10 次 claude -p。2.1.325 起三個全綠；開機中位數各多 99、261、1672 ms；只有 Prismantis 會執行外部程式。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code mod', 'Claude Code Plugin', 'Prismantis', 'Flightdeck', 'agent-usage-guard', '子代理', 'AI 工具'],
     publishDate: '2026-11-14',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: 'Claude Code mods 跟 skill、MCP 有什麼不同？',
-        a: 'skill 是給模型讀的指示，MCP 是讓模型呼叫外部工具。mods 是跑在 Claude Code 行程裡的程式，可以改畫面、攔截事件，模型不需要知道它存在。',
+        a: 'skill 是給模型讀的指示，MCP 讓模型呼叫外部工具。mod 是跑在 Claude Code 行程裡的程式，可以改畫面、攔截事件，模型不需要知道它存在。',
       },
       {
-        q: 'Usage Guard 擋下來之後要怎麼放行？',
-        a: '被擋的訊息裡就寫了：在 Claude Code 裡跑 /agent-guard allow。也可以調高 AGENT_GUARD_AGENT_MAX 之類的環境變數。',
+        q: 'Usage Guard 擋下來之後怎麼放行？',
+        a: '被擋的訊息裡就寫了：在 Claude Code 裡跑 /agent-guard allow。也可以調高 AGENT_GUARD_AGENT_MAX 等環境變數。',
       },
       {
-        q: '三個 mods 需要哪個版本的 Claude Code？',
-        a: 'Prismantis 和 Usage Guard 的 README 寫 2.1.287 以上，Flightdeck 寫 2.1.289 以上。用 claude --version 確認。',
+        q: '為什麼 Flightdeck 在舊版 Claude Code 沒反應？',
+        a: '它掛了 ui.fault 事件，2.1.287 沒有這個事件，整個 hooks 模組載入失敗，實測 65 支測試掛 41 支。README 寫 2.1.289 以上，我們在 2.1.325 測是 65 支全過。',
       },
       {
         q: 'mods 安全嗎？',
-        a: 'mods 以你的權限執行、沒有沙箱。這三個我 grep 過 hooks 原始碼，沒有網路請求或執行外部程式的呼叫；裝其他 mod 前建議自己看一遍，或先用 --plugin-dir 只載入當次 session 試。',
+        a: 'mod 用你的權限執行、沒有沙箱。裝之前跑 claude plugin validate 看它呼叫哪些 $. API，有 $.process.run、$.fs.write 的再去讀那幾行原始碼。三個裡只有 Prismantis 會執行外部程式，用在 LaTeX、剪貼簿和開圖。validate 不分析連網行為。',
       },
     ],
     featured: false,

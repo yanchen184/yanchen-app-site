@@ -1,0 +1,10 @@
+(pass) switches > AGENT_GUARD=0 turns every gate off [71.79ms]
+(fail) switches > the status names the version of the copy that runs [89.73ms]
+  AssertionError: expect(received).toEqual()
+  
+  Expected: [StringMatching /\/\.claude-plugin\/plugin\.json$/]
+  Received: [
+    ".\\mods\\agent-usage-guard\\.claude-plugin\\plugin.json"
+  ]
+(pass) switches > a malformed threshold keeps its default and shows up in the status [67.17ms]
+(pass) switches > every threshold variable is read [76.91ms]

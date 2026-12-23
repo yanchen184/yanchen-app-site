@@ -1,0 +1,43 @@
+Validating marketplace manifest: .\mods\agent-usage-guard\.claude-plugin\marketplace.json
+
+Validating plugin: .\mods\agent-usage-guard\.claude-plugin\plugin.json
+
+  ❯ types ./types/index.d.ts declares on $: nothing (no EngineInterface member)
+  ❯ types ./types/index.d.ts declares state: agent-usage-guard.band
+
+Validating hooks: .\mods\agent-usage-guard\hooks\hooks.json
+
+  ❯ ./register.ts hooks: session.start, classic.SessionStart, classic.UserPromptSubmit, classic.PostToolUse, classic.PostCompact, classic.SubagentStart, classic.StopFailure, session.end, session.measure, turn.step, turn.complete, prompt.submit, agent.spawn, tool.call, ui.render{component=AbovePrompt} (default matcher key: plugin), command.run{command=agent-guard}
+  ❯ ./register.ts gating hook with .catch: classic.SessionStart
+  ❯ ./register.ts gating hook with .catch: classic.UserPromptSubmit
+  ❯ ./register.ts gating hook with .catch: classic.PostToolUse
+  ❯ ./register.ts gating hook with .catch: classic.PostCompact
+  ❯ ./register.ts gating hook with .catch: classic.SubagentStart
+  ❯ ./register.ts gating hook with .catch: classic.StopFailure
+  ❯ ./register.ts gating hook with .catch: prompt.submit
+  ❯ ./register.ts gating hook with .catch: agent.spawn
+  ❯ ./register.ts gating hook with .catch: tool.call
+  ❯ ./register.ts gating hook with .catch: command.run{command=agent-guard}
+  ❯ ./register.ts calls: $.agent.list (via underTeammate), $.clock.after, $.clock.now, $.command.register, $.env.get (via loadConfig), $.fs.read (via pluginVersion), $.prompt.fill (via compactThenSend, putBack), $.prompt.read (via compactThenSend, putBack), $.prompt.submit (via compactThenSend), $.session.compact (via compact), $.session.id, $.session.messages (via lastMessage), $.session.usage (via readMainContext), $.state.get, $.state.set (via drawBand), $.store.delete, $.store.get (via appendRow, housekeeping, idleTime, loadPeers, report), $.store.keys (via housekeeping, loadPeers, report), $.store.set (via save), $.ui.ask (via askUser, simulation), $.ui.log, $.ui.resolve, $.ui.status (via refreshStatus)
+  ❯ ./register.ts spelled at $.command.register: agent-guard
+  ❯ ./register.ts env writes: nothing
+  ❯ ./register.ts env reads: AGENT_GUARD, AGENT_GUARD_AGENT_MAX, AGENT_GUARD_AGENT_TOKENS_MAX, AGENT_GUARD_BURN_PERCENT, AGENT_GUARD_CONTEXT_HARD, AGENT_GUARD_CONTEXT_WARN, AGENT_GUARD_DEPTH_MAX, AGENT_GUARD_DORMANT_CONTEXT, AGENT_GUARD_DORMANT_MAX, AGENT_GUARD_DORMANT_SECONDS, AGENT_GUARD_FUSE_MAX, AGENT_GUARD_FUSE_SECONDS, AGENT_GUARD_HAIKU_EXEMPT, AGENT_GUARD_JOURNAL, AGENT_GUARD_JOURNAL_DAYS, AGENT_GUARD_LIMIT_ASK_PERCENT, AGENT_GUARD_LIMIT_DENY_PERCENT, AGENT_GUARD_PEER_TTL_SECONDS, AGENT_GUARD_ROLLING_MAX, AGENT_GUARD_TOOL_CONTEXT, AGENT_GUARD_TOOL_FAILURE_MAX, AGENT_GUARD_TOOL_MAX, AGENT_GUARD_WINDOW_SECONDS
+  ❯ ./register.ts state writes: agent-usage-guard.band
+  ❯ ./register.ts state reads: agent-usage-guard.band
+
+Provides:
+
+  ❯ modules: hooks/register.ts
+
+Plugin directory checks for .\mods\agent-usage-guard. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+About these checks:
+
+  ❯ This folder also holds a marketplace manifest. The plugin directory treats such a folder as a plugin, so these checks cover only the plugin in this folder. To check another plugin that the marketplace lists, run validate on that plugin's folder.
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These checks found nothing to report in what they looked at. The notes above say what they did not look at or apply.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+✔ Validation passed

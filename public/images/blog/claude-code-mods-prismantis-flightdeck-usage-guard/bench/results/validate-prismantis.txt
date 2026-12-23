@@ -1,0 +1,53 @@
+Validating plugin manifest: .\mods\prismantis\plugin\.claude-plugin\plugin.json
+
+  ❯ types ./types/index.d.ts declares on $: $.prismantis
+  ❯ types ./types/index.d.ts declares state: prismantis.formulas, prismantis.dir, prismantis.unfolded, prismantis.sent, prismantis.turnEnds, prismantis.setupAt, prismantis.setupFocus, prismantis.setupLand, prismantis.foundPaths, prismantis.awaiting, prismantis.blink, prismantis.thinkingRev, prismantis.drawn
+
+Validating hooks: .\mods\prismantis\plugin\hooks\hooks.json
+
+  ❯ ./register.tsx hooks: engine.create, ui.render?, classic.SessionStart, classic.FileChanged, ui.render{component=UserMessage|AssistantMessage|ToolGroup, surface=terminal}, ui.render{component=UserMessage|AssistantMessage|ToolUse|ToolGroup|ToolResult, surface=terminal}, ui.render{component=AbovePrompt, surface=terminal} (default matcher key: plugin), ui.render{component=?, ...?}, ui.render{component=?, ...?}, ui.render{component=?, ...?}, ui.render{component=?, ...?}, ui.render{component=Backdrop}, session.start, config.set, command.run{command=prismantis}, ui.render{component=?, ...?}, turn.complete, turn.start, turn.step, session.compact, session.end, prompt.submit
+  ❯ ./register.tsx hooks: ui.focus (default matcher key: plugin, component), ui.scroll{component=Pane, requestId=prismantis-setup}, ui.render{component=?, requestId=?, ...?}, ui.render{component=?, ...?}, ui.render{component=?, ...?}, ui.render{component=?, ...?}, ui.render{component=?, ...?}, prismantis.markdown?
+  ❯ ./register.tsx answers its own command: command.run{command=prismantis}
+  ❯ ./register.tsx gating hook without .catch: classic.SessionStart
+  ❯ ./register.tsx gating hook without .catch: classic.FileChanged
+  ❯ ./register.tsx gating hook without .catch: config.set
+  ❯ ./register.tsx gating hook without .catch: session.compact
+  ❯ ./register.tsx gating hook without .catch: prompt.submit
+  ❯ ./register.tsx gating hook without .catch: ui.focus
+  ❯ ./register.tsx gating hook without .catch: ui.scroll{component=Pane, requestId=prismantis-setup}
+  ❯ ./register.tsx gating hook without .catch: prismantis.markdown?
+  ❯ ./register.tsx calls: $.clock.after, $.clock.every (via keepBlinking), $.clock.now, $.command.register, $.config.list (via rowKey), $.config.set (via setOption), $.env.get (via applyRtl, detectTerminal, fileRootOf, htmlBackend, localeOf, locate, multiplexed, openNow, overSsh, readLook, runHelper, showsImages, startLatex, statPaths, terminalEnv), $.fs.read (via pictureOf, readFormula, readLook), $.fs.remove (via openNow), $.fs.stat (via htmlBackend, pictureKey, readFormula, statPaths), $.fs.write (via openNow), $.process.run (via runHelper, runOpener, typeset), $.session.id (via startLatex), $.session.messages, $.session.root (via linkReach, locate), $.session.surfaces (via drawsWhereAsked, setup, startLatex)
+  ❯ ./register.tsx calls: $.session.version (via probe, readLinkReach), $.state.get (via firstDrawn), $.state.set (via firstDrawn), $.theme.clear (via clearDesktop), $.theme.set (via paintDesktop), $.ui.close (via openSetupPane, pickInPane), $.ui.copy, $.ui.focus, $.ui.invalidate (via latexEngine, probe, redrawTheme), $.ui.open (via openPane), $.ui.resolve, $.ui.scroll (via scrollNav), $.ui.toast (via copyButton, drawMarkdown, pickInPane)
+  ❯ ./register.tsx spelled at $.command.register: prismantis
+  ❯ ./register.tsx may register what it does not spell at: $.command.register
+  ❯ ./register.tsx may use terminal on $.process
+  ❯ ./register.tsx adds to $: prismantis
+  ❯ ./register.tsx withholds from $: nothing
+  ❯ ./register.tsx env writes: nothing
+  ❯ ./register.tsx env reads: ALACRITTY_WINDOW_ID, CLAUDE_CODE_FORCE_TERMINAL_IMAGES, DISPLAY, FORCE_HYPERLINK, HOME, KITTY_WINDOW_ID, KONSOLE_VERSION, LANG, LC_ALL, LC_TERMINAL, OS, SSH_CONNECTION, SSH_TTY, STY, SystemRoot, TEMP, TERM, TERMINAL_EMULATOR, TERM_PROGRAM, TERM_PROGRAM_VERSION, TMPDIR, TMUX, USERPROFILE, VTE_VERSION, WAYLAND_DISPLAY, WEZTERM_EXECUTABLE, WSL_DISTRO_NAME, WT_SESSION, ZELLIJ
+  ❯ ./register.tsx state writes: prismantis.awaiting, prismantis.blink, prismantis.dir, prismantis.drawn, prismantis.formulas, prismantis.foundPaths, prismantis.sent, prismantis.setupAt, prismantis.setupFocus, prismantis.setupLand, prismantis.thinkingRev, prismantis.turnEnds, prismantis.unfolded
+  ❯ ./register.tsx state reads: prismantis.awaiting, prismantis.blink, prismantis.dir, prismantis.drawn, prismantis.formulas, prismantis.foundPaths, prismantis.sent, prismantis.setupAt, prismantis.setupFocus, prismantis.setupLand, prismantis.thinkingRev, prismantis.turnEnds, prismantis.unfolded
+
+Provides:
+
+  ❯ modules: hooks/register.tsx
+
+Hosts not read for: modules (1)
+Hosts not declared: list what these parts reach under "network.hosts" in plugin.json
+
+Plugin directory checks for .\mods\prismantis\plugin. The plugin directory is the catalog that plugins are submitted to; this is a subset of what it runs.
+
+About these checks:
+
+  ❯ hooks/hooks.json names a hooks module (a code file listed under `modules`). The plugin directory has rules of its own for such code, and these checks apply none of them, so passing here does not mean the directory accepts the plugin. The developer portal's own validation applies those rules.
+
+These checks found nothing to report in what they looked at. The notes above say what they did not look at or apply.
+
+The directory also runs a safety scan and a policy review that this command does not.
+
+ℹ Advice (does not change the verdict):
+
+  ❯ .\mods\prismantis\plugin\README.md: This README has no line that installs "prismantis" from a marketplace. Add the install line, which works in one step on Claude Code 2.1.275 or later. Validate the folder that holds its marketplace.json to have <owner>/<repo> filled in, and the name its marketplace lists it under.
+      /plugin install prismantis --marketplace <owner>/<repo>
+
+✔ Validation passed
