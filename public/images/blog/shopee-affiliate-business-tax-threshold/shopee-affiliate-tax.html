@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蝦皮分潤 × 營業稅＋綜所稅試算（2026-12 版）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ee4d2d'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'%3E%25%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f5f5f7; --card: #fff; --fg: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
+    --accent: #ee4d2d; --ok: #1f8a4c; --warn: #b26a00; --bad: #c62828;
+    font: 100%/1.55 system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000; --card: #1c1c1e; --fg: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --ok: #4cc27a; --warn: #f0a33a; --bad: #ff6b6b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); }
+  main { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 .4rem; }
+  h2 { font-size: 1.2rem; margin: 0 0 .8rem; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); margin: 0 0 1.5rem; }
+  .card { background: var(--card); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; border: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .75rem; }
+  label { display: block; font-size: .85rem; color: var(--muted); }
+  input, select { width: 100%; font: inherit; padding: .5rem .6rem; margin-top: .25rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
+  input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .75rem; margin-top: 1rem; }
+  .stat { background: var(--bg); border-radius: 12px; padding: .75rem; }
+  .stat b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .stat span { font-size: .8rem; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td:first-child { white-space: nowrap; }
+  th, td { padding: .45rem .35rem; border-bottom: 1px solid var(--line); text-align: right; font-size: .92rem; }
+  th:first-child, td:first-child { text-align: left; }
+  td input { min-width: 7.5em; margin: 0; padding: .3rem .45rem; text-align: right; }
+  .tag { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+  .t-ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .t-warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
+  .t-bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .note { font-size: .82rem; color: var(--muted); margin: .75rem 0 0; }
+  ul { padding-left: 1.2rem; margin: .25rem 0; }
+  a { color: var(--accent); }
+  .warnbox { border-left: 4px solid var(--warn); padding: .6rem .8rem; background: color-mix(in srgb, var(--warn) 10%, transparent); border-radius: 8px; font-size: .88rem; margin-top: .75rem; }
+  .hidden { display: none; }
+  button { font: inherit; padding: .35rem .7rem; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; margin-top: .5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>蝦皮分潤 × 營業稅＋綜所稅試算</h1>
+  <p class="lead">一頁算兩種稅：每月分潤有沒有碰到營業稅起徵點、整年分潤會讓綜合所得稅多繳多少。規則照財政部公告，查詢日 2026-12-23。</p>
+
+  <section class="card">
+    <h2>1. 反推平均速度</h2>
+    <div class="grid">
+      <label>累積分潤（元）<input id="total" type="number" value="160805.61" step="0.01"></label>
+      <label>經過天數<input id="days" type="number" value="148"></label>
+      <label>假設平均分潤率（%）<input id="rate" type="number" value="4" step="0.1"></label>
+    </div>
+    <div class="stats" id="reverse"></div>
+    <p class="note">分潤率依商品與賣家加碼而異，這裡只是假設值。</p>
+  </section>
+
+  <section class="card">
+    <h2>2. 營業稅：逐月門檻檢查</h2>
+    <table>
+      <thead><tr><th>月份</th><th>分潤（元）</th><th>營業稅判定</th><th>營業稅</th></tr></thead>
+      <tbody id="months"></tbody>
+      <tfoot><tr><th>合計</th><th id="sumIncome"></th><th></th><th id="sumTax"></th></tr></tfoot>
+    </table>
+    <p class="note">預設數字為示意，總和 160,805.61 元。直接改表格即可重算。</p>
+  </section>
+
+  <section class="card">
+    <h2>3. 綜所稅：整年分潤多繳多少（115 年度）</h2>
+    <div class="grid">
+      <label>全年分潤收入（元）<input id="aff" type="number" value="160805.61" step="0.01"></label>
+      <label>分潤的費用率
+        <select id="exp">
+          <option value="45">45%：表演人（網紅收入）</option>
+          <option value="20">20%：一般經紀人</option>
+          <option value="custom">自填（有帳簿或其他）</option>
+        </select>
+      </label>
+      <label id="expCustomWrap" class="hidden">自填費用率（%）<input id="expCustom" type="number" value="30" step="1" min="0" max="100"></label>
+      <label>全年薪資收入（元）<input id="salary" type="number" value="600000" step="1000"></label>
+      <label>其他所得（元，已扣費用）<input id="other" type="number" value="0" step="1000"></label>
+      <label>申報方式
+        <select id="filing">
+          <option value="single">單身</option>
+          <option value="married">夫妻合併</option>
+        </select>
+      </label>
+      <label>申報戶人數（含本人，皆未滿 70 歲）<input id="persons" type="number" value="1" min="1" step="1"></label>
+    </div>
+    <button type="button" id="useSum">把上表合計帶入全年分潤</button>
+    <div class="stats" id="income"></div>
+    <div class="warnbox hidden" id="regWarn">上表有月份達營業稅起徵點。依財政部作業規範第 2 點，應辦稅籍登記者不適用「網紅收入」規範，所得類別改按營業登記處理；下方綜所稅數字只能當參考，請以國稅局核定為準。</div>
+    <p class="note">夫妻合併只用一位薪資特別扣除；未計列舉扣除、儲蓄投資、幼兒學前等特別扣除額。費用率 45% 與 20% 哪個適用於蝦皮分潤，財政部沒有逐一列舉平台，請看蝦皮開給你的扣繳憑單「所得類別」，或問國稅局。</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 二代健保補充保費</h2>
+    <div class="stats" id="nhi"></div>
+    <p class="note">執行業務收入單次給付達 2 萬元，由給付單位按 2.11% 扣取。這裡假設每月撥款一次，以上表逐月金額計算。實際以給付次數為準。</p>
+  </section>
+
+  <section class="card">
+    <h2>規則與來源（查詢日 2026-12-23）</h2>
+    <ul>
+      <li>營業稅：銷售勞務起徵點每月 5 萬元、貨物 10 萬元；達起徵點、月銷售額未達 20 萬元為小規模營業人，查定課徵 1%；20 萬元以上使用統一發票，稅率 5%。網紅免罰輔導期至 2026-06-30 止。<a href="https://www.etax.nat.gov.tw/etwmain/tax-info/understanding/tax-saving-manual/national/business-tax/6opmkDW">財政部稅務入口網</a></li>
+      <li>所得分類：網紅收入屬執行業務收入（表演人），國內網紅在國內平台的收入全數為我國來源；無帳簿者所得 = 收入 ×（1 − 費用率）。<a href="https://law-out.mof.gov.tw/LawContent.aspx?id=GL011691">個人於網路發表創作或分享資訊課徵綜合所得稅作業規範</a></li>
+      <li>費用率：114 年度表演人 45%、一般經紀人 20%。<a href="https://law-out.mof.gov.tw/LawContent.aspx?id=GL011721">114 年度執行業務者費用標準</a></li>
+      <li>115 年度免稅額 101,000、標準扣除額 136,000／272,000、薪資特別扣除 227,000、基本生活費 220,000；稅率 5%／12%／20%／30%／40%，級距 610,000／1,380,000／2,770,000／5,190,000。<a href="https://www.ntbt.gov.tw/multiplehtml/1b82b380e1a34de9afd204d39b007db2">北區國稅局綜所稅速算表</a></li>
+      <li>二代健保補充保費率 2.11%，執行業務收入單次給付達 2 萬元起扣。<a href="https://ws.nhi.gov.tw/001/Upload/292/Registration/8983_2%E8%A3%9C%E5%85%85%E4%BF%9D%E8%B2%BB%E6%A6%82%E8%A6%81110.pdf">健保署補充保費概要</a></li>
+    </ul>
+    <p class="note"><b>非稅務建議。</b>本頁只做估算，個案請洽國稅局免付費電話 0800-000-321。</p>
+  </section>
+</main>
+
+<script>
+const SERVICE_THRESHOLD = 50000;
+const INVOICE_THRESHOLD = 200000;
+const RATE_SMALL = 0.01;
+const RATE_GENERAL = 0.05;
+const DAYS_PER_MONTH = 365.25 / 12;
+
+const EXEMPTION = 101000;
+const STD_DEDUCTION = { single: 136000, married: 272000 };
+const SALARY_DEDUCTION = 227000;
+const BASIC_LIVING = 220000;
+const BRACKETS = [
+  [610000, 0.05, 0],
+  [1380000, 0.12, 42700],
+  [2770000, 0.20, 153100],
+  [5190000, 0.30, 430100],
+  [Infinity, 0.40, 949100],
+];
+const NHI_RATE = 0.0211;
+const NHI_MIN_PAYMENT = 20000;
+
+const SAMPLE_MONTHS = [
+  ['06月', 4120], ['07月', 15880], ['08月', 27450],
+  ['09月', 49300], ['10月', 64055.61],
+];
+
+function reverseCalc(total, days, ratePct) {
+  const daily = days > 0 ? total / days : 0;
+  return {
+    daily,
+    monthly: daily * DAYS_PER_MONTH,
+    gmv: ratePct > 0 ? total / (ratePct / 100) : 0,
+    daysTo50k: daily > 0 ? Math.ceil(SERVICE_THRESHOLD / daily) : Infinity,
+  };
+}
+
+function classifyMonth(income) {
+  if (income < SERVICE_THRESHOLD) return { level: 'ok', label: '未達起徵點', tax: 0 };
+  if (income < INVOICE_THRESHOLD) return { level: 'warn', label: '須登記・查定1%', tax: income * RATE_SMALL };
+  return { level: 'bad', label: '須開發票・5%', tax: income * RATE_GENERAL };
+}
+
+function bracketTax(net) {
+  if (net <= 0) return { tax: 0, rate: 0 };
+  const [, rate, diff] = BRACKETS.find(([cap]) => net <= cap);
+  return { tax: Math.round(net * rate - diff), rate };
+}
+
+function netIncome({ affNet, salary, other, filing, persons }) {
+  const salaryNet = Math.max(0, salary - Math.min(salary, SALARY_DEDUCTION));
+  const gross = affNet + salaryNet + other;
+  const exempt = EXEMPTION * persons;
+  const std = STD_DEDUCTION[filing];
+  const basicDiff = Math.max(0, BASIC_LIVING * persons - (exempt + std));
+  return { gross, net: Math.max(0, gross - exempt - std - basicDiff) };
+}
+
+function incomeTaxCalc(input) {
+  const affNet = input.aff * (1 - input.expRate);
+  const withAff = netIncome({ ...input, affNet });
+  const without = netIncome({ ...input, affNet: 0 });
+  const t1 = bracketTax(withAff.net);
+  const t0 = bracketTax(without.net);
+  return { affNet, net: withAff.net, tax: t1.tax, rate: t1.rate, extra: t1.tax - t0.tax };
+}
+
+const fmt = (n, d = 0) => Number.isFinite(n)
+  ? n.toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d })
+  : '—';
+const stats = rows => rows.map(([v, k]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+const num = el => Math.max(0, +el.value || 0);
+
+function monthValues() {
+  return [...document.querySelectorAll('#months input')].map(num);
+}
+
+function renderReverse() {
+  const r = reverseCalc(num(total), num(days), num(rate));
+  reverse.innerHTML = stats([
+    [fmt(r.daily, 0), '日均分潤（元）'],
+    [fmt(r.monthly, 0), '月均分潤（元）'],
+    [fmt(r.gmv, 0), '推估帶動成交額（元）'],
+    [fmt(r.daysTo50k), '以平均日速累積 5 萬所需天數'],
+  ]);
+}
+
+function renderMonths() {
+  const rows = [...document.querySelectorAll('#months tr')];
+  let sumIncome = 0, sumTax = 0, anyReg = false;
+  rows.forEach(tr => {
+    const income = num(tr.querySelector('input'));
+    const c = classifyMonth(income);
+    sumIncome += income; sumTax += c.tax; anyReg ||= c.level !== 'ok';
+    tr.querySelector('.verdict').innerHTML = `<span class="tag t-${c.level}">${c.label}</span>`;
+    tr.querySelector('.tax').textContent = fmt(c.tax, 0);
+  });
+  sumIncomeEl.textContent = fmt(sumIncome, 2);
+  sumTaxEl.textContent = fmt(sumTax, 0);
+  regWarn.classList.toggle('hidden', !anyReg);
+  renderNhi();
+}
+
+function renderIncome() {
+  const custom = exp.value === 'custom';
+  expCustomWrap.classList.toggle('hidden', !custom);
+  const pct = custom ? Math.min(100, num(expCustom)) : +exp.value;
+  const r = incomeTaxCalc({
+    aff: num(aff), expRate: pct / 100, salary: num(salary), other: num(other),
+    filing: filing.value, persons: Math.max(1, Math.floor(num(persons)) || 1),
+  });
+  income.innerHTML = stats([
+    [fmt(r.affNet, 0), `分潤計入的執行業務所得（扣 ${pct}% 費用）`],
+    [fmt(r.net, 0), '綜合所得淨額（元）'],
+    [fmt(r.tax, 0), `應納綜所稅（元），適用稅率 ${Math.round(r.rate * 100)}%`],
+    [fmt(r.extra, 0), '因為分潤多繳的綜所稅（元）'],
+  ]);
+}
+
+function renderNhi() {
+  const vals = monthValues();
+  const hit = vals.filter(v => v >= NHI_MIN_PAYMENT);
+  const fee = hit.reduce((s, v) => s + Math.round(v * NHI_RATE), 0);
+  nhi.innerHTML = stats([
+    [`${hit.length} / ${vals.length}`, '單月撥款達 2 萬元的月份'],
+    [fmt(fee, 0), '補充保費合計（元）'],
+  ]);
+}
+
+const sumIncomeEl = document.getElementById('sumIncome');
+const sumTaxEl = document.getElementById('sumTax');
+months.innerHTML = SAMPLE_MONTHS.map(([m, v]) =>
+  `<tr><td>${m}</td><td><input type="number" step="0.01" min="0" value="${v}"></td><td class="verdict"></td><td class="tax"></td></tr>`
+).join('');
+
+[total, days, rate].forEach(el => el.addEventListener('input', renderReverse));
+months.addEventListener('input', renderMonths);
+[aff, exp, expCustom, salary, other, filing, persons].forEach(el => {
+  el.addEventListener('input', renderIncome);
+  el.addEventListener('change', renderIncome);
+});
+useSum.addEventListener('click', () => {
+  aff.value = monthValues().reduce((s, v) => s + v, 0).toFixed(2);
+  renderIncome();
+});
+renderReverse();
+renderMonths();
+renderIncome();
+</script>
+</body>
+</html>
