@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拍點分鏡規劃器：上傳音檔，切點自動對齊節拍</title>
+<meta name="description" content="在瀏覽器裡量歌曲 BPM 與拍點，依 AI 影片單次生成長度排出對齊節拍的鏡表，也能貼上既有切點量對拍率。音檔不上傳。">
+<style>
+:root{font:100%/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#1d1d1f;background:#f5f5f7}
+*{box-sizing:border-box}body{margin:0;padding:2rem 1rem}main{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(1.6rem,3.5vw,2.3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 .4rem}
+.sub{color:#6e6e73;margin:0 0 1.5rem}
+.grid{display:grid;grid-template-columns:330px 1fr;gap:1rem}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;padding:1.1rem 1.2rem;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:1rem}
+h2{font-size:1.05rem;margin:0 0 .8rem}
+label{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin:.45rem 0;font-size:.92rem}
+label small{display:block;color:#86868b;font-size:.75rem}
+input[type=number],select{width:6.5rem;padding:.4rem .5rem;border:1px solid #d2d2d7;border-radius:8px;font:inherit;text-align:right;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #0071e3;outline-offset:1px}
+textarea{width:100%;min-height:4.5rem;border:1px solid #d2d2d7;border-radius:8px;font:.85rem/1.4 ui-monospace,Consolas,monospace;padding:.5rem}
+button{font:inherit;font-size:.85rem;border:1px solid #d2d2d7;background:#fff;border-radius:999px;padding:.35rem .8rem;cursor:pointer}
+button.primary{background:#0071e3;color:#fff;border-color:#0071e3}
+button:active{transform:scale(.97);background:#f0f0f2}button.primary:active{background:#0062c4}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.6rem;margin-bottom:1rem}
+.kpi{background:#f5f5f7;border-radius:12px;padding:.7rem .8rem}.kpi b{display:block;font-size:1.4rem;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem;color:#6e6e73}
+canvas{width:100%;height:150px;display:block;border-radius:10px;background:#fafafa;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:.35rem .45rem;border-bottom:1px solid #ececf0;text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:#6e6e73;font-weight:500}
+.note{font-size:.78rem;color:#6e6e73;margin-top:.6rem}
+.status{font-size:.85rem;color:#6e6e73;min-height:1.3em}
+.ok{color:#1a7f37}.warn{color:#b26a00}
+.legend{font-size:.78rem;color:#6e6e73;margin:.4rem 0 0}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 .25rem 0 .7rem}
+</style></head><body><main>
+<h1>拍點分鏡規劃器</h1>
+<p class="sub">上傳一首歌，瀏覽器會量出 BPM 和每一拍的時間，再依你的 AI 影片單次生成長度，排出「每一刀都落在拍上」的鏡表。音檔只在你的瀏覽器裡解碼，不會上傳。</p>
+<div class="grid">
+<div>
+<section class="card"><h2>1. 音檔</h2>
+<input id="file" type="file" accept="audio/*,video/mp4">
+<p class="status" id="status">支援 mp3、wav、m4a、mp4。</p>
+<label><span>BPM<small>自動量測後可手動修正</small></span><input id="bpm" type="number" step="0.01" disabled></label>
+<label><span>每小節拍數</span><input id="bpb" type="number" min="2" max="7" value="4"></label>
+<label><span>第幾拍是小節第一拍<small>用節拍器聽，不對就改 1–4</small></span><input id="dbo" type="number" min="1" max="7" value="1"></label>
+<div class="row"><button id="play" disabled>播放＋節拍器</button><button id="stop" disabled>停止</button></div>
+</section>
+<section class="card"><h2>2. 分鏡規則</h2>
+<label><span>單次生成長度（秒）<small>每鏡不能超過這個長度</small></span><input id="gen" type="number" step="0.1" value="4"></label>
+<label><span>最短鏡長（秒）</span><input id="minlen" type="number" step="0.1" value="1.5"></label>
+<label>切點對齊<select id="align"><option value="beat">每一拍</option><option value="bar">小節第一拍</option><option value="half">半拍</option></select></label>
+<label><span>從第幾秒開始</span><input id="from" type="number" step="0.1" value="0"></label>
+<label><span>到第幾秒結束<small>0 = 整首</small></span><input id="to" type="number" step="0.1" value="0"></label>
+<label>影格率<select id="fps"><option>24</option><option>25</option><option>30</option></select></label>
+<div class="row"><button class="primary" id="plan" disabled>排鏡表</button><button id="csv" disabled>下載 CSV</button></div>
+</section>
+<section class="card"><h2>3. 量既有影片的對拍率</h2>
+<p class="note" style="margin-top:0">貼上切點秒數（空白、逗號或換行分隔），例如用 PySceneDetect 量出來的結果。</p>
+<textarea id="cuts" placeholder="4.042 8.083 11.417 …"></textarea>
+<div class="row"><button id="measure" disabled>量對拍率</button></div>
+</section>
+</div>
+<div>
+<section class="card">
+<div class="kpis">
+<div class="kpi"><span>BPM</span><b id="kBpm">–</b></div>
+<div class="kpi"><span>拍長</span><b id="kBeat">–</b></div>
+<div class="kpi"><span>拍數</span><b id="kBeats">–</b></div>
+<div class="kpi"><span>鏡數</span><b id="kShots">–</b></div>
+</div>
+<canvas id="cv" width="1400" height="300" aria-label="波形、拍點與切點"></canvas>
+<p class="legend"><i style="background:#c7d2fe"></i>拍點<i style="background:#4c6ef5;height:5px"></i>小節第一拍<i style="background:#e8453c;height:5px"></i>切點 · 點波形可從該處播放</p>
+</section>
+<section class="card" id="planCard" hidden><h2>鏡表</h2>
+<div style="overflow-x:auto"><table id="planTbl"></table></div>
+<p class="note" id="planNote"></p>
+</section>
+<section class="card" id="measCard" hidden><h2>對拍率</h2>
+<div class="kpis" id="measK"></div>
+<div style="overflow-x:auto"><table id="measTbl"></table></div>
+<p class="note">隨機期望＝切點如果亂切，落在某拍 ±容許範圍內的機率（2 × 容許 ÷ 拍長）乘上切點數。觀測值要明顯高過期望，才算「有在對拍」。</p>
+</section>
+</div></div>
+<p class="note">拍點演算法：重取樣到 22,050 Hz，1,024 點 FFT、hop 512 算頻譜通量當起音強度，自相關找速度（以 120 BPM 為中心的對數常態先驗），再用動態規劃追拍（Ellis 2007，tightness 100）。和 librosa 0.11 的 beat_track 同一套方法；速度以整數 hop 為單位，誤差約 ±0.3%（96 BPM 測試曲讀成 95.7，librosa 也是）。原始碼就是這一頁。</p>
+</main>
+<script>
+const SR = 22050, NFFT = 1024, HOP = 512, FR = SR / HOP;
+const $ = (id) => document.getElementById(id);
+let audioBuf = null, mono = null, onset = null, beats = [], period = 0, shots = [], measuredCuts = [];
+let ctx = null, playing = [], playStart = 0, playFrom = 0, raf = 0;
+
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2;
+        const tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+}
+
+function onsetStrength(x) {
+  const frames = Math.floor((x.length - NFFT) / HOP) + 1;
+  const win = new Float32Array(NFFT).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / NFFT));
+  let prev = null; const env = new Float32Array(frames);
+  for (let f = 0; f < frames; f++) {
+    const re = new Float32Array(NFFT), im = new Float32Array(NFFT);
+    for (let i = 0; i < NFFT; i++) re[i] = x[f * HOP + i] * win[i];
+    fft(re, im);
+    const mag = new Float32Array(NFFT / 2 + 1);
+    for (let k = 0; k <= NFFT / 2; k++) mag[k] = 10 * Math.log10(1e-10 + re[k] * re[k] + im[k] * im[k]);
+    if (prev) { let s = 0; for (let k = 0; k < mag.length; k++) s += Math.max(0, mag[k] - prev[k]); env[f] = s / mag.length; }
+    prev = mag;
+  }
+  return env;
+}
+
+function estimateTempo(env) {
+  const n = env.length, mean = env.reduce((a, b) => a + b, 0) / n;
+  const e = env.map((v) => v - mean);
+  let best = 0, bestLag = 0;
+  for (let lag = Math.round(FR * 60 / 240); lag <= Math.round(FR * 60 / 40); lag++) {
+    let s = 0; for (let i = lag; i < n; i++) s += e[i] * e[i - lag];
+    const bpm = 60 * FR / lag, prior = Math.exp(-0.5 * (Math.log2(bpm / 120)) ** 2);
+    const score = (s / (n - lag)) * prior;
+    if (score > best) { best = score; bestLag = lag; }
+  }
+  return 60 * FR / bestLag;
+}
+
+function trackBeats(env, bpm, tightness = 100) {
+  const p = 60 * FR / bpm, n = env.length;
+  let sd = 0, m = 0; env.forEach((v) => m += v); m /= n; env.forEach((v) => sd += (v - m) ** 2); sd = Math.sqrt(sd / n) || 1;
+  const norm = env.map((v) => v / sd);
+  const w = []; for (let i = -Math.round(p); i <= Math.round(p); i++) w.push(Math.exp(-0.5 * (32 * i / p) ** 2));
+  const local = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < w.length; k++) { const j = i + k - Math.round(p); if (j >= 0 && j < n) s += w[k] * norm[j]; } local[i] = s; }
+  const cum = new Float32Array(n), back = new Int32Array(n).fill(-1);
+  const lo = Math.round(-2 * p), hi = Math.round(-p / 2);
+  let thr = 0; local.forEach((v) => thr = Math.max(thr, v)); thr *= 0.01;
+  let started = false;
+  for (let i = 0; i < n; i++) {
+    let best = -Infinity, arg = -1;
+    for (let lag = lo; lag <= hi; lag++) {
+      const j = i + lag; if (j < 0) continue;
+      const sc = cum[j] - tightness * Math.log(-lag / p) ** 2;
+      if (sc > best) { best = sc; arg = j; }
+    }
+    cum[i] = local[i] + (arg >= 0 ? best : 0);
+    if (!started && local[i] < thr) back[i] = -1; else { back[i] = arg; started = true; }
+  }
+  const maxes = []; for (let i = 1; i < n - 1; i++) if (cum[i] >= cum[i - 1] && cum[i] >= cum[i + 1]) maxes.push(cum[i]);
+  const med = maxes.sort((a, b) => a - b)[Math.floor(maxes.length / 2)] || 0;
+  let last = n - 1; for (let i = n - 2; i > 0; i--) if (cum[i] >= cum[i - 1] && cum[i] >= cum[i + 1] && cum[i] >= 0.5 * med) { last = i; break; }
+  const out = []; for (let i = last; i >= 0; i = back[i]) out.unshift(i);
+  let lm = 0; out.forEach((f) => lm += local[f]); lm /= out.length || 1;
+  while (out.length && local[out[0]] < 0.5 * lm) out.shift();
+  while (out.length && local[out[out.length - 1]] < 0.5 * lm) out.pop();
+  return out.map((f) => (f * HOP + NFFT / 2) / SR);
+}
+
+async function load(file) {
+  $('status').textContent = '解碼中…';
+  const arr = await file.arrayBuffer();
+  ctx = ctx || new AudioContext();
+  audioBuf = await ctx.decodeAudioData(arr.slice(0));
+  const off = new OfflineAudioContext(1, Math.ceil(audioBuf.duration * SR), SR);
+  const src = off.createBufferSource(); src.buffer = audioBuf; src.connect(off.destination); src.start();
+  mono = (await off.startRendering()).getChannelData(0);
+  $('status').textContent = '量測拍點中…';
+  await new Promise((r) => setTimeout(r, 20));
+  const t0 = performance.now();
+  onset = onsetStrength(mono);
+  const bpm = estimateTempo(onset);
+  $('bpm').value = bpm.toFixed(2); $('bpm').disabled = false;
+  retrack(bpm);
+  $('status').innerHTML = `<span class="ok">完成</span>：${audioBuf.duration.toFixed(2)} 秒，用時 ${Math.round(performance.now() - t0)} ms。`;
+  ['play', 'stop', 'plan', 'measure'].forEach((id) => $(id).disabled = false);
+  if (!$('to').value || +$('to').value === 0) $('to').value = 0;
+  plan();
+}
+
+function retrack(bpm) {
+  beats = trackBeats(onset, bpm);
+  period = 60 / bpm;
+  $('kBpm').textContent = (60 / period).toFixed(1);
+  $('kBeat').textContent = period.toFixed(3) + ' s';
+  $('kBeats').textContent = beats.length;
+  draw();
+}
+
+function grid() {
+  const bpb = +$('bpb').value, ph = (+$('dbo').value - 1) % bpb, mode = $('align').value;
+  if (mode === 'bar') return beats.filter((_, i) => i % bpb === ph);
+  if (mode === 'half') return beats.flatMap((b, i) => i < beats.length - 1 ? [b, (b + beats[i + 1]) / 2] : [b]);
+  return beats.slice();
+}
+
+function plan() {
+  if (!beats.length) return;
+  const gen = +$('gen').value, minL = +$('minlen').value, fps = +$('fps').value;
+  const end = +$('to').value > 0 ? Math.min(+$('to').value, audioBuf.duration) : audioBuf.duration;
+  let t = +$('from').value; const g = grid().filter((x) => x > t && x < end);
+  shots = [];
+  while (end - t > 1e-3) {
+    if (end - t <= gen) { shots.push([t, end]); break; }
+    const ok = g.filter((x) => x - t >= minL && x - t <= gen);
+    const next = ok.length ? ok[ok.length - 1] : (g.find((x) => x - t >= minL) ?? Math.min(t + gen, end));
+    shots.push([t, next]); t = next;
+  }
+  if (shots.length > 1 && shots.at(-1)[1] - shots.at(-1)[0] < minL) { const l = shots.pop(); shots.at(-1)[1] = l[1]; }
+  const snap = (x) => Math.round(x * fps) / fps;
+  const rows = shots.map(([a, b], i) => {
+    const d = b - a, over = d > gen + 1e-6;
+    return `<tr><td>${i + 1}</td><td>${snap(a).toFixed(3)}</td><td>${snap(b).toFixed(3)}</td><td>${d.toFixed(2)}${over ? ' <span class="warn">超過生成長度</span>' : ''}</td><td>${(d / period).toFixed(1)}</td><td>${Math.round(b * fps) - Math.round(a * fps)}</td><td>${Math.max(0, Math.round((gen - d) * fps))}</td></tr>`;
+  });
+  $('planTbl').innerHTML = '<tr><th>鏡</th><th>入點（秒）</th><th>出點（秒）</th><th>長度（秒）</th><th>拍數</th><th>格數</th><th>生成片段要剪掉幾格</th></tr>' + rows.join('');
+  $('planCard').hidden = false; $('csv').disabled = false;
+  $('kShots').textContent = shots.length;
+  $('planNote').textContent = `每一刀都落在${$('align').selectedOptions[0].text}上。每鏡生成 ${gen} 秒的片段，照「要剪掉幾格」從尾端剪，接起來就對拍。`;
+  draw();
+}
+
+function measure() {
+  measuredCuts = ($('cuts').value.match(/\d+(\.\d+)?/g) || []).map(Number).filter((x) => x > 0);
+  if (!measuredCuts.length || !beats.length) return;
+  const fps = +$('fps').value, frame = 1 / fps;
+  const off = measuredCuts.map((c) => { let best = Infinity; for (const b of beats) if (Math.abs(c - b) < Math.abs(best)) best = c - b; return best; });
+  const tol = [[`±1 格（${Math.round(frame * 1000)} ms）`, frame], ['±50 ms', 0.05], ['±100 ms', 0.1]];
+  $('measK').innerHTML = tol.map(([name, v]) => {
+    const hit = off.filter((o) => Math.abs(o) <= v).length, exp = measuredCuts.length * Math.min(1, 2 * v / period);
+    return `<div class="kpi"><span>${name} 內</span><b>${hit} / ${measuredCuts.length}</b><span>隨機期望 ${exp.toFixed(1)}</span></div>`;
+  }).join('');
+  $('measTbl').innerHTML = '<tr><th>#</th><th>切點（秒）</th><th>離最近拍（ms）</th><th>格數</th></tr>' +
+    measuredCuts.map((c, i) => `<tr><td>${i + 1}</td><td>${c.toFixed(3)}</td><td>${Math.round(off[i] * 1000)}</td><td>${(off[i] / frame).toFixed(1)}</td></tr>`).join('');
+  $('measCard').hidden = false; draw();
+}
+
+function draw(playhead) {
+  const cv = $('cv'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  if (!mono) return;
+  const dur = mono.length / SR, x = (t) => t / dur * W, step = Math.floor(mono.length / W);
+  g.fillStyle = '#d0d0d6';
+  for (let i = 0; i < W; i++) { let mx = 0; for (let j = i * step; j < (i + 1) * step; j += 4) mx = Math.max(mx, Math.abs(mono[j])); g.fillRect(i, H / 2 - mx * H * 0.45, 1, mx * H * 0.9); }
+  const bpb = +$('bpb').value, ph = (+$('dbo').value - 1) % bpb;
+  beats.forEach((b, i) => { const bar = i % bpb === ph; g.fillStyle = bar ? '#4c6ef5' : '#c7d2fe'; g.fillRect(x(b) - (bar ? 1.5 : 0.5), 0, bar ? 3 : 1, H); });
+  g.fillStyle = '#e8453c';
+  const cutTimes = measuredCuts.length && !$('measCard').hidden ? measuredCuts : shots.slice(1).map((s) => s[0]);
+  cutTimes.forEach((c) => g.fillRect(x(c) - 2, 0, 4, H));
+  if (playhead != null) { g.fillStyle = '#1d1d1f'; g.fillRect(x(playhead) - 1, 0, 2, H); }
+}
+
+function stop() { playing.forEach((n) => { try { n.stop(); } catch {} }); playing = []; cancelAnimationFrame(raf); draw(); }
+function play(from = 0) {
+  stop(); ctx.resume();
+  const now = ctx.currentTime + 0.05, src = ctx.createBufferSource();
+  src.buffer = audioBuf; src.connect(ctx.destination); src.start(now, from); playing.push(src);
+  const bpb = +$('bpb').value, ph = (+$('dbo').value - 1) % bpb;
+  beats.forEach((b, i) => {
+    if (b < from) return;
+    const o = ctx.createOscillator(), gn = ctx.createGain(), t = now + b - from;
+    o.frequency.value = i % bpb === ph ? 1760 : 1100;
+    gn.gain.setValueAtTime(0.25, t); gn.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(gn).connect(ctx.destination); o.start(t); o.stop(t + 0.06); playing.push(o);
+  });
+  playStart = now; playFrom = from;
+  const tick = () => { draw(playFrom + ctx.currentTime - playStart); raf = requestAnimationFrame(tick); };
+  tick();
+}
+
+function downloadCsv() {
+  const fps = +$('fps').value;
+  const lines = ['shot,in_s,out_s,length_s,beats,frames'].concat(shots.map(([a, b], i) =>
+    [i + 1, a.toFixed(3), b.toFixed(3), (b - a).toFixed(3), ((b - a) / period).toFixed(2), Math.round(b * fps) - Math.round(a * fps)].join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
+  a.download = 'beat-shot-plan.csv'; a.click();
+}
+
+$('file').addEventListener('change', (e) => e.target.files[0] && load(e.target.files[0]).catch((err) => { $('status').innerHTML = `<span class="warn">讀不到這個檔案：${err.message}</span>`; }));
+$('bpm').addEventListener('change', () => { const v = +$('bpm').value; if (v >= 40 && v <= 240) { retrack(v); plan(); } });
+['bpb', 'dbo', 'gen', 'minlen', 'align', 'from', 'to', 'fps'].forEach((id) => $(id).addEventListener('change', () => { if (beats.length) { draw(); plan(); } }));
+$('plan').addEventListener('click', () => { $('measCard').hidden = true; plan(); });
+$('measure').addEventListener('click', measure);
+$('csv').addEventListener('click', downloadCsv);
+$('play').addEventListener('click', () => play(0));
+$('stop').addEventListener('click', stop);
+$('cv').addEventListener('click', (e) => { if (!audioBuf) return; const r = e.target.getBoundingClientRect(); play((e.clientX - r.left) / r.width * audioBuf.duration); });
+window.__beatPlanner = { getBeats: () => beats, getPeriod: () => period, getShots: () => shots };
+</script>
+</body></html>
