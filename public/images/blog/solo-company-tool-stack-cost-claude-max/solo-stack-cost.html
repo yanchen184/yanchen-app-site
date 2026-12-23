@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一人公司工具棧成本計算器（2026-12 牌價）</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a84ff'/%3E%3Crect x='14' y='36' width='9' height='16' rx='2' fill='white'/%3E%3Crect x='28' y='26' width='9' height='26' rx='2' fill='white'/%3E%3Crect x='42' y='14' width='9' height='38' rx='2' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--fg:#1d1d1f;--mut:#6e6e73;--line:#e5e5ea;--acc:#0a84ff;--warn:#ff9f0a;--bad:#ff453a;--ok:#30d158}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fg:#f5f5f7;--mut:#98989d;--line:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg);line-height:1.5}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 20px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 12px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 16px}
+label{font-size:13px;color:var(--mut);display:block}
+input[type=number]{width:100%;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:12px}
+td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+select{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg);max-width:100%}
+.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin-top:4px}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.tag.warn{background:color-mix(in srgb,var(--warn) 22%,transparent)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 22%,transparent)}
+.total{display:flex;gap:24px;flex-wrap:wrap;align-items:baseline}
+.big{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums}
+.mut{color:var(--mut);font-size:13px}
+ul{margin:6px 0 0;padding-left:20px}
+a{color:var(--acc)}
+@media (max-width:640px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0}
+  td:nth-child(1){font-weight:600}
+  td:nth-child(2),td:nth-child(3){grid-column:1/-1}
+  td.num{grid-row:1;grid-column:2}
+  select{width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>一人公司工具棧成本計算器</h1>
+<p class="sub">一人公司常見的 6 個工具（Claude Code、n8n、Supabase、Vercel、Cloudflare、Gumroad），每月固定成本到底多少？輸入你的規模，看免費額度什麼時候會破。價格為 2026-12-23 查得的官網牌價，匯率用臺灣銀行 2026-12-23 22:20 即期賣出：1 USD = <span id="fxv"></span> TWD、1 EUR = <span id="eurv"></span> TWD。</p>
+
+<div class="card">
+  <h2>規模</h2>
+  <div class="presets" id="presets"></div>
+  <div class="grid" id="inputs"></div>
+</div>
+
+<div class="card">
+  <h2>工具與方案</h2>
+  <table>
+    <thead><tr><th>工具</th><th>方案</th><th>額度檢查</th><th class="num">月費 (TWD)</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="total">
+    <div><div class="mut">固定月費</div><div class="big" id="fixed"></div></div>
+    <div><div class="mut">Gumroad 抽成（隨營收）</div><div class="big" id="fee" style="font-size:24px"></div></div>
+    <div><div class="mut">合計</div><div class="big" id="sum" style="font-size:24px"></div></div>
+  </div>
+  <p class="mut" id="verdict"></p>
+</div>
+
+<div class="card">
+  <h2>讀法</h2>
+  <ul class="mut">
+    <li>起步規模的固定月費幾乎全是 Claude Code 一項；其他工具在小規模都能吃免費額度。</li>
+    <li>Vercel 服務條款寫明 Hobby 方案只能個人或非商業使用，正式收錢的站要上 Pro（US$20/月，含 US$20 用量額度）。</li>
+    <li>Supabase Free 專案閒置 1 週會暫停、最多 2 個啟用中專案；正式服務用 Pro（US$25 起）。</li>
+    <li>n8n 雲端沒有免費方案（月繳 Starter €24、Pro €60）；自架免費但要一台 VPS，DigitalOcean 1 GiB 機型 US$6。</li>
+    <li>Gumroad 不收月費：官網直接銷售抽 10% + US$0.50，信用卡金流 2.9% + US$0.30 另計；經 Discover 市集的銷售抽 30%（含金流）。</li>
+    <li>固定月費以美金計價，信用卡海外交易手續費依發卡行而定，可在上方自填。</li>
+  </ul>
+  <p class="mut">來源（查詢日 2026-12-23）：<a href="https://claude.com/pricing">claude.com/pricing</a>、<a href="https://supabase.com/pricing">supabase.com/pricing</a>、<a href="https://vercel.com/pricing">vercel.com/pricing</a>、<a href="https://vercel.com/legal/terms">Vercel 服務條款</a>、<a href="https://n8n.io/pricing/">n8n.io/pricing</a>、<a href="https://www.digitalocean.com/pricing/droplets">DigitalOcean Droplets</a>、<a href="https://developers.cloudflare.com/workers/platform/pricing/">Cloudflare Workers 計價</a>、<a href="https://gumroad.com/help/article/66-gumroads-fees">Gumroad 費用說明</a>、<a href="https://cfdomainpricing.com/">cfdomainpricing（Cloudflare Registrar 價格整理，第三方）</a>、<a href="https://rate.bot.com.tw/xrt?Lang=zh-TW">臺灣銀行牌告匯率</a>。數字會變，下單前以官網為準。</p>
+</div>
+</main>
+
+<script>
+const FX = 33.17;
+const EUR_FX = 35.685;
+const eurToUsd = eur => eur * EUR_FX / FX;
+const PRESETS = {
+  "起步（全免費版）": {visitors: 5000, mau: 300, execs: 1500, dbMb: 100, sales: 20, price: 15},
+  "成長": {visitors: 80000, mau: 8000, execs: 8000, dbMb: 2000, sales: 150, price: 20},
+  "接案量產": {visitors: 400000, mau: 60000, execs: 30000, dbMb: 9000, sales: 600, price: 25},
+};
+const INPUTS = [
+  ["visitors", "網站月瀏覽量（頁面請求）"],
+  ["mau", "會員月活 MAU"],
+  ["execs", "n8n 每月執行次數"],
+  ["dbMb", "資料庫大小 (MB)"],
+  ["sales", "Gumroad 每月筆數"],
+  ["price", "Gumroad 客單價 (USD)"],
+  ["cardFee", "信用卡海外交易手續費 (%)"],
+];
+
+// 每個方案：usd 月費；check(s) 回傳 [等級, 說明]
+const TOOLS = [
+  {name: "Claude Code", plans: [
+    {id: "pro", label: "Pro US$20（年繳 US$17）", usd: 20, check: () => ["warn", "官方額度約為 Max 的 1/5，全職開發容易撞上限"]},
+    {id: "max5", label: "Max US$100", usd: 100, check: () => ["ok", "每 5 小時與每週額度為 Pro 的 5 倍"]},
+    {id: "ultra", label: "Ultra US$200", usd: 200, check: () => ["ok", "每週 10 倍 Pro 額度、無 5 小時限制"]},
+  ], def: "max5"},
+  {name: "n8n", plans: [
+    {id: "self", label: "自架 CE + VPS ~US$6", usd: 6, check: () => ["ok", "執行次數無上限，要自己維運"]},
+    {id: "starter", label: "Cloud Starter €24（2,500 次）", usd: eurToUsd(24), check: s => s.execs > 2500 ? ["bad", `每月 ${s.execs} 次 > 2,500`] : ["ok", "額度內"]},
+    {id: "pro", label: "Cloud Pro €60（10,000 次）", usd: eurToUsd(60), check: s => s.execs > 10000 ? ["bad", `每月 ${s.execs} 次 > 10,000`] : ["ok", "額度內"]},
+  ], def: "self"},
+  {name: "Supabase", plans: [
+    {id: "free", label: "Free", usd: 0, check: s => s.dbMb > 500 || s.mau > 50000 ? ["bad", `DB ${s.dbMb}MB / MAU ${s.mau} 超過 500MB / 50,000`] : ["warn", "額度內，但閒置 7 天會暫停專案"]},
+    {id: "pro", label: "Pro US$25", usd: 25, check: s => s.dbMb > 8000 || s.mau > 100000 ? ["warn", "超過 8GB / 10 萬 MAU，會有超量費"] : ["ok", "額度內"]},
+  ], def: "free"},
+  {name: "Vercel", plans: [
+    {id: "hobby", label: "Hobby 免費", usd: 0, check: s => s.visitors > 1000000 ? ["bad", "超過約 100 萬 edge requests"] : ["warn", "條款限非商業用途"]},
+    {id: "pro", label: "Pro US$20／席", usd: 20, check: s => s.visitors > 10000000 ? ["warn", "超過 1,000 萬 requests 開始計費"] : ["ok", "額度內，可商用"]},
+  ], def: "hobby"},
+  {name: "Cloudflare", plans: [
+    {id: "free", label: "Free（DNS／CDN／Workers 10 萬次/日）", usd: 0, check: s => s.visitors / 30 > 100000 ? ["bad", "Workers 日請求超過 10 萬"] : ["ok", "額度內"]},
+    {id: "paid", label: "Workers Paid US$5", usd: 5, check: () => ["ok", "含 1,000 萬 requests／月"]},
+  ], def: "free"},
+  {name: "網域", plans: [
+    {id: "domain", label: ".com 年費 US$11.17 攤提", usd: 11.17 / 12, check: () => ["ok", "Cloudflare Registrar 成本價"]},
+  ], def: "domain"},
+];
+
+const state = {...PRESETS["起步（全免費版）"], cardFee: 0};
+const choice = Object.fromEntries(TOOLS.map(t => [t.name, t.def]));
+
+const twd = usd => "NT$" + Math.round(usd * FX).toLocaleString();
+
+function gumroadFeeUsd(s) {
+  return s.sales * (s.price * 0.10 + 0.5 + s.price * 0.029 + 0.3);
+}
+
+function render() {
+  document.getElementById("rows").innerHTML = TOOLS.map(t => {
+    const plan = t.plans.find(p => p.id === choice[t.name]);
+    const [lvl, msg] = plan.check(state);
+    const opts = t.plans.map(p => `<option value="${p.id}"${p.id === plan.id ? " selected" : ""}>${p.label}</option>`).join("");
+    return `<tr><td>${t.name}</td><td><select data-tool="${t.name}">${opts}</select></td>
+      <td><span class="tag ${lvl}">${msg}</span></td><td class="num">${twd(plan.usd)}</td></tr>`;
+  }).join("");
+  const fixedUsd = TOOLS.reduce((a, t) => a + t.plans.find(p => p.id === choice[t.name]).usd, 0) * (1 + state.cardFee / 100);
+  const feeUsd = gumroadFeeUsd(state);
+  document.getElementById("fixed").textContent = twd(fixedUsd);
+  document.getElementById("fee").textContent = twd(feeUsd);
+  document.getElementById("sum").textContent = twd(fixedUsd + feeUsd);
+  const bad = TOOLS.filter(t => t.plans.find(p => p.id === choice[t.name]).check(state)[0] === "bad").map(t => t.name);
+  const revenue = state.sales * state.price;
+  document.getElementById("verdict").textContent =
+    (bad.length ? `超出免費／方案額度：${bad.join("、")}，需要升級。` : "目前方案都在額度內。") +
+    ` 月營收約 ${twd(revenue)}，Gumroad 抽成佔 ${revenue ? Math.round(feeUsd / revenue * 100) : 0}%。`;
+  document.querySelectorAll("#presets button").forEach(b => b.classList.toggle("on", b.dataset.p === state._preset));
+}
+
+function applyPreset(name) {
+  Object.assign(state, PRESETS[name], {_preset: name});
+  INPUTS.forEach(([k]) => document.getElementById("in-" + k).value = state[k]);
+  render();
+}
+
+document.getElementById("fxv").textContent = FX;
+document.getElementById("eurv").textContent = EUR_FX;
+document.getElementById("presets").innerHTML = Object.keys(PRESETS).map(n => `<button data-p="${n}">${n}</button>`).join("");
+document.getElementById("inputs").innerHTML = INPUTS.map(([k, l]) => `<div><label for="in-${k}">${l}</label><input type="number" min="0" id="in-${k}"></div>`).join("");
+document.getElementById("presets").addEventListener("click", e => e.target.dataset.p && applyPreset(e.target.dataset.p));
+document.getElementById("inputs").addEventListener("input", e => {
+  state[e.target.id.slice(3)] = Math.max(0, Number(e.target.value) || 0);
+  state._preset = null;
+  render();
+});
+document.getElementById("rows").addEventListener("change", e => {
+  choice[e.target.dataset.tool] = e.target.value;
+  render();
+});
+applyPreset("起步（全免費版）");
+</script>
+</body>
+</html>

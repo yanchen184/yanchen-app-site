@@ -4346,30 +4346,35 @@ const posts = [
   },
   {
     slug: 'solo-company-tool-stack-cost-claude-max',
-    title: '一人公司工具棧月費 4 千怎麼來？拆開看 3,230 是 Claude Max（附成本計算器）',
+    title: '一人公司 AI 工具棧每月到底多少錢？照 2026-12 牌價拆 6 個工具做成計算器：起步 NT$3,547',
     metaDescription:
-      '一人公司用 Claude Code、n8n、Supabase、Vercel 等工具，月費 4 千怎麼來？照 2026-10 官網牌價拆解：Claude Max 佔九成，附成本計算器。',
+      '一人公司用 Claude Code、n8n、Supabase、Vercel、Cloudflare、Gumroad 每月多少錢？2026-12-23 重抓牌價與台銀匯率做成本計算器，實測 n8n 自架記憶體，並公開我們自己的工具棧月費。',
     excerpt:
-      'Threads 上有人說一人公司用 Claude Code、n8n、Supabase、Vercel、Cloudflare、Gumroad 免費版，月費約 4 千出頭；我照 2026-10-26 官網牌價拆開算，並做成成本計算器。起步規模約 NT$3,456，Claude Max 5x 就佔 3,230——開始收錢後 Vercel、Supabase 得升 Pro，約 NT$4,910。',
+      '我們 2026-12-23 重抓六家官網牌價和臺灣銀行匯率（33.17），重做成本計算器並用 Playwright 對帳：起步規模固定月費 NT$3,547，Claude Max 佔 94%；正式收錢升 Pro 後 NT$5,040。另外自架 n8n 打 1,500 次實測記憶體峰值 905MB，並攤開我們自己網站的工具棧帳。',
     category: 'AI 工具',
     tags: ['一人公司', 'Claude Code', 'Claude Max', 'n8n', 'Supabase', 'Vercel', 'Gumroad', '成本計算'],
     publishDate: '2026-10-26',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: '一人公司用 Claude Code 一定要訂 Max 嗎？',
-        a: '不一定。Claude 官網的方案表裡，Pro（月繳 US$20）就含 Claude Code，Free 方案不含。Max 5x（US$100）和 Max 20x（US$200）差在用量倍數。我的計算器預設 Max 5x，是照原貼文「4 千出頭」反推的。',
+        a: '不一定。2026-12 的 Claude 方案表裡，Pro（月繳 US$20，年繳每月 US$17）就含 Claude Code。Max 是 US$100（額度為 Pro 的 5 倍），Ultra 是 US$200。照我們的計算器，起步規模換成 Pro，固定月費從 NT$3,547 降到 NT$893。',
       },
       {
         q: 'Vercel 免費版可以拿來做公司網站嗎？',
-        a: '照 Vercel 官網 pricing 頁的說明，Hobby 方案是「personal, non-commercial use」。拿來收錢的網站要用 Pro，US$20／月。',
+        a: 'Vercel 服務條款寫 Hobby 方案只能用於「personal or non-commercial use」。拿來收錢的網站照條款要用 Pro，每席 US$20／月。',
       },
       {
         q: 'Supabase 免費版為什麼會停掉？',
-        a: 'Supabase 官網寫 Free 專案閒置一週會被暫停。正式上線的服務要不就升 Pro（US$25／月起），要不就自己確保專案一直有流量。',
+        a: 'Supabase pricing 頁寫 Free 專案閒置一週會被暫停，而且最多 2 個 active 專案。正式上線的服務要升 Pro（US$25／月起），或自己確保專案一直有流量。',
+      },
+      {
+        q: 'n8n 自架用 US$6 的 1GiB VPS 夠嗎？',
+        a: '很緊。我們實測 n8n 2.50.19 閒置時主程序加 task runner 約 512MB，打 1,500 次 webhook 峰值 905MB；加上 NODE_OPTIONS=--max-old-space-size=384 後峰值降到 702MB，全部成功。放 1GiB 要加 heap 上限和 swap，預算允許就選 2GiB（US$12）。這是 Windows 上量的，沒在真的 Linux VPS 驗證。',
       },
       {
         q: 'Gumroad 實際會抽多少？',
-        a: '直接銷售每筆 10% + US$0.50，刷卡手續費 2.9% + US$0.30 另計。US$15 的商品每筆約被拿走 18%；從 Gumroad Discover 市集賣出的則是統一 30%。',
+        a: '直接銷售每筆 10% + US$0.50，刷卡手續費 2.9% + US$0.30 另計。US$15 的商品每筆約被拿走 18.2%，US$5 的商品會到 28.9%；從 Gumroad Discover 市集賣出的則是統一 30%。',
       },
     ],
     featured: false,

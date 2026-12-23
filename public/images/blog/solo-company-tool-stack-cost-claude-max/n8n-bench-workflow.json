@@ -1,0 +1,4 @@
+{"id":"bench0000000001","name":"bench-webhook","active":true,"nodes":[
+{"parameters":{"httpMethod":"POST","path":"bench","responseMode":"lastNode","options":{}},"name":"Webhook","type":"n8n-nodes-base.webhook","typeVersion":2,"position":[0,0],"webhookId":"bench-hook-1"},
+{"parameters":{"jsCode":"const b=$input.first().json.body||{};let s=0;for(let i=0;i<20000;i++)s+=i%7;return [{json:{ok:true,n:b.n,sum:s}}];"},"name":"Code","type":"n8n-nodes-base.code","typeVersion":2,"position":[220,0]}
+],"connections":{"Webhook":{"main":[[{"node":"Code","type":"main","index":0}]]}},"settings":{"executionOrder":"v1"}}
