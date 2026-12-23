@@ -1,0 +1,9 @@
+task,question,truth,graphify_verdict,graphify_tokens,codegraph_verdict,codegraph_tokens,rg_verdict,rg_tokens
+T1,where is compose defined,src/compose.ts:18,correct,18,correct (plus 9 fuzzy matches),296,correct,18
+T2,production callers of compose,3 call lines (hono-base.ts:239/390; combine/index.ts:106),correct 3/3 + 39 test lines from rg cross-check,810,correct 3 functions (function start lines) + 3 file entries,98,correct,75
+T3,callers of timingSafeEqual,4 call lines in basicAuth/bearerAuth,correct 4/4 + 8 test lines,254,correct 2 functions + 3 file entries,97,correct,114
+T4,files importing http-exception.ts,21 files,correct 21/21,209,count 21 but lists 8 names + full source,753,correct 21 (+ the file itself),197
+T5,call path fetch -> compose,fetch -> #dispatch -> compose,correct 2 hops,69,no path command (callers is one hop),98,partial (manual tracing),92
+T6,test files for timingSafeEqual,src/utils/buffer.test.ts,wrong (no tests found),8,wrong (131 transitive test files),1317,correct,8
+T7,import cycles,not answerable by text search,20 cycles (1 verified by hand),684,no command,-,not answerable,2
+T8,callers of url.ts getPath,getPathNoStrict + hono-base default option,ambiguous until FILE:NAME; then 2 edges + 60 rg lines,1569,9 entries mixing aws-lambda getPath,171,correct 2 lines,38

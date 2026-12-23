@@ -4005,34 +4005,31 @@ const posts = [
   },
   {
     slug: 'graphify-claude-code-knowledge-graph',
-    title: 'Graphify 實測：0 token 建 Claude Code 知識圖譜，哪裡贏 grep',
+    title: 'Graphify 0.9.132 實測：hono 上 8 題結構查詢答對 6 題，tests 指令會漏測試檔',
     metaDescription:
-      'Graphify 用 tree-sitter 在本機把專案建成程式碼知識圖譜，Claude Code 打 /graphify 就能查呼叫路徑。實測 80 多個檔 12 秒建好、0 token，附安裝指令與 6 個坑。',
+      '在 hono 上比 Graphify 0.9.132、CodeGraph 1.6.0、rg：8 題結構查詢答對 6／3／6，chain 與 cycles 是 Graphify 獨有；但交給 Claude Code 時 MCP 10 題 0 次呼叫。',
     excerpt:
-      'Graphify 是 Graphify-Labs 2026 年 4 月開源（Apache-2.0）的程式碼知識圖譜工具，在 Claude Code 打 /graphify 就用 tree-sitter 在本機把專案解析成「符號 + 關係」的圖，讓 AI 查圖而不是一個一個檔案 grep。半年 13 萬星、PyPI 累計約 900 萬下載；我拿 80 多個檔的部落格 repo 實測 12 秒建好、0 token——多跳路徑明顯贏 grep，單跳查詢差不多，安裝會改 CLAUDE.md 和 hooks。',
+      '我們在 hono 上把 Graphify 0.9.132 的新指令和 CodeGraph、rg 放進同一組 8 題結構查詢，並讓 Claude Code 自己回答 10 題。結構查詢 Graphify 答對 6 題、CodeGraph 3 題，chain 與 cycles 是它獨有的能力；但 tests 指令漏掉測試檔，agent 也一次都沒呼叫它的 MCP。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Graphify', '知識圖譜', 'tree-sitter', 'AI Coding', 'CodeGraph'],
     publishDate: '2026-10-22',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: 'Graphify 會把程式碼送到雲端嗎？',
-        a: '程式碼部分不會。tree-sitter 解析在本機跑，實測全程沒設 API key，報告寫 Token cost: 0。只有文件、PDF、圖片的語意抽取與 community 命名才會呼叫你設定的模型。',
+        a: '程式碼部分不會。tree-sitter 在本機解析，hono 建圖後 GRAPH_REPORT.md 寫 Token cost: 0 input · 0 output。文件、PDF、圖片的語意抽取才會呼叫模型。',
       },
       {
-        q: 'pip 裝 graphify 要裝哪個套件？',
-        a: 'PyPI 套件名是 graphifyy（兩個 y），裝完的指令才是 graphify。官方建議 uv tool install graphifyy 或 pipx install graphifyy。',
+        q: 'Graphify 和 CodeGraph 哪個結構查詢比較準？',
+        a: '在 hono 的 8 題裡，Graphify 0.9.132 答對 6 題、CodeGraph 1.6.0 答對 3 題、rg 答對 6 題。Graphify 的 chain 能一次給出呼叫路徑，cycles 能找循環 import。',
       },
       {
-        q: 'Graphify 是向量資料庫或 RAG 嗎？',
-        a: '不是。它存的是符號和關係組成的圖，查詢是 BFS 與最短路徑，不是 embedding 相似度；每條邊標 EXTRACTED 或 INFERRED。',
+        q: 'graphify tests 可以用來找要跑的測試嗎？',
+        a: '在 hono 上不行。tests timingSafeEqual 回 no tests found，但 buffer.test.ts 就在測它。測試檔裡匿名函式的呼叫沒有被記成邊，改用 callers 的 graph-miss 段或 rg。',
       },
       {
-        q: '程式碼改了，Graphify 的圖要重建嗎？',
-        a: '要。跑 graphify update . 只重做 AST、不花 token，80 多個檔的 repo 約 8 秒；也可用 graphify watch 或 graphify hook install 自動重建。',
-      },
-      {
-        q: 'Codex 也能用 Graphify 嗎？',
-        a: '可以。graphify install --platform codex，在 Codex 裡的觸發詞是 $graphify，不是 /graphify。',
+        q: '掛了 Graphify MCP，Claude Code 會自己用嗎？',
+        a: 'hono 10 題都沒有。MCP 已連線、13 支工具都在，呼叫次數 0，input 比只用 grep 多 47%，答對率同為 34/34。',
       },
     ],
     featured: false,
