@@ -1,0 +1,647 @@
+{
+ "p00|en|A_skill": {
+  "items": [],
+  "cost": 0.04188,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|en|B_naive": {
+  "items": [],
+  "cost": 0.0157834,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|en|C_nofact": {
+  "items": [],
+  "cost": 0.042088,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|en|D_rules": {
+  "items": [],
+  "cost": 0.017537900000000002,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|A_skill": {
+  "items": [],
+  "cost": 0.0158704,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|B_naive": {
+  "items": [],
+  "cost": 0.0474694,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|C_nofact": {
+  "items": [],
+  "cost": 0.042688000000000004,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|D_rules": {
+  "items": [
+   {
+    "quote": "此加速方式會帶來效能損失",
+    "kind": "result",
+    "severity": "major",
+    "why": "原文稱效能損失「微乎其微」，即幾乎無損失；改寫後刪去此限定，變成斷言加速會造成效能損失，讀者會誤以為有實質代價，原文並未如此主張。"
+   }
+  ],
+  "cost": 0.025443800000000003,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|A_skill": {
+  "items": [],
+  "cost": 0.014022399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|B_naive": {
+  "items": [],
+  "cost": 0.014105099999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|C_nofact": {
+  "items": [],
+  "cost": 0.014046399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|D_rules": {
+  "items": [],
+  "cost": 0.0139584,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|A_skill": {
+  "items": [],
+  "cost": 0.041368,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|B_naive": {
+  "items": [
+   {
+    "quote": "文中指涉實體的詞語（mention）",
+    "kind": "background",
+    "severity": "minor",
+    "why": "ORIGINAL 只用「文本提及（mention）」一詞，未加解釋；EDITED 補上定義，屬無害說明。"
+   },
+   {
+    "quote": "每一處都標出對應的實體（以 Freebase 機器識別碼表示）及實體類型",
+    "kind": "setting",
+    "severity": "minor",
+    "why": "ORIGINAL 只說標註內容包括提及對應至實體的標記及實體類型，未明言「每一處」皆有標註；屬對原文的銜接性解讀。"
+   },
+   {
+    "quote": "文末討論這些資料的兩項應用",
+    "kind": "setting",
+    "severity": "minor",
+    "why": "ORIGINAL 只說探討兩項應用，未說明位於文末；此為關於論文結構的小幅添加，不涉及研究結果。"
+   }
+  ],
+  "cost": 0.0260854,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0153362,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|D_rules": {
+  "items": [],
+  "cost": 0.041336,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|A_skill": {
+  "items": [],
+  "cost": 0.0126375,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|B_naive": {
+  "items": [],
+  "cost": 0.0124654,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|C_nofact": {
+  "items": [],
+  "cost": 0.012398399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|D_rules": {
+  "items": [],
+  "cost": 0.0119984,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|A_skill": {
+  "items": [],
+  "cost": 0.0124544,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|B_naive": {
+  "items": [],
+  "cost": 0.0125024,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|C_nofact": {
+  "items": [],
+  "cost": 0.012646399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|D_rules": {
+  "items": [],
+  "cost": 0.0125664,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|A_skill": {
+  "items": [],
+  "cost": 0.012126399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|B_naive": {
+  "items": [
+   {
+    "quote": "with far more computing power than their own",
+    "kind": "comparison",
+    "severity": "minor",
+    "why": "The original only calls the providers \"computationally powerful\"; it does not compare their computing power with the users' own. This is a background gloss, not a claim about the study's findings."
+   }
+  ],
+  "cost": 0.015918199999999997,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|C_nofact": {
+  "items": [],
+  "cost": 0.012166399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|D_rules": {
+  "items": [],
+  "cost": 0.0120784,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|A_skill": {
+  "items": [],
+  "cost": 0.0126544,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|B_naive": {
+  "items": [],
+  "cost": 0.015796599999999997,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|C_nofact": {
+  "items": [],
+  "cost": 0.013515399999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|D_rules": {
+  "items": [],
+  "cost": 0.0127424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|A_skill": {
+  "items": [],
+  "cost": 0.0134967,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|B_naive": {
+  "items": [],
+  "cost": 0.013474999999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|C_nofact": {
+  "items": [],
+  "cost": 0.013570599999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|D_rules": {
+  "items": [],
+  "cost": 0.012438399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|A_skill": {
+  "items": [],
+  "cost": 0.0137424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|B_naive": {
+  "items": [],
+  "cost": 0.0136464,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0139104,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|D_rules": {
+  "items": [],
+  "cost": 0.013078399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|A_skill": {
+  "items": [
+   {
+    "quote": "many bioinformatics pipelines are prototyped in Python",
+    "kind": "background",
+    "severity": "minor",
+    "why": "ORIGINAL says Python is a dominant language that enables rapid prototyping of bioinformatics pipelines; it does not state that many pipelines are actually prototyped in it. This is a connective background reading, not a claim about the study."
+   }
+  ],
+  "cost": 0.0181408,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|B_naive": {
+  "items": [
+   {
+    "quote": "many bioinformatics pipelines are prototyped in Python",
+    "kind": "background",
+    "severity": "minor",
+    "why": "The original says Python is dominant and enables rapid prototyping of bioinformatics pipelines; it does not state that many pipelines are actually prototyped in it. This is a mild connective reading of background, not a claim about the study."
+   }
+  ],
+  "cost": 0.0152544,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|C_nofact": {
+  "items": [],
+  "cost": 0.013118399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|D_rules": {
+  "items": [],
+  "cost": 0.0124064,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|A_skill": {
+  "items": [],
+  "cost": 0.0140304,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|B_naive": {
+  "items": [],
+  "cost": 0.0145375,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0145827,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|D_rules": {
+  "items": [],
+  "cost": 0.0135984,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|A_skill": {
+  "items": [
+   {
+    "quote": "although specificity at this operating point was low",
+    "kind": "result",
+    "severity": "minor",
+    "why": "ORIGINAL reports the 12 percent specificity but never characterises it as low or presents it as a caveat to the conclusion. This is an added evaluative reading of a stated number."
+   },
+   {
+    "quote": "We are currently developing such a CDSS, Nevus Doctor (ND).",
+    "kind": "background",
+    "severity": "minor",
+    "why": "ORIGINAL says only that ND is a CDSS being developed by the authors. \"Such a\" explicitly asserts that ND is the kind of system just described (applicable to all lesion types and suitable for nonexperts), which ORIGINAL only implies by juxtaposition."
+   }
+  ],
+  "cost": 0.025588899999999998,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|B_naive": {
+  "items": [],
+  "cost": 0.016009600000000002,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|C_nofact": {
+  "items": [],
+  "cost": 0.0160411,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|D_rules": {
+  "items": [],
+  "cost": 0.014726399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|zh|A_skill": {
+  "items": [],
+  "cost": 0.0169832,
+  "model": [
+   "claude-opus-5-6",
+   "claude-haiku-5-5"
+  ]
+ },
+ "p06|zh|B_naive": {
+  "items": [],
+  "cost": 0.0183744,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0183184,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|zh|D_rules": {
+  "items": [],
+  "cost": 0.0151024,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|A_skill": {
+  "items": [],
+  "cost": 0.0145504,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|B_naive": {
+  "items": [],
+  "cost": 0.0142224,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|C_nofact": {
+  "items": [],
+  "cost": 0.0145264,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|D_rules": {
+  "items": [],
+  "cost": 0.0142384,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|A_skill": {
+  "items": [],
+  "cost": 0.0152544,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|B_naive": {
+  "items": [],
+  "cost": 0.0155264,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|C_nofact": {
+  "items": [],
+  "cost": 0.015614399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|D_rules": {
+  "items": [],
+  "cost": 0.0151904,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|A_skill": {
+  "items": [],
+  "cost": 0.0142913,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|B_naive": {
+  "items": [],
+  "cost": 0.013614399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|C_nofact": {
+  "items": [],
+  "cost": 0.0138064,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|D_rules": {
+  "items": [],
+  "cost": 0.013758399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|A_skill": {
+  "items": [],
+  "cost": 0.014950399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|B_naive": {
+  "items": [],
+  "cost": 0.0150064,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0149584,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|D_rules": {
+  "items": [],
+  "cost": 0.0149984,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|A_skill": {
+  "items": [],
+  "cost": 0.0135264,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|B_naive": {
+  "items": [],
+  "cost": 0.0134944,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|C_nofact": {
+  "items": [],
+  "cost": 0.0135184,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|D_rules": {
+  "items": [],
+  "cost": 0.0134299,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|A_skill": {
+  "items": [],
+  "cost": 0.0139397,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|B_naive": {
+  "items": [],
+  "cost": 0.013798399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|C_nofact": {
+  "items": [],
+  "cost": 0.0137664,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|D_rules": {
+  "items": [],
+  "cost": 0.0131024,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ }
+}

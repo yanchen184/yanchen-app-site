@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>論文去 AI 味會不會亂編？240 段改寫逐段看</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--mark:#fde2c8;--markline:#c2500f;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--mark:#4d2a12;--markline:#f0904f}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;letter-spacing:-.01em;margin:0 0 .25rem}
+p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.9rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.bar{display:grid;grid-template-columns:13rem 1fr;gap:.35rem .9rem;align-items:center;margin-top:1rem}
+.bar .t{position:relative;height:1.6rem;border-left:1px solid var(--axis)}
+.bar i{position:absolute;left:0;top:.3rem;height:1rem;background:var(--s1);border-radius:0 4px 4px 0}
+.bar b{position:absolute;top:0;font-size:.9rem;line-height:1.6rem;font-weight:600;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:.45rem .5rem;border-bottom:1px solid var(--grid)}th:first-child,td:first-child{text-align:left}th{color:var(--sub);font-weight:500}
+.scroll{overflow-x:auto}svg{width:100%;min-width:36rem;height:auto;display:block}svg text{fill:var(--sub);font:13px system-ui,"Microsoft JhengHei",sans-serif}svg .n{fill:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+select,button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .7rem;min-height:2.6rem;max-width:100%}
+button{cursor:pointer}button:active{transform:scale(.97)}select:focus-visible,button:focus-visible,circle:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}.two h3{font-size:.9rem;color:var(--sub);font-weight:500;margin:0 0 .4rem}
+@media(max-width:44rem){.two{grid-template-columns:1fr}.bar{grid-template-columns:1fr}.bar span{margin-top:.4rem}}
+mark{background:var(--mark);color:inherit;border-bottom:2px solid var(--markline);padding:0 .1em}
+#verdict{font-weight:600;margin:.25rem 0 1rem}ul{margin:.5rem 0 0;padding-left:1.2rem;font-size:.9rem}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surf);font-size:.82rem;padding:.35rem .6rem;border-radius:7px;opacity:0;transition:opacity .12s;max-width:20rem;z-index:9}
+</style></head><body><main>
+<h1>只說「改自然一點」，60 段有 14 段被編進新說法</h1>
+<p class="sub">10 篇論文 × 中英文 × 3 個 Claude 模型 × 4 種改寫指令，共 240 段。2026-12-24 執行。兩位 AI 審查員（Opus 5.6、Sonnet 5.6）都判定「讀者會當成研究事實、但原稿沒寫」才算一段捏造。</p>
+<section><h2>有捏造的段落數（每種指令 60 段）</h2><div class="bar" id="bars"></div>
+<div class="scroll" style="margin-top:1.25rem"><table id="bym"></table></div></section>
+<section><h2>逐段看：原稿、改寫、被抓到的句子</h2><p class="sub">橘色底線是任一位審查員標記的句子。</p>
+<div class="ctl"><select id="p" aria-label="論文"></select><select id="l" aria-label="語言"><option value="en">英文</option><option value="zh">中文</option></select><select id="c" aria-label="指令"></select><select id="m" aria-label="模型"><option value="haiku">Haiku 5.5</option><option value="sonnet">Sonnet 5.6</option><option value="opus">Opus 5.6</option></select><button id="next">下一段有捏造的</button></div>
+<div id="verdict" aria-live="polite"></div><div class="two"><div><h3>原稿（刻意塞滿空話的 AI 稿）</h3><p id="src"></p></div><div><h3>改寫後</h3><p id="out"></p></div></div><ul id="q"></ul></section>
+<section><h2>偵測器還是認得出來：desklib 給的 AI 機率</h2><p class="sub">英文、Sonnet 改寫，每個點是一篇，虛線右邊（≥ 0.5）代表判為 AI。</p><div class="scroll"><svg id="det" viewBox="0 0 800 300" role="img" aria-label="各指令改寫後的 desklib AI 機率分布"></svg></div>
+<div class="scroll"><table id="dett"></table></div></section>
+<section><h2>套話與篇幅</h2><p class="sub">套話用固定詞表數；篇幅英文算單字、中文算漢字。皆為每段平均。</p><div class="scroll"><table id="st"></table></div></section>
+</main><div id="tip"></div>
+<script>
+const D=/*DATA*/null;
+const N={hype:'空話原稿',B_naive:'只說「改自然」',A_skill:'Academic Humanizer',C_nofact:'加一句「不准新增」',D_rules:'我們的五條規則'},C=['B_naive','A_skill','C_nofact','D_rules'],$=i=>document.getElementById(i);
+const el=(t,x,p)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;p&&p.append(e);return e};
+const table=(id,rows)=>rows.forEach((r,i)=>{const tr=el('tr',null,$(id));r.forEach(x=>el(i?'td':'th',x,tr))});
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+C.forEach(c=>{const n=sum(D.hits[c]);el('span',N[c],$('bars'));const t=el('div',null,$('bars'));t.className='t';const w=n/20*85;if(n){const i=el('i',null,t);i.style.width=w+'%'}const b=el('b',n+' / 60',t);b.style.left='calc('+w+'% + .5rem)';tip(t,`${N[c]}：60 段中 ${n} 段（${(n/60*100).toFixed(1)}%）`)});
+table('bym',[['每個模型 20 段','Haiku 5.5','Sonnet 5.6','Opus 5.6'],...C.map(c=>[N[c],D.hits[c].haiku,D.hits[c].sonnet,D.hits[c].opus])]);
+function tip(e,s){e.addEventListener('pointermove',v=>{const t=$('tip');t.textContent=s;t.style.opacity=1;t.style.left=Math.min(v.clientX+12,innerWidth-t.offsetWidth-8)+'px';t.style.top=v.clientY+14+'px'});e.addEventListener('pointerleave',()=>$('tip').style.opacity=0)}
+const sv=(t,a,x)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;$('det').append(e);return e},X=v=>175+v*600,med=a=>{a=[...a].sort((x,y)=>x-y);return(a[4]+a[5])/2};
+[0,.25,.5,.75,1].forEach(v=>{sv('line',{x1:X(v),x2:X(v),y1:10,y2:262,stroke:v==.5?'var(--sub)':'var(--grid)','stroke-dasharray':v==.5?'5 4':'none'});sv('text',{x:X(v),y:284,'text-anchor':'middle'},v)});
+['hype',...C].forEach((c,i)=>{const y=36+i*50;sv('text',{x:0,y:y+5,class:'n'},N[c]);D.det[c].forEach(([p,v],j)=>{const d=sv('circle',{cx:X(v),cy:y+(j%3-1)*9,r:5.5,fill:'var(--s1)',stroke:'var(--surf)','stroke-width':2});tip(d,`${N[c]}｜${D.titles[p]}：${v.toFixed(3)}`)})});
+table('dett',[['指令','中位數','判為 AI'],...['hype',...C].map(c=>{const v=D.det[c].map(x=>x[1]);return[N[c],med(v).toFixed(3),v.filter(x=>x>=.5).length+' / 10']})]);
+table('st',[['指令','英文套話','英文單字','中文套話','中文字數'],...['hype',...C].map(c=>[N[c],...D.stat['en|'+c],...D.stat['zh|'+c]])]);
+Object.entries(D.titles).forEach(([k,t])=>el('option',t.length>58?t.slice(0,58)+'…':t,$('p')).value=k);C.forEach(c=>el('option',N[c],$('c')).value=c);
+function show(){const r=D.rows.find(r=>r.p==$('p').value&&r.l==$('l').value&&r.c==$('c').value&&r.m==$('m').value);$('src').textContent=D.hype[r.p+'|'+r.l];
+const qs=[...new Set([...r.o,...r.s])];$('verdict').textContent=r.both?'兩位審查員都判定有捏造':qs.length?'只有一位審查員判定有捏造（不計入上圖）':'沒有發現捏造';
+const cut=[];qs.forEach(q=>{const i=r.t.indexOf(q);if(i>=0)cut.push([i,i+q.length])});cut.sort((a,b)=>a[0]-b[0]);const o=$('out');o.textContent='';let at=0;cut.forEach(([a,b])=>{if(b<=at)return;a=Math.max(a,at);o.append(r.t.slice(at,a));el('mark',r.t.slice(a,b),o);at=b});o.append(r.t.slice(at));
+$('q').textContent='';qs.forEach(q=>el('li',(r.o.includes(q)?'Opus':'')+(r.o.includes(q)&&r.s.includes(q)?'＋':'')+(r.s.includes(q)?'Sonnet':'')+'：'+q,$('q')))}
+const set=r=>{$('p').value=r.p;$('l').value=r.l;$('c').value=r.c;$('m').value=r.m;show()};['p','l','c','m'].forEach(i=>$(i).onchange=show);
+const bad=D.rows.filter(r=>r.both).sort((a,b)=>a.l<b.l?1:-1);let k=0;$('next').onclick=()=>set(bad[k=(k+1)%bad.length]);set(bad.find(r=>r.p=='p05'&&r.l=='zh'&&r.c=='B_naive')||bad[0]);
+</script></body></html>

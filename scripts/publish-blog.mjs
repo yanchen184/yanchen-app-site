@@ -5933,30 +5933,30 @@ const posts = [
   },
   {
     slug: 'academic-humanizer-claude-skill-test',
-    title: 'Academic Humanizer 實測：Nature 報導的論文去 AI 味 Claude skill，三組對照看誰會亂編',
+    title: '叫 AI 把論文「改自然」會不會亂編？我們改寫 400 段：空話稿有 23% 被加料，一句指令降到 0',
     metaDescription:
-      'Academic Humanizer 是專改 AI 輔助論文與計畫書的 Claude skill。三組中英文對照：AI 套話 29 降到 1，只叫模型去 AI 味會多編 9 處說法，加一句不准新增又留著誇大，附指令與限制。',
+      '10 篇論文、4 種指令、3 個 Claude 模型，共改寫 400 段。只說「改自然」有 14/60 段被編進新說法，Academic Humanizer 1/60，加一句不准新增是 0/60。附偵測器實測、五條規則與原始資料。',
     excerpt:
-      'Academic Humanizer 是 MorphMind 團隊開源的 Claude skill（MIT），用一份 261 行的 SKILL.md 改寫 AI 輔助的論文和 NSF、NIH 計畫書，Nature 在 2026 年 7 月報導過。我用 Sonnet 跑三組對照，AI 套話一句 prompt 也清得掉，它多的價值在刪掉沒證據的主張、列出作者要補的 6 條——樣本小，只看方向。',
+      '我們拿 10 篇論文做中英文稿，用 4 種指令、3 個 Claude 模型改寫 400 段，由兩個 AI 審查員逐句比對。稿子空話多時，只說「改自然」有 14／60 段被編進原稿沒有的說法，Academic Humanizer 是 1／60，加一句「不准新增」是 0／60；而 skill 改完的 10 篇英文稿，偵測器仍認出 7 篇。',
     category: 'AI 工具',
-    tags: ['Academic Humanizer', 'Claude Skill', '論文寫作', '去 AI 味', 'Claude Code', 'AI 學術寫作'],
+    tags: ['Academic Humanizer', 'Claude Skill', '論文寫作', '去 AI 味', 'AI 偵測器', '對照實驗'],
     publishDate: '2026-11-08',
     faqItems: [
       {
-        q: 'Academic Humanizer 能躲過 AI 偵測器嗎？',
-        a: '我沒有測第三方 AI 偵測器，只用自己寫的 regex 數 AI 套話，所以無法回答。它的 README 寫明不是設計來規避 AI 偵測，使用後仍要依投稿場地規定揭露 AI 協助。',
+        q: '叫 AI 把論文改自然，會不會編出原稿沒有的內容？',
+        a: '看稿子。原稿有完整數據時，我們改寫 80 段，沒有一段被兩個審查員同時認定捏造。原稿空話多時，只說「改自然」有 14/60 段出事，加一句「不准新增原稿沒寫的事實」後是 0/60。',
       },
       {
-        q: '自己下一句「幫我去 AI 味」夠用嗎？',
-        a: '清套話夠用，我的測試兩邊都從 29 降到 1。差別在內容：那一句會補出原文沒有的機制和實驗設定。加上「不准新增事實」後捏造明顯變少，但沒證據的誇大會留著。',
+        q: 'Academic Humanizer 能躲過 AI 偵測器嗎？',
+        a: '不保證。我們用開源偵測器 desklib 測 10 篇 skill 改寫後的英文稿，仍有 7 篇被判為 AI。GPTZero 停在瀏覽器驗證頁，沒有測成。',
       },
       {
         q: 'Academic Humanizer 可以用在中文論文嗎？',
-        a: '可以跑，我的中文段落 AI 套話從 27 降到 2，數字和引用沒有變動。不過它的規則是英文寫的，中文特有的套話沒有專門規則，「據我們所知」就留了下來。',
+        a: '可以。中文空話稿改寫 30 段，沒有一段被兩個審查員同時認定捏造，套話從每段 7 個降到 1.1 個。它的規則以英文寫成，中文特有的套話要自己補。',
       },
       {
-        q: '改完的稿子可以直接投稿嗎？',
-        a: '不行。它會留下待填空格，並列出作者要補的項目，例如 37% 的比較基準。這些要作者用自己的實驗資料補上，也要再核對全文。',
+        q: '用了 Academic Humanizer 還要揭露使用 AI 嗎？',
+        a: '要。改寫不會改變用過 AI 這件事，請照投稿期刊或學校的規定揭露。',
       },
     ],
     featured: false,

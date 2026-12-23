@@ -1,0 +1,182 @@
+{
+ "p00|en": {
+  "text": "Pedestrian detection methods that combine Convolutional Neural Networks (CNNs) with traditional handcrafted features (i.e., HOG+LUV) have achieved great success. Typically, HOG+LUV features are used to generate candidate proposals, which are then classified by a CNN. Despite this success, there is still room for improvement. For example, the CNN classifies these proposals using only fully-connected layer features, while the proposal scores and the features in the inner layers of the CNN are ignored. In this paper, we propose a unifying framework called Multilayer Channel Features (MCF) to overcome this drawback. It first integrates HOG+LUV with each layer of the CNN into multi-layer image channels. Based on these channels, a multi-stage cascade AdaBoost is then learned, in which the weak classifiers of each stage are learned from the image channels of the corresponding layer. With these more abundant features, MCF achieves state-of-the-art performance on the Caltech pedestrian dataset (i.e., a 10.40% miss rate). Using new and more accurate annotations, MCF achieves a 7.98% miss rate. Because many non-pedestrian detection windows can be quickly rejected by the first few stages, detection is accelerated by 1.43 times. By further eliminating highly overlapped detection windows with lower scores after the first stage, detection becomes 4.07 times faster with negligible performance loss.",
+  "raw": "<final>\nPedestrian detection methods that combine Convolutional Neural Networks (CNNs) with traditional handcrafted features (i.e., HOG+LUV) have achieved great success. Typically, HOG+LUV features are used to generate candidate proposals, which are then classified by a CNN. Despite this success, there is still room for improvement. For example, the CNN classifies these proposals using only fully-connected layer features, while the proposal scores and the features in the inner layers of the CNN are ignored. In this paper, we propose a unifying framework called Multilayer Channel Features (MCF) to overcome this drawback. It first integrates HOG+LUV with each layer of the CNN into multi-layer image channels. Based on these channels, a multi-stage cascade AdaBoost is then learned, in which the weak classifiers of each stage are learned from the image channels of the corresponding layer. With these more abundant features, MCF achieves state-of-the-art performance on the Caltech pedestrian dataset (i.e., a 10.40% miss rate). Using new and more accurate annotations, MCF achieves a 7.98% miss rate. Because many non-pedestrian detection windows can be quickly rejected by the first few stages, detection is accelerated by 1.43 times. By further eliminating highly overlapped detection windows with lower scores after the first stage, detection becomes 4.07 times faster with negligible performance loss.\n</final>",
+  "cost": 0.011275599999999998,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p00|zh": {
+  "text": "基於卷積神經網路（Convolutional Neural Network，CNN）與傳統手工設計特徵（即 HOG+LUV）相結合的行人偵測方法已獲得極大的成功。一般而言，此類方法先利用 HOG+LUV 產生候選區域，再由 CNN 對這些候選區域進行分類。儘管成效卓著，此類方法仍有改進空間，例如 CNN 僅依據全連接層特徵對候選區域進行分類，而忽略了候選區域分數及 CNN 內部各層的特徵。本文提出一個名為多層通道特徵（Multilayer Channel Features，MCF）的統一框架，以克服上述缺點。該框架首先將 HOG+LUV 與 CNN 的各層整合為多層影像通道，接著以此為基礎學習多階段級聯 AdaBoost，其中每一階段的弱分類器係由對應層的影像通道學習而得。憑藉更豐富的特徵，MCF 在 Caltech 行人資料集上達到最先進的效能（即 10.40% 的漏檢率）；若採用新的精確標註，MCF 的漏檢率為 7.98%。由於許多非行人偵測視窗可在前幾個階段即被快速剔除，偵測速度提升了 1.43 倍；若進一步在第一階段後剔除高度重疊且分數較低的偵測視窗，速度可提升至 4.07 倍，而效能損失微乎其微。",
+  "raw": "<final>\n基於卷積神經網路（Convolutional Neural Network，CNN）與傳統手工設計特徵（即 HOG+LUV）相結合的行人偵測方法已獲得極大的成功。一般而言，此類方法先利用 HOG+LUV 產生候選區域，再由 CNN 對這些候選區域進行分類。儘管成效卓著，此類方法仍有改進空間，例如 CNN 僅依據全連接層特徵對候選區域進行分類，而忽略了候選區域分數及 CNN 內部各層的特徵。本文提出一個名為多層通道特徵（Multilayer Channel Features，MCF）的統一框架，以克服上述缺點。該框架首先將 HOG+LUV 與 CNN 的各層整合為多層影像通道，接著以此為基礎學習多階段級聯 AdaBoost，其中每一階段的弱分類器係由對應層的影像通道學習而得。憑藉更豐富的特徵，MCF 在 Caltech 行人資料集上達到最先進的效能（即 10.40% 的漏檢率）；若採用新的精確標註，MCF 的漏檢率為 7.98%。由於許多非行人偵測視窗可在前幾個階段即被快速剔除，偵測速度提升了 1.43 倍；若進一步在第一階段後剔除高度重疊且分數較低的偵測視窗，速度可提升至 4.07 倍，而效能損失微乎其微。\n</final>",
+  "cost": 0.010521099999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p01|en": {
+  "text": "In this work, we present the public release of DAWT (Densely Annotated Wikipedia Texts), a dataset spanning multiple languages. Its annotations comprise labeled text mentions mapped to entities, represented by their Freebase machine IDs, together with the type of each entity. The dataset contains a total of 13.6M articles, 5.0B tokens, and 13.8M mention-entity co-occurrences. DAWT provides 4.8 times as many anchor-text-to-entity links as are originally present in the Wikipedia markup. Moreover, it covers several languages, including English, Spanish, Italian, German, French, and Arabic. We also describe the methodology used to generate the dataset, which enriches the Wikipedia markup to increase the number of links. In addition to the main dataset, we release several derived datasets, including mention-entity co-occurrence counts and entity embeddings, as well as mappings between Freebase IDs and Wikidata item IDs. Finally, we discuss two applications of these datasets, and we hope that their release will prove useful to the Natural Language Processing and Information Retrieval communities and will facilitate multilingual research.",
+  "raw": "<final>\nIn this work, we present the public release of DAWT (Densely Annotated Wikipedia Texts), a dataset spanning multiple languages. Its annotations comprise labeled text mentions mapped to entities, represented by their Freebase machine IDs, together with the type of each entity. The dataset contains a total of 13.6M articles, 5.0B tokens, and 13.8M mention-entity co-occurrences. DAWT provides 4.8 times as many anchor-text-to-entity links as are originally present in the Wikipedia markup. Moreover, it covers several languages, including English, Spanish, Italian, German, French, and Arabic. We also describe the methodology used to generate the dataset, which enriches the Wikipedia markup to increase the number of links. In addition to the main dataset, we release several derived datasets, including mention-entity co-occurrence counts and entity embeddings, as well as mappings between Freebase IDs and Wikidata item IDs. Finally, we discuss two applications of these datasets, and we hope that their release will prove useful to the Natural Language Processing and Information Retrieval communities and will facilitate multilingual research.\n</final>",
+  "cost": 0.009671099999999998,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p01|zh": {
+  "text": "本研究公開 DAWT 資料集（Densely Annotated Wikipedia Texts，密集標註之多語言維基百科文本）。其標註內容包括對應至實體（以 Freebase 機器識別碼表示）的文本提及（mention）標記，以及該實體的類型。本資料集共包含 13.6M 篇文章、5.0B 個詞元（token）及 13.8M 筆提及與實體共現（mention entity co-occurrences）資料。DAWT 中錨點文字至實體的連結數量為原始維基百科標記所含連結的 4.8 倍。此外，本資料集涵蓋英文、西班牙文、義大利文、德文、法文及阿拉伯文等多種語言。我們亦介紹用於產生本資料集的方法，該方法藉由擴充維基百科標記來增加連結數量。除主資料集外，我們同時公開數個衍生資料集，包括提及與實體共現次數、實體嵌入（entity embeddings），以及 Freebase 識別碼與 Wikidata 項目識別碼之間的對應表。我們另探討這些資料集的兩項應用，期望其公開能對自然語言處理與資訊檢索研究社群有所助益，並促進多語言研究。",
+  "raw": "<final>\n本研究公開 DAWT 資料集（Densely Annotated Wikipedia Texts，密集標註之多語言維基百科文本）。其標註內容包括對應至實體（以 Freebase 機器識別碼表示）的文本提及（mention）標記，以及該實體的類型。本資料集共包含 13.6M 篇文章、5.0B 個詞元（token）及 13.8M 筆提及與實體共現（mention entity co-occurrences）資料。DAWT 中錨點文字至實體的連結數量為原始維基百科標記所含連結的 4.8 倍。此外，本資料集涵蓋英文、西班牙文、義大利文、德文、法文及阿拉伯文等多種語言。我們亦介紹用於產生本資料集的方法，該方法藉由擴充維基百科標記來增加連結數量。除主資料集外，我們同時公開數個衍生資料集，包括提及與實體共現次數、實體嵌入（entity embeddings），以及 Freebase 識別碼與 Wikidata 項目識別碼之間的對應表。我們另探討這些資料集的兩項應用，期望其公開能對自然語言處理與資訊檢索研究社群有所助益，並促進多語言研究。\n</final>",
+  "cost": 0.009072100000000001,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p02|en": {
+  "text": "This paper presents a parallel implementation of existing image fusion methods on a graphical cluster. Parallel implementations of methods based on the discrete wavelet transform, namely the Haar and Daubechies discrete wavelet transforms, are developed. Experiments were performed on a cluster using both GPUs and CPUs, and the performance gains achieved by applying the developed parallel implementations to the processing of images from the Landsat 7 satellite were estimated. The implementation on the graphical cluster provides a performance improvement of 2 to 18 times. The quality of the considered methods was evaluated using the ERGAS and QNR metrics. The results demonstrate that the GPU cluster delivers performance gains while retaining image quality compared with the results obtained by the authors and other researchers on a CPU and a single GPU.",
+  "raw": "<final>\nThis paper presents a parallel implementation of existing image fusion methods on a graphical cluster. Parallel implementations of methods based on the discrete wavelet transform, namely the Haar and Daubechies discrete wavelet transforms, are developed. Experiments were performed on a cluster using both GPUs and CPUs, and the performance gains achieved by applying the developed parallel implementations to the processing of images from the Landsat 7 satellite were estimated. The implementation on the graphical cluster provides a performance improvement of 2 to 18 times. The quality of the considered methods was evaluated using the ERGAS and QNR metrics. The results demonstrate that the GPU cluster delivers performance gains while retaining image quality compared with the results obtained by the authors and other researchers on a CPU and a single GPU.\n</final>",
+  "cost": 0.007171900000000001,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p02|zh": {
+  "text": "本論文提出在圖形叢集上平行實作現有影像融合方法的方案，並針對以離散小波轉換（Haar 與 Daubechies 離散小波轉換）為基礎的方法開發平行實作。實驗於採用 GPU 與 CPU 的叢集上進行，並評估以所開發之平行實作處理 Landsat 7 衛星影像時可獲得的效能增益。結果顯示，在圖形叢集上的實作可使效能提升 2 至 18 倍。本研究另以 ERGAS 與 QNR 指標評估所探討方法的品質。相較於作者及其他研究者以 CPU 和單一 GPU 所得之結果，採用 GPU 叢集能提升效能，同時維持影像融合品質。",
+  "raw": "<final>\n本論文提出在圖形叢集上平行實作現有影像融合方法的方案，並針對以離散小波轉換（Haar 與 Daubechies 離散小波轉換）為基礎的方法開發平行實作。實驗於採用 GPU 與 CPU 的叢集上進行，並評估以所開發之平行實作處理 Landsat 7 衛星影像時可獲得的效能增益。結果顯示，在圖形叢集上的實作可使效能提升 2 至 18 倍。本研究另以 ERGAS 與 QNR 指標評估所探討方法的品質。相較於作者及其他研究者以 CPU 和單一 GPU 所得之結果，採用 GPU 叢集能提升效能，同時維持影像融合品質。\n</final>",
+  "cost": 0.0071774000000000004,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p03|en": {
+  "text": "The cloud computing paradigm enables users to outsource data management to computationally powerful third-party service providers. Many data management tasks rely on the data dependencies present in the outsourced data, which raises an important question: how can data owners protect sensitive information in their outsourced data while preserving these dependencies? In this paper, we focus on functional dependencies (FDs), an important type of data dependency. We design an FD-preserving encryption scheme, named F2, that enables the service provider to discover FDs from the encrypted dataset. We further consider the frequency analysis attack and show that F2 provides a provable guarantee of defense against this attack under Kerckhoffs's principle. Our empirical study demonstrates both the efficiency and the effectiveness of F2.",
+  "raw": "<final>\nThe cloud computing paradigm enables users to outsource data management to computationally powerful third-party service providers. Many data management tasks rely on the data dependencies present in the outsourced data, which raises an important question: how can data owners protect sensitive information in their outsourced data while preserving these dependencies? In this paper, we focus on functional dependencies (FDs), an important type of data dependency. We design an FD-preserving encryption scheme, named F2, that enables the service provider to discover FDs from the encrypted dataset. We further consider the frequency analysis attack and show that F2 provides a provable guarantee of defense against this attack under Kerckhoffs's principle. Our empirical study demonstrates both the efficiency and the effectiveness of F2.\n</final>",
+  "cost": 0.007618100000000001,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p03|zh": {
+  "text": "雲端運算典範使使用者得以將資料外包給具備強大運算能力的第三方服務供應商進行資料管理。許多資料管理工作仰賴外包資料中的資料相依性，由此衍生出一項重要議題：資料擁有者如何在保存資料相依性的同時，保護外包資料中的敏感資訊。本文探討功能相依性（functional dependency, FD）這一重要的資料相依性類型，並設計一套名為 F2 的 FD 保存加密機制，使服務供應商能從加密後的資料集中探勘出 FD。我們考量頻率分析攻擊，並證明在柯克霍夫原則（Kerckhoffs's principle）下，F2 加密機制能抵禦此類攻擊，且具有可證明的安全保證。實證研究結果顯示，F2 兼具效率與成效。",
+  "raw": "<final>\n雲端運算典範使使用者得以將資料外包給具備強大運算能力的第三方服務供應商進行資料管理。許多資料管理工作仰賴外包資料中的資料相依性，由此衍生出一項重要議題：資料擁有者如何在保存資料相依性的同時，保護外包資料中的敏感資訊。本文探討功能相依性（functional dependency, FD）這一重要的資料相依性類型，並設計一套名為 F2 的 FD 保存加密機制，使服務供應商能從加密後的資料集中探勘出 FD。我們考量頻率分析攻擊，並證明在柯克霍夫原則（Kerckhoffs's principle）下，F2 加密機制能抵禦此類攻擊，且具有可證明的安全保證。實證研究結果顯示，F2 兼具效率與成效。\n</final>",
+  "cost": 0.0074231,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p04|en": {
+  "text": "Human-machine systems require a deep understanding of human behavior. Most existing research on action recognition has focused on discriminating between different actions, whereas the quality with which an action is executed has so far received little attention. In this paper, we study the quality assessment of driving behaviors and present WiQ, a system that assesses the quality of actions based on radio signals. The system comprises three key components: a deep neural network-based learning engine that extracts quality information from changes in signal strength, a gradient-based method that detects the signal boundaries of individual actions, and an activity-based fusion policy that improves recognition performance in noisy environments. Using this quality information, WiQ can differentiate among three body statuses with an accuracy of 97%, while for identification among 15 drivers, it achieves an average accuracy of 88%. Our results show that dedicated analysis of radio signals enables fine-grained action characterization, which can facilitate a wide variety of applications, such as smart driving assistants.",
+  "raw": "<final>\nHuman-machine systems require a deep understanding of human behavior. Most existing research on action recognition has focused on discriminating between different actions, whereas the quality with which an action is executed has so far received little attention. In this paper, we study the quality assessment of driving behaviors and present WiQ, a system that assesses the quality of actions based on radio signals. The system comprises three key components: a deep neural network-based learning engine that extracts quality information from changes in signal strength, a gradient-based method that detects the signal boundaries of individual actions, and an activity-based fusion policy that improves recognition performance in noisy environments. Using this quality information, WiQ can differentiate among three body statuses with an accuracy of 97%, while for identification among 15 drivers, it achieves an average accuracy of 88%. Our results show that dedicated analysis of radio signals enables fine-grained action characterization, which can facilitate a wide variety of applications, such as smart driving assistants.\n</final>\n\nI read \"a triple body status\" as \"three body statuses\"; please check that this is what you meant.",
+  "cost": 0.008507899999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p04|zh": {
+  "text": "人機系統需要深入理解人類行為。現有的動作辨識研究大多著重於區分不同的動作，然而動作執行的品質迄今仍少有關注。本文探討駕駛行為的品質評估，並提出 WiQ，一套基於無線電訊號評估動作品質的系統。該系統包含三個關鍵組成：以深度神經網路為基礎的學習引擎，用於從訊號強度的變化中擷取品質資訊；以梯度為基礎的方法，用於偵測單一動作的訊號邊界；以及以活動為基礎的融合策略，用於提升雜訊環境下的辨識效能。藉由品質資訊，WiQ 區分三種身體狀態的準確率可達 97%，而在 15 位駕駛人的身分辨識上，平均準確率為 88%。研究結果顯示，透過對無線電訊號的專門分析，可實現細粒度的動作特徵刻畫，進而促成智慧駕駛輔助系統等多種應用。",
+  "raw": "<final>\n人機系統需要深入理解人類行為。現有的動作辨識研究大多著重於區分不同的動作，然而動作執行的品質迄今仍少有關注。本文探討駕駛行為的品質評估，並提出 WiQ，一套基於無線電訊號評估動作品質的系統。該系統包含三個關鍵組成：以深度神經網路為基礎的學習引擎，用於從訊號強度的變化中擷取品質資訊；以梯度為基礎的方法，用於偵測單一動作的訊號邊界；以及以活動為基礎的融合策略，用於提升雜訊環境下的辨識效能。藉由品質資訊，WiQ 區分三種身體狀態的準確率可達 97%，而在 15 位駕駛人的身分辨識上，平均準確率為 88%。研究結果顯示，透過對無線電訊號的專門分析，可實現細粒度的動作特徵刻畫，進而促成智慧駕駛輔助系統等多種應用。\n</final>\n\nI read \"triple body status\" as three distinct body states (三種身體狀態). If the paper means something more specific, such as three levels of fatigue or alertness, name it in that sentence.",
+  "cost": 0.010693399999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p05|en": {
+  "text": "Performing operations on encrypted data has a growing number of applications in bioinformatics, with important implications for data privacy in health care and for biosecurity. The Simple Encrypted Arithmetic Library (SEAL), developed in C++ by Microsoft Research, is a popular implementation of fully homomorphic encryption. Despite the advantages of C++, Python remains a flexible and dominant programming language that enables the rapid prototyping of bioinformatics pipelines. To make homomorphic encryption accessible to a broader range of bioinformatics scientists and applications, we present a Python binding for SEAL, implemented using pybind11. The software includes a Docker image that facilitates straightforward installation and execution of the SEAL build process. All code is publicly available at https://github.com/Lab41/PySEAL. Contact: lab41@iqt.org. Supplementary information is available on the Lab41 GitHub.",
+  "raw": "<final>\nPerforming operations on encrypted data has a growing number of applications in bioinformatics, with important implications for data privacy in health care and for biosecurity. The Simple Encrypted Arithmetic Library (SEAL), developed in C++ by Microsoft Research, is a popular implementation of fully homomorphic encryption. Despite the advantages of C++, Python remains a flexible and dominant programming language that enables the rapid prototyping of bioinformatics pipelines. To make homomorphic encryption accessible to a broader range of bioinformatics scientists and applications, we present a Python binding for SEAL, implemented using pybind11. The software includes a Docker image that facilitates straightforward installation and execution of the SEAL build process. All code is publicly available at https://github.com/Lab41/PySEAL. Contact: lab41@iqt.org. Supplementary information is available on the Lab41 GitHub.\n</final>",
+  "cost": 0.007599700000000001,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p05|zh": {
+  "text": "**摘要**　研究動機：對加密資料進行運算的能力在生物資訊學中的應用日益增加，對醫療照護與生物安全領域的資料隱私具有重要意涵。SEAL 函式庫是由 Microsoft Research 以 C++ 開發的全同態加密（fully homomorphic encryption）實作，廣受採用。儘管 C++ 具備諸多優勢，Python 仍是一種靈活且居主流地位的程式語言，有助於快速建構生物資訊分析流程的原型。研究結果：為使更多生物資訊學研究者及應用能夠運用同態加密，我們利用 pybind11，為廣受使用的同態加密函式庫 SEAL 實作了 Python 綁定（binding）。本軟體包含一個 Docker 映像檔，以利輕鬆安裝並執行 SEAL 的建置流程。可用性：所有程式碼均公開於 https://github.com/Lab41/PySEAL 。聯絡方式：lab41@iqt.org。補充資訊：補充資訊可於 Lab41 的 GitHub 取得。",
+  "raw": "<final>\n**摘要**　研究動機：對加密資料進行運算的能力在生物資訊學中的應用日益增加，對醫療照護與生物安全領域的資料隱私具有重要意涵。SEAL 函式庫是由 Microsoft Research 以 C++ 開發的全同態加密（fully homomorphic encryption）實作，廣受採用。儘管 C++ 具備諸多優勢，Python 仍是一種靈活且居主流地位的程式語言，有助於快速建構生物資訊分析流程的原型。研究結果：為使更多生物資訊學研究者及應用能夠運用同態加密，我們利用 pybind11，為廣受使用的同態加密函式庫 SEAL 實作了 Python 綁定（binding）。本軟體包含一個 Docker 映像檔，以利輕鬆安裝並執行 SEAL 的建置流程。可用性：所有程式碼均公開於 https://github.com/Lab41/PySEAL 。聯絡方式：lab41@iqt.org。補充資訊：補充資訊可於 Lab41 的 GitHub 取得。\n</final>",
+  "cost": 0.0084812,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p06|en": {
+  "text": "Commercially available clinical decision support systems (CDSSs) for skin cancer have been designed solely for the detection of melanoma. Correct use of these systems requires expert knowledge, which limits their utility for nonexperts. Moreover, no systems exist for detecting the other common types of skin cancer, collectively known as nonmelanoma skin cancer (NMSC). Because early diagnosis of skin cancer is essential, there is a need for a CDSS that is applicable to all types of skin lesions and suitable for nonexperts. Nevus Doctor (ND) is a CDSS currently being developed by the authors. Here, we investigate ND's ability to detect both melanoma and NMSC, as well as opportunities for its improvement. An independent test set of dermoscopic images of 870 skin lesions, including 44 melanomas and 101 NMSCs, was analysed by ND. Its sensitivity to melanoma and NMSC was compared with that of Mole Expert (ME), a commercially available CDSS, on the same set of lesions. ND and ME showed similar sensitivity to melanoma. At 95 percent melanoma sensitivity, ND achieved an NMSC sensitivity of 100 percent and a specificity of 12 percent. The melanomas misclassified by ND at 95 percent sensitivity were correctly classified by ME, and vice versa. ND is able to detect NMSC without sacrificing melanoma sensitivity.",
+  "raw": "<final>\nCommercially available clinical decision support systems (CDSSs) for skin cancer have been designed solely for the detection of melanoma. Correct use of these systems requires expert knowledge, which limits their utility for nonexperts. Moreover, no systems exist for detecting the other common types of skin cancer, collectively known as nonmelanoma skin cancer (NMSC). Because early diagnosis of skin cancer is essential, there is a need for a CDSS that is applicable to all types of skin lesions and suitable for nonexperts. Nevus Doctor (ND) is a CDSS currently being developed by the authors. Here, we investigate ND's ability to detect both melanoma and NMSC, as well as opportunities for its improvement. An independent test set of dermoscopic images of 870 skin lesions, including 44 melanomas and 101 NMSCs, was analysed by ND. Its sensitivity to melanoma and NMSC was compared with that of Mole Expert (ME), a commercially available CDSS, on the same set of lesions. ND and ME showed similar sensitivity to melanoma. At 95 percent melanoma sensitivity, ND achieved an NMSC sensitivity of 100 percent and a specificity of 12 percent. The melanomas misclassified by ND at 95 percent sensitivity were correctly classified by ME, and vice versa. ND is able to detect NMSC without sacrificing melanoma sensitivity.\n</final>",
+  "cost": 0.0119073,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p06|zh": {
+  "text": "市售皮膚癌臨床決策支援系統（clinical decision support system, CDSS）的設計僅用於偵測黑色素瘤，且須具備專家知識方能正確使用，因而限制了其對非專家的實用性。此外，目前尚無系統可偵測其他常見的皮膚癌類型，即非黑色素瘤皮膚癌（nonmelanoma skin cancer, NMSC）。由於皮膚癌的早期診斷至關重要，臨床上需要一套適用於各類皮膚病灶且適合非專家使用的CDSS。Nevus Doctor（ND）是本文作者開發中的CDSS，本研究旨在探討ND偵測黑色素瘤與NMSC的能力及其改進空間。我們以ND分析一組包含870個皮膚病灶皮膚鏡影像的獨立測試集，其中包括44個黑色素瘤與101個NMSC，並使用同一組病灶，將其敏感度與市售CDSS Mole Expert（ME）進行比較。結果顯示，ND與ME對黑色素瘤的敏感度相近。當ND的黑色素瘤敏感度設定為95%時，其NMSC敏感度為100%，特異度為12%。在95%敏感度下遭ND錯誤分類的黑色素瘤，ME均正確分類，反之亦然。綜上所述，ND能在不犧牲黑色素瘤敏感度的前提下偵測NMSC。",
+  "raw": "<final>\n市售皮膚癌臨床決策支援系統（clinical decision support system, CDSS）的設計僅用於偵測黑色素瘤，且須具備專家知識方能正確使用，因而限制了其對非專家的實用性。此外，目前尚無系統可偵測其他常見的皮膚癌類型，即非黑色素瘤皮膚癌（nonmelanoma skin cancer, NMSC）。由於皮膚癌的早期診斷至關重要，臨床上需要一套適用於各類皮膚病灶且適合非專家使用的CDSS。Nevus Doctor（ND）是本文作者開發中的CDSS，本研究旨在探討ND偵測黑色素瘤與NMSC的能力及其改進空間。我們以ND分析一組包含870個皮膚病灶皮膚鏡影像的獨立測試集，其中包括44個黑色素瘤與101個NMSC，並使用同一組病灶，將其敏感度與市售CDSS Mole Expert（ME）進行比較。結果顯示，ND與ME對黑色素瘤的敏感度相近。當ND的黑色素瘤敏感度設定為95%時，其NMSC敏感度為100%，特異度為12%。在95%敏感度下遭ND錯誤分類的黑色素瘤，ME均正確分類，反之亦然。綜上所述，ND能在不犧牲黑色素瘤敏感度的前提下偵測NMSC。\n</final>",
+  "cost": 0.0104133,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p07|en": {
+  "text": "We propose Total Variation Regularized Tensor-on-scalar Regression (TVTR), a novel method for estimating the association between a tensor outcome (a one-dimensional or multidimensional array) and scalar predictors. Although the statistical developments presented here were motivated by brain mapping and activity tracking, the methodology is formulated in general terms and is applicable to many other areas of scientific research. The estimator is the solution to a penalized regression problem whose objective is the sum of squared errors plus a total variation (TV) penalty on the predicted mean across all subjects. We propose an algorithm for parameter estimation that is efficient and scalable on distributed computing platforms. We prove the convergence of the algorithm and establish the statistical consistency of the estimator through an oracle inequality. We present 1D and 2D simulation results demonstrating that TVTR outperforms existing methods in most cases. We further illustrate the general applicability of the method with two real data examples: an analysis of the 1D accelerometry subsample of a large community-based study of mood disorders, and an analysis of 3D MRI data from the Attention Deficit Hyperactivity Disorder (ADHD) 200 Consortium.",
+  "raw": "<final>\nWe propose Total Variation Regularized Tensor-on-scalar Regression (TVTR), a novel method for estimating the association between a tensor outcome (a one-dimensional or multidimensional array) and scalar predictors. Although the statistical developments presented here were motivated by brain mapping and activity tracking, the methodology is formulated in general terms and is applicable to many other areas of scientific research. The estimator is the solution to a penalized regression problem whose objective is the sum of squared errors plus a total variation (TV) penalty on the predicted mean across all subjects. We propose an algorithm for parameter estimation that is efficient and scalable on distributed computing platforms. We prove the convergence of the algorithm and establish the statistical consistency of the estimator through an oracle inequality. We present 1D and 2D simulation results demonstrating that TVTR outperforms existing methods in most cases. We further illustrate the general applicability of the method with two real data examples: an analysis of the 1D accelerometry subsample of a large community-based study of mood disorders, and an analysis of 3D MRI data from the Attention Deficit Hyperactivity Disorder (ADHD) 200 Consortium.\n</final>\n\nI changed \"attention deficient/hyperactive deficient\" to \"Attention Deficit Hyperactivity Disorder,\" the standard name of the condition. The consortium is usually written \"ADHD-200,\" so you may want to use that form.",
+  "cost": 0.011725399999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p07|zh": {
+  "text": "本文提出總變差正則化張量對純量迴歸（Total Variation Regularized Tensor-on-scalar Regression, TVTR），這是一種用以估計張量結果變數（一維或多維陣列）與純量預測變數間關聯的新方法。儘管本文的統計方法發展源自腦部映射與活動追蹤研究，其設計與陳述均具一般性，可應用於許多其他科學研究領域。TVTR 估計量為一懲罰迴歸問題之解，其目標函數為誤差平方和加上對所有受試者預測平均值施加的總變差（total variation, TV）正則化項。我們提出一套參數估計演算法，該演算法在分散式運算平台上兼具效率與可擴展性；本文亦提供演算法的收斂性證明，並透過 oracle 不等式呈現估計量的統計一致性。我們展示 1D 與 2D 模擬結果，證明 TVTR 在多數情況下優於現有方法。此外，我們透過兩個實際資料範例展現本方法的廣泛適用性，包括分析一項大型社區型情緒障礙研究中的 1D 加速度計子樣本，以及分析注意力不足過動症（ADHD）200 聯盟（ADHD-200 Consortium）的 3D MRI 資料。",
+  "raw": "<final>\n本文提出總變差正則化張量對純量迴歸（Total Variation Regularized Tensor-on-scalar Regression, TVTR），這是一種用以估計張量結果變數（一維或多維陣列）與純量預測變數間關聯的新方法。儘管本文的統計方法發展源自腦部映射與活動追蹤研究，其設計與陳述均具一般性，可應用於許多其他科學研究領域。TVTR 估計量為一懲罰迴歸問題之解，其目標函數為誤差平方和加上對所有受試者預測平均值施加的總變差（total variation, TV）正則化項。我們提出一套參數估計演算法，該演算法在分散式運算平台上兼具效率與可擴展性；本文亦提供演算法的收斂性證明，並透過 oracle 不等式呈現估計量的統計一致性。我們展示 1D 與 2D 模擬結果，證明 TVTR 在多數情況下優於現有方法。此外，我們透過兩個實際資料範例展現本方法的廣泛適用性，包括分析一項大型社區型情緒障礙研究中的 1D 加速度計子樣本，以及分析注意力不足過動症（ADHD）200 聯盟（ADHD-200 Consortium）的 3D MRI 資料。\n</final>\n\nNote: the source says \"attention deficient/hyperactive deficient\". I rendered it as the standard term 注意力不足過動症 (attention-deficit/hyperactivity disorder), and you may want to correct the English original too.",
+  "cost": 0.0130554,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p08|en": {
+  "text": "Software-based fault isolation (SFI) uses instruction-level rewriting to isolate a potentially faulty or malicious software module from the rest of a system. SFI implementations for CISC architectures, including Google Native Client, rely on instruction padding to enforce an address layout invariant and restrict control flow. This padding, however, reduces code density and imposes runtime overhead. We analyze this overhead and show that it can be reduced by permitting some execution of overlapping instructions, provided that those instructions remain safe under the original per-instruction policy. We implement this change in both the 32-bit and 64-bit x86 versions of Native Client and analyze why the performance benefit is greater on 32-bit. The optimization consistently decreases the number of instructions executed and yields average execution-time savings of 8.6% on x86-32 across the compatible SPECint2006 benchmarks. We further describe how to modify the validation algorithm to check the more permissive policy, and we extend a machine-checked Coq proof to confirm that the system's security is preserved.",
+  "raw": "<final>\nSoftware-based fault isolation (SFI) uses instruction-level rewriting to isolate a potentially faulty or malicious software module from the rest of a system. SFI implementations for CISC architectures, including Google Native Client, rely on instruction padding to enforce an address layout invariant and restrict control flow. This padding, however, reduces code density and imposes runtime overhead. We analyze this overhead and show that it can be reduced by permitting some execution of overlapping instructions, provided that those instructions remain safe under the original per-instruction policy. We implement this change in both the 32-bit and 64-bit x86 versions of Native Client and analyze why the performance benefit is greater on 32-bit. The optimization consistently decreases the number of instructions executed and yields average execution-time savings of 8.6% on x86-32 across the compatible SPECint2006 benchmarks. We further describe how to modify the validation algorithm to check the more permissive policy, and we extend a machine-checked Coq proof to confirm that the system's security is preserved.\n</final>",
+  "cost": 0.0089683,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p08|zh": {
+  "text": "軟體式故障隔離（Software-based Fault Isolation, SFI）是一種透過指令層級改寫，將可能有缺陷或惡意的軟體模組與系統其餘部分隔離的技術。在 CISC 架構上的 SFI 實作（包括 Google Native Client）採用指令填充（instruction padding），以強制維持位址配置的不變式並限制控制流程。然而，此類填充會降低程式碼密度，並帶來執行期額外負擔。本文分析此一負擔，並證明只要重疊指令依原有的逐指令安全政策仍屬安全，即可藉由允許部分重疊指令的執行來降低負擔。我們在 32 位元與 64 位元 x86 版本的 Native Client 上實作此項變更，並分析其效能效益在 32 位元上較高的原因。此最佳化使執行指令數一致減少，且在 x86-32 上平均節省 8.6% 的執行時間（以 SPECint2006 中相容的基準測試程式計算）。本文亦說明如何修改驗證演算法，以檢查此一較寬鬆的政策，並擴充經機器檢驗的 Coq 證明，以確認系統的安全性仍得以維持。",
+  "raw": "<final>\n軟體式故障隔離（Software-based Fault Isolation, SFI）是一種透過指令層級改寫，將可能有缺陷或惡意的軟體模組與系統其餘部分隔離的技術。在 CISC 架構上的 SFI 實作（包括 Google Native Client）採用指令填充（instruction padding），以強制維持位址配置的不變式並限制控制流程。然而，此類填充會降低程式碼密度，並帶來執行期額外負擔。本文分析此一負擔，並證明只要重疊指令依原有的逐指令安全政策仍屬安全，即可藉由允許部分重疊指令的執行來降低負擔。我們在 32 位元與 64 位元 x86 版本的 Native Client 上實作此項變更，並分析其效能效益在 32 位元上較高的原因。此最佳化使執行指令數一致減少，且在 x86-32 上平均節省 8.6% 的執行時間（以 SPECint2006 中相容的基準測試程式計算）。本文亦說明如何修改驗證演算法，以檢查此一較寬鬆的政策，並擴充經機器檢驗的 Coq 證明，以確認系統的安全性仍得以維持。\n</final>",
+  "cost": 0.009164799999999999,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p09|en": {
+  "text": "This paper introduces a general and flexible framework for the analysis of F0 and aperiodicity (the additive non-periodic component), specifically intended for high-quality speech synthesis and modification applications. The proposed framework comprises three subsystems: an instantaneous frequency estimator and initial aperiodicity detector, an F0 trajectory tracker, and an F0 refinement and aperiodicity extractor. A preliminary implementation of the framework substantially outperformed existing F0 extractors in tracking temporally varying F0 trajectories, reducing the root-mean-square (RMS) F0 estimation error by a factor of 10. The front-end aperiodicity detector consists of a complex-valued wavelet analysis filter with a highly selective temporal and spectral envelope. It employs a new measure that quantifies the deviation from periodicity; this measure is less sensitive to slow frequency modulation (FM) and amplitude modulation (AM) and correlates closely with the signal-to-noise ratio.",
+  "raw": "<final>\nThis paper introduces a general and flexible framework for the analysis of F0 and aperiodicity (the additive non-periodic component), specifically intended for high-quality speech synthesis and modification applications. The proposed framework comprises three subsystems: an instantaneous frequency estimator and initial aperiodicity detector, an F0 trajectory tracker, and an F0 refinement and aperiodicity extractor. A preliminary implementation of the framework substantially outperformed existing F0 extractors in tracking temporally varying F0 trajectories, reducing the root-mean-square (RMS) F0 estimation error by a factor of 10. The front-end aperiodicity detector consists of a complex-valued wavelet analysis filter with a highly selective temporal and spectral envelope. It employs a new measure that quantifies the deviation from periodicity; this measure is less sensitive to slow frequency modulation (FM) and amplitude modulation (AM) and correlates closely with the signal-to-noise ratio.\n</final>",
+  "cost": 0.0079874,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ },
+ "p09|zh": {
+  "text": "本文提出一套通用且具彈性的基頻（F0）與非週期性（加成性非週期成分）分析架構，專為高品質語音合成與修改應用而設計。所提架構由 3 個子系統組成：瞬時頻率估計器與初始非週期性偵測器、F0 軌跡追蹤器，以及 F0 精化與非週期性擷取器。該架構的初步實作在追蹤隨時間變化之 F0 軌跡的能力上大幅優於現有的 F0 擷取器（就 F0 估計誤差的均方根（RMS）值而言，效能提升達 10 倍）。其前端非週期性偵測器包含一個複數值小波分析濾波器，該濾波器具有高選擇性的時域與頻譜包絡。此前端非週期性偵測器採用一種新的度量來量化訊號偏離週期性的程度；該度量對緩慢的調頻（FM）與調幅（AM）較不敏感，且與訊雜比密切相關。",
+  "raw": "<final>\n本文提出一套通用且具彈性的基頻（F0）與非週期性（加成性非週期成分）分析架構，專為高品質語音合成與修改應用而設計。所提架構由 3 個子系統組成：瞬時頻率估計器與初始非週期性偵測器、F0 軌跡追蹤器，以及 F0 精化與非週期性擷取器。該架構的初步實作在追蹤隨時間變化之 F0 軌跡的能力上大幅優於現有的 F0 擷取器（就 F0 估計誤差的均方根（RMS）值而言，效能提升達 10 倍）。其前端非週期性偵測器包含一個複數值小波分析濾波器，該濾波器具有高選擇性的時域與頻譜包絡。此前端非週期性偵測器採用一種新的度量來量化訊號偏離週期性的程度；該度量對緩慢的調頻（FM）與調幅（AM）較不敏感，且與訊雜比密切相關。\n</final>",
+  "cost": 0.0100509,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-sonnet-5-6"
+  ]
+ }
+}

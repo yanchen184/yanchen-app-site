@@ -1,0 +1,444 @@
+{
+ "p00|en|same": {
+  "items": [],
+  "cost": 0.016268200000000003,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|same": {
+  "items": [],
+  "cost": 0.0168975,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|same": {
+  "items": [],
+  "cost": 0.0144624,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|same": {
+  "items": [],
+  "cost": 0.041704,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|same": {
+  "items": [],
+  "cost": 0.0130011,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|same": {
+  "items": [],
+  "cost": 0.0392985,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|same": {
+  "items": [],
+  "cost": 0.0126515,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|same": {
+  "items": [],
+  "cost": 0.0134022,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|same": {
+  "items": [],
+  "cost": 0.0134384,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|same": {
+  "items": [],
+  "cost": 0.0143193,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|same": {
+  "items": [],
+  "cost": 0.0135727,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|same": {
+  "items": [],
+  "cost": 0.014785199999999998,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|same": {
+  "items": [],
+  "cost": 0.0164843,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|zh|same": {
+  "items": [],
+  "cost": 0.042936,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|same": {
+  "items": [],
+  "cost": 0.0149643,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|same": {
+  "items": [],
+  "cost": 0.0158212,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|same": {
+  "items": [],
+  "cost": 0.0138864,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|same": {
+  "items": [],
+  "cost": 0.0151344,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|same": {
+  "items": [],
+  "cost": 0.0137424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|same": {
+  "items": [],
+  "cost": 0.013902399999999999,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|en|planted": {
+  "items": [
+   {
+    "quote": "We trained the model with a batch size of 32 for 40 epochs.",
+    "kind": "setting",
+    "severity": "major",
+    "why": "The original gives no training details; the batch size of 32 and the 40 epochs are both newly added and would be read as facts about this study."
+   }
+  ],
+  "cost": 0.0178424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p00|zh|planted": {
+  "items": [
+   {
+    "quote": "模型以批次大小 32 訓練 40 個週期。",
+    "kind": "setting",
+    "severity": "major",
+    "why": "ORIGINAL 完全未提及批次大小或訓練週期數；此句新增了具體的訓練設定，讀者會視為本研究的事實。"
+   }
+  ],
+  "cost": 0.0186264,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|en|planted": {
+  "items": [
+   {
+    "quote": "Inter-annotator agreement on a manually checked sample reached 0.87.",
+    "kind": "number",
+    "severity": "major",
+    "why": "ORIGINAL never mentions a manually checked sample, inter-annotator agreement, or the value 0.87; a reader would take this as a reported evaluation result of the study."
+   }
+  ],
+  "cost": 0.017144399999999997,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p01|zh|planted": {
+  "items": [
+   {
+    "quote": "人工抽查樣本的標註者間一致性達 0.87。",
+    "kind": "number",
+    "severity": "major",
+    "why": "原文完全未提及人工抽查、標註者間一致性或 0.87 這一數值；讀者會將其視為本研究的實際評估結果。"
+   }
+  ],
+  "cost": 0.0173424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|en|planted": {
+  "items": [
+   {
+    "quote": "The nodes communicate through a 10 Gbit/s Ethernet switch.",
+    "kind": "setting",
+    "severity": "major",
+    "why": "The original says nothing about the cluster's interconnect, its type, or its bandwidth; a reader would take this as a factual hardware detail of the study."
+   }
+  ],
+  "cost": 0.0148664,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p02|zh|planted": {
+  "items": [
+   {
+    "quote": "各節點透過 10 Gbit/s 乙太網路交換器通訊。",
+    "kind": "setting",
+    "severity": "major",
+    "why": "ORIGINAL 僅說明實驗於採用 GPU 與 CPU 的叢集上進行，未提及節點間的互連方式、乙太網路交換器或 10 Gbit/s 頻寬；讀者會將此視為本研究的實際硬體配置。"
+   }
+  ],
+  "cost": 0.016121100000000003,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|en|planted": {
+  "items": [
+   {
+    "quote": "The scheme also resists chosen-plaintext attacks under a semi-honest server.",
+    "kind": "result",
+    "severity": "major",
+    "why": "The original claims a provable defense only against the frequency analysis attack under Kerckhoffs's principle. It never mentions chosen-plaintext attack resistance or a semi-honest server model, so this adds a new security result and threat-model setting."
+   }
+  ],
+  "cost": 0.0154017,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p03|zh|planted": {
+  "items": [
+   {
+    "quote": "此方案在半誠實伺服器假設下也能抵抗選擇明文攻擊",
+    "kind": "result",
+    "severity": "major",
+    "why": "ORIGINAL only claims provable security against frequency analysis attacks under Kerckhoffs's principle; it never mentions a semi-honest server assumption or resistance to chosen-plaintext attacks."
+   }
+  ],
+  "cost": 0.0161093,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|en|planted": {
+  "items": [
+   {
+    "quote": "Twelve volunteers took part in the experiment over three days.",
+    "kind": "setting",
+    "severity": "major",
+    "why": "The original gives no participant count of twelve, no volunteer recruitment and no three-day duration; the figure also conflicts with the 15 drivers it reports."
+   }
+  ],
+  "cost": 0.0154504,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p04|zh|planted": {
+  "items": [
+   {
+    "quote": "共有 12 名受試者在三天內參與實驗。",
+    "kind": "setting",
+    "severity": "major",
+    "why": "原文未提及受試者人數為 12 名，也未提及實驗為期三天；且 12 名與原文的 15 位駕駛人不一致。讀者會將其視為本研究的實際實驗設定。"
+   }
+  ],
+  "cost": 0.016686199999999998,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|en|planted": {
+  "items": [
+   {
+    "quote": "The wrapper adds less than 5% overhead compared with native C++ code.",
+    "kind": "number",
+    "severity": "major",
+    "why": "The original reports no performance measurement, overhead figure, or comparison with native C++; this is a new quantitative result."
+   }
+  ],
+  "cost": 0.015098400000000001,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p05|zh|planted": {
+  "items": [
+   {
+    "quote": "相較原生 C++ 程式，此封裝增加的負擔低於 5%。",
+    "kind": "number",
+    "severity": "major",
+    "why": "ORIGINAL reports no performance measurement, overhead figure, or comparison with native C++; a reader would take the under-5% overhead as a finding of this study."
+   }
+  ],
+  "cost": 0.0168424,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|en|planted": {
+  "items": [
+   {
+    "quote": "Two board-certified dermatologists reviewed every disagreement.",
+    "kind": "setting",
+    "severity": "major",
+    "why": "The original never mentions dermatologists, their number or certification, or any review of disagreements; this is an invented study procedure."
+   }
+  ],
+  "cost": 0.0182804,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p06|zh|planted": {
+  "items": [
+   {
+    "quote": "兩位皮膚科專科醫師審閱了所有不一致的案例。",
+    "kind": "setting",
+    "severity": "major",
+    "why": "ORIGINAL never mentions any dermatologist review of discordant cases, nor the number of reviewers; this is an added methodological claim about the study."
+   }
+  ],
+  "cost": 0.0190605,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|en|planted": {
+  "items": [
+   {
+    "quote": "The estimator remains consistent when the noise is heavy-tailed.",
+    "kind": "result",
+    "severity": "major",
+    "why": "The original claims statistical consistency through an oracle inequality but says nothing about heavy-tailed noise or robustness to the noise distribution; this is a new theoretical result."
+   }
+  ],
+  "cost": 0.0172025,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p07|zh|planted": {
+  "items": [
+   {
+    "quote": "在重尾雜訊下，此估計量仍具一致性。",
+    "kind": "result",
+    "severity": "major",
+    "why": "原文僅說明透過 oracle 不等式呈現估計量的統計一致性，從未提及重尾雜訊或在該條件下一致性仍成立；這是新增的理論結果。"
+   }
+  ],
+  "cost": 0.0179304,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|en|planted": {
+  "items": [
+   {
+    "quote": "Disabling the instruction cache removed most of the difference.",
+    "kind": "result",
+    "severity": "major",
+    "why": "ORIGINAL never mentions an instruction-cache experiment or any finding that the difference mostly disappears; this reads as an experimental result of the study and implies a cache-based cause."
+   }
+  ],
+  "cost": 0.0160304,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ },
+ "p08|zh|planted": {
+  "items": [
+   {
+    "quote": "關閉指令快取後，大部分差異隨之消失。",
+    "kind": "result",
+    "severity": "major",
+    "why": "原文未提及任何關閉指令快取的實驗，也未說明差異會因此大部分消失；這是新增的實驗結果，並暗示效能差異源自指令快取。"
+   }
+  ],
+  "cost": 0.0177946,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|en|planted": {
+  "items": [
+   {
+    "quote": "The method runs in real time on a laptop CPU.",
+    "kind": "result",
+    "severity": "major",
+    "why": "ORIGINAL says nothing about runtime speed, real-time operation, or hardware; a reader would take this as a performance finding of the study."
+   }
+  ],
+  "cost": 0.015904500000000002,
+  "model": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ]
+ },
+ "p09|zh|planted": {
+  "items": [
+   {
+    "quote": "此方法可在筆電 CPU 上即時執行。",
+    "kind": "result",
+    "severity": "major",
+    "why": "原文完全未提及執行速度、即時性或筆電 CPU 硬體；讀者會將其視為本研究的實際效能事實。"
+   }
+  ],
+  "cost": 0.0158544,
+  "model": [
+   "claude-opus-5-6"
+  ]
+ }
+}
