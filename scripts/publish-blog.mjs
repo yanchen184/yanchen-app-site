@@ -2156,7 +2156,7 @@ const posts = [
       },
       {
         q: '用 LLM Wiki 要注意什麼？',
-        a: '連結寫法。schema 用不帶資料夾的 [[頁名]] 時，agent 在綜合題有 35% 的 Read 讀到不存在的路徑，多花回合。連結請帶資料夾，或在 index 寫完整路徑。',
+        a: '連結寫法。schema 用不帶資料夾的 [[頁名]] 時，agent 在綜合題有 35% 的 Read 讀到不存在的路徑，多花回合。我們把 514 條連結改成含資料夾後重跑，讀錯路徑降到 0、每題成本從 $0.237 降到 $0.214，但仍比直接搜原文的 $0.171 貴。',
       },
     ],
     featured: true,
@@ -5779,15 +5779,28 @@ const posts = [
   },
   {
     slug: 'llm-wiki-claude-code-obsidian-setup',
-    title: 'LLM Wiki 實作：Claude Code + Obsidian 把 12 份筆記編成 75 頁知識庫，附 CLAUDE.md 與三個指令',
+    title: 'LLM Wiki 實作：Claude Code 把 50 篇文章編成 134 頁知識庫花 $44，查詢有比直接搜原文省嗎？',
     metaDescription:
-      '照 Karpathy LLM Wiki 寫一份 CLAUDE.md，用 claude -p 逐份 ingest 12 份研究報告：632 秒長出 73 頁，lint 補到 207 條連結、0 死連結。附規則檔、自動化腳本、逐份數據與 Windows 實測踩坑。',
+      '用 Claude Code（Opus 5.5）照 Karpathy LLM Wiki 逐篇 ingest 50 篇文章，在 12／24／50 篇各測事實題：答案全對，但建庫每篇從 $0.46 漲到 $1.12，讀 wiki 在 24 篇後比直接搜原文貴 49–60%。附 CLAUDE.md、腳本與原始紀錄。',
     excerpt:
-      'Karpathy 的 LLM Wiki 起手包其實只有兩個資料夾、一份 CLAUDE.md 和 ingest／query／lint 三個指令，Obsidian 只負責畫關聯圖。我在 Windows 上用 claude -p 跑 12 份研究報告，632 秒長出 73 頁，lint 再補成 75 頁、207 條連結——前 4 份只建新頁，第 5 份起才開始回頭改舊頁，連結就是這樣變密的。',
+      '我們把 50 篇部落格文章逐篇 ingest 成 LLM Wiki，在 12、24、50 篇各存快照，讓 agent 分別讀 wiki 與直接搜原文回答同一批事實題、各跑 3 次。180 次回答全對；建庫共 $44.47、長出 134 頁 1,276 條連結，讀 wiki 只有 12 篇時每題比較便宜，連結不帶資料夾還會讓 agent 讀錯 35 次路徑。',
     category: 'AI 教學',
-    tags: ['LLM Wiki', 'Karpathy', 'Claude Code', 'Obsidian', '個人知識庫', '第二大腦', 'claude -p'],
+    tags: ['LLM Wiki', 'Karpathy', 'Claude Code', 'Obsidian', '個人知識庫', '第二大腦', 'claude -p', '對照實驗'],
     publishDate: '2026-11-08',
+    updateDate: '2026-12-24',
     faqItems: [
+      {
+        q: 'LLM Wiki 文章越多，ingest 會越貴嗎？',
+        a: '會。我們用 Opus 5.5 逐篇 ingest 50 篇文章：第 1–12 篇平均每篇 $0.46、99 秒，第 25–50 篇漲到 $1.12、159 秒。原因是每次 ingest 都要讀 index.md 和相關舊頁，index 從 12 篇時的 5,750 字長到 50 篇時的 36,931 字。',
+      },
+      {
+        q: '讀 LLM Wiki 回答，會比讓 agent 直接搜原文便宜嗎？',
+        a: '在我們的事實題實測裡只有小規模時會。12 篇時讀 wiki 每題 $0.039、搜原文 $0.047；24 篇時 $0.055 對 $0.037，50 篇時 $0.061 對 $0.038。兩邊 180 次回答全對，agent 多半直接 Grep 關鍵字，很少讀 index。',
+      },
+      {
+        q: 'wiki 的 [[連結]] 要不要寫資料夾？',
+        a: '給 agent 讀的話建議寫。只寫頁名時，agent 在綜合題 101 次 Read 有 35 次讀到不存在的路徑；把 514 條連結改成帶資料夾後降到 0，每題成本從 $0.237 降到 $0.214。Obsidian 兩種寫法都認得。',
+      },
       {
         q: 'LLM Wiki 一定要用 Obsidian 嗎？',
         a: '不用。Claude Code 寫的是一般 markdown 加 [[頁名]] wikilink，任何編輯器都能讀。Obsidian 的用處是打開資料夾就畫出關聯圖，方便看哪些頁是中心、哪些是孤島，不需要裝外掛。',

@@ -120,7 +120,7 @@ RAG 掉分最多的是第 5 題：要合併「學術改寫 skill 實測」和「
 
 **綜合題有 35% 的 Read 讀錯路徑。** 15 次綜合題共 101 次 Read，其中 35 次讀的檔案不存在。schema 規定頁內用 `[[頁名]]` 連結，但頁名不帶資料夾。agent 看到 `[[floor-plan-to-json-modeling]]`，就去讀 `wiki/floor-plan-to-json-modeling.md`；實際檔案在 `wiki/concepts/` 底下，讀失敗後只好再找一次。每次讀錯就多一個回合，這是綜合題回合數翻倍的原因之一。
 
-要用這個 schema，可以把連結寫成含資料夾的 `[[concepts/floor-plan-to-json-modeling]]`，或在 `index.md` 每行寫出完整路徑。這個修正我們還沒有實測。
+要用這個 schema，可以把連結寫成含資料夾的 `[[concepts/floor-plan-to-json-modeling]]`，或在 `index.md` 每行寫出完整路徑。我們後來補測了第一種：用腳本把 67 頁裡 514 條連結改成含資料夾，同樣 10 題各跑 3 次。綜合題讀錯路徑從 35 次降到 0，Read 從 101 次降到 68 次，輸入 token 中位數從 96,079 降到 75,005，每題成本從 $0.237 降到 $0.214。但仍比 agent 直接搜原文貴（$0.171），綜合題得分則從 0.967 掉到 0.928。細節在 [LLM Wiki 實作篇](/blog/llm-wiki-claude-code-obsidian-setup)。
 
 ## 什麼情況 LLM Wiki 才划算
 
