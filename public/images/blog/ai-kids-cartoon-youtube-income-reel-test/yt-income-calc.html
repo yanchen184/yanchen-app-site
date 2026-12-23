@@ -60,16 +60,22 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
       <button data-rpm="0.05">0.05 兒童大頻道上緣</button>
       <button data-rpm="0.10">0.10 一般頻道上緣</button>
     </div>
-    <p class="note">0.02–0.05：AIR Media-Tech 2026 Kids &amp; Teens 大型頻道中位數。0.03–0.10：vidIQ 2026-12-01 版一般 Shorts 區間。Shorts RPM 已扣掉 YouTube 的分成（創作者拿分配金額的 45%）。</p>
+    <label for="music" style="margin-top:12px">每支 Shorts 用了幾首授權音樂</label>
+    <select id="music"><option value="1">0 首（原創或無音樂）</option><option value="0.5">1 首（分到的份額剩 1/2）</option><option value="0.3333">2 首（剩 1/3）</option></select>
+    <p class="note">0.02–0.05：AIR Media-Tech 2026 Kids &amp; Teens 大型頻道中位數。0.03–0.10：vidIQ 2026-12-01 版一般 Shorts 區間。RPM 已扣掉 YouTube 的分成（創作者拿分配金額的 45%）。授權音樂的份額規則見 YouTube 說明 12504220。</p>
   </div>
 
   <div id="longBox" class="hide" style="margin-top:12px">
-    <div class="row">
-      <div><label for="cpm">CPM（每千次廣告曝光，美元）</label><input id="cpm" type="number" min="0" step="0.1" value="2"></div>
-      <div><label for="fill">出現廣告的觀看比例（%）</label><input id="fill" type="number" min="0" max="100" step="5" value="50"></div>
+    <label for="rpmL">長片 RPM（每千次觀看實拿，美元）</label>
+    <input id="rpmL" type="number" min="0" step="0.01" value="0.49">
+    <div class="seg">
+      <button data-rpml="0.49">0.49 兒童大頻道實測中位數</button>
+      <button data-rpml="0.55">0.55 = CPM 2 × 50% 有廣告 × 55%</button>
+      <button data-rpml="1.65">1.65 = CPM 3 × 100% 有廣告 × 55%（理論上限）</button>
     </div>
-    <p class="note">兒童內容 CPM 1–3 美元是 vidIQ 的第三方估計。觀看頁廣告創作者拿 55%。Made for Kids 內容不能投個人化廣告。廣告比例是假設值，請照自己的後台數字改。</p>
+    <p class="note">0.49：AIR Media-Tech 2026 Kids &amp; Teens 大型頻道（月觀看 1,000 萬–5,000 萬）長片 RPM 中位數，同一份資料量到兒童長片只有 12.1% 的播放出現廣告。觀看頁廣告創作者拿 55%。Made for Kids 內容不能投個人化廣告。</p>
   </div>
+</div>
 </div>
 
 <div class="card">
@@ -93,14 +99,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <p class="note">資料與算式來源：yanchen.app 兩篇兒童 AI 影片收益研究。結果是估算，不是任何頻道的實際收入。</p>
 </main>
 <script>
-const SNAP = __SNAP__;
+const SNAP = {"note": "2026-12-23 16:17–19:42（UTC）用 YouTube Data API 抓兩個頻道最新 300 支影片，相隔 3.4 小時相減換算成每天，量級參考。", "channels": [{"name": "Sheriff Labrador", "subs": "1,100 萬訂閱", "shorts_per_day": 1359459, "long_per_day": 2926038}, {"name": "NuNu TV Nursery Rhymes", "subs": "3,040 萬訂閱", "shorts_per_day": 6915422, "long_per_day": 2138595}]};
 const $ = id => document.getElementById(id);
 const fmt = n => !isFinite(n) ? '–' : n >= 1e8 ? (n/1e8).toFixed(2)+' 億' : n >= 1e4 ? Math.round(n/1e4).toLocaleString()+' 萬' : Math.round(n).toLocaleString();
 const usd = n => '$' + (n >= 100 ? Math.round(n).toLocaleString() : n.toFixed(2));
 
 function perThousand() {
-  if ($('mode').value === 'shorts') return +$('rpm').value;
-  return (+$('cpm').value) * (+$('fill').value / 100) * 0.55;
+  if ($('mode').value === 'shorts') return (+$('rpm').value) * (+$('music').value);
+  return +$('rpmL').value;
 }
 function render() {
   const shorts = $('mode').value === 'shorts';
@@ -124,6 +130,7 @@ function render() {
   }).join('');
 }
 document.querySelectorAll('[data-rpm]').forEach(b => b.onclick = () => { $('rpm').value = b.dataset.rpm; render(); });
+document.querySelectorAll('[data-rpml]').forEach(b => b.onclick = () => { $('rpmL').value = b.dataset.rpml; render(); });
 document.querySelectorAll('[data-amt]').forEach(b => b.onclick = () => {
   $('amt').value = b.dataset.amt; $('per').value = b.dataset.per; $('mode').value = b.dataset.mode; render();
 });
