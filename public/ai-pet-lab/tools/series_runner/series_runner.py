@@ -28,7 +28,7 @@ import wan_lab  # noqa: E402
 UNET = "wan2.2_ti2v_5B_fp8_e4m3fn.safetensors"
 FONT = "C\\:/Windows/Fonts/msjhbd.ttc"
 CANVAS = (720, 1280)
-FPS = 24
+FPS = 16
 
 
 def log_step(workdir: Path, record: dict) -> None:
@@ -86,9 +86,9 @@ def make_keyframes(episode: dict, workdir: Path) -> None:
 def make_clips(episode: dict, workdir: Path) -> None:
     for n, shot in enumerate(episode["shots"], 1):
         out = workdir / "clips" / f"shot{n}.mp4"
-        spec = job(episode, f"shot{n}", mode="i2v5b", prompt=fill(shot["motion"], episode),
-                   seed=shot.get("motion_seed", episode["motion_seed"]), frames=shot["frames"], out=str(out),
-                   image=str(keyframe_path(workdir, n, shot["pick"])))
+        spec = {"id": f"{episode['id']}/shot{n}", "mode": "i2v14b", "width": 480, "height": 832, "cached_text": True,
+                "prompt": fill(shot["motion"], episode), "seed": shot.get("motion_seed", episode["motion_seed"]),
+                "frames": shot["frames"], "out": str(out), "image": str(keyframe_path(workdir, n, shot["pick"]))}
         run_step(workdir, "i2v", f"shot{n}", out, lambda spec=spec: wan_lab.run_job(spec))
 
 
