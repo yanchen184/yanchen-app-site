@@ -1,0 +1,70 @@
+{
+ "skill": "xikhar/papercraft",
+ "skill_commit": "d47993ebd53cb26e9ea9ad8af4a145ef8bfe033b",
+ "skill_md_version": "0.8.1",
+ "prompt": "用 papercraft skill 做一個「台北 101 加上夜市」的立體書場景：台北 101 在後方，前景是夜市攤位、燈籠、人群，夜晚燈光。用 three.js 3D 模板，做成可以用鍵盤走進去逛的互動網頁，放在 ./taipei/ 資料夾。做完用 skill 附的 capture.py 跑一張 overview 截圖驗證，修到沒有 page error。最後用一段話回報：檔案位置、怎麼打開、場景裡大約有多少張紙卡。",
+ "claude_cmd": "claude -p \"$P\" --setting-sources project --permission-mode bypassPermissions --output-format json",
+ "render_note": "run2/run3 的 capture.py 與量測都用 Chrome --disable-gpu（SwiftShader CPU 渲染）",
+ "runs": [
+  {
+   "run": "run1",
+   "date": "2026-12 初",
+   "claude_cost_usd": 3.66,
+   "turns": 42,
+   "duration": "11m01s",
+   "pieces_capture_py": 269,
+   "standing_cards_overview": 242,
+   "source": "原文實測"
+  },
+  {
+   "run": "run2",
+   "date": "2026-12-23",
+   "claude_cost_usd": 3.64,
+   "turns": 39,
+   "duration_ms": 707139,
+   "output_tokens": 58745,
+   "cache_read": 4836398,
+   "cache_write": 186786,
+   "agent_report": "場景做好了，放在 `taipei/`：主檔 `taipei/index.html`，場景程式在 `taipei/scene.js`，同資料夾還有 skill 的 `harness.js` 和 `lib/`。因為用 ES module 並從 CDN 載入 three.js，不能直接雙擊打開，要在 `taipei/` 底下跑 `python -m http.server 8000` 再開 `http://localhost:8000/`；這行指令我沒有另外實測，capture.py 也是同樣先開本機伺服器再載入頁面。\n\n進去後用方向鍵或 WASD 走（主角是戴帽、背背包、拿珍奶的紙模型），點一下會把整本書闔上再展開，拖曳可以轉視角。後方是八節外擴、尖塔完整入鏡的台北 101 和廣場；前景是一條紅磚夜市街，兩側有十幾個招牌會亮的攤位（雞排、珍奶、蚵仔煎、臭豆腐等）、紅燈籠拱門、人群、機車、塑膠椅和貓狗，另有攤位蒸氣、燈籠火星和燈下的飛蛾在動。用 capture.py 跑的 overview 截圖（`taipei/frames/overview.png`）沒有 page error，主角的紙卡互不穿插；另跑了一段從街口走到 101 廣場的路線，三個路點都走得到（`taipei/frames/walk.png`），measure.py 用夜景標準檢查 19 項全部通過。整個場景有 103 個會立起來的立體件，overview 畫面內約有 330 張立著的紙卡。",
+   "pieces_capture_py": 103,
+   "standing_cards_overview": 329,
+   "capture_build_ms": 3763,
+   "prints": 612
+  },
+  {
+   "run": "run3",
+   "date": "2026-12-23",
+   "claude_cost_usd": 3.41,
+   "turns": 35,
+   "duration_ms": 785664,
+   "output_tokens": 57948,
+   "cache_read": 4172535,
+   "cache_write": 177412,
+   "agent_report": "我做好了台北 101 加夜市的立體書場景，放在 `./taipei/`。主程式是 `taipei/index.html`，場景寫在 `taipei/scene.js`，同資料夾還有 skill 附的 `harness.js` 和 `lib/`。打開方法：在專案根目錄執行 `npx serve taipei`（或 `python -m http.server -d taipei`），再用瀏覽器開那個網址。three.js 是從 CDN 載入，所以要能連網。在頁面裡用方向鍵或 WASD 操作一個戴帽子、手拿珍奶的小人逛夜市，點一下畫面會把整本書闔上再打開，拖曳可以轉視角。場景是夜晚：101 在後方，尖塔有入鏡，背後是城市大樓和山。前景是一條磚紅色的夜市街直通 101，兩側共 9 個攤位，招牌和遮雨棚會發光，上面寫臭豆腐、珍珠奶茶、雞排等。另外有 6 串紅燈籠、一大群人、紅板凳區、機車、小推車、騎樓店屋和野貓，攤位鍋子會冒蒸氣。我用 capture.py 跑過 overview 截圖，沒有 page error，人物也沒有任何一張卡穿進別的卡。另外跑了一段走路測試，從街上走到 101 前，兩個點都走到了。截圖在 `taipei/frames/overview.png` 和 `walk.png`。整個場景有 250 個摺起來的物件，開場那個畫面裡大約有 500 張立起來的紙卡（腳本量到 503 張）。還有一個小問題沒修：101 旁邊有一顆白色模糊光點，我沒查出是哪個東西造成的，不影響運作。",
+   "pieces_capture_py": 250,
+   "standing_cards_overview": 503,
+   "capture_build_ms": 6381,
+   "prints": 1003
+  }
+ ],
+ "cpu_swiftshader_measure_2026_12_24": {
+  "run2": {
+   "load_s": 5.12,
+   "ready_s": 14.13,
+   "idle_fps": 0.9,
+   "walk_fps": 0.9,
+   "buildMs": 4508,
+   "page_errors": [],
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "run3": {
+   "load_s": 7.2,
+   "ready_s": 19.07,
+   "idle_fps": 0.6,
+   "walk_fps": 0.6,
+   "buildMs": 6482,
+   "page_errors": [],
+   "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  }
+ }
+}
