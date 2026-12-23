@@ -1,0 +1,159 @@
+{
+ "measured_at": "2026-12-24",
+ "runs": [
+  {
+   "claude_code": "2.1.351",
+   "setup": "settings-probe：6 個事件都只掛 hooklog.py",
+   "driver": [
+    {
+     "t": 1798043662.224,
+     "action": "trust-enter"
+    },
+    {
+     "t": 1798043669.227,
+     "action": "prompt1"
+    },
+    {
+     "t": 1798043679.228,
+     "action": "esc"
+    },
+    {
+     "t": 1798043690.228,
+     "action": "prompt2"
+    },
+    {
+     "t": 1798043731.237,
+     "action": "exit"
+    }
+   ],
+   "hooks": [
+    {
+     "t": 1798043669.527,
+     "event": "UserPromptSubmit"
+    },
+    {
+     "t": 1798043679.553,
+     "event": "Interrupt",
+     "source": "user",
+     "reason": "stop",
+     "via": "terminal"
+    },
+    {
+     "t": 1798043690.423,
+     "event": "UserPromptSubmit"
+    },
+    {
+     "t": 1798043706.626,
+     "event": "Stop",
+     "stop_hook_active": false,
+     "background_tasks": 0
+    },
+    {
+     "t": 1798043732.481,
+     "event": "SessionEnd",
+     "reason": "prompt_input_exit"
+    }
+   ]
+  },
+  {
+   "claude_code": "2.1.351",
+   "setup": "moyu v2（settings.json）＋ hooklog.py，MOYU_DELAY=2；windows 為 moyu 專用 Chrome 視窗數，每 0.1 秒取樣",
+   "driver": [
+    {
+     "t": 1798043825.383,
+     "action": "windows",
+     "n": 0
+    },
+    {
+     "t": 1798043838.415,
+     "action": "prompt1"
+    },
+    {
+     "t": 1798043841.27,
+     "action": "windows",
+     "n": 1
+    },
+    {
+     "t": 1798043841.604,
+     "action": "windows",
+     "n": 2
+    },
+    {
+     "t": 1798043841.916,
+     "action": "windows",
+     "n": 3
+    },
+    {
+     "t": 1798043850.416,
+     "action": "esc"
+    },
+    {
+     "t": 1798043852.357,
+     "action": "windows",
+     "n": 1
+    },
+    {
+     "t": 1798043852.461,
+     "action": "windows",
+     "n": 0
+    },
+    {
+     "t": 1798043859.417,
+     "action": "prompt2"
+    },
+    {
+     "t": 1798043862.118,
+     "action": "windows",
+     "n": 1
+    },
+    {
+     "t": 1798043862.443,
+     "action": "windows",
+     "n": 2
+    },
+    {
+     "t": 1798043862.753,
+     "action": "windows",
+     "n": 3
+    },
+    {
+     "t": 1798043878.55,
+     "action": "windows",
+     "n": 1
+    },
+    {
+     "t": 1798043878.668,
+     "action": "windows",
+     "n": 0
+    },
+    {
+     "t": 1798043900.418,
+     "action": "exit"
+    }
+   ],
+   "hooks": [
+    {
+     "t": 1798043838.702,
+     "event": "UserPromptSubmit"
+    },
+    {
+     "t": 1798043852.267,
+     "event": "Interrupt",
+     "source": "user",
+     "reason": "stop",
+     "via": "terminal"
+    },
+    {
+     "t": 1798043859.61,
+     "event": "UserPromptSubmit"
+    },
+    {
+     "t": 1798043878.062,
+     "event": "Stop",
+     "stop_hook_active": false,
+     "background_tasks": 0
+    }
+   ]
+  }
+ ]
+}
