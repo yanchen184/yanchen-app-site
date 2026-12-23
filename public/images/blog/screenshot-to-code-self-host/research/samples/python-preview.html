@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to Python.org</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@400;600&family=Inter:wght@400;500;600;700;800&family=Bungee&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'Source Sans 3',sans-serif;margin:0}
+  .mono{font-family:'Source Code Pro',monospace}
+  .main-bg{background:#2b5b84 linear-gradient(#2b5b84,#1e415e)}
+  .navbtn{background:linear-gradient(#3f7bb3,#336a9c);}
+  .navbtn a{border-right:1px solid #2c5a84;box-shadow:inset -1px 0 0 #4f86b9}
+  .pg{background:#3a5f80;border:1px solid #567a9b;color:#cdd8e4}
+</style>
+</head>
+<body class="bg-white">
+<!-- top bar -->
+<div class="bg-[#2b3b4a] h-[46px]">
+  <ul class="max-w-[1200px] mx-auto flex h-full text-[15px]">
+    <li class="flex-1 border-t-4 border-[#3776ab] bg-[#1e2933] text-white flex items-center justify-center font-semibold">Python</li>
+    <li class="flex-1 border-t-4 border-[#646565] border-l border-l-[#1e2933] text-[#999] flex items-center justify-center">PSF</li>
+    <li class="flex-1 border-t-4 border-[#ffd343] border-l border-l-[#1e2933] text-[#999] flex items-center justify-center">Docs</li>
+    <li class="flex-1 border-t-4 border-[#82b043] border-l border-l-[#1e2933] text-[#999] flex items-center justify-center">PyPI</li>
+    <li class="flex-1 border-t-4 border-[#a67bc5] border-l border-l-[#1e2933] text-[#999] flex items-center justify-center">Jobs</li>
+    <li class="flex-1 border-t-4 border-[#d65e5e] border-l border-l-[#1e2933] text-[#999] flex items-center justify-center">Community</li>
+  </ul>
+</div>
+
+<div class="main-bg pb-10">
+  <div class="max-w-[1168px] mx-auto relative">
+    <div class="flex items-center justify-between pt-6 pl-1">
+      <div class="flex items-end">
+        <svg width="76" height="74" viewBox="0 0 110 110">
+          <defs>
+            <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a9fd4"/><stop offset="1" stop-color="#306998"/></linearGradient>
+            <linearGradient id="y" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe873"/><stop offset="1" stop-color="#ffd43b"/></linearGradient>
+          </defs>
+          <path fill="url(#b)" d="M54 4c-25 0-24 11-24 11v12h25v4H20S4 29 4 54s14 24 14 24h8V66s0-14 14-14h24s13 0 13-13V17S79 4 54 4zM40 11a4.5 4.5 0 110 9 4.5 4.5 0 010-9z"/>
+          <path fill="url(#y)" d="M56 106c25 0 24-11 24-11V83H55v-4h35s16 2 16-23-14-24-14-24h-8v12s0 14-14 14H46s-13 0-13 13v22s-2 13 23 13zm14-7a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/>
+        </svg>
+        <span class="text-[#e5e5e5] text-[54px] font-light leading-none ml-0 mb-3 tracking-tight" style="font-family:'Source Sans 3';font-weight:400">python</span><span class="text-[#ccc] text-[9px] mb-[52px]">™</span>
+      </div>
+      <div class="flex items-center gap-[2px] mt-2">
+        <a class="bg-[#ffd343] border border-[#c8a52e] rounded text-[#333] px-3 py-[4px] text-[15px] mr-[16px]">Donate</a>
+        <div class="bg-[#1e2933] rounded flex items-center h-[60px] pl-2">
+          <i class="fas fa-search text-[#ccc] text-[24px] mx-2"></i>
+          <input placeholder="Search" class="w-[225px] h-[37px] px-2 text-[15px] ml-2 outline-none">
+          <button class="ml-[11px] bg-[#3776ab] border border-[#5a8fc0] text-white rounded w-[46px] h-[40px] text-[15px]">GO</button>
+          <span class="ml-2 border-l border-[#2f3f4e] h-full flex items-center px-4 text-[#ddd] text-[16px]">Socialize</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="navbtn mt-[20px] rounded-[6px] h-[54px] flex justify-center text-[18px] text-[#e5ecf3] shadow">
+      <div class="flex">
+        <a class="px-[23px] flex items-center" style="border-left:1px solid #2c5a84;box-shadow:inset 1px 0 0 #4f86b9">About</a>
+        <a class="px-[23px] flex items-center">Downloads</a>
+        <a class="px-[23px] flex items-center">Documentation</a>
+        <a class="px-[23px] flex items-center">Community</a>
+        <a class="px-[23px] flex items-center">Success Stories</a>
+        <a class="px-[23px] flex items-center">News</a>
+        <a class="px-[23px] flex items-center">Events</a>
+      </div>
+    </nav>
+
+    <div class="mx-[86px] flex h-[281px] mr-[102px] mt-[2px]">
+      <div class="w-[490px] bg-[#1f2b37] relative mono text-[15px] leading-[24px] pt-5 pl-6 text-[#e5e5e5]">
+        <button class="absolute right-5 top-5 w-[44px] h-[44px] bg-[#ffd343] rounded text-[#333] text-[14px]">&gt;_</button>
+<pre class="mono"><span># Write Fibonacci series up to n</span>
+<span class="text-[#c66d1f]">&gt;&gt;&gt;</span> <span class="text-[#82b043] font-semibold">def</span> <span class="text-[#4f8cc9]">fib(n):</span>
+<span class="text-[#c66d1f]">...</span>     <span class="text-[#82b043]">a, b = 0, 1</span>
+<span class="text-[#c66d1f]">...</span>     <span class="text-[#82b043] font-semibold">while</span> <span class="text-[#82b043]">a &lt; n:</span>
+<span class="text-[#c66d1f]">...</span>         <span class="text-[#82b043]">print(a, end=<span class="text-[#ffd343]">' '</span>)</span>
+<span class="text-[#c66d1f]">...</span>         <span class="text-[#82b043]">a, b = b, a+b</span>
+<span class="text-[#c66d1f]">...</span>     <span class="text-[#4f8cc9]">print()</span>
+<span class="text-[#c66d1f]">...</span>
+<span class="text-[#c66d1f]">&gt;&gt;&gt;</span> <span class="text-[#4f8cc9]">fib(1000)</span>
+0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987</pre>
+      </div>
+      <div class="flex-1 bg-[#22405c] pl-10 pr-12 pt-[14px] relative">
+        <h2 class="text-[#ffd343] font-bold text-[20px]">Functions Defined</h2>
+        <p class="text-white text-[16px] leading-[26px] mt-[6px]">The core of extensible programming is defining functions. Python allows mandatory and optional arguments, keyword arguments, and even arbitrary argument lists. <a class="text-[#ffd343] border-b border-[#ffd343]">More about defining functions</a></p>
+        <div class="absolute bottom-[23px] left-[148px] flex gap-[8px] text-[15px]">
+          <span class="pg w-[34px] h-[30px] rounded flex items-center justify-center !text-[#ffd343] !bg-[#336a9c]">1</span>
+          <span class="pg w-[34px] h-[30px] rounded flex items-center justify-center">2</span>
+          <span class="pg w-[34px] h-[30px] rounded flex items-center justify-center">3</span>
+          <span class="pg w-[34px] h-[30px] rounded flex items-center justify-center">4</span>
+          <span class="pg w-[34px] h-[30px] rounded flex items-center justify-center">5</span>
+        </div>
+      </div>
+    </div>
+    <p class="text-center text-[#d0dbe5] text-[24px] mt-[22px]">Python is a programming language that lets you work quickly<br>and integrate systems more effectively.</p>
+  </div>
+</div>
+
+<!-- content -->
+<div class="max-w-[1152px] mx-auto pt-10 grid grid-cols-4 gap-10 text-[15px] text-[#444] leading-[24px]">
+  <div class="border-t-4 border-[#99bbdd] pt-6"><h3 class="text-[#3776ab] text-[22px]"><i class="fas fa-power-off mr-2"></i>Get Started</h3><p>Whether you're new to programming or an experienced developer, it's easy to learn and use Python.</p></div>
+  <div class="border-t-4 border-[#99bbdd] pt-6"><h3 class="text-[#3776ab] text-[22px]"><i class="fas fa-download mr-2"></i>Download</h3><p>Python source code and installers are available for download for all versions!</p><p>Latest: <a class="text-[#3776ab]">Python 3.15.0</a></p></div>
+  <div class="border-t-4 border-[#99bbdd] pt-6"><h3 class="text-[#3776ab] text-[22px]"><i class="fas fa-book mr-2"></i>Docs</h3><p>Documentation for Python's standard library, along with tutorials and guides, are available online.</p></div>
+  <div class="border-t-4 border-[#99bbdd] pt-6"><h3 class="text-[#3776ab] text-[22px]"><i class="fas fa-briefcase mr-2"></i>Jobs</h3><p>Looking for work or have a Python related position that you're trying to hire for? Our relaunched <b>community-run job board</b> is the place to go.</p></div>
+</div>
+<div class="h-40"></div>
+
+<!-- banner -->
+<div class="fixed left-1/2 -translate-x-1/2 bottom-[17px] w-[1054px] bg-white border-2 border-black rounded-[12px] px-6 pt-[14px] pb-[12px] text-[#111]" style="font-family:Inter,sans-serif">
+  <div class="flex items-start justify-between">
+    <div class="flex h-[34px] text-[22px] leading-none" style="font-family:Bungee,sans-serif">
+      <span class="bg-[#3776ab] text-[#ffd343] px-1 flex items-center rounded-l border border-[#1e2933]" style="font-family:'Arial Narrow',sans-serif;transform:scaleX(.85);transform-origin:left">PYTHON</span>
+      <span class="bg-[#f47a20] text-black px-1 flex items-center border-y border-[#1e2933] -ml-2" style="font-family:'Arial Narrow',sans-serif">is for</span>
+      <span class="bg-[#ffd343] text-black px-2 flex items-center rounded-r border border-[#1e2933]">EVERYONE.</span>
+    </div>
+    <button class="border-2 border-black rounded-[8px] px-3 h-[35px] font-semibold text-[14px] mt-[1px]">Minimize <i class="fas fa-chevron-down text-[11px] ml-1"></i></button>
+  </div>
+  <h2 class="font-extrabold text-[20px] mt-[2px] leading-[24px]">🚀 🚀 🚀 YOU'RE ABSOLUTELY RIGHT!</h2>
+  <p class="font-bold text-[14px] leading-[16px]">This banner is not just cringe—it's ___. Here's the kicker...</p>
+  <p class="text-[14px] leading-[18px] mt-[8px] pr-24">The Python Software Foundation (PSF) is the charity (run by humans!) supporting the Python community and protecting the Python programming language. Help the PSF keep Python free, forever, for everyone.</p>
+  <p class="text-[14px] leading-[18px] mt-[8px] pr-32">If Python has given you joy or helped you solve a problem in the last year, please pay it forward and donate $10 today. And that changes everything 😉</p>
+  <div class="flex items-center mt-[10px]">
+    <button class="bg-[#231f20] text-white font-bold text-[15px] rounded-[6px] px-5 h-[35px]">DONATE TODAY (GREAT CHOICE!)</button>
+    <span class="text-[14px] ml-4">This banner ends December 31 (9 days left).</span>
+    <a class="ml-auto underline text-[14px]">Dismiss for 7 days</a>
+    <a class="ml-5 underline text-[14px]">I already donated, hide this</a>
+  </div>
+</div>
+</body>
+</html>

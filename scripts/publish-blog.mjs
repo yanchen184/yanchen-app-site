@@ -3229,9 +3229,11 @@ const posts = [
   },
   {
     slug: 'screenshot-to-code-self-host',
-    title: 'screenshot-to-code 是什麼？8 萬星截圖轉網站工具，自架前先看這 5 件事',
+    title: '截圖真的能復刻網站嗎？我們用 screenshot-to-code 提示詞測 10 個網站：版面相似度 0.70，自查後 0.83',
+    metaDescription:
+      '用 screenshot-to-code 原版提示詞讓 Claude Opus 5.5 復刻 10 個網站首屏，三指標加全白頁基準實測：版面相似度 0.70，開自查截圖後 0.83，每站 US$0.148 到 0.215，附可重跑實驗包。',
     excerpt:
-      'screenshot-to-code 是 Abi Raja 開源的 MIT 專案：丟網站截圖、Figma 稿或 30 秒內的螢幕錄影，用你自己的 OpenAI／Claude／Gemini key 生成 HTML、React、Vue 前端程式碼，目前 8 萬顆星。我在 Mac 上把前後端裝起來並讀過原始碼——一次 Create 會同時打 4 次模型、影片模式只認 Gemini，自架前先把 key 和預算準備好。',
+      '我們抽出 screenshot-to-code 的原版提示詞，讓 Claude Opus 5.5 把 10 個網站的首屏截圖轉成 HTML，再截回來跟原站比。只生成一次時版面相似度平均 0.70、文字找回 86%；開放模型自己截圖檢查後版面升到 0.83，成本從每站 US$0.148 變 US$0.215。也踩到像素 SSIM 被全白頁騙分的坑。',
     category: 'AI 工具',
     tags: [
       'screenshot-to-code',
@@ -3243,22 +3245,23 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-10-12',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'screenshot-to-code 免費嗎？',
-        a: '程式碼是 MIT 授權，可以免費自架；但它本身不含模型，生成時要用你自己的 OpenAI、Anthropic 或 Gemini API key，模型費用由你付。不想自架可以用官方託管版 screenshottocode.com。',
+        q: 'screenshot-to-code 復刻出來的頁面有多像？',
+        a: '我們測 10 個網站首屏：只生成一次時版面 SSIM 平均 0.702（全白頁基準 0.455），原站文字找回 86%。讓模型用 headless Chromium 截自己的頁面再修，版面升到 0.831，Wikipedia 從 0.46 升到 0.80。',
       },
       {
-        q: '按下 Generate 全部失敗、畫面只寫 Error generating code 怎麼辦？',
-        a: '看跑 uvicorn 的後端終端機。沒設 key 時 log 會寫 No OpenAI, Anthropic, or Gemini API key found。把 key 寫進 backend/.env 後要重啟後端，或直接在前端 Settings 填。',
+        q: '為什麼不用像素 SSIM 評分就好？',
+        a: '留白多的頁面會騙分。一張全白圖跟 example.com 比是 0.903，比復刻版的 0.861 還高。我們改成縮到 160×100 的版面 SSIM 加 OCR 文字召回，並且每個指標都附全白頁基準。',
       },
       {
-        q: '一次生成會花多少 API 次數？',
-        a: 'backend/config.py 的 NUM_VARIANTS 是 4，一次 Create 會同時跑 4 個 variant；Update 和影片模式各 2 個。只有一把 key 時會用同一家的模型循環補滿 4 個。想省成本可以改這個常數和 routes/model_choice_sets.py。',
+        q: '一次生成要花多少錢？',
+        a: '用 claude-opus-5-5 單一 variant：單次生成每站 US$0.148、34 秒；開自查每站 US$0.215、53 秒。官方 backend/config.py 的 NUM_VARIANTS 是 4，一次 Create 同時跑 4 個，照預設大約乘 4。',
       },
       {
-        q: '影片轉程式碼需要什麼？',
-        a: '一定要 Gemini API key。程式碼在 input_mode 為 video 時沒有 Gemini key 會直接丟錯，OpenAI 或 Anthropic 的 key 不能替代。影片限制 30 秒、單檔 20MB 以內。',
+        q: '沒有 Gemini key 會少什麼？',
+        a: '少了 extract_assets，抽不出原截圖裡的 logo 和照片，實測 yanchen.app 頭像變成佔位字、Python logo 是模型用 CSS 手畫。影片模式也只認 Gemini，沒有 key 會直接丟錯。',
       },
     ],
     featured: false,

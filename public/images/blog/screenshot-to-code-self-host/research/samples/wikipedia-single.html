@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Web page - Wikipedia</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{font-family:-apple-system,"Segoe UI",Roboto,Lato,Arial,sans-serif;color:#202122;}
+  .serif{font-family:"Linux Libertine","Georgia","Times",serif;}
+  a{color:#3366cc;}
+  .radio{width:18px;height:18px;border:1px solid #72777d;border-radius:50%;display:inline-block;position:relative;flex-shrink:0}
+  .radio.on{border:5px solid #3366cc;}
+  sup a{font-size:12px}
+</style>
+</head>
+<body class="bg-white">
+<div class="w-[1280px] mx-auto relative">
+  <!-- Header -->
+  <header class="h-[66px] flex items-center">
+    <button class="ml-[44px] mr-[20px] flex flex-col gap-[5px]">
+      <span class="block w-[19px] h-[2px] bg-[#202122]"></span>
+      <span class="block w-[19px] h-[2px] bg-[#202122]"></span>
+      <span class="block w-[19px] h-[2px] bg-[#202122]"></span>
+    </button>
+    <div class="flex flex-col leading-none mt-[-2px]">
+      <div class="flex items-center">
+        <span class="serif text-[22px] tracking-[0.5px]">W<span class="text-[17px]">IKIPEDI</span>A</span>
+        <span class="ml-[1px] w-[22px] h-[22px] bg-[#3366cc] rounded-[3px] text-white text-[9px] flex items-center justify-center font-bold -mt-2">25</span>
+      </div>
+      <span class="serif text-[10px] mt-[3px]">25 years of the free encyclopedia</span>
+    </div>
+    <div class="ml-[42px] flex h-[32px] w-[474px]">
+      <div class="flex-1 flex items-center border border-[#a2a9b1] rounded-l-[2px] px-[10px]">
+        <svg width="18" height="18" viewBox="0 0 20 20" class="mr-[8px]"><circle cx="8" cy="8" r="6" fill="none" stroke="#54595d" stroke-width="2"/><path d="M12.5 12.5l5 5" stroke="#54595d" stroke-width="2"/></svg>
+        <span class="text-[#72777d] text-[14px]">Search Wikipedia</span>
+      </div>
+      <button class="px-[12px] border border-l-0 border-[#a2a9b1] bg-[#f8f9fa] rounded-r-[2px] text-[14px] font-bold">Search</button>
+    </div>
+    <nav class="ml-auto mr-[52px] flex gap-[16px] text-[14px]">
+      <a href="#">Donate</a><a href="#">Create account</a><a href="#">Log in</a>
+    </nav>
+  </header>
+
+  <div class="flex mt-[25px]">
+    <!-- Left TOC -->
+    <aside class="w-[164px] ml-[60px] mt-[44px]">
+      <div class="flex items-center justify-between border-b border-[#eaecf0] pb-[8px]">
+        <span class="font-bold text-[14px]">Contents</span>
+        <span class="bg-[#eaecf0] text-[12px] px-[8px] py-[3px] mr-[52px]">hide</span>
+      </div>
+      <ul class="text-[14px] mt-[10px] space-y-[9px] leading-[19px]">
+        <li class="font-bold">(Top)</li>
+        <li><a href="#">Navigation</a></li>
+        <li><a href="#">Elements</a></li>
+        <li><a href="#">Deployment</a></li>
+        <li><a href="#">Security and privacy</a></li>
+        <li><a href="#">See also</a></li>
+        <li><a href="#">References</a></li>
+      </ul>
+    </aside>
+
+    <!-- Main -->
+    <main class="w-[752px] ml-[40px]">
+      <div class="flex items-end justify-between border-b border-[#a2a9b1] pb-[3px]">
+        <h1 class="serif text-[28.5px] leading-[38px]">Web page</h1>
+        <a href="#" class="text-[14px] font-bold flex items-center gap-[6px] mb-[6px]">
+          <span class="text-[17px] font-normal">文<sub class="text-[10px]">A</sub></span>94 languages
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="#3366cc" stroke-width="1.4"/></svg>
+        </a>
+      </div>
+      <div class="flex items-center justify-between text-[14px] border-b border-[#a2a9b1] h-[32px]">
+        <div class="flex h-full gap-[16px]">
+          <span class="h-full flex items-center border-b-2 border-[#202122] -mb-[1px]">Article</span>
+          <a href="#" class="flex items-center">Talk</a>
+        </div>
+        <div class="flex h-full gap-[16px] items-center">
+          <span class="h-full flex items-center border-b-2 border-[#202122] -mb-[1px]">Read</span>
+          <a href="#">Edit</a><a href="#">View history</a>
+          <span class="relative ml-[8px]">
+            <svg width="14" height="18" viewBox="0 0 14 18"><path d="M1 1h12v16l-6-5-6 5z" fill="none" stroke="#202122" stroke-width="2"/></svg>
+            <span class="absolute left-[-10px] top-[10px] w-[34px] h-[34px] rounded-full bg-[#3366cc]/10 flex items-center justify-center"><span class="w-[12px] h-[12px] rounded-full bg-[#3366cc]"></span></span>
+          </span>
+          <span class="flex flex-col gap-[3px] ml-[10px] mr-[6px]"><i class="w-[3px] h-[3px] bg-[#202122] rounded-full block"></i><i class="w-[3px] h-[3px] bg-[#202122] rounded-full block"></i><i class="w-[3px] h-[3px] bg-[#202122] rounded-full block"></i></span>
+        </div>
+      </div>
+      <p class="text-[13px] mt-[12px]">From Wikipedia, the free encyclopedia</p>
+
+      <div class="text-[16px] leading-[26px] mt-[16px]">
+        <figure class="float-right w-[260px] ml-[22px] mt-[2px] mb-[10px] border border-[#c8ccd1] bg-[#f8f9fa] p-[3px]">
+          <div class="h-[160px] bg-white border border-[#c8ccd1] overflow-hidden p-[6px]">
+            <div class="h-[8px] bg-[#dfe3e8] mb-[4px] rounded-sm"></div>
+            <div class="flex items-center gap-[4px] mb-[6px]"><div class="w-[30px] h-[6px] bg-[#888]"></div><div class="w-[60px] h-[6px] border border-[#ccc]"></div></div>
+            <div class="flex gap-[6px]">
+              <div class="w-[34px] space-y-[3px]"><div class="h-[2px] bg-[#36c]"></div><div class="h-[2px] bg-[#36c]"></div><div class="h-[2px] bg-[#36c]"></div><div class="h-[2px] bg-[#36c]"></div><div class="h-[2px] bg-[#36c]"></div><div class="h-[2px] bg-[#36c]"></div></div>
+              <div class="flex-1">
+                <div class="text-[8px] serif mb-[3px]">Platypus</div>
+                <div class="flex gap-[4px]">
+                  <div class="flex-1 space-y-[3px]">
+                    <div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div><div class="h-[2px] bg-[#999]"></div>
+                  </div>
+                  <div class="w-[42px]"><div class="h-[6px] bg-[#c7e0a5]"></div><div class="h-[30px] bg-[#a07a4a] mt-[2px]"></div><div class="h-[40px] bg-[#eee] mt-[2px]"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="text-[14px] leading-[20px] px-[3px] pt-[4px] pb-[3px] relative">
+            <span class="absolute right-[4px] top-[2px] w-[10px] h-[7px] border border-[#54595d]"></span>
+            Each article on the <a href="#">Wikipedia</a> website is a distinct web page. The page's unique <a href="#">URL</a> is visible in the web browser's <a href="#">address bar</a> at the top.
+          </figcaption>
+        </figure>
+        <p>A <b>web page</b>, or <b>webpage</b>, sometimes contextually shortened to just <b>page</b>, is a <a href="#">document</a>, typically published on the <a href="#">Web</a>, and normally viewed using a <a href="#">web browser</a>, which consists of <a href="#">hypertext</a> and often additional components such as <a href="#">scripts</a> and <a href="#">graphics</a>.<sup><a href="#">[1]</a></sup> Since an author may publish one or more related web pages together in a <a href="#">website</a>, the terms website and web page form a <a href="#">metaphor</a> for <a href="#">paper pages</a> bound together into a book.</p>
+
+        <h2 class="serif text-[24px] leading-[30px] mt-[34px] border-b border-[#a2a9b1] pb-[4px] flex items-baseline overflow-hidden">Navigation <span class="font-sans text-[12px] ml-[14px] text-[#54595d]">[ <a href="#">edit</a> ]</span></h2>
+        <p class="italic pl-[26px] mt-[6px]">Main article: <a href="#">Web navigation</a></p>
+        <p class="mt-[6px]">Each accessible webpage has a unique <a href="#">web address</a> (URL) facilitating access. When supplied with a URL, applications access the page by programmatic submission of an <a href="#">HTTP</a> request to the web server that hosts the page. Typically this server is identified by taking the website <a href="#">domain name</a> from the URL and performing a <a href="#">DNS lookup</a>, though in some cases the URL may directly specify the server <a href="#">IP address</a>. In response, the web server will transmit back to the application a copy of the requested page resource, consisting of a block of hypertext. Some applications might simply save the returned resource for later use (for example, <a href="#">wget</a>). A web browser instead processes this hypertext, producing an interactive visual representation to the user. The hypertext may include references to additional resources such as scripts or graphics elements required by the page, each themselves identified and accessible by unique URLs. During processing of the hypertext, such references to additional resources will be identified and the resources retrieved.<sup><a href="#">[2]</a></sup></p>
+      </div>
+    </main>
+
+    <!-- Right Appearance -->
+    <aside class="w-[164px] ml-[40px] mt-[44px] text-[14px]">
+      <div class="flex items-center gap-[12px] border-b border-[#eaecf0] pb-[8px]">
+        <span class="font-bold">Appearance</span>
+        <span class="bg-[#eaecf0] text-[12px] px-[8px] py-[3px]">hide</span>
+      </div>
+      <div class="text-[#54595d] mt-[12px] pb-[7px] border-b border-[#eaecf0]">Text</div>
+      <div class="space-y-[13px] mt-[13px]">
+        <label class="flex items-center gap-[6px]"><span class="radio"></span>Small</label>
+        <label class="flex items-center gap-[6px]"><span class="radio on"></span>Standard</label>
+        <label class="flex items-center gap-[6px]"><span class="radio"></span>Large</label>
+      </div>
+      <div class="text-[#54595d] mt-[22px] pb-[7px] border-b border-[#eaecf0]">Width</div>
+      <div class="space-y-[13px] mt-[13px]">
+        <label class="flex items-center gap-[6px]"><span class="radio on"></span>Standard</label>
+        <label class="flex items-center gap-[6px]"><span class="radio"></span>Wide</label>
+      </div>
+      <div class="text-[#54595d] mt-[22px] pb-[7px] border-b border-[#eaecf0]">Color</div>
+      <div class="space-y-[13px] mt-[13px]">
+        <label class="flex items-center gap-[6px]"><span class="radio"></span>Automatic</label>
+        <label class="flex items-center gap-[6px]"><span class="radio on"></span>Light</label>
+        <label class="flex items-center gap-[6px]"><span class="radio"></span>Dark</label>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

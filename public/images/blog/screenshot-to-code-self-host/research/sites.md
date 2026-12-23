@@ -1,0 +1,10 @@
+example https://example.com/
+cern http://info.cern.ch/hypertext/WWW/TheProject.html
+hn https://news.ycombinator.com/
+wikipedia https://en.wikipedia.org/wiki/Web_page
+python https://www.python.org/
+mdn https://developer.mozilla.org/en-US/
+tailwind https://tailwindcss.com/
+stripe https://stripe.com/
+github https://github.com/abi/screenshot-to-code
+yanchen https://yanchen.app/

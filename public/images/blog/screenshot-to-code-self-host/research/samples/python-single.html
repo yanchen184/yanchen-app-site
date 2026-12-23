@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Welcome to Python.org</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+<style>
+  body{font-family:'Source Sans 3',sans-serif;margin:0;background:#fff;}
+  .mono{font-family:'Source Code Pro',monospace;}
+  .topnav a{flex:1;text-align:center;color:#999;font-size:16px;padding:14px 0 12px;border-top:4px solid;background:#2b2b2b;border-right:1px solid #1e1e1e;}
+  .mainnav a{color:#fff;font-size:18px;padding:0 23px;display:flex;align-items:center;border-right:1px solid #2d5f8f;border-left:1px solid #4f8ec4;}
+  .banner{font-family:'Inter',sans-serif;}
+</style>
+</head>
+<body>
+<div class="relative h-[800px] overflow-hidden">
+  <!-- top nav -->
+  <div style="background:#2b2b2b" class="h-[46px] border-b border-black">
+    <div class="topnav flex w-[1200px] mx-auto">
+      <a style="border-color:#3b74b0;background:#1f2a32;color:#fff;font-weight:600">Python</a>
+      <a style="border-color:#666">PSF</a>
+      <a style="border-color:#ffd343">Docs</a>
+      <a style="border-color:#82b043">PyPI</a>
+      <a style="border-color:#a06ba8">Jobs</a>
+      <a style="border-color:#c44">Community</a>
+    </div>
+  </div>
+  <!-- header -->
+  <div style="background:linear-gradient(#2b5b84,#1e415e 70%,#1e415e)" class="h-[562px]">
+    <div class="w-[1168px] mx-auto relative">
+      <div class="flex items-center h-[114px] pl-[6px]">
+        <svg width="58" height="64" viewBox="0 0 110 110">
+          <path fill="#3b74b0" d="M54 4c-26 0-24 11-24 11v12h25v4H20S4 29 4 55s14 25 14 25h9V68s-1-14 13-14h24s13 0 13-13V18S79 4 54 4zM40 12a4 4 0 110 8 4 4 0 010-8z"/>
+          <path fill="#ffd343" d="M56 106c26 0 24-11 24-11V83H55v-4h35s16 2 16-24-14-25-14-25h-9v12s1 14-13 14H46s-13 0-13 13v23s-2 14 23 14zm14-8a4 4 0 110-8 4 4 0 010 8z"/>
+        </svg>
+        <span class="text-[#e8e8e8] text-[58px] ml-2 leading-none" style="font-family:'Source Sans 3';font-weight:400;letter-spacing:-1px">python<sup class="text-[10px] align-top relative top-[6px]">™</sup></span>
+        <div class="ml-auto flex items-center">
+          <a class="bg-[#ffd343] border border-[#c9a400] rounded px-[12px] py-[4px] text-[#333] text-[15px] mr-[12px]">Donate</a>
+          <div class="flex items-center bg-[#1b1b1b] rounded h-[58px] mr-[-0px] border border-[#111]">
+            <svg class="mx-[12px]" width="28" height="28" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6" fill="none" stroke="#ccc" stroke-width="2.5"/><path d="M14 14l7 7" stroke="#ccc" stroke-width="3"/></svg>
+            <input placeholder="Search" class="w-[225px] h-[36px] px-2 text-[15px] outline-none">
+            <button class="bg-[#3b74b0] text-white text-[15px] rounded h-[40px] w-[46px] ml-[10px] border border-[#5b8fc4]">GO</button>
+            <span class="text-[#ccc] text-[16px] px-[17px] border-l border-[#333] h-full flex items-center ml-[7px]">Socialize</span>
+          </div>
+        </div>
+      </div>
+      <nav class="mainnav h-[54px] rounded-md flex justify-center mt-[0px]" style="background:linear-gradient(#4b8bc4,#2f6ba0);box-shadow:0 2px 3px rgba(0,0,0,.3)">
+        <div class="flex">
+          <a>About</a><a>Downloads</a><a>Documentation</a><a>Community</a><a>Success Stories</a><a>News</a><a>Events</a>
+        </div>
+      </nav>
+      <div class="flex w-[980px] mx-auto h-[280px]">
+        <div class="w-[490px] bg-[#232a31] relative mono text-[15px] leading-[24px] pl-[24px] pt-[20px] text-[#ddd]">
+          <div># Write Fibonacci series up to n</div>
+          <div><span class="text-[#c66b14]">&gt;&gt;&gt;</span> <span class="text-[#66c03b] font-bold">def</span> <span class="text-[#3b8eb0]">fib(n):</span></div>
+          <div><span class="text-[#c66b14]">...</span>     <span class="text-[#3b8eb0]">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;a, b = 0, 1</span></div>
+          <div><span class="text-[#c66b14]">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#66c03b] font-bold">while</span> <span class="text-[#3b8eb0]">a &lt; n:</span></div>
+          <div><span class="text-[#c66b14]">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#3b8eb0]">print(a, end=<span class="text-[#ffd343]">' '</span>)</span></div>
+          <div><span class="text-[#c66b14]">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#3b8eb0]">a, b = b, a+b</span></div>
+          <div><span class="text-[#c66b14]">...</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-[#3b8eb0]">print()</span></div>
+          <div><span class="text-[#c66b14]">...</span></div>
+          <div><span class="text-[#c66b14]">&gt;&gt;&gt;</span> <span class="text-[#3b8eb0]">fib(1000)</span></div>
+          <div>0 1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987</div>
+          <div class="absolute right-[20px] top-[20px] w-[44px] h-[44px] bg-[#ffd343] rounded text-[#333] flex items-center justify-center text-[16px] border border-[#c9a400]">&gt;_</div>
+        </div>
+        <div class="w-[490px] bg-[#1e3a54] pl-[40px] pr-[40px] pt-[16px] relative">
+          <h2 class="text-[#ffd343] text-[21px] font-bold">Functions Defined</h2>
+          <p class="text-[#e8e8e8] text-[16px] leading-[26px] mt-[6px]">The core of extensible programming is defining functions. Python allows mandatory and optional arguments, keyword arguments, and even arbitrary argument lists. <a class="text-[#ffd343] border-b border-[#ffd343]">More about defining functions</a></p>
+          <div class="absolute bottom-[22px] left-[148px] flex gap-[8px]">
+            <span class="w-[34px] h-[30px] rounded bg-[#3b74b0] text-[#ffd343] flex items-center justify-center text-[15px] border border-[#5b8fc4]">1</span>
+            <span class="w-[34px] h-[30px] rounded bg-[#2d5677] text-[#bbb] flex items-center justify-center text-[15px]">2</span>
+            <span class="w-[34px] h-[30px] rounded bg-[#2d5677] text-[#bbb] flex items-center justify-center text-[15px]">3</span>
+            <span class="w-[34px] h-[30px] rounded bg-[#2d5677] text-[#bbb] flex items-center justify-center text-[15px]">4</span>
+            <span class="w-[34px] h-[30px] rounded bg-[#2d5677] text-[#bbb] flex items-center justify-center text-[15px]">5</span>
+          </div>
+        </div>
+      </div>
+      <p class="text-center text-[#bbb] text-[23px] mt-[24px]">Python is a programming language that lets you work quickly</p>
+    </div>
+  </div>
+  <!-- content below -->
+  <div class="w-[1152px] mx-auto pt-[40px] text-[14px] text-[#444] relative">
+    <div class="flex gap-[40px]">
+      <div class="w-[332px] border-t-4 border-[#a0c0e0] pt-[20px] leading-[24px]">
+        <i class="fas fa-power-off text-[#3b74b0] text-[20px]"></i>
+        <p class="mt-2">Whether you're new to programming or an experienced developer, it's easy to learn and use Python.</p>
+      </div>
+      <div class="w-[332px] border-t-4 border-[#a0c0e0] pt-[20px]"></div>
+      <div class="w-[332px] border-t-4 border-[#a0c0e0] pt-[20px] text-right leading-[24px]">
+        <p class="mt-[36px]">on<br>ng to<br><br><b>community-run job board</b> is the</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- donation banner -->
+  <div class="banner absolute left-[113px] top-[540px] w-[1055px] h-[244px] bg-white border-2 border-[#111] rounded-[10px] px-[24px] pt-[14px] text-[#111]">
+    <div class="flex items-start justify-between">
+      <div class="flex items-center h-[34px] font-bold" style="font-family:'Inter'">
+        <span class="bg-[#3b74b0] text-white h-[34px] px-[4px] flex items-center text-[20px] border-2 border-[#111] tracking-tighter" style="font-stretch:condensed">PYTHON</span>
+        <span class="bg-[#f06a2a] h-[34px] px-[3px] flex items-center text-[20px] border-2 border-l-0 border-[#111] tracking-tighter">is for</span>
+        <span class="bg-[#ffd343] h-[34px] px-[6px] flex items-center text-[24px] font-extrabold ml-[2px] rounded-r tracking-tight">EVERYONE.</span>
+      </div>
+      <button class="mt-[1px] border-2 border-[#111] rounded-[6px] px-[12px] h-[35px] text-[14px] font-semibold flex items-center gap-2">Minimize <i class="fas fa-chevron-down text-[11px]"></i></button>
+    </div>
+    <h3 class="text-[20px] font-extrabold mt-[10px] leading-[24px]">🚀 🚀 🚀 YOU'RE ABSOLUTELY RIGHT!</h3>
+    <p class="text-[13px] font-bold leading-[18px]">This banner is not just cringe—it's ___. Here's the kicker...</p>
+    <p class="text-[14px] leading-[18px] mt-[8px] pr-[120px]">The Python Software Foundation (PSF) is the charity (run by humans!) supporting the Python community and protecting the Python programming language. Help the PSF keep Python free, forever, for everyone.</p>
+    <p class="text-[14px] leading-[19px] mt-[9px] pr-[120px]">If Python has given you joy or helped you solve a problem in the last year, please pay it forward and donate $10 today. And that changes everything 😉</p>
+    <div class="flex items-center mt-[10px] text-[14px]">
+      <button class="bg-[#231f1d] text-white font-bold text-[14px] px-[19px] h-[35px] rounded-[6px]">DONATE TODAY (GREAT CHOICE!)</button>
+      <span class="ml-[16px]">This banner ends December 31 (9 days left).</span>
+      <a class="ml-auto underline">Dismiss for 7 days</a>
+      <a class="ml-[20px] underline">I already donated, hide this</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>
