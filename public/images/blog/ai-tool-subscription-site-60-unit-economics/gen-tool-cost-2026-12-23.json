@@ -1,0 +1,90 @@
+{
+ "_measured_at": "2026-12-23T23:33+08:00",
+ "_command": "claude -p \"<外送毛利試算器 prompt>\" --model <model> --output-format json --tools \"\"",
+ "_price_source": "claude-api skill 價格表（快取 2026-11-03）：Sonnet 5.5 $2/$10、Haiku 5.5 $0.10/$0.50，prompt 超過 100K token 時 Haiku $0.50/$2.50；1 小時快取寫入 = 輸入價 ×2",
+ "_note": "成本大部分來自 Claude Code 本身約 14 萬 token 的系統 context（1 小時快取寫入），不是工具本身",
+ "runs": [
+  {
+   "model": "claude-sonnet-5-5",
+   "total_cost_usd": 0.602331,
+   "duration_ms": 23341,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 142779,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 3101
+   },
+   "thinking_tokens": 0,
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 1349,
+     "outputTokens": 132,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 0,
+     "webSearchRequests": 0,
+     "costUSD": 0.0002009,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 113,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 0,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    },
+    "claude-sonnet-5-5": {
+     "inputTokens": 2,
+     "outputTokens": 3101,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 142779,
+     "webSearchRequests": 0,
+     "costUSD": 0.6021299999999999,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 0,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 142779,
+     "canonicalModel": "claude-sonnet-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "output_file": "gen-tool-sonnet-5-5.html",
+   "output_chars": 6453,
+   "verification": "預設值：抽 63、毛利 39、毛利率 21.7%、內用 130、少賺 91，手算一致；開啟無 JS 錯誤"
+  },
+  {
+   "model": "claude-haiku-5-5",
+   "total_cost_usd": 0.159251,
+   "duration_ms": 27727,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 143603,
+    "cache_read_input_tokens": 0,
+    "output_tokens": 6179
+   },
+   "thinking_tokens": 2700,
+   "modelUsage": {
+    "claude-haiku-5-5": {
+     "inputTokens": 1351,
+     "outputTokens": 6309,
+     "cacheReadInputTokens": 0,
+     "cacheCreationInputTokens": 143603,
+     "webSearchRequests": 0,
+     "costUSD": 0.15925140000000002,
+     "contextWindow": 1000000,
+     "maxOutputTokens": 128000,
+     "thinkingTokens": 2811,
+     "cacheCreationEphemeral5mInputTokens": 0,
+     "cacheCreationEphemeral1hInputTokens": 143603,
+     "canonicalModel": "claude-haiku-5-5",
+     "provider": "firstParty",
+     "costBasis": "list"
+    }
+   },
+   "output_file": "gen-tool-haiku-5-5.html",
+   "output_chars": 7590,
+   "verification": "預設值：抽 81、毛利 84、毛利率 31.1%、內用 210、少賺 126，手算一致；開啟無 JS 錯誤"
+  }
+ ]
+}

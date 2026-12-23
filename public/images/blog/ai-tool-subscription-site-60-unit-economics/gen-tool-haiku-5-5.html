@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外送一單到底賺多少</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #f4f5f7;
+    color: #1d1d1f;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  .sub { color: #666; font-size: .9rem; margin: 0 0 16px; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+  }
+  .card h2 { font-size: 1rem; margin: 0 0 8px; }
+  .field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+  }
+  .field:last-child { border-bottom: none; }
+  .field label { font-size: .95rem; }
+  .field small { display: block; color: #888; font-size: .75rem; }
+  input {
+    width: 130px;
+    padding: 8px 10px;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    text-align: right;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus { outline: 2px solid #4a86e8; border-color: transparent; }
+  .err { color: #c62828; font-size: .9rem; min-height: 1.3em; margin: 4px 0 10px; }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    font-size: .95rem;
+  }
+  .row:last-child { border-bottom: none; }
+  .row .val { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .hero { text-align: center; padding: 12px 0 8px; }
+  .hero .label { color: #666; font-size: .9rem; }
+  .hero .big { font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .neg { color: #c62828; }
+  .pos { color: #2e7d32; }
+  .note { color: #888; font-size: .75rem; margin-top: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>外送一單到底賺多少</h1>
+  <p class="sub">輸入一單的數字，算出平台抽成後實際剩多少。金額單位：新台幣。</p>
+
+  <div class="card">
+    <h2>輸入</h2>
+    <div class="field">
+      <label for="price">售價<small>外送菜單價格</small></label>
+      <input id="price" type="number" inputmode="decimal" min="0" step="any" value="300">
+    </div>
+    <div class="field">
+      <label for="discount">店家折扣<small>店家自付的折扣金額</small></label>
+      <input id="discount" type="number" inputmode="decimal" min="0" step="any" value="30">
+    </div>
+    <div class="field">
+      <label for="fee">平台抽成 (%)<small>以售價減折扣為基數</small></label>
+      <input id="fee" type="number" inputmode="decimal" min="0" max="100" step="any" value="30">
+    </div>
+    <div class="field">
+      <label for="food">食材成本</label>
+      <input id="food" type="number" inputmode="decimal" min="0" step="any" value="90">
+    </div>
+    <div class="field">
+      <label for="pack">包材成本<small>餐盒、袋子、餐具等</small></label>
+      <input id="pack" type="number" inputmode="decimal" min="0" step="any" value="15">
+    </div>
+    <div class="field">
+      <label for="dine">內用售價<small>同一品項在店內的價格</small></label>
+      <input id="dine" type="number" inputmode="decimal" min="0" step="any" value="300">
+    </div>
+    <div id="err" class="err" role="alert"></div>
+  </div>
+
+  <div class="card" id="result">
+    <div class="hero">
+      <div class="label">外送毛利</div>
+      <div class="big" id="profit">—</div>
+      <div class="label">毛利率 <span id="margin">—</span></div>
+    </div>
+
+    <div class="row"><span>訂單金額（售價 − 折扣）</span><span class="val" id="base">—</span></div>
+    <div class="row"><span>平台抽走</span><span class="val" id="platform">—</span></div>
+    <div class="row"><span>平台後實收</span><span class="val" id="net">—</span></div>
+    <div class="row"><span>食材 + 包材成本</span><span class="val" id="cost">—</span></div>
+    <div class="row"><span>外送毛利</span><span class="val" id="profit2">—</span></div>
+
+    <div id="dineBlock" class="hidden">
+      <div class="row"><span>內用毛利（內用售價 − 食材成本）</span><span class="val" id="dineProfit">—</span></div>
+      <div class="row"><span id="diffLabel">比內用少賺</span><span class="val" id="diff">—</span></div>
+    </div>
+
+    <div class="note">毛利率 = 毛利 ÷ 訂單金額（售價 − 折扣）。內用不計包材成本。</div>
+  </div>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const INPUT_IDS = ['price', 'discount', 'fee', 'food', 'pack', 'dine'];
+
+  function readNumber(id) {
+    const raw = $(id).value.trim();
+    if (raw === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function formatMoney(n) {
+    const rounded = Math.round(n);
+    const sign = rounded < 0 ? '-' : '';
+    return sign + 'NT$ ' + Math.abs(rounded).toLocaleString('zh-TW');
+  }
+
+  function setSignedValue(el, n) {
+    el.textContent = formatMoney(n);
+    el.classList.toggle('neg', n < 0);
+    el.classList.toggle('pos', n > 0);
+  }
+
+  function clearResult() {
+    ['profit', 'margin', 'base', 'platform', 'net', 'cost', 'profit2', 'dineProfit', 'diff'].forEach((id) => {
+      $(id).textContent = '—';
+      $(id).classList.remove('neg', 'pos');
+    });
+    $('dineBlock').classList.add('hidden');
+  }
+
+  function validate(values) {
+    const { price, discount, fee, food, pack, dine } = values;
+    if (price === null) return '請輸入售價';
+    if ([price, discount, fee, food, pack, dine].some((v) => v !== null && Number.isNaN(v))) {
+      return '請輸入有效數字';
+    }
+    if (price < 0 || (discount ?? 0) < 0 || (food ?? 0) < 0 || (pack ?? 0) < 0 || (dine ?? 0) < 0) {
+      return '金額不可為負數';
+    }
+    if ((fee ?? 0) < 0 || (fee ?? 0) > 100) return '平台抽成需介於 0 到 100 %';
+    if ((discount ?? 0) > price) return '折扣不可大於售價';
+    return '';
+  }
+
+  function calculate() {
+    const values = {
+      price: readNumber('price'),
+      discount: readNumber('discount'),
+      fee: readNumber('fee'),
+      food: readNumber('food'),
+      pack: readNumber('pack'),
+      dine: readNumber('dine'),
+    };
+
+    const error = validate(values);
+    $('err').textContent = error;
+    if (error) {
+      clearResult();
+      return;
+    }
+
+    const price = values.price;
+    const discount = values.discount ?? 0;
+    const feeRate = values.fee ?? 0;
+    const food = values.food ?? 0;
+    const pack = values.pack ?? 0;
+
+    const base = price - discount;
+    const platformFee = base * feeRate / 100;
+    const net = base - platformFee;
+    const cost = food + pack;
+    const profit = net - cost;
+    const margin = base > 0 ? (profit / base) * 100 : null;
+
+    setSignedValue($('profit'), profit);
+    $('margin').textContent = margin === null ? '—' : margin.toFixed(1) + ' %';
+    $('margin').classList.toggle('neg', margin !== null && margin < 0);
+    setSignedValue($('base'), base);
+    setSignedValue($('platform'), -platformFee);
+    setSignedValue($('net'), net);
+    setSignedValue($('cost'), -cost);
+    setSignedValue($('profit2'), profit);
+
+    if (values.dine !== null) {
+      const dineProfit = values.dine - food;
+      const diff = dineProfit - profit;
+      setSignedValue($('dineProfit'), dineProfit);
+      $('diffLabel').textContent = diff >= 0 ? '比內用少賺' : '比內用多賺';
+      setSignedValue($('diff'), Math.abs(diff));
+      $('diff').classList.toggle('neg', diff > 0);
+      $('diff').classList.toggle('pos', diff < 0);
+      $('dineBlock').classList.remove('hidden');
+    } else {
+      $('dineBlock').classList.add('hidden');
+    }
+  }
+
+  INPUT_IDS.forEach((id) => $(id).addEventListener('input', calculate));
+  calculate();
+</script>
+</body>
+</html>
