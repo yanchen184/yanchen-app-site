@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真的還是 AI？10 題影片猜謎</title>
+<meta name="description" content="5 段真實影片、5 段 AI 影片，同題材、同規格。先看一格畫面猜一次，再看 4 秒影片猜第二次。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--sub:#5f5f66;--line:#d9d9de;--blue:#1f6fd0;--ok:#157a3c;--no:#b3341f;font:100%/1.55 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--card:#1d1d20;--ink:#f3f3f5;--sub:#a9a9b1;--line:#3a3a40;--blue:#6aa9ff;--ok:#5fd38a;--no:#ff9079}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:44rem;margin:auto;padding:1.5rem 1rem 3rem}
+h1{font-size:clamp(1.6rem,5vw,2.25rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.25rem;line-height:1.3;margin:0 0 .5rem}p{margin:0 0 .75rem}.sub{color:var(--sub);font-size:.94rem}
+.card{background:var(--card);border-radius:1rem;padding:1rem;margin-top:1rem}
+.top{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:var(--sub);font-size:.94rem;margin-bottom:.6rem}
+.media{aspect-ratio:16/9;border-radius:.6rem;overflow:hidden;background:#000;margin-bottom:.9rem}.media>*{width:100%;height:100%;display:block;object-fit:cover}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+button{font:inherit;font-weight:600;min-height:3rem;border-radius:.75rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.6rem 1rem;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--blue);border-color:var(--blue);color:#fff;width:100%}@media(prefers-color-scheme:dark){button.go{color:#0b1a2e}}
+button:active{transform:scale(.97);transition:transform .1s ease-out}button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ok{color:var(--ok)}.no{color:var(--no)}a{color:var(--blue)}
+.big{font-size:2.5rem;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:.5rem .35rem;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:600}
+.src{font-size:.86rem;color:var(--sub);padding-left:1.1rem}.src li{margin-bottom:.35rem;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}
+</style></head><body><main>
+<h1>真的還是 AI？</h1>
+<p class="sub">10 段影片，5 段實拍、5 段 AI，題材兩兩成對，全部轉成同樣的大小、長度和幀率。每題先看一格畫面猜一次，再看 4 秒影片猜第二次。</p>
+<section class="card" id="app" aria-live="polite"></section>
+<section class="card" id="credits" hidden><h2>影片來源與授權</h2><p class="sub">都取自 Wikimedia Commons。我們裁成 16:9、縮成 640×360、截取 4 秒並移除聲音；標 CC BY-SA 的片段，改作後同樣以原授權釋出。</p><ul class="src" id="src"></ul></section>
+<p class="sub" style="margin-top:1.25rem">你的答案會匿名計票一次（只有題號、答案、時間），重玩不會再計。<a href="https://yanchen.app/blog/ig-real-or-ai-reel-comment-dare-breakdown/">這份題目怎麼做的</a></p>
+</main><script>
+const ITEMS=[{"id": "q01", "kind": "real", "topic": "天鵝", "maker": "", "hint": "畫面乾淨得像合成的，但小天鵝各動各的，大天鵝低頭時，嘴巴準確伸到小天鵝中間。背景全黑是樹蔭，左上方還看得到葉子。", "title": "Mute swan and cygnets in Prospect Park (80243).webm", "artist": "Rhododendrites", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Mute_swan_and_cygnets_in_Prospect_Park_(80243).webm"}, {"id": "q02", "kind": "ai", "topic": "車窗", "maker": "Sora", "hint": "大約第 3 秒，車窗外突然滑進一節暗色車廂，裡面還坐著人，蓋住房子後又滑走。單看第一格很難發現。", "title": "Train-window.webm", "artist": "Sora/OpenAI", "lic": "Public domain", "licUrl": "", "page": "https://commons.wikimedia.org/wiki/File:Train-window.webm"}, {"id": "q03", "kind": "ai", "topic": "床上的貓", "maker": "Sora", "hint": "第 2 到 3 秒看棉被：它鼓成一條像手臂的東西，末端沒有手。貓脖子上的紅色項圈和鈴鐺後來也不見了。", "title": "Cat-on-bed.webm", "artist": "Sora/OpenAI", "lic": "Public domain", "licUrl": "", "page": "https://commons.wikimedia.org/wiki/File:Cat-on-bed.webm"}, {"id": "q04", "kind": "real", "topic": "海岸", "maker": "", "hint": "空拍機往前飛，浪從左邊推上沙灘再退回去，沙面留下水痕。顏色偏飽和，容易被當成 AI。", "title": "Beach filmed with a drone.webm", "artist": "Nicolas de Camaret", "lic": "CC BY 2.0", "licUrl": "https://creativecommons.org/licenses/by/2.0", "page": "https://commons.wikimedia.org/wiki/File:Beach_filmed_with_a_drone.webm"}, {"id": "q05", "kind": "ai", "topic": "時鐘", "maker": "Veo 2", "hint": "很難猜。線索是兩根指針幾乎一樣長，分不出時針和分針；右下角的小齒輪邊緣也糊在一起。", "title": "Clock by Veo 2.webm", "artist": "Veo 2; prompted by FallingGravity", "lic": "Public domain", "licUrl": "", "page": "https://commons.wikimedia.org/wiki/File:Clock_by_Veo_2.webm"}, {"id": "q06", "kind": "real", "topic": "車窗", "maker": "", "hint": "電線、鐵塔和遠方橋梁各用不同速度往後退，玻璃上還有車廂燈的反光。畫面灰是因為外面在下雪。", "title": "View of Anqing snow scene from the high-speed train window (20250208 ~ Video 1).webm", "artist": "Fumikas Sagisavas", "lic": "CC BY 4.0", "licUrl": "https://creativecommons.org/licenses/by/4.0", "page": "https://commons.wikimedia.org/wiki/File:View_of_Anqing_snow_scene_from_the_high-speed_train_window_(20250208_~_Video_1).webm"}, {"id": "q07", "kind": "ai", "topic": "天鵝", "maker": "CogVideoX", "hint": "原檔每秒只有 8 格，動作一頓一頓的。右上那隻天鵝背後有一道深色橫線，一直黏著牠的頭走。", "title": "Late Afternoon Swans (CogVideoX).webm", "artist": "VulcanSphere", "lic": "Public domain", "licUrl": "", "page": "https://commons.wikimedia.org/wiki/File:Late_Afternoon_Swans_(CogVideoX).webm"}, {"id": "q08", "kind": "real", "topic": "床上的貓", "maker": "", "hint": "貓踩毯子時，腳掌張開看得到肉墊，毯子也被拉起一角再放下。", "title": "Cat kneading blanket.gk.webm", "artist": "Grendelkhan", "lic": "CC BY-SA 4.0", "licUrl": "https://creativecommons.org/licenses/by-sa/4.0", "page": "https://commons.wikimedia.org/wiki/File:Cat_kneading_blanket.gk.webm"}, {"id": "q09", "kind": "ai", "topic": "海岸", "maker": "Sora", "hint": "很難猜，我們逐格看也沒找到明顯破綻。這也是為什麼不能只靠眼睛判斷。", "title": "Big-sur.webm", "artist": "Sora/OpenAI", "lic": "Public domain", "licUrl": "", "page": "https://commons.wikimedia.org/wiki/File:Big-sur.webm"}, {"id": "q10", "kind": "real", "topic": "時鐘", "maker": "", "hint": "溫哥華煤氣鎮的蒸汽鐘。鐘面數字完整，右上方的蒸汽是報時噴出來的。", "title": "Vancouver Gastown steam clock chiming.webm", "artist": "Joshua May", "lic": "CC BY-SA 3.0", "licUrl": "https://creativecommons.org/licenses/by-sa/3.0", "page": "https://commons.wikimedia.org/wiki/File:Vancouver_Gastown_steam_clock_chiming.webm"}];
+const POLL='real-or-ai-2026',DB='projects/forbidden-beauty/databases/(default)/documents',API='https://firestore.googleapis.com/v1/'+DB;
+const app=document.getElementById('app'),still=matchMedia('(prefers-reduced-motion:reduce)').matches,NAME={real:'實拍',ai:'AI'};
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const post=(p,b)=>fetch(API+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
+let order,at,log,counted;
+function start(){order=shuffle(ITEMS);at=0;log=[];counted=!store.get(POLL);document.getElementById('credits').hidden=true;ask('still')}
+const head=()=>el('div',{className:'top'},el('span',{textContent:`第 ${at+1} / ${order.length} 題`}),el('span',{textContent:`影片階段答對 ${log.filter(x=>x.video===x.item.kind).length}`}));
+const pic=(q,v)=>el('div',{className:'media'},v?el('video',{src:q.id+'.mp4',poster:q.id+'.jpg',muted:true,loop:true,playsInline:true,autoplay:!still,controls:true}):el('img',{src:q.id+'.jpg',alt:q.topic+'的一格畫面'}));
+function ask(stage,first){
+  const q=order[at],v=stage==='video';
+  const pick=k=>v?reveal(q,first,k):ask('video',k);
+  app.replaceChildren(head(),pic(q,v),el('h2',{textContent:v?'看完動起來的樣子，你的答案是？':'只看這一格，你猜是？'}),
+    el('p',{className:'sub',textContent:v?`剛才你猜${NAME[first]}，可以改。`:'猜完就會播放影片。'}),
+    el('div',{className:'row'},...['real','ai'].map(k=>el('button',{type:'button',textContent:NAME[k],onclick:()=>pick(k)}))));
+}
+function reveal(q,first,second){
+  log=[...log,{item:q,still:first,video:second}];if(counted)send(q.id,first,second);
+  const ok=second===q.kind,last=at===order.length-1;
+  app.replaceChildren(head(),pic(q,true),el('h2',{className:ok?'ok':'no',textContent:(ok?'答對了：':'猜錯了：')+(q.kind==='ai'?'這段是 AI（'+q.maker+'）':'這段是實拍')}),
+    el('p',{textContent:q.hint}),el('button',{type:'button',className:'go',textContent:last?'看我的成績':'下一題',onclick:()=>{if(last)return finish();at++;ask('still')}}));
+  app.querySelector('.go').focus({preventScroll:true});
+}
+function send(id,a,b){
+  const s=v=>({stringValue:v}),w=(item,choice)=>({update:{name:DB+'/bob_poll_votes/'+crypto.randomUUID(),fields:{poll:s(POLL),item:s(item),choice:s(choice)}},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}});
+  post(':commit',{writes:[w(id+'-still',a),w(id+'-video',b)]}).catch(e=>console.warn('計票失敗',e.message));
+}
+function finish(){
+  store.set(POLL,'done');
+  const n=k=>log.filter(x=>x[k]===x.item.kind).length,fixed=log.filter(x=>x.still!==x.item.kind&&x.video===x.item.kind).length,broke=log.filter(x=>x.still===x.item.kind&&x.video!==x.item.kind).length;
+  const rows=log.map(x=>el('tr',{},el('td',{textContent:x.item.topic}),el('td',{textContent:NAME[x.item.kind]}),...['still','video'].map(k=>el('td',{className:x[k]===x.item.kind?'ok':'no',textContent:(x[k]===x.item.kind?'✓ ':'✗ ')+NAME[x[k]]}))));
+  const crowd=el('div'),btn=el('button',{type:'button',textContent:'看其他讀者的猜對率',onclick:()=>others(crowd,btn)});
+  app.replaceChildren(el('h2',{textContent:'你的成績'}),el('div',{className:'row'},el('div',{},el('div',{className:'big',textContent:n('still')+' / 10'}),el('div',{className:'sub',textContent:'只看一格'})),el('div',{},el('div',{className:'big',textContent:n('video')+' / 10'}),el('div',{className:'sub',textContent:'看完 4 秒'}))),
+    el('p',{style:'margin-top:.9rem',textContent:`看完影片後改對 ${fixed} 題、改錯 ${broke} 題。全部亂猜的期望值是 5 題。`}),
+    el('table',{},el('thead',{},el('tr',{},...['題材','答案','一格','影片'].map(t=>el('th',{textContent:t})))),el('tbody',{},...rows)),
+    el('div',{className:'row',style:'margin-top:1rem'},btn,el('button',{type:'button',textContent:'再玩一次',onclick:start})),crowd);
+  document.getElementById('credits').hidden=false;
+}
+const count=(item,choice)=>{const f=(k,v)=>({fieldFilter:{field:{fieldPath:k},op:'EQUAL',value:{stringValue:v}}});
+  return post(':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'bob_poll_votes'}],where:{compositeFilter:{op:'AND',filters:[f('poll',POLL),f('item',item),f('choice',choice)]}}},aggregations:[{alias:'n',count:{}}]}}).then(r=>+r[0].result.aggregateFields.n.integerValue)};
+async function others(box,btn){
+  btn.disabled=true;box.replaceChildren(el('p',{className:'sub',textContent:'讀取中…'}));
+  try{
+    const D=await Promise.all(ITEMS.map(async q=>{const [sr,sa,vr,va]=await Promise.all([count(q.id+'-still','real'),count(q.id+'-still','ai'),count(q.id+'-video','real'),count(q.id+'-video','ai')]);const ai=q.kind==='ai';return{q,s:ai?sa:sr,sn:sr+sa,v:ai?va:vr,vn:vr+va}}));
+    const pc=(a,b)=>b?Math.round(a/b*100)+'%（'+a+'/'+b+'）':'還沒有人答';
+    box.replaceChildren(el('table',{style:'margin-top:1rem'},el('thead',{},el('tr',{},...['題材','只看一格猜對','看完影片猜對'].map(t=>el('th',{textContent:t})))),el('tbody',{},...D.map(d=>el('tr',{},el('td',{textContent:d.q.topic+'・'+NAME[d.q.kind]}),el('td',{textContent:pc(d.s,d.sn)}),el('td',{textContent:pc(d.v,d.vn)}))))));
+  }catch(e){console.warn('讀取失敗',e.message);box.replaceChildren(el('p',{className:'sub',style:'margin-top:.8rem',textContent:'目前讀不到計票資料，你的成績不受影響，可以晚點再按一次。'}));btn.disabled=false}
+}
+document.getElementById('src').append(...ITEMS.map(q=>el('li',{},el('a',{href:q.page,textContent:q.title,rel:'nofollow noopener',target:'_blank'}),`：${q.artist}，`,q.licUrl?el('a',{href:q.licUrl,textContent:q.lic,rel:'nofollow noopener license',target:'_blank'}):q.lic,q.kind==='ai'?`，AI 生成（${q.maker}）`:'，實拍')));
+app.append(el('h2',{textContent:'你能猜對幾題？'}),el('p',{className:'sub',textContent:'大約 2 分鐘。影片沒有聲音。'}),el('button',{type:'button',className:'go',textContent:'開始',onclick:start}));
+</script></body></html>
