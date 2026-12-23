@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會動的提案簡報範本</title>
+<!-- 只要改下面這段 JSON 就能換內容。標題要指定斷行就寫 \n。layout：cover / statement / number / domino / compare / metrics / cost / timeline / ask。
+     effect:"selfedit" 只用在 cover；exit:"fold" 讓這一頁離開時摺成紙飛走。 -->
+<script type="application/json" id="deck">
+{
+ "ink":"#1b1a17", "paper":"#f2ede4", "accent":"#c8321a",
+ "slides":[
+  {"layout": "cover", "effect": "selfedit", "dull": "第三季營運檢討", "title": "把退貨率降到 2%", "sub": "示範商店 客服部"},
+  {"layout": "statement", "title": "每週 30 件退貨，理由都寫「其他」", "note": "沒有理由，就不知道要改哪裡", "exit": "fold"},
+  {"layout": "number", "value": "8", "unit": "%", "note": "上一季的退貨率"},
+  {"layout": "domino", "title": "尺寸標錯一格，會倒到哪裡？", "items": ["標錯一格", "買錯尺寸", "退貨", "運費", "客人不再回來"]},
+  {"layout": "compare", "a": {"name": "現在", "items": ["打電話", "填表", "等回覆"]}, "b": {"name": "改後", "items": ["選理由", "拍照"]}},
+  {"layout": "metrics", "title": "試辦兩週", "rows": [["退貨率", "8%", "3%"], ["處理時間", "3 天", "4 小時"]]},
+  {"layout": "cost", "main": ["改版", "5 萬元"], "side": ["每月維護", "2,000 元"], "versus": ["一季退貨運費", "9 萬元"]},
+  {"layout": "timeline", "title": "六週上線", "items": [["第 1 週", "整理尺寸表"], ["第 3 週", "上線選單"], ["第 6 週", "檢查退貨率"]]},
+  {"layout": "ask", "lead": "要請您決定的事", "title": "這週五前\n核准 5 萬元改版費"}
+ ]
+}
+</script>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#111;font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif}
+/* 舞台固定 16:9，所有尺寸用 --u（舞台寬的 1%），任何投影解析度都等比例縮放 */
+#stage{--u:min(1vw,1.7778vh);position:absolute;left:50%;top:50%;width:calc(var(--u)*100);height:calc(var(--u)*56.25);transform:translate(-50%,-50%);overflow:hidden;background:var(--paper);color:var(--ink);perspective:calc(var(--u)*140)}
+.s{position:absolute;inset:0;visibility:hidden;background:var(--paper)}.s.on{visibility:visible}
+.s>*{position:absolute}
+h1,h2,.big{font-family:"Noto Serif TC","PMingLiU","Songti TC",serif;font-weight:700;line-height:1.18;letter-spacing:-.02em;text-wrap:balance;white-space:pre-line}
+.pg{right:calc(var(--u)*4);bottom:calc(var(--u)*3);font-size:calc(var(--u)*1.2);font-variant-numeric:tabular-nums}
+.rule{height:1px;background:currentColor}
+.acc{color:var(--accent)}
+.sel{background:#b4d0f5}.caret{display:inline-block;width:.06em;height:1em;background:var(--accent);vertical-align:-.12em}
+.cover h1{left:calc(var(--u)*7);top:calc(var(--u)*17);width:calc(var(--u)*82);font-size:calc(var(--u)*8.4)}
+.cover p{left:calc(var(--u)*7);bottom:calc(var(--u)*6);font-size:calc(var(--u)*2)}
+.statement h2{left:calc(var(--u)*7);top:calc(var(--u)*7);width:calc(var(--u)*62);font-size:calc(var(--u)*6.4)}
+.statement .rule{left:calc(var(--u)*50);right:0;top:calc(var(--u)*43)}
+.statement p{left:calc(var(--u)*50);top:calc(var(--u)*45);width:calc(var(--u)*42);font-size:calc(var(--u)*2.2);line-height:1.5}
+.statement.alt h2{top:calc(var(--u)*20)}.statement.alt .rule{left:0;right:calc(var(--u)*50);top:calc(var(--u)*12)}.statement.alt p{left:calc(var(--u)*7);top:calc(var(--u)*13.6)}
+.number .big{left:calc(var(--u)*5);top:calc(var(--u)*-1);font-size:calc(var(--u)*42);line-height:1.15}
+.number .unit{left:calc(var(--u)*62);top:calc(var(--u)*28);font-size:calc(var(--u)*11)}
+.number p{left:calc(var(--u)*62);top:calc(var(--u)*45);width:calc(var(--u)*30);font-size:calc(var(--u)*2);line-height:1.5}
+.domino h2{left:calc(var(--u)*7);top:calc(var(--u)*5);font-size:calc(var(--u)*4.4)}
+.domino .rule{left:0;right:0;top:calc(var(--u)*47)}
+.dom{background:var(--ink);transform-origin:100% 100%}.dom.last{background:var(--accent)}
+.lab{top:calc(var(--u)*48.4);font-size:calc(var(--u)*1.9);white-space:nowrap}
+.compare .c{top:calc(var(--u)*7);font-size:calc(var(--u)*2.2)}.compare .c li{list-style:none;border-top:1px solid;padding:calc(var(--u)*1.1) 0;font-size:calc(var(--u)*2.7)}
+.compare .c h2{font-size:calc(var(--u)*3);margin-bottom:calc(var(--u)*2)}
+.compare .a{left:calc(var(--u)*7);width:calc(var(--u)*26)}.compare .b{left:calc(var(--u)*44);width:calc(var(--u)*49)}
+.compare .b h2{font-size:calc(var(--u)*6)}.compare .b li{font-size:calc(var(--u)*4.6);border-color:var(--accent)}
+.metrics h2{left:calc(var(--u)*7);top:calc(var(--u)*6);font-size:calc(var(--u)*3.4)}
+.metrics table{left:calc(var(--u)*7);right:calc(var(--u)*7);top:calc(var(--u)*15);width:calc(var(--u)*86);border-collapse:collapse;font-variant-numeric:tabular-nums}
+.metrics td{border-top:1px solid;padding:calc(var(--u)*1.6) 0;font-size:calc(var(--u)*2.2);vertical-align:baseline;white-space:nowrap}
+.metrics td:nth-child(2){font-size:calc(var(--u)*3.4)}.metrics td:nth-child(3){font-size:calc(var(--u)*6.2);font-weight:700;color:var(--accent);text-align:right}
+.cost .m{left:calc(var(--u)*7);top:calc(var(--u)*6)}.cost .sd{left:calc(var(--u)*70);top:calc(var(--u)*8)}.cost .v{left:calc(var(--u)*36);top:calc(var(--u)*36)}
+.cost span{display:block;font-size:calc(var(--u)*2);margin-bottom:calc(var(--u)*.6)}.cost .m b{font-size:calc(var(--u)*13)}.cost .sd b{font-size:calc(var(--u)*4.2)}.cost .v b{font-size:calc(var(--u)*8.6);color:var(--accent)}
+.cost b{font-family:"Noto Serif TC","PMingLiU",serif;line-height:1.1;white-space:nowrap}
+.timeline h2{left:calc(var(--u)*7);top:calc(var(--u)*6);font-size:calc(var(--u)*5)}
+.timeline .t{border-top:calc(var(--u)*.35) solid var(--ink);padding-top:calc(var(--u)*1);font-size:calc(var(--u)*2.3);line-height:1.4}
+.timeline .t b{display:block;font-size:calc(var(--u)*4)}.timeline .t:last-of-type{border-color:var(--accent)}
+.ask p{left:calc(var(--u)*7);top:calc(var(--u)*7);font-size:calc(var(--u)*2.4)}
+.ask h2{left:calc(var(--u)*7);bottom:calc(var(--u)*8);width:calc(var(--u)*80);font-size:calc(var(--u)*7.6)}
+#fold{position:absolute;inset:0;visibility:hidden;transform-style:preserve-3d}#fold.on{visibility:visible}
+.flap,.face{position:absolute;transform-style:preserve-3d}.face{inset:0;overflow:hidden;backface-visibility:hidden}
+@media print{@page{size:320mm 180mm;margin:0}html,body{height:auto;overflow:visible;background:none}
+ #stage{--u:3.2mm;position:static;transform:none;width:320mm;height:auto;overflow:visible;perspective:none;background:none}
+ .s{visibility:visible;position:relative;inset:auto;width:320mm;height:180mm;break-after:page;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}.s:last-of-type{break-after:auto}#fold{display:none}}
+</style></head><body><main id="stage" tabindex="0" aria-label="簡報，方向鍵換頁"></main>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('deck').textContent), stage=document.getElementById('stage');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(const k of['ink','paper','accent'])document.documentElement.style.setProperty('--'+k,D[k]);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const el=(tag,cls,text,css)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;if(css)for(const k in css)e.style.setProperty(k,css[k]);return e};
+const u=n=>`calc(var(--u)*${n})`;
+const list=(c,o)=>{const d=el('div','c '+c);d.append(el('h2','',o.name));const l=el('ul');l.style.padding=0;o.items.forEach(x=>l.append(el('li','',x)));d.append(l);return d};
+const pair=(c,p)=>{const d=el('div',c);d.append(el('span','',p[0]),el('b','',p[1]));return d};
+let nStatement=0;
+const L={
+ cover:s=>[el('h1','',s.title),el('p','',s.sub)],
+ statement:(s,box)=>{if(nStatement++%2)box.classList.add('alt');return[el('h2','',s.title),el('div','rule'),el('p','',s.note)]},
+ number:s=>[el('div','big acc',s.value),el('div','big unit',s.unit),el('p','',s.note)],
+ domino:s=>{const n=s.items.length,step=Math.min(84/n,52/(n-1||1)),out=[el('h2','',s.title),el('div','rule')];
+  s.items.forEach((t,i)=>{const h=6+(26*i)/(n-1||1),w=Math.max(1,h*.14);
+   out.push(el('div','dom'+(i===n-1?' last':''),null,{left:u(7+step*i),top:u(47-h),width:u(w),height:u(h)}),el('div','lab',t,{left:u(7+step*i)}))});return out},
+ compare:s=>[list('a',s.a),list('b',s.b)],
+ metrics:s=>{const t=el('table');s.rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(el('td','',c)));t.append(tr)});return[el('h2','',s.title),t]},
+ cost:s=>[pair('m',s.main),pair('sd',s.side),pair('v',s.versus)],
+ timeline:s=>[el('h2','',s.title),...s.items.map((t,i)=>{const n=s.items.length,w=86/n,d=el('div','t',null,{left:u(7+w*i),top:u(24+i*(16/n)),width:u(w)});d.append(el('b','',t[0]),t[1]);return d})],
+ ask:s=>[el('p','',s.lead),el('h2','',s.title)]
+};
+const S=D.slides.map((s,i)=>{const b=el('section','s '+s.layout);b.append(...L[s.layout](s,b),el('div','pg',`${i+1} / ${D.slides.length}`));stage.append(b);return b});
+const fold=el('div');fold.id='fold';stage.append(fold);
+
+let cur=-1,run=0;                       // run：換頁就加一，舊動畫看到號碼變了就停
+const live=id=>id===run;
+const anim=(e,f,o)=>e.animate(f,{easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards',...o}).finished.catch(()=>{});
+async function selfEdit(s,box,id){const h=box.querySelector('h1');const put=(a,b,c)=>{h.replaceChildren(a,b?el('span','sel',b):'',c?el('span','caret'):'')};
+ put(s.dull);await wait(1200);for(let i=s.dull.length;i>=0;i--){if(!live(id))return;put(s.dull.slice(0,i),s.dull.slice(i));await wait(38)}
+ await wait(300);for(let i=0;i<=s.title.length;i++){if(!live(id))return;put(s.title.slice(0,i),'',true);await wait(120)}h.textContent=s.title}
+async function topple(box,id){const d=[...box.querySelectorAll('.dom')],lab=[...box.querySelectorAll('.lab')];lab.forEach((l,i)=>l.style.opacity=i?0:1);await wait(700);
+ // 每塊先倒到碰到下一塊為止；下一塊倒下時，再一起落到最後的角度
+ const flat=i=>{const n=d[i+1];if(!n)return 90;const reach=n.offsetLeft+n.offsetWidth-d[i].offsetLeft-d[i].offsetWidth;return d[i].offsetHeight>reach?90-Math.atan(n.offsetWidth/reach)*180/Math.PI:90};let prev=0;
+ for(let i=0;i<d.length;i++){if(!live(id))return;const last=i===d.length-1;
+  const gap=last?1e9:(d[i+1].offsetLeft-d[i].offsetLeft-d[i].offsetWidth),deg=last?90:Math.min(flat(i),Math.asin(Math.min(1,gap/d[i].offsetHeight))*180/Math.PI);
+  if(i)anim(d[i-1],[{transform:`rotate(${prev}deg)`},{transform:`rotate(${flat(i-1)}deg)`}],{duration:260+i*70,easing:'cubic-bezier(.6,0,.9,.6)'});prev=deg;
+  await anim(d[i],[{transform:'rotate(0)'},{transform:`rotate(${deg}deg)`}],{duration:260+i*70,easing:'cubic-bezier(.6,0,.9,.6)'});if(!live(id))return;if(lab[i+1])lab[i+1].style.opacity=1}}
+async function foldAway(from,id){const W=stage.clientWidth,H=stage.clientHeight,back='#d8d0c1';
+ const copy=(dx,dy)=>{const c=from.cloneNode(true);c.style.cssText=`visibility:visible;left:${-dx}px;top:${-dy}px;width:${W}px;height:${H}px;right:auto;bottom:auto`;return c};
+ const piece=(x,y,w,h,kid,bg)=>{const d=el('div');d.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;overflow:hidden;background:${bg||'none'}`;if(kid)d.append(kid);return d};
+ const flap=(x,y,w,h,origin,kid)=>{const f=el('div','flap');f.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;transform-origin:${origin}`;const a=el('div','face'),b=el('div','face');if(kid)a.append(kid);else a.style.background=back;b.style.background=back;b.style.transform=origin.startsWith('50%')?'rotateX(180deg)':'rotateY(180deg)';f.append(a,b);return f};
+ fold.classList.add('on');const top=flap(0,0,W,H/2,'50% 100%',copy(0,0));fold.replaceChildren(piece(0,H/2,W,H/2,copy(0,H/2)),top);from.classList.remove('on');
+ await anim(top,[{transform:'rotateX(0)'},{transform:'rotateX(-180deg)'}],{duration:800});if(!live(id))return;
+ const sheet=el('div');sheet.style.cssText=`position:absolute;left:0;top:${H/2}px;width:${W}px;height:${H/2}px;transform-style:preserve-3d`;const right=flap(W/2,0,W/2,H/2,'0% 50%');sheet.append(piece(0,0,W/2,H/2,null,back),right);fold.replaceChildren(sheet);
+ await anim(right,[{transform:'rotateY(0)'},{transform:'rotateY(-180deg)'}],{duration:650});if(!live(id))return;
+ await anim(sheet,[{transform:'none'},{transform:`translate(${W*.3}px,${-H*.35}px) rotate(-14deg) scale(.8)`,offset:.35},{transform:`translate(${W*1.2}px,${-H*1.4}px) rotate(-38deg) scale(.35)`}],{duration:900,easing:'cubic-bezier(.5,0,.75,0)'})}
+async function go(i){if(i<0||i>=S.length||i===cur)return;const id=++run,from=S[cur],prev=D.slides[cur],s=D.slides[i];
+ S.forEach((x,k)=>{x.classList.toggle('on',k===i)});S[i].querySelectorAll('.dom').forEach(d=>d.getAnimations().forEach(a=>a.cancel()));
+ if(prev&&prev.effect==='selfedit')from.querySelector('h1').textContent=prev.title;
+ fold.replaceChildren();fold.classList.remove('on');const forward=i===cur+1;cur=i;history.replaceState(null,'','#'+(i+1));
+ if(reduced)return;
+ if(forward&&prev&&prev.exit==='fold'){await foldAway(from,id);if(!live(id))return;fold.replaceChildren();fold.classList.remove('on')}
+ if(s.effect==='selfedit')selfEdit(s,S[i],id);if(s.layout==='domino')topple(S[i],id)}
+addEventListener('keydown',e=>{const k={ArrowRight:1,PageDown:1,' ':1,Enter:1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();go(cur+k)}else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);else if(e.key==='f')document.documentElement.requestFullscreen?.()});
+stage.addEventListener('click',e=>go(cur+(e.clientX<innerWidth*.25?-1:1)));
+let x0;addEventListener('touchstart',e=>x0=e.changedTouches[0].clientX,{passive:true});addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>50)go(cur+(d<0?1:-1))});
+go(Math.max(0,Math.min(S.length,parseInt(location.hash.slice(1))||1)-1));
+</script></body></html>

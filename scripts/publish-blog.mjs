@@ -8495,30 +8495,35 @@ const posts = [
   },
   {
     slug: 'last-boring-slide-claude-cinematic-deck-remake',
-    title: 'The Last Boring Slide 重現實測：用 Claude 做會自己改字、摺紙、推骨牌的簡報，5MB 縮到 19KB',
+    title: 'Claude 做簡報該選 PPTX 還是會動的 HTML？同一份提案做 9 次，比較時間、費用與開檔問題',
     metaDescription:
-      'The Last Boring Slide 是 @flux 用 Claude Artifact 做的電影級簡報，單檔 5MB、內含 three.js 與 GLSL shader。我拆解原作，再用純 CSS 3D 加 Web Animations API 重現自己改字、摺紙、骨牌三種動效，19KB、13 分鐘做完。',
+      '同一份 10 頁提案讓 Claude 做 9 次：PPTX 平均 2 分 44 秒，從零寫 HTML 6 分 50 秒，套範本 1 分 43 秒。附動態簡報範本與 PowerPoint 中文字型修正程式。',
     excerpt:
-      'The Last Boring Slide 是 @flux 在 2026-12 用 Claude Artifact 發布的電影級簡報，單一 HTML 5MB，打包 three.js、自寫 shader 與 13 個場景，第一次打開我等了約 35 秒。我用純 CSS 3D 重現其中三種動效，檔案 19KB、13 分鐘做完——改字和骨牌觀感接近原作，紙張光影做不到。',
+      '我們讓 Claude 把同一份 10 頁提案做成 PPTX、從零寫的動態 HTML 和套範本的 HTML，各做 3 次，再用 PowerPoint 和瀏覽器逐份檢查。套範本最快，平均 1 分 43 秒；3 份 PPTX 有 2 份打開後中文變成新細明體。範本和修正程式都能下載。',
     category: 'AI 工具',
-    tags: ['The Last Boring Slide', 'Claude', 'Artifact', 'HTML 簡報', 'CSS 3D', 'Web Animations API', '動態簡報', 'three.js'],
+    tags: ['Claude', 'AI 簡報', 'PPTX', 'HTML 簡報', 'python-pptx', 'Web Animations API', '實測'],
     publishDate: '2027-01-12',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'The Last Boring Slide 是用什麼工具做的？',
-        a: '是 Claude 公開 Artifact，作者 @flux。檔案裡打包了 three.js 和自寫的 GLSL shader，用一套 createDeck 場景引擎管理 13 個場景和 10 種轉場，沒有用 GSAP、React 或 Remotion。',
+        q: 'Claude 可以做能編輯的 PowerPoint 嗎？',
+        a: '可以。我們用 python-pptx 做了 3 份 10 頁 PPTX，文字都是可以直接改的文字框，圖表是原生圖表，平均 2 分 44 秒、0.74 美元。交出去前要用 PowerPoint 開一次，因為 3 份裡有 2 份的中文字型跑掉。',
       },
       {
-        q: '不會 three.js 也能做類似的簡報嗎？',
-        a: '可以做一部分。投影片自己改字、整頁摺紙、骨牌連鎖，我只用 CSS 3D transform 和 Web Animations API 做出來，檔案 19KB。做不到的是原作那種有光影和立體感的紙張質感。',
+        q: '為什麼 python-pptx 做的簡報，中文變成新細明體？',
+        a: 'python-pptx 內建的佈景主題把繁體中文（script="Hant"）指定為新細明體。把主題裡這個設定改成 Microsoft JhengHei 就會恢復，文中附修正程式。用 LibreOffice 檢查看不出這個問題。',
       },
       {
-        q: '原作為什麼載入那麼慢？',
-        a: '整份 HTML 約 5MB，裡面包了 three.js 和 shader，瀏覽器要先解析、編譯才開始播。我的電腦第一次開大約 35 秒才看到第一頁，HN 上也有人回報手機要 30 到 50 秒。',
+        q: 'PPTX 和 HTML 簡報該選哪個？',
+        a: '別人要接手改字就選 PPTX。自己上台講、想要動畫或傳連結，選 HTML。如果常做同一種簡報，先做好 HTML 範本再讓 Claude 換內容，我們的測試平均 1 分 43 秒一份。',
       },
       {
-        q: '重現版可以拿去改成自己的題目嗎？',
-        a: '可以。把重現版 HTML 另存，改 DOMINOES 陣列的名稱和數字、四個場景的文字就好。整份檔案沒有外部 JS，直接用瀏覽器開就能播。',
+        q: '不會寫程式可以用這份動態簡報範本嗎？',
+        a: '可以。用文字編輯器打開範本，只改開頭那段 JSON 的文字，存檔後重新整理瀏覽器。也可以把範本和內容交給 Claude，請它只改 JSON。',
+      },
+      {
+        q: 'HTML 簡報可以印成 PDF 嗎？',
+        a: '可以。範本設定了列印樣式，一頁投影片印成一張。我們測的 6 份 HTML 簡報，列印成 PDF 都是 10 頁。',
       },
     ],
     featured: false,
