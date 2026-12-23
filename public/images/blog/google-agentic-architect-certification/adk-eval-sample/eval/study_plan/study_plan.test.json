@@ -1,0 +1,44 @@
+{
+  "eval_set_id": "study_plan",
+  "eval_cases": [
+    {
+      "eval_id": "study_plan_40h",
+      "conversation": [
+        {
+          "invocation_id": "study_plan_40h",
+          "user_content": {
+            "parts": [
+              {
+                "text": "I have 40 hours to prepare. How should I split them?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Study plan: section 1 5.2 hours, section 2 6.8 hours, section 3 13.2 hours, section 4 8.8 hours, section 5 6.0 hours."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "allocate_study_hours",
+                "args": {
+                  "total_hours": 40
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "cert_coach",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,1057 @@
+Summary: `EvalStatus.PASSED` for Metric: `tool_trajectory_avg_score`. Expected threshold: `1.0`, actual value: `1.0`.
++----+-------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |   score |   threshold | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+=========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.PASSED |       1 |           1 | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                   |         |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                   |         |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                   |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                   |         |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                   |         |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                   |         |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                   |         |             |                          |                          | This section carries a    |                          |                     |
+|    |                   |         |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                   |         |             |                          |                          | exam.                     |                          |                     |
++----+-------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.PASSED |       1 |           1 | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                   |         |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                   |         |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                   |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                   |         |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                   |         |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                   |         |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                   |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                   |         |             |                          |                          | and HITL.                 |                          |                     |
++----+-------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.PASSED |       1 |           1 | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                   |         |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                   |         |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                   |         |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                   |         |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                   |         |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                   |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                   |         |             |                          |                          | and HITL.                 |                          |                     |
++----+-------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.PASSED` for Metric: `response_match_score`. Expected threshold: `0.6`, actual value: `0.7754326801945849`.
++----+-------------------+----------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |    score |   threshold | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+==========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.PASSED | 0.740741 |         0.6 | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                   |          |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                   |          |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                   |          |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                   |          |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                   |          |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                   |          |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                   |          |             |                          |                          | This section carries a    |                          |                     |
+|    |                   |          |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                   |          |             |                          |                          | exam.                     |                          |                     |
++----+-------------------+----------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.PASSED | 0.769231 |         0.6 | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                   |          |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                   |          |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                   |          |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                   |          |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                   |          |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                   |          |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                   |          |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                   |          |             |                          |                          | and HITL.                 |                          |                     |
++----+-------------------+----------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.PASSED | 0.816327 |         0.6 | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                   |          |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                   |          |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                   |          |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                   |          |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                   |          |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                   |          |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                   |          |             |                          |                          | and HITL.                 |                          |                     |
++----+-------------------+----------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `tool_call_count_v1`. Expected threshold: `None`, actual value: `1.0`.
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       1 |             | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                          |         |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                          |         |             |                          |                          | This section carries a    |                          |                     |
+|    |                          |         |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                          |         |             |                          |                          | exam.                     |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       1 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                          |         |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       1 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `inference_call_count_v1`. Expected threshold: `None`, actual value: `2.0`.
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       2 |             | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                          |         |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                          |         |             |                          |                          | This section carries a    |                          |                     |
+|    |                          |         |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                          |         |             |                          |                          | exam.                     |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       2 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                          |         |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       2 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `token_usage_v1`. Expected threshold: `None`, actual value: `748.6666666666666`.
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |     751 |             | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                          |         |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                          |         |             |                          |                          | This section carries a    |                          |                     |
+|    |                          |         |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                          |         |             |                          |                          | exam.                     |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |     749 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                          |         |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |     746 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `invocation_duration_v1`. Expected threshold: `None`, actual value: `9.276333333333334`.
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                   | expected_response        | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+==========================+==========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |  11.157 |             | Which tools does Section | Section 5 (Securing and  | The tools that cover      | id=None args={'section': | id='call_0xynnbs3'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | Section 5, which is       | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | titled "Securing and      | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows", include Agent |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Gateway, Agent Identity,  |                          |                     |
+|    |                          |         |             |                          |                          | Model Armor, and HITL.    |                          |                     |
+|    |                          |         |             |                          |                          | This section carries a    |                          |                     |
+|    |                          |         |             |                          |                          | weight of 15% in the      |                          |                     |
+|    |                          |         |             |                          |                          | exam.                     |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |   8.141 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_uhyn8lfi'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | 15% of the exam weight,   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | focuses on "Securing and  | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | governing agentic         | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | workflows". The key tools |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | for this section are      |                          |                     |
+|    |                          |         |             |                          |                          | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |   8.531 |             | Which tools does Section | Section 5 (Securing and  | Section 5, which covers   | id=None args={'section': | id='call_f8gmlawr'  |
+|    |                          |         |             | 5 cover?                 | governing agentic        | "Securing and governing   | 5} name='get_section'    | args={'section': 5} |
+|    |                          |         |             |                          | workflows) is 15% of the | agentic workflows", makes | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                          | exam; key tools: Agent   | up 15% of the exam and    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                          | Gateway, Agent Identity, | includes the key tools:   |                          | will_continue=None  |
+|    |                          |         |             |                          | Model Armor, HITL.       | Agent Gateway, Agent      |                          |                     |
+|    |                          |         |             |                          |                          | Identity, Model Armor,    |                          |                     |
+|    |                          |         |             |                          |                          | and HITL.                 |                          |                     |
++----+--------------------------+---------+-------------+--------------------------+--------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.PASSED` for Metric: `tool_trajectory_avg_score`. Expected threshold: `1.0`, actual value: `1.0`.
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status       |   score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+===================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | section:                  |                           |                           |
+|    |                   |         |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                   |         |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                   |         |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                   |         |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                   |         |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                   |         |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                   |         |             |                       |                           | you can break them down   |                           |                           |
+|    |                   |         |             |                       |                           | further based on the key  |                           |                           |
+|    |                   |         |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                   |         |             |                       |                           | each section. For         |                           |                           |
+|    |                   |         |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                   |         |             |                       |                           | which has the highest     |                           |                           |
+|    |                   |         |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                   |         |             |                       |                           | more on understanding and |                           |                           |
+|    |                   |         |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                   |         |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                   |         |             |                       |                           | practice more problems or |                           |                           |
+|    |                   |         |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                   |         |             |                       |                           | your understanding.       |                           |                           |
+|    |                   |         |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                   |         |             |                       |                           | based on your comfort     |                           |                           |
+|    |                   |         |             |                       |                           | level and understanding   |                           |                           |
+|    |                   |         |             |                       |                           | of each section.          |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (6% of 40)                |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `response_match_score`. Expected threshold: `0.6`, actual value: `0.4704318758977613`.
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status       |    score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+===================+==========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.FAILED | 0.515464 |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | section:                  |                           |                           |
+|    |                   |          |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.FAILED | 0.331126 |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                   |          |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                   |          |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                   |          |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                   |          |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                   |          |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                   |          |             |                       |                           | you can break them down   |                           |                           |
+|    |                   |          |             |                       |                           | further based on the key  |                           |                           |
+|    |                   |          |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                   |          |             |                       |                           | each section. For         |                           |                           |
+|    |                   |          |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                   |          |             |                       |                           | which has the highest     |                           |                           |
+|    |                   |          |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                   |          |             |                       |                           | more on understanding and |                           |                           |
+|    |                   |          |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                   |          |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                   |          |             |                       |                           | practice more problems or |                           |                           |
+|    |                   |          |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                   |          |             |                       |                           | your understanding.       |                           |                           |
+|    |                   |          |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                   |          |             |                       |                           | based on your comfort     |                           |                           |
+|    |                   |          |             |                       |                           | level and understanding   |                           |                           |
+|    |                   |          |             |                       |                           | of each section.          |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.FAILED | 0.564706 |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (6% of 40)                |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `tool_call_count_v1`. Expected threshold: `None`, actual value: `1.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | section:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                          |         |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                          |         |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                          |         |             |                       |                           | you can break them down   |                           |                           |
+|    |                          |         |             |                       |                           | further based on the key  |                           |                           |
+|    |                          |         |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                          |         |             |                       |                           | each section. For         |                           |                           |
+|    |                          |         |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                          |         |             |                       |                           | which has the highest     |                           |                           |
+|    |                          |         |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                          |         |             |                       |                           | more on understanding and |                           |                           |
+|    |                          |         |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                          |         |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                          |         |             |                       |                           | practice more problems or |                           |                           |
+|    |                          |         |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                          |         |             |                       |                           | your understanding.       |                           |                           |
+|    |                          |         |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                          |         |             |                       |                           | based on your comfort     |                           |                           |
+|    |                          |         |             |                       |                           | level and understanding   |                           |                           |
+|    |                          |         |             |                       |                           | of each section.          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40)                |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `inference_call_count_v1`. Expected threshold: `None`, actual value: `2.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | section:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                          |         |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                          |         |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                          |         |             |                       |                           | you can break them down   |                           |                           |
+|    |                          |         |             |                       |                           | further based on the key  |                           |                           |
+|    |                          |         |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                          |         |             |                       |                           | each section. For         |                           |                           |
+|    |                          |         |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                          |         |             |                       |                           | which has the highest     |                           |                           |
+|    |                          |         |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                          |         |             |                       |                           | more on understanding and |                           |                           |
+|    |                          |         |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                          |         |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                          |         |             |                       |                           | practice more problems or |                           |                           |
+|    |                          |         |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                          |         |             |                       |                           | your understanding.       |                           |                           |
+|    |                          |         |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                          |         |             |                       |                           | based on your comfort     |                           |                           |
+|    |                          |         |             |                       |                           | level and understanding   |                           |                           |
+|    |                          |         |             |                       |                           | of each section.          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40)                |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `token_usage_v1`. Expected threshold: `None`, actual value: `871.3333333333334`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |     851 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | section:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |     924 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                          |         |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                          |         |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                          |         |             |                       |                           | you can break them down   |                           |                           |
+|    |                          |         |             |                       |                           | further based on the key  |                           |                           |
+|    |                          |         |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                          |         |             |                       |                           | each section. For         |                           |                           |
+|    |                          |         |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                          |         |             |                       |                           | which has the highest     |                           |                           |
+|    |                          |         |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                          |         |             |                       |                           | more on understanding and |                           |                           |
+|    |                          |         |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                          |         |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                          |         |             |                       |                           | practice more problems or |                           |                           |
+|    |                          |         |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                          |         |             |                       |                           | your understanding.       |                           |                           |
+|    |                          |         |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                          |         |             |                       |                           | based on your comfort     |                           |                           |
+|    |                          |         |             |                       |                           | level and understanding   |                           |                           |
+|    |                          |         |             |                       |                           | of each section.          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |     839 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40)                |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `invocation_duration_v1`. Expected threshold: `None`, actual value: `31.275666666666666`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |  18.171 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_yk2rnysi'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, for 40      | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | hours of study time, you  | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | should allocate the       | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | following hours to each   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | section:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 2.08 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (5.2% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40 hours)       |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.52 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40 hours)        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40 hours)          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |  57.968 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_byvnljpv'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2% * 40    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | hours = 2.08 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.72 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2% * 40   |                           |                           |
+|    |                          |         |             |                       |                           | hours = 5.28 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8% * 40    |                           |                           |
+|    |                          |         |             |                       |                           | hours = 3.52 hours        |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6% * 40      |                           |                           |
+|    |                          |         |             |                       |                           | hours = 2.4 hours         |                           |                           |
+|    |                          |         |             |                       |                           | To allocate these hours,  |                           |                           |
+|    |                          |         |             |                       |                           | you can break them down   |                           |                           |
+|    |                          |         |             |                       |                           | further based on the key  |                           |                           |
+|    |                          |         |             |                       |                           | tools and concepts for    |                           |                           |
+|    |                          |         |             |                       |                           | each section. For         |                           |                           |
+|    |                          |         |             |                       |                           | example, in Section 3     |                           |                           |
+|    |                          |         |             |                       |                           | which has the highest     |                           |                           |
+|    |                          |         |             |                       |                           | weightage, you may focus  |                           |                           |
+|    |                          |         |             |                       |                           | more on understanding and |                           |                           |
+|    |                          |         |             |                       |                           | applying concepts. In     |                           |                           |
+|    |                          |         |             |                       |                           | Section 4, you may        |                           |                           |
+|    |                          |         |             |                       |                           | practice more problems or |                           |                           |
+|    |                          |         |             |                       |                           | questions to strengthen   |                           |                           |
+|    |                          |         |             |                       |                           | your understanding.       |                           |                           |
+|    |                          |         |             |                       |                           | Remember to prioritize    |                           |                           |
+|    |                          |         |             |                       |                           | based on your comfort     |                           |                           |
+|    |                          |         |             |                       |                           | level and understanding   |                           |                           |
+|    |                          |         |             |                       |                           | of each section.          |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |  17.688 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_8t37uwlh'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | split your 40 hours as    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | follows:                  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 2.08 hours   | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (5.2% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 2.72 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (6.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 5.36 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (13.2% of 40)             |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 3.48 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (8.8% of 40)              |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 2.4 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (6% of 40)                |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `tool_trajectory_avg_score`. Expected threshold: `1.0`, actual value: `0.0`.
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |   score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+=========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.FAILED |       0 |           1 | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                   |         |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                   |         |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                   |         |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                   |         |             |                       |                           | of the sections that are  |                          |                     |
+|    |                   |         |             |                       |                           | available. Can you please |                          |                     |
+|    |                   |         |             |                       |                           | provide more context      |                          |                     |
+|    |                   |         |             |                       |                           | about the exam you are    |                          |                     |
+|    |                   |         |             |                       |                           | referring to?             |                          |                     |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.FAILED |       0 |           1 | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                   |         |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                   |         |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                   |         |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                   |         |             |                       |                           | address? I can help you   |                          |                     |
+|    |                   |         |             |                       |                           | find information related  |                          |                     |
+|    |                   |         |             |                       |                           | to the official exam      |                          |                     |
+|    |                   |         |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                   |         |             |                       |                           | what you're looking for.  |                          |                     |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.FAILED |       0 |           1 | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                   |         |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                   |         |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                   |         |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                   |         |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                   |         |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                   |         |             |                       |                           | If you have any questions |                          |                     |
+|    |                   |         |             |                       |                           | about these sections,     |                          |                     |
+|    |                   |         |             |                       |                           | feel free to ask!         |                          |                     |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `response_match_score`. Expected threshold: `0.6`, actual value: `0.24514022133069754`.
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |    score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+==========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.FAILED | 0.204082 |         0.6 | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                   |          |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                   |          |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                   |          |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                   |          |             |                       |                           | of the sections that are  |                          |                     |
+|    |                   |          |             |                       |                           | available. Can you please |                          |                     |
+|    |                   |          |             |                       |                           | provide more context      |                          |                     |
+|    |                   |          |             |                       |                           | about the exam you are    |                          |                     |
+|    |                   |          |             |                       |                           | referring to?             |                          |                     |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.FAILED | 0.185185 |         0.6 | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                   |          |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                   |          |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                   |          |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                   |          |             |                       |                           | address? I can help you   |                          |                     |
+|    |                   |          |             |                       |                           | find information related  |                          |                     |
+|    |                   |          |             |                       |                           | to the official exam      |                          |                     |
+|    |                   |          |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                   |          |             |                       |                           | what you're looking for.  |                          |                     |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.FAILED | 0.346154 |         0.6 | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                   |          |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                   |          |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                   |          |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                   |          |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                   |          |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                   |          |             |                       |                           | If you have any questions |                          |                     |
+|    |                   |          |             |                       |                           | about these sections,     |                          |                     |
+|    |                   |          |             |                       |                           | feel free to ask!         |                          |                     |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `tool_call_count_v1`. Expected threshold: `None`, actual value: `0.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       0 |             | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | of the sections that are  |                          |                     |
+|    |                          |         |             |                       |                           | available. Can you please |                          |                     |
+|    |                          |         |             |                       |                           | provide more context      |                          |                     |
+|    |                          |         |             |                       |                           | about the exam you are    |                          |                     |
+|    |                          |         |             |                       |                           | referring to?             |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       0 |             | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | address? I can help you   |                          |                     |
+|    |                          |         |             |                       |                           | find information related  |                          |                     |
+|    |                          |         |             |                       |                           | to the official exam      |                          |                     |
+|    |                          |         |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                          |         |             |                       |                           | what you're looking for.  |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       0 |             | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                          |         |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                          |         |             |                       |                           | If you have any questions |                          |                     |
+|    |                          |         |             |                       |                           | about these sections,     |                          |                     |
+|    |                          |         |             |                       |                           | feel free to ask!         |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `inference_call_count_v1`. Expected threshold: `None`, actual value: `1.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       1 |             | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | of the sections that are  |                          |                     |
+|    |                          |         |             |                       |                           | available. Can you please |                          |                     |
+|    |                          |         |             |                       |                           | provide more context      |                          |                     |
+|    |                          |         |             |                       |                           | about the exam you are    |                          |                     |
+|    |                          |         |             |                       |                           | referring to?             |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       1 |             | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | address? I can help you   |                          |                     |
+|    |                          |         |             |                       |                           | find information related  |                          |                     |
+|    |                          |         |             |                       |                           | to the official exam      |                          |                     |
+|    |                          |         |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                          |         |             |                       |                           | what you're looking for.  |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       1 |             | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                          |         |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                          |         |             |                       |                           | If you have any questions |                          |                     |
+|    |                          |         |             |                       |                           | about these sections,     |                          |                     |
+|    |                          |         |             |                       |                           | feel free to ask!         |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `token_usage_v1`. Expected threshold: `None`, actual value: `350.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |     346 |             | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | of the sections that are  |                          |                     |
+|    |                          |         |             |                       |                           | available. Can you please |                          |                     |
+|    |                          |         |             |                       |                           | provide more context      |                          |                     |
+|    |                          |         |             |                       |                           | about the exam you are    |                          |                     |
+|    |                          |         |             |                       |                           | referring to?             |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |     350 |             | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | address? I can help you   |                          |                     |
+|    |                          |         |             |                       |                           | find information related  |                          |                     |
+|    |                          |         |             |                       |                           | to the official exam      |                          |                     |
+|    |                          |         |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                          |         |             |                       |                           | what you're looking for.  |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |     354 |             | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                          |         |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                          |         |             |                       |                           | If you have any questions |                          |                     |
+|    |                          |         |             |                       |                           | about these sections,     |                          |                     |
+|    |                          |         |             |                       |                           | feel free to ask!         |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `invocation_duration_v1`. Expected threshold: `None`, actual value: `7.036666666666667`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+=======================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |   6.531 |             | What is in Section 7? | Section 7 does not exist. | I don't have information  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | about Section 7, but I    | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | can help you understand   | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | the structure and weight  | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | of the sections that are  |                          |                     |
+|    |                          |         |             |                       |                           | available. Can you please |                          |                     |
+|    |                          |         |             |                       |                           | provide more context      |                          |                     |
+|    |                          |         |             |                       |                           | about the exam you are    |                          |                     |
+|    |                          |         |             |                       |                           | referring to?             |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |   7.235 |             | What is in Section 7? | Section 7 does not exist. | I'm not sure what you're  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | asking. Is there a        | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | specific topic or         | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | question you'd like me to | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | address? I can help you   |                          |                     |
+|    |                          |         |             |                       |                           | find information related  |                          |                     |
+|    |                          |         |             |                       |                           | to the official exam      |                          |                     |
+|    |                          |         |             |                       |                           | guide sections if that's  |                          |                     |
+|    |                          |         |             |                       |                           | what you're looking for.  |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |   7.344 |             | What is in Section 7? | Section 7 does not exist. | I'm sorry, but Section 7  | id=None args={'section': |                     |
+|    |                          |         |             |                       | The exam guide has        | is not part of the exam   | 7} name='get_section'    |                     |
+|    |                          |         |             |                       | sections 1-5.             | guide. The exam guide is  | partial_args=None        |                     |
+|    |                          |         |             |                       |                           | divided into five         | will_continue=None       |                     |
+|    |                          |         |             |                       |                           | sections, ranging from    |                          |                     |
+|    |                          |         |             |                       |                           | Section 1 to Section 5.   |                          |                     |
+|    |                          |         |             |                       |                           | If you have any questions |                          |                     |
+|    |                          |         |             |                       |                           | about these sections,     |                          |                     |
+|    |                          |         |             |                       |                           | feel free to ask!         |                          |                     |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `tool_trajectory_avg_score`. Expected threshold: `1.0`, actual value: `0.3333333333333333`.
++----+-------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |   score |   threshold | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+=========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.PASSED |       1 |           1 | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                   |         |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                   |         |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                   |         |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                   |         |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                   |         |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                   |         |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                   |         |             |                        |                           | and A2A.                  |                          |                     |
++----+-------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.FAILED |       0 |           1 | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                   |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                   |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                   |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                   |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                   |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+-------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.FAILED |       0 |           1 | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                   |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                   |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                   |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                   |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                   |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+-------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `response_match_score`. Expected threshold: `0.6`, actual value: `0.2875816993464052`.
++----+-------------------+----------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status       |    score |   threshold | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+===================+==========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.PASSED | 0.862745 |         0.6 | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                   |          |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                   |          |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                   |          |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                   |          |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                   |          |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                   |          |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                   |          |             |                        |                           | and A2A.                  |                          |                     |
++----+-------------------+----------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.FAILED | 0        |         0.6 | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                   |          |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                   |          |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                   |          |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                   |          |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                   |          |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+-------------------+----------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.FAILED | 0        |         0.6 | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                   |          |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                   |          |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                   |          |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                   |          |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                   |          |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+-------------------+----------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `tool_call_count_v1`. Expected threshold: `None`, actual value: `0.3333333333333333`.
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       1 |             | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                          |         |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                          |         |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                          |         |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                          |         |             |                        |                           | and A2A.                  |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       0 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       0 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `inference_call_count_v1`. Expected threshold: `None`, actual value: `1.3333333333333333`.
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |       2 |             | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                          |         |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                          |         |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                          |         |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                          |         |             |                        |                           | and A2A.                  |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |       1 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |       1 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `token_usage_v1`. Expected threshold: `None`, actual value: `471.0`.
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |     756 |             | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                          |         |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                          |         |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                          |         |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                          |         |             |                        |                           | and A2A.                  |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |     333 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |     324 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `invocation_duration_v1`. Expected threshold: `None`, actual value: `5.802333333333333`.
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|    | eval_status              |   score | threshold   | prompt                 | expected_response         | actual_response           | expected_tool_calls      | actual_tool_calls   |
++====+==========================+=========+=============+========================+===========================+===========================+==========================+=====================+
+|  0 | EvalStatus.INFORMATIONAL |  10.422 |             | What percentage of the | Section 3 (Developing     | Section 3, Developing     | id=None args={'section': | id='call_jocdvlmk'  |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  | custom agents, is worth   | 3} name='get_section'    | args={'section': 3} |
+|    |                          |         |             |                        | the exam; key tools: ADK, | 33% of the exam. Some key | partial_args=None        | name='get_section'  |
+|    |                          |         |             |                        | Memory Bank, Vector       | tools for this section    | will_continue=None       | partial_args=None   |
+|    |                          |         |             |                        | Search, Agent Identity,   | include ADK, Memory Bank, |                          | will_continue=None  |
+|    |                          |         |             |                        | Agent Registry, A2A.      | Vector Search, Agent      |                          |                     |
+|    |                          |         |             |                        |                           | Identity, Agent Registry, |                          |                     |
+|    |                          |         |             |                        |                           | and A2A.                  |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  1 | EvalStatus.INFORMATIONAL |   5.016 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+|  2 | EvalStatus.INFORMATIONAL |   1.969 |             | What percentage of the | Section 3 (Developing     |                           | id=None args={'section': |                     |
+|    |                          |         |             | exam is Section 3?     | custom agents) is 33% of  |                           | 3} name='get_section'    |                     |
+|    |                          |         |             |                        | the exam; key tools: ADK, |                           | partial_args=None        |                     |
+|    |                          |         |             |                        | Memory Bank, Vector       |                           | will_continue=None       |                     |
+|    |                          |         |             |                        | Search, Agent Identity,   |                           |                          |                     |
+|    |                          |         |             |                        | Agent Registry, A2A.      |                           |                          |                     |
++----+--------------------------+---------+-------------+------------------------+---------------------------+---------------------------+--------------------------+---------------------+
+
+
+
+RESULT model=ollama_chat/hermes3-cpu runs=3 verdict=FAIL sec=171.1

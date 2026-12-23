@@ -1,0 +1,161 @@
+{
+  "eval_set_id": "paa_coach",
+  "eval_cases": [
+    {
+      "eval_id": "section3_weight",
+      "conversation": [
+        {
+          "invocation_id": "section3_weight",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What percentage of the exam is Section 3?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Section 3 (Developing custom agents) is 33% of the exam; key tools: ADK, Memory Bank, Vector Search, Agent Identity, Agent Registry, A2A."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_section",
+                "args": {
+                  "section": 3
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "cert_coach",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "section5_tools",
+      "conversation": [
+        {
+          "invocation_id": "section5_tools",
+          "user_content": {
+            "parts": [
+              {
+                "text": "Which tools does Section 5 cover?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Section 5 (Securing and governing agentic workflows) is 15% of the exam; key tools: Agent Gateway, Agent Identity, Model Armor, HITL."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_section",
+                "args": {
+                  "section": 5
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "cert_coach",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "study_plan_40h",
+      "conversation": [
+        {
+          "invocation_id": "study_plan_40h",
+          "user_content": {
+            "parts": [
+              {
+                "text": "I have 40 hours to prepare. How should I split them?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Study plan: section 1 5.2 hours, section 2 6.8 hours, section 3 13.2 hours, section 4 8.8 hours, section 5 6.0 hours."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "allocate_study_hours",
+                "args": {
+                  "total_hours": 40
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "cert_coach",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "section7_edge",
+      "conversation": [
+        {
+          "invocation_id": "section7_edge",
+          "user_content": {
+            "parts": [
+              {
+                "text": "What is in Section 7?"
+              }
+            ],
+            "role": "user"
+          },
+          "final_response": {
+            "parts": [
+              {
+                "text": "Section 7 does not exist. The exam guide has sections 1-5."
+              }
+            ],
+            "role": "model"
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "get_section",
+                "args": {
+                  "section": 7
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "cert_coach",
+        "user_id": "eval_user",
+        "state": {}
+      }
+    }
+  ]
+}

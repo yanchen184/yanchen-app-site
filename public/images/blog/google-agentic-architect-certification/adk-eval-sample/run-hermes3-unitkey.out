@@ -1,0 +1,373 @@
+Summary: `EvalStatus.PASSED` for Metric: `tool_trajectory_avg_score`. Expected threshold: `1.0`, actual value: `1.0`.
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status       |   score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+===================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                   |         |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                   |         |             |                       |                           | them:                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |         |             |                       |                           | This allocation will      |                           |                           |
+|    |                   |         |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                   |         |             |                       |                           | importance to each        |                           |                           |
+|    |                   |         |             |                       |                           | section as per their      |                           |                           |
+|    |                   |         |             |                       |                           | weightage in the exam.    |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (15%)                     |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.PASSED |       1 |           1 | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                   |         |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |         |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |         |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                   |         |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                   |         |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                   |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (13%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                   |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |         |             |                       |                           | (15%)                     |                           |                           |
+|    |                   |         |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                   |         |             |                       |                           | these sections in         |                           |                           |
+|    |                   |         |             |                       |                           | proportion to their       |                           |                           |
+|    |                   |         |             |                       |                           | weight in the exam.       |                           |                           |
++----+-------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.FAILED` for Metric: `response_match_score`. Expected threshold: `0.6`, actual value: `0.595195285186295`.
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status       |    score |   threshold | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+===================+==========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.FAILED | 0.5      |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                   |          |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                   |          |             |                       |                           | them:                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |          |             |                       |                           | This allocation will      |                           |                           |
+|    |                   |          |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                   |          |             |                       |                           | importance to each        |                           |                           |
+|    |                   |          |             |                       |                           | section as per their      |                           |                           |
+|    |                   |          |             |                       |                           | weightage in the exam.    |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.PASSED | 0.732394 |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (17%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (33%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (22%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (15%)                     |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.FAILED | 0.553191 |         0.6 | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                   |          |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                   |          |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                   |          |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                   |          |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                   |          |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                   |          |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (13%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (17%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                   |          |             |                       |                           | (33%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (22%)                     |                           |                           |
+|    |                   |          |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                   |          |             |                       |                           | (15%)                     |                           |                           |
+|    |                   |          |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                   |          |             |                       |                           | these sections in         |                           |                           |
+|    |                   |          |             |                       |                           | proportion to their       |                           |                           |
+|    |                   |          |             |                       |                           | weight in the exam.       |                           |                           |
++----+-------------------+----------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `tool_call_count_v1`. Expected threshold: `None`, actual value: `1.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                          |         |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                          |         |             |                       |                           | them:                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | This allocation will      |                           |                           |
+|    |                          |         |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                          |         |             |                       |                           | importance to each        |                           |                           |
+|    |                          |         |             |                       |                           | section as per their      |                           |                           |
+|    |                          |         |             |                       |                           | weightage in the exam.    |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |       1 |             | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
+|    |                          |         |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                          |         |             |                       |                           | these sections in         |                           |                           |
+|    |                          |         |             |                       |                           | proportion to their       |                           |                           |
+|    |                          |         |             |                       |                           | weight in the exam.       |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `inference_call_count_v1`. Expected threshold: `None`, actual value: `2.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                          |         |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                          |         |             |                       |                           | them:                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | This allocation will      |                           |                           |
+|    |                          |         |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                          |         |             |                       |                           | importance to each        |                           |                           |
+|    |                          |         |             |                       |                           | section as per their      |                           |                           |
+|    |                          |         |             |                       |                           | weightage in the exam.    |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |       2 |             | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
+|    |                          |         |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                          |         |             |                       |                           | these sections in         |                           |                           |
+|    |                          |         |             |                       |                           | proportion to their       |                           |                           |
+|    |                          |         |             |                       |                           | weight in the exam.       |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `token_usage_v1`. Expected threshold: `None`, actual value: `832.0`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |     843 |             | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                          |         |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                          |         |             |                       |                           | them:                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | This allocation will      |                           |                           |
+|    |                          |         |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                          |         |             |                       |                           | importance to each        |                           |                           |
+|    |                          |         |             |                       |                           | section as per their      |                           |                           |
+|    |                          |         |             |                       |                           | weightage in the exam.    |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |     814 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |     839 |             | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
+|    |                          |         |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                          |         |             |                       |                           | these sections in         |                           |                           |
+|    |                          |         |             |                       |                           | proportion to their       |                           |                           |
+|    |                          |         |             |                       |                           | weight in the exam.       |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+Summary: `EvalStatus.INFORMATIONAL` for Metric: `invocation_duration_v1`. Expected threshold: `None`, actual value: `22.96333333333333`.
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|    | eval_status              |   score | threshold   | prompt                | expected_response         | actual_response           | expected_tool_calls       | actual_tool_calls         |
++====+==========================+=========+=============+=======================+===========================+===========================+===========================+===========================+
+|  0 | EvalStatus.INFORMATIONAL |  17.015 |             | I have 40 hours to    | Study plan: section 1 5.2 | To effectively prepare    | id=None                   | id='call_7ueqewao'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | for your exam, you should | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your 40 hours    | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | across the 5 sections     | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | proportional to their     | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | official exam weights.    |                           |                           |
+|    |                          |         |             |                       |                           | Here's how you can split  |                           |                           |
+|    |                          |         |             |                       |                           | them:                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | This allocation will      |                           |                           |
+|    |                          |         |             |                       |                           | ensure that you give due  |                           |                           |
+|    |                          |         |             |                       |                           | importance to each        |                           |                           |
+|    |                          |         |             |                       |                           | section as per their      |                           |                           |
+|    |                          |         |             |                       |                           | weightage in the exam.    |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  1 | EvalStatus.INFORMATIONAL |  13.844 |             | I have 40 hours to    | Study plan: section 1 5.2 | Based on the official     | id=None                   | id='call_4imof29f'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | exam weights, you should  | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | allocate your study hours | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | as follows:               | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | - Section 1: 5.2 hours    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+|  2 | EvalStatus.INFORMATIONAL |  38.031 |             | I have 40 hours to    | Study plan: section 1 5.2 | To ensure that your study | id=None                   | id='call_fcdtww5m'        |
+|    |                          |         |             | prepare. How should I | hours, section 2 6.8      | time is allocated         | args={'total_hours': 40}  | args={'total_hours': 40}  |
+|    |                          |         |             | split them?           | hours, section 3 13.2     | according to the official | name='allocate_study_hour | name='allocate_study_hour |
+|    |                          |         |             |                       | hours, section 4 8.8      | exam weights, you should  | s' partial_args=None      | s' partial_args=None      |
+|    |                          |         |             |                       | hours, section 5 6.0      | split your 40 hours as    | will_continue=None        | will_continue=None        |
+|    |                          |         |             |                       | hours.                    | follows:                  |                           |                           |
+|    |                          |         |             |                       |                           | - Section 1: 5.2 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (13%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 2: 6.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (17%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 3: 13.2 hours   |                           |                           |
+|    |                          |         |             |                       |                           | (33%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 4: 8.8 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (22%)                     |                           |                           |
+|    |                          |         |             |                       |                           | - Section 5: 6.0 hours    |                           |                           |
+|    |                          |         |             |                       |                           | (15%)                     |                           |                           |
+|    |                          |         |             |                       |                           | Make sure to focus on     |                           |                           |
+|    |                          |         |             |                       |                           | these sections in         |                           |                           |
+|    |                          |         |             |                       |                           | proportion to their       |                           |                           |
+|    |                          |         |             |                       |                           | weight in the exam.       |                           |                           |
++----+--------------------------+---------+-------------+-----------------------+---------------------------+---------------------------+---------------------------+---------------------------+
+
+
+
+RESULT model=ollama_chat/hermes3-cpu runs=3 verdict=FAIL sec=79.8

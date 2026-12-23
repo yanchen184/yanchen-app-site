@@ -6518,34 +6518,39 @@ const posts = [
   },
   {
     slug: 'google-agentic-architect-certification',
-    title: 'Google Professional Agentic Architect 認證怎麼考？官方規格查核＋ADK 評測實測',
+    title: 'Google Agentic Architect 認證考什麼？我們讀完 2026-12 官方考綱，並用 ADK 做一份評測實作',
     metaDescription:
-      'Google Cloud Professional Agentic Architect 認證考什麼：2 小時 50–60 題、200 美元、選擇題加實作 lab 兩關，5 大範圍權重整理，附 ADK golden evalset 實測，改壞的 agent 3 題全被抓。',
+      'Google Cloud Professional Agentic Architect 認證 2026-12 重查：2 小時 50–60 題、200 美元、兩關制，語言新增日文。附 ADK 2.17.1 評測實作：hermes3 8B 只過 4／12，ROUGE 讓答錯的中文 0.867 分照樣 PASS。',
     excerpt:
-      'Google Cloud 在 2026-11-11 公布的 Professional Agentic Architect 是第一張以 AI agent 為主題的專業認證，選擇題過了還要在 Google Skills 考實作 lab，考綱還直接點名 Claude Code。範圍 3、4 的寫 agent 與評測佔 55%——我用 ADK 跑了一份 golden evalset，正常版全過、改壞版 3 題全被抓，是最值得先練的一段。',
+      '我們在 2026-12-23 重讀 Professional Agentic Architect 官方認證頁與 exam guide，並用 ADK 2.17.1 寫了一個 agent 和 4 題 golden evalset，讓 4 種模型設定各跑一次。規格只多了日文；hermes3 8B 只通過 4／12 個 case-run，會把「5.2 小時」當成 5.2% 再乘 40；ADK 預設的 ROUGE-1 比對則讓答錯章節的中文回答拿 0.867 分照樣 PASS。',
     category: 'AI 工具',
-    tags: ['Google Cloud', 'Professional Agentic Architect', 'AI Agent', 'ADK', 'Agent 評測', '證照', 'Claude Code'],
+    tags: ['Google Cloud', 'Professional Agentic Architect', 'AI Agent', 'ADK', 'Agent 評測', '證照', 'ROUGE', 'Ollama'],
     publishDate: '2026-11-13',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: 'Professional Agentic Architect 考試幾題、多久、多少錢？',
-        a: '官方認證頁寫的是 2 小時、50–60 題選擇題、報名費 200 美元（另計稅）、英文、線上或考場監考，效期 1 年，沒有報考資格限制。第三方 Beta 版備考文寫的約 80 題、3 小時，準備正式版以官方認證頁為準。',
+        a: '2026-12-23 官方認證頁寫的是 2 小時、50–60 題選擇題、報名費 200 美元（另計稅）、可選英文或日文、線上或考場監考，效期 1 年，沒有報考資格限制。第三方寫的約 80 題、3 小時是 Beta 版規格。',
       },
       {
         q: '只考選擇題就能拿到證照嗎？',
-        a: '不行。認證分兩部分：Pearson 監考的選擇題通過後，會在 CM Connect 收到通知，再到 Google Skills 考 PAA 專屬的實作 lab，在真的雲端環境裡建、測、除錯 agent。',
+        a: '不行。Pearson 監考的選擇題通過後，會在 CM Connect 收到通知，再到 Google Skills 考 PAA 專屬的實作 lab，在真的雲端環境裡建置、測試、除錯 agent。',
       },
       {
-        q: '考綱裡哪個範圍最重？',
-        a: '範圍 3「開發自訂 agent」約 33%，範圍 4「評測與部署 agent」約 22%，兩項加起來 55%。低程式碼工具的範圍 1 只佔約 13%。',
+        q: '考綱裡哪個範圍最重？12 月有改嗎？',
+        a: '範圍 3「開發自訂 agent」約 33%，範圍 4「評測與部署 agent」約 22%，合計 55%。我們把 2026-12-23 的 exam guide 跟 11 月版對照，5 段權重 13／17／33／22／15 和工具清單都沒變。',
       },
       {
         q: '考試範圍真的有 Claude Code 嗎？',
-        a: '有。官方 exam guide 2.1 寫「Configuring coding agents with MCP servers, custom skills, and access to tools (e.g., Antigravity and Claude Code on Google Cloud)」。',
+        a: '有。exam guide 2.1 寫的是「Antigravity and Claude Code on Google Cloud」，2026-12-23 重讀時仍在。',
       },
       {
-        q: 'ADK 的 agent 評測要怎麼開始？',
-        a: '把預期行為寫成 evalset JSON：每筆有使用者問題、預期 tool 呼叫與參數、預期回答，再用 test_config.json 設 tool_trajectory_avg_score 與 response_match_score 門檻，最後用 AgentEvaluator.evaluate 跑。分數低於門檻會丟 AssertionError，可以直接接進 CI。',
+        q: 'ADK 的 response_match_score 可以拿來檢查答案對不對嗎？',
+        a: '不適合檢查事實。它是 ROUGE-1 字詞重疊，我們實測中文回答把章節和百分比都答錯仍有 0.867 分（門檻 0.6，判 PASS），意思對但換句話說只有 0.370 分。數字、名稱這類事實要另外寫檢查，或用 LLM-as-judge。',
+      },
+      {
+        q: '本機小模型跑 ADK 評測會遇到什麼問題？',
+        a: '我們用 CPU 跑 hermes3 8B，12 個 case-run 只通過 4 個：2 次空回應而且沒呼叫 tool、3 次把工具回傳的小時數當百分比、3 次遇到不存在的章節就不呼叫 tool。把 tool 回傳的 key 改成 section_1_hours 之後，3 次數字都答對了。',
       },
     ],
     featured: false,
