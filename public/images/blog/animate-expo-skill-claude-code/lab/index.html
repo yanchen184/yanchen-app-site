@@ -1,0 +1,12 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 份 Expo App 手勢實驗台</title>
+<style>body{font:16px/1.7 system-ui,sans-serif;margin:0 auto;padding:20px;max-width:900px;color:#1c1c1e;background:#fff}h1{font-size:24px;line-height:1.35}.row{display:flex;flex-wrap:wrap;gap:24px}label{display:block;font-weight:600}select{font:inherit;padding:6px;margin:4px 0 8px;max-width:100%}iframe{width:360px;max-width:100%;height:640px;border:1px solid #c7c7cc;border-radius:20px}</style>
+<h1>12 份 Expo App 手勢實驗台</h1>
+<p>按「篩選」打開面板，再用不同速度往下撥。要看減少動態的差別，先在作業系統開啟「減少動態效果」，重新整理本頁，再比較同一份的原版與修正版。這是網頁版，沒有觸覺回饋。</p>
+<div class="row" id="r"></div>
+<script>
+const G={'沒裝 skill':['none__1','none__2','none__3'],'新版，不點名':['auto-new__1','auto-new__2','auto-new__3'],'新版，點名':['named-new__1','named-new__2','named-new__3'],'10 月版，點名':['named-old__1','named-old__2','named-old__3'],'補上 ReduceMotion.Never':['auto-new__2-fixed','auto-new__3-fixed','named-new__1-fixed','named-new__3-fixed']};
+for(const [i,first] of ['named-new__1','named-new__1-fixed'].entries()){const d=document.createElement('div'),s=document.createElement('select'),f=document.createElement('iframe'),l=document.createElement('label');
+l.textContent=i?'右邊':'左邊';s.id='s'+i;l.htmlFor=s.id;f.title=l.textContent+'的 App';
+for(const g in G){const o=document.createElement('optgroup');o.label=g;for(const n of G[g])o.append(new Option(n,n,false,n===first));s.append(o)}
+s.onchange=()=>f.src='app.html?app='+s.value;s.onchange();d.append(l,s,document.createElement('br'),f);document.getElementById('r').append(d)}
+</script></html>

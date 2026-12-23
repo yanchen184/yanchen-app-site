@@ -3568,140 +3568,93 @@ const posts = [
   },
   {
     slug: 'apple-design-skill-claude-code',
-    title: 'apple-design skill 實測：17 節 Apple 動效規範，點名最保險',
+    title: '我們測了 25 份 AI 寫的拖曳面板，17 份打開就可能跑掉',
     metaDescription:
-      'apple-design 是 Emil Kowalski 開源的 Claude Code skill，把 WWDC 動效原則寫成 17 節規範。我用同一個 bottom sheet 實測差異，附安裝指令與不觸發的坑。',
+      '同一句需求做 25 份 bottom sheet，在 Chromium、Firefox、WebKit 逐份量測。17 份用 dialog 的都有捲動缺陷，附一行 CSS 修法、實測影像與原始數據。',
     excerpt:
-      'apple-design 是 Emil Kowalski（Linear、前 Vercel）收在 MIT 授權 emilkowalski/skills 裡的 AI agent skill，把 Apple WWDC 的動效、手勢與材質原則改寫成 17 節給網頁用的規範。repo 有 47.8k stars（15 支 skill 共用）；我實測點名使用時，Claude Code 寫的 bottom sheet 多了彈簧、動量投射與橡皮筋——但沒點名時 3 次只觸發 1 次。',
+      '我們讓 Claude Code 寫了 25 份往下拖曳關閉的面板，再用腳本在三個瀏覽器引擎裡打開、拖曳、快甩。用 dialog 的 17 份全部有同一個捲動缺陷，只測 Chrome 會漏掉 7 份。文中有一行 CSS 修法、可重現的示範頁，以及 apple-design skill 對手感的實際幫助。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'apple-design', 'Emil Kowalski', '動效設計', 'WWDC'],
     publishDate: '2026-10-20',
-    faqItems: [
-      {
-        q: 'apple-design skill 是 Apple 官方出的嗎？',
-        a: '不是。它是 Emil Kowalski 個人開源的 skill，內容整理自 Apple 公開的 WWDC 設計演講，主軸是 2018 年的 Designing Fluid Interfaces，授權是 MIT。',
-      },
-      {
-        q: '47.8k stars 是 apple-design 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，emilkowalski/skills 裡有 15 支 skill，47.8k 是整套共用的數字。',
-      },
-      {
-        q: '裝了之後一定會自動被用上嗎？',
-        a: '不一定。我用同一句寫 bottom sheet 的需求、沒點名 skill 跑了 3 次，只有 1 次自動載入。想穩定生效就在需求前面打 /apple-design。',
-      },
-      {
-        q: '可以拿來寫 iOS 或 SwiftUI 嗎？',
-        a: '它是翻譯給網頁的版本，範例都是 CSS、Pointer Events 和 JavaScript。寫原生 App 可以看同 repo 的 write-swift 與 mobile-native。',
-      },
-      {
-        q: '跟 dickwu/apple-design-skill 差在哪？',
-        a: 'emilkowalski 這支專注網頁上的動效、手勢與材質，適合寫互動元件；dickwu 那支是跨平台的 Human Interface Guidelines 審查，適合檢查介面合不合 Apple 規範。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: 'dialog 打開後面板為什麼會被往上推？', a: '瀏覽器把焦點移進面板時，會捲動設了 overflow: hidden 的 dialog。改成 overflow: clip 就不能被捲動，我們的 25 份在三個引擎都恢復正常。' },
+      { q: '只用 Chrome 測手勢面板夠嗎？', a: '不夠。同一批 25 份，Chromium 有 10 份出事，WebKit 有 17 份，只測 Chrome 會漏掉 7 份。' },
+      { q: 'apple-design skill 值得裝嗎？', a: '常做拖曳面板就值得。約 155ms 下滑 60px 時，不點名組 50 次關閉 41 次，沒裝的 25 次都沒關；成本從 0.084 升到 0.145 美元。' },
+      { q: '裝了 skill 還要自己測什麼？', a: '跨瀏覽器的捲動與焦點。skill 沒有提到 dialog 的捲動缺陷，裝了仍然會發生。' },
+    ],
   },
   {
     slug: 'emil-design-eng-skill-claude-code',
-    title: 'emil-design-eng skill 實測：674 行規範，差異全在動態',
+    title: '36 份 AI 下拉選單逐格量測：差距在關閉，三行 CSS 就能補',
     metaDescription:
-      'emil-design-eng 是 Emil Kowalski 最長的 Claude Code skill，674 行講 easing、時長與何時不要動畫。我用同一個下拉選單實測差異，附安裝、點名與 token 成本。',
+      '用 Playwright 逐格量 36 份下拉選單的透明度。點名 emil-design-eng 後關閉從 108ms 降到 54.5ms，打開幾乎沒差。附放慢 8 倍影片與可直接抄的 CSS。',
     excerpt:
-      'emil-design-eng 是 Emil Kowalski 收在 MIT 授權 emilkowalski/skills 裡最長的一支 skill（674 行），把他對 easing、動畫時長、何時不該動畫與 UI 細節的判斷寫給 AI agent 看。我實測同一個下拉選單，點名後開啟 102ms 就接近不透明、關閉比開啟快，截圖卻幾乎一樣——而且不點名 3 次只觸發 1 次，載入一次約多 9.9k tokens。',
+      '同一個下拉選單做 36 遍，再逐格讀透明度和縮放：打開動畫幾乎一樣，關閉從 108ms 降到 54.5ms。關得快的那份時間設定反而比較長，差別在曲線。文中有放慢 8 倍的對照影片、三行可以直接抄的 CSS，以及新舊模型的比較，讓你判斷要不要裝 skill。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'emil-design-eng', 'Emil Kowalski', '動效設計', 'easing'],
     publishDate: '2026-10-21',
-    faqItems: [
-      {
-        q: 'emil-design-eng 跟 apple-design 要裝哪一支？',
-        a: '寫拖曳、可甩動的面板選 apple-design，它有動量投射與橡皮筋公式；一般網頁元件的開關動畫、審查 CSS 的時長與曲線選 emil-design-eng。兩支不撞名，可以都裝，但同時載入會多吃 context。',
-      },
-      {
-        q: '48k stars 是 emil-design-eng 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，2026-10-21 查詢 emilkowalski/skills 是 48,159 stars，由 repo 內 15 支 skill 共用。',
-      },
-      {
-        q: '裝了之後會自動被用上嗎？',
-        a: '不一定。它沒有 disable-model-invocation，但 description 沒寫使用情境。我同一句下拉選單需求不點名跑 3 次，只有 1 次自動載入；要穩定生效就在需求前面打 /emil-design-eng。',
-      },
-      {
-        q: '單獨打 /emil-design-eng 為什麼只回一句話？',
-        a: 'skill 規定在沒有具體問題時只回固定的一句招呼，不主動給建議。把需求接在同一行，例如「/emil-design-eng 審查這個 dropdown 的動畫」，它才會開始做事。',
-      },
-      {
-        q: '載入 emil-design-eng 要多少 token？',
-        a: '我從 stream-json 量到，點名後第一個請求的 input tokens 從 25,360 增加到 35,313，約多 9.9k；只是裝著沒載入時，description 約佔 59 tokens。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: '為什麼 130ms 的動畫看起來比 120ms 快？', a: '因為曲線不同。cubic-bezier(0.23, 1, 0.32, 1) 一開始就走掉大半，46ms 時透明度剩 0.11；內建 ease-out 同一刻還有 0.45。' },
+      { q: '新模型還需要 emil-design-eng 嗎？', a: '需要的程度變低。沒裝 skill 時，Sonnet 5.5 的 6 份按鈕都沒有按下回饋，Sonnet 5.6 的 6 份全有。剩下最明顯的差別是關閉速度。' },
+      { q: '不裝 skill 可以得到同樣效果嗎？', a: '只要關閉更俐落，抄文中的三行 CSS 就可以，省下 0.118 對 0.063 美元的成本差。' },
+      { q: '怎麼量下拉選單的動畫速度？', a: '用 Playwright 開關選單，在 requestAnimationFrame 裡逐格記錄透明度與縮放，文中附完整腳本與原始數據。' },
+    ],
   },
-  { slug:'animation-vocabulary-skill-claude-code', title:'animation-vocabulary skill 實測：91 個動畫術語，問名字才觸發', metaDescription:'animation-vocabulary 把模糊動畫描述反查成 91 個標準術語。24 次 claude -p 對照：問「叫什麼」全觸發、Pop in 三次一致，只描述則 0/3；附安裝與點名法。', excerpt:'animation-vocabulary 是 Emil Kowalski 的反查型 skill，用 91 個術語把「彈一下」翻成 Pop in 這類標準詞。24 次 claude -p 對照中，問名稱的題目全部自動觸發，只描述感覺則 0/3——要穩就直接點名。', category:'AI 工具', tags:['Claude Code','Claude Code Skill','animation-vocabulary','Emil Kowalski','動效設計','動畫術語'], publishDate:'2026-10-21', faqItems:[{q:'animation-vocabulary 會不會自己寫動畫程式碼？',a:'不會。description 明寫只負責命名、不負責設計或實作，實測中它只回傳術語、定義與近似詞，沒有產生程式碼。'},{q:'用中文問 animation-vocabulary 有用嗎？',a:'有用。24 次實驗全部用中文 prompt，問名稱的題目都正確觸發；只是術語與定義維持英文，中文說明由模型另外補。'},{q:'一定要裝整個 emilkowalski/skills 嗎？',a:'不用。npx skills@latest add emilkowalski/skills --skill animation-vocabulary 只裝這一支；它只有一個 SKILL.md，手動複製到 .claude/skills/animation-vocabulary/ 也可以。'},{q:'為什麼說「彈一下」animation-vocabulary 沒反應？',a:'只描述感覺時模型會當成實作需求，實測 3 次都沒呼叫 Skill 工具。句子裡加上「這叫什麼」，或直接打 /animation-vocabulary 點名就會觸發。'}], featured:false },
+  {
+    slug: 'animation-vocabulary-skill-claude-code',
+    title: '91 個動畫術語中文速查頁：每個都能播，還測了 AI 認得幾個',
+    metaDescription:
+      '91 個動畫術語做成可搜尋的中文速查頁，每個都有動態示範。我們也測了 AI 認得幾個：Sonnet 5.6 每輪答對 87 到 88 個，Haiku 5.5 會整批錯位。',
+    excerpt:
+      '想要「彈一下」的感覺，卻不知道那叫 Pop in？我們把 91 個動畫術語做成中文速查頁，每個都能直接播放，用白話就能搜尋。也實測了 AI 認得幾個：Sonnet 5.6 不裝 skill 每輪答對 87 到 88 個，Haiku 5.5 會漏一題後整批錯位。文中有原始答案。',
+    category: 'AI 工具',
+    tags: ['Claude Code', 'Claude Code Skill', 'animation-vocabulary', 'Emil Kowalski', '動效設計', '動畫術語'],
+    publishDate: '2026-10-21',
+    featured: false,
+    faqItems: [
+      { q: '「彈一下」的動畫英文叫什麼？', a: 'Pop in：元素從小放大並稍微超過原尺寸再回來。速查頁可以用中文直接搜尋並看示範。' },
+      { q: '需要裝 animation-vocabulary skill 嗎？', a: '用 Sonnet 可以不裝。24 題中文描述跑 8 輪，不裝也是 192 題全對。' },
+      { q: '為什麼小模型一次答很多題會錯一大片？', a: 'Haiku 5.5 常漏掉一題，後面的答案全部往前移。分成小批，並要求答案附上題號，比較容易發現。' },
+      { q: '怎麼問才會啟動這支 skill？', a: '加上「這種效果叫什麼」，15 次都啟動；只描述感覺是 15 次裡 9 次。' },
+    ],
+  },
   {
     slug: 'animate-skill-claude-code',
-    title: 'animate skill 實測：4 次都拒絕替 Ctrl+K 加動畫',
+    title: '叫 AI 加動畫 94 次：Ctrl+K 該不該動，它常常判斷錯',
     metaDescription:
-      'animate 是 Emil Kowalski 開源的 Claude Code skill，用 7 步決定動畫該不該做、怎麼做。我用同一句需求對照有無 skill 跑 7 次，附安裝指令與 Git Bash 點名的坑。',
+      '7 種元件、94 次實驗逐格量。Ctrl+K 命令面板沒裝 skill 10 次都加 150ms 動畫，點名 animate 有 8 次不加。附判斷原則、event.detail 寫法與檢查程式。',
     excerpt:
-      'animate 是 Emil Kowalski 在 2026 年 8 月放進 emilkowalski/skills（MIT）的 Claude Code skill，用一份 SKILL.md 加 14 份元件食譜，把「加個動畫」拆成先問該不該動、再挑工具與曲線的 7 步流程。同一句需求實測，沒裝 skill 的 3 次都替 Ctrl+K 面板加了動畫、1 次還弄壞，有 skill 的 4 次全部拒絕，下拉選單也統一用 0.95 縮放與同一條曲線——它最有價值的是會說「這不該動」。',
+      '我們叫 Claude Code 替 7 種元件加動畫，跑了 94 次再逐格量。Ctrl+K 命令面板這種一天用上百次的操作，沒裝 skill 時 10 次都加了動畫，點名 animate 後有 8 次不加。文中有哪些操作不該動的判斷表、滑鼠有動畫而鍵盤立即開的寫法，和自動檢查程式。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animate', 'Emil Kowalski', '動效設計', 'CSS 動畫'],
     publishDate: '2026-10-21',
-    faqItems: [
-      {
-        q: 'animate skill 是什麼？',
-        a: 'animate 是 Emil Kowalski 開源在 emilkowalski/skills（MIT）裡的 Claude Code skill，專門從零實作動畫。它要求依序回答 7 個問題：該不該動、目的、工具、屬性、曲線與時長、中斷與退場、減少動態效果，前兩步沒過就不寫程式碼。',
-      },
-      {
-        q: 'animate 為什麼會拒絕替命令面板加動畫？',
-        a: 'skill 第 1 步依觸發頻率分級，一天 100 次以上的動作（鍵盤快捷鍵、命令面板開關）規定不加動畫，並以 Raycast 為例。實測 4 次有 skill 的執行都拒絕替 Ctrl+K 面板加動畫，改建議瞬間開關或靜態提示。',
-      },
-      {
-        q: '裝了 animate 不點名也會自動觸發嗎？',
-        a: '它沒有設 disable-model-invocation，模型可以自己載入。我用「加開關動畫」的需求沒點名跑 3 次，3 次都自動載入，但樣本小；想穩定的話在需求前加 /animate。',
-      },
-      {
-        q: '怎麼安裝 animate skill？',
-        a: '執行 npx skills@latest add emilkowalski/skills --skill animate。不想回答互動問題可加 --agent claude-code --copy -y，會產生 .claude/skills/animate/ 底下的 SKILL.md 與 RECIPES.md，以及 skills-lock.json。',
-      },
-      {
-        q: '在 Git Bash 用 claude -p "/animate" 為什麼沒反應？',
-        a: 'Git Bash（MSYS）會把開頭的 /animate 當成路徑改寫成 C:/Program Files/Git/animate，模型收到的就不是 slash 指令。在指令前加 MSYS_NO_PATHCONV=1，或改用 PowerShell、互動式 Claude Code 就正常。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: 'Ctrl+K 命令面板該不該有動畫？', a: '不該。它由鍵盤觸發，而且一天會用很多次，150ms 的動畫每次都要等。直接顯示就好。' },
+      { q: '怎麼讓滑鼠點擊有動畫、鍵盤操作沒有？', a: '在 click 事件讀 event.detail，鍵盤觸發時是 0，就跳過動畫。文中有完整程式碼。' },
+      { q: '裝了 animate skill 就一定會守規則嗎？', a: '不一定。鍵盤選取列表這一題，Sonnet 5.6 點名 10 次只有 5 次做到不滑動，要另外寫驗收測試。' },
+      { q: '一次多花多少錢？', a: '有 skill 約 0.08 到 0.11 美元，沒裝約 0.05 到 0.07 美元。' },
+    ],
   },
   {
     slug: 'animate-expo-skill-claude-code',
-    title: 'animate-expo skill 實測：5 組對照，點名版拒做分頁滑動',
+    title: '12 份 AI 寫的 Expo App 實測：寫了減少動態，5 份還是直接跳',
     metaDescription:
-      'animate-expo skill 實測：同一句 Expo 需求跑 5 組 Claude Code，沒裝 skill 的 spring、慣性投射、減少動態都是 0，點名版還直接拒做分頁滑動。附安裝指令與限制。',
+      '12 份 Expo App 全過型別檢查，跑起來才發現 9 份有寫減少動態、只有 4 份真的淡入。附 Reanimated 的一個參數修法、輕撥關閉公式與可操作的實驗台。',
     excerpt:
-      'animate-expo 是 Emil Kowalski 寫給 AI 的 Expo 動效規範，管手勢、sheet 與觸覺回饋。同一句需求跑 5 組 Claude Code，裝了的 3 組都用上 spring 與減少動態，沒裝的 2 組是 0，點名版還拒做分頁滑動。',
+      '12 份 AI 寫的 Expo App 全部通過型別檢查，我們再用不同速度撥動面板、打開減少動態逐格記錄。9 份寫了減少動態的處理，實際只有 4 份會淡入淡出，補一個 Reanimated 參數就修好。文中有輕撥關閉的公式、144 次拖曳數據，和 12 份都能自己操作的實驗台。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animate-expo', 'Emil Kowalski', 'Expo', 'React Native'],
     publishDate: '2026-10-21',
-    faqItems: [
-      {
-        q: 'animate-expo 和 animate 差在哪？',
-        a: 'animate 管網頁動畫（CSS、WAAPI、Motion），animate-expo 管 React Native／Expo（Reanimated、Gesture Handler、Expo Router、expo-haptics）。animate 的 SKILL.md 自己寫明 React Native 交給 animate-expo。',
-      },
-      {
-        q: '48k stars 是 animate-expo 一支的嗎？',
-        a: '不是。2026-10-21 查到 emilkowalski/skills 有 48,157 stars，GitHub 只能對整個 repo 加星，這是 15 支 skill 共用的數字。',
-      },
-      {
-        q: '裝了之後不點名會自動用上嗎？',
-        a: '我用一句 Expo 需求沒點名跑了 2 次，2 次都在第一步自己載入。它沒有設 disable-model-invocation，模型可以自己判斷要不要用。樣本很小，想穩定生效還是在需求前面打 /animate-expo。',
-      },
-      {
-        q: '只打 /animate-expo 為什麼只回一句話？',
-        a: 'SKILL.md 規定被叫出來時如果沒有具體問題，只回一句英文開場白。要把需求接在 /animate-expo 後面一起打。',
-      },
-      {
-        q: '實測的動畫手感有比較好嗎？',
-        a: '我只跑了 npx tsc --noEmit 型別檢查，只做程式碼層比對、未在裝置上執行。skill 自己規定手感只能在 release build、最慢的支援機型上判斷。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: 'Reanimated 開啟減少動態後，淡入為什麼不會播？', a: '動畫預設是 ReduceMotion.System，系統開啟減少動態時會停用，包含透明度動畫。保留的淡入要加上 reduceMotion: ReduceMotion.Never。' },
+      { q: '位移動畫也可以加 ReduceMotion.Never 嗎？', a: '不可以。那等於無視使用者的設定，只用在透明度或顏色這類不移動的變化。' },
+      { q: '為什麼輕撥面板會彈回去？', a: '因為只看固定的距離或速度門檻。用速度推算停下的位置再判斷，每秒 400px 的輕撥，有 skill 的 27 次有 24 次關閉，沒裝的 9 次都沒關。' },
+      { q: '這些結果在 iPhone 和 Android 實機驗過嗎？', a: '沒有。我們在 Chromium 跑 Expo 網頁版，實機手感、觸覺回饋與原生幀率都還沒驗證。' },
+    ],
   },
   {
     slug: 'find-animation-opportunities-skill-claude-code',
@@ -3805,37 +3758,21 @@ const posts = [
   },
   {
     slug: 'animation-performance-skill-claude-code',
-    title: 'animation-performance skill 實測：抓的問題沒變多，排序變準',
+    title: '10 種動畫效能問題逐項實測：AI 全找到，嚴重程度卻排錯',
     metaDescription:
-      'animation-performance 是 Emil Kowalski 的 Claude Code skill，專抓動畫掉幀。我做有無 skill 對照與 Playwright 量測，附安裝指令與 layout 歸零幀率卻沒變的原因。',
+      '我們做了埋有 10 種動畫效能問題的頁面，逐項量幀率。全修後 19 回到 151 FPS，骨架屏最傷，改用 transform 反而更慢。附可切換的實驗台與量測腳本。',
     excerpt:
-      'animation-performance 是 Emil Kowalski 以 MIT 開源的 Claude Code skill，專門診斷網頁動畫為什麼掉幀，裝了會自動觸發。我實測有無 skill 的審查，問題清單差不多，但有 skill 的 4 次都把動 width 的進度條排第 1；改成 scaleX 後 layout 從約 250 次降到 0——桌機幀率卻沒變，要實機錄影才算數。',
+      '我們在一個頁面埋了 10 種動畫效能問題，讓 AI 審查 12 次，再用瀏覽器逐項量幀率。AI 每次都找齊，嚴重程度卻跟實測對不上。最傷的是骨架屏動畫，教科書建議的 transform 改法在 240 份時反而更慢。文中有可切換的實驗台、修法和自己量的方法。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animation-performance', 'Emil Kowalski', '動畫效能', '前端效能'],
     publishDate: '2026-10-21',
-    faqItems: [
-      {
-        q: 'animation-performance skill 會自動觸發嗎？',
-        a: '會。它的 frontmatter 沒有 disable-model-invocation，我用一句「審查動畫效能」的需求、沒點名跑了 3 次，3 次都自動載入。需求裡沒有效能、卡頓、掉幀這類字時，建議在前面打 /animation-performance 點名。',
-      },
-      {
-        q: '48k stars 是 animation-performance 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，emilkowalski/skills 裡有 15 支 skill，2026-10-21 查到的 48,162 stars 是整套共用的數字。',
-      },
-      {
-        q: '它會幫我量 fps 或錄 Performance 嗎？',
-        a: '不會。它在 Claude Code 裡是讀程式碼做靜態審查，報告會標出哪些是從程式碼確認、哪些需要實機錄影。實際量測要自己用 DevTools Performance 面板或 Playwright 腳本做。',
-      },
-      {
-        q: '把 width 動畫改成 transform: scaleX 一定會變順嗎？',
-        a: '不一定看得出來。我在正式文章頁量到 layout 從約 250 次降到 0，但桌機上平均幀間隔兩版都在 17ms 左右。SKILL.md 也寫明 layout 動畫不一定會掉幀，改 scaleX 的理由是在慢裝置上不會退步。',
-      },
-      {
-        q: '它跟 animate、review-animations 差在哪？',
-        a: 'animation-performance 只回答每一幀能不能在 16.7ms 內畫完；easing、時長與要不要動畫歸 animate；整體審查動效、包括動畫該不該存在歸 review-animations，而且 review-animations 要點名才會用。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: '骨架屏動畫怎麼寫才不卡？', a: '數量多時，讓整個列表共用一個 opacity 呼吸動畫。240 份各自用 transform 流光，圖層從 9 增加到 73，閒置只剩 17 FPS。' },
+      { q: 'Lighthouse 分數高就代表動畫順嗎？', a: '不代表。我們 19 FPS 的測試頁跑 3 次，效能分數是 92、100、100。要用 DevTools 或腳本量幀率。' },
+      { q: 'AI 可以審查動畫效能嗎？', a: '找問題可以，12 次都找齊 10 個，沒有誤報。先修哪個要靠量測，審查排第 8 的 box-shadow 會把幀率拖到 62 FPS。' },
+      { q: '需要裝 animation-performance skill 嗎？', a: '用 Sonnet 5.6 可以不裝。找到的問題數相同，成本是 0.112 對 0.081 美元。' },
+    ],
   },
   {
     slug: 'mobile-native-skill-claude-code',
@@ -3933,37 +3870,21 @@ const posts = [
   },
   {
     slug: 'ask-sonner-skill-claude-code',
-    title: 'ask-sonner skill 實測：Sonner 作者的指南，有 1 個 API 不存在',
+    title: '過期的 AI skill 讓 5 份程式壞掉 3 份：sonner 設定逐條實測',
     metaDescription:
-      'ask-sonner 是 Sonner 作者 Emil Kowalski 寫的 Claude Code skill。我用 5 組 claude -p 對照實測，找出它跟 Sonner 2.0.8 對不上的 API，附安裝與點名方式。',
+      '舊版 ask-sonner 讓 5 份上傳頁有 3 份 build 失敗。我們把 sonner 2.0.8 的 79 條型別、39 條行為寫成測試，附設定速查表與檢查 skill 是否過期的方法。',
     excerpt:
-      'ask-sonner 是 Sonner 作者 Emil Kowalski 寫的 skill，教 AI 設定與排查 React toast。它教的 getActiveToasts() 不在 Sonner 2.0.8 公開 API，5 組實測唯一編譯失敗的就是照抄那組，用時要叫 AI 跑 tsc。',
+      '教 AI 用套件的 skill 自己寫錯了怎麼辦？我們讓 Claude Code 做了 20 份上傳頁，用舊版 ask-sonner 的 5 份有 3 份 build 失敗，原因是文件寫了不存在的 API。我們再把 sonner 2.0.8 的設定逐條寫成測試，整理成速查表，並附上檢查 skill 有沒有過期的方法。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'ask-sonner', 'Sonner', 'Emil Kowalski', 'React', 'Toast'],
     publishDate: '2026-10-21',
-    faqItems: [
-      {
-        q: 'ask-sonner 是 Sonner 官方出的嗎？',
-        a: '是作者本人寫的。Sonner 和 ask-sonner 都是 Emil Kowalski 的作品，Sonner 的 README 安裝段落也推薦用 /ask-sonner 來設定。skill 收在 emilkowalski/skills，授權是 MIT。',
-      },
-      {
-        q: '48k stars 是 ask-sonner 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，emilkowalski/skills 裡有 15 支 skill，2026-10-21 查到的 48,159 stars 是整套共用的數字。',
-      },
-      {
-        q: 'skill 裡寫的 toast.getActiveToasts() 能用嗎？',
-        a: '在 Sonner 2.0.8 不能用。公開的是 toast.getToasts() 和 toast.getHistory()，getActiveToasts 只是內部方法。照寫 TypeScript 會報 TS2339，跳過型別檢查則執行時丟出 is not a function。官方文件也寫錯了同一處。',
-      },
-      {
-        q: '裝了之後一定會自動被用上嗎？',
-        a: '不一定。我用同一句需求、沒點名跑了 2 次，只有 1 次載入 skill。要穩定生效就在需求前面打 /ask-sonner，並且把需求接在同一行，只打指令它只會回一句待命訊息。',
-      },
-      {
-        q: '沒用 Sonner 的專案需要裝嗎？',
-        a: '不需要。它只講 Sonner 的設定、樣式和疑難排解，不是通用的 toast 設計指南。還在挑元件函式庫的話，可以先看同 repo 的 pick-ui-library。',
-      },
-    ],
     featured: false,
+    faqItems: [
+      { q: 'toast.getActiveToasts() 存在嗎？', a: 'sonner 2.0.8 沒有這個方法，使用會出現 TS2339 錯誤。這是舊版 ask-sonner 文件的錯誤，新版已修正。' },
+      { q: 'toastOptions 可以設定 position 或 icon 嗎？', a: '不行，型別會報錯。position 要設在 Toaster 或單則 toast 上，速查表列出全部不能放的選項。' },
+      { q: 'ask-sonner 需要裝嗎？', a: '用 Sonnet 5.6 可以不裝，沒裝的 5 份全部 build 成功。已經裝過舊版的人要重裝或移除。' },
+      { q: '怎麼知道手上的 skill 有沒有過期？', a: '比對來源 repo 的最新 commit，再拿產出的程式跑型別檢查與 build。' },
+    ],
   },
   {
     slug: 'write-swift-skill-claude-code',

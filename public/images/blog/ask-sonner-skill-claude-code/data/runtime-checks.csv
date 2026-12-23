@@ -1,0 +1,40 @@
+主張,實測
+offset 預設 24px,"[24, 24]"
+mobileOffset 預設 16px（寬 599）,"[16, 16]"
+mobileOffset 門檻：寬 600 時,"[16, 16]"
+visibleToasts 預設 3,"{""看得到"": 3, ""實際數"": 5}"
+gap 預設 14（展開後）,14.0
+hotkey 預設 Alt+T 會展開並聚焦,"[""OL"", ""true""]"
+duration 預設 4000ms,4022
+duration: Infinity 不關閉（等 6 秒）,1
+containerAriaLabel 預設 Notifications,"""Notifications alt+T"""
+dir 預設跟隨文件方向（html dir=rtl）,"""rtl"""
+theme 預設 light，不跟系統（系統為深色）,"""light"""
+"theme=""system"" 會跟系統（系統為深色）","""dark"""
+success 預設不上色,"""rgb(255, 255, 255)"""
+richColors 會上色,"""rgb(236, 253, 243)"""
+toast 的 position 預設 bottom-right（Toaster 設 top-left）,"""top-left"""
+dismissible:false 時使用者關不掉,"{""滑動後"": 1, ""關閉鈕數"": 1, ""按關閉鈕後"": 1, ""toast.dismiss() 後"": 0}"
+icon:null 拿掉預設圖示,0
+Toaster icons 設 null 拿掉圖示,0
+action 點了會關；preventDefault 不關,"{""一般"": 0, ""preventDefault"": 1}"
+cancel 點了會關；preventDefault 有沒有用,"{""一般"": 0, ""preventDefault"": 0}"
+同 id 再呼叫是更新，沒傳的欄位保留,"{""數量"": 1, ""型別"": ""success"", ""文字"": ""b\nD""}"
+loading 改 success 後會自動關,0
+testId 產生 data-testid,1
+多 Toaster：有 id 的只收指定給它的,"{""未指定"": 1, ""再加一則指定後"": 2, ""位置"": [""b:top"", ""a:bottom""]}"
+兩個無 id 的 Toaster 會重複顯示,2
+onDismiss：關閉鈕、滑動、dismiss()、action、cancel 各觸發幾次,"{""關閉鈕"": ""onDismiss"", ""滑動"": ""onDismiss"", ""toast.dismiss(id)"": ""onDismiss"", ""toast.dismiss() 全部"": ""onDismiss"", ""action"": ""不觸發"", ""cancel"": ""不觸發""}"
+onAutoClose 逾時觸發，onDismiss 不觸發,"""onAutoClose"""
+getToasts 只含未關閉的；getHistory 含已關閉的,"{""getToasts"": 1, ""getHistory"": 2, ""useSonner"": 1}"
+getToasts 會不會扣掉自動逾時的,"{""getToasts"": 0, ""畫面"": 0, ""useSonner"": 0}"
+超過 3 則時 getToasts 回報幾則,"{""getToasts"": 5, ""useSonner"": 5, ""看得到"": 3}"
+getActiveToasts 執行期是否存在,"""undefined"""
+標題／描述可傳函式,2
+classNames 不加 !important 蓋不過預設,"""rgb(255, 255, 255)"""
+classNames 加 !important 蓋得過,"""rgb(1, 2, 3)"""
+unstyled 時不需 !important,"""rgb(1, 2, 3)"""
+promise 可傳函式，success 收到結果；error 可傳物件,"[""壞了\nD"", ""ok7""]"
+promise 不 settle 就一直 loading（等 6 秒）,"""loading"""
+toastOptions 放 position／icon／description／dismissible／action（型別不允許）,"{""position"": ""bottom-right"", ""dismissible"": ""true"", ""invert"": null, ""testId"": null, ""文字"": ""a""}"
+toastOptions 放 duration／className／closeButton（型別允許）,"[""rgb(1, 2, 3)"", 1, 0]"

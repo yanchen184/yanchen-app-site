@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>動畫術語速查：91 個詞，看得到動作｜yanchen.app</title>
+<meta name="description" content="用平常的說法搜尋動畫術語，按一下就能看到它怎麼動。91 個詞、12 類，附英文名、中文說法與示範。">
+<style>
+:root { color-scheme: light dark; --bg:#f6f6f4; --card:#fff; --ink:#1c1c1a; --sub:#5d5d58; --line:#deded9; --acc:#c2410c; --stage:#efeeea; --out:cubic-bezier(.23,1,.32,1); font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif; }
+@media (prefers-color-scheme:dark){ :root{ --bg:#161615; --card:#20201e; --ink:#f0efeb; --sub:#a9a8a1; --line:#383733; --acc:#fb923c; --stage:#2a2926; } }
+* { box-sizing:border-box; } body { margin:0; background:var(--bg); color:var(--ink); }
+.wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+header.wrap { padding-top:44px; } h1 { margin:0 0 8px; font-size:clamp(1.8rem,4.5vw,2.8rem); line-height:1.15; letter-spacing:-.02em; }
+header p { max-width:62ch; margin:0; color:var(--sub); } a { color:var(--acc); }
+.bar { position:sticky; top:0; z-index:5; margin-top:24px; padding:12px 0; background:color-mix(in srgb,var(--bg) 86%,transparent); backdrop-filter:blur(14px) saturate(160%); }
+.bar .wrap { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+input[type=search],select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; min-height:44px; }
+input[type=search] { flex:1 1 280px; min-width:0; } #n { color:var(--sub); font-variant-numeric:tabular-nums; }
+h2 { margin:36px 0 14px; font-size:1.25rem; line-height:1.3; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); gap:14px; }
+.card { display:flex; flex-direction:column; background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+.stage { position:relative; height:120px; background:var(--stage); overflow:hidden; display:grid; place-items:center; touch-action:pan-y; user-select:none; }
+.body { padding:12px 14px 14px; display:flex; flex-direction:column; gap:6px; flex:1; }
+h3 { margin:0; font-size:1rem; line-height:1.35; } h3 small { display:block; font-weight:500; color:var(--sub); font-size:.88rem; }
+.body p { margin:0; font-size:.92rem; } .say { color:var(--sub); }
+.row { display:flex; gap:8px; margin-top:auto; padding-top:8px; }
+button { font:inherit; font-size:.88rem; min-height:36px; padding:4px 14px; color:inherit; background:transparent; border:1px solid var(--line); border-radius:8px; cursor:pointer; transition:transform 120ms var(--out); }
+button:active { transform:scale(.97); } :focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+@media (hover:hover){ button:hover { border-color:var(--ink); } }
+@media (prefers-reduced-transparency:reduce){ .bar { background:var(--bg); backdrop-filter:none; } }
+@media (prefers-contrast:more){ :root { --sub:var(--ink); --line:currentColor; } .bar { background:var(--bg); backdrop-filter:none; } }
+footer { margin:48px auto; color:var(--sub); font-size:.9rem; } [hidden]{ display:none!important; }
+.b { width:46px; height:46px; border-radius:10px; background:var(--acc); } .c { border-radius:50%; } .g { background:var(--sub); }
+.r { display:flex; gap:8px; align-items:center; } .r .b { width:26px; height:26px; border-radius:7px; } .abs { position:absolute; }
+.t { font-size:1.35rem; font-weight:650; } .tab { font-variant-numeric:tabular-nums; } .lb { position:absolute; left:10px; bottom:6px; font-size:.75rem; color:var(--sub); }
+.col { display:grid; gap:10px; width:80%; } .col .b { width:22px; height:22px; border-radius:6px; }
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>動畫術語速查</h1>
+<p>叫不出名字也沒關係：用平常的說法搜尋，例如「從按鈕長出來」「一個接一個」。按「播放」看它怎麼動，按「複製」拿去跟 AI 或工程師溝通。</p>
+</header>
+<div class="bar"><div class="wrap"><input id="q" type="search" placeholder="例如：拉過頭會彈回來" aria-label="搜尋術語或描述"><select id="cat" aria-label="分類"><option value="">全部分類</option></select><span id="n" role="status"></span></div></div>
+<main class="wrap" id="main"></main>
+<footer class="wrap">91 個英文術語與分類取自 <a href="https://github.com/emilkowalski/skills/blob/main/skills/animation-vocabulary/SKILL.md">emilkowalski/skills 的 animation-vocabulary</a>（MIT，2026-12-24 版本 82d613b）；中文說法、口語描述與示範由 yanchen.app 製作。實驗過程見<a href="https://yanchen.app/blog/animation-vocabulary-skill-claude-code/">這篇研究</a>。</footer>
+<script>
+const OUT='cubic-bezier(.23,1,.32,1)',IO='cubic-bezier(.77,0,.175,1)';
+const box=(c='',s='')=>`<div class="b ${c}" style="${s}"></div>`;
+const row=(n,c='')=>`<div class="r">${Array.from({length:n},()=>box(c)).join('')}</div>`;
+const an=(e,k,o={})=>e&&e.animate(k,{duration:600,easing:OUT,fill:'both',...o});
+const $=(s,q='.b')=>s.querySelector(q),$$=(s,q='.b')=>[...s.querySelectorAll(q)];
+const spring=(z=.35,w=14)=>`linear(${Array.from({length:41},(_,i)=>{const t=i/40*1.1,d=w*Math.sqrt(1-z*z);return (1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))).toFixed(3)}).join(',')},1)`;
+const mv=(x=70)=>[{transform:`translateX(-${x}px)`},{transform:`translateX(${x}px)`}];
+const one=(k,o,c,st)=>s=>{s.innerHTML=box(c,st);an($(s),k,o)};
+const two=(la,oa,lb,ob,k)=>s=>{s.innerHTML=`<div class="col">${box('','')}${box('g','')}</div><span class="lb">上：${la}　下：${lb}</span>`;const w=s.clientWidth*.8-22,[a,b]=$$(s);const kk=k||[{transform:'none'},{transform:`translateX(${w}px)`}];an(a,kk,{duration:1000,...oa});an(b,kk,{duration:1000,...ob})};
+const drag=(s,e,lim,end)=>{let x0=null,x=0,lx=0,lt=0,v=0;e.style.cursor='grab';e.style.touchAction='pan-y';e.onpointerdown=p=>{e.getAnimations().forEach(a=>a.cancel());x0=p.clientX-x;lx=p.clientX;lt=p.timeStamp;v=0;e.setPointerCapture(p.pointerId)};e.onpointermove=p=>{if(x0===null)return;const dt=p.timeStamp-lt||1;v=(p.clientX-lx)/dt;lx=p.clientX;lt=p.timeStamp;x=lim(p.clientX-x0);e.style.transform=`translateX(${x}px)`};e.onpointerup=e.onpointercancel=()=>{if(x0===null)return;x0=null;const to=end(x,v);an(e,[{transform:`translateX(${x}px)`},{transform:`translateX(${to}px)`}],{duration:500,easing:spring(.75),fill:'none'});x=to;e.style.transform=`translateX(${x}px)`}};
+const txt=(t,c='')=>`<div class="t ${c}">${t}</div>`;
+let still=false;
+const tick=(s,f,ms,n)=>{let i=0;clearInterval(s._t);if(still)return f(n);f(0);s._t=setInterval(()=>{f(++i);if(i>=n)clearInterval(s._t)},ms)};
+const big='width:110px;height:70px';
+const D={
+fade:one([{opacity:0},{opacity:1},{opacity:1},{opacity:0},{opacity:1}],{duration:2200,easing:'ease-out'}),
+slide:one([{transform:'translateX(-180px)'},{transform:'none'}]),
+scalein:one([{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:350}),
+pop:one([{transform:'scale(.4)',opacity:0},{transform:'none',opacity:1}],{easing:spring(.4)}),
+reveal:one([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:800},'',big),
+enterexit:one([{transform:'translateY(16px)',opacity:0},{transform:'none',opacity:1,offset:.3},{transform:'none',opacity:1,offset:.8},{transform:'translateY(16px)',opacity:0,offset:.9},{transform:'none',opacity:1}],{duration:2200,easing:'ease-out'}),
+key:one([{transform:'translate(-70px,0)'},{transform:'translate(0,-30px)'},{transform:'translate(70px,0)'}],{duration:1200,easing:'linear'}),
+tween:s=>{s.innerHTML=Array.from({length:7},(_,i)=>box(i%6?'g abs':'abs',`left:calc(8% + ${i*12}%);opacity:0;width:30px;height:30px`)).join('');$$(s).forEach((e,i)=>an(e,[{opacity:0},{opacity:i%6?.45:1}],{duration:200,delay:i%6?500+i*110:0}))},
+stagger:s=>{s.innerHTML=row(5);$$(s).forEach((e,i)=>an(e,[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:350,delay:i*70}))},
+orch:s=>{s.innerHTML=box('g abs',big)+box('abs','width:60px;height:10px;margin-bottom:26px')+box('c abs','width:22px;height:22px;margin-top:22px');const [a,b,c]=$$(s);an(a,[{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:350});an(b,[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:350,delay:220});an(c,[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'none'}],{duration:350,delay:420,easing:spring(.5)})},
+delay:two('不等',{duration:600},'等 0.5 秒',{duration:600,delay:500}),
+dur:two('0.2 秒',{duration:200},'0.8 秒',{duration:800}),
+fill:two('停在最後一格',{duration:600,fill:'forwards'},'播完跳回',{duration:600,fill:'none'}),
+steps:two('6 格跳動',{duration:1500,easing:'steps(6)'},'連續',{duration:1500,easing:'linear'}),
+translate:one([{transform:'translateX(-60px)'},{transform:'translateX(60px)'}]),
+scale:one([{transform:'scale(.6)'},{transform:'scale(1.5)'},{transform:'none'}],{duration:1000,easing:'ease-in-out'}),
+rotate:one([{transform:'none'},{transform:'rotate(180deg)'}],{duration:700}),
+skew:one([{transform:'none'},{transform:'skewX(-24deg)'},{transform:'none'}],{duration:1100,easing:'ease-in-out'}),
+flip:one([{transform:'perspective(400px)'},{transform:'perspective(400px) rotateY(180deg)'}],{duration:900,easing:IO},'',big),
+persp:s=>{s.innerHTML=row(2)+'<span class="lb">左 120px（誇張）　右 900px（平緩）</span>';$$(s).forEach((e,i)=>{e.style.cssText='width:64px;height:64px;margin:0 14px';const p=i?900:120;an(e,[{transform:`perspective(${p}px)`},{transform:`perspective(${p}px) rotateY(55deg)`},{transform:`perspective(${p}px)`}],{duration:1500,easing:'ease-in-out'})})},
+origin:s=>{s.innerHTML=row(2)+'<span class="lb">左：以左上角　右：以中心</span>';$$(s).forEach((e,i)=>{e.style.cssText='width:64px;height:64px;margin:0 14px;transform-origin:'+(i?'center':'0 0');an(e,[{transform:'scale(.2)'},{transform:'none'}],{duration:700})})},
+aware:s=>{s.innerHTML='<div class="b g abs" style="left:18%;top:14px;width:52px;height:20px"></div>'+box('abs','left:18%;top:42px;width:110px;height:62px;transform-origin:26px 0');an($$(s)[1],[{transform:'scale(.6)',opacity:0},{transform:'none',opacity:1}],{duration:450,delay:150})},
+cross:s=>{s.innerHTML=box('abs')+box('c g abs');const [a,b]=$$(s);an(a,[{opacity:1},{opacity:0}],{duration:900,easing:'ease'});an(b,[{opacity:0},{opacity:1}],{duration:900,easing:'ease'})},
+cont:one([{transform:'scale(.7)'},{transform:'scale(1.7)'}],{duration:700,easing:IO}),
+morph:one([{width:'46px',height:'46px',borderRadius:'23px'},{width:'150px',height:'60px',borderRadius:'18px'}],{duration:600,easing:spring(.7)}),
+shared:one([{transform:'translate(-90px,24px) scale(.6)'},{transform:'translate(20px,0) scale(1.9)'}],{duration:650,easing:IO}),
+layout:s=>{s.innerHTML=row(3);const e=$$(s);e[1].classList.add('g');an(e[0],[{transform:'none'},{transform:'translateX(68px)'}],{easing:IO});an(e[1],[{transform:'none'},{transform:'translateX(-34px)'}],{easing:IO});an(e[2],[{transform:'none'},{transform:'translateX(-34px)'}],{easing:IO})},
+acc:s=>{s.innerHTML='<div style="width:150px;height:92px">'+box('g','width:150px;height:22px;border-radius:6px')+box('','width:150px;height:0;margin-top:4px')+'</div>';an($$(s)[1],[{height:'0px'},{height:'64px'},{height:'64px'},{height:'0px'}],{duration:1900,easing:'ease'})},
+dir:s=>{s._d=-(s._d||-1);s.innerHTML=box('abs',big)+box('g abs',big)+`<span class="lb">${s._d>0?'前進：往左推':'返回：往右推'}（再按一次換方向）</span>`;const [a,b]=$$(s),d=s._d*200;an(a,[{transform:'none'},{transform:`translateX(${-d}px)`}]);an(b,[{transform:`translateX(${d}px)`},{transform:'none'}])},
+sreveal:s=>{s.innerHTML='<div class="r" style="flex-direction:column">'+Array.from({length:5},()=>box('','width:130px;height:26px')).join('')+'</div>';const w=$(s,'.r');w.style.position='absolute';w.style.top='0';an(w,[{transform:'translateY(70px)'},{transform:'translateY(-50px)'}],{duration:1600,easing:'ease-in-out'});$$(s).forEach((e,i)=>an(e,[{opacity:0,transform:'translateX(-14px)'},{opacity:1,transform:'none'}],{duration:350,delay:200+i*230}))},
+sdriven:s=>{s.innerHTML='<div class="sc" style="position:absolute;inset:0;overflow-y:auto"><div style="height:420px;padding:10px;font-size:.8rem">在這格往下捲</div></div>'+box('c','pointer-events:none');const e=$(s);$(s,'.sc').onscroll=v=>{const r=v.target.scrollTop/300;e.style.transform=`rotate(${r*360}deg) scale(${.7+r*.8})`;e.style.borderRadius=`${50-r*40}%`}},
+parallax:s=>{s.innerHTML=box('g abs','width:90px;height:90px;opacity:.5')+box('abs','margin-left:70px');const [a,b]=$$(s);an(a,[{transform:'translateY(20px)'},{transform:'translateY(-20px)'}],{duration:1600,easing:IO});an(b,[{transform:'translateY(60px)'},{transform:'translateY(-60px)'}],{duration:1600,easing:IO})},
+page:s=>{s.innerHTML=box('g abs','width:100%;height:100%;border-radius:0;opacity:.4')+box('abs','width:100%;height:100%;border-radius:0');an($$(s)[1],[{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:450})},
+hover:s=>{s.innerHTML='<button type="button" style="transition:transform 160ms ease,background-color 160ms ease">把游標移上來</button>';const b=$(s,'button');b.onpointerenter=()=>{b.style.transform='translateY(-3px)';b.style.background='var(--card)'};b.onpointerleave=()=>{b.style.transform='';b.style.background=''}},
+press:s=>{s.innerHTML='<button type="button" style="font-size:1rem;padding:10px 22px">按住我</button>'},
+hold:s=>{s.innerHTML='<button type="button" style="position:relative;overflow:hidden;font-size:1rem;padding:10px 22px"><i style="position:absolute;inset:0;background:var(--acc);opacity:.45;clip-path:inset(0 100% 0 0)"></i>按住刪除</button>';const b=$(s,'button'),i=$(s,'i');b.lastChild.textContent='按住刪除';let a;b.onpointerdown=()=>{a=an(i,[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:1200,easing:'linear'});a.onfinish=()=>{b.lastChild.textContent='已刪除'}};b.onpointerup=b.onpointerleave=()=>{if(a&&a.playState==='running'){a.onfinish=null;a.updatePlaybackRate(-6)}}},
+drag:s=>{s.innerHTML=box('c')+'<span class="lb">抓著往旁邊甩</span>';const m=s.clientWidth/2-30,k=v=>Math.max(-m,Math.min(m,v));drag(s,$(s),k,(x,v)=>k(x+v*160))},
+reorder:s=>{s.innerHTML=row(4);const e=$$(s);e.forEach((x,i)=>{if(i)x.classList.add('g')});an(e[0],[{transform:'none'},{transform:'translateY(-14px) scale(1.1)',offset:.2},{transform:'translate(68px,-14px) scale(1.1)',offset:.8},{transform:'translate(68px,0)'}],{duration:1500,easing:'ease-in-out'});[1,2].forEach(i=>an(e[i],[{transform:'none'},{transform:'translateX(-34px)'}],{duration:300,delay:350+i*250}))},
+swipe:s=>{s.innerHTML=box('','width:150px;height:44px')+'<span class="lb">往左右滑掉（播放可重來）</span>';const e=$(s);drag(s,e,x=>x,(x,v)=>Math.abs(x)>70||Math.abs(v)>.4?Math.sign(x||v)*400:0)},
+rubber:s=>{s.innerHTML=box()+'<span class="lb">往旁邊用力拉</span>';drag(s,$(s),x=>Math.sign(x)*(Math.abs(x)*120*.55)/(120+.55*Math.abs(x)),()=>0)},
+shake:one([0,-10,10,-8,8,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:420,easing:'linear'},'','width:140px;height:40px'),
+ripple:s=>{s.innerHTML='<div class="b g" style="width:150px;height:60px;position:relative;overflow:hidden;cursor:pointer"></div>';const e=$(s);const go=(x,y)=>{const r=document.createElement('i');r.style.cssText=`position:absolute;left:${x-10}px;top:${y-10}px;width:20px;height:20px;border-radius:50%;background:#fff`;e.append(r);an(r,[{transform:'scale(0)',opacity:.6},{transform:'scale(16)',opacity:0}],{duration:650,easing:'ease-out'}).onfinish=()=>r.remove()};e.onpointerdown=p=>{const b=e.getBoundingClientRect();go(p.clientX-b.left,p.clientY-b.top)};go(50,30)},
+easing:two('有緩動',{easing:OUT},'等速',{easing:'linear'}),
+eout:two('ease-out',{easing:'ease-out'},'等速',{easing:'linear'}),
+ein:two('ease-in',{easing:'ease-in'},'等速',{easing:'linear'}),
+eio:two('ease-in-out',{easing:'ease-in-out'},'等速',{easing:'linear'}),
+linear:one([{transform:'none'},{transform:'rotate(360deg)'}],{duration:1500,easing:'linear'}),
+cubic:two('(.77,0,.175,1)',{easing:IO},'內建 ease-in-out',{easing:'ease-in-out'}),
+asym:two('不對稱',{easing:'cubic-bezier(.32,.72,0,1)'},'對稱',{easing:'cubic-bezier(.65,0,.35,1)'}),
+spring:two('彈簧',{easing:spring(.45)},'ease-out',{easing:'ease-out'}),
+stiff:two('剛性高',{easing:spring(.6,22)},'剛性低',{easing:spring(.6,8)}),
+damp:two('阻尼低',{duration:1400,easing:spring(.18,16)},'阻尼高',{duration:1400,easing:spring(.9,16)}),
+mass:two('輕',{duration:1500,easing:spring(.5,18)},'重',{duration:1500,easing:spring(.3,8)}),
+bounce:one([{transform:'translateY(-60px)'},{transform:'none'}],{duration:900,easing:spring(.28,16)}),
+percep:s=>{s.innerHTML=box()+'<span class="lb"></span>';const l=$(s,'.lb');an($(s),mv(60),{duration:1600,easing:spring(.62,12)}).onfinish=()=>{l.textContent='實際 1.6 秒才完全停住'};l.textContent='眼睛覺得到了…'},
+mom:one([{transform:'translateX(-100px)'},{transform:'translateX(80px)'}],{duration:1500,easing:'cubic-bezier(.1,.8,.2,1)'},'c'),
+velo:two('甩得快',{duration:900},'甩得慢',{duration:900}),
+inter:s=>{s.innerHTML=box()+'<span class="lb">中途點方塊，會立刻折返</span>';const e=$(s);let to=1;const go=()=>{const f=getComputedStyle(e).transform;an(e,[{transform:f},{transform:`translateX(${to*80}px)`}],{duration:900,easing:OUT});to=-to};e.onpointerdown=go;go()},
+marquee:s=>{s.innerHTML='<div class="t" style="white-space:nowrap;position:absolute;left:0">動畫術語　速查表　動畫術語　速查表　動畫術語　速查表　</div>';an($(s,'.t'),[{transform:'none'},{transform:'translateX(-33.33%)'}],{duration:3000,easing:'linear',iterations:2})},
+loop:one(mv(),{duration:700,easing:'linear',iterations:4}),
+yoyo:one(mv(),{duration:700,easing:'ease-in-out',iterations:4,direction:'alternate'}),
+orbit:s=>{s.innerHTML=box('c g abs')+box('c abs','width:16px;height:16px');an($$(s)[1],[{transform:'rotate(0) translateX(44px)'},{transform:'rotate(360deg) translateX(44px)'}],{duration:1500,easing:'linear',iterations:2})},
+pulse:one([{transform:'none',opacity:1},{transform:'scale(1.15)',opacity:.7},{transform:'none',opacity:1}],{duration:1100,easing:'ease-in-out',iterations:3},'c'),
+float:one([{transform:'translateY(6px)'},{transform:'translateY(-6px)'}],{duration:1100,easing:'ease-in-out',iterations:4,direction:'alternate'}),
+idle:s=>{s.innerHTML='<div style="font-size:3rem">🙂</div>';an($(s,'div'),[{transform:'rotate(0)'},{transform:'rotate(-6deg)',offset:.2},{transform:'rotate(6deg)',offset:.4},{transform:'rotate(0)',offset:.6},{transform:'rotate(0)'}],{duration:1800,easing:'ease-in-out',iterations:2})},
+blur:one([{filter:'blur(12px)',opacity:.2},{filter:'blur(0)',opacity:1}],{duration:700}),
+clip:one([{clipPath:'circle(0 at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}],{duration:800},'',big),
+mask:s=>{s.innerHTML=box('','width:170px;height:70px;-webkit-mask:linear-gradient(90deg,#000 45%,transparent 60%) 100% 0/300% 100%;mask:linear-gradient(90deg,#000 45%,transparent 60%) 100% 0/300% 100%');an($(s),[{maskPosition:'100% 0',webkitMaskPosition:'100% 0'},{maskPosition:'0 0',webkitMaskPosition:'0 0'}],{duration:1100})},
+ba:s=>{s.innerHTML=box('g abs','width:100%;height:100%;border-radius:0')+box('abs x','width:100%;height:100%;border-radius:0;clip-path:inset(0 50% 0 0)')+'<input type="range" aria-label="前後對照位置" value="50" style="position:absolute;width:90%;bottom:10px">';$(s,'input').oninput=e=>{$(s,'.x').style.clipPath=`inset(0 ${100-e.target.value}% 0 0)`}},
+line:s=>{s.innerHTML='<svg width="150" height="80" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round"><path pathLength="1" stroke-dasharray="1" d="M10 60C40 5 60 5 75 40S115 75 140 15"/></svg>';an($(s,'path'),[{strokeDashoffset:1},{strokeDashoffset:0}],{duration:1300,easing:IO})},
+tmorph:s=>{const w=(s._w=!s._w)?'已複製':'複製中';s.innerHTML=`<div class="t">${[...w].map(c=>`<span style="display:inline-block">${c}</span>`).join('')}</div>`;$$(s,'span').forEach((e,i)=>an(e,[{opacity:0,transform:'translateY(12px)',filter:'blur(4px)'},{opacity:1,transform:'none',filter:'blur(0)'}],{duration:350,delay:i*60}))},
+skel:s=>{s.innerHTML='<div style="position:relative;overflow:hidden;width:150px;height:60px;border-radius:10px;background:var(--line)"><i style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--card),transparent)"></i></div>';an($(s,'i'),[{transform:'translateX(-100%)'},{transform:'translateX(100%)'}],{duration:1100,easing:'linear',iterations:3})},
+num:s=>{s.innerHTML=txt('0','tab');tick(s,i=>{$(s,'.t').textContent=Math.round(1280*(1-Math.pow(1-i/40,3))).toLocaleString()},22,40)},
+tabn:s=>{s.innerHTML='<div>'+txt('','tab')+txt('')+'<small>上：等寬數字　下：一般數字</small></div>';tick(s,i=>{const v='1'+String(111*(i%9+1))+' 元';$$(s,'.t').forEach((e,j)=>{e.textContent=v;if(j)e.style.fontVariantNumeric='proportional-nums'})},140,18)},
+type:s=>{const w='一個字一個字出現';s.innerHTML=txt('');tick(s,i=>{$(s,'.t').textContent=w.slice(0,i)},110,w.length)},
+fps:two('每秒 60 格以上',{duration:1600,easing:'linear'},'每秒 10 格',{duration:1600,easing:'steps(16)'}),
+jank:two('順',{duration:1500,easing:'linear'},'卡',{duration:1500,easing:'linear(0,.12 12%,.12 30%,.42 34%,.45 55%,.8 60%,.8 82%,1)'}),
+drop:two('正常',{duration:1500,easing:'linear'},'中間掉一段',{duration:1500,easing:'linear(0,.48 48%,.48 56%,.57 57%,1)'}),
+wc:s=>{s.innerHTML='<div class="r">'+box('')+box('g')+'</div><span class="lb">橘色先升到自己的圖層，再移動</span>';an($(s),[{transform:'none',boxShadow:'0 0 0 rgba(0,0,0,0)'},{transform:'translateY(-10px)',boxShadow:'0 12px 16px rgba(0,0,0,.3)',offset:.4},{transform:'translate(40px,-10px)',boxShadow:'0 12px 16px rgba(0,0,0,.3)'}],{duration:1300,easing:'ease-in-out'})},
+thrash:s=>{s.innerHTML='<div class="t" style="font-size:1rem"></div>';const w=['讀','寫','重算'];tick(s,i=>{$(s,'.t').textContent=Array.from({length:i},(_,k)=>w[k%3]).slice(-9).join(' → ')||'讀 → 寫'},160,18)},
+purpose:s=>{s.innerHTML='<div class="r">'+box('g')+box('g')+'</div><span class="lb">新加入的那個動，其他不動</span>';const n=document.createElement('div');n.className='b';$(s,'.r').append(n);an(n,[{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'none'}],{duration:400,delay:300})},
+antic:one([{transform:'translateX(-50px)'},{transform:'translateX(-70px)',offset:.3},{transform:'translateX(80px)'}],{duration:900,easing:'ease-in-out'}),
+follow:s=>{s.innerHTML='<div class="r">'+box('')+box('g c','')+'</div>';const [a,b]=$$(s);an(a,mv(50),{duration:600});an(b,mv(50),{duration:1200,easing:spring(.3,14)})},
+squash:one([{transform:'translateY(-55px) scale(.92,1.1)'},{transform:'translateY(30px) scale(.92,1.12)',offset:.4,easing:'ease-out'},{transform:'translateY(34px) scale(1.3,.7)',offset:.5},{transform:'translateY(-20px) scale(.96,1.06)',offset:.75},{transform:'translateY(32px)'}],{duration:1200,easing:'ease-in'},'c'),
+perceived:two('先快後慢',{duration:700,easing:OUT},'先慢後快',{duration:700,easing:'ease-in'}),
+freq:two('常用：0 秒',{duration:1},'偶爾：0.4 秒',{duration:400}),
+gpu:two('transform',{duration:1200,easing:'ease-in-out'},'transform',{duration:1200,easing:'ease-in-out'}),
+reduced:s=>{s.innerHTML=row(2)+'<span class="lb">左：原本滑入　右：減少動態時只淡入</span>';const [a,b]=$$(s);a.style.margin=b.style.margin='0 18px';an(a,[{opacity:0,transform:'translateY(50px)'},{opacity:1,transform:'none'}],{duration:500});an(b,[{opacity:0},{opacity:1}],{duration:300})}
+};
+D.gpu=s=>{s.innerHTML=box()+'<span class="lb">只動 transform 與 opacity</span>';an($(s),[{transform:'translateX(-70px)',opacity:.4},{transform:'translateX(70px)',opacity:1}],{duration:900})};
+D.velo=s=>{s.innerHTML=`<div class="col">${box()}${box('g')}</div><span class="lb">上：甩得快　下：甩得慢</span>`;const w=s.clientWidth*.8-22,[a,b]=$$(s);an(a,[{transform:'none'},{transform:`translateX(${w}px)`}],{duration:800});an(b,[{transform:'none'},{transform:`translateX(${w*.35}px)`}],{duration:800})};
+const DATA=[
+['進場與退場',[
+['Fade in / Fade out','淡入／淡出','只改透明度，讓東西出現或消失。','慢慢浮現、慢慢不見','fade'],
+['Slide in','滑入','從畫面外滑進來。','從旁邊滑進來','slide'],
+['Scale in','放大進場','從小一點長到原尺寸，常搭配淡入。','由小變大跑出來','scalein'],
+['Pop in','彈入','進場時稍微超過再回來。','蹦出來、Q 彈地出現','pop'],
+['Reveal','揭露','內容被一點一點打開，常用 clip-path 或遮罩。','像拉開布幕一樣露出來','reveal'],
+['Enter / Exit','進場／退場動畫','元素加進或移出畫面時播的動畫。','出現和消失的時候','enterexit']]],
+['順序與時間',[
+['Keyframes','關鍵影格','只定義幾個時間點的樣子，中間由瀏覽器補。','先到這裡、再到那裡','key'],
+['Interpolation / Tween','補間','在起點與終點之間產生中間的每一格。','中間的過程自動補出來','tween'],
+['Stagger','錯開進場','多個項目依序開始，每個隔一小段時間。','一個接一個出現','stagger'],
+['Orchestration','編排','多段動畫排好時間，看起來像同一個動作。','全部配合好、有先後','orch'],
+['Delay','延遲','開始之前先等多久。','等一下才動','delay'],
+['Duration','時長','動畫從開始到結束多久。','動得快一點或慢一點','dur'],
+['Fill mode','填充模式','動畫前後要不要保留第一格或最後一格的樣式。','播完停在最後，不要跳回去','fill'],
+['Stepped animation','逐格動畫','分成幾個離散步驟，一格一格跳。','像秒針一樣一跳一跳','steps']]],
+['移動與變形',[
+['Translate','位移','沿 X 或 Y 軸移動。','往旁邊移','translate'],
+['Scale','縮放','變大或變小。','放大、縮小','scale'],
+['Rotate','旋轉','繞一個點轉。','轉一圈','rotate'],
+['Skew','傾斜變形','把矩形推斜成平行四邊形。','歪斜、推斜','skew'],
+['3D tilt / Flip','3D 傾斜／翻面','在立體空間裡繞軸轉。','像翻牌一樣翻過去','flip'],
+['Perspective','透視距離','數值越小，立體感越誇張。','立體感強一點','persp'],
+['Transform origin','變形原點','縮放或旋轉的錨點。','以左上角為中心轉','origin'],
+['Origin-aware animation','從觸發點長出','從觸發它的按鈕長出來，不從自己的正中間放大。','選單從我按的按鈕長出來','aware']]],
+['狀態之間的轉換',[
+['Crossfade','交叉淡化','同一個位置，一個淡出、一個淡入。','兩張圖疊著換','cross'],
+['Continuity transition','連續轉場','前後兩個狀態看得出是同一個東西。','同一塊變大，不是換一塊','cont'],
+['Morph','形變','一個形狀順順地變成另一個形狀。','像動態島那樣變形','morph'],
+['Shared element transition','共享元素轉場','同一個元素從列表飛到詳細頁的位置。','縮圖飛過去變成大圖','shared'],
+['Layout animation','版面動畫','位置或尺寸改變時滑過去，不直接跳。','其他卡片順順地補位','layout'],
+['Accordion / Collapse','摺疊展開','高度展開或收起來顯示內容。','點標題往下展開','acc'],
+['Direction-aware transition','有方向的轉場','前進往一邊滑，返回往另一邊滑。','下一步往左、上一步往右','dir']]],
+['捲動',[
+['Scroll reveal','捲動浮現','元素進到畫面時才淡入或滑入。','捲到才出現','sreveal'],
+['Scroll-driven animation','捲動驅動動畫','動畫進度直接綁捲動位置。','捲多少就動多少','sdriven'],
+['Parallax','視差','前景與背景用不同速度移動。','背景跑得比較慢','parallax'],
+['Page transition','換頁動畫','從一頁到另一頁時播的動畫。','換頁不要整個閃一下','page'],
+['View transition','檢視轉場','瀏覽器在兩個狀態之間自動接起相同元素。','兩頁之間自動接起來','shared']]],
+['回饋與互動',[
+['Hover effect','游標停留效果','游標移上去時的視覺變化。','滑鼠移上去會變','hover'],
+['Press / Tap feedback','按壓回饋','按下時微微縮小，像真的按到。','按下去會縮一下','press'],
+['Hold to confirm','按住確認','按住時進度填滿，滿了才執行。','長按才會刪除','hold'],
+['Drag','拖曳','抓著移動，放手常帶慣性。','可以抓著拖','drag'],
+['Drag to reorder','拖曳排序','拖一項去新位置，其他項讓開。','拖著換順序','reorder'],
+['Swipe to dismiss','滑動關閉','把元素拖出畫面來關掉它。','滑掉通知','swipe'],
+['Rubber-banding','橡皮筋效果','拉過邊界有阻力，放手彈回。','拉過頭會彈回來','rubber'],
+['Shake / Wiggle','搖晃','快速左右抖動，表示輸入有誤。','密碼打錯會抖一下','shake'],
+['Ripple','漣漪','從點擊位置擴散的圓。','點下去有水波紋','ripple']]],
+['緩動曲線',[
+['Easing','緩動','動畫過程中速度怎麼變化。','速度有快有慢，不要死板','easing'],
+['Ease-out','緩出','先快後慢，回應操作時的常用選擇。','一開始快、最後慢慢停','eout'],
+['Ease-in','緩入','先慢後快，用在 UI 容易覺得遲鈍。','慢慢起步、越來越快','ein'],
+['Ease-in-out','緩入緩出','慢、快、慢，適合已在畫面上的東西移動。','頭尾慢、中間快','eio'],
+['Linear','等速','速度固定，留給轉圈圈和跑馬燈。','從頭到尾一樣快','linear'],
+['Cubic-bezier','貝茲曲線','用四個數字自訂的緩動曲線。','自己調曲線','cubic'],
+['Asymmetric easing','不對稱緩動','加速與減速的比例不同。','衝得快、收得久','asym']]],
+['彈簧',[
+['Spring','彈簧動畫','由物理參數決定的動作，不給固定秒數。','像彈簧一樣有彈性','spring'],
+['Stiffness / Tension','剛性','彈簧往目標拉的力道，越高越俐落。','拉回來更有力','stiff'],
+['Damping','阻尼','多快停下來；越低，晃越多下。','不要晃那麼多下','damp'],
+['Mass','質量','越重，動作越慢越沉。','看起來重一點','mass'],
+['Bounce','彈跳','衝過頭再回來定位。','到了還會彈一下','bounce'],
+['Perceptual duration','感知時長','看起來已經停住的時間，比真正停住早。','看起來多久到定位','percep'],
+['Momentum','動量','帶著速度繼續移動。','放手還會滑一段','mom'],
+['Velocity','速度','多快、往哪個方向；甩越快跑越遠。','甩得快就飛得遠','velo'],
+['Interruptible animation','可中斷動畫','播到一半可以直接改方向。','還沒播完就能反悔','inter']]],
+['循環與環境動態',[
+['Marquee','跑馬燈','內容持續橫向捲動。','文字一直往左跑','marquee'],
+['Loop','循環','重複播放指定次數或一直播。','一直重複','loop'],
+['Alternate (yoyo)','來回循環','播到底再倒著播回來。','來來回回，不要跳回起點','yoyo'],
+['Orbit','環繞','繞著另一個元素轉。','像衛星一樣繞圈','orbit'],
+['Pulse','脈動','輕輕重複縮放或變透明，吸引注意。','像心跳一樣一縮一放','pulse'],
+['Float','漂浮','緩慢上下飄。','浮在空中輕輕飄','float'],
+['Idle animation','待機動畫','沒人操作時的小動作。','放著也會自己動一下','idle']]],
+['修飾與特效',[
+['Blur','模糊','用模糊柔化元素或遮掉小瑕疵。','由模糊變清楚','blur'],
+['Clip-path','裁切路徑','把元素裁成某個形狀，邊緣銳利。','用圓形慢慢打開','clip'],
+['Mask','遮罩','用形狀或漸層遮住一部分，邊緣可以柔和。','邊緣漸漸淡掉','mask'],
+['Before / after slider','前後對照滑桿','拖一條線比較兩張圖。','拉中間那條線比較前後','ba'],
+['Line drawing','線條繪製','SVG 線條像用筆畫出來。','像手寫一樣畫出來','line'],
+['Text morph','文字變換','文字改變時逐字轉換。','字一個一個換掉','tmorph'],
+['Skeleton / Shimmer','骨架屏／閃光','載入時的灰色佔位，加上掃過的光。','載入時灰灰的會發光','skel'],
+['Number ticker','數字跳動','數字滾動或累加到目標值。','數字一直往上跳','num'],
+['Tabular numbers','等寬數字','每個數字一樣寬，變動時不會左右晃。','數字變了但位置不要晃','tabn'],
+['Typewriter','打字機效果','一次出現一個字。','像打字一樣跑出來','type']]],
+['效能',[
+['Frame rate (FPS)','影格率','每秒畫幾格。','畫面順不順','fps'],
+['Jank','卡頓','瀏覽器來不及畫，看得出一頓一頓。','一卡一卡的','jank'],
+['Dropped frame','掉幀','有一格沒趕上，出現小停頓。','中間頓了一下','drop'],
+['Compositing','合成','讓 GPU 直接移動圖層，不重排也不重繪。','不要讓整頁重算','gpu'],
+['will-change','will-change','提前告訴瀏覽器這個元素要動。','先準備好再動','wc'],
+['Layout thrashing','版面抖動','反覆交錯讀寫版面，逼瀏覽器一直重算。','捲動時程式一直重算位置','thrash']]],
+['原則',[
+['Purposeful animation','有目的的動畫','動畫要負責指路、回饋或說明關係。','不要為了動而動','purpose'],
+['Anticipation','預備動作','先往反方向縮一下再出發。','先往後蹲再衝','antic'],
+['Follow-through','跟隨動作','主體停了，附屬部分晚一點才停。','停下來後尾巴還在晃','follow'],
+['Squash & stretch','擠壓與拉伸','移動時變形，表現重量與速度。','落地時會壓扁','squash'],
+['Perceived performance','感知效能','動畫選得好，會覺得比較快。','同樣秒數但感覺比較快','perceived'],
+['Frequency of use','使用頻率','越常看到的動畫，要越短越輕。','每天按一百次的就別播','freq'],
+['Spatial consistency','空間一致性','元素維持身分與位置，讓人知道它去了哪。','從哪裡來就回哪裡去','aware'],
+['Hardware acceleration','硬體加速','動 transform 與 opacity，交給 GPU。','交給顯示卡處理','gpu'],
+['Reduced motion','減少動態','使用者開了系統設定，就改用淡入或不動。','怕暈的人可以關掉','reduced']]]
+];
+const main=document.getElementById('main'),q=document.getElementById('q'),cat=document.getElementById('cat'),n=document.getElementById('n');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');const items=[];
+DATA.forEach(([c,list])=>{
+  cat.add(new Option(`${c}（${list.length}）`,c));
+  const sec=document.createElement('section');sec.innerHTML=`<h2>${c}</h2><div class="grid"></div>`;
+  list.forEach(([en,zh,desc,say,k])=>{
+    const el=document.createElement('article');el.className='card';
+    el.innerHTML=`<div class="stage"></div><div class="body"><h3>${en}<small>${zh}</small></h3><p>${desc}</p><p class="say">你可能會說：「${say}」</p><div class="row"><button type="button" class="play" aria-label="播放 ${en}">播放</button><button type="button" class="copy" aria-label="複製 ${en}">複製</button></div></div>`;
+    const st=el.querySelector('.stage'),play=()=>D[k](st);
+    el.querySelector('.play').onclick=play;
+    el.querySelector('.copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(`${en}（${zh}）：${desc}`);b.textContent='已複製'}catch{b.textContent='無法複製'}setTimeout(()=>{b.textContent='複製'},1400)};
+    sec.lastChild.append(el);items.push({el,sec,c,s:(en+zh+desc+say).toLowerCase(),play});
+  });
+  main.append(sec);
+});
+const once=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;once.unobserve(e.target);const it=items.find(i=>i.el===e.target);still=calm.matches;it.play();still=false;if(calm.matches)it.el.getAnimations({subtree:true}).forEach(a=>{try{a.finish()}catch{a.cancel()}})}),{threshold:.4});
+items.forEach(i=>once.observe(i.el));
+const grams=t=>{const z=t.replace(/[\s，。、的會是了一個]/g,'');return z.length<2?[z]:Array.from({length:z.length-1},(_,i)=>z.slice(i,i+2))};
+function filter(){
+  const t=q.value.trim().toLowerCase();let hit=items.map(i=>({i,v:(!cat.value||i.c===cat.value)?(!t?1:i.s.includes(t)?99:/^[\x00-\x7f]+$/.test(t)?0:grams(t).filter(g=>i.s.includes(g)).length/grams(t).length):0}));
+  const best=Math.max(...hit.map(h=>h.v));const cut=!t?1:best>=99?99:Math.max(.3,best*.7);
+  let c=0;hit.forEach(({i,v})=>{i.el.hidden=!(v>=cut);if(!i.el.hidden)c++});
+  new Set(items.map(i=>i.sec)).forEach(s=>{s.hidden=!s.querySelector('.card:not([hidden])')});
+  n.textContent=c?`${c} 個詞`:'找不到，換個說法試試';
+}
+q.oninput=cat.onchange=filter;
+const h=decodeURIComponent(location.hash.slice(1));if(h)q.value=h;filter();
+</script>
+</body>
+</html>
