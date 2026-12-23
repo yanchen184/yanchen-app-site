@@ -1,0 +1,46 @@
+{
+ "url": "poc/index.html",
+ "checks": [
+  {
+   "name": "tag shows after place (p=0)",
+   "pass": true,
+   "detail": "SPECIMEN-01 / CUBE"
+  },
+  {
+   "name": "NONE after lift",
+   "pass": true,
+   "detail": "輪詢 18 次 · 讀失敗 3 次\n標本還在卻送出 NONE：0 次\n拿起到 NONE：321 ms"
+  },
+  {
+   "name": "no page errors",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "no network requests",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "lift_latency_text": "輪詢 18 次 · 讀失敗 3 次\n標本還在卻送出 NONE：0 次\n拿起到 NONE：321 ms",
+ "in_page_one_hour_p20": {
+  "1": {
+   "polls": 33025,
+   "falseNone": 5320
+  },
+  "2": {
+   "polls": 33020,
+   "falseNone": 1073
+  },
+  "3": {
+   "polls": 33031,
+   "falseNone": 210
+  },
+  "5": {
+   "polls": 33047,
+   "falseNone": 4
+  }
+ },
+ "hour_text": "p=20% · MISS_LIMIT=3 · 1 小時 33012 次輪詢\n標本一直放著，誤報 NONE：193 次\n公式 (1−p)·p^k × 輪詢數 ≈ 211.3 次",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

@@ -4621,14 +4621,15 @@ const posts = [
   },
   {
     slug: 'touchdesigner-rfid-arduino-serial',
-    title: 'TouchDesigner 接 RFID：放上方塊就辨識，Arduino RC522 用 Serial 傳 tag（附可編譯韌體）',
+    title: '放上方塊就換畫面的 RFID 互動裝置，防抖要設幾次？我們照抄 Arduino 韌體模擬 1 小時：連續 3 次讀不到，漏讀 5% 時誤報 4 次、一陣一陣漏讀時 202 次',
     metaDescription:
-      'Threads 爆紅的「放上方塊、畫面辨識標本」原理是木盒下藏 RFID。拆成 RC522、Arduino、Serial、TouchDesigner 四段，附編譯過的韌體、TD callback 與網頁版 POC。',
+      'RC522 加 Arduino 加 Serial 做「放上物件就換畫面」的互動裝置。我們把韌體 loop() 照抄成模擬，算 MISS_LIMIT 1/2/3/5 每小時誤報與拿走反應時間，附網頁 POC 訊號滑桿。',
     excerpt:
-      'patrick.txrx 在 Threads 公開的 TouchDesigner 作品，把方塊放上木盒畫面就辨識出標本，原理是木盒底下藏 RC522 讀卡機，Arduino 把 tag 的 UID 用 Serial 一行一筆傳給 TD。我重做了一套：韌體 arduino-cli 編譯過、協定測試 6/6、網頁版 5 個狀態全 PASS——關鍵是改用 PICC_WakeupA 才偵測得到拿走，但還沒接真硬體上機。',
+      '我們把 RFID 互動裝置的 Arduino loop() 照抄成模擬器，讓每次輪詢以機率 p 讀失敗，各跑 1 小時並用公式驗算。MISS_LIMIT=3 在漏讀 5% 時每小時誤報拿走約 4 次，拿走後平均 327ms 送出 NONE；同樣約 5.5% 的漏讀若是一陣一陣來，誤報變 202 次。沒有實機，韌體是 2026-10 編譯過的版本。',
     category: '工程實作',
     tags: ['TouchDesigner', 'RFID', 'Arduino', 'RC522', 'Serial', 'Web Serial', '互動裝置'],
     publishDate: '2026-11-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'RFID 隔著木板讀得到嗎？',
@@ -4637,6 +4638,14 @@ const posts = [
       {
         q: '為什麼 tag 拿走了，Arduino 還是沒反應？',
         a: '多半是用了 PICC_IsNewCardPresent()。它送 REQA，只叫得醒 IDLE 狀態的卡，讀完 halt 的卡不會再回應。改用 PICC_WakeupA() 每次輪詢，並設連續 3 次讀不到才送 NONE。',
+      },
+      {
+        q: 'MISS_LIMIT（連續幾次讀不到才算拿走）要設多少？',
+        a: '我們的模擬建議先用 3。每次讀失敗 5% 時，方塊放著 1 小時約誤報 4 次，拿走後平均 327ms 送出 NONE；設 5 次誤報更少，但反應要約 0.58 秒。上機後用 Serial Monitor 數 1 小時的誤報再調。',
+      },
+      {
+        q: '設了防抖，畫面還是常閃回待機怎麼辦？',
+        a: '多半是 tag 在場強邊緣，漏讀一陣一陣來。模擬中平均漏讀約 5.5% 的連續漏讀，MISS_LIMIT=3 每小時誤報 202 次、5 次也有 61 次，加大次數擋不完。要讓 tag 對準讀卡機中心、托盤加定位凹槽、木板改薄。',
       },
       {
         q: 'TouchDesigner 的 Serial DAT 要怎麼設？',

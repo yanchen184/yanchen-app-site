@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLACE SPECIMEN · RFID → Serial → 畫面 POC</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050807'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e8c547' stroke-width='2' stroke-dasharray='4 3'/%3E%3Crect x='12' y='12' width='8' height='8' fill='%2346e0a8'/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#050807; --fg:#c9d6cf; --dim:#5d6b64; --amber:#e8c547; --mint:#46e0a8; --red:#ff5d5d; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--fg); font:13px/1.5 ui-monospace,"Cascadia Mono",Menlo,monospace; min-height:100vh; display:grid; grid-template-rows:auto 1fr auto; }
+  header, footer { display:flex; justify-content:space-between; gap:16px; padding:14px 20px; color:var(--dim); letter-spacing:.08em; font-size:11px; }
+  main { display:grid; grid-template-columns:260px 1fr; gap:0; border-top:1px solid #16201b; border-bottom:1px solid #16201b; }
+  aside { padding:18px 20px; border-right:1px solid #16201b; display:flex; flex-direction:column; gap:18px; }
+  h2 { font-size:11px; color:var(--dim); letter-spacing:.12em; font-weight:400; margin-bottom:8px; }
+  button { font:inherit; color:var(--fg); background:#0c1310; border:1px solid #23312a; padding:8px 10px; width:100%; text-align:left; cursor:pointer; border-radius:4px; transition:border-color .15s, background .15s; }
+  button:hover { border-color:var(--mint); }
+  button:active { transform:scale(.98); }
+  .btns { display:flex; flex-direction:column; gap:6px; }
+  #log { height:180px; overflow:auto; background:#030504; border:1px solid #16201b; padding:8px; color:var(--dim); font-size:11px; white-space:pre; border-radius:4px; }
+  #log .rx { color:var(--mint); }
+  #stage { position:relative; display:grid; place-items:center; overflow:hidden; min-height:520px; }
+  #ring { position:absolute; width:min(56vh,420px); aspect-ratio:1; border-radius:50%; border:1px dashed #2a3a33; animation:spin 30s linear infinite; transition:border-color .4s, transform .4s; }
+  #ring::after { content:""; position:absolute; inset:18px; border-radius:50%; border:1px solid #16201b; }
+  @keyframes spin { to { rotate:360deg; } }
+  #center { position:relative; text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; }
+  #title { color:var(--amber); letter-spacing:.3em; font-size:15px; }
+  #sub { color:var(--dim); font-size:11px; letter-spacing:.1em; }
+  #glyph { width:120px; height:120px; opacity:0; transform:scale(.8); transition:opacity .35s ease-out, transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  body.placed #glyph { opacity:1; transform:scale(1); }
+  body.placed #ring { border-color:var(--mint); transform:scale(1.04); }
+  body.placed #title { color:var(--mint); }
+  body.unknown #ring { border-color:var(--red); }
+  body.unknown #title { color:var(--red); }
+  .corner { position:absolute; color:var(--dim); font-size:10px; letter-spacing:.1em; }
+  .tl { top:14px; left:16px; } .tr { top:14px; right:16px; text-align:right; } .bl { bottom:14px; left:16px; } .br { bottom:14px; right:16px; text-align:right; }
+  #status b { color:var(--fg); font-weight:400; }
+  .note { color:var(--dim); font-size:11px; }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:6px 0; }
+  input[type=range] { width:100%; accent-color:var(--mint); }
+  select { font:inherit; color:var(--fg); background:#0c1310; border:1px solid #23312a; border-radius:4px; padding:4px 6px; }
+  #simstats { font-size:11px; color:var(--dim); white-space:pre-wrap; margin-top:8px; }
+  #simstats b { color:var(--amber); font-weight:400; }
+  @media (max-width:720px) { main { grid-template-columns:1fr; } aside { border-right:0; border-bottom:1px solid #16201b; } #stage { min-height:420px; } }
+  @media (prefers-reduced-motion:reduce) { #ring { animation:none; } #glyph, #ring { transition:none; } }
+</style>
+</head>
+<body>
+<header><span>EXT1 · SPECIMEN ANALYSIS</span><span id="status">LINK <b id="link">DEMO</b> · 115200 8N1</span></header>
+<main>
+  <aside>
+    <section>
+      <h2>連接真實讀卡機</h2>
+      <div class="btns"><button id="connect">⏚ Web Serial 連 Arduino</button></div>
+      <p class="note" style="margin-top:6px">Chrome / Edge 桌機版。韌體送 <code>TAG:&lt;UID&gt;</code> / <code>NONE</code>。</p>
+    </section>
+    <section>
+      <h2>模擬放上標本（鍵盤 1–4、0）</h2>
+      <div class="btns">
+        <button data-line="TAG:04A1B2C3">1 · 放上 CUBE</button>
+        <button data-line="TAG:04D4E5F6">2 · 放上 PYRAMINX</button>
+        <button data-line="TAG:0477889A">3 · 放上 MIRROR</button>
+        <button data-line="TAG:DEADBEEF">4 · 放上未登錄的 tag</button>
+        <button data-line="NONE">0 · 拿起來（NONE）</button>
+      </div>
+    </section>
+    <section>
+      <h2>韌體模擬：訊號品質</h2>
+      <label class="row"><span>每次輪詢讀失敗 p</span><span id="pval">10%</span></label>
+      <input id="p" type="range" min="0" max="50" step="1" value="10" aria-label="每次輪詢讀失敗機率">
+      <label class="row"><span>MISS_LIMIT</span><select id="limit"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
+      <div class="btns">
+        <button id="simplace">▶ CUBE 放著不動（照韌體 loop 輪詢）</button>
+        <button id="simlift">⏏ 拿起來（之後每次都讀不到）</button>
+        <button id="simhour">⏩ 快轉 1 小時，算誤報次數</button>
+      </div>
+      <div id="simstats"></div>
+    </section>
+    <section>
+      <h2>SERIAL RX</h2>
+      <div id="log"></div>
+    </section>
+  </aside>
+  <section id="stage">
+    <div id="ring"></div>
+    <div id="center">
+      <svg id="glyph" viewBox="0 0 120 120" fill="none" stroke-width="2"></svg>
+      <div id="title">PLACE SPECIMEN</div>
+      <div id="sub">AWAITING TAG</div>
+    </div>
+    <div class="corner tl">UID<br><span id="uid">--------</span></div>
+    <div class="corner tr">SCAN<br><span id="count">0</span></div>
+    <div class="corner bl">STANDBY · RC522 13.56MHz</div>
+    <div class="corner br" id="clock">00:00:00</div>
+  </section>
+</main>
+<footer><span>RFID 藏在托盤底下 → Arduino 讀 UID → Serial 一行一筆 → 畫面切場景（TouchDesigner 同理）</span><span>POC 2026-10-27 · 韌體模擬 2026-12-24</span></footer>
+<script>
+const SPECIMENS = {
+  "04A1B2C3": { name: "SPECIMEN-01 / CUBE", color: "#46e0a8",
+    svg: '<rect x="25" y="25" width="70" height="70"/><path d="M25 48h70M25 72h70M48 25v70M72 25v70"/>' },
+  "04D4E5F6": { name: "SPECIMEN-02 / PYRAMINX", color: "#7fb2ff",
+    svg: '<path d="M60 18 102 96H18Z"/><path d="M39 57h42M60 96 39 57M60 96 81 57"/>' },
+  "0477889A": { name: "SPECIMEN-03 / MIRROR", color: "#e8c547",
+    svg: '<path d="M30 30h34l26 20v40H56L30 70Z"/><path d="M30 50h60M52 30v60"/>' },
+};
+
+class LineBuffer {
+  #pending = "";
+  feed(text) {
+    this.#pending += text.replace(/\r/g, "");
+    const lines = this.#pending.split("\n");
+    this.#pending = lines.pop();
+    return lines.filter(Boolean);
+  }
+}
+
+function parseLine(line) {
+  const text = line.trim();
+  if (text === "NONE") return { kind: "remove" };
+  if (!text.startsWith("TAG:")) return null;
+  const uid = text.slice(4).toUpperCase();
+  return { kind: SPECIMENS[uid] ? "place" : "unknown", uid };
+}
+
+const $ = (id) => document.getElementById(id);
+const buffer = new LineBuffer();
+let scans = 0;
+
+function log(line) {
+  const row = document.createElement("div");
+  row.className = "rx";
+  row.textContent = `${new Date().toLocaleTimeString("zh-TW", { hour12: false })}  ${line}`;
+  $("log").append(row);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function render(event) {
+  document.body.classList.remove("placed", "unknown");
+  if (event.kind === "remove") {
+    $("title").textContent = "PLACE SPECIMEN";
+    $("sub").textContent = "AWAITING TAG";
+    $("uid").textContent = "--------";
+    return;
+  }
+  scans += 1;
+  $("count").textContent = scans;
+  $("uid").textContent = event.uid;
+  if (event.kind === "unknown") {
+    document.body.classList.add("unknown");
+    $("title").textContent = "UNREGISTERED";
+    $("sub").textContent = "TAG NOT IN DATABASE";
+    return;
+  }
+  const s = SPECIMENS[event.uid];
+  $("glyph").innerHTML = s.svg;
+  $("glyph").setAttribute("stroke", s.color);
+  document.body.classList.add("placed");
+  $("title").textContent = s.name;
+  $("sub").textContent = "SPECIMEN IDENTIFIED";
+}
+
+// Entry point for both Web Serial chunks and demo buttons.
+function feedSerial(text) {
+  for (const line of buffer.feed(text)) {
+    log(line);
+    const event = parseLine(line);
+    if (event) render(event);
+  }
+}
+window.feedSerial = feedSerial;
+
+document.querySelectorAll("[data-line]").forEach((btn) =>
+  btn.addEventListener("click", () => feedSerial(btn.dataset.line + "\r\n")));
+const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "0": 4 };
+document.addEventListener("keydown", (e) => {
+  if (e.key in keyMap) document.querySelectorAll("[data-line]")[keyMap[e.key]].click();
+});
+
+$("connect").addEventListener("click", async () => {
+  if (!("serial" in navigator)) { log("此瀏覽器不支援 Web Serial"); return; }
+  try {
+    const port = await navigator.serial.requestPort();
+    await port.open({ baudRate: 115200 });
+    $("link").textContent = "SERIAL";
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      feedSerial(value);
+    }
+  } catch (err) {
+    log(`連線失敗：${err.message}`);
+    $("link").textContent = "DEMO";
+  }
+});
+
+// Same branches as the article's Arduino loop(): WakeupA poll, MISS_LIMIT debounce, delay(POLL_MS).
+// A miss waits for the MFRC522 25 ms timer before the next delay; a read is assumed to take 5 ms.
+const FW = { POLL_MS: 100, TIMEOUT_MS: 25, READ_MS: 5, UID: "04A1B2C3" };
+function makeFirmware(limit, emit) {
+  let current = "", miss = 0;
+  return (uid) => {
+    if (uid) {
+      miss = 0;
+      if (uid !== current) { current = uid; emit("TAG:" + uid); }
+    } else if (current && ++miss >= limit) {
+      current = ""; miss = 0; emit("NONE");
+    }
+  };
+}
+const sim = { on: false, present: false, polls: 0, misses: 0, falseNone: 0, liftAt: 0, timer: 0, step: null };
+const simP = () => Number($("p").value) / 100;
+const simLimit = () => Number($("limit").value);
+function simStats(extra = "") {
+  $("simstats").innerHTML = `輪詢 ${sim.polls} 次 · 讀失敗 ${sim.misses} 次\n標本還在卻送出 NONE：<b>${sim.falseNone}</b> 次` + extra;
+}
+function simPoll() {
+  if (!sim.on) return;
+  const miss = !sim.present || Math.random() < simP();
+  sim.polls += 1;
+  if (miss) sim.misses += 1;
+  sim.step(miss ? "" : FW.UID);
+  if (!sim.on) return;
+  simStats();
+  sim.timer = setTimeout(simPoll, (miss ? FW.TIMEOUT_MS : FW.READ_MS) + FW.POLL_MS);
+}
+function simStart() {
+  clearTimeout(sim.timer);
+  Object.assign(sim, { on: true, present: true, polls: 0, misses: 0, falseNone: 0 });
+  sim.step = makeFirmware(simLimit(), (line) => {
+    if (line === "NONE" && sim.present) sim.falseNone += 1;
+    if (line === "NONE" && !sim.present) {
+      simStats(`\n拿起到 NONE：<b>${Math.round(performance.now() - sim.liftAt)} ms</b>`);
+      sim.on = false; clearTimeout(sim.timer);
+    }
+    feedSerial(line + "\r\n");
+  });
+  simPoll();
+}
+function simHour(p, limit) {
+  let t = 0, falseNone = 0, polls = 0;
+  const step = makeFirmware(limit, (line) => { if (line === "NONE") falseNone += 1; });
+  while (t < 3600000) {
+    const miss = Math.random() < p;
+    polls += 1;
+    step(miss ? "" : FW.UID);
+    t += (miss ? FW.TIMEOUT_MS : FW.READ_MS) + FW.POLL_MS;
+  }
+  return { polls, falseNone };
+}
+$("p").addEventListener("input", () => { $("pval").textContent = $("p").value + "%"; });
+$("limit").addEventListener("change", () => { if (sim.on) simStart(); });
+$("simplace").addEventListener("click", simStart);
+$("simlift").addEventListener("click", () => { if (sim.on && sim.present) { sim.present = false; sim.liftAt = performance.now(); } });
+$("simhour").addEventListener("click", () => {
+  const p = simP(), limit = simLimit(), r = simHour(p, limit);
+  const analytic = (1 - p) * p ** limit * r.polls;
+  $("simstats").innerHTML = `p=${Math.round(p * 100)}% · MISS_LIMIT=${limit} · 1 小時 ${r.polls} 次輪詢\n標本一直放著，誤報 NONE：<b>${r.falseNone}</b> 次\n公式 (1−p)·p^k × 輪詢數 ≈ ${analytic.toFixed(1)} 次`;
+});
+window.simHour = simHour;
+simStats();
+
+const tick = () => { $("clock").textContent = new Date().toLocaleTimeString("zh-TW", { hour12: false }); };
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
