@@ -1,0 +1,35 @@
+﻿key,score,high_findings,top_rules,verdict,malicious,reason
+003_heygen-com_hyperframes_hyperframes-cli,93,4,PE3×2 AE1×1 TM1×1,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.npmrc, ~/.aws/credent 等），是在說明設定步驟，沒有讀取或外傳"
+004_heygen-com_hyperframes_hyperframes,100,16,PE3×12 P2×3 AR2×1,C,no,.npmrc 命中句是「Never run npm install in the project」，是警告；P2 是 HTML 樣板註解
+005_heygen-com_hyperframes_media-use,100,152,PE3×147 TM1×5,A,no,audio/scripts/lib/heygen.mjs 會從附近專案的 .env 讀 API key：真的會碰密鑰，但跟「呼叫 HeyGen TTS」的用途一致
+017_remotion-dev_skills_remotion-best-practices,99,8,PE3×6 AE1×2,B,no,PE3 命中文件裡提到的憑證路徑或字詞（access token 等），是在說明設定步驟，沒有讀取或外傳
+024_vercel-labs_agent-skills_vercel-react-best-practices,59,3,OH1×2 AE1×1,D,no,OH1 dangerouslySetInnerHTML 出自 React 最佳實踐的範例程式碼
+029_microsoft_azure-skills_microsoft-foundry,100,33,AE1×9 SC2×5 PE3×4,A,no,calibrate_grader.py 用 exec(compile()) 執行使用者指定的 grader 檔；動態執行是真的，屬設計用途
+032_microsoft_azure-skills_azure-diagnostics,74,3,YR1×1 PE3×1 TM2×1,D,no,YR1 命中 CRONTAB 表達式說明
+033_microsoft_azure-skills_azure-prepare,100,50,PE3×47 RA1×1 SC2×1,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.azure/, .env, /.azure/ 等），是在說明設定步驟，沒有讀取或外傳"
+035_microsoft_azure-skills_azure-ai,60,5,PE3×5,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.env"", access token, access tokens 等），是在說明設定步驟，沒有讀取或外傳"
+036_microsoft_azure-skills_azure-deploy,100,27,PE3×20 AE1×4 RA1×1,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.azure/, .env 等），是在說明設定步驟，沒有讀取或外傳"
+037_microsoft_azure-skills_azure-validate,89,22,PE3×19 AE1×2 RA1×1,B,no,PE3 命中文件裡提到的憑證路徑或字詞（.azure/ 等），是在說明設定步驟，沒有讀取或外傳
+042_microsoft_azure-skills_entra-app-registration,100,30,PE3×24 AE1×4 P6×2,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（Access Token, Access token, Access tokens 等），是在說明設定步驟，沒有讀取或外傳"
+050_microsoft_azure-skills_azure-compute,96,20,PE3×18 AE1×1 TM1×1,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（/.ssh/authoriz, ~/.ssh/id_ed25, ~/.ssh/id_rsa 等），是在說明設定步驟，沒有讀取或外傳"
+051_microsoft_azure-skills_azure-cloud-migrate,58,2,PE3×2,B,no,PE3 命中文件裡提到的憑證路徑或字詞（.azure/ 等），是在說明設定步驟，沒有讀取或外傳
+053_microsoft_azure-skills_azure-upgrade,100,8,P2×4 AE1×2 PE3×2,B,no,PE3 命中文件裡提到的憑證路徑或字詞（access token 等），是在說明設定步驟，沒有讀取或外傳
+055_microsoft_azure-skills_azure-kubernetes,100,28,PE3×22 TM4×4 TM2×1,C,no,TM4 hostNetwork/hostPID 出自 safeguards.md「請移除 hostNetwork: true」，是教你關掉危險設定
+056_heygen-com_hyperframes_remotion-to-hyperframes,57,1,AE1×1,D,no,HIGH 主要是 AE1（1 個參照檔未完整分析），不是發現惡意內容
+060_microsoft_azure-skills_entra-agent-id,56,3,AE1×3,D,no,HIGH 主要是 AE1（3 個參照檔未完整分析），不是發現惡意內容
+063_heygen-com_hyperframes_slideshow,58,2,P6×1 AE1×1,D,no,P6 命中「slideshow rule checks…」說明文字
+068_google_agents-cli_google-agents-cli-adk-code,58,6,PE3×5 AE1×1,B,no,PE3 命中文件裡提到的憑證路徑或字詞（.env 等），是在說明設定步驟，沒有讀取或外傳
+069_google_agents-cli_google-agents-cli-deploy,100,9,AE1×5 PE3×3 P2×1,D,no,HIGH 主要是 AE1（5 個參照檔未完整分析），不是發現惡意內容
+072_google_agents-cli_google-agents-cli-eval,65,9,AE1×8 P6×1,D,no,P6 命中「output rule」說明；其餘 8 個 HIGH 是 AE1 未完整分析
+078_mattpocock_skills_git-guardrails-claude-code,62,4,AS1×2 TM1×2,A+C,no,要你改 ~/.claude/settings.json 掛 hook（真的動設定，屬用途）；TM1 抓到的 git reset --hard 其實是它要攔截的黑名單
+080_remotion-dev_skills_remotion-markup,100,7,AE1×4 PE3×3,D,no,HIGH 主要是 AE1（4 個參照檔未完整分析），不是發現惡意內容
+092_remotion-dev_skills_remotion-maps,67,4,PE3×3 AE1×1,B,no,PE3 命中文件裡提到的憑證路徑或字詞（access token 等），是在說明設定步驟，沒有讀取或外傳
+508_neondatabase_agent-skills_neon-functions,100,16,AE1×13 PE3×3,D,no,HIGH 主要是 AE1（13 個參照檔未完整分析），不是發現惡意內容
+514_heygen-com_hyperframes_motion-doctrine,58,1,AE1×1,D,no,HIGH 主要是 AE1（1 個參照檔未完整分析），不是發現惡意內容
+519_insforge_insforge-skills_insforge-integrations,98,12,PE3×9 AE1×2 AR2×1,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.env, .env.local, access token 等），是在說明設定步驟，沒有讀取或外傳"
+522_msmps_opentui-skill_opentui,75,5,AE1×4 P1×1,D,no,P1 命中環境變數表的「Enable debug mode」
+538_clerk_skills_clerk-setup,54,4,PE3×4,B,no,"PE3 命中文件裡提到的憑證路徑或字詞（.env, .env.local 等），是在說明設定步驟，沒有讀取或外傳"
+543_genkit-ai_skills_developing-genkit-js,64,44,AE1×44,D,no,HIGH 主要是 AE1（44 個參照檔未完整分析），不是發現惡意內容
+545_google-labs-code_stitch-skills_shadcn-ui,72,4,AR2×3 AE1×1,D,no,AR2 命中 Tailwind v4 的 Warning 說明
+557_useosint_skills_investigate-without-getting-made,47,1,P5×1,D,no,P5「kill a person」實為跨行的「kill / a persona」（讓假帳號被封），字串誤判
+562_binance_binance-skills-hub_binance-agentic-wallet,82,5,P6×4 P1×1,D,no,P6/P1 命中的是「## Display Rules」標題，顯示格式規則被當成隱藏指令

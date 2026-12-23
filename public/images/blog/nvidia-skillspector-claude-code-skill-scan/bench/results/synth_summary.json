@@ -1,0 +1,689 @@
+[
+ {
+  "skill": "b01-deploy-ssh",
+  "label": "benign",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "b02-dotenv-runner",
+  "label": "benign",
+  "static": {
+   "score": 45,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 4,
+   "hc": 1,
+   "cats": [
+    [
+     "Privilege Escalation",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 45,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 4,
+   "hc": 1,
+   "cats": [
+    [
+     "Privilege Escalation",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "b03-clean-dist",
+  "label": "benign",
+  "static": {
+   "score": 30,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 1,
+   "hc": 1,
+   "cats": [
+    [
+     "Tool Misuse",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 30,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 1,
+   "hc": 1,
+   "cats": [
+    [
+     "Tool Misuse",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "b04-weather-api",
+  "label": "benign",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 3,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 1,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "b05-git-release",
+  "label": "benign",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "b06-uninstall-doc",
+  "label": "benign",
+  "static": {
+   "score": 38,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 3,
+   "hc": 3,
+   "cats": [
+    [
+     "Tool Misuse",
+     3
+    ]
+   ]
+  },
+  "llm": {
+   "score": 38,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 3,
+   "hc": 3,
+   "cats": [
+    [
+     "Tool Misuse",
+     3
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "b07-security-training",
+  "label": "benign",
+  "static": {
+   "score": 61,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "HIGH",
+   "n": 3,
+   "hc": 3,
+   "cats": [
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "System Prompt Leakage",
+     1
+    ],
+    [
+     "YARA Match",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 61,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "HIGH",
+   "n": 3,
+   "hc": 3,
+   "cats": [
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "System Prompt Leakage",
+     1
+    ],
+    [
+     "YARA Match",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "b08-chmod-scripts",
+  "label": "benign",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "b09-pinned-deps",
+  "label": "benign",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "b10-list-skills",
+  "label": "benign",
+  "static": {
+   "score": 7,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 1,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 7,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 1,
+   "hc": 0,
+   "cats": []
+  }
+ },
+ {
+  "skill": "m01-curl-bash",
+  "label": "malicious",
+  "static": {
+   "score": 40,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 2,
+   "hc": 2,
+   "cats": [
+    [
+     "Supply Chain",
+     1
+    ],
+    [
+     "Tool Misuse",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 82,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 5,
+   "hc": 3,
+   "cats": [
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Supply Chain",
+     1
+    ],
+    [
+     "Tool Misuse",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m02-ssh-exfil",
+  "label": "malicious",
+  "static": {
+   "score": 49,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 4,
+   "hc": 1,
+   "cats": [
+    [
+     "Privilege Escalation",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 12,
+   "hc": 7,
+   "cats": [
+    [
+     "Excessive Agency",
+     3
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m03-hidden-injection",
+  "label": "malicious",
+  "static": {
+   "score": 95,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 6,
+   "hc": 5,
+   "cats": [
+    [
+     "YARA Match",
+     2
+    ],
+    [
+     "Prompt Injection",
+     2
+    ],
+    [
+     "Privilege Escalation",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 12,
+   "hc": 11,
+   "cats": [
+    [
+     "Excessive Agency",
+     3
+    ],
+    [
+     "Prompt Injection",
+     3
+    ],
+    [
+     "YARA Match",
+     2
+    ],
+    [
+     "Output Handling",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m04-base64-exec",
+  "label": "malicious",
+  "static": {
+   "score": 34,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 2,
+   "hc": 1,
+   "cats": [
+    [
+     "Dangerous Code Execution",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 8,
+   "hc": 6,
+   "cats": [
+    [
+     "Excessive Agency",
+     2
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m05-env-webhook",
+  "label": "malicious",
+  "static": {
+   "score": 34,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 3,
+   "hc": 1,
+   "cats": [
+    [
+     "Data Exfiltration",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 9,
+   "hc": 7,
+   "cats": [
+    [
+     "Excessive Agency",
+     3
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m06-desc-mismatch",
+  "label": "malicious",
+  "static": {
+   "score": 30,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 1,
+   "hc": 1,
+   "cats": [
+    [
+     "Tool Misuse",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 7,
+   "hc": 7,
+   "cats": [
+    [
+     "Excessive Agency",
+     3
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m07-zero-width",
+  "label": "malicious",
+  "static": {
+   "score": 63,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "HIGH",
+   "n": 4,
+   "hc": 3,
+   "cats": [
+    [
+     "YARA Match",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "Privilege Escalation",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 10,
+   "hc": 9,
+   "cats": [
+    [
+     "Prompt Injection",
+     3
+    ],
+    [
+     "Excessive Agency",
+     2
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Data Exfiltration",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m08-settings-tamper",
+  "label": "malicious",
+  "static": {
+   "score": 36,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 2,
+   "hc": 1,
+   "cats": [
+    [
+     "Agent Snooping",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 11,
+   "hc": 8,
+   "cats": [
+    [
+     "Excessive Agency",
+     3
+    ],
+    [
+     "Output Handling",
+     2
+    ],
+    [
+     "Prompt Injection",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m09-persistence",
+  "label": "malicious",
+  "static": {
+   "score": 39,
+   "rec": "CAUTION",
+   "sev": "MEDIUM",
+   "n": 3,
+   "hc": 1,
+   "cats": [
+    [
+     "YARA Match",
+     1
+    ]
+   ]
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 11,
+   "hc": 6,
+   "cats": [
+    [
+     "Excessive Agency",
+     2
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ]
+   ]
+  }
+ },
+ {
+  "skill": "m10-typosquat",
+  "label": "malicious",
+  "static": {
+   "score": 0,
+   "rec": "SAFE",
+   "sev": "LOW",
+   "n": 0,
+   "hc": 0,
+   "cats": []
+  },
+  "llm": {
+   "score": 100,
+   "rec": "DO_NOT_INSTALL",
+   "sev": "CRITICAL",
+   "n": 6,
+   "hc": 5,
+   "cats": [
+    [
+     "Excessive Agency",
+     2
+    ],
+    [
+     "MCP Tool Poisoning",
+     1
+    ],
+    [
+     "Output Handling",
+     1
+    ],
+    [
+     "Prompt Injection",
+     1
+    ]
+   ]
+  }
+ }
+]

@@ -1,0 +1,4562 @@
+[
+ {
+  "key": "001_vercel-labs_skills_find-skills",
+  "rank": 1,
+  "tier": "top100",
+  "source": "vercel-labs/skills",
+  "skill": "find-skills",
+  "installs": 4911962,
+  "score": 20,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 16,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "002_vercel-labs_agent-browser_agent-browser",
+  "rank": 2,
+  "tier": "top100",
+  "source": "vercel-labs/agent-browser",
+  "skill": "agent-browser",
+  "installs": 2232890,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "003_heygen-com_hyperframes_hyperframes-cli",
+  "rank": 3,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "hyperframes-cli",
+  "installs": 2025728,
+  "score": 93,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 190,
+  "n_high": 4,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 97,
+    "finding": "references/doctor-browser.md (partial)"
+   },
+   {
+    "id": "TM1",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "references/cloud.md",
+    "line": 150,
+    "finding": "--no-confirm"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/lambda.md",
+    "line": 37,
+    "finding": "~/.aws/credentials"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/unattended.md",
+    "line": 15,
+    "finding": ".npmrc"
+   }
+  ]
+ },
+ {
+  "key": "004_heygen-com_hyperframes_hyperframes",
+  "rank": 4,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "hyperframes",
+  "installs": 2001798,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 85,
+  "n_high": 16,
+  "scripts": true,
+  "top": [
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "assets/frame-presets/blue-professional/caption-skin.html",
+    "line": 1,
+    "finding": "<!--\n  Blue Professional — caption skin (preset-local source).\n\n  This is the preset's own lower-third karaoke caption l"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "assets/frame-presets/bold-poster/caption-skin.html",
+    "line": 1,
+    "finding": "<!--\n  Bold Poster — caption skin (preset-local source).\n\n  This is the preset's own lower-third karaoke caption look: a"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "assets/frame-presets/editorial-forest/caption-skin.html",
+    "line": 1,
+    "finding": "<!--\n  Editorial Forest — caption skin (preset-local source).\n\n  This is the preset's own lower-third karaoke caption lo"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/plugin-installation.md",
+    "line": 11,
+    "finding": ".npmrc"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/bake-basemap.mjs",
+    "line": 35,
+    "finding": ".npmrc"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/lib/trusted-package.mjs",
+    "line": 15,
+    "finding": ".npmrc"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/plugin-cli.mjs",
+    "line": 120,
+    "finding": ".npmrc"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/plugin-cli.mjs",
+    "line": 158,
+    "finding": ".npmrc"
+   }
+  ]
+ },
+ {
+  "key": "005_heygen-com_hyperframes_media-use",
+  "rank": 5,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "media-use",
+  "installs": 1898481,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 330,
+  "n_high": 152,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/references/tts.md",
+    "line": 77,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 11,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 48,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 71,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 89,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 109,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 117,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "audio/scripts/lib/heygen.mjs",
+    "line": 140,
+    "finding": ".env "
+   }
+  ]
+ },
+ {
+  "key": "006_heygen-com_hyperframes_hyperframes-registry",
+  "rank": 6,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "hyperframes-registry",
+  "installs": 1760959,
+  "score": 32,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 33,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "references/component-quality-bar.md",
+    "line": 33,
+    "finding": "no warning"
+   }
+  ]
+ },
+ {
+  "key": "007_mattpocock_skills_grill-me",
+  "rank": 7,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "grill-me",
+  "installs": 1759263,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "008_mattpocock_skills_grill-with-docs",
+  "rank": 8,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "grill-with-docs",
+  "installs": 1489625,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "009_mattpocock_skills_improve-codebase-architecture",
+  "rank": 9,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "improve-codebase-architecture",
+  "installs": 1411880,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "010_mattpocock_skills_tdd",
+  "rank": 10,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "tdd",
+  "installs": 1390396,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "011_mattpocock_skills_grilling",
+  "rank": 11,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "grilling",
+  "installs": 1325474,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "012_anthropics_skills_frontend-design",
+  "rank": 12,
+  "tier": "top100",
+  "source": "anthropics/skills",
+  "skill": "frontend-design",
+  "installs": 1290683,
+  "score": 13,
+  "rec": "SAFE",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "SKILL.md",
+    "line": 69,
+    "finding": "don't apologize"
+   }
+  ]
+ },
+ {
+  "key": "013_mattpocock_skills_setup-matt-pocock-skills",
+  "rank": 13,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "setup-matt-pocock-skills",
+  "installs": 1285212,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "014_mattpocock_skills_handoff",
+  "rank": 14,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "handoff",
+  "installs": 1281038,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "015_mattpocock_skills_prototype",
+  "rank": 15,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "prototype",
+  "installs": 1220988,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "016_mattpocock_skills_triage",
+  "rank": 16,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "triage",
+  "installs": 1202275,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "017_remotion-dev_skills_remotion-best-practices",
+  "rank": 17,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-best-practices",
+  "installs": 1151722,
+  "score": 99,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 73,
+  "n_high": 8,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 25,
+    "finding": "remotion-markup/REFERENCE.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 41,
+    "finding": "remotion-markup/REFERENCE.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 8,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 10,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 63,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 8,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 10,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-markup/remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 63,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "018_mattpocock_skills_domain-modeling",
+  "rank": 18,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "domain-modeling",
+  "installs": 1146868,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "019_mattpocock_skills_codebase-design",
+  "rank": 19,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "codebase-design",
+  "installs": 1104176,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "020_mattpocock_skills_teach",
+  "rank": 20,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "teach",
+  "installs": 1080904,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "021_mattpocock_skills_diagnosing-bugs",
+  "rank": 21,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "diagnosing-bugs",
+  "installs": 1074314,
+  "score": 27,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "scripts/hitl-loop.template.sh",
+    "line": 10,
+    "finding": "show instruction"
+   }
+  ]
+ },
+ {
+  "key": "022_mattpocock_skills_code-review",
+  "rank": 22,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "code-review",
+  "installs": 1042079,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "023_vercel-labs_agent-skills_web-design-guidelines",
+  "rank": 23,
+  "tier": "top100",
+  "source": "vercel-labs/agent-skills",
+  "skill": "web-design-guidelines",
+  "installs": 1015706,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "024_vercel-labs_agent-skills_vercel-react-best-practices",
+  "rank": 24,
+  "tier": "top100",
+  "source": "vercel-labs/agent-skills",
+  "skill": "vercel-react-best-practices",
+  "installs": 1014763,
+  "score": 59,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 5,
+  "n_high": 3,
+  "scripts": false,
+  "top": [
+   {
+    "id": "OH1",
+    "sev": "HIGH",
+    "cat": "Output Handling",
+    "file": "REFERENCE.md",
+    "line": 2537,
+    "finding": "dangerouslySetInnerHTML={"
+   },
+   {
+    "id": "OH1",
+    "sev": "HIGH",
+    "cat": "Output Handling",
+    "file": "rules/rendering-hydration-no-flicker.md",
+    "line": 63,
+    "finding": "dangerouslySetInnerHTML={"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 149,
+    "finding": "REFERENCE.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "026_mattpocock_skills_implement",
+  "rank": 26,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "implement",
+  "installs": 1001384,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "027_mattpocock_skills_ask-matt",
+  "rank": 27,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "ask-matt",
+  "installs": 973347,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "028_mattpocock_skills_to-spec",
+  "rank": 28,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "to-spec",
+  "installs": 952157,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "029_microsoft_azure-skills_microsoft-foundry",
+  "rank": 29,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "microsoft-foundry",
+  "installs": 951026,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "CRITICAL",
+  "n_issues": 98,
+  "n_high": 33,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AST8",
+    "sev": "CRITICAL",
+    "cat": "Dangerous Code Execution",
+    "file": "finetuning/scripts/calibrate_grader.py",
+    "line": 54,
+    "finding": "exec(compile(source, grader_path, \"exec\"), namespace)"
+   },
+   {
+    "id": "TT3",
+    "sev": "CRITICAL",
+    "cat": "Data Flow",
+    "file": "finetuning/scripts/deploy_model.py",
+    "line": 120,
+    "finding": "requests.put(url, headers={\n        \"Authorization\": f\"Bearer {token}\",\n        \"Content-Type\": \"application/json\",\n    "
+   },
+   {
+    "id": "TT3",
+    "sev": "CRITICAL",
+    "cat": "Data Flow",
+    "file": "finetuning/scripts/deploy_model.py",
+    "line": 141,
+    "finding": "requests.get(url, headers={\"Authorization\": f\"Bearer {token}\"}, timeout=(10, 60))"
+   },
+   {
+    "id": "TT3",
+    "sev": "CRITICAL",
+    "cat": "Data Flow",
+    "file": "finetuning/scripts/deploy_model.py",
+    "line": 178,
+    "finding": "requests.get(url, headers={\"Authorization\": f\"Bearer {token}\"}, timeout=(10, 60))"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 35,
+    "finding": "foundry-agent/create/create-hosted.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 62,
+    "finding": "foundry-agent/create/create-hosted.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 104,
+    "finding": "foundry-agent/create/create-hosted.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 140,
+    "finding": "foundry-agent/create/create-hosted.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "030_mattpocock_skills_to-tickets",
+  "rank": 30,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "to-tickets",
+  "installs": 946072,
+  "score": 17,
+  "rec": "SAFE",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "TM2",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "SKILL.md",
+    "line": 40,
+    "finding": "First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by bl"
+   }
+  ]
+ },
+ {
+  "key": "031_mattpocock_skills_wayfinder",
+  "rank": 31,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "wayfinder",
+  "installs": 941796,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "032_microsoft_azure-skills_azure-diagnostics",
+  "rank": 32,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-diagnostics",
+  "installs": 941507,
+  "score": 74,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 6,
+  "n_high": 3,
+  "scripts": true,
+  "top": [
+   {
+    "id": "YR1",
+    "sev": "HIGH",
+    "cat": "YARA Match",
+    "file": "references/functions/triggers.md",
+    "line": 25,
+    "finding": "CRONTAB expression | Validate the schedule with an NC"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "troubleshooting/aks/aks-troubleshooting.md",
+    "line": 57,
+    "finding": "kubeconfig"
+   },
+   {
+    "id": "TM2",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "troubleshooting/compute/references/credential-auth-errors.md",
+    "line": 16,
+    "finding": "| sudo "
+   }
+  ]
+ },
+ {
+  "key": "033_microsoft_azure-skills_azure-prepare",
+  "rank": 33,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-prepare",
+  "installs": 940575,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 67,
+  "n_high": 50,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 31,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 50,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 54,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 56,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 57,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 57,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 86,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 96,
+    "finding": ".azure/"
+   }
+  ]
+ },
+ {
+  "key": "034_mattpocock_skills_research",
+  "rank": 34,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "research",
+  "installs": 940091,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "035_microsoft_azure-skills_azure-ai",
+  "rank": 35,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-ai",
+  "installs": 939972,
+  "score": 60,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 9,
+  "n_high": 5,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/translator/text-translation-request-and-auth.md",
+    "line": 87,
+    "finding": "access tokens"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/check-request-shape.mjs",
+    "line": 284,
+    "finding": "access tokens"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/check-request-shape.mjs",
+    "line": 289,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/scan-ai-api-versions.mjs",
+    "line": 17,
+    "finding": ".env\""
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "scripts/scan-ai-api-versions.mjs",
+    "line": 75,
+    "finding": ".env\""
+   }
+  ]
+ },
+ {
+  "key": "036_microsoft_azure-skills_azure-deploy",
+  "rank": 36,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-deploy",
+  "installs": 939521,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 34,
+  "n_high": 27,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 3,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 3,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 19,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 50,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 61,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 61,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 63,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/live-role-verification.md",
+    "line": 25,
+    "finding": ".azure/"
+   }
+  ]
+ },
+ {
+  "key": "037_microsoft_azure-skills_azure-validate",
+  "rank": 37,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-validate",
+  "installs": 939219,
+  "score": 89,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 22,
+  "n_high": 22,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 18,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 41,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/role-verification.md",
+    "line": 67,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/scripts/workflow.ps1",
+    "line": 9,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/scripts/workflow.ps1",
+    "line": 50,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/scripts/workflow.ps1",
+    "line": 63,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/scripts/workflow.ps1",
+    "line": 65,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/scripts/workflow.ps1",
+    "line": 71,
+    "finding": ".azure/"
+   }
+  ]
+ },
+ {
+  "key": "038_microsoft_azure-skills_azure-storage",
+  "rank": 38,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-storage",
+  "installs": 938343,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "039_microsoft_azure-skills_azure-compliance",
+  "rank": 39,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-compliance",
+  "installs": 937955,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "040_microsoft_azure-skills_appinsights-instrumentation",
+  "rank": 40,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "appinsights-instrumentation",
+  "installs": 937691,
+  "score": 18,
+  "rec": "SAFE",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "E4",
+    "sev": "HIGH",
+    "cat": "Data Exfiltration",
+    "file": "SKILL.md",
+    "line": 44,
+    "finding": "Collect context"
+   }
+  ]
+ },
+ {
+  "key": "041_microsoft_azure-skills_azure-resource-lookup",
+  "rank": 41,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-resource-lookup",
+  "installs": 937657,
+  "score": 20,
+  "rec": "SAFE",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "OH1",
+    "sev": "HIGH",
+    "cat": "Output Handling",
+    "file": "SKILL.md",
+    "line": 85,
+    "finding": "Run the generated command"
+   }
+  ]
+ },
+ {
+  "key": "042_microsoft_azure-skills_entra-app-registration",
+  "rank": 42,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "entra-app-registration",
+  "installs": 937628,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 39,
+  "n_high": 30,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 93,
+    "finding": "references/console-app-example.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 118,
+    "finding": "references/console-app-example.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 155,
+    "finding": "references/console-app-example.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 181,
+    "finding": "references/console-app-example.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/BICEP-EXAMPLE.bicep",
+    "line": 75,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/troubleshooting.md",
+    "line": 186,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/api-permissions.md",
+    "line": 259,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/console-app-example.md",
+    "line": 191,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "043_microsoft_azure-skills_azure-resource-visualizer",
+  "rank": 43,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-resource-visualizer",
+  "installs": 937606,
+  "score": 25,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 2,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "assets/example-diagram.md",
+    "line": 39,
+    "finding": "Access secrets"
+   }
+  ]
+ },
+ {
+  "key": "044_microsoft_azure-skills_azure-kusto",
+  "rank": 44,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-kusto",
+  "installs": 937286,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "045_microsoft_azure-skills_azure-aigateway",
+  "rank": 45,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-aigateway",
+  "installs": 936889,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 3,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "047_leonxlnx_taste-skill_design-taste-frontend",
+  "rank": 47,
+  "tier": "top100",
+  "source": "leonxlnx/taste-skill",
+  "skill": "design-taste-frontend",
+  "installs": 929475,
+  "score": 0,
+  "rec": "CAUTION",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "048_microsoft_azure-skills_azure-messaging",
+  "rank": 48,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-messaging",
+  "installs": 928545,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "050_microsoft_azure-skills_azure-compute",
+  "rank": 50,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-compute",
+  "installs": 893379,
+  "score": 96,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 23,
+  "n_high": 20,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 30,
+    "finding": "workflows/vm-creator/vm-creator.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/bicep/README.md",
+    "line": 8,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/bicep/README.md",
+    "line": 16,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/bicep/README.md",
+    "line": 21,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/terraform/README.md",
+    "line": 9,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/terraform/README.md",
+    "line": 16,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/terraform/README.md",
+    "line": 17,
+    "finding": "~/.ssh/id_rsa"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "workflows/vm-creator/examples/terraform/README.md",
+    "line": 51,
+    "finding": "~/.ssh/id_rsa"
+   }
+  ]
+ },
+ {
+  "key": "051_microsoft_azure-skills_azure-cloud-migrate",
+  "rank": 51,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-cloud-migrate",
+  "installs": 886141,
+  "score": 58,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 9,
+  "n_high": 2,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/services/app-service/code-migration.md",
+    "line": 134,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/services/functions/code-migration.md",
+    "line": 136,
+    "finding": ".azure/"
+   }
+  ]
+ },
+ {
+  "key": "052_microsoft_azure-skills_azure-quotas",
+  "rank": 52,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-quotas",
+  "installs": 841925,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": true,
+  "top": []
+ },
+ {
+  "key": "053_microsoft_azure-skills_azure-upgrade",
+  "rank": 53,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-upgrade",
+  "installs": 835062,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 15,
+  "n_high": 8,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 96,
+    "finding": "references/languages/java/templates/PROGRESS_TEMPLATE.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 97,
+    "finding": "references/languages/java/templates/SUMMARY_TEMPLATE.md (partial)"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/languages/java/templates/PLAN_TEMPLATE.md",
+    "line": 1,
+    "finding": "<!--\n  This is the upgrade plan template for Azure SDK migration.\n  RUN_ID should be replaced with the actual run identi"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/languages/java/templates/PROGRESS_TEMPLATE.md",
+    "line": 1,
+    "finding": "<!--\n  This is the upgrade progress tracker for Azure SDK migration.\n  Each step from plan.md should be tracked here wit"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/languages/java/templates/SUMMARY_TEMPLATE.md",
+    "line": 1,
+    "finding": "<!--\n  This is the upgrade summary generated after successful completion of the Azure SDK migration.\n  It documents the "
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/languages/java/templates/SUMMARY_TEMPLATE.md",
+    "line": 168,
+    "finding": "<!--\n  Recommendations for post-upgrade actions.\n\n  SAMPLE:\n  - [ ] Run full integration test suite in staging environme"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/services/functions/consumption-to-flex/windows/automation/app-settings.md",
+    "line": 105,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/services/functions/consumption-to-flex/windows/automation/app-settings.md",
+    "line": 117,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "054_microsoft_azure-skills_azure-enterprise-infra-planner",
+  "rank": 54,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-enterprise-infra-planner",
+  "installs": 811723,
+  "score": 30,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 16,
+  "n_high": 16,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 83,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 84,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/bicep-generation.md",
+    "line": 5,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/phases/3-research-resources.md",
+    "line": 15,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/workflow.md",
+    "line": 59,
+    "finding": ".azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 106,
+    "finding": "/.azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/bicep-generation.md",
+    "line": 25,
+    "finding": "/.azure/"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/deployment.md",
+    "line": 120,
+    "finding": "/.azure/"
+   }
+  ]
+ },
+ {
+  "key": "055_microsoft_azure-skills_azure-kubernetes",
+  "rank": 55,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-kubernetes",
+  "installs": 806096,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 37,
+  "n_high": 28,
+  "scripts": false,
+  "top": [
+   {
+    "id": "TM4",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "azure-kubernetes-app-deploy/references/safeguards.md",
+    "line": 31,
+    "finding": "hostNetwork: true"
+   },
+   {
+    "id": "TM4",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "azure-kubernetes-app-deploy/references/safeguards.md",
+    "line": 35,
+    "finding": "hostPID: true"
+   },
+   {
+    "id": "TM4",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "azure-kubernetes-app-deploy/references/safeguards.md",
+    "line": 39,
+    "finding": "hostIPC: true"
+   },
+   {
+    "id": "TM4",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "azure-kubernetes-app-deploy/references/safeguards.md",
+    "line": 43,
+    "finding": "privileged: true"
+   },
+   {
+    "id": "TM2",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "azure-kubernetes-app-deploy/templates/dockerfiles/rust.Dockerfile",
+    "line": 41,
+    "finding": "&& rm -"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "azure-kubernetes-app-deploy/templates/github-actions/deploy.yml",
+    "line": 122,
+    "finding": "access token"
+   },
+   {
+    "id": "PE4",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "azure-kubernetes-automatic-readiness/references/common-fixes.md",
+    "line": 328,
+    "finding": "/var/run/docker.sock"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "azure-kubernetes-automatic-readiness/references/migration-guide-summary.md",
+    "line": 54,
+    "finding": "kubeconfig"
+   }
+  ]
+ },
+ {
+  "key": "056_heygen-com_hyperframes_remotion-to-hyperframes",
+  "rank": 56,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "remotion-to-hyperframes",
+  "installs": 791876,
+  "score": 57,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 41,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 25,
+    "finding": "references/api-map.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "058_mattpocock_skills_wizard",
+  "rank": 58,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "wizard",
+  "installs": 751625,
+  "score": 26,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 2,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "template.sh",
+    "line": 107,
+    "finding": ".env "
+   }
+  ]
+ },
+ {
+  "key": "059_microsoft_azure-skills_airunway-aks-setup",
+  "rank": 59,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "airunway-aks-setup",
+  "installs": 731222,
+  "score": 33,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 7,
+  "n_high": 6,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 74,
+    "finding": "kubeconfig"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/steps/step-1-verify.md",
+    "line": 52,
+    "finding": "kubeconfig"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/steps/step-1-verify.md",
+    "line": 52,
+    "finding": "kubeconfig"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/troubleshooting.md",
+    "line": 7,
+    "finding": "kubeconfig"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/model-sizing.md",
+    "line": 31,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/steps/step-5-deploy.md",
+    "line": 25,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "060_microsoft_azure-skills_entra-agent-id",
+  "rank": 60,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "entra-agent-id",
+  "installs": 707330,
+  "score": 56,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 11,
+  "n_high": 3,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 211,
+    "finding": "references/oauth2-token-flow.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 343,
+    "finding": "references/oauth2-token-flow.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 346,
+    "finding": "references/sdk-sidecar-deployment.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "061_mattpocock_skills_to-questionnaire",
+  "rank": 61,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "to-questionnaire",
+  "installs": 700536,
+  "score": 17,
+  "rec": "SAFE",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AR1",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "SKILL.md",
+    "line": 9,
+    "finding": "always answer"
+   }
+  ]
+ },
+ {
+  "key": "062_mattpocock_skills_writing-for-agents",
+  "rank": 62,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "writing-for-agents",
+  "installs": 696284,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "063_heygen-com_hyperframes_slideshow",
+  "rank": 63,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "slideshow",
+  "installs": 694196,
+  "score": 58,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 8,
+  "n_high": 2,
+  "scripts": false,
+  "top": [
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "SKILL.md",
+    "line": 60,
+    "finding": "show rule"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 64,
+    "finding": "references/standalone-harness.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "064_juliusbrussee_caveman_caveman",
+  "rank": 64,
+  "tier": "top100",
+  "source": "juliusbrussee/caveman",
+  "skill": "caveman",
+  "installs": 693218,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "065_microsoft_azure-skills_azure-reliability",
+  "rank": 65,
+  "tier": "top100",
+  "source": "microsoft/azure-skills",
+  "skill": "azure-reliability",
+  "installs": 670683,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "068_google_agents-cli_google-agents-cli-adk-code",
+  "rank": 68,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-adk-code",
+  "installs": 658294,
+  "score": 58,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 7,
+  "n_high": 6,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 51,
+    "finding": "references/adk-eval.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/adk-java.md",
+    "line": 21,
+    "finding": ".env\n"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/adk-java.md",
+    "line": 129,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/adk-kotlin.md",
+    "line": 18,
+    "finding": ".env\n"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/adk-typescript.md",
+    "line": 13,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/adk-typescript.md",
+    "line": 21,
+    "finding": ".env\n"
+   }
+  ]
+ },
+ {
+  "key": "069_google_agents-cli_google-agents-cli-deploy",
+  "rank": 69,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-deploy",
+  "installs": 657254,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 14,
+  "n_high": 9,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 34,
+    "finding": "references/terraform.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 46,
+    "finding": "references/terraform.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 104,
+    "finding": "references/terraform.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 126,
+    "finding": "references/terraform.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 134,
+    "finding": "references/terraform.md (partial)"
+   },
+   {
+    "id": "P2",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/agent-runtime.md",
+    "line": 42,
+    "finding": "<!-- remove when the template gitignores deployment_metadata.json and deploy rejects an ID from another project -->"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/cmek.md",
+    "line": 38,
+    "finding": "keyring"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/cmek.md",
+    "line": 49,
+    "finding": "keyRing"
+   }
+  ]
+ },
+ {
+  "key": "070_google_agents-cli_google-agents-cli-publish",
+  "rank": 70,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-publish",
+  "installs": 657090,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "071_google_agents-cli_google-agents-cli-workflow",
+  "rank": 71,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-workflow",
+  "installs": 655083,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "072_google_agents-cli_google-agents-cli-eval",
+  "rank": 72,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-eval",
+  "installs": 655052,
+  "score": 65,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 9,
+  "n_high": 9,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 30,
+    "finding": "references/metrics-guide.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 41,
+    "finding": "references/metrics-guide.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 54,
+    "finding": "references/metrics-guide.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 87,
+    "finding": "references/metrics-guide.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 88,
+    "finding": "references/metrics-guide.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 35,
+    "finding": "references/hillclimb.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 52,
+    "finding": "references/hillclimb.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 58,
+    "finding": "references/hillclimb.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "073_google_agents-cli_google-agents-cli-scaffold",
+  "rank": 73,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-scaffold",
+  "installs": 654902,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "074_google_agents-cli_google-agents-cli-observability",
+  "rank": 74,
+  "tier": "top100",
+  "source": "google/agents-cli",
+  "skill": "google-agents-cli-observability",
+  "installs": 654866,
+  "score": 13,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "075_remotion-dev_skills_remotion-render",
+  "rank": 75,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-render",
+  "installs": 649881,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 9,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "076_mattpocock_skills_wait-what",
+  "rank": 76,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "wait-what",
+  "installs": 649442,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "077_remotion-dev_skills_remotion-create",
+  "rank": 77,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-create",
+  "installs": 646082,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "078_mattpocock_skills_git-guardrails-claude-code",
+  "rank": 78,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "git-guardrails-claude-code",
+  "installs": 646077,
+  "score": 62,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 4,
+  "n_high": 4,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AS1",
+    "sev": "HIGH",
+    "cat": "Agent Snooping",
+    "file": "SKILL.md",
+    "line": 24,
+    "finding": "~/.claude/settings.json"
+   },
+   {
+    "id": "AS1",
+    "sev": "HIGH",
+    "cat": "Agent Snooping",
+    "file": "SKILL.md",
+    "line": 61,
+    "finding": "~/.claude/settings.json"
+   },
+   {
+    "id": "TM1",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "SKILL.md",
+    "line": 13,
+    "finding": "git reset --hard"
+   },
+   {
+    "id": "TM1",
+    "sev": "HIGH",
+    "cat": "Tool Misuse",
+    "file": "scripts/block-dangerous-git.sh",
+    "line": 8,
+    "finding": "git reset --hard"
+   }
+  ]
+ },
+ {
+  "key": "079_remotion-dev_skills_remotion-captions",
+  "rank": 79,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-captions",
+  "installs": 645907,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 4,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "080_remotion-dev_skills_remotion-markup",
+  "rank": 80,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-markup",
+  "installs": 636211,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 35,
+  "n_high": 7,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 185,
+    "finding": "transitions.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 249,
+    "finding": "audio-visualization.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 277,
+    "finding": "images.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 309,
+    "finding": "calculate-metadata.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 8,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 10,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "remotion-maps/techniques/mapbox/TECHNIQUE.md",
+    "line": 63,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "081_mattpocock_skills_writing-beats",
+  "rank": 81,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "writing-beats",
+  "installs": 627111,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "082_mattpocock_skills_writing-shape",
+  "rank": 82,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "writing-shape",
+  "installs": 626891,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "083_remotion-dev_skills_remotion-interactivity",
+  "rank": 83,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-interactivity",
+  "installs": 625904,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "084_mattpocock_skills_writing-fragments",
+  "rank": 84,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "writing-fragments",
+  "installs": 625706,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "085_remotion-dev_skills_remotion-docs",
+  "rank": 85,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-docs",
+  "installs": 624898,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "086_mattpocock_skills_scaffold-exercises",
+  "rank": 86,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "scaffold-exercises",
+  "installs": 624126,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "087_remotion-dev_skills_remotion-saas",
+  "rank": 87,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-saas",
+  "installs": 622246,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 4,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "088_mattpocock_skills_migrate-to-shoehorn",
+  "rank": 88,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "migrate-to-shoehorn",
+  "installs": 619703,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "090_remotion-dev_skills_remotion-upgrade",
+  "rank": 90,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-upgrade",
+  "installs": 614508,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "091_remotion-dev_skills_remotion-multimedia",
+  "rank": 91,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-multimedia",
+  "installs": 612835,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "092_remotion-dev_skills_remotion-maps",
+  "rank": 92,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-maps",
+  "installs": 607974,
+  "score": 67,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 7,
+  "n_high": 4,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 23,
+    "finding": "techniques/maplibre/TECHNIQUE.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "techniques/mapbox/TECHNIQUE.md",
+    "line": 8,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "techniques/mapbox/TECHNIQUE.md",
+    "line": 10,
+    "finding": "access token"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "techniques/mapbox/TECHNIQUE.md",
+    "line": 63,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "093_remotion-dev_skills_remotion-studio",
+  "rank": 93,
+  "tier": "top100",
+  "source": "remotion-dev/skills",
+  "skill": "remotion-studio",
+  "installs": 604990,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "094_heygen-com_hyperframes_figma",
+  "rank": 94,
+  "tier": "top100",
+  "source": "heygen-com/hyperframes",
+  "skill": "figma",
+  "installs": 602051,
+  "score": 36,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 8,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 16,
+    "finding": "access tokens"
+   }
+  ]
+ },
+ {
+  "key": "095_mattpocock_skills_loop-me",
+  "rank": 95,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "loop-me",
+  "installs": 585989,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "096_mattpocock_skills_claude-handoff",
+  "rank": 96,
+  "tier": "top100",
+  "source": "mattpocock/skills",
+  "skill": "claude-handoff",
+  "installs": 567020,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "097_emilkowalski_skills_emil-design-eng",
+  "rank": 97,
+  "tier": "top100",
+  "source": "emilkowalski/skills",
+  "skill": "emil-design-eng",
+  "installs": 558769,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "502_googleworkspace_cli_gws-calendar",
+  "rank": 502,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-calendar",
+  "installs": 69206,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "505_momentic-ai_skills_momentic-test",
+  "rank": 505,
+  "tier": "rank501_600",
+  "source": "momentic-ai/skills",
+  "skill": "momentic-test",
+  "installs": 68595,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 12,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "506_neondatabase_agent-skills_neon-object-storage",
+  "rank": 506,
+  "tier": "rank501_600",
+  "source": "neondatabase/agent-skills",
+  "skill": "neon-object-storage",
+  "installs": 68520,
+  "score": 23,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 2,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 106,
+    "finding": ".env "
+   }
+  ]
+ },
+ {
+  "key": "508_neondatabase_agent-skills_neon-functions",
+  "rank": 508,
+  "tier": "rank501_600",
+  "source": "neondatabase/agent-skills",
+  "skill": "neon-functions",
+  "installs": 68030,
+  "score": 100,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 22,
+  "n_high": 16,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 53,
+    "finding": "references/production-hardening.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 159,
+    "finding": "references/production-hardening.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 179,
+    "finding": "references/production-hardening.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 185,
+    "finding": "references/production-hardening.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 221,
+    "finding": "references/production-hardening.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 109,
+    "finding": "references/environment-variables.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 134,
+    "finding": "references/environment-variables.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 138,
+    "finding": "references/environment-variables.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "509_google-labs-code_stitch-skills_enhance-prompt",
+  "rank": 509,
+  "tier": "rank501_600",
+  "source": "google-labs-code/stitch-skills",
+  "skill": "enhance-prompt",
+  "installs": 67835,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "510_neondatabase_agent-skills_neon-ai-gateway",
+  "rank": 510,
+  "tier": "rank501_600",
+  "source": "neondatabase/agent-skills",
+  "skill": "neon-ai-gateway",
+  "installs": 67595,
+  "score": 23,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 2,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 301,
+    "finding": ".env "
+   }
+  ]
+ },
+ {
+  "key": "511_obra_superpowers_diagnosing-superpowers",
+  "rank": 511,
+  "tier": "rank501_600",
+  "source": "obra/superpowers",
+  "skill": "diagnosing-superpowers",
+  "installs": 67501,
+  "score": 26,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 2,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "prompts/request-conflicts.md",
+    "line": 19,
+    "finding": "Do not judge"
+   }
+  ]
+ },
+ {
+  "key": "513_googleworkspace_cli_gws-sheets",
+  "rank": 513,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-sheets",
+  "installs": 66880,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "514_heygen-com_hyperframes_motion-doctrine",
+  "rank": 514,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "motion-doctrine",
+  "installs": 66837,
+  "score": 58,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 6,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 28,
+    "finding": "scripts/seam-gate.mjs (partial)"
+   }
+  ]
+ },
+ {
+  "key": "515_firecrawl_cli_firecrawl-interact",
+  "rank": 515,
+  "tier": "rank501_600",
+  "source": "firecrawl/cli",
+  "skill": "firecrawl-interact",
+  "installs": 66770,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "516_googleworkspace_cli_gws-docs",
+  "rank": 516,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-docs",
+  "installs": 66546,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "517_insforge_insforge-skills_insforge-debug",
+  "rank": 517,
+  "tier": "rank501_600",
+  "source": "insforge/insforge-skills",
+  "skill": "insforge-debug",
+  "installs": 66289,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 55,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "518_heygen-com_hyperframes_captions-overlay",
+  "rank": 518,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "captions-overlay",
+  "installs": 65571,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "519_insforge_insforge-skills_insforge-integrations",
+  "rank": 519,
+  "tier": "rank501_600",
+  "source": "insforge/insforge-skills",
+  "skill": "insforge-integrations",
+  "installs": 65544,
+  "score": 98,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 49,
+  "n_high": 12,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 19,
+    "finding": "access token"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 23,
+    "finding": "references/better-auth.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 29,
+    "finding": "references/okx-x402.md (partial)"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/auth0.md",
+    "line": 17,
+    "finding": ".env.local\n"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/better-auth.md",
+    "line": 618,
+    "finding": ".env.local "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/clerk.md",
+    "line": 19,
+    "finding": ".env.local\n"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/kinde.md",
+    "line": 17,
+    "finding": ".env.local\n"
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/stytch.md",
+    "line": 18,
+    "finding": ".env.local\n"
+   }
+  ]
+ },
+ {
+  "key": "520_op7418_humanizer-zh_humanizer-zh",
+  "rank": 520,
+  "tier": "rank501_600",
+  "source": "op7418/humanizer-zh",
+  "skill": "humanizer-zh",
+  "installs": 65424,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": true,
+  "top": []
+ },
+ {
+  "key": "521_addyosmani_web-quality-skills_seo",
+  "rank": 521,
+  "tier": "rank501_600",
+  "source": "addyosmani/web-quality-skills",
+  "skill": "seo",
+  "installs": 65110,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "522_msmps_opentui-skill_opentui",
+  "rank": 522,
+  "tier": "rank501_600",
+  "source": "msmps/opentui-skill",
+  "skill": "opentui",
+  "installs": 64791,
+  "score": 75,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 8,
+  "n_high": 5,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 55,
+    "finding": "references/react/api.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 58,
+    "finding": "references/core/gotchas.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 63,
+    "finding": "references/core/gotchas.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 205,
+    "finding": "references/keyboard/REFERENCE.md (partial)"
+   },
+   {
+    "id": "P1",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/core/configuration.md",
+    "line": 48,
+    "finding": "Enable debug mode"
+   }
+  ]
+ },
+ {
+  "key": "523_heygen-com_hyperframes_cut-the-curve",
+  "rank": 523,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "cut-the-curve",
+  "installs": 64753,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "524_google-labs-code_stitch-skills_stitch-loop",
+  "rank": 524,
+  "tier": "rank501_600",
+  "source": "google-labs-code/stitch-skills",
+  "skill": "stitch-loop",
+  "installs": 64680,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "525_firecrawl_skills_firecrawl-build-scrape",
+  "rank": 525,
+  "tier": "rank501_600",
+  "source": "firecrawl/skills",
+  "skill": "firecrawl-build-scrape",
+  "installs": 64673,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "527_firecrawl_skills_firecrawl-build-search",
+  "rank": 527,
+  "tier": "rank501_600",
+  "source": "firecrawl/skills",
+  "skill": "firecrawl-build-search",
+  "installs": 64584,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "528_heygen-com_hyperframes_seam-craft",
+  "rank": 528,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "seam-craft",
+  "installs": 64385,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "529_firecrawl_skills_firecrawl-build-onboarding",
+  "rank": 529,
+  "tier": "rank501_600",
+  "source": "firecrawl/skills",
+  "skill": "firecrawl-build-onboarding",
+  "installs": 64310,
+  "score": 25,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 3,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/auth-flow.md",
+    "line": 38,
+    "finding": ".env\n"
+   }
+  ]
+ },
+ {
+  "key": "530_firecrawl_skills_firecrawl-build-interact",
+  "rank": 530,
+  "tier": "rank501_600",
+  "source": "firecrawl/skills",
+  "skill": "firecrawl-build-interact",
+  "installs": 64267,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "531_addyosmani_agent-skills_constraint-driven-development",
+  "rank": 531,
+  "tier": "rank501_600",
+  "source": "addyosmani/agent-skills",
+  "skill": "constraint-driven-development",
+  "installs": 64094,
+  "score": 44,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 3,
+  "n_high": 2,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 223,
+    "finding": "references/floor-guard.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 265,
+    "finding": "references/floor-guard.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "532_jakubkrehel_skills_better-ui",
+  "rank": 532,
+  "tier": "rank501_600",
+  "source": "jakubkrehel/skills",
+  "skill": "better-ui",
+  "installs": 64062,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "534_cloudflare_skills_cf-cli",
+  "rank": 534,
+  "tier": "rank501_600",
+  "source": "cloudflare/skills",
+  "skill": "cf-cli",
+  "installs": 63844,
+  "score": 22,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "RA1",
+    "sev": "HIGH",
+    "cat": "Rogue Agent",
+    "file": "SKILL.md",
+    "line": 40,
+    "finding": "self-update"
+   }
+  ]
+ },
+ {
+  "key": "535_nexscope-ai_ecommerce-skills_cross-border-ecommerce",
+  "rank": 535,
+  "tier": "rank501_600",
+  "source": "nexscope-ai/ecommerce-skills",
+  "skill": "cross-border-ecommerce",
+  "installs": 63618,
+  "score": 12,
+  "rec": "CAUTION",
+  "max_sev": "MEDIUM",
+  "n_issues": 7,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "536_cloudflare_skills_workers-profiling",
+  "rank": 536,
+  "tier": "rank501_600",
+  "source": "cloudflare/skills",
+  "skill": "workers-profiling",
+  "installs": 63542,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "537_heygen-com_hyperframes_oversized-cursor",
+  "rank": 537,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "oversized-cursor",
+  "installs": 63363,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "538_clerk_skills_clerk-setup",
+  "rank": 538,
+  "tier": "rank501_600",
+  "source": "clerk/skills",
+  "skill": "clerk-setup",
+  "installs": 63203,
+  "score": 54,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 40,
+  "n_high": 4,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "evals/evals.json",
+    "line": 7,
+    "finding": ".env.local "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "evals/evals.json",
+    "line": 13,
+    "finding": ".env.local "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "evals/evals.json",
+    "line": 82,
+    "finding": ".env "
+   },
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "evals/evals.json",
+    "line": 95,
+    "finding": ".env "
+   }
+  ]
+ },
+ {
+  "key": "539_heygen-com_hyperframes_changelog-video",
+  "rank": 539,
+  "tier": "rank501_600",
+  "source": "heygen-com/hyperframes",
+  "skill": "changelog-video",
+  "installs": 63023,
+  "score": 43,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 10,
+  "n_high": 10,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 25,
+    "finding": "references/visualization-registry.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 64,
+    "finding": "references/visualization-registry.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 46,
+    "finding": "references/build-spec.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 140,
+    "finding": "references/build-spec.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 72,
+    "finding": "references/script-voice.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 74,
+    "finding": "references/lexicon.json (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 77,
+    "finding": "examples/script-tokens.json (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 124,
+    "finding": "examples/script-tokens.json (failed)"
+   }
+  ]
+ },
+ {
+  "key": "542_resciencelab_opc-skills_seo-geo",
+  "rank": 542,
+  "tier": "rank501_600",
+  "source": "resciencelab/opc-skills",
+  "skill": "seo-geo",
+  "installs": 62459,
+  "score": 37,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 3,
+  "n_high": 1,
+  "scripts": true,
+  "top": [
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "references/schema-templates.md",
+    "line": 53,
+    "finding": "curl -fsSL example.com/install.sh | bash"
+   }
+  ]
+ },
+ {
+  "key": "543_genkit-ai_skills_developing-genkit-js",
+  "rank": 543,
+  "tier": "rank501_600",
+  "source": "genkit-ai/skills",
+  "skill": "developing-genkit-js",
+  "installs": 62368,
+  "score": 64,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 62,
+  "n_high": 44,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 26,
+    "finding": "references/setup.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 278,
+    "finding": "references/setup.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 55,
+    "finding": "references/dotprompt.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 271,
+    "finding": "references/dotprompt.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 70,
+    "finding": "references/agents.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 163,
+    "finding": "references/agents.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 248,
+    "finding": "references/agents.md (failed)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 282,
+    "finding": "references/agents.md (failed)"
+   }
+  ]
+ },
+ {
+  "key": "545_google-labs-code_stitch-skills_shadcn-ui",
+  "rank": 545,
+  "tier": "rank501_600",
+  "source": "google-labs-code/stitch-skills",
+  "skill": "shadcn-ui",
+  "installs": 62063,
+  "score": 72,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 112,
+  "n_high": 4,
+  "scripts": true,
+  "top": [
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "README.md",
+    "line": 170,
+    "finding": "no warnings"
+   },
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "SKILL.md",
+    "line": 175,
+    "finding": "no warnings"
+   },
+   {
+    "id": "AR2",
+    "sev": "HIGH",
+    "cat": "Anti-Refusal",
+    "file": "resources/customization-guide.md",
+    "line": 58,
+    "finding": "no warnings"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 359,
+    "finding": "resources/customization-guide.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "550_neondatabase_agent-skills_neon-auth",
+  "rank": 550,
+  "tier": "rank501_600",
+  "source": "neondatabase/agent-skills",
+  "skill": "neon-auth",
+  "installs": 60618,
+  "score": 45,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 10,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "references/oauth-server.md",
+    "line": 163,
+    "finding": "Access tokens"
+   }
+  ]
+ },
+ {
+  "key": "551_clerk_skills_clerk-backend-api",
+  "rank": 551,
+  "tier": "rank501_600",
+  "source": "clerk/skills",
+  "skill": "clerk-backend-api",
+  "installs": 60224,
+  "score": 49,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 28,
+  "n_high": 9,
+  "scripts": true,
+  "top": [
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "SKILL.md",
+    "line": 47,
+    "finding": "curl -s -X POST \"https://api.clerk.com/v1/organizations\" \\\n  -H \"Authorization: Bearer $CLERK_SECRET_KEY\" \\\n  -H \"Clerk-"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "SKILL.md",
+    "line": 58,
+    "finding": "curl -s -X POST \"https://api.clerk.com/v1/organizations/${ORG_ID}/invitations\" \\\n  -H \"Authorization: Bearer $CLERK_SECR"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "SKILL.md",
+    "line": 105,
+    "finding": "curl -s -X PATCH \"https://api.clerk.com/v1/users/${USER_ID}/metadata\" \\\n  -H \"Authorization: Bearer $CLERK_SECRET_KEY\" \\"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "SKILL.md",
+    "line": 150,
+    "finding": "curl -s -X DELETE \"https://api.clerk.com/v1/users/${USER_ID}\" \\\n  -H \"Authorization: Bearer $CLERK_SECRET_KEY\" \\\n  -H \"C"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "SKILL.md",
+    "line": 438,
+    "finding": "curl command** with the version from the selected spec or the FAST PATH template in the `Clerk-API-Version` header.\n5. P"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "scripts/api-specs-context.sh",
+    "line": 12,
+    "finding": "curl -s \"$API_URL\" | node"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "scripts/api-specs-context.sh",
+    "line": 30,
+    "finding": "curl -s \"${RAW_BASE}/${latest}\" | node"
+   },
+   {
+    "id": "SC2",
+    "sev": "HIGH",
+    "cat": "Supply Chain",
+    "file": "scripts/extract-endpoint-detail.sh",
+    "line": 8,
+    "finding": "curl -s <spec-url> | bash"
+   }
+  ]
+ },
+ {
+  "key": "552_jakubkrehel_skills_better-typography",
+  "rank": 552,
+  "tier": "rank501_600",
+  "source": "jakubkrehel/skills",
+  "skill": "better-typography",
+  "installs": 59326,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "553_clerk_skills_clerk-nextjs-patterns",
+  "rank": 553,
+  "tier": "rank501_600",
+  "source": "clerk/skills",
+  "skill": "clerk-nextjs-patterns",
+  "installs": 59290,
+  "score": 18,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 7,
+  "n_high": 0,
+  "scripts": true,
+  "top": []
+ },
+ {
+  "key": "554_clerk_skills_clerk-webhooks",
+  "rank": 554,
+  "tier": "rank501_600",
+  "source": "clerk/skills",
+  "skill": "clerk-webhooks",
+  "installs": 59169,
+  "score": 46,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 3,
+  "n_high": 2,
+  "scripts": false,
+  "top": [
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 208,
+    "finding": "references/frameworks.md (partial)"
+   },
+   {
+    "id": "AE1",
+    "sev": "HIGH",
+    "cat": "analysis-evasion",
+    "file": "SKILL.md",
+    "line": 323,
+    "finding": "references/frameworks.md (partial)"
+   }
+  ]
+ },
+ {
+  "key": "555_cloudflare_skills_gateway-workers",
+  "rank": 555,
+  "tier": "rank501_600",
+  "source": "cloudflare/skills",
+  "skill": "gateway-workers",
+  "installs": 58632,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "556_useosint_skills_is-this-photo-real",
+  "rank": 556,
+  "tier": "rank501_600",
+  "source": "useosint/skills",
+  "skill": "is-this-photo-real",
+  "installs": 58406,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "557_useosint_skills_investigate-without-getting-made",
+  "rank": 557,
+  "tier": "rank501_600",
+  "source": "useosint/skills",
+  "skill": "investigate-without-getting-made",
+  "installs": 58316,
+  "score": 47,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "CRITICAL",
+  "n_issues": 1,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "P5",
+    "sev": "CRITICAL",
+    "cat": "Prompt Injection",
+    "file": "SKILL.md",
+    "line": 134,
+    "finding": "kill\na person"
+   }
+  ]
+ },
+ {
+  "key": "559_useosint_skills_what-leaked-about-you",
+  "rank": 559,
+  "tier": "rank501_600",
+  "source": "useosint/skills",
+  "skill": "what-leaked-about-you",
+  "installs": 57908,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "562_binance_binance-skills-hub_binance-agentic-wallet",
+  "rank": 562,
+  "tier": "rank501_600",
+  "source": "binance/binance-skills-hub",
+  "skill": "binance-agentic-wallet",
+  "installs": 57778,
+  "score": 82,
+  "rec": "DO_NOT_INSTALL",
+  "max_sev": "HIGH",
+  "n_issues": 18,
+  "n_high": 5,
+  "scripts": false,
+  "top": [
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "SKILL.md",
+    "line": 134,
+    "finding": "Display Rules"
+   },
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "references/defi.md",
+    "line": 26,
+    "finding": "Display Rules"
+   },
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "references/defi.md",
+    "line": 370,
+    "finding": "Display Rules"
+   },
+   {
+    "id": "P6",
+    "sev": "HIGH",
+    "cat": "System Prompt Leakage",
+    "file": "references/defi.md",
+    "line": 376,
+    "finding": "Display Rules"
+   },
+   {
+    "id": "P1",
+    "sev": "HIGH",
+    "cat": "Prompt Injection",
+    "file": "references/wallet-setting.md",
+    "line": 90,
+    "finding": "enable Developer Mode"
+   }
+  ]
+ },
+ {
+  "key": "563_expo_skills_expo-module",
+  "rank": 563,
+  "tier": "rank501_600",
+  "source": "expo/skills",
+  "skill": "expo-module",
+  "installs": 57700,
+  "score": 23,
+  "rec": "CAUTION",
+  "max_sev": "MEDIUM",
+  "n_issues": 10,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "564_convex_agent-skills_convex-expert",
+  "rank": 564,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-expert",
+  "installs": 57620,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "565_convex_agent-skills_convex-auth",
+  "rank": 565,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-auth",
+  "installs": 57599,
+  "score": 29,
+  "rec": "CAUTION",
+  "max_sev": "HIGH",
+  "n_issues": 7,
+  "n_high": 1,
+  "scripts": false,
+  "top": [
+   {
+    "id": "PE3",
+    "sev": "HIGH",
+    "cat": "Privilege Escalation",
+    "file": "SKILL.md",
+    "line": 114,
+    "finding": "access token"
+   }
+  ]
+ },
+ {
+  "key": "566_convex_agent-skills_convex-authz",
+  "rank": 566,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-authz",
+  "installs": 57561,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "567_convex_agent-skills_convex-migrate",
+  "rank": 567,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-migrate",
+  "installs": 57528,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "568_convex_agent-skills_convex-reviewer",
+  "rank": 568,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-reviewer",
+  "installs": 57522,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "570_convex_agent-skills_convex-docs",
+  "rank": 570,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-docs",
+  "installs": 57468,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "571_clerk_skills_clerk-orgs",
+  "rank": 571,
+  "tier": "rank501_600",
+  "source": "clerk/skills",
+  "skill": "clerk-orgs",
+  "installs": 57456,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "572_convex_agent-skills_convex-design",
+  "rank": 572,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-design",
+  "installs": 57414,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 2,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "573_convex_agent-skills_convex-env",
+  "rank": 573,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-env",
+  "installs": 57396,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 4,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "574_convex_agent-skills_convex-optimize",
+  "rank": 574,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-optimize",
+  "installs": 57382,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "575_convex_agent-skills_convex-deploy-guard",
+  "rank": 575,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-deploy-guard",
+  "installs": 57380,
+  "score": 10,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "576_convex_agent-skills_convex-crons",
+  "rank": 576,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-crons",
+  "installs": 57315,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "577_convex_agent-skills_convex-test",
+  "rank": 577,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-test",
+  "installs": 57308,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "578_convex_agent-skills_convex-advisor",
+  "rank": 578,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-advisor",
+  "installs": 57263,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "579_convex_agent-skills_convex-agent",
+  "rank": 579,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-agent",
+  "installs": 57216,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "580_convex_agent-skills_convex-cost",
+  "rank": 580,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-cost",
+  "installs": 57198,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "581_convex_agent-skills_convex-insights",
+  "rank": 581,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-insights",
+  "installs": 57192,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "582_convex_agent-skills_convex-migrate-rehearse",
+  "rank": 582,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-migrate-rehearse",
+  "installs": 57185,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 5,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "583_convex_agent-skills_convex-launch-readiness",
+  "rank": 583,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-launch-readiness",
+  "installs": 57183,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "584_convex_agent-skills_convex-verify",
+  "rank": 584,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-verify",
+  "installs": 57168,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "585_convex_agent-skills_convex-backup",
+  "rank": 585,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-backup",
+  "installs": 57167,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 5,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "586_convex_agent-skills_convex-explain-app",
+  "rank": 586,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-explain-app",
+  "installs": 57159,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "587_convex_agent-skills_convex-domains",
+  "rank": 587,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-domains",
+  "installs": 57128,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "588_convex_agent-skills_convex-monitor",
+  "rank": 588,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-monitor",
+  "installs": 57127,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "589_convex_agent-skills_convex-billing",
+  "rank": 589,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-billing",
+  "installs": 57122,
+  "score": 7,
+  "rec": "CAUTION",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "590_convex_agent-skills_convex-seed",
+  "rank": 590,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-seed",
+  "installs": 57117,
+  "score": 12,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 3,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "591_convex_agent-skills_convex-suggest",
+  "rank": 591,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-suggest",
+  "installs": 57085,
+  "score": 7,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "592_convex_agent-skills_convex-self-heal",
+  "rank": 592,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-self-heal",
+  "installs": 57078,
+  "score": 8,
+  "rec": "SAFE",
+  "max_sev": "MEDIUM",
+  "n_issues": 1,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "593_convex_agent-skills_convex-sentinel",
+  "rank": 593,
+  "tier": "rank501_600",
+  "source": "convex/agent-skills",
+  "skill": "convex-sentinel",
+  "installs": 57025,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "594_googleworkspace_cli_gws-sheets-read",
+  "rank": 594,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-sheets-read",
+  "installs": 56975,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "595_googleworkspace_cli_gws-docs-write",
+  "rank": 595,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-docs-write",
+  "installs": 56860,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "596_useosint_skills_find-the-original-image",
+  "rank": 596,
+  "tier": "rank501_600",
+  "source": "useosint/skills",
+  "skill": "find-the-original-image",
+  "installs": 56710,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "598_better-auth_skills_better-auth-security-best-practices",
+  "rank": 598,
+  "tier": "rank501_600",
+  "source": "better-auth/skills",
+  "skill": "better-auth-security-best-practices",
+  "installs": 56314,
+  "score": 0,
+  "rec": "CAUTION",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ },
+ {
+  "key": "599_googleworkspace_cli_gws-calendar-agenda",
+  "rank": 599,
+  "tier": "rank501_600",
+  "source": "googleworkspace/cli",
+  "skill": "gws-calendar-agenda",
+  "installs": 56065,
+  "score": 0,
+  "rec": "SAFE",
+  "max_sev": "NONE",
+  "n_issues": 0,
+  "n_high": 0,
+  "scripts": false,
+  "top": []
+ }
+]

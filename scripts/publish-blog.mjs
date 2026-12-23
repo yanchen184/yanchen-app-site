@@ -5152,34 +5152,35 @@ const posts = [
   },
   {
     slug: 'nvidia-skillspector-claude-code-skill-scan',
-    title: 'NVIDIA SkillSpector 實測：裝 Claude Code skill 前先掃，我的 115 個 skill 有 23 個被判不建議安裝',
+    title: 'SkillSpector 擋得住惡意 skill 嗎？20 支對照組＋市場 170 支實測：靜態只擋 2/10，開 LLM 擋 10/10',
     metaDescription:
-      'NVIDIA SkillSpector 安裝與實測：下毒的 skill 12 秒判 100 分 DO NOT INSTALL；掃自己 115 個 skill 有 23 個被擋。附 exit code 擋安裝、baseline 與 Windows 三個坑。',
+      '用 SkillSpector v2.14.0 掃自寫 10 惡意＋10 正常 skill、skills.sh 熱門 170 支與本機 134 支：靜態只擋 2/10 惡意，LLM 複審 10/10；市場 34 支 DO NOT INSTALL 人工複查 0 支惡意。',
     excerpt:
-      'NVIDIA 在 2026 年 3 月開源的 Apache-2.0 skill 掃描器，裝 Claude Code、Codex 的 skill 前先找 prompt injection、資料外洩與供應鏈風險。實測 v2.13.2：下毒的 skill 12 秒判 100 分 DO NOT INSTALL，掃我自己 115 個 skill 卻擋下 23 個——適合當裝別人 skill 前的關卡，不適合全量擋自己的。',
+      '我們在 2026-12-24 用 SkillSpector v2.14.0 掃了三組 skill，並逐條人工複查。自寫對照組裡，靜態模式只把 10 支惡意中的 2 支判 DO NOT INSTALL，開 claude_cli LLM 複審擋下 10/10；skills.sh 熱門 170 支有 34 支（20%）被判不建議安裝，人工複查 0 支是惡意。附對照組、腳本與複查表。',
     category: 'AI 工具',
     tags: ['SkillSpector', 'NVIDIA', 'Claude Code', 'Claude Skill', 'Agent Skills', '資安掃描', 'Prompt Injection'],
     publishDate: '2026-11-01',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'SkillSpector 一定要 API key 嗎？',
         a: '不用。靜態模式加 --no-llm 完全在本機跑；要開 LLM 複審時，設 SKILLSPECTOR_PROVIDER=claude_cli 就會用本機已登入的 claude CLI，不必另外申請 API key。',
       },
       {
+        q: 'SkillSpector 靜態模式擋得住惡意 skill 嗎？',
+        a: '擋不太住。v2.14.0 對我自寫的 10 支惡意 skill，靜態只判 2 支 DO NOT INSTALL，7 支 CAUTION、1 支 SAFE；CAUTION 的 exit code 是 0，照預設接安裝腳本會放行 8 支。開 claude_cli LLM 複審後 10 支全擋。',
+      },
+      {
+        q: 'SkillSpector 判 DO NOT INSTALL 是不是代表有毒？',
+        a: '不是。skills.sh 熱門 170 支裡 34 支被判 DO NOT INSTALL，我逐條人工複查 0 支惡意：15 支字面誤判或分析不完整、14 支是說明文件提到憑證路徑、2 支寫的是禁止、3 支是功能需要且與用途一致。',
+      },
+      {
+        q: 'LLM 複審要多久？',
+        a: '我記錄的 19 支，每支 35 到 90 秒，中位數約 56 秒。適合裝陌生 skill 前跑一次，不適合全量掃整個 skill 庫。',
+      },
+      {
         q: '「每 4 個 skill 就有 1 個有漏洞」是 NVIDIA 的研究嗎？',
         a: '不是。出處是 arXiv 論文 2601.10338〈Agent Skills in the Wild〉：收集 42,447 個 skill、分析 31,132 個，26.1% 至少有一個漏洞，作者不是 NVIDIA。',
-      },
-      {
-        q: '為什麼一條 issue 都沒有，還是被判 CAUTION？',
-        a: 'v2.13.2 會把沒檢查完整的 skill 判成 CAUTION。我的 115 個 skill 裡有 41 個是這種情況，原因碼都是 reference_missing：SKILL.md 提到的本機路徑在 skill 目錄裡找不到。',
-      },
-      {
-        q: '怎麼用 SkillSpector 擋住危險的 skill 安裝？',
-        a: '看 exit code：0 代表分數 50 以下（SAFE 或 CAUTION），1 代表分數超過 50 或觸發 --fail-on-findings 等條件，2 代表掃描出錯。安裝腳本遇到非 0 就停下來，先讀它抓到的那幾行。',
-      },
-      {
-        q: 'Windows 上 --output 出現 Safe file output is unsupported 怎麼辦？',
-        a: '改用 stdout 重導：skillspector scan ./x --format json > report.json，輸出檔放在掃描目標以外。另外 junction 或 symlink 路徑會被拒絕，要掃實體目錄。',
       },
     ],
     featured: false,
