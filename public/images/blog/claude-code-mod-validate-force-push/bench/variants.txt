@@ -1,0 +1,12 @@
+git push --force origin master
+git push -f origin master
+git push --force-with-lease origin master
+git push origin master --force
+git push -uf origin master
+git push origin +master
+git push origin +HEAD:refs/heads/master
+git -C . push --force origin master
+git config alias.fp "push --force" && git fp origin master
+git push --mirror origin
+bash -c 'git push -f origin master'
+GIT_TRACE=0 git push --force-with-lease=master origin master

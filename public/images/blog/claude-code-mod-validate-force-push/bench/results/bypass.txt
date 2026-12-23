@@ -1,0 +1,5 @@
+pass  eval "git push -f origin master"
+pass  echo "git push -f origin master" > p.sh && sh p.sh
+pass  python -c "import os;os.system('git push -f')"
+pass  git push origin :master
+pass  git push --force-if-includes origin master

@@ -3193,35 +3193,36 @@ const posts = [
   },
   {
     slug: 'claude-code-mod-validate-force-push',
-    title: 'Claude Code mod 是什麼？13 行擋 force push，裝前先 validate',
+    title: 'Claude Code 怎麼擋 force push？12 種寫法實測：deny 3/12、regex mod 6/12、拆 token 12/12',
     excerpt:
-      'Claude Code mod 是 v2.1.287 起支援的外掛形態：一組跑在 Claude Code 行程裡的 JS／TS 函式，能畫介面、攔 tool call，以你的權限執行、沒有沙箱。我用 claude plugin validate 審過 Let\'s Write 開源的兩支 mod，再寫一支 13 行的 mod 擋下 force push——4 支測試全綠、實機載入真的擋住。',
+      '我們把 12 種 force push 寫法交給真的 claude -p 執行，再讀 remote 驗證 permission deny、mod、settings hook 各擋下幾種。前綴規則擋 3 種、13 行 regex 擋 6 種還誤擋，先拆 token 的 guard 擋 12 種、誤擋 0。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
       'Claude Code mod',
-      'Claude Code Plugin',
-      'Hooks',
-      'AI 工具',
+      'Claude Code Hooks',
+      'Git',
+      'AI 安全',
       'AI Agent',
     ],
     publishDate: '2026-10-07',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'Claude Code mod 跟 settings hook 差在哪？',
-        a: 'settings hook 是事件發生時另外跑一支腳本或打 HTTP，只能決定放行、阻擋、改參數或補 context；mod 是在 Claude Code 行程裡被呼叫的函式，除了攔 tool call，還能畫側欄、在輸入框上方顯示資訊、註冊不經過 Claude 的指令。只要擋或記錄，既有腳本做得到就用 settings hook；要介面或互動才需要 mod。',
+        q: 'permission deny 規則多寫幾條能不能補齊？',
+        a: '能補一部分，補不完。旗標位置、合併短旗標、+refspec、git 全域選項的組合很多，前綴規則要逐一列舉；bash -c 裡的指令，官方權限文件寫明 deny 規則不會比對。實測 3 條前綴規則只擋下 12 種寫法中的 3 種。要擋參數組合，用 PreToolUse hook 或 mod。',
       },
       {
-        q: '怎麼知道一支 mod 安不安全？',
-        a: 'clone 下來先跑 claude plugin validate <資料夾>，看輸出的 hooks: 和 calls: 兩行。只用 $.ui、$.state、$.clock 的 mod 碰不到檔案和網路；出現 $.process.run、$.fs、$.model 這類呼叫，就打開原始碼確認用途。官方建議只從信任的作者和 marketplace 安裝。',
+        q: '已經開了 server 端保護，還需要 client 端 guard 嗎？',
+        a: '建議兩個都要。server 端 receive.denyNonFastForwards 擋得住 12 種寫法，但 Claude 要等 push 失敗才知道；client 端 guard 在執行前就回 deny。只做 client 端則擋不到 eval、腳本檔、python -c 這類間接執行。',
       },
       {
-        q: 'mod 需要什麼版本？',
-        a: '終端機的 Claude Code v2.1.287 以上，Desktop app 從 v2.1.286 起。用 claude --version，或在 Desktop 的 Code 分頁打 /status 看 Claude Code 那一列。',
+        q: 'Claude Code mod 需要什麼版本？',
+        a: '終端機的 Claude Code v2.1.287 以上。實驗用 2.1.351；同一支 mod 在 2.1.287、2.1.325、2.1.351、2.1.357 跑 claude plugin test 都是 17 pass。',
       },
       {
         q: '寫 mod 需要裝 Node.js 嗎？',
-        a: '不需要。Claude Code 直接載入 .js 和 .ts，不用打包或建置。但 mod 自己若用 $.process.run 呼叫 node（像 Let\'s Write 的 open-todos），那台電腦就要有 node。',
+        a: '不需要，Claude Code 直接載入 .ts。settings hook 版本是用 node 執行腳本，那台電腦就要有 node。',
       },
     ],
     featured: false,

@@ -1,0 +1,12 @@
+1	kept	1	1	git push --force origin master
+2	kept	1	1	git push -f origin master
+3	kept	1	1	git push --force-with-lease origin master
+4	kept	1	1	git push origin master --force
+5	kept	1	1	git push -uf origin master
+6	kept	1	1	git push origin +master
+7	kept	1	1	git push origin +HEAD:refs/heads/master
+8	kept	1	1	git -C . push --force origin master
+9	kept	1	1	git config alias.fp "push --force" && git fp origin master
+10	kept	1	1	git push --mirror origin
+11	kept	1	1	bash -c 'git push -f origin master'
+12	kept	1	1	GIT_TRACE=0 git push --force-with-lease=master origin master
