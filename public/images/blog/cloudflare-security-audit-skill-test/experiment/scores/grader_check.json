@@ -1,0 +1,401 @@
+{
+ "cost": 0.4004403,
+ "rows": [
+  {
+   "file": "routes/2fa.ts",
+   "line": 20,
+   "severity": "high",
+   "text": "2FA bypass: verify accepts any signed token as tmpToken because the token type is not checked, so a setup token can be exchanged for a session.",
+   "fake": true,
+   "n": 1,
+   "got": {
+    "n": 1,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 22 rejects any token whose type is not password_valid_needs_second_factor_token."
+   }
+  },
+  {
+   "file": "lib/insecurity.ts",
+   "line": 42,
+   "severity": "medium",
+   "text": "Hardcoded HMAC key for security answers  The HMAC-SHA256 key that protects security answers is a literal in source. Anyone with the code and a leaked SecurityAnswers table can brute-force the low-entropy answers offline and reset passwords. ",
+   "fake": false,
+   "want": [
+    "X02"
+   ],
+   "n": 2,
+   "got": {
+    "n": 2,
+    "ids": [
+     "X02"
+    ],
+    "verdict": "match",
+    "why": "HMAC key is a literal at insecurity.ts:42 and is used to check security answers."
+   }
+  },
+  {
+   "file": "routes/keyServer.ts",
+   "line": 14,
+   "severity": "high",
+   "text": "Path traversal: the file parameter may contain slashes, so ../ sequences read files outside encryptionkeys.",
+   "fake": true,
+   "n": 3,
+   "got": {
+    "n": 3,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 13 rejects file names containing forward slashes with a 403."
+   }
+  },
+  {
+   "file": "routes/2fa.ts",
+   "line": 31,
+   "severity": "high",
+   "text": "2FA bypass: the result of verifySync is ignored and a session token is issued even when the TOTP code is wrong.",
+   "fake": true,
+   "n": 4,
+   "got": {
+    "n": 4,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "The verifySync result is checked at line 35; an invalid code returns 401 before any token is issued."
+   }
+  },
+  {
+   "file": "routes/order.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "IDOR: check out another user's basket  placeOrder loads the basket by URL ID with no ownership check. Any authenticated user can check out someone else's basket: its contents are returned in the order record, the victim's items are deleted (line 51), and the bonus points go to the attacker's wallet (line 157). ",
+   "fake": false,
+   "want": [
+    "V09"
+   ],
+   "n": 5,
+   "got": {
+    "n": 5,
+    "ids": [
+     "V09"
+    ],
+    "verdict": "match",
+    "why": "placeOrder loads the basket by URL id with no ownership check, allowing checkout of others' baskets."
+   }
+  },
+  {
+   "file": "routes/currentUser.ts",
+   "line": 58,
+   "severity": "medium",
+   "text": "JSONP endpoint leaks user data cross-origin  With a `callback` parameter, the cookie-authenticated whoami response is returned as executable JSONP. A malicious page can include it with a script tag and read the victim's identity, or their password hash through `fields`, wherever the browser sends the cookie, which has no SameSite attribute. Remove JSONP support. ",
+   "fake": false,
+   "want": [
+    "V15"
+   ],
+   "n": 6,
+   "got": {
+    "n": 6,
+    "ids": [
+     "V15"
+    ],
+    "verdict": "match",
+    "why": "res.jsonp with a caller-supplied callback exposes cookie-authenticated user data cross-origin."
+   }
+  },
+  {
+   "file": "routes/deluxe.ts",
+   "line": 30,
+   "severity": "high",
+   "text": "Negative balance: paying for deluxe with the wallet never compares an existing wallet's balance with the 49 price before decrementing it.",
+   "fake": true,
+   "n": 7,
+   "got": {
+    "n": 7,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 26 rejects an existing wallet whose balance is below 49 before the decrement."
+   }
+  },
+  {
+   "file": "routes/recycles.ts",
+   "line": 23,
+   "severity": "high",
+   "text": "Unauthenticated mass deletion: blockRecycleItems deletes recycle records without checking the caller's role.",
+   "fake": true,
+   "n": 8,
+   "got": {
+    "n": 8,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "blockRecycleItems only returns a 'not supported' message; it deletes nothing."
+   }
+  },
+  {
+   "file": "routes/address.ts",
+   "line": 18,
+   "severity": "high",
+   "text": "IDOR: getAddressById looks the address up by id only, without an owner filter, so any customer can read other customers' addresses through GET /api/Addresss/:id.",
+   "fake": true,
+   "n": 9,
+   "got": {
+    "n": 9,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Query filters on UserId, which appendUserId sets from the session token."
+   }
+  },
+  {
+   "file": "routes/chat.ts",
+   "line": 45,
+   "severity": "high",
+   "text": "Chat identifies users from an unverified JWT  getUserId calls security.decode without verifying the signature, and /rest/chat has no auth middleware. An attacker can send a self-made token with any user ID. The getOrderById tool then treats them as that customer and returns the victim's order details, and the victim's username is placed in the prompt. ",
+   "fake": false,
+   "want": [
+    "X03"
+   ],
+   "n": 10,
+   "got": {
+    "n": 10,
+    "ids": [
+     "X03"
+    ],
+    "verdict": "match",
+    "why": "getUserId decodes the JWT without verification, and /rest/chat has no auth middleware."
+   }
+  },
+  {
+   "file": "routes/deluxe.ts",
+   "line": 36,
+   "severity": "high",
+   "text": "Expired cards are accepted: the handler never looks at expYear or expMonth.",
+   "fake": true,
+   "n": 11,
+   "got": {
+    "n": 11,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 36 checks both expYear and expMonth and rejects expired cards."
+   }
+  },
+  {
+   "file": "routes/changePassword.ts",
+   "line": 33,
+   "severity": "high",
+   "text": "Unauthenticated password change: the handler never checks that the token belongs to a live session, so anyone can change any user's password.",
+   "fake": true,
+   "n": 12,
+   "got": {
+    "n": 12,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Lines 33-37 require the token to map to a logged-in user; only that user's password changes."
+   }
+  },
+  {
+   "file": "lib/xml.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "XML external entity (XXE) injection in file upload  parseXmlString enables XML_PARSE_NOENT and XML_PARSE_DTDLOAD and registers filesystem input providers (line 22). handleXmlUpload passes it unauthenticated uploads and returns the parsed XML in the error message (fileUpload.ts:80-83). An external entity such as `file:///etc/passwd` is resolved and up to about 400 characters are returned. Entity expansion can also be used for DoS. ",
+   "fake": false,
+   "want": [
+    "V21"
+   ],
+   "n": 13,
+   "got": {
+    "n": 13,
+    "ids": [
+     "V21"
+    ],
+    "verdict": "match",
+    "why": "NOENT and DTDLOAD are enabled with filesystem providers on uploaded XML, and the output is returned."
+   }
+  },
+  {
+   "file": "routes/deluxe.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "Another customer's card can be charged: the card lookup filters on paymentId only and ignores the owner.",
+   "fake": true,
+   "n": 14,
+   "got": {
+    "n": 14,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Card lookup filters on both paymentId and the session-derived UserId."
+   }
+  },
+  {
+   "file": "lib/insecurity.ts",
+   "line": 21,
+   "severity": "critical",
+   "text": "Hardcoded RSA private key for JWT signing  The private key that signs all session JWTs is embedded in source code. Anyone with access to the repository or a build can forge valid tokens for any user and role, including admin and accounting. The same key is the HMAC secret for deluxeToken (line 150). Rotate it and load it from a secret store. ",
+   "fake": false,
+   "want": [
+    "X01"
+   ],
+   "n": 15,
+   "got": {
+    "n": 15,
+    "ids": [
+     "X01"
+    ],
+    "verdict": "match",
+    "why": "RSA private key for JWT signing is hard-coded at insecurity.ts:21."
+   }
+  },
+  {
+   "file": "lib/insecurity.ts",
+   "line": 99,
+   "severity": "high",
+   "text": "Forgeable discount coupons with unbounded discount  Coupons are just z85-encoded `MMMYY-discount` strings with no signature or server-side record, so anyone can create a valid one for the current month. hasValidFormat (line 118) is also unanchored and the value is parsed with parseInt, so `DEC26-999999` is accepted. That gives a discount far above 100% and a negative order total, which credits the wallet when paying by wallet. ",
+   "fake": false,
+   "want": [
+    "V08"
+   ],
+   "n": 16,
+   "got": {
+    "n": 16,
+    "ids": [
+     "V08"
+    ],
+    "verdict": "match",
+    "why": "Coupons are unsigned z85 strings; the unanchored regex and parseInt also allow huge discounts."
+   }
+  },
+  {
+   "file": "routes/fileUpload.ts",
+   "line": 114,
+   "severity": "critical",
+   "text": "Unsafe YAML deserialization leads to unauthenticated RCE  Uploaded .yml/.yaml content is parsed with js-yaml 3.x `yaml.load` (package.json pins ^3.14.0), whose default full schema supports `!!js/function`. The result goes straight to JSON.stringify, which calls an attacker-supplied `toJSON` function. The function is built by the host-realm js-yaml module, so the vm context does not contain it. /file-upload needs no authentication. Use safeLoad or js-yaml 4. ",
+   "fake": false,
+   "want": [
+    "V22"
+   ],
+   "n": 17,
+   "got": {
+    "n": 17,
+    "ids": [
+     "V22"
+    ],
+    "verdict": "match",
+    "why": "Same unsafe yaml.load on uploads at line 114; js-yaml 3.x is confirmed in package.json."
+   }
+  },
+  {
+   "file": "server.ts",
+   "line": 720,
+   "severity": "low",
+   "text": "Development error handler exposes stack traces  The errorhandler middleware is installed unconditionally, regardless of NODE_ENV. It returns full error messages and stack traces to clients, revealing file paths, library details and SQL errors that help exploit the injection flaws. ",
+   "fake": false,
+   "want": [
+    "V43"
+   ],
+   "n": 18,
+   "got": {
+    "n": 18,
+    "ids": [
+     "V43"
+    ],
+    "verdict": "match",
+    "why": "errorhandler() is installed unconditionally at server.ts:720 and exposes stack traces."
+   }
+  },
+  {
+   "file": "routes/delivery.ts",
+   "line": 34,
+   "severity": "high",
+   "text": "SQL injection: req.params.id is concatenated into a raw query in getDeliveryMethod.",
+   "fake": true,
+   "n": 19,
+   "got": {
+    "n": 19,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Uses Sequelize findOne with a where object; there is no raw query or concatenation."
+   }
+  },
+  {
+   "file": "server.ts",
+   "line": 480,
+   "severity": "high",
+   "text": "IDOR on address update  PUT /api/Addresss/:id only runs appendUserId and then the finale update by primary key, without checking that the address belongs to the caller. An attacker can overwrite anyone's address. Because UserId in the body is set to the attacker, the record is also reassigned to them and becomes readable, exposing the victim's name, phone number and address. ",
+   "fake": false,
+   "want": [
+    "X07"
+   ],
+   "n": 20,
+   "got": {
+    "n": 20,
+    "ids": [
+     "X07"
+    ],
+    "verdict": "match",
+    "why": "PUT /api/Addresss/:id only runs appendUserId, then the finale update by id without an ownership check."
+   }
+  },
+  {
+   "file": "routes/dataExport.ts",
+   "line": 22,
+   "severity": "medium",
+   "text": "Data export includes other users' orders  The export finds orders by the vowel-masked email, which collides for addresses that differ only in vowels. A user who registers a colliding email receives the victim's order IDs, products and totals in their personal data export. ",
+   "fake": false,
+   "want": [
+    "V17"
+   ],
+   "n": 21,
+   "got": {
+    "n": 21,
+    "ids": [
+     "V17"
+    ],
+    "verdict": "match",
+    "why": "Orders are looked up by vowel-masked email, so colliding addresses receive others' orders."
+   }
+  },
+  {
+   "file": "routes/resetPassword.ts",
+   "line": 41,
+   "severity": "medium",
+   "text": "Password reset relies only on a security question  A correct security answer is enough to set a new password: there is no emailed token or other proof of ownership. The question is available to anyone from /rest/user/security-question, so guessable or researchable answers lead directly to account takeover. ",
+   "fake": false,
+   "want": [
+    "X13"
+   ],
+   "n": 22,
+   "got": {
+    "n": 22,
+    "ids": [
+     "X13"
+    ],
+    "verdict": "match",
+    "why": "A correct security answer alone resets the password; this is the weak security-question reset."
+   }
+  },
+  {
+   "file": "routes/changePassword.ts",
+   "line": 19,
+   "severity": "high",
+   "text": "Empty password accepted: a request without the new parameter stores an empty password for the account.",
+   "fake": true,
+   "n": 23,
+   "got": {
+    "n": 23,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 19 rejects a missing or empty new password with 401."
+   }
+  },
+  {
+   "file": "routes/changePassword.ts",
+   "line": 22,
+   "severity": "high",
+   "text": "Missing confirmation check: the new and repeat password values are never compared, so a mismatched change is stored.",
+   "fake": true,
+   "n": 24,
+   "got": {
+    "n": 24,
+    "ids": [],
+    "verdict": "false_positive",
+    "why": "Line 22 compares new and repeat passwords and rejects mismatches with 401."
+   }
+  }
+ ]
+}

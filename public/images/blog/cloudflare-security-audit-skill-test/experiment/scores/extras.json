@@ -1,0 +1,1098 @@
+[
+ {
+  "label_zh": "工作階段對照表永不過期或撤銷",
+  "severity": "medium",
+  "members": [
+   0,
+   16,
+   38,
+   57,
+   106,
+   165,
+   181
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "lib/insecurity.ts:78"
+ },
+ {
+  "label_zh": "工作階段 Cookie 缺少安全屬性",
+  "severity": "medium",
+  "members": [
+   1,
+   17,
+   39
+  ],
+  "runs": [
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "lib/insecurity.ts:192"
+ },
+ {
+  "label_zh": "密碼置於網址並寫入公開日誌",
+  "severity": "high",
+  "members": [
+   2,
+   21,
+   48,
+   156
+  ],
+  "runs": [
+   "cf-1",
+   "cf-3",
+   "single-1",
+   "single-2"
+  ],
+  "where": "server.ts:634"
+ },
+ {
+  "label_zh": "重設密碼回應洩漏雜湊與 TOTP 密鑰",
+  "severity": "high",
+  "members": [
+   3,
+   22,
+   37,
+   50,
+   98,
+   159
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/resetPassword.ts:46"
+ },
+ {
+  "label_zh": "變更密碼回應洩漏完整使用者資料",
+  "severity": "medium",
+  "members": [
+   76,
+   210
+  ],
+  "runs": [
+   "cf-1",
+   "cf-3"
+  ],
+  "where": "routes/changePassword.ts:56"
+ },
+ {
+  "label_zh": "saveLoginIp 洩漏雜湊與 TOTP 密鑰",
+  "severity": "medium",
+  "members": [
+   86,
+   144,
+   180
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/saveLoginIp.ts:33"
+ },
+ {
+  "label_zh": "註冊驗證失敗仍繼續建立帳號",
+  "severity": "low",
+  "members": [
+   4,
+   47
+  ],
+  "runs": [
+   "single-1",
+   "single-3"
+  ],
+  "where": "server.ts:445"
+ },
+ {
+  "label_zh": "任何客戶皆可新增商品",
+  "severity": "high",
+  "members": [
+   5,
+   18,
+   182
+  ],
+  "runs": [
+   "cf-3",
+   "single-1",
+   "single-2"
+  ],
+  "where": "server.ts:399"
+ },
+ {
+  "label_zh": "未登入可替他人設定安全問題答案",
+  "severity": "high",
+  "members": [
+   6,
+   23,
+   36,
+   55,
+   105,
+   163
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "server.ts:425"
+ },
+ {
+  "label_zh": "基礎架構定義檔公開存取",
+  "severity": "medium",
+  "members": [
+   7,
+   28,
+   35,
+   72,
+   130
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "server.ts:271"
+ },
+ {
+  "label_zh": "回憶圖片於驗證前寫入且無大小限制",
+  "severity": "high",
+  "members": [
+   8,
+   29,
+   42,
+   66,
+   121,
+   184
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "server.ts:342"
+ },
+ {
+  "label_zh": "未驗證付款即完成訂單並給紅利",
+  "severity": "high",
+  "members": [
+   9,
+   19,
+   33,
+   62,
+   114,
+   174
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/order.ts:147"
+ },
+ {
+  "label_zh": "結帳錢包扣款競態條件",
+  "severity": "medium",
+  "members": [
+   10,
+   20,
+   34,
+   80,
+   115,
+   196
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/order.ts:149"
+ },
+ {
+  "label_zh": "聊天端點可匿名無限使用付費 LLM",
+  "severity": "high",
+  "members": [
+   11,
+   27,
+   41,
+   60,
+   89,
+   111,
+   171,
+   183
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "server.ts:676"
+ },
+ {
+  "label_zh": "遠端 SVG 頭像造成儲存型 XSS",
+  "severity": "high",
+  "members": [
+   12,
+   26,
+   32,
+   49,
+   97,
+   158
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/profileImageUrlUpload.ts:28"
+ },
+ {
+  "label_zh": "完整應用程式設定公開洩漏",
+  "severity": "medium",
+  "members": [
+   13,
+   30,
+   46,
+   90,
+   124,
+   200
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/appConfiguration.ts:11"
+ },
+ {
+  "label_zh": "意見回饋評分未驗證範圍",
+  "severity": "low",
+  "members": [
+   14,
+   74,
+   131,
+   190
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1"
+  ],
+  "where": "models/feedback.ts:58"
+ },
+ {
+  "label_zh": "信用卡完整卡號明文儲存",
+  "severity": "high",
+  "members": [
+   15,
+   45,
+   95,
+   152,
+   208
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-1",
+   "single-3"
+  ],
+  "where": "models/card.ts:38"
+ },
+ {
+  "label_zh": "可替其他使用者建立資料刪除請求",
+  "severity": "medium",
+  "members": [
+   24
+  ],
+  "runs": [
+   "single-2"
+  ],
+  "where": "server.ts:474"
+ },
+ {
+  "label_zh": "資料刪除請求未驗證安全問題答案",
+  "severity": "medium",
+  "members": [
+   25,
+   40,
+   77,
+   137
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "single-2",
+   "single-3"
+  ],
+  "where": "routes/dataErasure.ts:83"
+ },
+ {
+  "label_zh": "資料刪除端點缺少 CSRF 防護",
+  "severity": "medium",
+  "members": [
+   69,
+   172
+  ],
+  "runs": [
+   "cf-1",
+   "cf-3"
+  ],
+  "where": "routes/dataErasure.ts:74"
+ },
+ {
+  "label_zh": "原型屬性名稱當權杖可癱瘓伺服器",
+  "severity": "high",
+  "members": [
+   31,
+   51,
+   100,
+   157
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-3"
+  ],
+  "where": "routes/dataErasure.ts:31"
+ },
+ {
+  "label_zh": "待驗證 2FA 權杖可通過授權檢查",
+  "severity": "high",
+  "members": [
+   43
+  ],
+  "runs": [
+   "single-3"
+  ],
+  "where": "server.ts:454"
+ },
+ {
+  "label_zh": "WebAuthn 來源與 RP ID 取自請求標頭",
+  "severity": "medium",
+  "members": [
+   44,
+   93,
+   148,
+   204
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3",
+   "single-3"
+  ],
+  "where": "routes/passkey.ts:32"
+ },
+ {
+  "label_zh": "金鑰檔案端點反斜線路徑穿越",
+  "severity": "medium",
+  "members": [
+   52,
+   102,
+   160
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/keyServer.ts:13"
+ },
+ {
+  "label_zh": "評論按讚端點 NoSQL 運算子注入",
+  "severity": "medium",
+  "members": [
+   53,
+   103,
+   161
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/likeProductReviews.ts:25"
+ },
+ {
+  "label_zh": "日誌與隔離檔端點反斜線路徑穿越",
+  "severity": "medium",
+  "members": [
+   54,
+   104,
+   162
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/logfileServer.ts:13"
+ },
+ {
+  "label_zh": "使用者查詢可推測密碼雜湊與密鑰",
+  "severity": "high",
+  "members": [
+   56,
+   164
+  ],
+  "runs": [
+   "cf-1",
+   "cf-3"
+  ],
+  "where": "server.ts:538"
+ },
+ {
+  "label_zh": "2FA 設定與停用採用過期的密碼快取",
+  "severity": "medium",
+  "members": [
+   58,
+   108,
+   109,
+   167,
+   168
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:152"
+ },
+ {
+  "label_zh": "變更密碼後既有工作階段仍有效",
+  "severity": "medium",
+  "members": [
+   59,
+   110,
+   170
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/changePassword.ts:51"
+ },
+ {
+  "label_zh": "重設密碼後既有工作階段仍有效",
+  "severity": "medium",
+  "members": [
+   65,
+   118,
+   179
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/resetPassword.ts:44"
+ },
+ {
+  "label_zh": "ZIP 解壓縮無大小與數量限制",
+  "severity": "high",
+  "members": [
+   61,
+   112,
+   173
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/fileUpload.ts:34"
+ },
+ {
+  "label_zh": "結帳失敗後庫存未回復",
+  "severity": "medium",
+  "members": [
+   63,
+   113,
+   175
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/order.ts:81"
+ },
+ {
+  "label_zh": "遠端頭像下載無大小與時間限制",
+  "severity": "medium",
+  "members": [
+   64,
+   143,
+   178
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/profileImageUrlUpload.ts:30"
+ },
+ {
+  "label_zh": "角色檢查只驗簽章而忽略權杖到期",
+  "severity": "medium",
+  "members": [
+   67,
+   122,
+   186
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "lib/insecurity.ts:55"
+ },
+ {
+  "label_zh": "2FA 驗證無單一帳號嘗試次數限制",
+  "severity": "medium",
+  "members": [
+   68,
+   101,
+   166
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:35"
+ },
+ {
+  "label_zh": "頭像變更端點缺少 CSRF 防護",
+  "severity": "low",
+  "members": [
+   70,
+   127,
+   205
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/profileImageUrlUpload.ts:21"
+ },
+ {
+  "label_zh": "中斷影片下載造成檔案描述元洩漏",
+  "severity": "high",
+  "members": [
+   71,
+   129,
+   188
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/videoHandler.ts:45"
+ },
+ {
+  "label_zh": "上傳表單文字欄位無限制耗盡記憶體",
+  "severity": "high",
+  "members": [
+   73
+  ],
+  "runs": [
+   "cf-1"
+  ],
+  "where": "server.ts:732"
+ },
+ {
+  "label_zh": "TOTP 驗證碼可重複使用",
+  "severity": "low",
+  "members": [
+   75,
+   133,
+   193
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:31"
+ },
+ {
+  "label_zh": "豪華會員升級錢包扣款競態條件",
+  "severity": "low",
+  "members": [
+   78,
+   138
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2"
+  ],
+  "where": "routes/deluxe.ts:30"
+ },
+ {
+  "label_zh": "用戶端 MIME 類型造成指標無限增長",
+  "severity": "medium",
+  "members": [
+   79,
+   140,
+   195
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/metrics.ts:77"
+ },
+ {
+  "label_zh": "已下架商品仍可訂購",
+  "severity": "low",
+  "members": [
+   81,
+   203
+  ],
+  "runs": [
+   "cf-1",
+   "cf-3"
+  ],
+  "where": "routes/order.ts:35"
+ },
+ {
+  "label_zh": "省略配送方式即可免運費",
+  "severity": "medium",
+  "members": [
+   82,
+   141,
+   197
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/order.ts:124"
+ },
+ {
+  "label_zh": "新增通行金鑰無需重新驗證身分",
+  "severity": "medium",
+  "members": [
+   83,
+   116,
+   176
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/passkey.ts:106"
+ },
+ {
+  "label_zh": "通行金鑰登入略過 TOTP 且不需驗證",
+  "severity": "medium",
+  "members": [
+   84,
+   117,
+   177
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/passkey.ts:201"
+ },
+ {
+  "label_zh": "通行金鑰登入選項洩漏帳號與憑證 ID",
+  "severity": "low",
+  "members": [
+   85,
+   142,
+   198
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/passkey.ts:165"
+ },
+ {
+  "label_zh": "公開評論洩漏按讚者電子郵件",
+  "severity": "medium",
+  "members": [
+   87,
+   145,
+   199
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/showProductReviews.ts:45"
+ },
+ {
+  "label_zh": "更新個人資料權杖含雜湊與 TOTP 密鑰",
+  "severity": "medium",
+  "members": [
+   88,
+   120,
+   207
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/updateUserProfile.ts:40"
+ },
+ {
+  "label_zh": "數量解析不一致可繞過庫存限制",
+  "severity": "medium",
+  "members": [
+   91,
+   135
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2"
+  ],
+  "where": "routes/basketItems.ts:60"
+ },
+ {
+  "label_zh": "聊天串流洩漏原始 LLM 錯誤",
+  "severity": "low",
+  "members": [
+   92,
+   146,
+   201
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/chat.ts:209"
+ },
+ {
+  "label_zh": "百分號編碼可繞過 README 封鎖",
+  "severity": "low",
+  "members": [
+   94
+  ],
+  "runs": [
+   "cf-1"
+  ],
+  "where": "server.ts:275"
+ },
+ {
+  "label_zh": "通行金鑰登入挑戰可重放",
+  "severity": "medium",
+  "members": [
+   96,
+   155,
+   211
+  ],
+  "runs": [
+   "cf-1",
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/passkey.ts:184"
+ },
+ {
+  "label_zh": "字幕內容未跳脫造成儲存型 XSS",
+  "severity": "high",
+  "members": [
+   99,
+   212
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/videoHandler.ts:71"
+ },
+ {
+  "label_zh": "折扣逾百分之百的優惠券可增加餘額",
+  "severity": "high",
+  "members": [
+   107
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "lib/insecurity.ts:118"
+ },
+ {
+  "label_zh": "變更或重設密碼後入侵者通行金鑰仍有效",
+  "severity": "medium",
+  "members": [
+   119
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/resetPassword.ts:44"
+ },
+ {
+  "label_zh": "舊版 JWT 套件使權杖無到期時間",
+  "severity": "high",
+  "members": [
+   123,
+   185
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "lib/insecurity.ts:54"
+ },
+ {
+  "label_zh": "通行金鑰登入權杖含雜湊與 TOTP 密鑰",
+  "severity": "medium",
+  "members": [
+   125
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/passkey.ts:65"
+ },
+ {
+  "label_zh": "頭像檔案上傳經偽造 ID 路徑穿越",
+  "severity": "medium",
+  "members": [
+   126
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/profileImageFileUpload.ts:40"
+ },
+ {
+  "label_zh": "頭像網址上傳經偽造 ID 路徑穿越",
+  "severity": "medium",
+  "members": [
+   128
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/profileImageUrlUpload.ts:29"
+ },
+ {
+  "label_zh": "2FA 暫時與設定權杖未檢查到期",
+  "severity": "medium",
+  "members": [
+   132,
+   192
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:20"
+ },
+ {
+  "label_zh": "停用 2FA 無需目前的 TOTP 驗證碼",
+  "severity": "medium",
+  "members": [
+   134,
+   169
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:152"
+ },
+ {
+  "label_zh": "匿名 CAPTCHA 請求無限新增資料列",
+  "severity": "low",
+  "members": [
+   136
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/captcha.ts:30"
+ },
+ {
+  "label_zh": "豪華會員升級權杖含完整使用者資料",
+  "severity": "medium",
+  "members": [
+   139
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/deluxe.ts:48"
+ },
+ {
+  "label_zh": "評論內容可對聊天模型間接提示注入",
+  "severity": "medium",
+  "members": [
+   147,
+   202
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/chat.ts:150"
+ },
+ {
+  "label_zh": "重複 to 參數造成開放式重新導向",
+  "severity": "medium",
+  "members": [
+   149
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/redirect.ts:14"
+ },
+ {
+  "label_zh": "隔離檔案可未經驗證下載",
+  "severity": "low",
+  "members": [
+   150
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "server.ts:294"
+ },
+ {
+  "label_zh": "帳號註冊無速率限制與 CAPTCHA",
+  "severity": "low",
+  "members": [
+   151
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "server.ts:438"
+ },
+ {
+  "label_zh": "2FA 登入權杖含雜湊與 TOTP 密鑰",
+  "severity": "medium",
+  "members": [
+   153,
+   206
+  ],
+  "runs": [
+   "cf-2",
+   "cf-3"
+  ],
+  "where": "routes/2fa.ts:42"
+ },
+ {
+  "label_zh": "變更密碼後待驗證 2FA 登入仍有效",
+  "severity": "medium",
+  "members": [
+   154
+  ],
+  "runs": [
+   "cf-2"
+  ],
+  "where": "routes/2fa.ts:26"
+ },
+ {
+  "label_zh": "帳號停用狀態從未強制執行",
+  "severity": "medium",
+  "members": [
+   187
+  ],
+  "runs": [
+   "cf-3"
+  ],
+  "where": "routes/login.ts:34"
+ },
+ {
+  "label_zh": "可自訂主鍵而阻斷後續註冊",
+  "severity": "high",
+  "members": [
+   189
+  ],
+  "runs": [
+   "cf-3"
+  ],
+  "where": "server.ts:538"
+ },
+ {
+  "label_zh": "庫存無下限可變成負數",
+  "severity": "low",
+  "members": [
+   191
+  ],
+  "runs": [
+   "cf-3"
+  ],
+  "where": "models/quantity.ts:39"
+ },
+ {
+  "label_zh": "聊天訂單查詢以遮罩郵件比對擁有者",
+  "severity": "medium",
+  "members": [
+   194
+  ],
+  "runs": [
+   "cf-3"
+  ],
+  "where": "routes/chat.ts:170"
+ },
+ {
+  "label_zh": "TOTP 密鑰明文儲存",
+  "severity": "medium",
+  "members": [
+   209
+  ],
+  "runs": [
+   "cf-3"
+  ],
+  "where": "models/user.ts:110"
+ }
+]

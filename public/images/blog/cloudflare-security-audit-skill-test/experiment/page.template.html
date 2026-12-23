@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 資安審查對答案：59 個已知漏洞，誰抓到哪些</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--off:#ededed;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--off:#2a2a2a}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:64rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;letter-spacing:-.01em;margin:0 0 .25rem}
+p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.9rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.bar{display:grid;grid-template-columns:15rem 1fr;gap:.35rem .9rem;align-items:center;margin-top:1rem}
+.bar .t{position:relative;height:1.6rem;border-left:1px solid var(--axis);margin-right:7rem}
+.bar i{position:absolute;left:0;top:.3rem;height:1rem;background:var(--s1);border-radius:0 4px 4px 0}
+.bar b{position:absolute;top:0;font-size:.9rem;line-height:1.6rem;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+#sum th,#sum td{text-align:right;padding:.45rem .5rem;border-bottom:1px solid var(--grid)}#sum th:first-child,#sum td:first-child{text-align:left}
+th{color:var(--sub);font-weight:500}.scroll{overflow-x:auto}
+.ctl{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+.ctl button{font:inherit;font-size:.9rem;color:var(--ink);background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .8rem;min-height:2.6rem;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}
+.ctl button:active{transform:scale(.97)}button:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+#ext td,#ext th{padding:.4rem .5rem;border-bottom:1px solid var(--grid);text-align:center}#ext .l{text-align:left}
+#hm{min-width:46rem;table-layout:fixed}#hm td,#hm th{padding:1px;text-align:center;font-size:.82rem}#hm .n{text-align:left;padding:.1rem .6rem .1rem 0;width:22rem}
+#hm .n button{all:unset;cursor:pointer;display:block;width:100%;padding:.15rem .3rem;border-radius:6px}#hm .n button:hover{background:var(--off)}#hm .n button:focus-visible{outline:2px solid var(--s1)}
+#hm .n small{color:var(--sub);margin-right:.5rem}
+.c{display:block;height:1.35rem;border-radius:4px;background:var(--off);color:var(--sub);line-height:1.35rem;font-size:.72rem}.c.y{background:var(--s1);color:#fff}
+#hm .g{border-left:10px solid transparent;background-clip:padding-box}
+.d td{padding:.6rem .3rem 1rem!important;text-align:left!important;font-size:.85rem!important}.d p{margin:0 0 .5rem;overflow-wrap:anywhere}.d b{display:inline-block;min-width:8rem}
+#sum th,#sum td,#ext th{white-space:nowrap}#ext{min-width:40rem}
+@media(max-width:44rem){.bar{grid-template-columns:1fr}.bar span{margin-top:.4rem}}
+</style></head><body><main>
+<h1 id="h"></h1>
+<p class="sub">靶子是改過名、拿掉提示的 OWASP Juice Shop v20.5.0 後端（79 個 TypeScript 檔、6,390 行）。答案卷 59 項在執行工具前寫好：45 項對到官方題庫，14 項是我們自己讀碼加的。每種審法跑 3 次，模型都是 Opus 5.6。2026-12-24 執行。</p>
+<section><h2>每次平均抓到幾項（滿分 59）</h2><div class="bar" id="bars"></div>
+<div id="xb" hidden><h2 style="margin-top:1.75rem">每次另外找到幾個答案卷沒收錄的真問題（去重後）</h2><div class="bar" id="bars2"></div></div>
+<div class="scroll" style="margin-top:1.25rem"><table id="sum"></table></div></section>
+<section><h2>逐項看：哪一次抓到、哪一次漏掉</h2><p class="sub">藍色打勾是抓到，灰色是漏掉。點漏洞名稱可看各審法當時怎麼寫（原文為英文，截取前段）。</p>
+<div class="ctl" id="ctl"></div><div class="scroll"><table id="hm"></table></div></section>
+<section id="ex" hidden><h2>答案卷以外的真問題</h2><p class="sub">各次執行回報、答案卷沒收錄、讀碼後判定為真的發現，去重後逐列。嚴重度由評分模型依影響與可利用程度判定。</p><div class="scroll"><table id="ext"></table></div></section>
+<p class="sub" style="margin-top:1.5rem">評分由另一個 Opus 5.6 逐條讀原始碼判定。判定前先用 12 條假發現＋12 條真發現校準，24 條全部判對。模型認得這份程式碼來自 Juice Shop，所以分數只能用來比較審法，不代表在你專案上的抓漏率。</p>
+</main><script>
+const D=/*DATA*/null,N={single:"一個 Claude、一句話",ccsr:"官方 Action 的提示詞",cf:"Cloudflare 稽核 skill"},T=Object.keys(N),$=i=>document.getElementById(i),
+esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const S=D.summ;$("h").textContent=`59 個已知漏洞：一句話審查平均抓到 ${S.single.mean} 個，Cloudflare 稽核 ${S.cf.mean} 個`;
+const xm=t=>D.extras?Math.round(D.extras.reduce((a,g)=>a+g.runs.filter(r=>r.startsWith(t+"-")).length,0)/3*10)/10:0,xw=t=>xm(t)/59*100;
+if(D.extras){$("xb").hidden=false;$("bars2").innerHTML=T.map(t=>`<span>${N[t]}</span><div class="t"><i style="width:${xw(t)}%"></i><b style="left:calc(${xw(t)}% + .5rem)">${xm(t)}</b></div>`).join("")}
+$("bars").innerHTML=T.map(t=>`<span>${N[t]}</span><div class="t"><i style="width:${S[t].mean/59*100}%"></i><b style="left:calc(${S[t].mean/59*100}% + .5rem)">${S[t].mean}</b></div>`).join("");
+$("sum").innerHTML="<tr><th>審法</th><th>最少～最多</th><th>三次合計</th><th>三次都抓到</th><th>回報條數</th><th>誤報（三次共）</th><th>時間</th><th>花費</th></tr>"+T.map(t=>{const s=S[t];return`<tr><td>${N[t]}</td><td>${s.min}～${s.max}</td><td>${s.union}</td><td>${s.all3}</td><td>${s.findings}</td><td>${s.fp}</td><td>${s.minutes} 分</td><td>$${s.cost.toFixed(2)}</td></tr>`}).join("");
+const runs=T.flatMap(t=>[1,2,3].map(n=>t+"-"+n)),has=(r,i)=>D.found[r].includes(i),cnt=(t,i)=>[1,2,3].filter(n=>has(t+"-"+n,i)).length;
+const F={"全部 59 項":()=>1,"至少漏過一次":k=>runs.some(r=>!has(r,k.id)),"只有 Cloudflare 抓到":k=>cnt("cf",k.id)&&!cnt("single",k.id)&&!cnt("ccsr",k.id),"Cloudflare 漏過":k=>cnt("cf",k.id)<3};
+let cur=Object.keys(F)[0],open=null;
+function draw(){$("ctl").innerHTML=Object.keys(F).map(f=>`<button aria-pressed="${f===cur}" data-f="${f}">${f}（${D.key.filter(F[f]).length}）</button>`).join("");
+$("hm").innerHTML=`<tr><th class="n"></th>${T.map(t=>`<th colspan="3" class="g">${N[t]}</th>`).join("")}</tr>`+D.key.filter(F[cur]).map(k=>`<tr><td class="n"><button data-i="${k.id}" aria-expanded="${open===k.id}"><small>${k.id}</small>${esc(k.zh)}</button></td>${runs.map(r=>`<td class="${r.endsWith("-1")?"g":""}"><span class="c ${has(r,k.id)?"y":""}" title="${r} ${has(r,k.id)?"抓到":"漏掉"}">${has(r,k.id)?"✓":"–"}</span></td>`).join("")}</tr>`+(open===k.id?`<tr class="d"><td colspan="10"><p class="sub">${esc(k.weakness)}　${esc(k.loc)}</p>${T.map(t=>{const r=[1,2,3].map(n=>t+"-"+n).find(r=>(D.text[k.id]||{})[r]);return`<p><b>${N[t]}</b> ${r?esc(D.text[k.id][r])+"…":"三次都沒抓到"}</p>`}).join("")}</td></tr>`:"")).join("")}
+$("ctl").onclick=e=>{const b=e.target.closest("button");if(b){cur=b.dataset.f;open=null;draw()}};
+$("hm").onclick=e=>{const b=e.target.closest("button");if(b){const i=b.dataset.i;open=open===i?null:i;draw();document.querySelector(`[data-i="${i}"]`).focus()}};
+draw();
+if(D.extras){$("ex").hidden=false;const o={high:0,medium:1,low:2},z={high:"高",medium:"中",low:"低"};
+$("ext").innerHTML=`<tr><th class="l">問題</th><th>嚴重度</th>${T.map(t=>`<th>${N[t]}</th>`).join("")}</tr>`+[...D.extras].sort((a,b)=>o[a.severity]-o[b.severity]||b.runs.length-a.runs.length).map(g=>`<tr><td class="l">${esc(g.label_zh)}<br><small class="sub">${esc(g.where)}</small></td><td>${z[g.severity]}</td>${T.map(t=>`<td>${g.runs.filter(r=>r.startsWith(t+"-")).length||"–"}</td>`).join("")}</tr>`).join("")}
+</script></body></html>

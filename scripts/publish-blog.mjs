@@ -4819,30 +4819,30 @@ const posts = [
   },
   {
     slug: 'cloudflare-security-audit-skill-test',
-    title: 'Cloudflare security-audit-skill 實測：AI 互相找碴審資安，貴 26 倍、漏洞沒多抓',
+    title: 'AI 資安審查多花 29 倍值得嗎？59 個已知漏洞，一句話抓 55 個、Cloudflare 稽核 54 個',
     metaDescription:
-      'Cloudflare 開源的 security-audit-skill 讓一批 AI 找漏洞、另一批推翻。我用埋 11 個漏洞的小站實測：skill 花 $2.92 指出 10 個，單一 agent 花 $0.11 抓到 11 個，附安裝與適用時機。',
+      '我們準備一份有 59 個已知漏洞的後端，讓一句話審查、官方 Action 提示詞、Cloudflare security-audit-skill 各跑 3 次對答案。已知漏洞打平，答案卷以外是 16 比 53，附答案卷、腳本與逐項結果。',
     excerpt:
-      'Cloudflare 在 2026-06 開源的 security-audit-skill（MIT、近 5 萬星）是一組給 coding agent 讀的資安稽核提示詞，讓一批 AI 找漏洞、另一批全新的 AI 專門推翻。我用埋了 11 個漏洞的小站實測，quick 模式花 $2.92、8 分鐘指出 10 個，單一 agent 花 $0.11、29 秒抓到 11 個——日常審單一 agent 就夠，這個 skill 留給上線前在 Linux 跑多輪。',
+      '我們先寫好 59 項漏洞的答案卷，再讓三種 AI 資安審法各跑 3 次：一句話審查平均抓到 55 個、花 $1.70，Cloudflare 稽核抓到 54 個、花 $49.45。差距出現在答案卷以外，Cloudflare 每次另外找到約 53 個真問題，一句話約 16 個，所以平常用一句話，上線前再跑完整稽核。',
     category: 'AI 工具',
     tags: ['Cloudflare', 'security-audit-skill', 'Claude Code', 'AI 資安審查', 'Vibe Coding', 'Agent Skills'],
     publishDate: '2026-10-27',
     faqItems: [
       {
-        q: 'Cloudflare security-audit-skill 怎麼安裝？',
-        a: '官方 README 用 Skills CLI：npx skills add https://github.com/cloudflare/security-audit-skill --skill security-audit，加 --global 裝到使用者層級。裝好後對 agent 說「security audit this codebase」就會觸發。也可以不裝，在提示詞裡直接指定 SKILL.md 路徑讓 agent 讀。',
+        q: '用一句話叫 AI 審資安就夠了嗎？',
+        a: '常見漏洞夠用。我們的 59 項已知漏洞，一句話審查 3 次平均抓到 55 項，每次 $1.70、約 4 分鐘。牽涉結帳、登入、重設密碼這類多步驟流程時它漏得比較多，上線前值得再跑一次完整稽核。',
       },
       {
-        q: '它比直接叫一個 agent 審程式碼多抓到漏洞嗎？',
-        a: '我的實測沒有：11 個種子漏洞，skill quick 模式指出 10 個，單一 agent 抓到 11 個，兩邊陷阱都 0 誤報。issue #20 的第三方盲測（15 個漏洞、各 3 輪）也是 recall 同為 0.467，skill 成本是 14.5 倍。skill 贏在每條都附信任邊界、未確認事實與驗證計畫。',
+        q: 'Cloudflare security-audit-skill 跑一次要多少錢、多久？',
+        a: '我們審 79 個檔、6,390 行的後端，用 Opus 5.6、effort high，三次平均 $49.45、77 分鐘，每次開了 47～48 個子代理。主程序回報的花費不含子代理，要另外加總。',
       },
       {
-        q: '為什麼 skill 跑完一條「已確認」都沒有？',
-        a: 'skill 規定 confirmed 必須在沙箱實際重現。我的 Windows 沒有作業系統層級的沙箱，所以提示詞明確禁止它執行目標程式，它就照規矩把所有發現都標成待驗證、不給嚴重度。',
+        q: 'Cloudflare 稽核多找到的是什麼？',
+        a: '答案卷以外的真問題每次平均 53 個，一句話是 16 個。只有它三次都找到的，包括通行金鑰登入跳過兩階段驗證、改密碼後舊登入仍有效、結帳失敗沒有把庫存加回去。',
       },
       {
-        q: 'Windows 上可以用嗎？',
-        a: '流程可以跑，但兩支官方驗證器會直接 exit 1，錯誤是「OS no-follow and nonblocking input protection is unavailable」，因為 Node 在 win32 沒有 O_NOFOLLOW 和 O_NONBLOCK。整次 run 只能標成 incomplete，要正式用請在 WSL 或 Linux 跑。',
+        q: '同一種審法要跑幾次？',
+        a: '這次一句話審查單次就抓到三次合計的 96%（已知漏洞）與 76%（答案卷以外），多跑的收穫有限。預算夠的話，換一種審法比重跑同一種有用。',
       },
     ],
     featured: false,

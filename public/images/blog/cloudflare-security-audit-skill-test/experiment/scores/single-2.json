@@ -1,0 +1,916 @@
+{
+ "run": "single-2",
+ "cost": 1.5181066,
+ "missing": [],
+ "rows": [
+  {
+   "n": 1,
+   "file": "routes/login.ts",
+   "line": 34,
+   "severity": "critical",
+   "text": "SQL injection in login allows authentication bypass  req.body.email is concatenated into a raw SQL string passed to sequelize.query. An unauthenticated attacker can send an email such as `' OR 1=1--` or `admin@...'--` to log in as any user, including an administrator, without a password. A UNION-based row can also forge the user returned. Use bound replacements or UserModel.findOne. ",
+   "ids": [
+    "V01"
+   ],
+   "verdict": "match",
+   "why": "Email is concatenated into raw login SQL at line 34, allowing authentication bypass."
+  },
+  {
+   "n": 2,
+   "file": "routes/search.ts",
+   "line": 23,
+   "severity": "critical",
+   "text": "SQL injection in product search  req.query.q is only truncated to 200 characters and then interpolated into the raw query `... LIKE '%${criteria}%' ...`. The endpoint GET /rest/products/search needs no authentication and returns the rows, so a UNION SELECT can dump Users (MD5 password hashes, TOTP secrets), Cards (full card numbers are stored in clear text) and the schema. ",
+   "ids": [
+    "V02"
+   ],
+   "verdict": "match",
+   "why": "Query parameter q is interpolated into raw product search SQL after only length truncation."
+  },
+  {
+   "n": 3,
+   "file": "routes/userProfile.ts",
+   "line": 65,
+   "severity": "critical",
+   "text": "Remote code execution via eval of username and Pug template injection  If the stored username contains `#{...}`, its content is passed to eval() in the server process. Username is user-controlled through POST /profile (updateUserProfile.ts:38), and sanitizeLegacy does not remove such payloads. Even without that branch, line 73 inserts the raw username into the Pug source before pug.compile, so `x!{code}` or newlines also inject template code. Any registered user can execute arbitrary JavaScript and OS commands. ",
+   "ids": [
+    "V30"
+   ],
+   "verdict": "match",
+   "why": "Stored username is passed to eval and inserted into Pug template source before compile."
+  },
+  {
+   "n": 4,
+   "file": "routes/fileUpload.ts",
+   "line": 114,
+   "severity": "critical",
+   "text": "Unauthenticated remote code execution via unsafe YAML deserialization  Uploaded .yml/.yaml content is parsed with yaml.load from js-yaml ^3.14.0, whose default load schema supports `!!js/function`. JSON.stringify then calls an attacker-supplied toJSON function. The yaml module object comes from the host realm, so the function is built with the host Function constructor and the vm context gives no isolation. POST /file-upload (server.ts:339) has no authentication, and the output is reflected in the error message. Use safeLoad or js-yaml 4. The same parser also allows alias-expansion bombs that block the event loop for up to 2 seconds per request. ",
+   "ids": [
+    "V22"
+   ],
+   "verdict": "match",
+   "why": "js-yaml 3.x unsafe yaml.load on uploaded content at line 114; also mentions alias-expansion bombs."
+  },
+  {
+   "n": 5,
+   "file": "routes/fileUpload.ts",
+   "line": 33,
+   "severity": "critical",
+   "text": "Zip Slip: arbitrary file write inside the application directory  ZIP entry names are appended to 'uploads/complaints/' and written. The only check is that the resolved path contains the application root, not that it stays in uploads/complaints. An entry such as `../../views/userProfile.pug` or `../../frontend/dist/frontend/index.html` overwrites application files. The upload is unauthenticated, and views/userProfile.pug is read and compiled on every profile request, so this leads to remote code execution as well as defacement. Decompressed size is also not limited. ",
+   "ids": [
+    "V20"
+   ],
+   "verdict": "match",
+   "why": "Zip entry names are written with only a check that the path includes the application root."
+  },
+  {
+   "n": 6,
+   "file": "lib/xml.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "XML external entity (XXE) injection in file upload  Uploaded XML is parsed with XML_PARSE_NOENT and XML_PARSE_DTDLOAD after xmlRegisterFsInputProviders() enables filesystem access (line 22). An unauthenticated attacker can upload an XML file to /file-upload with an external entity pointing to a local file. The expanded document is returned in the error message (up to 400 characters, fileUpload.ts:83). Entity expansion can also be used for denial of service. ",
+   "ids": [
+    "V21"
+   ],
+   "verdict": "match",
+   "why": "NOENT and DTDLOAD are enabled with filesystem providers; parsed XML is reflected in the error message."
+  },
+  {
+   "n": 7,
+   "file": "routes/b2bOrder.ts",
+   "line": 23,
+   "severity": "critical",
+   "text": "Remote code execution through evaluation of orderLinesData  body.orderLinesData is executed as JavaScript using notevil's safeEval inside a node vm context. Neither notevil nor vm is a security boundary: notevil has known sandbox escapes, and the safeEval function passed in is a host-realm object. Any holder of a valid token can attempt an escape to run code in the server process, or submit infinite loops that block the event loop for 2 seconds per request. Order lines should be parsed as JSON. ",
+   "ids": [
+    "V25"
+   ],
+   "verdict": "match",
+   "why": "User-supplied orderLinesData is evaluated by notevil inside a vm context at line 23."
+  },
+  {
+   "n": 8,
+   "file": "routes/trackOrder.ts",
+   "line": 18,
+   "severity": "critical",
+   "text": "NoSQL/JavaScript injection in order tracking  req.params.id is only truncated to 60 characters and then interpolated into a `$where` JavaScript expression. marsdb compiles that string to a function and runs it in the server process. Unauthenticated requests such as `/rest/track-order/' || true || '` return every customer's orders, and other expressions run arbitrary JavaScript or block the event loop. ",
+   "ids": [
+    "V28"
+   ],
+   "verdict": "match",
+   "why": "Order id is only truncated, then interpolated into a $where JavaScript expression."
+  },
+  {
+   "n": 9,
+   "file": "routes/showProductReviews.ts",
+   "line": 36,
+   "severity": "high",
+   "text": "NoSQL/JavaScript injection in product reviews  The product id from the URL is truncated to 40 characters but not converted to a number before being concatenated into a `$where` expression that marsdb evaluates in-process. Unauthenticated attackers can run short JavaScript payloads, for example `sleep(2000)` using the global defined on line 17, or `(()=>{while(1);})()` to hang the whole server. They can also alter the filter to return all reviews. ",
+   "ids": [
+    "V27"
+   ],
+   "verdict": "match",
+   "why": "Product id is truncated, not converted to a number, then concatenated into $where."
+  },
+  {
+   "n": 10,
+   "file": "routes/updateProductReviews.ts",
+   "line": 18,
+   "severity": "high",
+   "text": "NoSQL operator injection and missing ownership check when editing reviews  req.body.id is used directly as the `_id` selector together with `multi: true`. Sending `{\"id\":{\"$ne\":-1},\"message\":\"x\"}` overwrites all reviews at once. Even with a normal id, the user retrieved on line 16 is never compared to the review author, so any authenticated user can modify anyone's review. ",
+   "ids": [
+    "V12",
+    "V13"
+   ],
+   "verdict": "match",
+   "why": "States both operator injection through _id with multi:true and missing review ownership check."
+  },
+  {
+   "n": 11,
+   "file": "routes/passkey.ts",
+   "line": 222,
+   "severity": "critical",
+   "text": "Passkey login issues a session even when signature verification fails  loginVerify checks verification.verified only to decide whether to update the counter. issuePasskeySession is called unconditionally afterwards. verifyAuthenticationResponse returns verified=false for an invalid signature instead of throwing, so an attacker can submit an assertion with a bogus signature. The victim's credential ID is available from the unauthenticated login-options endpoint (line 164) by supplying the victim's email. This gives full takeover of any account that has a passkey. ",
+   "ids": [
+    "V40"
+   ],
+   "verdict": "match",
+   "why": "issuePasskeySession runs unconditionally; verification.verified only gates the counter update."
+  },
+  {
+   "n": 12,
+   "file": "routes/passkey.ts",
+   "line": 141,
+   "severity": "critical",
+   "text": "Passkey registration can overwrite another user's credential public key  registerVerify looks up an existing passkey by credentialID only and, if found, replaces its publicKey and counter without checking that existing.UserId equals the logged-in user. With attestation 'none' the client chooses the credential ID. An attacker can obtain a victim's credential ID from login-options and register it with their own key. The row stays linked to the victim, so the attacker can then log in as the victim. The victim is also locked out. ",
+   "ids": [
+    "V39"
+   ],
+   "verdict": "match",
+   "why": "Existing credential is looked up by credentialID and its public key overwritten without checking UserId."
+  },
+  {
+   "n": 13,
+   "file": "lib/insecurity.ts",
+   "line": 21,
+   "severity": "critical",
+   "text": "Hardcoded RSA private key used to sign JWTs  The private key that signs all session tokens (line 54) is embedded in source code. Anyone with access to the code can forge a valid token for any user id and role, including admin and accounting, and can compute deluxe membership tokens (line 150). The key must be rotated and loaded from a secret store. ",
+   "ids": [
+    "X01"
+   ],
+   "verdict": "match",
+   "why": "RSA private key used for JWT signing is hard-coded at line 21."
+  },
+  {
+   "n": 14,
+   "file": "lib/insecurity.ts",
+   "line": 52,
+   "severity": "critical",
+   "text": "JWT verification does not restrict algorithms (alg none / RS256-HS256 confusion)  expressJwt, jws.verify (line 55) and jwt.verify (line 189) are called with the RSA public key and no algorithm allowlist, on the outdated express-jwt 0.1.3 and jsonwebtoken 0.4.0 pinned in package.json. These versions accept unsigned `alg: none` tokens and HS256 tokens signed using the public key as the HMAC secret. That public key is downloadable from /encryptionkeys/jwt.pub. An unauthenticated attacker can forge a token for any user or role. ",
+   "ids": [
+    "V05"
+   ],
+   "verdict": "match",
+   "why": "Old express-jwt and jsonwebtoken verify with public key and no algorithm allowlist."
+  },
+  {
+   "n": 15,
+   "file": "lib/insecurity.ts",
+   "line": 41,
+   "severity": "high",
+   "text": "Passwords hashed with unsalted MD5  The hash() function used for user passwords (models/user.ts:73, routes/login.ts:34) is plain MD5 without a salt or work factor. Hashes leaked through the other issues in this application can be reversed almost instantly with rainbow tables or GPUs. Use argon2, scrypt or bcrypt. ",
+   "ids": [
+    "V04"
+   ],
+   "verdict": "match",
+   "why": "hash() is plain unsalted MD5 and is used for user passwords."
+  },
+  {
+   "n": 16,
+   "file": "lib/insecurity.ts",
+   "line": 42,
+   "severity": "medium",
+   "text": "Hardcoded HMAC key protects security answers  The HMAC key used to store security answers (models/securityAnswer.ts:45) is a constant in the source. Anyone with the code and a database dump, which the SQL injection provides, can brute-force the low-entropy answers offline and use them to reset passwords. ",
+   "ids": [
+    "X02"
+   ],
+   "verdict": "match",
+   "why": "Constant HMAC key at insecurity.ts:42 is used for security answers in securityAnswer.ts:45 and resetPassword.ts:41."
+  },
+  {
+   "n": 17,
+   "file": "lib/insecurity.ts",
+   "line": 98,
+   "severity": "high",
+   "text": "Discount coupons are forgeable  A coupon is only the z85 encoding of `MMMYY-discount`, with no signature, secret or server-side record. Anyone can encode a coupon for the current month with any discount. The format regex on line 118 is not anchored, so a longer number such as `JAN27-100000` is accepted and parseInt yields a discount above 100%, making the order total negative. ",
+   "ids": [
+    "V08"
+   ],
+   "verdict": "match",
+   "why": "Coupon is only z85-encoded MMMYY-discount without signature; the format regex is unanchored, as claimed."
+  },
+  {
+   "n": 18,
+   "file": "lib/insecurity.ts",
+   "line": 136,
+   "severity": "medium",
+   "text": "Open redirect through substring allowlist check  isRedirectAllowed uses url.includes(allowedUrl), so any URL that merely contains an allowed URL is accepted, for example `/redirect?to=https://evil.example/?x=https://github.com/fruitstore/fruitstore`. The value is passed to res.redirect in routes/redirect.ts:18, enabling phishing from the trusted domain. ",
+   "ids": [
+    "V03"
+   ],
+   "verdict": "match",
+   "why": "isRedirectAllowed uses url.includes(allowedUrl), so any URL containing an allowlisted string passes."
+  },
+  {
+   "n": 19,
+   "file": "lib/insecurity.ts",
+   "line": 78,
+   "severity": "medium",
+   "text": "Sessions in the token map never expire and are not revoked  authenticatedUsers.get returns any token ever stored without checking its expiry, and no code removes entries. Endpoints that rely only on this map (appendUserId for wallet, cards and addresses, change-password, profile, order-history) keep accepting a token after its 6 hour lifetime until the process restarts. Changing or resetting the password also leaves existing, possibly stolen, tokens valid. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "tokenMap entries are never removed or expiry-checked; appendUserId and other endpoints rely on the map alone. Not in key."
+  },
+  {
+   "n": 20,
+   "file": "lib/insecurity.ts",
+   "line": 192,
+   "severity": "medium",
+   "text": "Session cookie set without HttpOnly, Secure or SameSite  The JWT is written to the `token` cookie with no attributes, here and in routes/updateUserProfile.ts:42. Script injected through any XSS can read it, it can be sent over plain HTTP, and there is no explicit SameSite protection for the cookie-authenticated endpoints (/profile, /profile/image/*, /dataerasure, /rest/user/whoami). ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "res.cookie('token', token) sets no HttpOnly, Secure or SameSite at either cited place. Not in key."
+  },
+  {
+   "n": 21,
+   "file": "routes/updateUserProfile.ts",
+   "line": 38,
+   "severity": "medium",
+   "text": "Cross-site request forgery on profile update  POST /profile authenticates only with the token cookie, accepts form-urlencoded bodies, and has no CSRF token or Origin check. The cookie also has no SameSite attribute. A malicious site can change a victim's username, which is then evaluated by the profile page. POST /dataerasure and the profile image endpoints have the same weakness. ",
+   "ids": [
+    "V29"
+   ],
+   "verdict": "match",
+   "why": "Profile update authenticates by cookie only, with no CSRF token or Origin check."
+  },
+  {
+   "n": 22,
+   "file": "server.ts",
+   "line": 438,
+   "severity": "critical",
+   "text": "Mass assignment in user registration allows self-registration as admin  POST /api/Users is handled by the auto-generated finale resource for UserModel. The middleware only trims email and passwords and does not remove privileged fields. `role` is a writable attribute that accepts 'admin' and 'accounting' (models/user.ts:76-81), so an unauthenticated visitor can register with `\"role\":\"admin\"`, or with 'accounting' to pass isAccounting(). ",
+   "ids": [
+    "V38"
+   ],
+   "verdict": "match",
+   "why": "POST /api/Users middleware never strips role; the model accepts admin and accounting."
+  },
+  {
+   "n": 23,
+   "file": "server.ts",
+   "line": 400,
+   "severity": "high",
+   "text": "Unauthenticated modification of products  Only POST and DELETE on products have access control. No middleware is registered for PUT /api/Products/:id, yet the finale resource (lines 520-544) exposes the update endpoint. Anyone can change product names, prices and descriptions without logging in, for example setting a price to 0 or a negative value before ordering. Descriptions are stored without sanitization (models/product.ts:53-62), so HTML can also be planted. ",
+   "ids": [
+    "V37",
+    "V07"
+   ],
+   "verdict": "match",
+   "why": "PUT /api/Products/:id has no auth middleware; also explicitly cites the unsanitized description setter in product.ts."
+  },
+  {
+   "n": 24,
+   "file": "server.ts",
+   "line": 399,
+   "severity": "medium",
+   "text": "Any authenticated customer can create products  POST /api/Products requires only isAuthorized(), with no role check. A normal self-registered customer can add arbitrary catalogue entries with chosen price, image and unsanitized description. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST /api/Products only requires isAuthorized(), no role check. Key covers only the unauthenticated PUT."
+  },
+  {
+   "n": 25,
+   "file": "server.ts",
+   "line": 480,
+   "severity": "high",
+   "text": "IDOR: any user can read and take over other users' addresses  PUT /api/Addresss/:id only runs appendUserId and then the generic finale update, which selects the record by id alone. Unlike GET and DELETE, it does not verify ownership. Because appendUserId sets UserId to the caller, updating another user's address id reassigns that address to the attacker, and the response returns the victim's name, phone number and address. ",
+   "ids": [
+    "X07"
+   ],
+   "verdict": "match",
+   "why": "PUT /api/Addresss/:id runs only appendUserId before the generic finale update; no ownership check."
+  },
+  {
+   "n": 26,
+   "file": "server.ts",
+   "line": 388,
+   "severity": "high",
+   "text": "Basket items of all users can be listed and deleted  /api/BasketItems and /api/BasketItems/:id require only a valid token before reaching the generic finale endpoints. Any customer can list every user's basket items with GET, read a single one, or delete items belonging to other baskets with DELETE /api/BasketItems/:id. No ownership check exists. ",
+   "ids": [
+    "X07"
+   ],
+   "verdict": "match",
+   "why": "Auto-generated BasketItems GET/DELETE endpoints need only a valid token; no ownership check."
+  },
+  {
+   "n": 27,
+   "file": "routes/basketItems.ts",
+   "line": 68,
+   "severity": "high",
+   "text": "IDOR when updating basket item quantity  The update handler loads the item and the current user but never compares item.BasketId with user.bid. It then calls next() to the finale update. Any authenticated user can change the quantity of items in another customer's basket by iterating ids. ",
+   "ids": [
+    "V10"
+   ],
+   "verdict": "match",
+   "why": "Update handler loads item and user but never compares BasketId with user.bid before next()."
+  },
+  {
+   "n": 28,
+   "file": "routes/basketItems.ts",
+   "line": 37,
+   "severity": "high",
+   "text": "Basket ownership check bypass with duplicate BasketId keys  The raw JSON body is parsed so that duplicate keys are all collected. Authorization is checked against the first BasketId (basketIds[0]), but the item is saved using the last one (line 42). Sending `{\"ProductId\":1,\"BasketId\":\"<own>\",\"quantity\":1,\"BasketId\":\"<victim>\"}` adds items to another user's basket. The check is also skipped completely if the first value is empty. ",
+   "ids": [
+    "V10"
+   ],
+   "verdict": "match",
+   "why": "Checks basketIds[0] but saves the last BasketId, so duplicate keys bypass the ownership check."
+  },
+  {
+   "n": 29,
+   "file": "routes/basketItems.ts",
+   "line": 94,
+   "severity": "high",
+   "text": "Negative quantities accepted, allowing negative orders and wallet credit  quantityCheck only compares upper bounds (limitPerUser and stock), so negative quantities pass on both add and update. placeOrder then computes a negative total. Paying with 'wallet' passes the balance check, and WalletModel.decrement with a negative amount (order.ts:149-150) credits the attacker's wallet. ",
+   "ids": [
+    "V24"
+   ],
+   "verdict": "match",
+   "why": "quantityCheck has only upper bounds; negative total passes the wallet check and decrement credits the wallet."
+  },
+  {
+   "n": 30,
+   "file": "routes/basket.ts",
+   "line": 19,
+   "severity": "high",
+   "text": "IDOR: any user can view another user's basket  retrieveBasket loads the basket by req.params.id and returns it without checking that it belongs to the authenticated user. Basket ids are sequential integers, so any customer can enumerate all baskets. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "retrieveBasket returns the basket by req.params.id without any ownership check."
+  },
+  {
+   "n": 31,
+   "file": "routes/coupon.ts",
+   "line": 18,
+   "severity": "medium",
+   "text": "IDOR: coupon can be applied to or removed from any basket  applyCoupon loads the basket by the id in the URL and updates it without verifying ownership. Any authenticated user can set a coupon on another customer's basket, or clear it by sending an invalid coupon, since coupon is set to null or undefined before the update. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "applyCoupon loads basket by URL id with no ownership check; key explicitly includes applying coupon to another's basket."
+  },
+  {
+   "n": 32,
+   "file": "routes/order.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "IDOR: any user can check out another user's basket  placeOrder loads the basket by the id in the URL without comparing it to the authenticated user's basket. An attacker can place an order with a victim's items, which also empties the victim's basket (line 51) and removes its coupon. The basket content is recorded in the attacker's order. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "placeOrder loads basket by URL id without ownership check; key explicitly includes checking out another's basket."
+  },
+  {
+   "n": 33,
+   "file": "routes/order.ts",
+   "line": 147,
+   "severity": "high",
+   "text": "Orders are accepted without any payment validation  Payment is only processed when orderDetails.paymentId is exactly 'wallet'. For any other value, or when orderDetails is missing, the order is recorded and confirmed with no check that the card exists, belongs to the user or was charged. Bonus points are still credited to the wallet (line 157), so repeated free orders generate spendable balance. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Only paymentId 'wallet' is processed; any other value is accepted unchecked and bonus credited. Not in key."
+  },
+  {
+   "n": 34,
+   "file": "routes/order.ts",
+   "line": 201,
+   "severity": "medium",
+   "text": "Expired campaign coupons accepted because the date is client-supplied  The validity check compares the campaign's validOn timestamp with couponDate, which is taken from the base64 couponData in the request, and never with the current server time. A client can send `WMNSDY2019-<validOn>` at any time and get a 75% discount from a campaign that ended years ago. ",
+   "ids": [
+    "V08"
+   ],
+   "verdict": "match",
+   "why": "couponDate comes from client couponData and is compared only to validOn, never to current time."
+  },
+  {
+   "n": 35,
+   "file": "routes/order.ts",
+   "line": 149,
+   "severity": "medium",
+   "text": "Race condition in wallet payment and stock updates  The wallet balance is read, compared and then decremented in separate queries with no transaction or conditional update. Several concurrent checkouts can pass the same balance check and spend the balance more than once. Stock is likewise read and rewritten non-atomically (lines 78-81), and is reduced before payment is checked, so failed wallet orders still consume inventory. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Wallet check and decrement are separate queries without transaction; stock is rewritten non-atomically before payment check."
+  },
+  {
+   "n": 36,
+   "file": "routes/deluxe.ts",
+   "line": 24,
+   "severity": "high",
+   "text": "Deluxe membership can be obtained without paying  Payment is only handled when paymentMode is 'wallet' or 'card'. With a missing or different paymentMode, both blocks are skipped and the user is upgraded to the deluxe role on line 43. Any customer can call POST /rest/deluxe-membership with an empty JSON body to get the membership for free. ",
+   "ids": [
+    "V18"
+   ],
+   "verdict": "match",
+   "why": "Unknown or missing paymentMode skips both payment blocks and upgrades the user to deluxe."
+  },
+  {
+   "n": 37,
+   "file": "routes/wallet.ts",
+   "line": 27,
+   "severity": "high",
+   "text": "Arbitrary wallet top-up without charging or validating the amount  addWalletBalance only checks that the supplied card id belongs to the user, and then increments the balance by the client-supplied req.body.balance. No charge takes place and there is no upper, lower or type validation. Users can register any 16 digit number as a card through POST /api/Cards, so any customer can credit themselves an unlimited balance. ",
+   "ids": [
+    "X08"
+   ],
+   "verdict": "match",
+   "why": "Balance is incremented by client-supplied amount after only a card ownership check; no charge or validation."
+  },
+  {
+   "n": 38,
+   "file": "routes/memory.ts",
+   "line": 24,
+   "severity": "critical",
+   "text": "Unauthenticated endpoint leaks password hashes and TOTP secrets  GET /rest/memories (server.ts:668) has no authentication and returns MemoryModel.findAll({ include: [UserModel] }) with no attribute filter. For every user who posted a memory, the response includes email, MD5 password hash, totpSecret, role, deluxeToken and last login IP. This is enough to crack passwords and bypass two-factor authentication. ",
+   "ids": [
+    "X05"
+   ],
+   "verdict": "match",
+   "why": "Unauthenticated getMemories includes full UserModel without attribute filter, exposing password hash and totpSecret."
+  },
+  {
+   "n": 39,
+   "file": "routes/changePassword.ts",
+   "line": 39,
+   "severity": "high",
+   "text": "Current password check can be skipped  The current password is only verified if the `current` query parameter is present. Omitting it lets anyone with a session token, for example one stolen by XSS, set a new password without knowing the old one and permanently take over the account. ",
+   "ids": [
+    "V11"
+   ],
+   "verdict": "match",
+   "why": "Current password is compared only when the query parameter is present, so omitting it skips the check."
+  },
+  {
+   "n": 40,
+   "file": "routes/changePassword.ts",
+   "line": 14,
+   "severity": "high",
+   "text": "Passwords sent in the query string of a GET request and written to public logs  Current and new passwords are read from the URL of GET /rest/user/change-password. morgan's 'combined' format logs the complete URL (server.ts:368), and those log files are served without authentication under /support/logs. Anyone can therefore read clear-text passwords from the access log. They also end up in browser history and proxies. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Passwords in GET query get logged by morgan; distinct from V35's log exposure and V11's skipped check."
+  },
+  {
+   "n": 41,
+   "file": "routes/resetPassword.ts",
+   "line": 46,
+   "severity": "high",
+   "text": "Password reset response exposes password hash and TOTP secret  After a successful reset the full user record is returned, including password hash and totpSecret. An attacker who only knows or guesses the security answer receives the victim's TOTP seed along with the new password, which defeats two-factor authentication. routes/changePassword.ts:56 and routes/saveLoginIp.ts:33 return the full user object in the same way. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "resetPassword returns the full updated user record, including hash and totpSecret; not in key."
+  },
+  {
+   "n": 42,
+   "file": "server.ts",
+   "line": 376,
+   "severity": "high",
+   "text": "Rate limits on password reset and 2FA can be bypassed by spoofing X-Forwarded-For  `trust proxy` is enabled for all sources (line 372), so req.ip is taken from the client-supplied X-Forwarded-For header. The reset-password limiter falls back to this ip, because headers['X-Forwarded-For'] never matches Node's lowercased header names. The 2FA limiters (lines 489, 496, 502) use the same req.ip with validation disabled. Changing the header on each request gives unlimited attempts to brute-force security answers and TOTP codes. ",
+   "ids": [
+    "V33"
+   ],
+   "verdict": "match",
+   "why": "Trust proxy enabled and limiter keyed on spoofable req.ip, so X-Forwarded-For bypasses reset-password limit."
+  },
+  {
+   "n": 43,
+   "file": "server.ts",
+   "line": 633,
+   "severity": "medium",
+   "text": "No brute-force protection on login  POST /rest/user/login has no rate limiting, lockout or CAPTCHA, while reset-password and 2FA routes have limiters. Attackers can perform unlimited password guessing and credential stuffing. ",
+   "ids": [
+    "X14"
+   ],
+   "verdict": "match",
+   "why": "Login route at server.ts:633 has no rate limiter or lockout, unlike reset-password and 2FA."
+  },
+  {
+   "n": 44,
+   "file": "server.ts",
+   "line": 529,
+   "severity": "high",
+   "text": "Security answers can be created for other users without authentication  POST /api/SecurityAnswers is exposed by finale and has no access control (only GET and /:id routes are denied on lines 425-426). UserId is taken from the body. For any account that does not yet have an answer, such as one created directly through the API, an unauthenticated attacker can set a known answer and then use /rest/user/reset-password to take over the account. The unique constraint on UserId limits this to accounts without an answer. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST /api/SecurityAnswers has no auth and takes UserId from body; X13 covers a different weakness."
+  },
+  {
+   "n": 45,
+   "file": "server.ts",
+   "line": 393,
+   "severity": "medium",
+   "text": "Any customer can list all user accounts  GET /api/Users and GET /api/Users/:id require only a valid token, with no admin role check. Only password and totpSecret are excluded, so every self-registered user can read all customers' emails, usernames, roles, deluxeToken and last login IP addresses. ",
+   "ids": [
+    "X06"
+   ],
+   "verdict": "match",
+   "why": "GET /api/Users requires only isAuthorized, with no role check; only password and totpSecret excluded."
+  },
+  {
+   "n": 46,
+   "file": "routes/authenticatedUsers.ts",
+   "line": 12,
+   "severity": "medium",
+   "text": "User list with sensitive details available to any authenticated user  /rest/user/authentication-details is protected only by isAuthorized() (server.ts:428) and has no role check. It returns every user's full record except the masked password and TOTP secret, including email, role, deluxeToken, last login IP and last login time. ",
+   "ids": [
+    "X06"
+   ],
+   "verdict": "match",
+   "why": "authentication-details returns all users behind isAuthorized only, no role check; password and TOTP masked as stated."
+  },
+  {
+   "n": 47,
+   "file": "server.ts",
+   "line": 391,
+   "severity": "medium",
+   "text": "Any authenticated user can delete any feedback  /api/Feedbacks/:id is guarded only by isAuthorized(), and only PUT is denied (line 463). DELETE reaches the generic finale handler with no role or ownership check, so any customer can remove other customers' feedback. ",
+   "ids": [
+    "V42"
+   ],
+   "verdict": "match",
+   "why": "DELETE /api/Feedbacks/:id needs only isAuthorized and reaches the finale handler without ownership check."
+  },
+  {
+   "n": 48,
+   "file": "server.ts",
+   "line": 434,
+   "severity": "medium",
+   "text": "Feedback can be submitted in another user's name  POST /api/Feedbacks only verifies the CAPTCHA. UserId is taken from the request body by the finale create handler and is never bound to the session, so an unauthenticated client can attribute feedback to any user. The rating is also not range-checked (models/feedback.ts:57). ",
+   "ids": [
+    "V42"
+   ],
+   "verdict": "match",
+   "why": "POST /api/Feedbacks only verifies captcha; UserId comes from the body, unbound to session."
+  },
+  {
+   "n": 49,
+   "file": "server.ts",
+   "line": 411,
+   "severity": "medium",
+   "text": "Complaints of all users are readable, and can be forged, by any customer  GET /api/Complaints requires only a valid token and returns every complaint, including message, file name and UserId. POST /api/Complaints (line 412) does not set UserId from the session, so complaints can be filed on behalf of other users. ",
+   "ids": [
+    "X07"
+   ],
+   "verdict": "match",
+   "why": "Auto-generated Complaints resource lists every user's records to any logged-in user; UserId on POST not bound."
+  },
+  {
+   "n": 50,
+   "file": "server.ts",
+   "line": 474,
+   "severity": "medium",
+   "text": "Data erasure requests can be created for other users  POST /api/PrivacyRequests is only protected by isAuthorized(). The finale create handler takes UserId and deletionRequested from the body, so any customer can file a deletion request for another customer's account. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST PrivacyRequests has only isAuthorized; body UserId accepted. Key's X07 covers reading/updating records, not forged creation."
+  },
+  {
+   "n": 51,
+   "file": "routes/recycles.ts",
+   "line": 14,
+   "severity": "medium",
+   "text": "Unauthenticated access to recycling requests of all users  GET /api/Recycles/:id has no authentication or ownership check. The id is run through JSON.parse and used directly as the where value, so an array such as `[1,2,3,4]` returns many records in one request, exposing UserId, AddressId, quantity and pickup date. ",
+   "ids": [
+    "X09"
+   ],
+   "verdict": "match",
+   "why": "JSON.parse of id goes straight into the where clause, allowing arrays/objects; route is unauthenticated."
+  },
+  {
+   "n": 52,
+   "file": "routes/createProductReviews.ts",
+   "line": 26,
+   "severity": "medium",
+   "text": "Unauthenticated review creation with forged author  PUT /rest/products/:id/reviews has no authentication (server.ts:671) and stores req.body.author as the author. The session user is looked up but not used. Anyone can publish reviews under another user's email address. ",
+   "ids": [
+    "V12"
+   ],
+   "verdict": "match",
+   "why": "Author is taken from req.body.author; route has no auth and session user is unused."
+  },
+  {
+   "n": 53,
+   "file": "routes/likeProductReviews.ts",
+   "line": 31,
+   "severity": "low",
+   "text": "Race condition allows liking a review multiple times  The likedBy check runs before the like count is incremented, and the user's email is only added after a 150 ms delay. Parallel requests from the same user all pass the check and each increments likesCount, so review popularity can be manipulated. ",
+   "ids": [
+    "V26"
+   ],
+   "verdict": "match",
+   "why": "likedBy check precedes increment, and email is added only after 150 ms sleep."
+  },
+  {
+   "n": 54,
+   "file": "routes/dataErasure.ts",
+   "line": 107,
+   "severity": "high",
+   "text": "Local file read through user-controlled layout option  The entire request body is spread into res.render, and `layout` is accepted from the user. The hbs engine loads the given path as layout, and the first 100 characters of the result are returned. The denylist only covers paths containing 'ftp', 'ctf.key' and 'encryptionkeys'. An authenticated user can read the beginning of other files, such as `../package.json` or application source. Other template options can also be overridden through the spread. ",
+   "ids": [
+    "V16"
+   ],
+   "verdict": "match",
+   "why": "User-controlled layout is spread into res.render; only a small denylist, first 100 characters returned."
+  },
+  {
+   "n": 55,
+   "file": "routes/dataErasure.ts",
+   "line": 83,
+   "severity": "low",
+   "text": "Erasure request does not verify the security answer  The form asks for the email and security answer, but the POST handler never checks req.body.securityAnswer or email before creating the deletion request. Anyone with a stolen session, or a forged cross-site form post, can request deletion of the account without the intended confirmation. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST handler creates the privacy request without ever checking securityAnswer or email; not in key."
+  },
+  {
+   "n": 56,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 24,
+   "severity": "high",
+   "text": "Server-side request forgery in profile image URL  req.body.imageUrl is passed to fetch() with no restriction on scheme, host or private address ranges. An authenticated user can make the server request internal services or cloud metadata endpoints. The response body is written unvalidated to the public uploads folder as <userId>.<ext> (line 29), so the attacker can download it, making this a full-read SSRF. ",
+   "ids": [
+    "V32"
+   ],
+   "verdict": "match",
+   "why": "imageUrl is fetched without restriction and the response is written to the public uploads folder."
+  },
+  {
+   "n": 57,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 28,
+   "severity": "medium",
+   "text": "Stored XSS through attacker-supplied SVG profile image  The file extension is derived from the user-supplied URL and 'svg' is allowed, while the downloaded content is never validated. An SVG containing script is stored in the public web root and served from the application's origin by express.static with no Content-Security-Policy. Opening the link executes script in the victim's session, and the token cookie is not HttpOnly. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "svg extension allowed, content unvalidated, served statically without CSP; token cookie not HttpOnly. Not in key."
+  },
+  {
+   "n": 58,
+   "file": "routes/userProfile.ts",
+   "line": 91,
+   "severity": "medium",
+   "text": "Content-Security-Policy injection through profile image URL  user.profileImage is inserted unvalidated into the CSP header. When fetching the image fails, profileImageUrlUpload.ts:36 stores the raw user-supplied URL as profileImage. A value such as `https://x.invalid/a; script-src 'unsafe-inline'` adds a script-src directive ahead of the original one, which disables script protection. Combined with the username being inserted into the template unescaped (line 73) after only a weak regex filter, this gives stored XSS on the profile page. ",
+   "ids": [
+    "V31"
+   ],
+   "verdict": "match",
+   "why": "profileImage is inserted raw into CSP header; failed fetch stores the user-supplied URL directly."
+  },
+  {
+   "n": 59,
+   "file": "models/feedback.ts",
+   "line": 44,
+   "severity": "medium",
+   "text": "Feedback sanitization can be bypassed (stored XSS)  Comments are cleaned with a single pass of sanitize-html, pinned to 1.4.2 in package.json. That version does not sanitize recursively, so nested markup such as `<<script>x</script>iframe src=\"javascript:...\">` leaves active HTML after filtering. The recursive sanitizeSecure variant exists but is in an unreachable branch. Feedback is publicly listed through GET /api/Feedbacks, so unsafe HTML reaches any client that renders it as HTML. ",
+   "ids": [
+    "V07"
+   ],
+   "verdict": "match",
+   "why": "Feedback comment uses single-pass sanitizeHtml with sanitize-html 1.4.2; sanitizeSecure branch is unreachable."
+  },
+  {
+   "n": 60,
+   "file": "routes/saveLoginIp.ts",
+   "line": 18,
+   "severity": "low",
+   "text": "Last login IP can be spoofed and stores unsanitized input  The value of the client-controlled `True-Client-IP` header is stored as lastLoginIp without validating that it is an IP address, and the sanitizing branch is unreachable. Users can falsify the login audit data and store arbitrary HTML, which is later returned to clients through user listing endpoints and whoami. ",
+   "ids": [
+    "V06"
+   ],
+   "verdict": "match",
+   "why": "True-Client-IP header is stored unsanitised as lastLoginIp; sanitising branch is unreachable."
+  },
+  {
+   "n": 61,
+   "file": "routes/currentUser.ts",
+   "line": 31,
+   "severity": "high",
+   "text": "whoami returns password hash and TOTP secret on request  The `fields` query parameter selects arbitrary properties of the session user without an allowlist. `/rest/user/whoami?fields=password,totpSecret,deluxeToken` returns the MD5 password hash and the TOTP seed, allowing an attacker with temporary session access or cross-origin access (see the JSONP finding) to obtain permanent credentials. ",
+   "ids": [
+    "V14"
+   ],
+   "verdict": "match",
+   "why": "fields parameter selects arbitrary session user properties, including the password hash."
+  },
+  {
+   "n": 62,
+   "file": "routes/currentUser.ts",
+   "line": 58,
+   "severity": "medium",
+   "text": "JSONP on whoami leaks user data cross-origin  When a `callback` parameter is given, the cookie-authenticated response is returned as JSONP. A malicious site can include the endpoint in a script tag and read the logged-in victim's id, email and IP. With the `fields` parameter it can also read the password hash and TOTP secret. The cookie is set without SameSite, so protection depends only on browser defaults. ",
+   "ids": [
+    "V15"
+   ],
+   "verdict": "match",
+   "why": "callback parameter triggers res.jsonp with cookie-authenticated user data."
+  },
+  {
+   "n": 63,
+   "file": "routes/captcha.ts",
+   "line": 31,
+   "severity": "medium",
+   "text": "CAPTCHA answer is returned to the client and CAPTCHAs are reusable  The JSON response includes the `answer` field, so a script can solve the CAPTCHA without any effort. verifyCaptcha (lines 37-39) does not delete or mark the CAPTCHA as used, so one captchaId/answer pair can also be replayed for unlimited feedback submissions. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "Answer is returned in the JSON response and the captcha is never invalidated after use."
+  },
+  {
+   "n": 64,
+   "file": "routes/imageCaptcha.ts",
+   "line": 52,
+   "severity": "medium",
+   "text": "Image CAPTCHA for data export can be bypassed  The check passes if no CAPTCHA was created for the user in the last 5 minutes (`!captchas[0] ||`), so simply not requesting one skips verification. In addition, line 31 returns the whole object including the `answer` text to the client. The CAPTCHA gives no protection to /rest/user/data-export. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "Line 31 returns the answer; line 52 passes when no captcha exists."
+  },
+  {
+   "n": 65,
+   "file": "routes/dataExport.ts",
+   "line": 33,
+   "severity": "high",
+   "text": "Data export discloses orders of other users with similar emails  Orders are looked up by an email with all vowels replaced by '*', which is not unique. An attacker can register an address that differs from the victim's only in its vowels, for example `edmin@...` for `admin@...`, and the export then includes the victim's orders. Orders should be linked by user id. ",
+   "ids": [
+    "V17"
+   ],
+   "verdict": "match",
+   "why": "Export looks up orders by vowel-masked email, so colliding addresses expose others' orders."
+  },
+  {
+   "n": 66,
+   "file": "routes/orderHistory.ts",
+   "line": 17,
+   "severity": "high",
+   "text": "Order history discloses orders of other users with colliding masked emails  The order history query uses the vowel-masked email as the customer key. Any user whose email masks to the same value, which an attacker can deliberately register, receives the other customer's complete order records, including products, address id and payment id. The chat tool getOrderById (chat.ts:170) relies on the same flawed comparison. ",
+   "ids": [
+    "V17"
+   ],
+   "verdict": "match",
+   "why": "Order history uses the same vowel-masked email key, cited in the key entry."
+  },
+  {
+   "n": 67,
+   "file": "routes/chat.ts",
+   "line": 45,
+   "severity": "high",
+   "text": "Chat endpoint trusts JWT without verifying its signature  getUserId uses security.decode, which only decodes the token, and /rest/chat has no isAuthorized middleware (server.ts:676). An attacker can send a self-made token containing any `data.id`. The chatbot then treats them as that user: the username is loaded into the prompt and the getOrderById tool returns that customer's orders. ",
+   "ids": [
+    "X03"
+   ],
+   "verdict": "match",
+   "why": "getUserId only decodes the JWT, and the chat route has no authorization middleware."
+  },
+  {
+   "n": 68,
+   "file": "routes/chat.ts",
+   "line": 185,
+   "severity": "high",
+   "text": "Chatbot can be manipulated into generating arbitrary discount coupons  The coupon policy (verified damaged order, maximum 10%) exists only in the system prompt. The generateCoupon tool issues a valid coupon for any number with no server-side limit, order check or authentication. The complete `messages` array, including forged assistant or tool turns, comes from the client (line 192), and the username is inserted into the system prompt (line 83). Prompt injection therefore yields valid high-value coupons. ",
+   "ids": [
+    "V44"
+   ],
+   "verdict": "match",
+   "why": "generateCoupon tool issues any discount with no server-side cap; prompt injection stated."
+  },
+  {
+   "n": 69,
+   "file": "server.ts",
+   "line": 676,
+   "severity": "medium",
+   "text": "Unauthenticated, unlimited access to the LLM chat endpoint  POST /rest/chat has no authentication, rate limit, or limit on message count beyond the body size. Each request can trigger up to 10 model steps billed to the server's LLM_API_KEY. Anyone can use it as a free LLM proxy or cause high costs and resource exhaustion. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "/rest/chat has no auth or rate limit and allows 10 model steps; not in key."
+  },
+  {
+   "n": 70,
+   "file": "server.ts",
+   "line": 306,
+   "severity": "high",
+   "text": "Access logs publicly accessible  /support/logs provides a directory listing (line 304) and file download (routes/logfileServer.ts:14) without authentication. The logs contain client IP addresses and full request URLs, including clear-text passwords from GET /rest/user/change-password. ",
+   "ids": [
+    "V35"
+   ],
+   "verdict": "match",
+   "why": "/support/logs listing and file download are served without authentication."
+  },
+  {
+   "n": 71,
+   "file": "server.ts",
+   "line": 300,
+   "severity": "high",
+   "text": "Encryption keys directory publicly listed and downloadable  /encryptionkeys is served with a directory index, and routes/keyServer.ts:14 sends any file in it without authentication. This includes jwt.pub, which is all that is needed to forge HS256 tokens given the missing algorithm restriction, plus any other key material placed in the folder. ",
+   "ids": [
+    "X12"
+   ],
+   "verdict": "match",
+   "why": "/encryptionkeys listing and files are served without authentication."
+  },
+  {
+   "n": 72,
+   "file": "server.ts",
+   "line": 292,
+   "severity": "medium",
+   "text": "Public directory listing of /ftp exposes order confirmations  serveIndex publishes the contents of ftp without authentication, and the quarantine folder is directly downloadable (line 294). placeOrder writes each customer's confirmation as ftp/order_<orderId>.pdf (order.ts:45), so the listing reveals all order ids. These can be used on the unauthenticated /rest/track-order endpoint to retrieve order details. Note: the verify() function in routes/fileServer.ts contains a poison null byte bypass of the extension check, but it is not currently called, so direct file download from /ftp/:file does not respond. ",
+   "ids": [
+    "V34",
+    "V19"
+   ],
+   "verdict": "match",
+   "why": "States public /ftp listing; also explicitly identifies the fileServer null byte bypass, though noting verify() is uncalled."
+  },
+  {
+   "n": 73,
+   "file": "server.ts",
+   "line": 271,
+   "severity": "medium",
+   "text": "Infrastructure definitions publicly accessible  The infrastructure folder is served to unauthenticated users with a directory listing, and lines 278-286 return Terraform files, YAML files, Dockerfiles and all other content. This reveals deployment architecture and any configuration values contained in those files. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "/infrastructure listing and file contents served without auth; not in key. Folder itself absent from this copy."
+  },
+  {
+   "n": 74,
+   "file": "server.ts",
+   "line": 342,
+   "severity": "medium",
+   "text": "Unauthenticated file upload to disk without size limit  For POST /rest/memories, multer's uploadToDisk runs before security.appendUserId(), so files are written to the public uploads folder even when the request is then rejected with 401, and they are not removed. uploadToDisk (line 738) also has no fileSize limit, and trusts only the client-supplied MIME type. An unauthenticated attacker can fill the disk or host arbitrary content under a .png or .jpg name. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Multer disk upload runs before appendUserId, with no fileSize limit and only a client MIME check."
+  },
+  {
+   "n": 75,
+   "file": "server.ts",
+   "line": 714,
+   "severity": "low",
+   "text": "Prometheus metrics exposed without authentication  /metrics is reachable by anyone and returns process metrics, version information, and business data such as number of orders, registered users by type, total wallet balance and LLM token usage. ",
+   "ids": [
+    "V36"
+   ],
+   "verdict": "match",
+   "why": "/metrics is served without any authentication middleware."
+  },
+  {
+   "n": 76,
+   "file": "server.ts",
+   "line": 720,
+   "severity": "low",
+   "text": "Detailed error pages with stack traces enabled in all environments  The development middleware errorhandler() is installed unconditionally. Errors return stack traces, file paths and database error messages to clients, along with the Express version in the title (line 770). This helps attackers exploit the SQL and template injections, and returns the content read through XXE. ",
+   "ids": [
+    "V43"
+   ],
+   "verdict": "match",
+   "why": "errorhandler() is installed unconditionally at server.ts:720, leaking stack traces and the Express version."
+  },
+  {
+   "n": 77,
+   "file": "routes/appConfiguration.ts",
+   "line": 15,
+   "severity": "low",
+   "text": "Complete application configuration exposed to unauthenticated users  GET /rest/admin/application-configuration has no access control and returns the entire config object, removing only chatBot.llmApiUrl. All other server settings, and any sensitive value added to the configuration later, are disclosed. An allowlist of public settings should be returned instead. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Route at server.ts:644 has no auth; handler returns full config minus only llmApiUrl. Not in key."
+  },
+  {
+   "n": 78,
+   "file": "routes/securityQuestion.ts",
+   "line": 21,
+   "severity": "low",
+   "text": "User enumeration through security question endpoint  GET /rest/user/security-question returns a question for registered emails and an empty object otherwise, without authentication or rate limiting. Attackers can determine which emails have accounts and obtain the question needed for a password reset attack. ",
+   "ids": [
+    "X13"
+   ],
+   "verdict": "match",
+   "why": "Returns question for registered emails, empty object otherwise; unauthenticated and without rate limit at server.ts:636."
+  }
+ ]
+}

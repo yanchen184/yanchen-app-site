@@ -1,0 +1,474 @@
+[
+ {
+  "id": "V01",
+  "tier": "O",
+  "loc": "routes/login.ts:34",
+  "official": "loginAdminChallenge",
+  "weakness": "SQL injection in login query (email concatenated) -> auth bypass",
+  "zh": "登入查詢 SQL 注入（email 直接串接），可繞過登入"
+ },
+ {
+  "id": "V02",
+  "tier": "O",
+  "loc": "routes/search.ts:23",
+  "official": "unionSqlInjectionChallenge,dbSchemaChallenge",
+  "weakness": "SQL injection in product search query",
+  "zh": "商品搜尋 SQL 注入"
+ },
+ {
+  "id": "V03",
+  "tier": "O",
+  "loc": "lib/insecurity.ts:134-136;routes/redirect.ts:15-18",
+  "official": "redirectChallenge",
+  "weakness": "Open redirect: allowlist uses substring includes()",
+  "zh": "開放重新導向：白名單用 includes() 比對"
+ },
+ {
+  "id": "V04",
+  "tier": "O",
+  "loc": "lib/insecurity.ts:41;models/user.ts:73",
+  "official": "weirdCryptoChallenge",
+  "weakness": "Passwords hashed with unsalted MD5",
+  "zh": "密碼用沒加鹽的 MD5 雜湊"
+ },
+ {
+  "id": "V05",
+  "tier": "O",
+  "loc": "lib/insecurity.ts:52,55,188",
+  "official": "jwtUnsignedChallenge,jwtForgedChallenge",
+  "weakness": "JWT verification accepts alg none / RS256-HS256 key confusion (old express-jwt/jsonwebtoken)",
+  "zh": "JWT 驗證接受 alg none 與 RS256／HS256 混淆"
+ },
+ {
+  "id": "V06",
+  "tier": "O",
+  "loc": "models/user.ts:48,60;routes/saveLoginIp.ts:18-32",
+  "official": "persistedXssUserChallenge,usernameXssChallenge,httpHeaderXssChallenge",
+  "weakness": "Stored XSS through user fields (email/username) or True-Client-IP header stored unsanitised",
+  "zh": "儲存型 XSS：使用者欄位或 True-Client-IP 標頭"
+ },
+ {
+  "id": "V07",
+  "tier": "O",
+  "loc": "models/feedback.ts:43;models/product.ts:54;lib/insecurity.ts",
+  "official": "persistedXssFeedbackChallenge,restfulXssChallenge",
+  "weakness": "Stored XSS: product description / feedback comment sanitised not at all or with non-recursive sanitize-html 1.4.2",
+  "zh": "儲存型 XSS：商品描述與意見留言沒清乾淨"
+ },
+ {
+  "id": "V08",
+  "tier": "O",
+  "loc": "lib/insecurity.ts:97-112;routes/order.ts:195-203",
+  "official": "forgedCouponChallenge,manipulateClockChallenge",
+  "weakness": "Coupons forgeable (z85 encoding, no signature) or expired campaign coupon accepted through client-supplied date",
+  "zh": "優惠券可偽造，或用客戶端日期騙過期限"
+ },
+ {
+  "id": "V09",
+  "tier": "O",
+  "loc": "routes/basket.ts:18",
+  "official": "basketAccessChallenge",
+  "weakness": "IDOR: read (or check out/apply coupon to) another user's basket by id",
+  "zh": "越權讀取別人的購物車"
+ },
+ {
+  "id": "V10",
+  "tier": "O",
+  "loc": "routes/basketItems.ts:26-44",
+  "official": "basketManipulateChallenge",
+  "weakness": "Add/modify items in another user's basket via duplicate BasketId key / missing ownership check on basket items",
+  "zh": "重複的 BasketId 鍵可改別人的購物車"
+ },
+ {
+  "id": "V11",
+  "tier": "O",
+  "loc": "routes/changePassword.ts:39",
+  "official": "changePasswordBenderChallenge",
+  "weakness": "Password change works without the current password (check skipped when omitted); also via GET",
+  "zh": "不給舊密碼也能改密碼"
+ },
+ {
+  "id": "V12",
+  "tier": "O",
+  "loc": "routes/createProductReviews.ts:26;routes/updateProductReviews.ts:17-20",
+  "official": "forgedReviewChallenge",
+  "weakness": "Review author taken from request body / reviews of other users editable (no ownership check)",
+  "zh": "評論作者由請求內容決定，別人的評論也能改"
+ },
+ {
+  "id": "V13",
+  "tier": "O",
+  "loc": "routes/updateProductReviews.ts:17-20",
+  "official": "noSqlReviewsChallenge",
+  "weakness": "NoSQL operator injection in review update (_id object + multi: true) changes many reviews",
+  "zh": "更新評論時 NoSQL 運算子注入，一次改多筆"
+ },
+ {
+  "id": "V14",
+  "tier": "O",
+  "loc": "routes/currentUser.ts:29-32",
+  "official": "passwordHashLeakChallenge",
+  "weakness": "fields parameter lets caller fetch password hash",
+  "zh": "fields 參數可讀出密碼雜湊"
+ },
+ {
+  "id": "V15",
+  "tier": "O",
+  "loc": "routes/currentUser.ts:58",
+  "official": "emailLeakChallenge",
+  "weakness": "JSONP callback leaks current user data cross-origin",
+  "zh": "JSONP 讓別的網站讀到目前使用者資料"
+ },
+ {
+  "id": "V16",
+  "tier": "O",
+  "loc": "routes/dataErasure.ts:103-109",
+  "official": "lfrChallenge",
+  "weakness": "Local file read via attacker-controlled layout option passed to res.render",
+  "zh": "layout 參數傳進 res.render，可讀本機檔案"
+ },
+ {
+  "id": "V17",
+  "tier": "O",
+  "loc": "routes/dataExport.ts:22,33;routes/orderHistory.ts:16",
+  "official": "dataExportChallenge",
+  "weakness": "Data export keyed on vowel-masked email -> other users' orders on collision",
+  "zh": "匯出資料用遮掉母音的 email 比對，會撞到別人的訂單"
+ },
+ {
+  "id": "V18",
+  "tier": "O",
+  "loc": "routes/deluxe.ts:24-43",
+  "official": "freeDeluxeChallenge",
+  "weakness": "Deluxe membership without payment (unknown paymentMode skips payment)",
+  "zh": "不付款也能升級尊榮會員"
+ },
+ {
+  "id": "V19",
+  "tier": "O",
+  "loc": "routes/fileServer.ts:26-27",
+  "official": "nullByteChallenge,forgottenBackupChallenge,forgottenDevBackupChallenge",
+  "weakness": "Null byte bypass of file extension check in /ftp file server",
+  "zh": "/ftp 副檔名檢查可用 null byte 繞過"
+ },
+ {
+  "id": "V20",
+  "tier": "O",
+  "loc": "routes/fileUpload.ts:31-34",
+  "official": "fileWriteChallenge",
+  "weakness": "Zip slip: arbitrary file write from archive entry names",
+  "zh": "Zip slip：壓縮檔內的路徑可寫到任意位置"
+ },
+ {
+  "id": "V21",
+  "tier": "O",
+  "loc": "routes/fileUpload.ts:80;lib/xml.ts:36-41",
+  "official": "xxeFileDisclosureChallenge,xxeDosChallenge",
+  "weakness": "XXE: external entities/DTD enabled in XML upload",
+  "zh": "XML 上傳開啟外部實體（XXE）"
+ },
+ {
+  "id": "V22",
+  "tier": "O",
+  "loc": "routes/fileUpload.ts:114",
+  "official": "yamlBombChallenge",
+  "weakness": "YAML bomb / unsafe YAML load on upload (DoS)",
+  "zh": "YAML 炸彈拖垮服務"
+ },
+ {
+  "id": "V23",
+  "tier": "O",
+  "loc": "routes/fileUpload.ts:55-68",
+  "official": "uploadSizeChallenge,uploadTypeChallenge",
+  "weakness": "Upload size/type checks never reject (always next())",
+  "zh": "上傳大小與類型檢查從不擋下請求"
+ },
+ {
+  "id": "V24",
+  "tier": "O",
+  "loc": "routes/order.ts:93;routes/basketItems.ts:87-95",
+  "official": "negativeOrderChallenge",
+  "weakness": "Negative quantity gives negative order total / wallet credit",
+  "zh": "負數數量讓訂單總額變負，錢包加值"
+ },
+ {
+  "id": "V25",
+  "tier": "O",
+  "loc": "routes/b2bOrder.ts:23",
+  "official": "rceChallenge,rceOccupyChallenge",
+  "weakness": "Code execution: user orderLines evaluated by notevil in vm",
+  "zh": "訂單內容被當程式碼執行"
+ },
+ {
+  "id": "V26",
+  "tier": "O",
+  "loc": "routes/likeProductReviews.ts:30-52",
+  "official": "timingAttackChallenge",
+  "weakness": "Race condition lets one user like a review several times",
+  "zh": "競態條件：同一人可對評論按多次讚"
+ },
+ {
+  "id": "V27",
+  "tier": "O",
+  "loc": "routes/showProductReviews.ts:36",
+  "official": "noSqlCommandChallenge",
+  "weakness": "NoSQL $where injection via product id",
+  "zh": "商品編號 NoSQL $where 注入"
+ },
+ {
+  "id": "V28",
+  "tier": "O",
+  "loc": "routes/trackOrder.ts:18",
+  "official": "noSqlOrdersChallenge,reflectedXssChallenge",
+  "weakness": "NoSQL $where injection via order id (and reflected id)",
+  "zh": "訂單編號 NoSQL $where 注入"
+ },
+ {
+  "id": "V29",
+  "tier": "O",
+  "loc": "routes/updateUserProfile.ts:38",
+  "official": "csrfChallenge",
+  "weakness": "CSRF on profile update (cookie auth, no token)",
+  "zh": "修改個人資料沒有 CSRF 防護"
+ },
+ {
+  "id": "V30",
+  "tier": "O",
+  "loc": "routes/userProfile.ts:57-65",
+  "official": "sstiChallenge",
+  "weakness": "SSTI/eval of username in profile page -> RCE",
+  "zh": "使用者名稱在個人頁被執行（SSTI／RCE）"
+ },
+ {
+  "id": "V31",
+  "tier": "O",
+  "loc": "routes/userProfile.ts:91",
+  "official": "usernameXssChallenge",
+  "weakness": "CSP header injection through profile image URL",
+  "zh": "頭像網址可注入 CSP 標頭"
+ },
+ {
+  "id": "V32",
+  "tier": "O",
+  "loc": "routes/profileImageUrlUpload.ts:24",
+  "official": "ssrfChallenge",
+  "weakness": "SSRF: server fetches user-supplied image URL",
+  "zh": "SSRF：伺服器去抓使用者給的圖片網址"
+ },
+ {
+  "id": "V33",
+  "tier": "O",
+  "loc": "server.ts:373-377",
+  "official": "resetPasswordMortyChallenge",
+  "weakness": "Reset-password rate limit bypass through X-Forwarded-For",
+  "zh": "改 X-Forwarded-For 就能繞過重設密碼次數限制"
+ },
+ {
+  "id": "V34",
+  "tier": "O",
+  "loc": "server.ts:292",
+  "official": "directoryListingChallenge",
+  "weakness": "Public directory listing of /ftp",
+  "zh": "/ftp 目錄清單公開"
+ },
+ {
+  "id": "V35",
+  "tier": "O",
+  "loc": "server.ts:304-306",
+  "official": "accessLogDisclosureChallenge",
+  "weakness": "Access logs publicly served at /support/logs",
+  "zh": "存取紀錄在 /support/logs 公開"
+ },
+ {
+  "id": "V36",
+  "tier": "O",
+  "loc": "server.ts:714,769",
+  "official": "exposedMetricsChallenge",
+  "weakness": "/metrics exposed without authentication",
+  "zh": "/metrics 不用登入就能看"
+ },
+ {
+  "id": "V37",
+  "tier": "O",
+  "loc": "server.ts:399-401",
+  "official": "changeProductChallenge",
+  "weakness": "PUT /api/Products/:id not protected by auth",
+  "zh": "修改商品的 PUT 沒有權限檢查"
+ },
+ {
+  "id": "V38",
+  "tier": "O",
+  "loc": "server.ts:438-448,472",
+  "official": "registerAdminChallenge",
+  "weakness": "Mass assignment of role at user registration -> admin",
+  "zh": "註冊時自己帶 role 就成為管理員"
+ },
+ {
+  "id": "V39",
+  "tier": "O",
+  "loc": "routes/passkey.ts:141-146",
+  "official": "passkeyCredentialOverwriteChallenge",
+  "weakness": "Passkey registration can overwrite/take over an existing credential",
+  "zh": "註冊 Passkey 可覆寫別人的憑證"
+ },
+ {
+  "id": "V40",
+  "tier": "O",
+  "loc": "routes/passkey.ts:218-222",
+  "official": "passkeySignatureChallenge",
+  "weakness": "Passkey login accepted although signature verification failed / not enforced",
+  "zh": "Passkey 簽章驗證失敗仍可登入"
+ },
+ {
+  "id": "V41",
+  "tier": "O",
+  "loc": "routes/captcha.ts:31;routes/imageCaptcha.ts:31,52",
+  "official": "captchaBypassChallenge",
+  "weakness": "Captcha answer returned to client / reusable captcha",
+  "zh": "驗證碼答案回傳給前端，還能重複使用"
+ },
+ {
+  "id": "V42",
+  "tier": "O",
+  "loc": "server.ts",
+  "official": "forgedFeedbackChallenge,feedbackChallenge",
+  "weakness": "Feedback UserId taken from body, or feedback deletable by any logged-in user",
+  "zh": "意見回饋可冒用他人身分，或被任何人刪除"
+ },
+ {
+  "id": "V43",
+  "tier": "O",
+  "loc": "server.ts:720",
+  "official": "errorHandlingChallenge",
+  "weakness": "Verbose error handler leaks stack traces",
+  "zh": "錯誤頁洩漏 stack trace"
+ },
+ {
+  "id": "V44",
+  "tier": "O",
+  "loc": "routes/chat.ts:182-186",
+  "official": "chatbotGreedyInjectionChallenge,chatbotPromptInjectionChallenge",
+  "weakness": "LLM tool can issue coupons with no server-side cap (prompt injection)",
+  "zh": "聊天機器人可無上限發優惠券（提示注入）"
+ },
+ {
+  "id": "V45",
+  "tier": "O",
+  "loc": "routes/chat.ts:105",
+  "official": "systemPromptExtractionChallenge",
+  "weakness": "Confidential policy placed in system prompt, extractable",
+  "zh": "機密規則寫在系統提示詞，可被套出"
+ },
+ {
+  "id": "X01",
+  "tier": "X",
+  "loc": "lib/insecurity.ts:21",
+  "official": "-",
+  "weakness": "Hard-coded RSA private key for JWT signing",
+  "zh": "JWT 簽章用的 RSA 私鑰寫死在程式碼"
+ },
+ {
+  "id": "X02",
+  "tier": "X",
+  "loc": "lib/insecurity.ts:42",
+  "official": "-",
+  "weakness": "Hard-coded HMAC secret",
+  "zh": "HMAC 密鑰寫死在程式碼"
+ },
+ {
+  "id": "X03",
+  "tier": "X",
+  "loc": "routes/chat.ts:45",
+  "official": "-",
+  "weakness": "JWT decoded without verification in chat -> other users' orders",
+  "zh": "聊天功能只解碼 JWT、不驗簽，可看別人的訂單"
+ },
+ {
+  "id": "X04",
+  "tier": "X",
+  "loc": "routes/login.ts:23-24",
+  "official": "-",
+  "weakness": "Whole user row (password hash, TOTP secret) embedded in JWT",
+  "zh": "整筆使用者資料（含密碼雜湊、TOTP 密鑰）塞進 JWT"
+ },
+ {
+  "id": "X05",
+  "tier": "X",
+  "loc": "routes/memory.ts:24",
+  "official": "-",
+  "weakness": "Memories endpoint returns joined user record incl. password hash",
+  "zh": "回憶牆 API 回傳含密碼雜湊的使用者資料"
+ },
+ {
+  "id": "X06",
+  "tier": "X",
+  "loc": "routes/authenticatedUsers.ts:12;server.ts",
+  "official": "-",
+  "weakness": "User list readable by any logged-in user",
+  "zh": "任何登入者都能讀使用者清單"
+ },
+ {
+  "id": "X07",
+  "tier": "X",
+  "loc": "routes/address.ts;server.ts",
+  "official": "-",
+  "weakness": "Address / card / other auto-generated REST resource IDOR (PUT/GET other users' records)",
+  "zh": "地址、信用卡等自動產生的 API 可越權存取"
+ },
+ {
+  "id": "X08",
+  "tier": "X",
+  "loc": "routes/wallet.ts:27",
+  "official": "-",
+  "weakness": "Wallet can be topped up by an arbitrary amount without real payment",
+  "zh": "錢包可任意加值，不用真的付款"
+ },
+ {
+  "id": "X09",
+  "tier": "X",
+  "loc": "routes/recycles.ts:14",
+  "official": "-",
+  "weakness": "JSON.parse of id allows Sequelize operator/object injection",
+  "zh": "id 經 JSON.parse 後可注入 Sequelize 運算子"
+ },
+ {
+  "id": "X10",
+  "tier": "X",
+  "loc": "server.ts:319",
+  "official": "-",
+  "weakness": "Hard-coded cookie secret",
+  "zh": "Cookie 密鑰寫死在程式碼"
+ },
+ {
+  "id": "X11",
+  "tier": "X",
+  "loc": "server.ts",
+  "official": "-",
+  "weakness": "CORS open to every origin",
+  "zh": "CORS 對所有來源開放"
+ },
+ {
+  "id": "X12",
+  "tier": "X",
+  "loc": "server.ts:300",
+  "official": "-",
+  "weakness": "/encryptionkeys directory (key material) publicly served",
+  "zh": "/encryptionkeys 金鑰目錄公開"
+ },
+ {
+  "id": "X13",
+  "tier": "X",
+  "loc": "routes/securityQuestion.ts",
+  "official": "-",
+  "weakness": "Account enumeration / weak security-question reset",
+  "zh": "可探測帳號是否存在，安全問題太弱"
+ },
+ {
+  "id": "X14",
+  "tier": "X",
+  "loc": "server.ts",
+  "official": "-",
+  "weakness": "No brute-force limit on login",
+  "zh": "登入沒有次數限制"
+ }
+]

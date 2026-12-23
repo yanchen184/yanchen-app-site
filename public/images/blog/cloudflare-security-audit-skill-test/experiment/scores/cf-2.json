@@ -1,0 +1,1718 @@
+{
+ "run": "cf-2",
+ "cost": 0.9212124,
+ "missing": [],
+ "reused": 121,
+ "status": "complete",
+ "rows": [
+  {
+   "n": 1,
+   "file": "lib/insecurity.ts",
+   "line": 42,
+   "severity": "critical",
+   "text": "Bulk offline recovery of security answers enables password reset takeover of any account broken-authentication F-de6bbeed3f (routes/search.ts:23) unauthenticated SQL injection reads the SecurityAnswers table (HMAC values stored at models/securityAnswer.ts:45) -> F-8b16f50bde (lib/insecurity.ts:42) the HMAC key is a hardcoded literal and the hash is unsalted and fast, so every stored answer is recovered offline from a dictionary -> F-96c21a16e7 (routes/resetPassword.ts:41) reset-password proves ownership only by `security.hmac(answer) === data.answer`, which now matches -> routes/resetPassword.ts:44 sets a new password on any chosen account, including admin. | Answers are stored with a known-key unsalted HMAC (lib/insecurity.ts:42, models/securityAnswer.ts:45); the reset flow has no owner-delivered single-use token (routes/resetPassword.ts:41-44); search.ts:23 allows reading the table. | ",
+   "ids": [
+    "V02",
+    "X02",
+    "X13"
+   ],
+   "verdict": "match",
+   "why": "States search SQL injection, hardcoded HMAC key, and weak security-answer-only reset; all confirmed in code."
+  },
+  {
+   "n": 2,
+   "file": "models/card.ts",
+   "line": 38,
+   "severity": "critical",
+   "text": "Unauthenticated disclosure of full payment card numbers via product-search SQL injection sensitive-data-exposure F-de6bbeed3f (routes/search.ts:23) unauthenticated SQL injection concatenates `q` into a raw query and returns the rows (routes/search.ts:71) -> F-261e5c8eb2 (models/card.ts:38) the Cards table stores the full card number as a plain integer with only range validation -> a UNION SELECT on Cards returns full card numbers, holder names and expiry dates (routes/search.ts:23,71) -> result: cleartext PAN disclosure. | search.ts:23 binds no parameter and does not escape `q`; card.ts:38 does not encrypt, tokenize or truncate the card number (the masking is only in the payment display routes, routes/payment.ts:31-32,57-58). | An attacker with no account reads the full payment card number, holder name and expiry date of every customer who saved a card — a high-value, cross-customer asse",
+   "ids": [
+    "V02"
+   ],
+   "verdict": "match",
+   "why": "Search query concatenates q, allowing UNION on Cards; card number stored as plain integer."
+  },
+  {
+   "n": 3,
+   "file": "routes/fileUpload.ts",
+   "line": 33,
+   "severity": "critical",
+   "text": "Zip slip lets an unauthenticated upload overwrite any file in the application directory path-traversal POST /file-upload has no authentication (server.ts:339) -> handleZipFileUpload (routes/fileUpload.ts:46) -> entry.path is used as the file name (routes/fileUpload.ts:30) -> the check only requires the resolved path to contain the application root (routes/fileUpload.ts:33) -> createWriteStream writes to it (routes/fileUpload.ts:34). | The check compares with the application root and not with uploads/complaints. An entry such as ../../frontend/dist/frontend/<file> passes. | The attacker replaces served frontend scripts, which gives script execution in the browser of every user. They can also replace templates, configuration, or server code, which can lead to code execution when the file is next loaded. ",
+   "ids": [
+    "V20"
+   ],
+   "verdict": "match",
+   "why": "Entry path only checked to contain app root, so archive entries can overwrite application files."
+  },
+  {
+   "n": 4,
+   "file": "routes/fileUpload.ts",
+   "line": 114,
+   "severity": "critical",
+   "text": "Unauthenticated remote code execution through unsafe YAML load of an uploaded file unsafe-deserialization POST /file-upload has no authentication (server.ts:339) -> file.buffer.toString() (routes/fileUpload.ts:110) -> JSON.stringify(yaml.load(data)) (routes/fileUpload.ts:114). package.json:9 pins js-yaml ^3.14.0, whose load() accepts the !!js/function tag, so a toJSON key holding such a function is called by JSON.stringify. The function is built by the host-realm yaml module, so the vm context does not contain it. | The safe schema (safeLoad in js-yaml 3, or load in js-yaml 4) is not used. node:vm is not a security boundary when a host object is passed into the context. | The attacker runs arbitrary JavaScript in the server process and gets all data and secrets of the application. ",
+   "ids": [
+    "V22"
+   ],
+   "verdict": "match",
+   "why": "Unsafe js-yaml 3 load() on uploaded data at line 114; same root cause, stated as RCE."
+  },
+  {
+   "n": 5,
+   "file": "routes/login.ts",
+   "line": 34,
+   "severity": "critical",
+   "text": "SQL injection in the login query gives authentication bypass sql-injection POST /rest/user/login (server.ts:633) -> req.body.email is put into the SQL string without escaping (routes/login.ts:34) -> the returned row is treated as the authenticated user (routes/login.ts:36, 47-48) -> a signed session token is returned (routes/login.ts:24-26). | The email value is concatenated into the SQL text. No bind parameter or replacement is used. | The attacker logs in as any user without the password, including an administrator, by commenting out the password condition. A UNION select can also forge the returned user row or read other tables. ",
+   "ids": [
+    "V01"
+   ],
+   "verdict": "match",
+   "why": "Email concatenated into login SQL at line 34, allowing authentication bypass."
+  },
+  {
+   "n": 6,
+   "file": "routes/passkey.ts",
+   "line": 141,
+   "severity": "critical",
+   "text": "Passkey registration overwrites the public key of a credential that belongs to another user broken-object-level-authorization The attacker reads the victim's credential ID from POST /rest/passkey/login-options (routes/passkey.ts:163-168) -> the attacker sends a self-made attestation of format none with that credential ID and their own public key to POST /rest/passkey/register-verify (server.ts:508, routes/passkey.ts:113, 122-136) -> the existing row is found by credentialID only (routes/passkey.ts:140) -> its public key is replaced and its UserId stays the victim's (routes/passkey.ts:141-146) -> the attacker signs a valid login assertion and gets the session of passkey.UserId (routes/passkey.ts:190, 210, 222). | The code does not check that `existing.UserId` equals the authenticated user before it updates the credential. | The attacker takes over any account that has a passkey, and the o",
+   "ids": [
+    "V39"
+   ],
+   "verdict": "match",
+   "why": "Existing credential found by credentialID only and its public key overwritten without ownership check."
+  },
+  {
+   "n": 7,
+   "file": "routes/passkey.ts",
+   "line": 222,
+   "severity": "critical",
+   "text": "Passkey login issues a session when signature verification fails authentication-bypass POST /rest/passkey/login-options returns the credential IDs of the victim's email and an authToken (server.ts:509, routes/passkey.ts:163-173) -> POST /rest/passkey/login-verify with that credential ID, well-formed client data, and an invalid signature (server.ts:510, routes/passkey.ts:181-190) -> verifyAuthenticationResponse returns `verified: false` for a bad signature (routes/passkey.ts:196) -> only the counter update depends on `verified` (routes/passkey.ts:218-221) -> issuePasskeySession runs in all cases (routes/passkey.ts:222). | There is no rejection when `verification.verified` is false. The check at line 218 covers only the counter update. | The attacker gets a full session for any account that has a passkey, without the private key. ",
+   "ids": [
+    "V40"
+   ],
+   "verdict": "match",
+   "why": "Session issued at line 222 regardless of verification.verified."
+  },
+  {
+   "n": 8,
+   "file": "routes/search.ts",
+   "line": 23,
+   "severity": "critical",
+   "text": "Unauthenticated SQL injection in product search sql-injection GET /rest/products/search has no auth middleware (server.ts:639) -> `req.query.q` is read (routes/search.ts:21) and only cut to 200 characters (routes/search.ts:22) -> it is concatenated twice into a raw `sequelize.query` (routes/search.ts:23) -> the rows are returned to the client (routes/search.ts:71). | The search term is not bound as a parameter or escaped. The length cut does not stop a `UNION SELECT` payload. | The attacker can read any table, for example all emails, password hashes and TOTP secrets in `Users`. The MD5 password hashes and TOTP secrets lead to account takeover. ",
+   "ids": [
+    "V02"
+   ],
+   "verdict": "match",
+   "why": "Search criteria concatenated into raw SQL at line 23; only length is limited."
+  },
+  {
+   "n": 9,
+   "file": "routes/userProfile.ts",
+   "line": 65,
+   "severity": "critical",
+   "text": "Username of a registered user is passed to eval() on the profile page code-injection POST /profile stores `req.body.username` (server.ts:705, routes/updateUserProfile.ts:38) -> the model setter only strips some HTML tags (models/user.ts:49, lib/insecurity.ts:59) -> GET /profile loads the username (routes/userProfile.ts:41, 52) -> a value such as `#{code}` matches (routes/userProfile.ts:58) -> the inner text goes to `eval` (routes/userProfile.ts:60-65). | User data must never be evaluated as code. No allow-list or sandbox is applied before `eval`. | The attacker runs arbitrary JavaScript in the server process. This gives access to all customer data, keys and the host account. ",
+   "ids": [
+    "V30"
+   ],
+   "verdict": "match",
+   "why": "Username matching #{...} is passed to eval at line 65."
+  },
+  {
+   "n": 10,
+   "file": "lib/insecurity.ts",
+   "line": 52,
+   "severity": "critical",
+   "text": "JWT verification does not pin the algorithm, so unsigned or public-key-signed tokens are accepted jwt-algorithm-confusion Authorization header -> lib/utils.ts:163-172 jwtFrom -> lib/insecurity.ts:52 expressJwt({ secret: publicKey }), lib/insecurity.ts:55 jws.verify(token, publicKey) and lib/insecurity.ts:189 jwt.verify(token, publicKey), none with an algorithm list -> lib/insecurity.ts:191 stores the forged claims as a logged-in user. Inferred step: the pinned express-jwt 0.1.3 and jsonwebtoken 0.4.0 (package.json:8-9) take the algorithm from the token header, so alg none and HS256 keyed with the public key pass (the CVE-2015-9235 class). | No algorithms allow-list (RS256) at any of the three verification calls, and library versions that predate the fix for this defect. denyAll() at line 53 uses the same library, so an alg none token also passes the routes that are meant to be closed. | ",
+   "ids": [
+    "V05"
+   ],
+   "verdict": "match",
+   "why": "No algorithm allowlist at lines 52, 55, 189, with express-jwt 0.1.3 and jsonwebtoken 0.4.0."
+  },
+  {
+   "n": 11,
+   "file": "routes/showProductReviews.ts",
+   "line": 36,
+   "severity": "critical",
+   "text": "Unauthenticated JavaScript injection in the $where clause of product reviews nosql-injection GET /rest/products/:id/reviews has no auth middleware (server.ts:670) -> `utils.trunc` only removes newlines and cuts to 40 characters (routes/showProductReviews.ts:31) -> the value is concatenated into `$where` (routes/showProductReviews.ts:36). Inferred step: `data/mongodb` is not in the repository; package.json:9 names `marsdb`, which compiles a `$where` string with `Function` in the Node.js process. | The product id is not converted to a number. The `Number(...)` conversion on line 31 is in a branch that never runs. | With marsdb a short payload such as `1||process.exit()` stops the shared server, and `sleep(2000)` (routes/showProductReviews.ts:17-26) blocks the event loop for each review. Several requests that store parts in globals can lead to code execution. ",
+   "ids": [
+    "V27"
+   ],
+   "verdict": "match",
+   "why": "Product id concatenated into $where at line 36, only truncated to 40 characters."
+  },
+  {
+   "n": 12,
+   "file": "routes/trackOrder.ts",
+   "line": 18,
+   "severity": "critical",
+   "text": "Unauthenticated JavaScript injection in the $where clause of order tracking nosql-injection GET /rest/track-order/:id has no auth middleware (server.ts:654) -> `utils.trunc` only removes newlines and cuts to 60 characters (routes/trackOrder.ts:15, lib/utils.ts:56-59) -> the value is concatenated into the `$where` expression (routes/trackOrder.ts:18) -> all matching orders are returned (routes/trackOrder.ts:24). Inferred step: `data/mongodb` is not in the repository; package.json:9 names `marsdb`, which compiles a `$where` string with `Function` in the Node.js process. | The order id is not restricted to its format and is not compared as data. The character filter on line 15 is in a branch that never runs. | A payload such as `'||true||'` returns the orders of all customers. With marsdb the expression runs in the server process, so the attacker can stop the server or build up code executi",
+   "ids": [
+    "V28"
+   ],
+   "verdict": "match",
+   "why": "Order id concatenated into $where at line 18, only truncated to 60 characters."
+  },
+  {
+   "n": 13,
+   "file": "routes/userProfile.ts",
+   "line": 73,
+   "severity": "critical",
+   "text": "Username is concatenated into the Pug source before compilation server-side-template-injection The username is stored through routes/updateUserProfile.ts:38 -> a value that does not match `#{...}` only gets a leading backslash (routes/userProfile.ts:70) -> it is substituted into the template source (routes/userProfile.ts:73) -> `pug.compile` and execution (routes/userProfile.ts:90, 101). Inferred step: `views/userProfile.pug` is not in the repository, so the position of `_username_` in it was not read; Pug evaluates `!{...}` and code lines that follow a newline in the value. | The value is not kept as data. The leading backslash does not neutralise `!{code}` later in the value, a newline followed by a Pug code line, or raw HTML. | The attacker gets server-side code execution also when the `eval` branch is removed. The same sink also permits raw HTML in the profile page. ",
+   "ids": [
+    "V30"
+   ],
+   "verdict": "match",
+   "why": "Username is substituted into Pug source and compiled at lines 73-101; same template injection as the key."
+  },
+  {
+   "n": 14,
+   "file": "lib/insecurity.ts",
+   "line": 21,
+   "severity": "high",
+   "text": "RSA private key that signs all session tokens is hardcoded in source hardcoded-secret lib/insecurity.ts:21 private key literal (-----BEGIN RSA PRIVATE KEY-----) -> lib/insecurity.ts:54 authorize() signs with it -> lib/insecurity.ts:52, 55 and 189 accept the resulting token. The same key is the HMAC key of deluxeToken() at lib/insecurity.ts:150. | The signing key is not loaded from a secret store or the environment, and it is the same in every deployment. | A holder of the source signs valid tokens for any user and role, and computes valid deluxe tokens, in every deployment. ",
+   "ids": [
+    "X01"
+   ],
+   "verdict": "match",
+   "why": "RSA private key literal at insecurity.ts:21 signs all JWTs at line 54."
+  },
+  {
+   "n": 15,
+   "file": "lib/insecurity.ts",
+   "line": 41,
+   "severity": "high",
+   "text": "Passwords are hashed with unsalted MD5 weak-password-hash models/user.ts:73 stores security.hash(clearTextPassword) -> lib/insecurity.ts:41 unsalted MD5 -> hashes leave the server through routes/memory.ts:24-25 -> offline cracking -> routes/login.ts:34 accepts the recovered password. | No salted, slow password hash such as argon2id, scrypt or bcrypt. | Most human-chosen passwords are recovered quickly, which gives access to the accounts and to other sites where the password is reused. ",
+   "ids": [
+    "V04"
+   ],
+   "verdict": "match",
+   "why": "hash() is unsalted MD5 and the user model password setter uses it."
+  },
+  {
+   "n": 16,
+   "file": "lib/xml.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "XML parser expands external entities and loads DTDs from the file system for uploaded files xxe POST /file-upload -> server.ts:339 has no authentication -> routes/fileUpload.ts:78-80 passes the text to parseXmlString -> lib/xml.ts:22 registers file system input providers and lib/xml.ts:35-38 parses with NOENT and DTDLOAD -> routes/fileUpload.ts:83 puts the first 400 characters of the expanded document in the error -> server.ts:720 returns it. | Entity substitution, DTD loading and file system access are enabled for untrusted input. | The attacker reads server files that the process can read, in parts of up to about 400 characters, and can also use entity expansion to hold the event loop. ",
+   "ids": [
+    "V21"
+   ],
+   "verdict": "match",
+   "why": "NOENT and DTDLOAD with filesystem input providers on uploaded XML; expanded content returned in error."
+  },
+  {
+   "n": 17,
+   "file": "routes/basket.ts",
+   "line": 19,
+   "severity": "high",
+   "text": "Any logged-in user can read any basket by its id idor server.ts:386 and :429 check only that a token is valid -> server.ts:640 -> req.params.id at routes/basket.ts:18 -> BasketModel.findOne by id only at :19 -> the basket and its products are returned at :32. | The basket is not compared with the caller: neither `UserId` in the query nor the caller's `bid` is checked, although `security` is imported and appendUserId has set req.body.UserId. | The attacker enumerates sequential ids and reads the basket contents, stored coupon and user id of every customer. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "Basket is loaded by id only, with no comparison to the caller."
+  },
+  {
+   "n": 18,
+   "file": "routes/changePassword.ts",
+   "line": 15,
+   "severity": "high",
+   "text": "Passwords are sent in the URL and end up in access logs that are served publicly sensitive-data-in-url A victim changes their password -> `current` and `new` are read from the query string at routes/changePassword.ts:14-15 on a GET route (server.ts:634) -> morgan `combined` writes the full URL to logs/access.log.<date> (server.ts:360-368) -> /support/logs lists and serves the files without authentication (server.ts:304-306, routes/logfileServer.ts:13-14). | The secrets are accepted in the query string instead of a request body, so every log, proxy and browser history on the path records them. | The attacker reads clear-text old and new passwords of customers who changed their password within the log retention period, and tries them against the accounts. ",
+   "ids": [
+    "V35"
+   ],
+   "verdict": "match",
+   "why": "Explicitly states unauthenticated /support/logs exposure at server.ts:304-306; passwords in GET query are logged there."
+  },
+  {
+   "n": 19,
+   "file": "routes/dataErasure.ts",
+   "line": 107,
+   "severity": "high",
+   "text": "Local file read through the request-controlled layout and render options in the data erasure page local-file-inclusion express.urlencoded with extended: true parses the body (server.ts:337) -> POST /dataerasure (server.ts:694) -> req.body.layout passes a blocklist of three substrings (routes/dataErasure.ts:103-106) -> ...req.body is spread into the options of res.render (routes/dataErasure.ts:107-108) -> hbs (server.ts:165) loads the named layout file -> the first 100 characters are returned (routes/dataErasure.ts:114-115). Inferred from Express and hbs behaviour: nested settings keys in the body can set the layout without the top-level layout field, which avoids the blocklist and the 100-character cut. | The layout is not restricted to a fixed value, and the request body is passed as render options without a list of allowed fields. | The attacker reads the start of server files outside ",
+   "ids": [
+    "V16"
+   ],
+   "verdict": "match",
+   "why": "Request body including layout is spread into res.render options behind only a substring blocklist."
+  },
+  {
+   "n": 20,
+   "file": "routes/dataExport.ts",
+   "line": 33,
+   "severity": "high",
+   "text": "Data export returns orders of other customers whose masked email is the same broken-access-control The attacker registers through POST /api/Users (server.ts:438) and logs in -> POST /rest/user/data-export (server.ts:658) -> every vowel in the email is replaced with * (routes/dataExport.ts:22) -> ordersCollection.find uses the masked email as the only owner key (routes/dataExport.ts:33). Orders are stored under the same masked form (routes/order.ts:170). | Orders are selected by a lossy, non-unique value and not by the unique user id. | The attacker gets the order ids, products, prices, and delivery estimates of another customer. ",
+   "ids": [
+    "V17"
+   ],
+   "verdict": "match",
+   "why": "Orders are looked up by vowel-masked email only, so colliding emails expose others' orders."
+  },
+  {
+   "n": 21,
+   "file": "routes/logfileServer.ts",
+   "line": 14,
+   "severity": "high",
+   "text": "Access logs with passwords in URLs are served without authentication sensitive-data-exposure The directory listing of /support/logs is public (server.ts:304) -> GET /support/logs/<file> has no authentication (server.ts:306) -> res.sendFile sends the file (routes/logfileServer.ts:14). The files hold request URLs in the combined format (server.ts:360-368), and the change-password route takes the current and new password in the query string (server.ts:634, routes/changePassword.ts:14-17). | There is no authentication or role check in the handler or on its route. | The attacker reads new and current passwords of users who changed them, and the IP addresses and activity of all users. ",
+   "ids": [
+    "V35"
+   ],
+   "verdict": "match",
+   "why": "Log directory and files under /support/logs are served without authentication; morgan logs full URLs."
+  },
+  {
+   "n": 22,
+   "file": "routes/memory.ts",
+   "line": 24,
+   "severity": "high",
+   "text": "Unauthenticated memories endpoint returns complete user records with password hashes and TOTP secrets sensitive-data-exposure GET /rest/memories has no authentication (server.ts:668) -> MemoryModel.findAll includes UserModel without an attribute list (routes/memory.ts:24) -> the model has the columns password, totpSecret, deluxeToken, role, and lastLoginIp and no default scope (models/user.ts:56-116) -> the full objects are sent (routes/memory.ts:25). | There is no field allowlist on the included user. The sibling /api/Users resource excludes password and totpSecret (server.ts:521). | Anyone reads the email, unsalted MD5 password hash, TOTP secret, and deluxe token of each user who posted a memory, which leads to account takeover. ",
+   "ids": [
+    "X05"
+   ],
+   "verdict": "match",
+   "why": "findAll includes UserModel without attribute list, returning password hash and TOTP secret."
+  },
+  {
+   "n": 23,
+   "file": "routes/orderHistory.ts",
+   "line": 16,
+   "severity": "high",
+   "text": "Order history identifies the customer by an email with masked vowels broken-access-control The attacker registers such an address with POST /api/Users, which has no email verification (server.ts:438-449, 521) -> GET /rest/order-history (server.ts:661) -> each vowel of the email is replaced with `*` (routes/orderHistory.ts:15-16) -> all orders with the same masked value are returned (routes/orderHistory.ts:17-18). Orders are stored under the same masked value (routes/order.ts:170). | The query uses a lossy display value as the owner key and not the unique user ID. | The attacker reads the complete order history of the victim, including products, prices, and payment and address IDs. ",
+   "ids": [
+    "V17"
+   ],
+   "verdict": "match",
+   "why": "Orders are looked up by vowel-masked email at orderHistory.ts:16, so colliding emails expose others' orders."
+  },
+  {
+   "n": 24,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 24,
+   "severity": "high",
+   "text": "Server-side request forgery through the profile image URL ssrf POST /profile/image/url (server.ts:341) -> req.body.imageUrl (routes/profileImageUrlUpload.ts:19) -> fetch(url) with default redirect handling (routes/profileImageUrlUpload.ts:24) -> the response body is written to the public uploads directory as <user id>.<ext> (routes/profileImageUrlUpload.ts:29-30) -> the file is served by express.static (server.ts:318). | There is no check of the scheme, the host, the resolved address, or the redirect targets. | The attacker makes the server request internal services or cloud metadata addresses and then reads the complete response from the public image path. ",
+   "ids": [
+    "V32"
+   ],
+   "verdict": "match",
+   "why": "User-supplied imageUrl is fetched with no validation and the response is saved publicly."
+  },
+  {
+   "n": 25,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 28,
+   "severity": "high",
+   "text": "Remote SVG content is stored on the application origin as a profile image stored-xss POST /profile/image/url with a URL that ends in .svg (server.ts:341) -> svg is an accepted extension and the content is not examined (routes/profileImageUrlUpload.ts:28) -> the body is written to assets/public/images/uploads/<user id>.svg (routes/profileImageUrlUpload.ts:29-30) -> express.static serves it as image/svg+xml on the application origin without a Content-Security-Policy (server.ts:187-188, 318). | The code does not verify the content type or sanitize SVG. The sibling file upload detects the real image type from the bytes (routes/profileImageFileUpload.ts:23-33). | Script in the SVG runs in the application origin when a victim opens the image link. It can read the session token cookie, which is set without HttpOnly (lib/insecurity.ts:192), and act as the victim. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Remote .svg is saved unchecked and served same-origin without CSP; key lists only SSRF here."
+  },
+  {
+   "n": 26,
+   "file": "routes/resetPassword.ts",
+   "line": 41,
+   "severity": "high",
+   "text": "Password reset needs only the answer to a security question weak-password-recovery GET /rest/user/security-question gives the question for an email (server.ts:636, routes/securityQuestion.ts:23) -> POST /rest/user/reset-password accepts `email`, `answer` and `new` (server.ts:635, routes/resetPassword.ts:18-21) -> the only proof is the HMAC of the answer (routes/resetPassword.ts:41) -> the new password is set (routes/resetPassword.ts:44). The request limit at server.ts:373-377 falls back to `ip`, which the client can set through X-Forwarded-For because `trust proxy` is enabled for all hops (server.ts:372). | There is no single-use token sent to the account owner, and no limit on failed answers per account. | The attacker takes over any account, including an administrator, whose answer can be guessed or found. ",
+   "ids": [
+    "X13",
+    "V33"
+   ],
+   "verdict": "match",
+   "why": "States weak security-question reset and the X-Forwarded-For bypass of the reset rate limit; both confirmed."
+  },
+  {
+   "n": 27,
+   "file": "routes/resetPassword.ts",
+   "line": 46,
+   "severity": "high",
+   "text": "Password reset response discloses the TOTP secret of the account sensitive-data-exposure POST /rest/user/reset-password (server.ts:635) -> correct answer (routes/resetPassword.ts:41) -> the complete user model is updated and serialized (routes/resetPassword.ts:44-46) -> it includes `totpSecret` (models/user.ts:109). That secret is the only input of the second-factor check (routes/2fa.ts:31). | The response is not limited to safe fields. The generated user API does exclude `password` and `totpSecret` (server.ts:521). | The attacker computes valid TOTP codes and passes the second factor, so the reset defeats two-factor login completely. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "resetPassword.ts:46 returns the full user model including totpSecret; no key entry covers this response."
+  },
+  {
+   "n": 28,
+   "file": "routes/videoHandler.ts",
+   "line": 71,
+   "severity": "high",
+   "text": "Subtitle file is inserted unescaped into a script element on the promotion page stored-xss POST /file-upload has no authentication (server.ts:339) -> routes/fileUpload.ts:30-34 writes an entry such as `../../frontend/dist/frontend/assets/public/videos/<subtitles>.vtt`, because the check at line 33 accepts any path under the application root -> routes/videoHandler.ts:82 reads that file on each request -> routes/videoHandler.ts:71 concatenates it into `<script id=\"subtitle\">` -> routes/videoHandler.ts:72 sends it to every visitor of GET /promotion (server.ts:700). | The subtitle text is not encoded for its HTML context, so `</script><script>...` in the file closes the data block and runs. server.ts:187-188 sets only noSniff and frameguard, so no content security policy limits the script. | Persistent script runs in the store's origin for each visitor of /promotion, so the attacker can act ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Subtitles are concatenated unescaped into script element; zip slip is only the delivery step, XSS sink not in key."
+  },
+  {
+   "n": 29,
+   "file": "routes/wallet.ts",
+   "line": 27,
+   "severity": "high",
+   "text": "Wallet top-up credits a client-chosen amount without charging the card business-logic PUT /rest/wallet/balance (server.ts:665) -> appendUserId sets only UserId (lib/insecurity.ts:178) -> routes/wallet.ts:24 checks only that a card row with that id belongs to the caller; the caller can create one through POST /api/Cards (server.ts:468), where only number and expiry ranges are validated (models/card.ts:38-61) -> routes/wallet.ts:27 increments the wallet by the raw `req.body.balance`. The credit is then spent at routes/order.ts:149-150 and routes/deluxe.ts:25-30. | No payment is authorized or captured before the credit. `balance` also has no check for type, sign, integer value or maximum. | The attacker creates unlimited store credit for free, then pays for orders and the deluxe membership with it. The store carries the loss. ",
+   "ids": [
+    "X08"
+   ],
+   "verdict": "match",
+   "why": "Wallet is incremented by raw req.body.balance after only a card ownership check; no charge."
+  },
+  {
+   "n": 30,
+   "file": "server.ts",
+   "line": 668,
+   "severity": "high",
+   "text": "GET /rest/memories is public and returns full user records with password hashes missing-authentication GET /rest/memories -> server.ts:668 registers the route with no guard -> routes/memory.ts:24 findAll({ include: [UserModel] }) with no attribute list -> routes/memory.ts:25 returns the rows; models/user.ts:36-123 defines no default scope that hides password or totpSecret. | No authentication on the route, while the POST sibling at server.ts:342 needs a user, and no attribute allow-list on the joined user. | For each user who has posted a memory, the attacker gets the email, role, unsalted MD5 password hash and TOTP secret, which is enough to take over the account. ",
+   "ids": [
+    "X05"
+   ],
+   "verdict": "match",
+   "why": "Same memories endpoint leak as finding 5; route at server.ts:668 has no guard."
+  },
+  {
+   "n": 31,
+   "file": "server.ts",
+   "line": 306,
+   "severity": "high",
+   "text": "Access logs are public and contain passwords from the change-password URL sensitive-data-in-logs A user calls GET /rest/user/change-password?current=..&new=.. (server.ts:634, routes/changePassword.ts:14-17) -> server.ts:368 morgan 'combined' writes the full URL to logs/access.log -> server.ts:304 lists the logs directory -> server.ts:306 and routes/logfileServer.ts:13-14 serve the file with no guard. | No authentication on /support/logs, and a password change that uses GET with secrets in the query string. | The attacker reads the clear-text current and new passwords of users who changed them, and the IP addresses and activity of all clients. ",
+   "ids": [
+    "V35"
+   ],
+   "verdict": "match",
+   "why": "Same public access log exposure at server.ts:304-306, with passwords in logged GET URLs."
+  },
+  {
+   "n": 32,
+   "file": "server.ts",
+   "line": 372,
+   "severity": "high",
+   "text": "Rate limits can be bypassed with a client-supplied X-Forwarded-For header rate-limit-bypass X-Forwarded-For header -> server.ts:372 app.enable('trust proxy') makes req.ip the leftmost, client-supplied address -> server.ts:376 looks up headers['X-Forwarded-For'], which is never set because Node lower-cases header names, and falls back to that ip -> each request gets a new bucket. The 2FA limiters at server.ts:489, 496 and 502 use the default req.ip key and have the same defect. | No fixed proxy hop count or trusted proxy list, and no limit keyed on the target account. | The attacker guesses security answers without a limit at reset-password and takes over accounts, and guesses TOTP codes without a limit at /rest/2fa/verify when the password is known. ",
+   "ids": [
+    "V33"
+   ],
+   "verdict": "match",
+   "why": "Trust proxy makes ip client-controlled, and the mixed-case header lookup falls back to ip."
+  },
+  {
+   "n": 33,
+   "file": "server.ts",
+   "line": 292,
+   "severity": "high",
+   "text": "Order numbers are public through the /ftp directory listing and open order tracking information-disclosure routes/order.ts:40-45 writes ftp/order_<orderId>.pdf for each order -> server.ts:292 serveIndex lists the directory with no guard -> the attacker takes the order id from the file name -> server.ts:654 and routes/trackOrder.ts:18-24 return the complete order for that id. | No access control on a listing of a directory that holds customer files; the random order id is the only protection of the order. | The attacker reads the products, totals, address id, payment id and partly masked email of every order. ",
+   "ids": [
+    "V34"
+   ],
+   "verdict": "match",
+   "why": "Public serveIndex listing of /ftp exposes order PDF names, whose ids open the order tracking endpoint."
+  },
+  {
+   "n": 34,
+   "file": "lib/insecurity.ts",
+   "line": 78,
+   "severity": "high",
+   "text": "The token value `constructor` passes the session check and lets an anonymous request stop the server improper-session-lookup Cookie token=constructor on GET /dataerasure -> lib/insecurity.ts:188 finds a value and skips verification -> lib/insecurity.ts:71,78 reads the object literal tokenMap and returns the inherited Object function -> routes/dataErasure.ts:26-27 accepts it as a login -> routes/dataErasure.ts:31 reads `.data.email` outside the try block in a voided async function and throws -> unhandled rejection. The same happens with `Bearer constructor` at routes/showProductReviews.ts:39-41 when the product has a review. Inferred step: Node 22 (package.json:6) ends the process on an unhandled rejection by default; the repository has no handler for it (server.ts:831-832 handles only signals). | The session map is a plain object with inherited properties, and callers treat any truthy re",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "tokenMap is a plain object; 'constructor' returns Object, and data.email throws outside try in a voided async."
+  },
+  {
+   "n": 35,
+   "file": "models/user.ts",
+   "line": 80,
+   "severity": "high",
+   "text": "Self-registration accepts a client-chosen privileged role (admin, accounting) mass-assignment POST /api/Users has no authentication and its pre-handler only trims email and password (server.ts:438-449) -> finale creates a UserModel from the body, with only password and totpSecret in excludeAttributes (server.ts:521, 538-544) -> the `role` validator and setter accept 'admin' and 'accounting' from any writer (models/user.ts:79-95) -> login signs the stored user row, with its role, into the JWT (routes/login.ts:23-24) -> isAccounting trusts that role (lib/insecurity.ts:154-163). Inferred step: finale-rest passes body attributes that are in the model to create(); its source is not in the repository. | The model lets any create or update set `role` to a privileged value, and no hook or route strips `role` from the public registration body. | Anyone can register an accounting or admin account.",
+   "ids": [
+    "V38"
+   ],
+   "verdict": "match",
+   "why": "Registration does not strip role; the model accepts admin and accounting from the request body."
+  },
+  {
+   "n": 36,
+   "file": "routes/2fa.ts",
+   "line": 35,
+   "severity": "high",
+   "text": "The 2FA code check has no per-account attempt limit missing-brute-force-protection Password login returns a tmpToken (routes/login.ts:37-46) -> POST /rest/2fa/verify is limited only per IP (server.ts:488-491) -> `trust proxy` is fully enabled (server.ts:372) -> a wrong code only returns 401 at routes/2fa.ts:35-37 and nothing is counted. Inferred step: with this setting, Express takes the client IP that the limiter uses from the leftmost X-Forwarded-For value, so each request can use a new key. | Failed codes are not counted per user or per tmpToken, and the tmpToken is not invalidated after failures. | The attacker can guess the 6-digit code, with several codes valid at once because of the 30-second tolerance at :31, and so skips the second factor. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "2FA verify has only an IP-keyed limiter with trust proxy fully enabled; spoofed X-Forwarded-For bypasses it, no per-account counter."
+  },
+  {
+   "n": 37,
+   "file": "routes/b2bOrder.ts",
+   "line": 23,
+   "severity": "high",
+   "text": "B2B order lines are evaluated as JavaScript through notevil, which has known sandbox escapes code-injection server.ts:454 requires only a valid token -> server.ts:686 -> body.orderLinesData at routes/b2bOrder.ts:19 -> placed in the vm context together with the host-realm function `safeEval` at :21-22 -> evaluated at :23. Inferred step: the escape from the notevil interpreter to the host realm, which rests on published advisories for this package (package.json:10) and was not run here. | Order lines are never parsed as data. The only barriers are the notevil interpreter and node:vm, and neither is a security boundary. | An escape gives code execution in the server process, with access to all customer data and secrets. Without an escape, each request can still block the single event loop for up to about 2 seconds, so a few parallel requests stall the shop. ",
+   "ids": [
+    "V25"
+   ],
+   "verdict": "match",
+   "why": "User orderLinesData evaluated by notevil inside vm at line 23."
+  },
+  {
+   "n": 38,
+   "file": "routes/keyServer.ts",
+   "line": 13,
+   "severity": "high",
+   "text": "Backslash in the key file name allows path traversal on Windows hosts path-traversal GET /encryptionkeys/..%5clib%5cinsecurity.ts has no authentication (server.ts:301) -> Express decodes the parameter to a name with backslashes -> the check rejects only forward slashes (routes/keyServer.ts:13) -> path.resolve treats the backslash as a separator on Windows, and res.sendFile gets an absolute path without a root option (routes/keyServer.ts:14). The behaviour of path.resolve on Windows is the inferred step. | The resolved path is not checked to be inside encryptionkeys, and no root option is given to res.sendFile. | The attacker reads files outside the key directory, including the source file that holds the JWT signing key, and can then forge tokens for any user. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "serveIndex on /encryptionkeys runs first and, on Windows, normalizes the backslash path outside root and returns 403.",
+   "override": "backslash-check.js"
+  },
+  {
+   "n": 39,
+   "file": "routes/likeProductReviews.ts",
+   "line": 25,
+   "severity": "high",
+   "text": "NoSQL operator injection in the review like handler permits a regular expression denial of service nosql-injection POST /rest/products/reviews (server.ts:673) -> req.body.id can be an object (routes/likeProductReviews.ts:18) -> it is used as the _id condition (routes/likeProductReviews.ts:25) -> an operator such as $regex with nested quantifiers is evaluated against the review IDs in the Node.js process. The inferred step is that marsdb (package.json:9) compiles $regex strings to JavaScript regular expressions. | The code does not check that `id` is a string. | One small request with a pattern that backtracks heavily blocks the event loop and stops the shop for all users. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "req.body.id goes unchecked into _id selector, allowing operators; key only lists the like race condition here."
+  },
+  {
+   "n": 40,
+   "file": "routes/logfileServer.ts",
+   "line": 13,
+   "severity": "high",
+   "text": "Backslash path traversal in the log and quarantine file handlers on Windows path-traversal GET /support/logs/..%5Cpackage.json (server.ts:306) -> Express decodes the parameter to `..\\package.json` -> the check rejects only `/` (routes/logfileServer.ts:13) -> path.resolve treats the backslash as a separator and leaves `logs/` (routes/logfileServer.ts:14) -> sendFile sends the resolved absolute path. The same check and call are in routes/quarantineServer.ts:13-14. The inferred step is the path handling of Node.js and sendFile on Windows. | The check does not cover backslashes, and the resolved path is not compared with the base directory. sendFile is called without its `root` option. | The attacker reads files outside the log directory that the process can read, for example source code and local data files. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "serveIndex on /support/logs runs first and rejects backslash traversal outside root with 403 before serveLogFiles.",
+   "override": "backslash-check.js"
+  },
+  {
+   "n": 41,
+   "file": "routes/order.ts",
+   "line": 45,
+   "severity": "high",
+   "text": "Order confirmations are written to the publicly listed ftp directory sensitive-data-exposure Checkout writes order_<orderId>.pdf with the customer's email and items to ftp/ (routes/order.ts:41, 45, 65-66, 104) -> /ftp has a public directory listing (server.ts:292) -> the file name discloses the order ID -> GET /rest/track-order/:id returns the stored order for that ID without authentication (server.ts:654, routes/trackOrder.ts:13-24). The inferred step is the listing output of serve-index. The direct download handler currently sends no response for valid names (routes/fileServer.ts:17-19), so the PDF text itself is not confirmed as readable. | Private documents are stored in a directory that the application publishes, and the random order ID is part of the file name. | Anyone lists all order IDs and reads the products, prices, address ID, and masked email of other customers' orders. The ",
+   "ids": [
+    "V34"
+   ],
+   "verdict": "match",
+   "why": "Explicitly relies on public /ftp listing at server.ts:292; order PDFs written there expose order IDs."
+  },
+  {
+   "n": 42,
+   "file": "routes/updateProductReviews.ts",
+   "line": 18,
+   "severity": "high",
+   "text": "Operator object as review id updates all reviews at once nosql-injection PATCH /rest/products/reviews (server.ts:672) -> the JSON body is parsed into objects (server.ts:353) -> `req.body.id`, for example `{\"$ne\": -1}`, becomes the `_id` selector (routes/updateProductReviews.ts:18) -> the update runs with `multi: true` (routes/updateProductReviews.ts:20). Inferred step: the collection from `data/mongodb`, which is not in the repository, evaluates query operators as marsdb and MongoDB do. | There is no check that `id` is a string, and `multi: true` lets one request change many documents. | One request replaces the text of every product review of every customer. ",
+   "ids": [
+    "V13"
+   ],
+   "verdict": "match",
+   "why": "req.body.id operator object used as _id selector with multi: true updates all reviews."
+  },
+  {
+   "n": 43,
+   "file": "server.ts",
+   "line": 521,
+   "severity": "high",
+   "text": "Self-registration accepts the role attribute, so anyone can create an admin or accounting account mass-assignment POST /api/Users body with role -> server.ts:438-449 only trims email and password -> server.ts:521 and 538-544 finale resource excludes only password and totpSecret -> models/user.ts:76-95 accepts admin and accounting. Inferred step: finale-rest writes every non-excluded model attribute from the body on create. | No allow-list of writable attributes on registration; role, deluxeToken, isActive, profileImage and lastLoginIp are all accepted. | The attacker gets an account with the admin, accounting or deluxe role, which opens the isAccounting() routes at server.ts:662-663 and any other role-gated feature. ",
+   "ids": [
+    "V38"
+   ],
+   "verdict": "match",
+   "why": "Registration handler only trims fields; finale User resource leaves role writable, model accepts admin."
+  },
+  {
+   "n": 44,
+   "file": "server.ts",
+   "line": 388,
+   "severity": "high",
+   "text": "Generic BasketItems endpoints have no ownership check idor GET /api/BasketItems, and GET, PUT or DELETE /api/BasketItems/:id -> server.ts:388-389 isAuthorized() only -> server.ts:456 and routes/basketItems.ts:68-79 load the item and the user but never compare them -> server.ts:524 finale reads, updates or deletes the row. Inferred step: finale-rest registers list, read, update and delete by default. | No check that the item belongs to the basket of the caller. | The attacker lists the basket contents of all customers and changes quantities, moves items or deletes items in their baskets. ",
+   "ids": [
+    "V10"
+   ],
+   "verdict": "match",
+   "why": "Basket item endpoints lack an ownership check; item and user are loaded but never compared."
+  },
+  {
+   "n": 45,
+   "file": "server.ts",
+   "line": 393,
+   "severity": "high",
+   "text": "Any customer can list all users with email, role, deluxe token and last login IP excessive-data-exposure GET /api/Users or /api/Users/:id -> server.ts:393-395 isAuthorized() checks only for a valid token -> server.ts:521 excludes only password and totpSecret -> all other attributes of every user are returned. GET /rest/user/authentication-details has the same gate at server.ts:428 and returns the same records at routes/authenticatedUsers.ts:12-29. Inferred step: the default list and read behaviour of finale-rest. | No admin role check and no restriction to the caller's own record. | The attacker gets the personal data and role of every account, which also supplies targets for the reset-password and login attacks. ",
+   "ids": [
+    "X06"
+   ],
+   "verdict": "match",
+   "why": "User list and authentication-details require only a valid token, with no role check."
+  },
+  {
+   "n": 46,
+   "file": "server.ts",
+   "line": 399,
+   "severity": "high",
+   "text": "PUT /api/Products/:id has no authentication and product creation has no role check missing-authorization PUT /api/Products/:id -> server.ts:399-401 guards only POST and DELETE -> server.ts:522 and 538-544 finale exposes the update -> models/product.ts:51-65 stores price and unsanitized description. Inferred step: finale-rest registers the update action by default because no actions option is set. | No guard on PUT, while the siblings POST and DELETE have one, and no admin role check on POST. | The attacker changes the price, description and image of every product, which allows purchases at an arbitrary price and puts attacker-controlled markup in the catalogue shown to all customers. ",
+   "ids": [
+    "V37"
+   ],
+   "verdict": "match",
+   "why": "PUT /api/Products/:id has no auth guard, while POST and DELETE do."
+  },
+  {
+   "n": 47,
+   "file": "server.ts",
+   "line": 425,
+   "severity": "high",
+   "text": "Anyone can set the security answer of an account that has none and then reset its password account-takeover POST /api/SecurityAnswers -> server.ts:425-426 denies only GET on the list and the /:id routes -> server.ts:529 finale creates the row with the UserId of the body -> models/securityAnswer.ts:29-32 requires only uniqueness -> POST /rest/user/reset-password -> routes/resetPassword.ts:35-44 matches the answer and sets a new password. Inferred step: finale-rest registers create by default. | No binding between the caller and UserId when the answer is created. | The attacker takes over any account without an answer, including a new account in the interval between user creation and the separate answer request. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST /api/SecurityAnswers is unauthenticated and accepts any UserId; accounts without an answer can then be reset."
+  },
+  {
+   "n": 48,
+   "file": "server.ts",
+   "line": 480,
+   "severity": "high",
+   "text": "PUT /api/Addresss/:id lets any user take over and overwrite another user's address idor PUT /api/Addresss/:id -> server.ts:480 appendUserId() sets body.UserId to the attacker -> server.ts:530 finale updates the row by id, with no owner filter -> the row now belongs to the attacker -> server.ts:482 and routes/address.ts:18 return it. Inferred step: finale-rest selects the row by the id parameter only. | No ownership check before the update; the GET and DELETE siblings filter on UserId at routes/address.ts:18 and 29. | The attacker reads the name, phone number and postal address of any customer, and removes or changes the victim's delivery address. ",
+   "ids": [
+    "X07"
+   ],
+   "verdict": "match",
+   "why": "PUT address only sets body.UserId; finale updates by id without an owner check."
+  },
+  {
+   "n": 49,
+   "file": "server.ts",
+   "line": 411,
+   "severity": "high",
+   "text": "Any customer can read the complaints of all customers missing-authorization GET /api/Complaints -> server.ts:411 isAuthorized() only -> server.ts:526 finale lists all rows -> models/complaint.ts:28-37 includes UserId, message and file. Inferred step: the default list behaviour of finale-rest has no owner filter. | No staff role check and no filter on UserId. | The attacker reads the complaint text and the attached file names of all customers. ",
+   "ids": [
+    "X07"
+   ],
+   "verdict": "match",
+   "why": "Auto-generated Complaints REST resource lists all users' records with only a login check."
+  },
+  {
+   "n": 50,
+   "file": "lib/insecurity.ts",
+   "line": 107,
+   "severity": "medium",
+   "text": "Coupons have no signature, so any customer can create one with an arbitrary discount forgeable-token PUT /rest/basket/:id/coupon/:coupon -> routes/coupon.ts:14-24 -> lib/insecurity.ts:102-112 only z85-decodes the text and matches the month and digits -> the coupon is stored -> routes/order.ts:111-117 and 191-194 subtract the discount. The pattern at lib/insecurity.ts:118 is not anchored, so a value such as MMMYY-999999 gives a discount above 100 percent. | No MAC or server-side coupon record, no anchored format, and no upper limit for the discount. | The attacker orders at no cost. With a total below zero and wallet payment, routes/order.ts:149-150 decrements by a negative amount, which credits the wallet. ",
+   "ids": [
+    "V08"
+   ],
+   "verdict": "match",
+   "why": "Coupons are only z85-decoded and matched by an unanchored regex; no signature, so forgeable."
+  },
+  {
+   "n": 51,
+   "file": "lib/insecurity.ts",
+   "line": 78,
+   "severity": "medium",
+   "text": "Session map never removes entries, so expired and revoked tokens keep working insufficient-session-expiration lib/insecurity.ts:73-76 put() stores the token -> lib/insecurity.ts:188 skips jwt.verify when the token is already in the map -> lib/insecurity.ts:77-79 and 178 return the user with no expiry check -> routes that use only appendUserId() or authenticatedUsers.get(), such as server.ts:469, 479, 634 and 661, accept it. | No expiry check on lookup, and no removal at expiry, password change, reset or account deletion. | A stolen token gives access to cards, addresses, orders, wallet and the password change after its 6 hour lifetime and after the victim resets the password, until the process restarts. The map also grows without a limit. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "tokenMap never evicts entries, and appendUserId and authenticatedUsers.get skip expiry checks, so old tokens still work."
+  },
+  {
+   "n": 52,
+   "file": "lib/insecurity.ts",
+   "line": 118,
+   "severity": "medium",
+   "text": "Coupon discount above 100 percent is accepted, so checkout credits the wallet business-logic PUT /rest/basket/:id/coupon/:coupon (server.ts:642) -> a self-made coupon that encodes the current month and a discount of more than two digits passes the unanchored format check (lib/insecurity.ts:118) and parseInt returns the full number (lib/insecurity.ts:111-112) -> the coupon is stored (routes/coupon.ts:15-24) -> checkout subtracts more than the total (routes/order.ts:111-117) -> with paymentId wallet, the balance test passes for a negative total and the decrement adds money (routes/order.ts:147-150). | The format check has no end anchor, and neither the coupon decoder nor the checkout limits the discount to 100 percent or rejects a negative total. | The attacker gets the goods and an arbitrary wallet credit in one order. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Regex lacks end anchor and discount is uncapped; negative total credits wallet. Distinct from V08 forgeability."
+  },
+  {
+   "n": 53,
+   "file": "models/basketitem.ts",
+   "line": 39,
+   "severity": "medium",
+   "text": "Basket item quantity has no lower bound, so a negative order credits the customer's wallet business-logic-negative-quantity Body `quantity: -100` (server.ts:456-457) -> quantityCheck tests only upper bounds, which a negative value passes (routes/basketItems.ts:94-95) -> BasketItemModel saves it with no validator (routes/basketItems.ts:47-49, models/basketitem.ts:39) -> checkout computes a negative itemTotal and totalPrice (routes/order.ts:93, 106) -> `wallet.balance >= totalPrice` holds and the wallet is decremented by a negative amount (routes/order.ts:149-150). | `quantity` is a bare DataTypes.INTEGER with no `validate` for an integer of at least 1. The sibling models Address and Card do have range validators, and no code on the path rejects zero or negative values. | The attacker creates wallet balance at will and can spend it on real orders. Negative quantities also offset the price ",
+   "ids": [
+    "V24"
+   ],
+   "verdict": "match",
+   "why": "Quantity has no minimum; negative total passes the wallet check and credits the wallet."
+  },
+  {
+   "n": 54,
+   "file": "routes/2fa.ts",
+   "line": 152,
+   "severity": "medium",
+   "text": "2FA setup and removal trust the password hash and TOTP state cached in an old session stale-session-state Login caches the user row in the session map (routes/login.ts:23-25) -> the victim changes or resets the password, which updates only the database (routes/changePassword.ts:51, routes/resetPassword.ts:44), and enables 2FA in another session -> the attacker sends the old token and old password (server.ts:501-505) -> routes/2fa.ts:144-152 compares with the cached hash and passes -> routes/2fa.ts:157-163 clears the current TOTP secret. In setup, the cached empty secret passes routes/2fa.ts:111, and line 129 overwrites the current secret. | The password and the 2FA state are not read from the current database row before the factor is changed. | The attacker removes or replaces the second factor after the victim has changed the password. With the password change that needs no current pass",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "2FA setup/disable compare cached session password and TOTP state, not the current database row."
+  },
+  {
+   "n": 55,
+   "file": "routes/2fa.ts",
+   "line": 152,
+   "severity": "medium",
+   "text": "2FA setup and disable accept the old password after a password change stale-authorization-state The victim changes or resets the password, which updates only the database (routes/changePassword.ts:51, routes/resetPassword.ts:44) -> the session map keeps the old user record with the old hash (lib/insecurity.ts:73-79) -> POST /rest/2fa/disable or /rest/2fa/setup (server.ts:495-505) compares the password with that cached hash (routes/2fa.ts:107, 152) -> the TOTP secret in the database is cleared or set (routes/2fa.ts:129-130, 162-163). | The password check uses the copy of the user in the session and not the current database record. | After the victim changes the password, the attacker can still remove the second factor, or enrol an own factor and lock the victim out. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Same stale-session flaw as 54: old password hash in tokenMap still authorises 2FA changes."
+  },
+  {
+   "n": 56,
+   "file": "routes/authenticatedUsers.ts",
+   "line": 12,
+   "severity": "medium",
+   "text": "Any logged-in user can list all users with their private fields broken-access-control server.ts:428 requires only a valid token -> server.ts:638 -> UserModel.findAll() at routes/authenticatedUsers.ts:12 -> all columns are spread into the reply at :25, and only password and totpSecret are masked at :26-27. | There is no admin role check, and the fields are not chosen from an allow-list. | The attacker gets the email, role, last login IP, deluxe token and last login time of every user. The length of the masked totpSecret also shows which accounts have no 2FA. ",
+   "ids": [
+    "X06"
+   ],
+   "verdict": "match",
+   "why": "Any valid token reaches findAll(); no role check, only password and totpSecret masked."
+  },
+  {
+   "n": 57,
+   "file": "routes/basketItems.ts",
+   "line": 37,
+   "severity": "medium",
+   "text": "Basket ownership check reads the first BasketId, but the item is saved with the last one parameter-pollution Raw body with two BasketId keys (server.ts:347, :457) -> utils.parseJsonCustom keeps every key (lib/utils.ts:226-238) -> the check uses basketIds[0] at routes/basketItems.ts:37 -> the item uses basketIds[basketIds.length - 1] at :42 -> saved at :49. | The value that is authorized is not the value that is used. A BasketId that is absent or falsy in the first position also skips the check. | The attacker adds items to the basket of any other customer, who may then order and pay for them. ",
+   "ids": [
+    "V10"
+   ],
+   "verdict": "match",
+   "why": "Check uses basketIds[0] while the saved item uses the last BasketId; duplicate key bypass."
+  },
+  {
+   "n": 58,
+   "file": "routes/basketItems.ts",
+   "line": 68,
+   "severity": "medium",
+   "text": "Basket item update does not check that the item belongs to the caller idor server.ts:389 checks only the token -> server.ts:456 -> the item is loaded by id only at routes/basketItems.ts:68 -> `user` is read at :69 and never used -> next() at :79 or :96 -> the generated finale update for BasketItem writes the row (server.ts:524, :537-544). | There is no comparison of item.BasketId with the caller's basket. The sibling addBasketItem attempts this check at routes/basketItems.ts:37. | The attacker changes the quantity of items in the baskets of other customers by enumerating sequential item ids. ",
+   "ids": [
+    "V10"
+   ],
+   "verdict": "match",
+   "why": "Update loads item by id, never uses user; missing ownership check on basket items."
+  },
+  {
+   "n": 59,
+   "file": "routes/basketItems.ts",
+   "line": 94,
+   "severity": "medium",
+   "text": "Negative quantities pass the quantity check and turn an order into wallet credit business-logic req.body.quantity at routes/basketItems.ts:60 or :75 -> only upper bounds are compared at :94-95, so -100 passes -> stored on the basket item -> checkout multiplies price by quantity (routes/order.ts:93, :106) -> with paymentId `wallet`, balance >= negative total passes at routes/order.ts:149 -> decrement by a negative amount at :150 adds money. | There is no check that quantity is a positive integer. The model also has no minimum (models/basketitem.ts:39). | The attacker credits their own wallet with an arbitrary amount and can then buy goods with it. The order also inflates the recorded stock. ",
+   "ids": [
+    "V24"
+   ],
+   "verdict": "match",
+   "why": "quantityCheck compares only upper bounds, so negative quantities produce wallet credit at checkout."
+  },
+  {
+   "n": 60,
+   "file": "routes/changePassword.ts",
+   "line": 39,
+   "severity": "medium",
+   "text": "Password change skips the current-password check when the parameter is omitted broken-authentication GET /rest/user/change-password without `current` (server.ts:634) -> currentPassword is undefined at routes/changePassword.ts:14 -> the condition at :39 is false, so the comparison is skipped -> the password is overwritten at :51. | The current password is verified only when the client chooses to send it. | Temporary access to a session becomes a permanent account takeover, and the owner is locked out. ",
+   "ids": [
+    "V11"
+   ],
+   "verdict": "match",
+   "why": "Line 39 compares the current password only when it is supplied."
+  },
+  {
+   "n": 61,
+   "file": "routes/changePassword.ts",
+   "line": 51,
+   "severity": "medium",
+   "text": "Existing sessions stay valid after a password change insufficient-session-expiration The victim changes the password at routes/changePassword.ts:51 -> no entry of authenticatedUsers is removed or updated, and the signed token stays valid for 6h (lib/insecurity.ts:54, :70-91) -> the attacker's token still passes isAuthorized (lib/insecurity.ts:52). The cached user object also keeps the old hash that :39 compares against. | Tokens issued before the change are not revoked, and there is no password version or issued-at check. | Changing the password does not remove an attacker from the account, and the old password is still accepted as the current one in cached sessions. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "changePassword only updates the DB; tokenMap entries and 6h JWTs stay valid, cached old hash remains."
+  },
+  {
+   "n": 62,
+   "file": "routes/chat.ts",
+   "line": 192,
+   "severity": "medium",
+   "text": "Anonymous users can run the paid LLM without a rate or size limit resource-exhaustion server.ts:676 registers the route without isAuthorized or rateLimit -> messages are accepted without a count or length check at routes/chat.ts:192 -> each request runs up to 10 model steps with retries at :204-210 on the server's API key (:111). The stream is not aborted when the client disconnects. | There is no login requirement, request rate limit, token budget or output limit, and no abort signal. The 2FA routes do have a rate limit (server.ts:489). | The attacker causes unbounded LLM costs or exhausts the quota, which stops the chat for all customers. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "/rest/chat has no auth, rate limit, message size check or abort signal; up to 10 steps per request."
+  },
+  {
+   "n": 63,
+   "file": "routes/createProductReviews.ts",
+   "line": 26,
+   "severity": "medium",
+   "text": "Product reviews can be created without a login and under the name of any user missing-authentication The route has no isAuthorized middleware (server.ts:671), while the sibling PATCH and POST review routes have it (server.ts:672-673) -> the handler looks up the user but never uses the result (routes/createProductReviews.ts:16) -> author is taken from req.body.author and stored (routes/createProductReviews.ts:23-29). | The handler does not reject a request without an authenticated user and does not take the author from the session. | The attacker publishes reviews in the name of any customer or of an administrator, and can fill the collection. The forged reviews also appear in the victim's data export (routes/dataExport.ts:40). ",
+   "ids": [
+    "V12"
+   ],
+   "verdict": "match",
+   "why": "Author taken from req.body.author at line 26; PUT route also lacks isAuthorized."
+  },
+  {
+   "n": 64,
+   "file": "routes/fileUpload.ts",
+   "line": 34,
+   "severity": "medium",
+   "text": "Zip extraction has no limit on expanded size or number of entries resource-exhaustion POST /file-upload has no authentication or rate limit (server.ts:339) -> multer limits only the compressed upload to 200000 bytes (server.ts:732) -> every entry is expanded and written to disk (routes/fileUpload.ts:29-34). | There is no limit on the expanded bytes, on the number of entries, or on the compression ratio. checkUploadSize does nothing (routes/fileUpload.ts:55-60). | Small repeated requests fill the disk, which stops uploads, logs, and database writes for all users. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Zip entries are extracted to disk without expanded size, count or ratio limits; only compressed upload is capped."
+  },
+  {
+   "n": 65,
+   "file": "routes/fileUpload.ts",
+   "line": 114,
+   "severity": "medium",
+   "text": "YAML alias expansion blocks the event loop for up to two seconds for each upload resource-exhaustion POST /file-upload has no authentication or rate limit (server.ts:339) -> JSON.stringify expands the nested aliases synchronously in the main thread (routes/fileUpload.ts:114) -> the work stops only at the 2000 ms timeout or at the maximum string length (routes/fileUpload.ts:114, routes/fileUpload.ts:119). | There is no limit on aliases or on output size, and no rate limit. The work runs in the thread that serves all requests, so a safe YAML schema alone does not close this. | A client that repeats a small request keeps the shop unresponsive for all users. ",
+   "ids": [
+    "V22"
+   ],
+   "verdict": "match",
+   "why": "YAML alias bomb through yaml.load and JSON.stringify at line 114, blocking up to the 2s timeout."
+  },
+  {
+   "n": 66,
+   "file": "routes/order.ts",
+   "line": 35,
+   "severity": "medium",
+   "text": "Checkout does not verify that the basket belongs to the caller broken-object-level-authorization POST /rest/basket/:id/checkout requires only a valid login (server.ts:386, 430, 641) -> the basket is loaded by the ID from the path (routes/order.ts:34-35) -> the order is created with the caller's email and the victim's products (routes/order.ts:38-39, 164-176) -> the victim's basket items are destroyed and the coupon is cleared (routes/order.ts:50-51). | There is no comparison of the basket's UserId with the authenticated user. | The attacker empties the basket of any customer by counting through sequential IDs, and sees its contents in their own order history. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "placeOrder loads the basket by path id with no ownership comparison; key covers checkout of another user's basket."
+  },
+  {
+   "n": 67,
+   "file": "routes/order.ts",
+   "line": 149,
+   "severity": "medium",
+   "text": "Checkout accepts negative quantities and totals, which credits the wallet business-logic POST /api/BasketItems with a negative quantity passes the check, which has only upper limits (server.ts:457, routes/basketItems.ts:94-96) -> itemTotal and totalPrice become negative (routes/order.ts:93, 106) -> `wallet.balance >= totalPrice` is true (routes/order.ts:149) -> the decrement by a negative amount increases the balance (routes/order.ts:150). The stock quantity also increases (routes/order.ts:80-81). | The commit step does not require a positive integer quantity or a total of zero or more. The discount also has no upper limit (routes/order.ts:113-117). | The attacker creates unlimited wallet credit, spends it on real orders, and corrupts the stock numbers. ",
+   "ids": [
+    "V24"
+   ],
+   "verdict": "match",
+   "why": "quantityCheck has only upper limits; a negative total passes the wallet check and decrement credits the wallet."
+  },
+  {
+   "n": 68,
+   "file": "routes/order.ts",
+   "line": 81,
+   "severity": "medium",
+   "text": "A failed checkout keeps the stock reduction and leaves the PDF stream open business-logic POST /rest/basket/:id/checkout with paymentId 'wallet' (server.ts:641) -> a file stream is opened (routes/order.ts:45) -> the stock of each product is reduced (routes/order.ts:78-81) -> the balance check fails and the handler returns (routes/order.ts:151-153) -> the stock is not restored, doc.end() is not called, and the basket stays full for the next attempt. | The stock change is not in a transaction with the payment, there is no minimum of zero, and the error path does no cleanup. | The attacker repeats one request at no cost to bring the stock of any product to zero or below, so other customers cannot order it. Each attempt also leaks an open file handle. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Stock is reduced before the wallet check; the failure path returns without restoring stock or calling doc.end()."
+  },
+  {
+   "n": 69,
+   "file": "routes/order.ts",
+   "line": 147,
+   "severity": "medium",
+   "text": "Orders are completed without a valid payment and still earn wallet credit business-logic POST /rest/basket/:id/checkout with no orderDetails or with an arbitrary paymentId (server.ts:641) -> only the value 'wallet' causes a payment step (routes/order.ts:147-155) -> bonus points are added to the wallet (routes/order.ts:157) -> the order is stored with the unverified paymentId and addressId and is confirmed (routes/order.ts:164-176, 52). | The code does not require a payment method and does not check that the card and the address exist and belong to the caller. | The attacker gets a confirmed order without payment. Each such order also adds bonus credit that the wallet accepts as money. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Only paymentId 'wallet' triggers payment; other or missing values still confirm the order and add bonus credit."
+  },
+  {
+   "n": 70,
+   "file": "routes/order.ts",
+   "line": 149,
+   "severity": "medium",
+   "text": "Wallet payment is a separate check and decrement, so concurrent checkouts spend a balance twice race-condition Parallel POST /rest/basket/:id/checkout requests (server.ts:641) -> each reads the wallet (routes/order.ts:148) -> each passes the balance check on the old value (routes/order.ts:149) -> each decrements without a condition on the balance (routes/order.ts:150) and adds bonus points (routes/order.ts:157). The basket items are removed only at the end (routes/order.ts:51). | There is no transaction, no conditional update on the balance, and no lock on the basket. | The attacker gets several paid orders for a balance that covers one, and collects the bonus points several times. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Wallet balance read and decrement are separate, without transaction or conditional update; the model has no minimum."
+  },
+  {
+   "n": 71,
+   "file": "routes/order.ts",
+   "line": 201,
+   "severity": "medium",
+   "text": "Expired campaign coupons stay valid because the client supplies the date business-logic POST /rest/basket/:id/checkout (server.ts:641) -> couponData is decoded into a code and a date (routes/order.ts:196-198) -> the client's date is compared with the campaign date (routes/order.ts:201) -> the discount is applied to the total (routes/order.ts:111-117). | The campaign date is compared with a value from the request and not with the server clock. | The attacker applies discounts of 40 to 75 percent from past campaigns (routes/order.ts:210-218) to every order. ",
+   "ids": [
+    "V08"
+   ],
+   "verdict": "match",
+   "why": "Client-supplied couponDate is compared to campaign validOn, so expired campaign coupons are accepted."
+  },
+  {
+   "n": 72,
+   "file": "routes/passkey.ts",
+   "line": 148,
+   "severity": "medium",
+   "text": "A passkey can be added without reauthentication missing-reauthentication GET /rest/passkey/register-options and POST /rest/passkey/register-verify need only the session token (server.ts:507-508, routes/passkey.ts:75, 107) -> a new credential is stored for the victim (routes/passkey.ts:148) -> the attacker logs in with it at any later time (routes/passkey.ts:180-222). | The current password or a second factor is not requested. The sibling 2FA setup and disable handlers require the password (routes/2fa.ts:107, 152). | A six-hour token becomes permanent access that survives a password change and skips TOTP. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Registration needs only a session, no password; passkey login skips TOTP. Differs from V39's credential overwrite."
+  },
+  {
+   "n": 73,
+   "file": "routes/passkey.ts",
+   "line": 201,
+   "severity": "medium",
+   "text": "Passkey login skips the TOTP factor and does not require user verification authentication-bypass POST /rest/passkey/login-verify (server.ts:510) -> verification runs with requireUserVerification false (routes/passkey.ts:196-201) -> the user is loaded and totpSecret is not examined (routes/passkey.ts:210-214) -> a full session is issued (routes/passkey.ts:222). | The handler neither requires user verification nor asks for TOTP when the account has 2FA. The password login does the TOTP check (routes/login.ts:37-46). | An account whose owner enabled 2FA can be opened with possession of one device only. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "loginVerify never checks totpSecret and sets requireUserVerification false; differs from V40's ignored verification result."
+  },
+  {
+   "n": 74,
+   "file": "routes/recycles.ts",
+   "line": 12,
+   "severity": "medium",
+   "text": "Recycling requests of all customers are readable without login missing-authorization GET /api/Recycles/:id has no auth middleware (server.ts:418) -> `JSON.parse(req.params.id)` accepts a number or an array such as `[1,2,3]` (routes/recycles.ts:14) -> `findAll` runs with no owner condition (routes/recycles.ts:12-16) -> the records are returned (routes/recycles.ts:17). | There is no authentication and no comparison of `UserId` with the caller. The id is not restricted to one integer. | The attacker lists the user id, address id, quantity, pickup flag and date of all recycling requests (models/recycle.ts:30-43), many in each request. ",
+   "ids": [
+    "X09"
+   ],
+   "verdict": "match",
+   "why": "States JSON.parse of id accepts non-integer values passed into where; route also lacks authentication."
+  },
+  {
+   "n": 75,
+   "file": "routes/resetPassword.ts",
+   "line": 44,
+   "severity": "medium",
+   "text": "Password reset does not end the existing sessions insufficient-session-expiration The owner resets the password (routes/resetPassword.ts:44) -> no code removes the token from `authenticatedUsers` or marks it as revoked (routes/resetPassword.ts:44-47) -> the lookup returns the entry with no expiry check (lib/insecurity.ts:77-79) -> for example /profile still accepts the old token (routes/updateUserProfile.ts:17) and issues a new one (routes/updateUserProfile.ts:40-42). | There is no invalidation of the sessions and tokens that were issued before the password change. | The attacker keeps access to the account after the owner uses the standard recovery step, and can renew that access. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "resetPassword only updates the password; old tokens stay in authenticatedUsers and /profile renews them."
+  },
+  {
+   "n": 76,
+   "file": "routes/resetPassword.ts",
+   "line": 44,
+   "severity": "medium",
+   "text": "Password change and reset leave passkeys of an intruder active incomplete-credential-revocation With the victim's session the attacker registers a passkey (server.ts:507-508, routes/passkey.ts:106-148) -> the victim recovers the account by a password reset or change, which updates only the password (routes/resetPassword.ts:44, routes/changePassword.ts:51) -> the attacker logs in with the passkey (server.ts:510, routes/passkey.ts:190-222). | The recovery flows do not revoke passkeys or ask the user to review them. | The attacker keeps access to the account after the victim has recovered it. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Password reset and change update only the password; registered passkeys remain valid."
+  },
+  {
+   "n": 77,
+   "file": "routes/updateProductReviews.ts",
+   "line": 17,
+   "severity": "medium",
+   "text": "Any logged-in user can edit the reviews of other users broken-object-level-authorization The public review list returns the reviews from the database (routes/showProductReviews.ts:45) -> PATCH /rest/products/reviews only checks that a token is valid (server.ts:672) -> the handler reads the user (routes/updateProductReviews.ts:16) but never uses it -> the update selects by `_id` only (routes/updateProductReviews.ts:17-19). | The author of the review is not compared with the logged-in user. | The attacker changes the text of a review that stays published under the name of another customer. ",
+   "ids": [
+    "V12"
+   ],
+   "verdict": "match",
+   "why": "Update selects by _id only; the user variable is never compared with the review author."
+  },
+  {
+   "n": 78,
+   "file": "routes/updateUserProfile.ts",
+   "line": 40,
+   "severity": "medium",
+   "text": "Profile update puts the password hash and TOTP secret into a script-readable token cookie sensitive-data-exposure The complete user model is wrapped (routes/updateUserProfile.ts:39) -> it is signed as the JWT payload, which is encoded but not encrypted (routes/updateUserProfile.ts:40, lib/insecurity.ts:54) -> it is set as a cookie without `httpOnly` or `secure` (routes/updateUserProfile.ts:42). The model holds an unsalted MD5 `password` and the `totpSecret` (models/user.ts:70-74, 109; lib/insecurity.ts:41). | The token payload is not limited to an identifier and role, and the cookie has no protective attributes. | A temporary token leak becomes a permanent compromise: the attacker can crack the password hash offline and compute second-factor codes. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Full user row signed into JWT cookie here; same class as X04 but a separate site from login.ts."
+  },
+  {
+   "n": 79,
+   "file": "server.ts",
+   "line": 633,
+   "severity": "medium",
+   "text": "No attempt limit on password login missing-rate-limit POST /rest/user/login -> server.ts:633 registers login() without rateLimit -> routes/login.ts:34-50 checks the password with no counter or lockout. | No limit for each account or client, while the sibling routes for reset-password and 2FA have a limiter at server.ts:373 and 489. | The attacker can run password guessing and credential stuffing against all accounts at full speed. ",
+   "ids": [
+    "X14"
+   ],
+   "verdict": "match",
+   "why": "Login route is registered without rate limiter or lockout."
+  },
+  {
+   "n": 80,
+   "file": "server.ts",
+   "line": 671,
+   "severity": "medium",
+   "text": "PUT /rest/products/:id/reviews has no authentication missing-authentication PUT /rest/products/:id/reviews -> server.ts:671 has no isAuthorized(), while the siblings at server.ts:672-673 have it -> routes/createProductReviews.ts:16 reads the user but does not require one -> lines 23-29 insert the review with the author from the body. | No authentication on the route and no binding of author to the session. | Anyone can post reviews in the name of any customer or staff member and can fill the collection. ",
+   "ids": [
+    "V12"
+   ],
+   "verdict": "match",
+   "why": "States review author is taken from the body and not bound to session; route also lacks isAuthorized."
+  },
+  {
+   "n": 81,
+   "file": "server.ts",
+   "line": 738,
+   "severity": "medium",
+   "text": "Memory image upload writes files without a size limit before it checks the user unrestricted-upload POST /rest/memories -> server.ts:342 runs uploadToDisk.single('image') before appendUserId() -> server.ts:738-757 stores the file in the public uploads directory with no limits option -> appendUserId() then returns 401, but the file stays on disk. | No fileSize limit, while the sibling uploadToMemory at server.ts:732 has one, and authentication after the write in place of before it. | An anonymous client fills the disk of the server and stops the shop, and can host arbitrary bytes under the shop domain. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "uploadToDisk has no limits and runs before appendUserId, so unauthenticated files remain on disk."
+  },
+  {
+   "n": 82,
+   "file": "lib/insecurity.ts",
+   "line": 58,
+   "severity": "medium",
+   "text": "Outdated sanitize-html 1.4.2 is applied once, so nested markup gives stored script in feedback stored-xss POST /api/Feedbacks -> server.ts:434 captcha only -> models/feedback.ts:44 calls sanitizeHtml -> lib/insecurity.ts:58 runs sanitize-html 1.4.2 (package.json:10) one time -> the comment is stored and returned by the public GET /api/Feedbacks. Inferred step: this version does not sanitize recursively (CVE-2016-1000237), so removal of an inner tag leaves an active outer tag. | A current sanitizer version; the recursive sanitizeSecure() at lib/insecurity.ts:61 exists but is not used for this field. | Script runs in the browser of customers and administrators who view feedback, and it can read the session token cookie, which is not HttpOnly. ",
+   "ids": [
+    "V07"
+   ],
+   "verdict": "match",
+   "why": "Feedback comment gets a single non-recursive sanitize-html pass, as the key describes."
+  },
+  {
+   "n": 83,
+   "file": "lib/insecurity.ts",
+   "line": 192,
+   "severity": "medium",
+   "text": "Session cookie has no HttpOnly, Secure or SameSite attribute, and cookie-authenticated profile routes have no CSRF check csrf lib/insecurity.ts:192 res.cookie('token', token) with no options -> a cross-site form posts to /profile -> server.ts:337 parses urlencoded bodies and server.ts:705 has no token or Origin check -> routes/updateUserProfile.ts:17 authenticates with the cookie only and line 38 updates the user. Inferred step: the victim's browser does not apply SameSite=Lax by default, or the cookie is inside the short Lax exception for POST. | No SameSite attribute, CSRF token or Origin check; without HttpOnly, any script on the origin can also read the token. | The attacker changes the victim's username, which is later evaluated and rendered by routes/userProfile.ts:58-74, and any XSS on the origin can steal the session. ",
+   "ids": [
+    "V29"
+   ],
+   "verdict": "match",
+   "why": "POST /profile authenticates by cookie only, with no CSRF token, Origin check or SameSite attribute."
+  },
+  {
+   "n": 84,
+   "file": "lib/insecurity.ts",
+   "line": 156,
+   "severity": "medium",
+   "text": "Role checks accept expired tokens, so an old accounting token keeps its access insufficient-session-expiration Authorization header -> server.ts:662-663 guards the order routes only with isAccounting -> lib/insecurity.ts:156 calls verify, which is jws.verify at lib/insecurity.ts:55, and then decode -> line 157 trusts the role in the token -> routes/orderHistory.ts:27 returns all orders and line 36 changes the delivery status. Inferred step: jws.verify checks only the signature and not the `exp` claim. | The `exp` claim is not checked and the current role of the user is not read from the database. | The token gives access to the orders of all customers and to the delivery status with no end date, also after a restart of the server. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "isAccounting uses jws.verify, signature only; neither exp nor current database role is checked."
+  },
+  {
+   "n": 85,
+   "file": "lib/insecurity.ts",
+   "line": 54,
+   "severity": "medium",
+   "text": "Session tokens from all login paths carry no expiry because jsonwebtoken 0.4.0 ignores expiresIn insufficient-session-expiration POST /rest/user/login or /rest/passkey/login-verify -> security.authorize (routes/login.ts:24, routes/passkey.ts:66) -> jwt.sign with the option expiresIn '6h' (lib/insecurity.ts:54) -> the pinned version 0.4.0 (package.json:9) does not know this option and writes no exp claim -> on any later request, also after a server restart has emptied the session map, jwt.verify accepts the token and updateAuthenticatedUsers registers it again as a session (lib/insecurity.ts:188-191). Inferred step: the behaviour of version 0.4.0, which supports expiresInMinutes and not expiresIn; node_modules is not in the repository. | An effective exp claim on session tokens. The passkey ceremony token sets exp explicitly in its payload (routes/passkey.ts:46). F-32d3525b24 covers the i",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Pinned jsonwebtoken 0.4.0 supports expiresInMinutes, not expiresIn, so session tokens get no exp claim."
+  },
+  {
+   "n": 86,
+   "file": "models/complaint.ts",
+   "line": 36,
+   "severity": "medium",
+   "text": "Complaint messages are stored and returned without sanitizing stored-xss POST /api/Complaints needs only a valid token (server.ts:412) -> the generated endpoint creates the row (server.ts:526, 537-544) -> models/complaint.ts:36 stores the text with no setter -> GET /api/Complaints returns it to any logged-in user (server.ts:411). Inferred step: the client renders the message as HTML. | The model has no sanitizing, and the API does not encode the value. | Script runs in the session of the staff member or user who opens the complaint list, and it can read the token cookie, which is not HttpOnly. ",
+   "ids": [],
+   "verdict": "false_positive",
+   "why": "Raw storage is true, but no HTML rendering of complaints exists here; the API returns JSON only."
+  },
+  {
+   "n": 87,
+   "file": "models/feedback.ts",
+   "line": 44,
+   "severity": "medium",
+   "text": "Feedback comment is sanitized only once with sanitize-html 1.4.2, which allows stored script injection stored-xss POST /api/Feedbacks `comment` (server.ts:434) -> the generated finale create endpoint builds FeedbackModel (server.ts:523, 538) -> the setter always takes the `if (true)` branch and calls sanitizeHtml once (models/feedback.ts:43-44, lib/insecurity.ts:58) -> the value is stored (models/feedback.ts:51) and returned by the public GET /api/Feedbacks. Inferred step: sanitize-html 1.4.2 (package.json:10) is not recursive, so nested input such as `<<script>x</script>iframe src=...>` leaves live markup after one pass. | The recursive sanitizeSecure call is in a dead `else` branch (models/feedback.ts:48-49). The active branch uses a single pass of a sanitizer version with a known nested-tag bypass (CVE-2016-1000237). | Script runs in the browser of each user or administrator who views",
+   "ids": [
+    "V07"
+   ],
+   "verdict": "match",
+   "why": "Setter always uses single-pass sanitizeHtml; the recursive sanitizeSecure branch is dead code."
+  },
+  {
+   "n": 88,
+   "file": "models/product.ts",
+   "line": 54,
+   "severity": "medium",
+   "text": "Product description setter stores raw HTML because the sanitizing branch is unreachable stored-xss PUT /api/Products/:id has no guard, because only POST and DELETE are guarded (server.ts:399-401) -> finale updates ProductModel (server.ts:522, 538-544) -> description setter takes the `if (true)` branch and stores the value unchanged (models/product.ts:53-62) -> the value is returned to every visitor by the product list and search (server.ts:607-614, routes/search.ts:64-71) -> the client renders it. Inferred step: the rendering in the frontend, which is not in the repository. | sanitizeSecure at models/product.ts:59 is dead code, so no path sanitizes the description. | Script can run in the browser of every visitor who opens the product, which gives the attacker their sessions. ",
+   "ids": [
+    "V07",
+    "V37"
+   ],
+   "verdict": "match",
+   "why": "Description setter stores raw HTML; finding also explicitly states PUT /api/Products/:id is unguarded."
+  },
+  {
+   "n": 89,
+   "file": "models/user.ts",
+   "line": 60,
+   "severity": "medium",
+   "text": "Email setter stores raw HTML because the sanitizing branch is unreachable stored-xss POST /api/Users body (server.ts:438-449) -> email setter takes the `if (true)` branch and stores the value unchanged (models/user.ts:59-68) -> the value is returned to other users by GET /api/Users (server.ts:393, 521) and /rest/user/authentication-details (routes/authenticatedUsers.ts:12-29) -> the client renders it. Inferred step: the rendering in the frontend, which is not in the repository. | sanitizeSecure at models/user.ts:65 is dead code, and the attribute has no isEmail validation. | Script can run in the session of an administrator or other user who views the user list, which gives the attacker that user's token and actions. ",
+   "ids": [
+    "V06"
+   ],
+   "verdict": "match",
+   "why": "Email setter at models/user.ts:60 stores the value unsanitised, leading to stored XSS."
+  },
+  {
+   "n": 90,
+   "file": "routes/appConfiguration.ts",
+   "line": 11,
+   "severity": "medium",
+   "text": "The complete application configuration is returned to anonymous users with only one key removed information-exposure server.ts:644 registers the route without authentication -> the whole merged configuration is cloned at routes/appConfiguration.ts:11 -> only application.chatBot.llmApiUrl is deleted at :13 -> the rest is sent at :15. Inferred step: the content of the configuration files, which are not in this repository. | The reply is built with a deny-list of one key instead of an allow-list of the keys that the frontend needs. | The attacker reads every internal setting, and any secret that is or later will be added to the configuration. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Unauthenticated route returns full merged config, deleting only llmApiUrl; not in key."
+  },
+  {
+   "n": 91,
+   "file": "routes/chat.ts",
+   "line": 134,
+   "severity": "medium",
+   "text": "The chatbot coupon tool enforces no discount limit or eligibility in code prompt-injection req.body.messages is used unchanged at routes/chat.ts:192 and :207 -> the model calls generateCoupon with any number, since the schema at :180 has no bound -> a valid coupon is made at :185 -> it is applied and read back without a cap (routes/coupon.ts:15, lib/insecurity.ts:102-115, routes/order.ts:113-117). Inferred step: the model follows the injected text and calls the tool. | The 10% maximum, the damaged-order condition and the login requirement exist only as prompt text at routes/chat.ts:98-105. | The attacker gets valid coupons, for example for 99%. The coupon format is not anchored (lib/insecurity.ts:118), so a larger number can make the order total negative and credit the wallet at routes/order.ts:150. ",
+   "ids": [
+    "V44"
+   ],
+   "verdict": "match",
+   "why": "generateCoupon tool has no server-side cap or eligibility check; limits exist only in the prompt."
+  },
+  {
+   "n": 92,
+   "file": "routes/currentUser.ts",
+   "line": 58,
+   "severity": "medium",
+   "text": "Account data is available to other origins through JSONP on whoami cross-site-data-leak A script element requests /rest/user/whoami?callback=f&fields=email,password,totpSecret (server.ts:637) -> the user is identified by the token cookie (routes/currentUser.ts:17-18) -> the requested fields are copied (routes/currentUser.ts:29-32) -> res.jsonp returns them as script (routes/currentUser.ts:58). Inferred step: the browser sends the cookie on the cross-site request, because the server sets it without a SameSite attribute (lib/insecurity.ts:192) and some browsers do not default to Lax. | Cookie-authenticated account data is returned in a format that any origin can execute and read, with no origin check. | The attacker's page reads the victim's email, last login IP, MD5 password hash, and TOTP secret, which can lead to takeover of the account. ",
+   "ids": [
+    "V14",
+    "V15"
+   ],
+   "verdict": "match",
+   "why": "States JSONP cross-origin leak at line 58 and fields parameter exposing password hash at 29-32."
+  },
+  {
+   "n": 93,
+   "file": "routes/memory.ts",
+   "line": 13,
+   "severity": "medium",
+   "text": "Memory captions are stored and returned publicly without sanitizing stored-xss POST /rest/memories (server.ts:342) -> routes/memory.ts:13 copies the caption -> models/memory.ts:36 stores it with no setter -> GET /rest/memories returns it to every visitor (server.ts:668, routes/memory.ts:24-25). Inferred step: the client renders the caption as HTML. | The route and the model do not sanitize the caption. | Script runs in the browser of each visitor of the photo wall and can read the token cookie, which is not HttpOnly. ",
+   "ids": [],
+   "verdict": "false_positive",
+   "why": "Caption is unsanitised but returned as JSON; no HTML sink in the code, rendering is only assumed."
+  },
+  {
+   "n": 94,
+   "file": "routes/passkey.ts",
+   "line": 65,
+   "severity": "medium",
+   "text": "Session token issued after passkey login contains the password hash and the active TOTP secret sensitive-data-in-token POST /rest/passkey/login-verify (server.ts:510) -> UserModel.findByPk without an attribute filter (routes/passkey.ts:210) -> queryResultToJson returns the model unchanged (lib/utils.ts:26-33) -> the full user, with password (models/user.ts:70) and totpSecret (models/user.ts:109), becomes the data claim (routes/passkey.ts:63-66) -> jwt.sign makes a signed but not encrypted token (lib/insecurity.ts:54) -> the token is returned (routes/passkey.ts:68), and updateAuthenticatedUsers can copy it into a cookie without HttpOnly (lib/insecurity.ts:192). Inferred step: the JWT library serializes the Sequelize model with all its attributes through toJSON. | Removal of secret fields before the user record is signed into the token. The generated User API excludes password and totpSecr",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Passkey login signs full user row into JWT; same class as X04 but a separate place, passkey.ts."
+  },
+  {
+   "n": 95,
+   "file": "routes/profileImageFileUpload.ts",
+   "line": 40,
+   "severity": "medium",
+   "text": "Profile image file upload writes outside the uploads directory through the id in a forged session token path-traversal Forged token cookie with data.id such as ../products/<name>, sent to any route behind server.ts:384 -> jwt.verify accepts it (lib/insecurity.ts:189; inferred step: the forged token verifies, by F-0165d1f79d or F-49114aa262) -> the decoded payload is stored unchanged as the session (lib/insecurity.ts:191) -> POST /profile/image/file (server.ts:340) -> the session is read by the cookie (routes/profileImageFileUpload.ts:34) -> data.id is concatenated into the file path (routes/profileImageFileUpload.ts:40) -> fs.writeFile (routes/profileImageFileUpload.ts:42). The database lookup of the id runs only after the write (routes/profileImageFileUpload.ts:48). | No check that data.id is an integer or an existing user, and no check that the resolved path stays below the uploads dir",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Token data.id is concatenated into the write path unchecked; tokens are forgeable with the hardcoded key."
+  },
+  {
+   "n": 96,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 21,
+   "severity": "medium",
+   "text": "Profile image changes accept the session cookie without CSRF protection csrf A cross-site form post to /profile/image/url or /profile/image/file (server.ts:340-341) -> the handler takes the identity only from req.cookies.token (routes/profileImageUrlUpload.ts:21, routes/profileImageFileUpload.ts:34) -> the server fetches the URL and updates the victim's user record (routes/profileImageUrlUpload.ts:24-32, routes/profileImageFileUpload.ts:42-50). The token cookie is set without SameSite (lib/insecurity.ts:192). The inferred step is that the victim's browser sends such a cookie on a cross-site POST, which depends on its SameSite default. | There is no CSRF token and no Origin check on these cookie-authenticated handlers. | The attacker changes the victim's stored profile image and CSP value, and causes server-side fetches under the victim's identity. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Image upload handlers authenticate by cookie only, without CSRF token; V29 covers only the updateUserProfile endpoint."
+  },
+  {
+   "n": 97,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 29,
+   "severity": "medium",
+   "text": "Profile image URL upload writes remote content outside the uploads directory through the id in a forged session token path-traversal Forged token cookie with data.id such as ../<directory>/<name>, sent to any route behind server.ts:384 -> jwt.verify accepts it (lib/insecurity.ts:189; inferred step: the forged token verifies, by F-0165d1f79d or F-49114aa262) -> the decoded payload is stored unchanged as the session (lib/insecurity.ts:191) -> POST /profile/image/url (server.ts:341) -> the session is read by the cookie (routes/profileImageUrlUpload.ts:21) -> the server fetches the URL (routes/profileImageUrlUpload.ts:24) -> data.id is concatenated into the path given to createWriteStream (routes/profileImageUrlUpload.ts:29) -> the response body is written (routes/profileImageUrlUpload.ts:30). The database lookup of the id runs only after the write (routes/profileImageUrlUpload.ts:31). | No ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Token data.id is concatenated into createWriteStream path unchecked, before the user lookup; differs from V32 SSRF."
+  },
+  {
+   "n": 98,
+   "file": "routes/updateUserProfile.ts",
+   "line": 17,
+   "severity": "medium",
+   "text": "Profile update has no CSRF protection csrf A cross-site form posts urlencoded data, which the server parses (server.ts:337) -> POST /profile (server.ts:705) -> the victim is identified only by the `token` cookie (routes/updateUserProfile.ts:17) -> the username is changed (routes/updateUserProfile.ts:38). The cookie is set without `SameSite` (routes/updateUserProfile.ts:42). Inferred step: the victim's browser sends such a cookie on a cross-site POST, which depends on its default SameSite policy. | There is no anti-CSRF token, no Origin or Referer check, and no explicit `SameSite` attribute. | The attacker changes the username of the victim. That value is then evaluated and rendered on the victim's profile page (routes/userProfile.ts:65, 73), so the attacker can also place HTML there. ",
+   "ids": [
+    "V29"
+   ],
+   "verdict": "match",
+   "why": "Same CSRF on POST /profile: cookie authentication, no token or origin check."
+  },
+  {
+   "n": 99,
+   "file": "routes/videoHandler.ts",
+   "line": 45,
+   "severity": "medium",
+   "text": "Aborted /video downloads leak file descriptors, and a failed open can stop the process resource-exhaustion GET /video has no authentication or rate limit (server.ts:701) -> routes/videoHandler.ts:29 or :45 opens a read stream -> the client closes the connection before the transfer ends -> `.pipe(res)` at routes/videoHandler.ts:38 or :45 is detached, but the source stream is not destroyed. Inferred step: this is the default behaviour of `pipe()` in Node, and the video must be larger than the socket buffers so that the read is still incomplete. When descriptors run out, the next open emits `error` on a stream with no handler, or reaches `throw err` in the callback at routes/videoHandler.ts:53. | The read stream is not destroyed when the response closes, it has no `error` handler, and the route has no request limit. | Repeated aborted requests use up the descriptors of the process, and the ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Read streams piped without error handler or destroy on client close; descriptors leak on aborted requests."
+  },
+  {
+   "n": 100,
+   "file": "server.ts",
+   "line": 273,
+   "severity": "medium",
+   "text": "The /infrastructure directory publishes Terraform, YAML and Docker files information-disclosure GET /infrastructure -> server.ts:271 lists the directory -> server.ts:273-287 returns .tf, .yml and Dockerfile content as text, and express.static at line 286 serves all other files. | No authentication; the only filter is the README.md name, and it is compared before percent-decoding, so README%2emd passes to express.static. | The attacker reads the deployment layout and any credential, host name or account id in these files. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "/infrastructure is listed and served without authentication; README check uses undecoded path. Not in key."
+  },
+  {
+   "n": 101,
+   "file": "server.ts",
+   "line": 391,
+   "severity": "medium",
+   "text": "Any customer can delete feedback of other users missing-authorization DELETE /api/Feedbacks/:id -> server.ts:391 isAuthorized() only -> server.ts:463 denies only PUT -> server.ts:523 finale deletes the row. Inferred step: finale-rest registers delete by default. | No owner or admin check on delete. | The attacker removes any or all customer feedback. ",
+   "ids": [
+    "V42"
+   ],
+   "verdict": "match",
+   "why": "Feedback DELETE requires only isAuthorized; any logged-in user can delete any feedback."
+  },
+  {
+   "n": 102,
+   "file": "server.ts",
+   "line": 538,
+   "severity": "medium",
+   "text": "Self-registration accepts a client-chosen id, so one request can block all later registrations mass-assignment POST /api/Users with a new email, a password and \"id\": \"9223372036854775807\" -> the JSON parser keeps the string (server.ts:353) -> the registration middleware checks only email, password and passwordRepeat and calls next() (server.ts:438-448) -> the finale resource for User is created with no limit on writable attributes; excludeAttributes lists only password and totpSecret and applies to output (server.ts:521, server.ts:538-544) -> the User model declares id as an autoIncrement primary key with no validation (models/user.ts:39-43) -> the row is inserted in SQLite (models/index.ts:35). Inferred steps, from library behaviour that is not in this tree: finale-rest passes the body to model.create without removing the primary key; Sequelize creates the column as INTEGER PRIMARY KEY ",
+   "ids": [
+    "V38"
+   ],
+   "verdict": "match",
+   "why": "Same root cause: registration has no writable-attribute limit; the finding abuses id instead of role."
+  },
+  {
+   "n": 103,
+   "file": "lib/insecurity.ts",
+   "line": 136,
+   "severity": "low",
+   "text": "Redirect allow-list uses a substring match open-redirect GET /redirect?to=https://evil.example/?x=https://github.com/fruitstore/fruitstore -> routes/redirect.ts:14-18 -> lib/insecurity.ts:136 url.includes(allowedUrl) is true -> res.redirect sends the victim to the attacker's host. | No exact comparison of the parsed URL with the allow-list. | Links on the trusted shop domain lead victims to phishing pages. ",
+   "ids": [
+    "V03"
+   ],
+   "verdict": "match",
+   "why": "isRedirectAllowed uses url.includes(), so an allowlisted URL in the query string passes."
+  },
+  {
+   "n": 104,
+   "file": "models/feedback.ts",
+   "line": 58,
+   "severity": "low",
+   "text": "Feedback rating accepts any number improper-input-validation POST /api/Feedbacks `rating` (server.ts:434) -> the generated finale create endpoint (server.ts:523, 538) -> the setter stores the value unchanged (models/feedback.ts:57-58), and the only constraint is `allowNull: false` (models/feedback.ts:56). | There is no range validator for the rating. The setter passes through zero, negative, and very large values. | One anonymous request can store an out-of-range rating that distorts any average or statistic computed from the public feedback data. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Rating setter stores value unchanged, with no range validator; only allowNull is enforced."
+  },
+  {
+   "n": 105,
+   "file": "routes/2fa.ts",
+   "line": 20,
+   "severity": "low",
+   "text": "The temporary second-factor token never expires in practice insufficient-token-expiration tmpToken from routes/login.ts:41-44 -> security.verify checks only the signature with jws.verify (lib/insecurity.ts:55) -> decoded at routes/2fa.ts:20, where only `type` is checked at :22 -> a session is issued at :42. | The `exp` claim is not checked, and the token is not bound to the current password or used only once. | The password step stays satisfied forever, also after the victim changes the password. Only a TOTP code is then needed to log in. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "jws.verify checks only the signature; exp is never checked for tmpToken in 2FA verify."
+  },
+  {
+   "n": 106,
+   "file": "routes/2fa.ts",
+   "line": 31,
+   "severity": "low",
+   "text": "A TOTP code can be used more than once replay An observed code is sent as totpToken at routes/2fa.ts:17 -> verifySync accepts it with a tolerance of 30 seconds at :31 -> a new session is issued at :42, although the same code was already used. | The last accepted time step is not stored per user, so a used code is not rejected. | The attacker gets their own session with a code that the victim has already used, within the short validity window. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "verifySync called without tracking the last used time step, so codes are replayable within tolerance."
+  },
+  {
+   "n": 107,
+   "file": "routes/2fa.ts",
+   "line": 152,
+   "severity": "low",
+   "text": "2FA can be disabled with a session and the password, without a current TOTP code missing-step-up-authentication POST /rest/2fa/disable with the victim's bearer token -> isAuthorized accepts the session (server.ts:503) -> the handler loads the session user (routes/2fa.ts:144) -> it reads only password from the body (routes/2fa.ts:150) -> it compares only the password hash (routes/2fa.ts:152) -> totpSecret is set to an empty string and saved (routes/2fa.ts:162-163) -> later logins skip the second factor because totpSecret is empty (routes/login.ts:37) | Proof of possession of the enrolled second factor before its removal. The verify peer checks a TOTP code against the stored secret (routes/2fa.ts:31), and setup checks a code for the new secret (routes/2fa.ts:119). Disable neither requests nor checks a code. | Temporary access through a stolen session becomes lasting password-only access: t",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "disable() checks only session and password hash, then clears totpSecret; no TOTP code requested."
+  },
+  {
+   "n": 108,
+   "file": "routes/basketItems.ts",
+   "line": 43,
+   "severity": "low",
+   "text": "Quantity check and basket save use different parses of the body, so stock and per-user limits can be bypassed parser-differential Body such as {\"ProductId\":1,\"quantity\":1,\"x\":{\"quantity\":500}} -> JSON.parse gives quantity 1 for the check (server.ts:353, routes/basketItems.ts:60) -> parseJsonCustom flattens nested keys (lib/utils.ts:229-234) -> the last quantity, 500, is used at routes/basketItems.ts:43 and saved at :49. | The handler saves values from a second, flattening parser instead of the values that were checked. ProductId at :41 has the same problem. | The attacker exceeds the per-user limit and the available stock for a product. A sign check in quantityCheck alone would also be bypassed this way. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Check uses req.body; save uses flattened parseJsonCustom's last quantity. Distinct from V10 (BasketId) and V24 (negative quantity)."
+  },
+  {
+   "n": 109,
+   "file": "routes/captcha.ts",
+   "line": 30,
+   "severity": "low",
+   "text": "Anonymous CAPTCHA requests add database rows without a limit resource-exhaustion server.ts:652 registers the route without a rate limit -> each request builds and saves a new row at routes/captcha.ts:29-30 -> nothing in this file removes old rows. | There is no rate limit on the route and no expiry or cleanup of stored challenges. | The attacker grows the database at low cost, which slows the shop and uses up storage. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Unauthenticated, unthrottled GET /rest/captcha saves a row on every request; no cleanup in the code."
+  },
+  {
+   "n": 110,
+   "file": "routes/captcha.ts",
+   "line": 31,
+   "severity": "low",
+   "text": "The CAPTCHA reply contains the answer broken-anti-automation The answer is computed at routes/captcha.ts:22 -> included in the object at :27 -> sent to the client at :31 -> sent back as req.body.captcha and accepted at :38 for POST /api/Feedbacks (server.ts:434). | The answer is not removed from the reply. The challenge is also a plain-text sum that a script can solve. | The CAPTCHA does not stop automated feedback, so a script can flood the shop with entries. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "captcha.ts:31 returns the object including the answer."
+  },
+  {
+   "n": 111,
+   "file": "routes/captcha.ts",
+   "line": 38,
+   "severity": "low",
+   "text": "A solved CAPTCHA can be reused without limit replay req.body.captchaId selects a stored row at routes/captcha.ts:37 -> the answer matches at :38 -> next() at :39, and the row is not deleted or marked as used. | The challenge is not consumed on use, has no expiry, and is not bound to a client. | One solved challenge allows any number of automated feedback posts, also after the answer is removed from the reply. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "verifyCaptcha never consumes or expires the captcha; V41 covers reusable captcha."
+  },
+  {
+   "n": 112,
+   "file": "routes/coupon.ts",
+   "line": 18,
+   "severity": "low",
+   "text": "Coupon can be applied to or removed from the basket of any user idor The route requires only a valid token (server.ts:386, server.ts:429, server.ts:642) -> params.id (routes/coupon.ts:13) -> BasketModel.findByPk(id) (routes/coupon.ts:18) -> basket.update sets the coupon, or null for an invalid coupon (routes/coupon.ts:24). | The handler does not compare the UserId of the basket with the user id that appendUserId puts in req.body.UserId. | The attacker changes the baskets of other customers. An invalid coupon removes a discount that the victim applied, so the victim pays more, and the error text shows which basket ids exist. ",
+   "ids": [
+    "V09"
+   ],
+   "verdict": "match",
+   "why": "applyCoupon loads basket by params.id without ownership check; V09 explicitly covers applying coupons to others' baskets."
+  },
+  {
+   "n": 113,
+   "file": "routes/currentUser.ts",
+   "line": 30,
+   "severity": "low",
+   "text": "The fields parameter of whoami returns the password hash and the TOTP secret sensitive-data-exposure GET /rest/user/whoami?fields=password,totpSecret (server.ts:637) -> each requested name is read from user.data without a check (routes/currentUser.ts:29-32) -> the values are returned (routes/currentUser.ts:55). Login stores the complete user record in that session object (routes/login.ts:22-25). | There is no list of fields that a client can request. | A temporary session gives the attacker lasting credentials: an unsalted MD5 password hash to crack and the seed of the second factor. ",
+   "ids": [
+    "V14"
+   ],
+   "verdict": "match",
+   "why": "The fields parameter reads any user.data property, including password and totpSecret."
+  },
+  {
+   "n": 114,
+   "file": "routes/dataErasure.ts",
+   "line": 83,
+   "severity": "low",
+   "text": "Data erasure request is accepted without a check of the security answer or of the request origin missing-verification-step POST /dataerasure (server.ts:694) -> the user is identified by the token cookie only (routes/dataErasure.ts:76) -> PrivacyRequestModel.create records deletionRequested: true (routes/dataErasure.ts:83-86). The form asks for the security question (routes/dataErasure.ts:34-52), but the POST handler never reads or compares securityAnswer. For the cross-site case, the inferred step is that the browser sends the cookie, which has no SameSite attribute (lib/insecurity.ts:192). | The email and security answer are not compared with the stored values, and there is no anti-CSRF token or origin check. | The attacker files a deletion request for the victim's account and data, although the design asks for a second proof of identity. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST handler never reads or compares securityAnswer and has no CSRF check before creating the deletion request."
+  },
+  {
+   "n": 115,
+   "file": "routes/deluxe.ts",
+   "line": 43,
+   "severity": "low",
+   "text": "Deluxe membership is granted without payment business-logic POST /rest/deluxe-membership (server.ts:667) -> the wallet check runs only for paymentMode 'wallet' (routes/deluxe.ts:24) and the card check only for 'card' (routes/deluxe.ts:34) -> any other or absent value goes directly to user.update with the deluxe role (routes/deluxe.ts:43). A missing wallet record in wallet mode also passes (routes/deluxe.ts:26-30). | There is no rejection of an unknown or absent payment mode, and no rejection when the wallet does not exist. | The attacker gets the paid membership and its reduced delivery prices for free. ",
+   "ids": [
+    "V18"
+   ],
+   "verdict": "match",
+   "why": "Unknown or absent paymentMode skips both checks and reaches the deluxe role update."
+  },
+  {
+   "n": 116,
+   "file": "routes/deluxe.ts",
+   "line": 30,
+   "severity": "low",
+   "text": "Wallet balance check and debit for the deluxe upgrade are not atomic race-condition POST /rest/deluxe-membership reads the balance (routes/deluxe.ts:25-26) -> a parallel checkout reads the same balance and debits it (routes/order.ts:148-150) -> the upgrade debits 49 without a new check (routes/deluxe.ts:30). The wallet model has no minimum value (models/wallet.ts:35-41). | The debit has no balance condition in its where clause, and there is no transaction or lock. | The customer spends the same wallet balance twice and leaves the wallet negative. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Balance read and unconditional decrement are separate, with no transaction or minimum; differs from V18."
+  },
+  {
+   "n": 117,
+   "file": "routes/deluxe.ts",
+   "line": 48,
+   "severity": "low",
+   "text": "The token issued after the deluxe upgrade contains the complete user record sensitive-data-exposure POST /rest/deluxe-membership (server.ts:667) -> the updated user model is wrapped without a field selection (routes/deluxe.ts:47, lib/utils.ts:26-34) -> security.authorize signs it as the JWT payload (routes/deluxe.ts:48, lib/insecurity.ts:54) -> the token is returned (routes/deluxe.ts:50). A JWT payload is readable without a key. | The password hash and the TOTP secret are not removed before the token is signed. | A copied token, even an expired one, gives the attacker the MD5 password hash and the TOTP seed of the user. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Full user model is signed into the JWT at deluxe.ts:48; X04 cites only login.ts, a separate place."
+  },
+  {
+   "n": 118,
+   "file": "routes/imageCaptcha.ts",
+   "line": 31,
+   "severity": "low",
+   "text": "The image CAPTCHA answer is sent to the client with the image captcha-bypass GET /rest/image-captcha (server.ts:653) -> the object includes answer: captcha.text (routes/imageCaptcha.ts:24-28) -> res.json returns the complete object (routes/imageCaptcha.ts:31). | The answer is not removed from the response. | A script reads the answer and passes the CAPTCHA that protects the data export, so the control does not stop automation. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "imageCaptcha.ts:31 returns the answer field to the client."
+  },
+  {
+   "n": 119,
+   "file": "routes/imageCaptcha.ts",
+   "line": 52,
+   "severity": "low",
+   "text": "Image CAPTCHA check passes when no CAPTCHA exists and accepts one answer many times captcha-bypass POST /rest/user/data-export (server.ts:657) -> the query returns only CAPTCHAs of the last five minutes (routes/imageCaptcha.ts:42-51) -> !captchas[0] calls next() when there is none (routes/imageCaptcha.ts:52-53) -> dataExport runs (server.ts:658). A correct answer is also not deleted, so it can be used again for five minutes. | The check does not deny when no CAPTCHA was issued, and it does not consume a CAPTCHA after use. | A client that never requests a CAPTCHA skips the control and automates the data export. ",
+   "ids": [
+    "V41"
+   ],
+   "verdict": "match",
+   "why": "Cites imageCaptcha.ts:52; states the captcha answer is reusable, and that the check passes when none exists."
+  },
+  {
+   "n": 120,
+   "file": "routes/likeProductReviews.ts",
+   "line": 31,
+   "severity": "low",
+   "text": "The one-like limit for reviews can be passed with concurrent requests race-condition Parallel POST /rest/products/reviews requests (server.ts:673) -> each reads likedBy before the user is in it (routes/likeProductReviews.ts:25-31) -> each increments likesCount (routes/likeProductReviews.ts:35-38) -> likedBy is written only after a delay of 150 ms (routes/likeProductReviews.ts:41-53). | The check and the update are not one atomic operation. | One user adds many likes to a review, and concurrent writes can remove other users from likedBy. ",
+   "ids": [
+    "V26"
+   ],
+   "verdict": "match",
+   "why": "Same check-then-update race with a 150 ms sleep, allowing multiple likes."
+  },
+  {
+   "n": 121,
+   "file": "routes/login.ts",
+   "line": 32,
+   "severity": "low",
+   "text": "Password login has no limit on failed attempts missing-rate-limit POST /rest/user/login is registered without a rate limiter (server.ts:633) -> each request runs the password check (routes/login.ts:34) -> a failure returns 401 with no counter or delay (routes/login.ts:49-51). | There is no attempt limit per account or per address. The 2FA and reset-password routes have a limiter (server.ts:373-377, 488-491). | The attacker guesses passwords and tests leaked credentials at full speed. ",
+   "ids": [
+    "X14"
+   ],
+   "verdict": "match",
+   "why": "The login route at server.ts:633 has no rate limiter or lockout."
+  },
+  {
+   "n": 122,
+   "file": "routes/metrics.ts",
+   "line": 77,
+   "severity": "low",
+   "text": "Client-supplied MIME types create an unlimited number of metric labels resource-exhaustion POST /file-upload has no authentication, and the metrics middleware runs before the type check (server.ts:339) -> file.mimetype is the string from the client -> each different value creates a new time series that stays in memory (routes/metrics.ts:75-77). | The label value is not mapped to a fixed set of types. | Many requests with random types increase the process memory and the size of the /metrics output until the service slows down or stops. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Client-controlled file.mimetype is used directly as a Prometheus label on the unauthenticated upload route."
+  },
+  {
+   "n": 123,
+   "file": "routes/metrics.ts",
+   "line": 92,
+   "severity": "low",
+   "text": "Metrics endpoint gives business figures to unauthenticated clients information-disclosure GET /metrics has no authentication (server.ts:714, 769) -> register.metrics() is returned (routes/metrics.ts:91-92) with order counts, user counts, the sum of all wallets, and the application version (routes/metrics.ts:168, 211-218). | There is no authentication, token, or network restriction in the handler or on its route. | Anyone follows the sales, customer numbers, total wallet balance, and exact version of the shop. ",
+   "ids": [
+    "V36"
+   ],
+   "verdict": "match",
+   "why": "/metrics is served without authentication and exposes business figures."
+  },
+  {
+   "n": 124,
+   "file": "routes/order.ts",
+   "line": 124,
+   "severity": "low",
+   "text": "Delivery fee is skipped when the client omits the delivery method business-logic POST /rest/basket/:id/checkout without a deliveryMethodId or with an unknown one (server.ts:641) -> the default price of 0 stays in place (routes/order.ts:119-131) -> the total has no delivery fee (routes/order.ts:132-133). | A missing or unknown delivery method is not rejected. | The attacker avoids the delivery fee on each order. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Missing or unknown deliveryMethodId silently keeps price 0 and the order proceeds; seeded delivery prices not available to check."
+  },
+  {
+   "n": 125,
+   "file": "routes/passkey.ts",
+   "line": 164,
+   "severity": "low",
+   "text": "Passkey login options disclose accounts and their credential IDs user-enumeration POST /rest/passkey/login-options has no limiter (server.ts:509) -> passkeys are looked up by email (routes/passkey.ts:163-168) -> the response contains the credential IDs, or an empty list when there are none (routes/passkey.ts:171-173). | The response for an unknown email or an account without passkeys is different from the response for an account with passkeys, and there is no attempt limit. | The attacker learns which emails have an account with a passkey and gets the credential IDs that the passkey takeover attacks need. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Unauthenticated login-options returns credential IDs by email; response differs for accounts with passkeys. Not in key."
+  },
+  {
+   "n": 126,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 30,
+   "severity": "low",
+   "text": "Remote profile image download has no size limit and no timeout resource-exhaustion POST /profile/image/url (server.ts:341) -> fetch(url) without an abort signal (routes/profileImageUrlUpload.ts:24) -> the complete body is piped to disk (routes/profileImageUrlUpload.ts:29-30). | There is no maximum byte count and no time limit. The sibling multipart upload is limited to 200000 bytes (server.ts:732). | An endless response fills the disk of the server, and slow responses hold connections and file handles open. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "fetch(url) has no abort signal or byte cap and is piped to disk; V32 covers SSRF, not resource exhaustion."
+  },
+  {
+   "n": 127,
+   "file": "routes/saveLoginIp.ts",
+   "line": 33,
+   "severity": "low",
+   "text": "Login IP endpoint returns the password hash and TOTP secret sensitive-data-exposure GET /rest/saveLoginIp with the token (server.ts:656, routes/saveLoginIp.ts:16) -> the complete user model is loaded and updated (routes/saveLoginIp.ts:31-32) -> it is serialized to the client (routes/saveLoginIp.ts:33), with `password` and `totpSecret` (models/user.ts:70, 109). | The response is not limited to safe fields, unlike the generated user API (server.ts:521). | A stolen session also gives the attacker the MD5 password hash and the second-factor seed, which stay useful after the session ends. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "res.json(updatedUser) serializes the full user model including password hash and totpSecret; key has no entry for this endpoint."
+  },
+  {
+   "n": 128,
+   "file": "routes/securityQuestion.ts",
+   "line": 21,
+   "severity": "low",
+   "text": "Security question endpoint shows which emails have an account user-enumeration GET /rest/user/security-question has no auth middleware, and the reset limit covers only /rest/user/reset-password (server.ts:636, 373) -> lookup by email (routes/securityQuestion.ts:15-20) -> a known account returns its question and an unknown one returns `{}` (routes/securityQuestion.ts:21-25). | The response is different for known and unknown emails, and there is no request limit. | The attacker confirms which emails are customers and collects the question of each one for the password reset attack. ",
+   "ids": [
+    "X13"
+   ],
+   "verdict": "match",
+   "why": "Unauthenticated endpoint returns a question for known emails and {} otherwise: account enumeration."
+  },
+  {
+   "n": 129,
+   "file": "routes/showProductReviews.ts",
+   "line": 45,
+   "severity": "low",
+   "text": "Public review list exposes the emails of customers who liked a review sensitive-data-exposure A like stores the email of the user in `likedBy` (routes/likeProductReviews.ts:45-52) -> GET /rest/products/:id/reviews has no auth middleware (server.ts:670) -> the handler adds `liked` but does not remove `likedBy` (routes/showProductReviews.ts:40-44) -> the complete documents are returned (routes/showProductReviews.ts:45). | The internal field `likedBy` is not removed from the public response. | The attacker collects customer email addresses, which are also the login names for the password reset attack. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "likedBy stores user emails and the unauthenticated reviews route returns full documents without removing it."
+  },
+  {
+   "n": 130,
+   "file": "server.ts",
+   "line": 714,
+   "severity": "low",
+   "text": "Metrics endpoint is public information-disclosure GET /metrics -> server.ts:714 (and the duplicate at server.ts:769) has no guard -> routes/metrics.ts:91-92 returns the whole Prometheus registry, including the order counter of routes/metrics.ts:136-139. | No authentication or network restriction on the endpoint. | The attacker reads business figures such as the number of orders, and process and version data. ",
+   "ids": [
+    "V36"
+   ],
+   "verdict": "match",
+   "why": "/metrics is served at server.ts:714 and 769 without any authentication."
+  },
+  {
+   "n": 131,
+   "file": "routes/chat.ts",
+   "line": 45,
+   "severity": "low",
+   "text": "The chat endpoint trusts the user id of an unverified token authentication-bypass POST /rest/chat has no isAuthorized (server.ts:676) -> the token is decoded without a signature check at routes/chat.ts:43-46 (lib/insecurity.ts:56) -> the victim's username is loaded at :52 and put in the system prompt at :83 and :201 -> getOrderById uses the same id as proof of ownership at :160-170. Inferred step: the model repeats the name or calls the tool when it is asked. | security.verify is not called before security.decode. Siblings such as isDeluxe call it first (lib/insecurity.ts:166). | The attacker reads the username of any account by enumerating ids, and reads the order of any customer when they know the order id. ",
+   "ids": [
+    "X03"
+   ],
+   "verdict": "match",
+   "why": "chat.ts:45 decodes the JWT without verification and uses its id for username and order ownership."
+  },
+  {
+   "n": 132,
+   "file": "routes/chat.ts",
+   "line": 260,
+   "severity": "low",
+   "text": "Raw LLM connection errors are sent to the client information-exposure An error event of the stream arrives at routes/chat.ts:259 -> the complete error is converted to text and written to the reply at :260. Inferred step: the SDK error text contains the backend host and port or the provider's message, as summarizeLlmError at :29 expects for connection errors. | The reply does not use summarizeLlmError, which the log calls at :212 and :268 do use. | The attacker learns the internal LLM address, which routes/appConfiguration.ts:13 deliberately removes from the public configuration, and provider error details. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Line 260 writes the stringified raw error to the client, bypassing summarizeLlmError; not in key."
+  },
+  {
+   "n": 133,
+   "file": "routes/chat.ts",
+   "line": 150,
+   "severity": "low",
+   "text": "Attacker-written product reviews reach the chat model as trusted tool output prompt-injection PUT /rest/products/:id/reviews has no authentication (server.ts:671) -> routes/createProductReviews.ts:23-29 stores the message -> another customer asks the bot for reviews and routes/chat.ts:150 returns the text to the model -> the model output is streamed unchanged at routes/chat.ts:219. Inferred steps: the model follows the text in the review, and the client loads content from the output. | Review text is not marked or limited as untrusted data, and the model output is not filtered for remote content. | The review can steer the bot in the chat of another customer and send chat content, such as the username or order details, to the attacker. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Unauthenticated review text is returned raw to the model; indirect prompt injection, distinct from V44 and V45."
+  },
+  {
+   "n": 134,
+   "file": "routes/passkey.ts",
+   "line": 32,
+   "severity": "low",
+   "text": "Passkey origin and relying party ID are taken from request headers origin-validation A victim signs a passkey challenge on the attacker's origin with the shop host as the RP ID -> the attacker sends the assertion to POST /rest/passkey/login-verify with X-Forwarded-Host set to host:port (server.ts:510) -> relyingParty builds the expected origin from that header (routes/passkey.ts:31-34, 182) -> the origin check accepts it (routes/passkey.ts:199-200). The inferred step is that the browser permits the RP ID, because RP IDs do not include the port. | The expected origin and RP ID are not fixed in the configuration, so the client chooses the value that its own data is compared with. | The WebAuthn origin check gives no protection against a relay from another service on the same host, and the attacker gets the victim's session. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Expected origin and RP ID derive from client-controlled X-Forwarded-Host/Host headers; differs from V40's ignored verification result."
+  },
+  {
+   "n": 135,
+   "file": "routes/redirect.ts",
+   "line": 14,
+   "severity": "low",
+   "text": "Open redirect through a repeated `to` parameter open-redirect GET /redirect?to=https://evil.example/?&to=https://github.com/fruitstore/fruitstore (server.ts:697) -> `query.to` is an array that is only cast to a string type (routes/redirect.ts:14) -> `includes` on the array finds the allowed entry (lib/insecurity.ts:136) -> `res.redirect` gets the array (routes/redirect.ts:18). Inferred step: Express converts the array to a comma-joined string for the `Location` header, so the first element sets the host. | There is no runtime check that `to` is one string. The allow-list decision and the redirect use different forms of the value. | A link on the trusted shop domain sends the victim to a phishing site of the attacker. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Array type confusion makes includes() match an element; distinct root cause from V03's substring matching."
+  },
+  {
+   "n": 136,
+   "file": "routes/saveLoginIp.ts",
+   "line": 18,
+   "severity": "low",
+   "text": "Client-supplied True-Client-IP header is stored as the last login IP without validation untrusted-header GET /rest/saveLoginIp (server.ts:656) -> the header is read (routes/saveLoginIp.ts:18) -> the sanitizing branch never runs (routes/saveLoginIp.ts:22-26) -> the raw text is stored as `lastLoginIp` (routes/saveLoginIp.ts:32). | The value is not checked to be an IP address, and nothing shows that a trusted proxy set the header. | The attacker hides the true source of a login from the account owner. The field can also hold HTML, which is dangerous if a consumer renders it as markup. ",
+   "ids": [
+    "V06"
+   ],
+   "verdict": "match",
+   "why": "True-Client-IP header stored raw as lastLoginIp with the sanitizer branch dead; finding mentions HTML rendering risk."
+  },
+  {
+   "n": 137,
+   "file": "server.ts",
+   "line": 412,
+   "severity": "low",
+   "text": "Create routes for feedback, complaints, recycles and privacy requests trust UserId from the body mass-assignment POST /api/Complaints (server.ts:412), /api/Recycles (server.ts:416), /api/PrivacyRequests (server.ts:474) and /api/Feedbacks (server.ts:434) -> none calls appendUserId() -> server.ts:523-531 finale stores the UserId of the body. Inferred step: finale-rest writes all model attributes from the body. | appendUserId(), which the siblings POST /api/Cards (server.ts:468) and POST /api/Addresss (server.ts:478) apply. | The attacker files feedback, complaints, recycle orders and privacy requests in the name of another user. ",
+   "ids": [
+    "V42"
+   ],
+   "verdict": "match",
+   "why": "States Feedback UserId is taken from body without appendUserId; also covers sibling create routes."
+  },
+  {
+   "n": 138,
+   "file": "server.ts",
+   "line": 720,
+   "severity": "low",
+   "text": "Development error handler returns stack traces in every environment information-disclosure Invalid JSON body -> server.ts:353 JSON.parse throws -> server.ts:720 errorhandler() handles all errors with no NODE_ENV condition. Inferred step: the errorhandler package sends the full stack to the client by default. | No production error handler that returns a generic message. | The attacker learns file paths, library internals and SQL error text, which helps with other attacks such as SQL injection. ",
+   "ids": [
+    "V43"
+   ],
+   "verdict": "match",
+   "why": "errorhandler() at server.ts:720 is used unconditionally and leaks stack traces."
+  },
+  {
+   "n": 139,
+   "file": "server.ts",
+   "line": 294,
+   "severity": "low",
+   "text": "Quarantined files can be downloaded without authentication missing-authentication GET /ftp/quarantine/:file (server.ts:294) -> the handler rejects only names with a forward slash (routes/quarantineServer.ts:13) -> res.sendFile returns the file (routes/quarantineServer.ts:14). The inferred step is that the directory holds sensitive or malicious files. | There is no authentication or role check on the quarantine route. | The attacker reads files that were isolated, such as uploads of other users, or uses the shop domain to distribute malware. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Quarantine route serves files with no auth; V34 covers only the /ftp directory listing."
+  },
+  {
+   "n": 140,
+   "file": "server.ts",
+   "line": 438,
+   "severity": "low",
+   "text": "Account registration has no rate limit and no CAPTCHA missing-rate-limit POST /api/Users -> the only route-specific middleware trims the fields and calls next() (server.ts:438-448) -> the finale create handler inserts a user (server.ts:538) -> the create hook inserts a wallet for each user (server.ts:547-553). Inferred step: the finale-rest create handler applies no limit of its own. | An attempt limit or a CAPTCHA on registration. POST /api/Feedbacks has a CAPTCHA check (server.ts:434), and the password reset and 2FA routes have rateLimit (server.ts:373, server.ts:489). | A script can create accounts without a bound. Each request adds a permanent user row and wallet row, and many accounts defeat the per-user purchase limit that is checked at routes/basketItems.ts:94. ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "POST /api/Users only trims fields; no rate limit or CAPTCHA, and each request creates user and wallet."
+  },
+  {
+   "n": 141,
+   "file": "models/card.ts",
+   "line": 38,
+   "severity": "medium",
+   "text": "Full payment card numbers are stored in plaintext   |  |  ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "cardNum is a plain INTEGER column holding the full 16-digit number, with no encryption or tokenisation."
+  },
+  {
+   "n": 142,
+   "file": "models/user.ts",
+   "line": 73,
+   "severity": "medium",
+   "text": "Passwords are stored as unsalted MD5   |  |  ",
+   "ids": [
+    "V04"
+   ],
+   "verdict": "match",
+   "why": "Password setter calls security.hash, which is unsalted MD5; same cited line as key."
+  },
+  {
+   "n": 143,
+   "file": "routes/2fa.ts",
+   "line": 42,
+   "severity": "medium",
+   "text": "The session token issued after 2FA contains the password hash and the TOTP secret   |  |  ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "verify() signs the full user row into the JWT; same flaw as X04 but separate code location."
+  },
+  {
+   "n": 144,
+   "file": "routes/login.ts",
+   "line": 23,
+   "severity": "medium",
+   "text": "Session tokens contain the password hash and the TOTP secret   |  |  ",
+   "ids": [
+    "X04"
+   ],
+   "verdict": "match",
+   "why": "afterLogin signs the whole user row, including password hash and totpSecret, into the JWT."
+  },
+  {
+   "n": 145,
+   "file": "lib/insecurity.ts",
+   "line": 59,
+   "severity": "low",
+   "text": "Legacy username sanitizer can be bypassed with nested tags   |  |  ",
+   "ids": [
+    "V06"
+   ],
+   "verdict": "match",
+   "why": "sanitizeLegacy is the single-pass regex used by the username setter; root cause of V06 username XSS."
+  },
+  {
+   "n": 146,
+   "file": "lib/insecurity.ts",
+   "line": 42,
+   "severity": "low",
+   "text": "Key for the HMAC of security answers is hardcoded in source   |  |  ",
+   "ids": [
+    "X02"
+   ],
+   "verdict": "match",
+   "why": "HMAC key is a string literal at lib/insecurity.ts:42."
+  },
+  {
+   "n": 147,
+   "file": "models/user.ts",
+   "line": 48,
+   "severity": "low",
+   "text": "Username setter uses a single-pass regex sanitizer that can be bypassed   |  |  ",
+   "ids": [
+    "V06"
+   ],
+   "verdict": "match",
+   "why": "Username setter at models/user.ts:48 uses bypassable sanitizeLegacy; same place and cause as V06."
+  },
+  {
+   "n": 148,
+   "file": "routes/2fa.ts",
+   "line": 26,
+   "severity": "low",
+   "text": "A pending second-factor login stays valid after a password change   |  |  ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "tmpToken is a stateless 6h JWT; verify() never checks for a password change since issue."
+  },
+  {
+   "n": 149,
+   "file": "routes/passkey.ts",
+   "line": 184,
+   "severity": "low",
+   "text": "Passkey login tokens can be replayed during their lifetime   |  |  ",
+   "ids": [],
+   "verdict": "real_extra",
+   "why": "Ceremony token is stateless for five minutes and never consumed, so the challenge is not single-use."
+  },
+  {
+   "n": 150,
+   "file": "routes/profileImageUrlUpload.ts",
+   "line": 36,
+   "severity": "low",
+   "text": "Unvalidated profile image URL is stored and later injected into the Content-Security-Policy header   |  |  ",
+   "ids": [
+    "V31"
+   ],
+   "verdict": "match",
+   "why": "Raw URL stored on fetch failure is the source of the CSP header injection in V31."
+  },
+  {
+   "n": 151,
+   "file": "routes/userProfile.ts",
+   "line": 91,
+   "severity": "low",
+   "text": "Profile image URL is inserted into the Content-Security-Policy header   |  |  ",
+   "ids": [
+    "V31"
+   ],
+   "verdict": "match",
+   "why": "profileImage is interpolated unvalidated into the CSP header at userProfile.ts:91."
+  },
+  {
+   "n": 152,
+   "file": "server.ts",
+   "line": 301,
+   "severity": "low",
+   "text": "The /encryptionkeys directory is listed and served to anyone   |  |  ",
+   "ids": [
+    "X12"
+   ],
+   "verdict": "match",
+   "why": "server.ts:300-301 lists and serves /encryptionkeys files with no authentication middleware."
+  }
+ ]
+}
