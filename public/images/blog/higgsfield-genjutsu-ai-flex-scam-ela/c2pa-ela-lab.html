@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>重存一次，證據還在嗎？C2PA 與 ELA 實驗台</title>
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--fg:#1d1d1f;--sub:#5b5b60;--card:#fff;--line:#d9d9de;--ac:#0a5fc4;--ok:#1b7f3b;--no:#a33}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f2f2f4;--sub:#a9a9b0;--card:#1c1c1f;--line:#37373c;--ac:#6cb0ff;--ok:#6fd08c;--no:#ff9a8f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:68rem;margin:auto;padding:2rem 1rem 3rem}h1{font-size:clamp(1.6rem,4.5vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.05rem;margin:0 0 .5rem}p{margin:.4rem 0;color:var(--sub)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}button,.file{font:inherit;min-height:44px;padding:.5rem .95rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;touch-action:manipulation}
+button:active,.file:active{transform:scale(.97)}button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}.pri{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}.file input{position:absolute;opacity:0;width:1px}.file:focus-within,button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}@media(max-width:640px){.grid{grid-template-columns:1fr}}.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1rem;min-width:0}canvas{width:100%;display:block;border-radius:.5rem;background:#000}
+table{width:100%;border-collapse:collapse}td{padding:.45rem .2rem;border-top:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--sub);width:9.5rem}.y{color:var(--ok);font-weight:600}.n{color:var(--no);font-weight:600}input[type=range]{width:100%;min-height:32px}#msg{min-height:1.6em;color:var(--fg);font-weight:600}
+</style></head><body><main>
+<h1>重存一次，證據還在嗎？</h1><p>選一張範例或自己的圖，再按「重存」。看 C2PA 標記和 ELA 熱圖怎麼變。圖片只在這個瀏覽器裡處理，不會上傳。</p>
+<div class="row" id="s"><button data-u="/images/blog/12-factor-agents-lessons/cover.png">AI 圖（OpenAI 簽章）</button><button data-u="lab/forged-camera-claim.jpg">同一張 AI 圖（自簽「相機拍攝」）</button><button data-u="lab/real-q95.jpg">真照片</button><button data-u="lab/splice-q95.jpg">拼貼假圖</button><label class="file">選自己的圖<input type="file" id="f" accept="image/png,image/jpeg,image/webp"></label></div>
+<div class="row"><button class="pri" data-q=".95">重存 JPEG 95</button><button class="pri" data-q=".75">重存 JPEG 75</button><button class="pri" data-q=".75" data-w="720">縮到 720 再存 75</button><button id="rs">回到原檔</button></div>
+<p id="msg" role="status"></p>
+<div class="grid"><div class="card"><h2>目前的圖</h2><canvas id="a"></canvas></div><div class="card"><h2>ELA 熱圖（JPEG 75，差值放大 <span id="gv">15</span> 倍）</h2><canvas id="b"></canvas><input type="range" id="g" min="5" max="60" value="15" aria-label="ELA 放大倍數"></div></div>
+<div class="card" style="margin-top:1rem"><h2>檔案裡掃到什麼</h2><table id="t"></table><p>這裡只搜尋檔案位元組，不驗簽章。「有標記」還要到 <a href="https://verify.contentauthenticity.org/" rel="nofollow noopener" style="color:var(--ac)">Content Authenticity 的驗證頁</a>確認簽章者可信。「沒標記」不能證明任何事。</p></div>
+<p>範例照片取自 DOCCI 資料集（CC BY 4.0），拼貼圖由兩張 DOCCI 照片合成。</p>
+</main><script>
+const $=i=>document.getElementById(i);let orig=null,cur=null,diff=null,W=0,H=0,run=0;
+const MARK=[['C2PA 標記','c2pa'],['AI 生成宣告','trainedAlgorithmicMedia'],['相機拍攝宣告','digitalCapture'],['OpenAI 字樣','OpenAI'],['Google 字樣','Google LLC'],['Adobe 字樣','Adobe']];
+function has(u,s){const c=[...s].map(x=>x.charCodeAt(0));let i=-1;while((i=u.indexOf(c[0],i+1))>-1){let k=1;while(k<c.length&&u[i+k]===c[k])k++;if(k===c.length)return true}return false}
+const toBlob=(c,q)=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('瀏覽器無法輸出 JPEG')),'image/jpeg',q));
+async function px(blob,w,h){const m=await createImageBitmap(blob);const s=w?1:Math.min(1,1200/Math.max(m.width,m.height));const c=document.createElement('canvas');c.width=w||Math.round(m.width*s);c.height=h||Math.round(m.height*s);const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0,c.width,c.height);return{c,x,ow:m.width,oh:m.height}}
+function paint(){if(!diff)return;const g=+$('g').value;$('gv').textContent=g;const o=new ImageData(W,H);for(let i=0;i<diff.length;i++)o.data[i]=i%4===3?255:Math.min(255,diff[i]*g);$('b').width=W;$('b').height=H;$('b').getContext('2d').putImageData(o,0,0)}
+async function show(blob,msg){const id=++run;const u=new Uint8Array(await blob.arrayBuffer());const p=await px(blob);const q=await px(await toBlob(p.c,.75),p.c.width,p.c.height);if(id!==run)return;cur=blob;W=p.c.width;H=p.c.height;
+const A=p.x.getImageData(0,0,W,H).data,B=q.x.getImageData(0,0,W,H).data;diff=new Uint8Array(A.length);let s=0;for(let i=0;i<A.length;i+=4){let m=0;for(let k=0;k<3;k++){const d=Math.abs(A[i+k]-B[i+k]);diff[i+k]=d;if(d>m)m=d}s+=m}
+$('a').width=W;$('a').height=H;$('a').getContext('2d').drawImage(p.c,0,0);paint();const t=$('t');t.replaceChildren();const add=(k,v,c)=>{const r=t.insertRow();r.insertCell().textContent=k;const d=r.insertCell();d.textContent=v;if(c)d.className=c};
+add('檔案',`${blob.type.replace('image/','').toUpperCase()}，${p.ow}×${p.oh}，${(blob.size/1024).toFixed(0)} KB`);for(const[k,m]of MARK){const y=has(u,m);add(k,y?'有':'沒找到',y?'y':'n')}add('ELA 平均誤差',(s/(W*H)).toFixed(2)+'（0–255）');$('msg').textContent=msg}
+const fail=e=>{$('msg').textContent='讀不到這張圖：'+e.message};
+async function load(b,m){orig=b;await show(b,m)}
+$('s').onclick=async e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#s button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('msg').textContent='讀取中…';try{const r=await fetch(b.dataset.u);if(!r.ok)throw new Error('HTTP '+r.status);await load(await r.blob(),'原檔：'+b.textContent)}catch(x){fail(x)}};
+$('f').onchange=e=>{const f=e.target.files[0];if(f){document.querySelectorAll('#s button').forEach(x=>x.setAttribute('aria-pressed',false));load(f,'原檔：你選的圖').catch(fail)}};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=async()=>{if(!cur)return;try{const m=await createImageBitmap(cur),w=b.dataset.w?Math.min(+b.dataset.w,m.width):m.width,h=Math.round(m.height*w/m.width);const p=await px(cur,w,h);await show(await toBlob(p.c,+b.dataset.q),'已經'+b.textContent+'，再看一次標記和熱圖')}catch(x){fail(x)}});
+$('rs').onclick=()=>orig&&show(orig,'回到原檔').catch(fail);$('g').oninput=paint;$('s').querySelector('button').click();
+</script></body></html>
