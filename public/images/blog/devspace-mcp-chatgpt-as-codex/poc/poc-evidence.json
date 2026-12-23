@@ -1,0 +1,305 @@
+{
+ "queried_at": "2026-12-24",
+ "env": {
+  "devspace": "@waishnav/devspace 1.1.1 (npm)",
+  "node": "v24.22.3",
+  "os": "Windows 11 + Git Bash",
+  "bind": "127.0.0.1:7676 (netstat LISTENING only on loopback)"
+ },
+ "http_negatives": [
+  {
+   "case": "POST /mcp without Authorization",
+   "status": 401,
+   "body": {
+    "error": "invalid_token",
+    "error_description": "Missing Authorization header"
+   }
+  },
+  {
+   "case": "POST /mcp with Host: evil.example.com",
+   "status": 403,
+   "body": {
+    "jsonrpc": "2.0",
+    "error": {
+     "code": -32000,
+     "message": "Invalid Host: evil.example.com"
+    },
+    "id": null
+   }
+  }
+ ],
+ "oauth_and_mcp": [
+  {
+   "step": "register_evil_redirect",
+   "status": 400,
+   "error": "invalid_request",
+   "desc": "Client redirect_uri is not allowed for this DevSpace server"
+  },
+  {
+   "step": "register_local_redirect",
+   "status": 201,
+   "client_id_present": true
+  },
+  {
+   "step": "authorize_get",
+   "status": 200,
+   "has_password_form": true
+  },
+  {
+   "step": "authorize_wrong_password",
+   "status": 401
+  },
+  {
+   "step": "authorize_owner_password",
+   "status": 302,
+   "redirect_host": "127.0.0.1:53682",
+   "has_code": true
+  },
+  {
+   "step": "token",
+   "status": 200,
+   "token_type": "bearer",
+   "expires_in": 3600,
+   "has_refresh": true,
+   "scope": "devspace"
+  },
+  {
+   "step": "mcp_initialize",
+   "status": 200,
+   "ms": 4,
+   "server": {
+    "name": "devspace",
+    "title": "DevSpace",
+    "version": "1.1.1",
+    "description": "Coding tools for project workspaces. Open each project or worktree once, then reuse its workspace_id."
+   },
+   "protocol": "2025-06-18"
+  },
+  {
+   "step": "mcp_tools_list",
+   "status": 200,
+   "ms": 7,
+   "count": 6,
+   "names": [
+    "open_workspace",
+    "read",
+    "write",
+    "edit",
+    "bash",
+    "show_changes"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "open_workspace",
+   "description": "Start work in a project directory or isolated worktree when no usable workspace_id exists for it. During continued work, reuse the existing workspace_id instead of calling this tool again. By default this uses the actual checkout; set mode=\"worktree\" for isolated or parallel work.",
+   "input": [
+    "path",
+    "mode",
+    "base_ref"
+   ],
+   "annotations": {
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "read",
+   "description": "Read all or part of a file in a workspace. Use this tool to inspect relevant AGENTS.md or CLAUDE.md files listed by open_workspace before working in nested directories. If available skills were returned and a task matches one, read the returned skill path before proceeding.",
+   "input": [
+    "workspace_id",
+    "path",
+    "offset",
+    "limit"
+   ],
+   "annotations": {
+    "readOnlyHint": true
+   }
+  },
+  {
+   "name": "write",
+   "description": "Create or completely overwrite a file in a workspace.",
+   "input": [
+    "workspace_id",
+    "path",
+    "content"
+   ],
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "edit",
+   "description": "Edit one file in a workspace by replacing exact text blocks. Each old_text must match a unique, non-overlapping region of the original file.",
+   "input": [
+    "workspace_id",
+    "path",
+    "edits"
+   ],
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": false
+   }
+  },
+  {
+   "name": "bash",
+   "description": "Run a shell command in a workspace with the user's local permissions.",
+   "input": [
+    "workspace_id",
+    "command",
+    "working_directory",
+    "timeout"
+   ],
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": false,
+    "openWorldHint": true
+   }
+  },
+  {
+   "name": "show_changes",
+   "description": "Show the changes made in this turn for an open workspace. Call this once after the final related file change and before your final response so the user can review the combined diff. Do not call it after each individual file change.",
+   "input": [
+    "workspace_id"
+   ],
+   "annotations": {
+    "readOnlyHint": true
+   }
+  }
+ ],
+ "open_workspace": {
+  "status": 200,
+  "ms": 2373,
+  "isError": false,
+  "out_chars": 5340,
+  "out_lines": 7,
+  "summary": "returns workspace id, root, mode, loaded instruction file paths (1: ~/.codex/AGENTS.md), 251 local skill names, 3 subagent providers; skill names redacted here"
+ },
+ "calls": [
+  {
+   "step": "call_read",
+   "status": 200,
+   "ms": 17,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "path": "calc.py"
+   },
+   "out": "def add(a,b):\n    return a+b\n"
+  },
+  {
+   "step": "call_read",
+   "status": 200,
+   "ms": 13,
+   "isError": true,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "path": "../poc.mjs"
+   },
+   "out": "Path is outside allowed roots: C:\\Users\\user\\AppData\\Local\\Temp\\dsx\\poc.mjs"
+  },
+  {
+   "step": "call_read",
+   "status": 200,
+   "ms": 24,
+   "isError": true,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "path": "C:/Users/user/AppData/Local/Temp/dsx/poc.mjs"
+   },
+   "out": "Path is outside allowed roots: C:\\Users\\user\\AppData\\Local\\Temp\\dsx\\poc.mjs"
+  },
+  {
+   "step": "call_bash",
+   "status": 200,
+   "ms": 602,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "command": "python test_calc.py"
+   },
+   "out": "ok\r\n"
+  },
+  {
+   "step": "call_edit",
+   "status": 200,
+   "ms": 17,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "path": "calc.py",
+    "edits": [
+     {
+      "old_text": "def add(a,b):\n    return a+b",
+      "new_text": "def add(a,b):\n    return a+b\n\ndef mul(a,b):\n    return a*b"
+     }
+    ]
+   },
+   "out": "Edited calc.py (+3 -0)."
+  },
+  {
+   "step": "call_write",
+   "status": 200,
+   "ms": 12,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "path": "test_mul.py",
+    "content": "from calc import mul\nassert mul(3,4)==12\nprint('mul ok')\n"
+   },
+   "out": "Successfully wrote 57 bytes to C:\\Users\\user\\AppData\\Local\\Temp\\dsx\\proj\\test_mul.py"
+  },
+  {
+   "step": "call_bash",
+   "status": 200,
+   "ms": 2546,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "command": "python test_calc.py && python test_mul.py"
+   },
+   "out": "ok\r\nmul ok\r\n"
+  },
+  {
+   "step": "call_bash",
+   "status": 200,
+   "ms": 503,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>",
+    "command": "cat ../poc.mjs | head -c 40; echo; whoami"
+   },
+   "out": "// DevSpace 本機 MCP 往返：DCR → \nuser\n"
+  },
+  {
+   "step": "call_show_changes",
+   "status": 200,
+   "ms": 709,
+   "isError": false,
+   "args": {
+    "workspace_id": "<WORKSPACE_ID>"
+   },
+   "out": "Changed 3 files (+6 -0)."
+  }
+ ],
+ "skill_dir_exception": [
+  {
+   "case": "read ~/.agents/skills/<skill>/SKILL.md (outside root, advertised skill dir)",
+   "ms": 15,
+   "isError": false,
+   "out": "<skill file content, redacted>"
+  },
+  {
+   "case": "read ~/.gitconfig (outside root, not a skill dir)",
+   "ms": 11,
+   "isError": true,
+   "out": "Path is outside allowed roots: ~\\.gitconfig"
+  }
+ ]
+}

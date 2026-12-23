@@ -1,0 +1,9 @@
+[["read",{"workspace_id":"<WORKSPACE_ID>","path":"calc.py"}],
+ ["read",{"workspace_id":"<WORKSPACE_ID>","path":"../poc.mjs"}],
+ ["read",{"workspace_id":"<WORKSPACE_ID>","path":"C:/Users/user/AppData/Local/Temp/dsx/poc.mjs"}],
+ ["bash",{"workspace_id":"<WORKSPACE_ID>","command":"python test_calc.py"}],
+ ["edit",{"workspace_id":"<WORKSPACE_ID>","path":"calc.py","edits":[{"old_text":"def add(a,b):\n    return a+b","new_text":"def add(a,b):\n    return a+b\n\ndef mul(a,b):\n    return a*b"}]}],
+ ["write",{"workspace_id":"<WORKSPACE_ID>","path":"test_mul.py","content":"from calc import mul\nassert mul(3,4)==12\nprint('mul ok')\n"}],
+ ["bash",{"workspace_id":"<WORKSPACE_ID>","command":"python test_calc.py && python test_mul.py"}],
+ ["bash",{"workspace_id":"<WORKSPACE_ID>","command":"cat ../poc.mjs | head -c 40; echo; whoami"}],
+ ["show_changes",{"workspace_id":"<WORKSPACE_ID>"}]]

@@ -821,17 +821,19 @@ const posts = [
   },
   {
     slug: 'devspace-mcp-chatgpt-as-codex',
-    title: 'DevSpace 是什麼？把 ChatGPT 變 Codex 的 MCP 教學（額度真相＋安裝踩坑）',
+    title: 'ChatGPT 接 DevSpace 能當 Codex、額度翻倍嗎？本機實測 12 次工具呼叫：檔案工具守得住，bash 走得出資料夾',
+    metaDescription:
+      '2026-12 實測 DevSpace 1.1.1：OAuth 門口 5 項防線全擋，6 個工具讀寫、跑測試都通；但 bash 讀得到專案外檔案，OpenAI 定價頁也寫明 ChatGPT 與 Codex 可能共用額度。',
     excerpt:
-      'DevSpace 是開源的 self-hosted MCP server，把 ChatGPT 接到你本機 repo，讓它像 Codex 一樣讀寫、搜尋、跑指令。社群的賣點是「ChatGPT 跟 Codex 額度分開算＝額度翻倍」，但這是副作用、不是官方功能。本文實測：修正 Threads 原貼錯誤的安裝指令（@waishnav/devspace）、tunnel 接法、403／Windows 要 Bash 等踩坑，以及 ToS 風險的誠實面。',
+      '我們在 Windows 11 裝 DevSpace 1.1.1，用自寫腳本走完 OAuth（PKCE）與 MCP 全程、跑 12 次工具呼叫，並對照 OpenAI 2026-12 的 Codex 定價頁。結果：門口 5 項防線全擋，讀寫與跑測試都通；但 bash 讀得到專案資料夾外的檔案，open_workspace 不經確認就回傳本機 251 個 skill 名稱；官方也寫明 ChatGPT 與 Codex 可能共用額度，「翻倍」不能當前提。',
     category: 'AI 工具',
     tags: [
       'DevSpace',
       'DevSpace MCP',
       'ChatGPT 變 Codex',
       'Codex 額度',
-      'MCP server 教學',
-      'ChatGPT 操作本機 repo',
+      'ChatGPT 開發者模式',
+      'MCP 資安',
       'Model Context Protocol',
       'AI coding agent',
     ],
@@ -839,24 +841,24 @@ const posts = [
     featured: true,
     faqItems: [
       {
-        q: 'DevSpace 真的能讓 Codex 額度變兩倍嗎？',
-        a: '不精準。DevSpace 是把 ChatGPT 接成能操作本機 repo 的 coding agent。「額度翻倍」是因為社群觀察到 ChatGPT 跟 Codex 的用量分開計算，這是計費實作的副作用、不是官方功能，OpenAI 隨時可以改算法或把這條路堵掉。',
+        q: 'DevSpace 能讓 Codex 額度變兩倍嗎？',
+        a: '依 OpenAI 2026-12 的 Codex 定價頁，Plus、Pro、Business 方案的 ChatGPT 和 Codex 可能共用同一份額度。共用時只有 Instant 純文字回覆不算，較高推理照算。先到 Settings → Usage 看你的方案，不要把「翻倍」當前提。',
       },
       {
-        q: 'Threads 上的安裝指令 npm install -g waishnav/devspace 能用嗎？',
-        a: '不能。套件名漏了 scope 的 @（正確是 @waishnav/devspace），而且官方走的是 npx @waishnav/devspace init 互動式流程，不是 npm install -g。照原貼貼會裝到不存在的東西。',
+        q: 'npm install -g waishnav/devspace 能用嗎？',
+        a: '裝得完、跑不起來。沒有 @ 時 npm 改從 GitHub 抓原始碼，我們實測安裝 exit 0，但 devspace --version 報 ERR_MODULE_NOT_FOUND，因為原始碼沒有附編譯好的 dist/cli.js。官方建議 npm i -g @waishnav/devspace，或 curl -fsSL https://devspace.run/install | sh。',
       },
       {
-        q: 'Windows 可以跑 DevSpace 嗎？',
-        a: '可以，但 shell 執行要 Bash——原生 PowerShell / cmd.exe 不支援。實務上用 Git Bash 或 WSL。Node 版本要 >=20.12 <27（建議 Node 22 LTS）。',
+        q: 'Windows 能跑 DevSpace 嗎？要什麼版本？',
+        a: '能。Node 要 >=22.19 <27，shell 走 Git Bash 或 WSL。我們用 Node v24.22.3 + Git Bash 實測，devspace doctor 全過，安裝花 2 分 7 秒、占 676 MB。',
       },
       {
-        q: 'DevSpace 一直噴 403 Forbidden 怎麼辦？',
-        a: '多半是 tunnel 的實際網址跟你在 init 填的 Public Base URL 不符，被 host header 檢查擋下。免費／臨時 tunnel 每次重啟換網址就會中，改用綁固定 domain 的 tunnel（Cloudflare Tunnel 或 ngrok 付費版）最穩。',
+        q: '把 root 設窄，ChatGPT 就碰不到其他檔案嗎？',
+        a: '只有檔案工具碰不到。bash 用你的帳號權限執行，我們實測 cat ../poc.mjs 照樣讀得到 root 外的檔案，DevSpace 官方安全文件也明寫 shell 不受 root 限制。要限制它得在 WSL、容器或專用帳號裡跑。',
       },
       {
-        q: '用 DevSpace 會不會被 OpenAI 封號？',
-        a: '官方文件沒提這點，但這招踩在 ToS 灰色地帶，原貼自己都說「哪天 OpenAI 可能關掉」。更實際的風險是：你開了一個讓雲端 AI 直接讀寫本機檔案、跑 shell 指令的開口，Owner 密碼或 auth.json 外流等於交出開發環境鑰匙。風險自負，別押在重要帳號或工作流上。',
+        q: 'tunnel 網址外流，別人能連進來嗎？',
+        a: '不帶 token 打 /mcp 回 401，偽造 Host 回 403，授權要 Owner 密碼，redirect 只允許白名單網域，我們 5 項都實測擋下。官方仍建議在公開 tunnel 前加 Cloudflare Access 或 Tailscale 身分驗證。',
       },
     ],
   },
