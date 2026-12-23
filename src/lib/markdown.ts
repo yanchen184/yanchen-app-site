@@ -87,6 +87,10 @@ const slugify = (text: string): string =>
 /** 正文的 `# ` 一級標題降成 `## `：頁面標題已是唯一的 h1。 */
 const demoteH1 = (line: string): string => line.replace(/^# (?=\S)/, '## ');
 
+/** 社群平台外連加 nofollow（研究起點／來源段落引用的創作者貼文）。 */
+const SOCIAL_HOST =
+  /^https?:\/\/(?:[\w-]+\.)*(?:threads\.(?:net|com)|instagram\.com|facebook\.com|x\.com|twitter\.com|tiktok\.com|youtube\.com|youtu\.be)(?:[/:?#]|$)/i;
+
 /** 拆出 `標題 {#自訂錨點}` 的自訂 id；沒寫就回傳 undefined。 */
 const splitHeadingId = (raw: string): { text: string; id?: string } => {
   const m = /^(.*?)\s*\{#([^}\s]+)\}\s*$/.exec(raw);
@@ -412,7 +416,10 @@ export function renderMarkdown(source: string): RenderedMarkdown {
     })
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text: string, url: string) => {
       const external = /^https?:\/\//.test(url);
-      const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      const social = external && SOCIAL_HOST.test(url);
+      const rel = external
+        ? ` target="_blank" rel="${social ? 'nofollow ' : ''}noopener noreferrer"`
+        : '';
       return `<a href="${url}"${rel}>${text}</a>`;
     })
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
