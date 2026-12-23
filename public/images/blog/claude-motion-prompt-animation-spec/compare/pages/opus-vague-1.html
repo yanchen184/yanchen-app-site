@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>梅窗｜青梅・烏梅手搖飲</title>
+<meta name="description" content="梅窗，專賣青梅與烏梅系列手搖飲的台式茶行。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=WDXL+Lubrifont+TC&display=swap" rel="stylesheet">
+<style>
+:root{
+  --plum:#4a1f3d;
+  --plum-soft:#6f4561;
+  --green:#9bc53d;
+  --leaf:#dce9b4;
+  --rice:#faf6ea;
+  --paper:#fffdf5;
+  --display:"WDXL Lubrifont TC","Noto Serif TC","PMingLiU",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --pad:clamp(1.25rem,5vw,5rem);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--rice);color:var(--plum);font-family:var(--body);font-size:1rem;line-height:1.8;overflow-x:hidden}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.defs{position:absolute;width:0;height:0}
+
+/* 頁首 */
+header{display:flex;align-items:center;justify-content:space-between;padding:1rem var(--pad)}
+.logo{display:flex;align-items:center;gap:.55rem;font-family:var(--display);font-size:1.9rem;line-height:1;text-decoration:none}
+.logo svg{width:2.2rem;height:2.2rem}
+nav{display:flex;gap:clamp(.25rem,2vw,1.25rem)}
+nav a{padding:.6rem .7rem;text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a:hover{border-color:var(--green)}
+
+/* 主視覺 */
+.hero{display:grid;grid-template-columns:1fr;gap:2rem;align-items:center;padding:1rem var(--pad) 4rem}
+.hero h1{font-size:clamp(5rem,12vw,10.5rem);line-height:1;letter-spacing:-.01em}
+.hero h1 span{display:block}
+.hero h1 span+span{margin-left:.55em}
+.lead{max-width:24em;margin-top:1.75rem;font-size:1.125rem}
+.actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.75rem}
+.btn{display:inline-block;font:700 1rem/1 var(--body);padding:1.05rem 1.6rem;border:2px solid var(--plum);border-radius:4px;background:transparent;color:var(--plum);text-decoration:none;cursor:pointer;transition:background .2s,color .2s}
+.btn.main{background:var(--green)}
+.btn:hover{background:var(--plum);color:var(--rice)}
+.btn[hidden]{display:none}
+.window{display:block;width:100%;max-width:640px;margin-inline:auto}
+.window text{font-family:var(--display)}
+
+/* 菜單 */
+.menu{background:var(--plum);color:var(--rice);padding:clamp(3.5rem,8vw,6.5rem) var(--pad)}
+.menu-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:.75rem 3rem;margin-bottom:2.25rem}
+h2{font-size:clamp(2.6rem,5.5vw,4.5rem)}
+.menu-head p{max-width:26em}
+.cards{display:grid;grid-template-columns:1fr;gap:12px;list-style:none;padding:0}
+.card{display:grid;grid-template-columns:38% 1fr;background:var(--paper);color:var(--plum);border-radius:4px;overflow:hidden}
+.pane{display:grid;place-items:end center;padding:1.25rem 1rem 0;background:var(--tint);overflow:hidden}
+.pane svg{display:block;width:min(100%,150px);height:auto}
+.info{display:flex;flex-direction:column;padding:1.25rem}
+.info h3{font-size:1.75rem}
+.info p{margin:.5rem 0 1rem;font-size:.95rem;line-height:1.7}
+.foot{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.7rem;border-top:2px dotted var(--plum)}
+.foot small{font-size:.875rem;color:var(--plum-soft)}
+.price{font-family:var(--display);font-size:1.9rem;line-height:1;white-space:nowrap}
+
+/* 門市 */
+.store{padding:clamp(3.5rem,8vw,6.5rem) var(--pad)}
+.shop{max-width:1120px;margin-inline:auto}
+.awning{display:flex;margin-inline:-10px}
+.awning i{flex:1;height:clamp(70px,10vw,120px);background:var(--green);border-radius:0 0 999px 999px;transform-origin:top}
+.awning i:nth-child(even){background:var(--plum)}
+.front{display:grid;gap:2rem;padding:clamp(2rem,5vw,4rem) clamp(1.25rem,5vw,4rem);margin-top:-30px;padding-top:calc(30px + clamp(2rem,5vw,4rem));background:var(--paper);border:3px solid var(--plum);border-top:0}
+.awning{position:relative;z-index:1}
+.front h2+p{margin-top:1rem;max-width:20em}
+dl{display:grid;grid-template-columns:auto 1fr;gap:0 1.5rem}
+dt,dd{padding:.85rem 0;border-bottom:2px dotted var(--plum)}
+dt{font-weight:700}
+dd a{display:inline-block;text-decoration-color:var(--green);text-decoration-thickness:3px;text-underline-offset:4px}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding:1.5rem var(--pad);border-top:3px solid var(--plum);font-size:.9rem}
+
+@media (max-width:899px){.awning i:nth-child(n+8){display:none}}
+@media (min-width:700px){
+  .cards{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){
+  .hero{grid-template-columns:1fr 1.05fr;min-height:calc(100svh - 80px);padding-bottom:2.5rem}
+  .window{max-height:calc(100svh - 120px);min-height:460px}
+  .front{grid-template-columns:1fr 1.2fr;gap:4rem}
+}
+@media (min-width:1100px){
+  .cards{grid-template-columns:repeat(4,1fr)}
+  .card{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .pane{padding-top:2rem}
+  .pane svg{width:160px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <defs>
+    <symbol id="blossom" viewBox="0 0 60 60">
+      <g fill="var(--petal,#fffdf5)" stroke="#4a1f3d" stroke-width="2">
+        <circle cx="30" cy="17" r="11"/><circle cx="42.4" cy="26" r="11"/><circle cx="37.6" cy="40.5" r="11"/><circle cx="22.4" cy="40.5" r="11"/><circle cx="17.6" cy="26" r="11"/>
+      </g>
+      <circle cx="30" cy="30" r="9" fill="var(--petal,#fffdf5)"/>
+      <circle cx="30" cy="30" r="4.5" fill="#4a1f3d"/>
+    </symbol>
+    <clipPath id="miniClip"><path d="M32 62H168L151 270Q150 280 140 280H60Q50 280 49 270Z"/></clipPath>
+    <symbol id="cupMini" viewBox="0 0 200 284">
+      <path d="M122 4 108 62" stroke="#4a1f3d" stroke-width="11" stroke-linecap="round"/>
+      <g clip-path="url(#miniClip)">
+        <rect x="20" y="50" width="160" height="240" fill="#fffdf5"/>
+        <rect x="20" y="88" width="160" height="200" fill="var(--top)"/>
+        <path d="M20 190Q45 176 70 190T120 190T170 190T220 190V290H20Z" fill="var(--low)"/>
+        <g fill="#fffdf5" opacity=".55">
+          <rect x="54" y="96" width="32" height="32" rx="6" transform="rotate(-14 70 112)"/>
+          <rect x="102" y="104" width="32" height="32" rx="6" transform="rotate(18 118 120)"/>
+          <rect x="70" y="140" width="30" height="30" rx="6" transform="rotate(8 85 155)"/>
+        </g>
+        <circle cx="82" cy="250" r="21" fill="var(--fruit)" stroke="#4a1f3d" stroke-width="3"/>
+        <circle cx="121" cy="254" r="18" fill="var(--fruit)" stroke="#4a1f3d" stroke-width="3"/>
+      </g>
+      <path d="M32 62H168L151 270Q150 280 140 280H60Q50 280 49 270Z" fill="none" stroke="#4a1f3d" stroke-width="5"/>
+      <rect x="24" y="54" width="152" height="14" rx="7" fill="#fffdf5" stroke="#4a1f3d" stroke-width="5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <a class="logo" href="#top"><svg aria-hidden="true" style="--petal:#9bc53d"><use href="#blossom"/></svg>梅窗</a>
+  <nav aria-label="主選單"><a href="#menu">菜單</a><a href="#store">門市</a></nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1 aria-label="開窗，有梅。"><span>開窗，</span><span>有梅。</span></h1>
+      <p class="lead rise">青梅清酸，烏梅沉甜。茶現泡、梅慢熬，搖到杯壁結霜，再從窗口遞給你。</p>
+      <div class="actions rise">
+        <a class="btn main" href="#menu">看今天喝什麼</a>
+        <button class="btn" id="shakeBtn" type="button" hidden>搖一搖這杯</button>
+      </div>
+    </div>
+
+    <svg class="window" viewBox="0 0 600 640" role="img" aria-label="復古鐵花窗向兩側拉開，窗台上放著一杯青梅與烏梅分層的手搖飲">
+      <defs>
+        <clipPath id="opening"><rect x="28" y="28" width="544" height="544"/></clipPath>
+        <clipPath id="cupClip"><path d="M195 190H405L378 556Q377 572 361 572H239Q223 572 222 556Z"/></clipPath>
+        <pattern id="grille" x="28" y="28" width="68" height="68" patternUnits="userSpaceOnUse">
+          <g fill="none" stroke="#4a1f3d" stroke-width="2.5">
+            <path d="M0 0H68V68H0ZM0 0 21 21M68 0 47 21M0 68 21 47M68 68 47 47"/>
+            <circle cx="34" cy="24" r="8"/><circle cx="43.5" cy="31" r="8"/><circle cx="40" cy="42" r="8"/><circle cx="28" cy="42" r="8"/><circle cx="24.5" cy="31" r="8"/>
+          </g>
+        </pattern>
+      </defs>
+
+      <rect x="14" y="14" width="572" height="572" rx="6" fill="#4a1f3d"/>
+      <g clip-path="url(#opening)">
+        <rect x="28" y="28" width="544" height="544" fill="#dce9b4"/>
+        <circle cx="205" cy="165" r="78" fill="#fffdf5"/>
+        <path d="M0 430Q130 310 290 410T600 350V600H0Z" fill="#bdd878"/>
+        <path d="M0 500Q180 410 340 485T600 450V600H0Z" fill="#9bc53d"/>
+
+        <g id="branch">
+          <path d="M590 60Q490 80 440 122T330 150M480 90Q455 60 420 58M440 122Q450 165 430 200" fill="none" stroke="#4a1f3d" stroke-width="9" stroke-linecap="round"/>
+          <use href="#blossom" x="392" y="30" width="56" height="56"/>
+          <use href="#blossom" x="418" y="94" width="64" height="64"/>
+          <use href="#blossom" x="352" y="118" width="46" height="46"/>
+          <use href="#blossom" x="408" y="182" width="44" height="44"/>
+        </g>
+        <g fill="#fffdf5" stroke="#4a1f3d" stroke-width="1.5">
+          <ellipse class="petal" cx="440" cy="250" rx="8" ry="5"/>
+          <ellipse class="petal" cx="170" cy="300" rx="7" ry="5"/>
+          <ellipse class="petal" cx="455" cy="390" rx="7" ry="4"/>
+          <ellipse class="petal" cx="145" cy="450" rx="8" ry="5"/>
+        </g>
+
+        <g id="cupIn"><g id="cup">
+          <path d="M340 62 316 190" stroke="#4a1f3d" stroke-width="18" stroke-linecap="round"/>
+          <path d="M340 62 316 190" stroke="#9bc53d" stroke-width="11" stroke-linecap="round"/>
+          <g clip-path="url(#cupClip)">
+            <rect x="180" y="180" width="240" height="400" fill="#fffdf5"/>
+            <g id="liquid">
+              <rect x="180" y="238" width="240" height="420" fill="#c9dd7c"/>
+              <path d="M316 190 268 450" stroke="#9bc53d" stroke-width="12" opacity=".8"/>
+              <path id="wave" d="M180 420Q210 402 240 420T300 420T360 420T420 420T480 420T540 420V680H180Z" fill="#4a1f3d"/>
+            </g>
+            <g fill="#fffdf5" fill-opacity=".62" stroke="#fffdf5" stroke-width="3">
+              <g class="ice"><rect x="222" y="246" width="50" height="50" rx="9" transform="rotate(-13 247 271)"/></g>
+              <g class="ice"><rect x="292" y="254" width="48" height="48" rx="9" transform="rotate(16 316 278)"/></g>
+              <g class="ice"><rect x="345" y="238" width="42" height="42" rx="8" transform="rotate(-8 366 259)"/></g>
+            </g>
+            <g stroke="#4a1f3d" stroke-width="4">
+              <g class="fruit"><circle cx="265" cy="528" r="30" fill="#9bc53d"/><path d="M262 500Q280 520 268 552" fill="none" stroke-width="3"/></g>
+              <g class="fruit"><circle cx="328" cy="534" r="27" fill="#9bc53d"/><path d="M326 509Q312 530 322 556" fill="none" stroke-width="3"/></g>
+            </g>
+            <path d="M214 215 233 500" stroke="#fffdf5" stroke-width="8" stroke-linecap="round" opacity=".6"/>
+          </g>
+          <path d="M195 190H405L378 556Q377 572 361 572H239Q223 572 222 556Z" fill="none" stroke="#4a1f3d" stroke-width="7"/>
+          <rect x="184" y="178" width="232" height="20" rx="10" fill="#fffdf5" stroke="#4a1f3d" stroke-width="7"/>
+          <circle cx="300" cy="396" r="62" fill="#fffdf5" stroke="#4a1f3d" stroke-width="4"/>
+          <circle cx="300" cy="396" r="54" fill="none" stroke="#9bc53d" stroke-width="4"/>
+          <text x="300" y="412" text-anchor="middle" font-size="46" fill="#4a1f3d">梅窗</text>
+        </g></g>
+
+        <g transform="translate(-196)"><g id="panelL">
+          <rect x="28" y="28" width="272" height="544" fill="#fffdf5" fill-opacity=".5"/>
+          <rect x="28" y="28" width="272" height="544" fill="url(#grille)"/>
+          <rect x="33" y="33" width="262" height="534" fill="none" stroke="#4a1f3d" stroke-width="10"/>
+        </g></g>
+        <g transform="translate(196)"><g id="panelR">
+          <rect x="300" y="28" width="272" height="544" fill="#fffdf5" fill-opacity=".5"/>
+          <rect x="300" y="28" width="272" height="544" fill="url(#grille)"/>
+          <rect x="305" y="33" width="262" height="534" fill="none" stroke="#4a1f3d" stroke-width="10"/>
+        </g></g>
+      </g>
+      <rect x="2" y="572" width="596" height="34" rx="4" fill="#fffdf5" stroke="#4a1f3d" stroke-width="4"/>
+      <path d="M26 606H574L560 630H40Z" fill="#4a1f3d"/>
+    </svg>
+  </section>
+
+  <section class="menu" id="menu">
+    <div class="menu-head">
+      <h2>窗口菜單</h2>
+      <p>兩款青梅，兩款烏梅。甜度冰塊都能調，第一次喝，照店裡建議就好。</p>
+    </div>
+    <ul class="cards">
+      <li class="card" style="--tint:#dce9b4;--top:#e3edb0;--low:#c9dd7c;--fruit:#9bc53d">
+        <div class="pane"><svg viewBox="0 0 200 284" aria-hidden="true"><use href="#cupMini"/></svg></div>
+        <div class="info"><h3>青梅綠茶</h3><p>茉莉綠茶打底，加入蜜漬青梅汁，入口微酸，尾韻是花香。</p><div class="foot"><small>建議微糖少冰</small><span class="price">55 元</span></div></div>
+      </li>
+      <li class="card" style="--tint:#e6d3dc;--top:#7d3c60;--low:#4a1f3d;--fruit:#a8607f">
+        <div class="pane"><svg viewBox="0 0 200 284" aria-hidden="true"><use href="#cupMini"/></svg></div>
+        <div class="info"><h3>古早烏梅湯</h3><p>烏梅、山楂、洛神與甘草一起慢熬，煙燻香厚實，酸得沉穩。</p><div class="foot"><small>建議半糖正常冰</small><span class="price">50 元</span></div></div>
+      </li>
+      <li class="card" style="--tint:#c5dd86;--top:#f3f5d8;--low:#9bc53d;--fruit:#c9dd7c">
+        <div class="pane"><svg viewBox="0 0 200 284" aria-hidden="true"><use href="#cupMini"/></svg></div>
+        <div class="info"><h3>青梅氣泡</h3><p>青梅釀兌氣泡水，杯底兩顆脆梅，喝完記得撈起來吃。</p><div class="foot"><small>建議固定甜度</small><span class="price">65 元</span></div></div>
+      </li>
+      <li class="card" style="--tint:#f0dfbd;--top:#c98b45;--low:#5f2a3f;--fruit:#7d3c60">
+        <div class="pane"><svg viewBox="0 0 200 284" aria-hidden="true"><use href="#cupMini"/></svg></div>
+        <div class="info"><h3>烏梅冬瓜</h3><p>冬瓜露的焦糖甜，配上烏梅的酸，是廟口長大的味道。</p><div class="foot"><small>建議少冰</small><span class="price">60 元</span></div></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 門市地址、電話、時間與菜單價格皆為示意，上線前請換成正式資料 -->
+  <section class="store" id="store">
+    <div class="shop">
+      <div class="awning" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="front">
+        <div>
+          <h2>來窗口找我們</h2>
+          <p>看到綠紫相間的遮雨棚就到了。人多的時候先打電話，到了直接拿。</p>
+        </div>
+        <dl>
+          <dt>門市</dt><dd>梅窗本店</dd>
+          <dt>地址</dt><dd>台北市大同區梅窗街 12 號</dd>
+          <dt>電話</dt><dd><a href="tel:+886200000000">02-0000-0000</a></dd>
+          <dt>時間</dt><dd>週二至週日 11:00–21:00<br>週一公休</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><span>© 梅窗茶行</span><span>青梅清酸，烏梅沉甜</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js"></script>
+<script>
+(() => {
+  // Motion 未載入或使用者偏好減少動態時，頁面維持完整的靜態樣貌
+  if (!window.Motion || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const { animate, inView, stagger, hover } = Motion;
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const out = [0.22, 1, 0.36, 1];
+
+  // 開場：拉開花窗、飲料注滿、梅子落杯
+  const slide = { duration: 1.5, delay: 0.35, ease: [0.65, 0, 0.2, 1] };
+  animate('#panelL', { x: [196, 0] }, slide);
+  animate('#panelR', { x: [-196, 0] }, slide);
+  animate('.hero h1 span', { opacity: [0, 1], y: [50, 0] }, { duration: 0.9, delay: stagger(0.18, { startDelay: 0.3 }), ease: out });
+  animate('.rise', { opacity: [0, 1], y: [24, 0] }, { duration: 0.8, delay: stagger(0.12, { startDelay: 0.8 }), ease: out });
+  animate('#liquid', { y: [340, 0] }, { duration: 1.7, delay: 0.9, ease: out });
+  $$('.fruit').forEach((el, i) =>
+    animate(el, { y: [-420, 0] }, { type: 'spring', stiffness: 70, damping: 12, delay: 1.5 + i * 0.18 }));
+
+  // 常態：水波、冰塊浮動、花枝輕晃、落瓣
+  animate('#wave', { x: [0, -120] }, { duration: 5, repeat: Infinity, ease: 'linear' });
+  $$('.ice').forEach((el, i) =>
+    animate(el, { y: [0, 7, 0], rotate: [0, i % 2 ? -4 : 4, 0] }, { duration: 3.4 + i * 0.6, repeat: Infinity, ease: 'easeInOut' }));
+  animate('#branch', { rotate: [0, 1.4, 0] }, { duration: 6, repeat: Infinity, ease: 'easeInOut' });
+  $$('.petal').forEach((el, i) =>
+    animate(el, { x: [50, 10, -20, -70], y: [-160, -50, 60, 180], rotate: [0, 120, 200, 340], opacity: [0, 1, 1, 0] },
+      { duration: 7 + i * 1.3, delay: i * 1.4, repeat: Infinity, ease: 'linear' }));
+
+  // 搖一搖
+  const btn = $('#shakeBtn');
+  let shaking = false;
+  const shake = async () => {
+    if (shaking) return;
+    shaking = true;
+    animate('#wave', { y: [0, -70, 25, -45, 12, 0] }, { duration: 1.5, ease: 'easeInOut' });
+    await animate('#cup', { rotate: [0, -9, 9, -8, 7, -4, 0], y: [0, -26, -12, -28, -14, -6, 0] }, { duration: 1.1, ease: 'easeInOut' });
+    shaking = false;
+  };
+  btn.hidden = false;
+  btn.addEventListener('click', shake);
+  $('#cup').style.cursor = 'pointer';
+  $('#cup').addEventListener('click', shake);
+
+  // 菜單卡：進場與滑過時搖杯
+  const cards = $$('.card');
+  cards.forEach((card, i) => {
+    card.style.opacity = 0;
+    const cup = card.querySelector('.pane svg');
+    inView(card, () => {
+      const delay = (i % 4) * 0.09;
+      animate(card, { opacity: [0, 1], y: [44, 0] }, { duration: 0.75, delay, ease: out });
+      animate(cup, { y: [90, 0] }, { type: 'spring', stiffness: 110, damping: 13, delay: delay + 0.2 });
+    }, { amount: 0.15 });
+    hover(card, () => {
+      animate(cup, { rotate: [0, -8, 7, -5, 3, 0] }, { duration: 0.7, ease: 'easeInOut' });
+    });
+  });
+
+  // 門市：遮雨棚依序放下
+  const flaps = $$('.awning i');
+  flaps.forEach(f => { f.style.transform = 'scaleY(0)'; });
+  inView('.shop', () => {
+    animate(flaps, { scaleY: [0, 1] }, { type: 'spring', stiffness: 130, damping: 12, delay: stagger(0.05) });
+  }, { amount: 0.2 });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+[
+ {
+  "id": "sonnet-vague-1",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "sonnet-spec-1",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "sonnet-stop-1",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "opus-vague-1",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "opus-spec-1",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "opus-stop-1",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "fable-vague-1",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "fable-spec-1",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "fable-stop-1",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "sonnet-vague-2",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "sonnet-spec-2",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "sonnet-stop-2",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "opus-vague-2",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "opus-spec-2",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "opus-stop-2",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "fable-vague-2",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "fable-spec-2",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "fable-stop-2",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "sonnet-vague-3",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "sonnet-spec-3",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "sonnet-stop-3",
+  "model": "sonnet",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "opus-vague-3",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "opus-spec-3",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "opus-stop-3",
+  "model": "opus",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ },
+ {
+  "id": "fable-vague-3",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。"
+ },
+ {
+  "id": "fable-spec-3",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n動效有四種，每一種的\n「誰動、從哪裡來、怎麼動」如下：\n\n1. 進場\n   - 頁面載入時，主視覺的杯子\n     從畫面上方 120px 處掉下來\n   - 用 spring（bounce 約 0.35）落定，\n     同時從 0.8 倍放大到 1 倍\n   - 杯子落地後，副標和按鈕\n     依序從下方 20px 浮上來\n2. 視差\n   - 主視覺周圍放 5 個裝飾物\n     （梅子、葉子、冰塊）\n   - 捲動時用 Motion.scroll 讓它們\n     依各自速度位移，有的往上、有的往下，\n     速度從 -0.6 到 0.5 不等\n   - 杯子本身往上飄並微微縮小\n3. 逐字\n   - 主標題拆成單字，每個字從下方 0.6em、\n     旋轉 -8 度、透明開始\n   - 用 Motion.stagger 間隔 0.04 秒\n     逐字翻上來\n4. 滑入＋按壓\n   - 菜單卡片用 Motion.inView，\n     卡片露出 30% 時才觸發\n   - 單數卡從左邊 80px 滑入、\n     偶數卡從右邊 80px 滑入\n   - 按下卡片（pointer down）立刻縮到 0.96，\n     放開時用 spring 彈回 1\n\n另外：使用者開了 prefers-reduced-motion 時，\n全部改成只有淡入。"
+ },
+ {
+  "id": "fable-stop-3",
+  "model": "fable",
+  "prompt": "做一個單檔 HTML 品牌首頁。品牌叫「梅窗」，賣青梅、烏梅系列手搖飲，深梅紫 #4a1f3d 配青梅綠 #9bc53d、米白底，感覺是清爽、有點復古的台式茶行。頁面要有主視覺杯子（用 SVG 或 CSS 畫）、標語、4 張菜單卡、門市資訊。動畫用 Motion：<script src=\"https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js\"></script>，API 在全域變數 Motion 底下。只輸出一個完整的 HTML，放在 ```html 程式碼區塊裡，不要其他說明。\n\n加一點動畫。所有動畫播完就停，不要 repeat: Infinity，也不要 CSS infinite。"
+ }
+]

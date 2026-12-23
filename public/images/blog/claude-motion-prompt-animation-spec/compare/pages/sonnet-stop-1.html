@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>梅窗｜青梅・烏梅手搖茶行</title>
+<style>
+  :root{
+    --plum:#4a1f3d;
+    --green:#9bc53d;
+    --cream:#f7f2e4;
+    --paper:#fffdf5;
+    --amber:#b9652f;
+    --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+    --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--cream);color:var(--plum);font-family:var(--sans);line-height:1.8;overflow-x:hidden}
+  .wrap{width:min(1100px,100% - 40px);margin:0 auto}
+
+  header{border-bottom:3px double var(--plum)}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:16px 0;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:10px;font:900 1.7rem var(--serif);letter-spacing:.2em}
+  .seal{width:40px;height:40px;display:grid;place-items:center;background:var(--plum);color:var(--cream);border-radius:8px;font-size:1.2rem;letter-spacing:0}
+  nav ul{display:flex;gap:28px;list-style:none}
+  nav a{color:var(--plum);text-decoration:none;font-weight:700;border-bottom:2px solid transparent}
+  nav a:hover,nav a:focus-visible{border-color:var(--green)}
+
+  .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:56px 0 72px}
+  .kicker{display:inline-block;border:2px solid var(--plum);padding:2px 14px;font-size:.85rem;letter-spacing:.3em;background:var(--paper);box-shadow:4px 4px 0 var(--green)}
+  h1{font:900 clamp(2.6rem,6vw,4.6rem)/1.3 var(--serif);margin:24px 0 16px;letter-spacing:.08em}
+  h1 span{display:block}
+  h1 em{font-style:normal;background:linear-gradient(transparent 68%,var(--green) 68%,var(--green) 90%,transparent 90%)}
+  .lead{max-width:26em;font-size:1.08rem}
+  .btns{display:flex;gap:16px;margin-top:30px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:11px 28px;border:2px solid var(--plum);border-radius:40px;text-decoration:none;font-weight:700;color:var(--plum);letter-spacing:.1em}
+  .btn.main{background:var(--plum);color:var(--cream)}
+  .btn:hover{box-shadow:0 4px 0 var(--green)}
+  .art svg{display:block;width:100%;max-width:470px;height:auto;margin:0 auto}
+
+  .band{background:var(--plum);color:var(--cream);text-align:center;padding:14px 20px;font-family:var(--serif);letter-spacing:.35em;border-block:6px solid var(--green)}
+
+  section{padding:80px 0}
+  .title{text-align:center;margin-bottom:44px}
+  .title h2{font:900 2.2rem var(--serif);letter-spacing:.3em;padding-left:.3em}
+  .title p{opacity:.8}
+  .menu{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .card{background:var(--paper);border:2px solid var(--plum);border-radius:120px 120px 14px 14px;padding:26px 20px 22px;text-align:center;box-shadow:6px 6px 0 rgba(74,31,61,.15);display:flex;flex-direction:column}
+  .card svg{width:90px;height:120px;margin:0 auto 12px}
+  .card h3{font:900 1.35rem var(--serif);letter-spacing:.1em}
+  .card p{font-size:.92rem;margin:6px 0 16px;flex:1}
+  .price{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--plum);padding-top:12px;font-weight:700}
+  .tag{background:var(--green);border-radius:20px;padding:0 10px;font-size:.78rem}
+  .price b{font:900 1.4rem var(--serif)}
+
+  .store{background:var(--green)}
+  .store-box{background:var(--paper);border:2px solid var(--plum);outline:6px solid var(--paper);box-shadow:0 0 0 8px var(--plum);display:grid;grid-template-columns:repeat(3,1fr)}
+  .info{padding:32px 28px;text-align:center}
+  .info + .info{border-left:2px dashed var(--plum)}
+  .info h3{font:900 1.25rem var(--serif);letter-spacing:.2em;margin-bottom:8px}
+  .note{text-align:center;margin-top:28px;font-size:.85rem}
+
+  footer{background:var(--plum);color:var(--cream);text-align:center;padding:32px 20px;font-size:.9rem;letter-spacing:.15em}
+
+  @media (max-width:900px){
+    .menu{grid-template-columns:repeat(2,1fr)}
+    .hero{grid-template-columns:1fr;text-align:center}
+    .lead{margin:0 auto}
+    .btns{justify-content:center}
+    .store-box{grid-template-columns:1fr}
+    .info + .info{border-left:0;border-top:2px dashed var(--plum)}
+  }
+  @media (max-width:520px){
+    .menu{grid-template-columns:1fr}
+    nav ul{gap:18px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="wrap">
+    <div class="logo"><span class="seal">梅</span>梅窗</div>
+    <ul>
+      <li><a href="#menu">茶單</a></li>
+      <li><a href="#store">門市</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <span class="kicker intro">台式梅子茶行</span>
+      <h1><span class="intro">窗邊一盞梅</span><span class="intro"><em>日子慢慢回甘</em></span></h1>
+      <p class="lead intro">青梅取其清，烏梅取其厚。古法慢熬、當日現搖，酸得剛好，甜得有分寸。</p>
+      <div class="btns intro">
+        <a class="btn main" href="#menu">看茶單</a>
+        <a class="btn" href="#store">找門市</a>
+      </div>
+    </div>
+
+    <div class="art">
+      <svg viewBox="0 0 440 500" role="img" aria-label="花窗前的一杯青梅冰茶">
+        <defs>
+          <clipPath id="cupClip"><path d="M137 170H303L282 440Q281 452 268 452H172Q159 452 158 440Z"/></clipPath>
+          <clipPath id="winClip"><circle cx="220" cy="246" r="195"/></clipPath>
+          <g id="flower">
+            <g fill="#fffdf5" stroke="#4a1f3d" stroke-width="2">
+              <circle cy="-13" r="11"/><circle cx="12.4" cy="-4" r="11"/><circle cx="7.6" cy="10.5" r="11"/><circle cx="-7.6" cy="10.5" r="11"/><circle cx="-12.4" cy="-4" r="11"/>
+            </g>
+            <circle r="6" fill="#9bc53d"/>
+          </g>
+        </defs>
+
+        <circle cx="220" cy="246" r="195" fill="#e7efca"/>
+        <g clip-path="url(#winClip)" stroke="#4a1f3d" stroke-width="3" opacity=".18" fill="none">
+          <path d="M80 0V500M150 0V500M290 0V500M360 0V500M0 106H440M0 176H440M0 316H440M0 386H440"/>
+          <rect x="150" y="176" width="140" height="140" transform="rotate(45 220 246)"/>
+        </g>
+        <circle cx="220" cy="246" r="195" fill="none" stroke="#4a1f3d" stroke-width="10"/>
+        <circle cx="220" cy="246" r="207" fill="none" stroke="#4a1f3d" stroke-width="2"/>
+
+        <ellipse cx="220" cy="458" rx="118" ry="12" fill="#4a1f3d" opacity=".18"/>
+
+        <g id="straw">
+          <path d="M262 45L229 350" stroke="#4a1f3d" stroke-width="17" stroke-linecap="round"/>
+          <path d="M262 45L229 350" stroke="#9bc53d" stroke-width="5" stroke-dasharray="14 14"/>
+        </g>
+
+        <path d="M137 170H303L282 440Q281 452 268 452H172Q159 452 158 440Z" fill="#fffdf5" opacity=".55"/>
+        <g clip-path="url(#cupClip)">
+          <g id="liquid">
+            <path d="M120 210Q170 196 220 210T320 210V470H120Z" fill="#c9dc6a"/>
+            <path d="M120 345Q170 325 220 345T320 340V470H120Z" fill="#8a4a55" opacity=".75"/>
+          </g>
+          <g class="ice"><rect x="160" y="222" width="46" height="46" rx="9" fill="#fff" opacity=".65" transform="rotate(-14 183 245)"/></g>
+          <g class="ice"><rect x="232" y="240" width="42" height="42" rx="9" fill="#fff" opacity=".6" transform="rotate(18 253 261)"/></g>
+          <g class="ice"><rect x="198" y="272" width="38" height="38" rx="8" fill="#fff" opacity=".5" transform="rotate(8 217 291)"/></g>
+          <g class="plum"><circle cx="187" cy="420" r="23" fill="#7f9f2e"/><path d="M187 398Q176 420 187 442" stroke="#e7efca" stroke-width="2" fill="none"/></g>
+          <g class="plum"><circle cx="234" cy="429" r="20" fill="#4a1f3d"/><circle cx="227" cy="422" r="5" fill="#fff" opacity=".3"/></g>
+          <g class="plum"><circle cx="266" cy="405" r="18" fill="#9bc53d"/><circle cx="260" cy="399" r="4" fill="#fff" opacity=".5"/></g>
+        </g>
+        <path d="M137 170H303L282 440Q281 452 268 452H172Q159 452 158 440Z" fill="none" stroke="#4a1f3d" stroke-width="5"/>
+        <path d="M155 192L170 420" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+        <rect x="126" y="152" width="188" height="22" rx="8" fill="#4a1f3d"/>
+
+        <g>
+          <circle cx="220" cy="338" r="40" fill="#f7f2e4" stroke="#4a1f3d" stroke-width="3"/>
+          <circle cx="220" cy="338" r="33" fill="none" stroke="#4a1f3d" stroke-width="1"/>
+          <text x="220" y="334" text-anchor="middle" font-size="24" font-weight="900" fill="#4a1f3d" font-family="serif">梅</text>
+          <text x="220" y="361" text-anchor="middle" font-size="24" font-weight="900" fill="#4a1f3d" font-family="serif">窗</text>
+        </g>
+
+        <path d="M10 92Q75 105 120 62M62 96Q70 125 95 138" stroke="#4a1f3d" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g class="bloom"><use href="#flower" transform="translate(62 94)"/></g>
+        <g class="bloom"><use href="#flower" transform="translate(118 62) scale(.8)"/></g>
+        <g class="bloom"><use href="#flower" transform="translate(95 140) scale(.65)"/></g>
+        <g class="bloom"><use href="#flower" transform="translate(392 376) scale(1.1)"/></g>
+        <g class="bloom"><use href="#flower" transform="translate(360 420) scale(.7)"/></g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="band">青梅清爽・烏梅回甘・現點現搖</div>
+
+  <section id="menu">
+    <div class="wrap">
+      <div class="title reveal">
+        <h2>本店茶單</h2>
+        <p>四款招牌，皆可調整甜度與冰量</p>
+      </div>
+      <div class="menu">
+        <article class="card">
+          <svg viewBox="0 0 90 120" aria-hidden="true"><path d="M18 28H72L65 112H25Z" fill="#fffdf5"/><path d="M21 50H69L65 112H25Z" fill="#c9dc6a"/><path d="M18 28H72L65 112H25Z" fill="none" stroke="#4a1f3d" stroke-width="3"/><path d="M54 4L46 80" stroke="#4a1f3d" stroke-width="6"/><rect x="13" y="22" width="64" height="9" rx="3" fill="#4a1f3d"/><circle cx="43" cy="96" r="10" fill="#7f9f2e"/></svg>
+          <h3>窗前青梅</h3>
+          <p>整顆脆梅配冷泡綠茶，清亮爽口。</p>
+          <div class="price"><span class="tag">招牌</span><b>$55</b></div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 90 120" aria-hidden="true"><path d="M18 28H72L65 112H25Z" fill="#fffdf5"/><path d="M21 50H69L65 112H25Z" fill="#6d2f45"/><path d="M18 28H72L65 112H25Z" fill="none" stroke="#4a1f3d" stroke-width="3"/><path d="M54 4L46 80" stroke="#9bc53d" stroke-width="6"/><rect x="13" y="22" width="64" height="9" rx="3" fill="#4a1f3d"/><circle cx="43" cy="96" r="10" fill="#2f1227"/></svg>
+          <h3>古早烏梅汁</h3>
+          <p>烏梅、山楂、洛神與甘草慢火熬煮。</p>
+          <div class="price"><span class="tag">古法</span><b>$50</b></div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 90 120" aria-hidden="true"><path d="M18 28H72L65 112H25Z" fill="#fffdf5"/><path d="M21 50H69L65 112H25Z" fill="#dda34a"/><path d="M18 28H72L65 112H25Z" fill="none" stroke="#4a1f3d" stroke-width="3"/><path d="M54 4L46 80" stroke="#4a1f3d" stroke-width="6"/><rect x="13" y="22" width="64" height="9" rx="3" fill="#4a1f3d"/><circle cx="35" cy="96" r="8" fill="#9bc53d"/><circle cx="53" cy="98" r="8" fill="#4a1f3d"/></svg>
+          <h3>雙梅烏龍</h3>
+          <p>青梅與烏梅合搖焙香烏龍，尾韻厚實。</p>
+          <div class="price"><span class="tag">人氣</span><b>$60</b></div>
+        </article>
+        <article class="card">
+          <svg viewBox="0 0 90 120" aria-hidden="true"><path d="M18 28H72L65 112H25Z" fill="#fffdf5"/><path d="M21 50H69L65 112H25Z" fill="#e4eeb0"/><path d="M18 28H72L65 112H25Z" fill="none" stroke="#4a1f3d" stroke-width="3"/><path d="M54 4L46 80" stroke="#9bc53d" stroke-width="6"/><rect x="13" y="22" width="64" height="9" rx="3" fill="#4a1f3d"/><g fill="#4a1f3d"><circle cx="34" cy="102" r="6"/><circle cx="47" cy="103" r="6"/><circle cx="59" cy="101" r="5"/><circle cx="41" cy="92" r="5"/></g></svg>
+          <h3>梅子氣泡凍飲</h3>
+          <p>青梅氣泡水加手作梅凍，沁涼有嚼感。</p>
+          <div class="price"><span class="tag">季節</span><b>$65</b></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="store" class="store">
+    <div class="wrap">
+      <div class="title reveal">
+        <h2>門市資訊</h2>
+        <p>路過就進來坐坐，喝一盞再走</p>
+      </div>
+      <div class="store-box reveal">
+        <div class="info">
+          <h3>地址</h3>
+          <p>台南市中西區<br>梅窗巷 12 號</p>
+        </div>
+        <div class="info">
+          <h3>營業時間</h3>
+          <p>週二至週日 11:00–20:30<br>週一公休</p>
+        </div>
+        <div class="info">
+          <h3>訂飲專線</h3>
+          <p>(06) 000-0000<br>滿 10 杯可外送</p>
+        </div>
+      </div>
+      <p class="note">門市與價格資訊為版面示意</p>
+    </div>
+  </section>
+</main>
+
+<footer>梅窗茶行 ｜ 一窗梅影，一盞清涼</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/motion@14.9.0/dist/motion.js"></script>
+<script>
+(function () {
+  if (!window.Motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const { animate, stagger, inView, hover } = window.Motion;
+  const all = s => document.querySelectorAll(s);
+  const ease = [0.22, 1, 0.36, 1];
+
+  animate(all(".intro"), { opacity: [0, 1], y: [28, 0] }, { duration: 0.7, delay: stagger(0.12), ease });
+
+  animate("#liquid", { y: [260, 0] }, { duration: 1.5, delay: 0.3, ease });
+  animate("#straw", { opacity: [0, 1], y: [-70, 0] }, { duration: 0.7, delay: 1.3, ease });
+  animate(all(".ice"), { opacity: [0, 1], y: [-150, 0] }, { duration: 0.9, delay: stagger(0.15, { startDelay: 0.9 }), ease: [0.34, 1.4, 0.64, 1] });
+  animate(all(".plum"), { opacity: [0, 1], y: [-220, 0] }, { duration: 0.9, delay: stagger(0.18, { startDelay: 1.1 }), ease: [0.34, 1.3, 0.64, 1] });
+  animate(all(".bloom"), { opacity: [0, 1], scale: [0, 1], rotate: [-90, 0] }, { duration: 0.8, delay: stagger(0.14, { startDelay: 1.5 }), ease: [0.34, 1.56, 0.64, 1] });
+
+  function reveal(el, delay) {
+    el.style.opacity = 0;
+    inView(el, () => {
+      animate(el, { opacity: [0, 1], y: [40, 0] }, { duration: 0.7, delay, ease });
+    }, { amount: 0.2 });
+  }
+  all(".reveal").forEach(el => reveal(el, 0));
+  all(".card").forEach((el, i) => reveal(el, i * 0.1));
+
+  if (hover) {
+    hover(".card", card => {
+      animate(card, { y: -10 }, { duration: 0.25 });
+      return () => animate(card, { y: 0 }, { duration: 0.25 });
+    });
+  }
+})();
+</script>
+</body>
+</html>
