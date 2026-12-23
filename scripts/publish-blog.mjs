@@ -6902,30 +6902,31 @@ const posts = [
   },
   {
     slug: 'claude-code-skill-not-triggering-description-budget',
-    title: 'Claude Code skill 叫不到？實測 6 個版本：description 被清單預算拿掉，只剩名字',
+    title: 'Claude Code skill 為什麼叫不到？實測清單預算 30,000 字，第 111 個 skill 起 description 被截短',
     metaDescription:
-      'Claude Code skill 沒被觸發的實測：同一個 skill 改名稱、description 與清單預算跑 6 版，form-helper 寫滿官方觸發詞仍 0/12，調高 SLASH_COMMAND_TOOL_CHAR_BUDGET 後 12/12。附檢查與修法。',
+      'Claude Code 2.1.351 實測：skill 清單預算固定 30,000 字，haiku、sonnet、opus 都一樣，第 111 個自訂 skill 起超過。description 被拿掉時 form-helper 觸發 0/12、facility-booking-form 12/12。附估算工具。',
     excerpt:
-      '照官方建議把 description 寫好，skill 還是可能叫不到。我在裝了兩百多個 skill 的 Claude Code 測同一個借用單 skill 的 6 個版本：取名 form-helper 時 description 寫再好都是 0/12，因為清單超出預算時，最少被叫的 skill 會先被拿掉 description，新 skill 只剩名字。調高預算或被叫過之後都變成 12/12。',
+      '我們建 0 到 300 個合成 skill 讀 debug log，量出 Claude Code 清單預算固定 30,000 字、第 111 個自訂 skill 起超過；再用 10 句測 6 個版本：description 被拿掉時 form-helper 0/12、facility-booking-form 12/12。',
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'Agent Skills', 'skill-doctor', 'skillOverrides', '觸發測試', 'A/B 測試'],
     publishDate: '2026-11-26',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: '怎麼知道我的 skill 在清單裡有沒有 description？',
-        a: '在專案目錄跑 claude -p「照 skill 清單原文列出某某 skill 那一條，不要改寫」，回來只有名稱就是 description 被拿掉了。/doctor 會估算清單成本，用 --debug 啟動時清單超出預算會在 debug log 留警告。',
+        q: '怎麼知道我的 skill 清單有沒有超過預算？',
+        a: '跑 claude -p --debug-file skills-debug.log --max-turns 1 "reply OK"，再 grep "Skill listing over budget"，有這行就是超過，後面會寫幾個 skill、幾個字。不想打模型可以用本文的 skill-budget-check.py 估算，跟 log 數字逐字一致。',
       },
       {
         q: '清單預算是多少？可以調嗎？',
-        a: '官方文件寫預算是模型 context window 的 1%。可以在 settings 設 skillListingBudgetFraction（例如 0.02 是 2%），或用環境變數 SLASH_COMMAND_TOOL_CHAR_BUDGET 指定固定字數。調高的代價是每一輪都多佔這些 context。',
+        a: '2.1.351 在 -p 模式量到 30,000 字，haiku、sonnet、opus 都一樣。可以在 settings 設 skillListingBudgetFraction（例如 0.02），或用環境變數 SLASH_COMMAND_TOOL_CHAR_BUDGET 指定字數，代價是每一輪多花這些 context。',
       },
       {
         q: '不想調預算，還有什麼辦法？',
-        a: '跑 /skill-doctor 找出從沒用過的 skill，在 skillOverrides 設成 off，或設 name-only 只留名稱。最根本的是名稱直接寫做什麼事，例如 facility-booking-form，description 被拿掉也還叫得到。plugin 的 skill 要從 /plugin 管。',
+        a: '跑 /skill-doctor 找出從沒用過的 skill，在 skillOverrides 設成 off，或設 name-only 只留名稱。名稱直接寫做什麼事，例如 facility-booking-form，description 被拿掉也叫得到。',
       },
       {
-        q: 'skill 很少的人也會遇到嗎？',
-        a: '不會。清單沒超出預算時每個 skill 的 description 都在，官方建議的 description 寫法就夠用。我是因為環境裡有 242 個從沒用過的 skill 才遇到。',
+        q: '裝幾個 skill 會開始超過？',
+        a: '看每條多長。我們的合成 skill 每條 201 字，內建與 plugin 先佔 7,712 字，第 111 個超過。description 越長，門檻越低；先砍最長的幾條最有效。',
       },
     ],
     featured: false,
