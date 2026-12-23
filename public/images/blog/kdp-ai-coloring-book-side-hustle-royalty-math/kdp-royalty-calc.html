@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KDP 平裝版稅試算（Amazon.com，2026-12-23 官方費率）</title>
+<style>
+:root{--fg:#1d1d1f;--mut:#6e6e73;--bg:#fbfbfd;--card:#fff;--line:#e5e5ea;--acc:#0a66c2;--bad:#c0392b;--ok:#1e8449}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--fg);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mut);font-size:.9rem;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+label{display:block;font-size:.85rem;color:var(--mut)}select,input{width:100%;padding:9px 10px;margin-top:4px;font:inherit;border:1px solid var(--line);border-radius:8px;background:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:18px}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi div{border-left:3px solid var(--acc);padding:4px 10px}.kpi b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.8rem;color:var(--mut)}.neg b{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.note{font-size:.82rem;color:var(--mut)}a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>KDP 平裝版稅試算</h1>
+<p class="sub">Amazon.com 市場。費率抄自 KDP 官方說明頁（<a href="https://kdp.amazon.com/en_US/help/topic/G201834330" rel="nofollow">版稅</a>、<a href="https://kdp.amazon.com/en_US/help/topic/G201834340" rel="nofollow">印刷成本</a>），查詢日 2026-12-23。公式：版稅率 × 定價 − 印刷成本。</p>
+
+<div class="grid">
+  <label>內頁墨色／紙張
+    <select id="ink">
+      <option value="bw">黑白・白紙或米色紙</option>
+      <option value="gw">黑白・新聞紙（groundwood）</option>
+      <option value="std">標準彩色（72–600 頁）</option>
+      <option value="prem">高級彩色</option>
+    </select>
+  </label>
+  <label>開本
+    <select id="trim">
+      <option value="large">大開本（寬 &gt; 6.12 或高 &gt; 9 英吋，例如 8.5×11、8.5×8.5）</option>
+      <option value="regular">一般開本（6×9 以內）</option>
+    </select>
+  </label>
+  <label>頁數 <input id="pages" type="number" min="24" max="828" step="2" value="110"></label>
+  <label>定價（USD） <input id="price" type="number" min="0.99" max="250" step="0.01" value="9.99"></label>
+  <label>通路
+    <select id="ch">
+      <option value="amz">Amazon 自家（50% 或 60%）</option>
+      <option value="ed">擴展通路 Expanded Distribution（40%）</option>
+    </select>
+  </label>
+  <label>月收入目標（USD） <input id="goal" type="number" min="0" step="10" value="300"></label>
+</div>
+
+<div class="card">
+  <div class="kpi">
+    <div><b id="o-cost">-</b><span>每本印刷成本</span></div>
+    <div><b id="o-rate">-</b><span>適用版稅率</span></div>
+    <div id="k-roy"><b id="o-roy">-</b><span>每本實拿版稅</span></div>
+    <div><b id="o-min">-</b><span>KDP 允許的最低定價</span></div>
+    <div><b id="o-need">-</b><span>達到月目標要賣幾本／月</span></div>
+  </div>
+  <p class="note" id="o-msg"></p>
+</div>
+
+<div class="card">
+  <strong>同設定下，頁數怎麼影響實拿</strong>
+  <table id="tbl"><thead><tr><th>頁數</th><th>印刷成本</th><th>每本版稅</th><th>最低定價</th></tr></thead><tbody></tbody></table>
+  <p class="note">黑白大開本 24–110 頁印刷費同價 2.84 美元，111 頁起改成 1.00 + 0.017 × 頁數。這個平台區間是 KDP 著色本多停在 86–110 頁的原因之一（我們抓的暢銷榜樣本：20 本自出版裡 16 本 ≤ 110 頁）。</p>
+</div>
+
+<p class="note">只算 Amazon.com。其他市場的 60% 門檻：UK 7.99 GBP、EU 9.99 EUR、CA 13.99 CAD、AU 13.99 AUD、JP 1000 JPY，印刷費各市場不同，請以官方頁為準。不含稅與匯率。來源文章：<a href="https://yanchen.app/blog/kdp-ai-coloring-book-side-hustle-royalty-math/">AI 著色本上架 KDP 實拿多少</a>。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const COST = {
+  bw:   {large:{flatMax:110,flat:2.84,per:0.017}, regular:{flatMax:110,flat:2.30,per:0.012}, minP:24},
+  gw:   {large:{flatMax:112,flat:2.75,per:0.0162},regular:{flatMax:112,flat:2.23,per:0.0114},minP:24},
+  prem: {large:{flatMax:40, flat:4.20,per:0.08},  regular:{flatMax:40, flat:3.60,per:0.065}, minP:24},
+  std:  {large:{flatMax:0,  flat:0,   per:0.0402},regular:{flatMax:0,  flat:0,   per:0.0255},minP:72, maxP:600}
+};
+function printCost(ink, trim, pages){
+  const t = COST[ink][trim];
+  return pages <= t.flatMax ? t.flat : 1.00 + t.per * pages;
+}
+function rate(ch, price){ return ch === 'ed' ? 0.40 : (price >= 9.99 ? 0.60 : 0.50); }
+function minPrice(ch, cost){
+  if (ch === 'ed') return cost / 0.40;
+  const at50 = cost / 0.50;
+  return at50 <= 9.98 ? at50 : Math.max(cost / 0.60, 9.99);
+}
+const usd = v => (v < 0 ? '-' : '') + '$' + Math.abs(v).toFixed(2);
+function render(){
+  const ink = $('ink').value, trim = $('trim').value, ch = $('ch').value;
+  const pages = Math.round(+$('pages').value), price = +$('price').value, goal = +$('goal').value;
+  const lim = COST[ink], maxP = lim.maxP || 828;
+  if (!(pages >= lim.minP && pages <= maxP)) {
+    ['o-cost','o-rate','o-roy','o-min','o-need'].forEach(id => { $(id).textContent = '-'; });
+    $('tbl').tBodies[0].innerHTML = '';
+    $('o-msg').textContent = `這個墨色允許 ${lim.minP}–${maxP} 頁。`;
+    return;
+  }
+  const cost = printCost(ink, trim, pages), r = rate(ch, price), roy = r * price - cost, mp = minPrice(ch, cost);
+  $('o-cost').textContent = usd(cost); $('o-rate').textContent = Math.round(r*100) + '%';
+  $('o-roy').textContent = usd(roy); $('k-roy').classList.toggle('neg', roy <= 0);
+  $('o-min').textContent = usd(Math.ceil(mp*100)/100);
+  $('o-need').textContent = roy > 0 ? Math.ceil(goal / roy) + ' 本' : '賣不了';
+  $('o-msg').textContent = price < mp ? `定價低於最低定價 ${usd(Math.ceil(mp*100)/100)}，KDP 不會讓你上架。` :
+    (ch === 'amz' && price >= 9.49 && price < 9.99 ? '定價差一點到 9.99：跨過去版稅率從 50% 跳到 60%。' : '');
+  const rows = [lim.minP, 50, 88, 110, 112, 150, 206, 300].filter(p => p >= lim.minP && p <= maxP);
+  $('tbl').tBodies[0].innerHTML = rows.map(p => {
+    const c = printCost(ink, trim, p);
+    return `<tr><td>${p}</td><td>${usd(c)}</td><td>${usd(r*price - c)}</td><td>${usd(Math.ceil(minPrice(ch,c)*100)/100)}</td></tr>`;
+  }).join('');
+}
+document.querySelectorAll('select,input').forEach(el => el.addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
