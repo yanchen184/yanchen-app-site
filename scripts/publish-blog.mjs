@@ -5598,34 +5598,35 @@ const posts = [
   },
   {
     slug: 'mirofish-swarm-intelligence-minifish-poc',
-    title: 'MiroFish 是什麼？拆解大四生的群體智能預測引擎，我用 122 行 Python 讓 8 個 AI 推演珍奶漲價',
+    title: '群體智能能預測輿論嗎？我們用 MiniFish 回測 50嵐漲價：20 次推演對照 96 則 PTT 真實留言',
     metaDescription:
-      'MiroFish 群體智能預測引擎拆解：GraphRAG 生成人設、OASIS 跑社群模擬、ReportAgent 寫報告。附 122 行 Python 縮小版，8 個 AI 推演珍奶漲價 10 元。',
+      'MiroFish 式群體模擬回測：50嵐 2026-12 北區漲價，MiniFish 推演 20 次對照 PTT 96 則真實留言。群體模擬 TVD 0.29–0.32，輸給直接問一次的 0.19，高估「不買」一倍、推不出玩梗。附程式與原始資料。',
     excerpt:
-      'MiroFish 是大四生郭航江開源的群體智能預測引擎（AGPL-3.0、8.3 萬星），把新聞或公告變成一群有人設的 AI 在模擬社群裡互動，再由 ReportAgent 寫推演報告。我用 122 行 Python 做了縮小版，8 個 AI 推演珍奶漲 10 元，平均購買機率從 49% 到 55%——適合預演公告話術，數字是 AI 自評，別當市調。',
+      '我們拿模型沒見過的 50嵐 2026-12 北區漲價做回測：縮小版 MiniFish 讓 8 個 AI 推演 20 次，再跟 PTT 八卦板 96 則真實留言逐則比對立場。群體模擬離真實分布 TVD 0.29 到 0.32，比直接問模型一次（0.19）還差，把「不買、自己泡」估成 48%（真實 22%），改名梗一則都推不出來。',
     category: 'AI 工具',
-    tags: ['MiroFish', '群體智能', '多 agent', 'OASIS', '社群模擬', 'Claude Code', 'Python', 'Ollama'],
+    tags: ['MiroFish', '群體智能', '多 agent', '回測', '輿情分析', 'OASIS', 'Claude Code', 'Python'],
     publishDate: '2026-11-03',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'MiroFish 可以預測股價嗎？',
-        a: 'README 把金融預測標成「coming soon」，目前公開的 demo 是輿情推演和小說結局。它的機制是 LLM 角色扮演的社群模擬，沒有公開的金融回測數據。',
+        q: 'MiroFish 能預測輿論嗎？',
+        a: '這次的回測結果是不能當比例預測用。縮小版 MiniFish 推演 50嵐漲價 20 次，跟 PTT 真實留言的立場分布 TVD 0.29 到 0.32，比直接問模型一次（0.19）和 5 類平均猜（0.09）都差。官方 repo 也沒有公開的準確度回測。',
+      },
+      {
+        q: '群體模擬為什麼會高估「不買」？',
+        a: '人設都是消費者，被要求以角色思考漲價時，最自然的反應是盤算要不要繼續買。真實留言有四分之一是玩梗，16% 在怪工資、電費和政策，不在盤算自己要不要買。推演把「不買、自己泡」估成 48%，真實是 22%。',
       },
       {
         q: '不裝 MiroFish，最小要做什麼才能體驗群體模擬？',
-        a: '一份情境、幾個人設、一個每輪讓每個 agent 看共享貼文再回 JSON 的迴圈，最後一個讀完整紀錄寫報告的 agent。我的版本是 122 行 Python，LLM 用本機 claude -p，8 個 agent 跑 3 輪約 2 分鐘。',
+        a: '一份情境、幾個人設、一個每輪讓 agent 看共享貼文再回 JSON 的迴圈，最後一個讀完整紀錄寫報告的 agent。MiniFish 是 108 行加 32 行的 LLM 呼叫封裝，8 個 agent 跑 3 輪約 45 秒、US$0.024。',
       },
       {
-        q: 'MiroFish 和 OASIS 是什麼關係？',
-        a: 'README 寫明模擬引擎由 CAMEL-AI 的 OASIS 提供。OASIS 負責大規模社群模擬；MiroFish 在外面包了從種子資料生成人設、雙平台整合、ReportAgent 報告和互動介面。',
+        q: '用 claude -p 當批次實驗的 LLM 後端要注意什麼？',
+        a: '預設會載入你的 CLAUDE.md、工具和 MCP 設定，每次約 67k token。加上 --tools ""、--setting-sources ""、--strict-mcp-config、--disable-slash-commands、--no-session-persistence 和自己的 --system-prompt，每次降到約 663 token、2.3 秒。',
       },
       {
         q: 'MiroFish 可以放進公司產品嗎？',
-        a: '授權是 AGPL-3.0。修改後透過網路提供服務，就要對使用者公開修改後的原始碼。只在內部發想時拿來跑沒有這個問題，要包成對外服務前先確認公司的授權政策。',
-      },
-      {
-        q: '用 7B 本機模型可以跑 MiroFish 嗎？',
-        a: '縮小版 MiniFish 跑得完：qwen2.5:7b 在 GTX 1060 3GB 加 16GB RAM 上，8 個 agent 跑 3 輪要 17 分鐘，JSON 沒出錯，但角色立場趨同，也沒算出關鍵價格。原版 MiroFish 另外需要 Zep Cloud key、function calling 和夠長的 context，7B 本機模型適合拿來看懂流程。',
+        a: '授權是 AGPL-3.0，修改後透過網路提供服務，就要對使用者公開修改後的原始碼。只在內部拿來跑沒有這個問題，包成對外服務前先確認公司的授權政策。',
       },
     ],
     featured: false,
