@@ -1,0 +1,1 @@
+{"keys": [1, 1, 1, 1, 1, 1], "ease": 4, "error": "在 Spring Security 6（Spring Boot 3）中，方法 B 只設定 CookieCsrfTokenRepository.withHttpOnlyFalse() 是不夠的：預設的 XorCsrfTokenRequestAttributeHandler 會讓前端直接回傳的 cookie 原始值驗證失敗，token 也是延遲載入，cookie 不一定會產生，所以照做仍會 403。"}

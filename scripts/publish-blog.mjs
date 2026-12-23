@@ -4742,30 +4742,31 @@ const posts = [
   },
   {
     slug: 'karpathy-asd-ste100-prompt-test',
-    title: 'ASD-STE100 prompt 實測：照 Karpathy 叫 AI 用飛機維修手冊英文寫，違規少 39–69%',
+    title: '中文也能用 ASD-STE100 prompt 嗎？60 份 Opus 5.5 回答實測：中文規則違規少 91%，但最難照做',
     metaDescription:
-      'Karpathy 建議叫 LLM「80% 照 ASD-STE100」寫。我用 Claude 跑 5 題 × 4 種 prompt：原話版違規少 39–55%，擴寫版少 59–69%，附線上 STE 檢查器。',
+      '我們把 Karpathy 的「80% ASD-STE100」寫作 prompt 搬到中文：5 題 × 4 種 prompt × 3 次，中文受控規則違規少 91%，但盲評照做容易度最低；英文擴寫句少 58% 且最好讀。附檢查器與原始資料。',
     excerpt:
-      'ASD-STE100 是 1986 年起用來寫飛機維修手冊的受控英文，Karpathy 在 2026-10-02 的 X 長文說他會叫 LLM「80% of the way to ASD-STE100」來寫。我用 Claude Sonnet 和 Haiku 實測 5 題：只加原話違規少 39–55%，加上流傳的擴寫句少 59–69%，字數不變——寫 README、操作步驟這類英文值得加，聊天類不必。',
+      '這是一份中文受控寫作實驗：我們寫了 7 條中文規則和檢查器，讓 Opus 5.5 回答 5 題技術問題、4 種 prompt 各 3 次，再用盲評量要點覆蓋與照做容易度。中文規則讓每份違規從 7.9 降到 0.7（−91%），但照做容易度掉到 4.27／5；加流傳的英文擴寫句只降 58%，容易度卻最高（4.67）。',
     category: 'AI 教學',
-    tags: ['ASD-STE100', 'Simplified Technical English', 'Prompt Engineering', 'Karpathy', 'Claude', 'LLM 寫作'],
+    tags: ['ASD-STE100', 'Simplified Technical English', 'Prompt Engineering', 'Karpathy', 'Claude', 'LLM 寫作', '受控語言'],
     publishDate: '2026-10-27',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'ASD-STE100 prompt 的原文是什麼？',
-        a: 'Karpathy 在 2026-10-02 的 X 長文只寫了叫 LLM 用 ASD-STE100 解釋，嫌太嚴時要求「80% of the way to ASD-STE100」。流傳的「Use short sentences, common words, consistent terms, and one action per instruction. Keep the tone natural.」是轉述文章加上去的擴寫。',
+        q: '中文回答也能用 ASD-STE100 prompt 嗎？',
+        a: '可以。我們在中文題目的 system prompt 加一句英文「Write about 80% of the way to ASD-STE100」，Opus 5.5 的中文回答平均句長從 18.7 字降到 15.6 字，每份違規少 39%。',
       },
       {
-        q: '只加 Karpathy 原話跟加擴寫版，差多少？',
-        a: '我用 Claude 測 5 題、每格 1 次：只加原話，違規數 Sonnet 少 39%、Haiku 少 55%；用擴寫版，Sonnet 少 69%、Haiku 少 59%。樣本小，看得出方向，算不出信賴區間。',
+        q: '中文受控規則和英文擴寫句，哪個比較好？',
+        a: '看用途。中文 7 條規則讓違規少 91%，但照做容易度掉到 4.27／5，會把但書砍掉；英文擴寫句違規少 58%，照做容易度 4.67 最高。一般文件用擴寫句，逐步照做的 SOP 才用硬規則。',
       },
       {
-        q: 'ASD-STE100 標準要錢嗎？去哪拿？',
-        a: '免費。官網 FAQ 寫明標準對所有人免費、只發 PDF，要到 asd-ste100.org 的 Downloads 頁申請。目前版本是 2025 年 1 月發布的 Issue 9，下一版 Issue 10 預定 2028 年 1 月。',
+        q: '為什麼用 claude -p 做批次實驗要先檢查輸出？',
+        a: '這次 84 次生成有 24 次是殘缺、亂碼或被中斷的回答，另有 8 份夾帶英文規劃文字。空回答會被算成 0 違規，不過濾的話數字會失真。',
       },
       {
-        q: '什麼內容不適合用 STE 寫法？',
-        a: '需要語氣、要說服人、要表達不確定性的內容。STE 一字一義、一句一事，會把語氣磨平；Karpathy 自己也說全套規格太嚴才改要求 80%。這次只測了英文輸出，用 STE 規則寫中文沒有測。',
+        q: 'Karpathy 原文的 ASD-STE100 prompt 是什麼？',
+        a: '原文只寫叫 LLM 用 ASD-STE100 解釋，嫌太嚴時要求「80% of the way to ASD-STE100」。流傳的「Use short sentences, common words, consistent terms, and one action per instruction. Keep the tone natural.」是轉述文章加上去的。',
       },
     ],
     featured: false,

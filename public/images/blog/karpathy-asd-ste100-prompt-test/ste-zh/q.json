@@ -1,0 +1,7 @@
+[
+{"id":"ssd","q":"我想把筆電的 SSD 換成更大的一顆，系統和資料要一起搬過去，該怎麼做？","keys":["先備份重要資料","用磁碟複製(clone)工具把舊碟複製到新碟","需要 USB 轉接盒或第二個插槽","複製後換上新碟並確認能開機","若新碟較大需擴充分割區","處理 BitLocker/加密或確認授權"]},
+{"id":"https","q":"HTTPS 是怎麼保護傳輸中的資料的？","keys":["HTTPS 是 HTTP 跑在 TLS 上","加密讓旁人看不到內容","憑證與 CA 驗證伺服器身分","完整性檢查防止竄改","握手時協商金鑰（非對稱交換對稱金鑰）","不保護端點本身或伺服器上的資料"]},
+{"id":"k8s","q":"Kubernetes 的 Deployment 更新後壞掉了，怎麼回滾到上一版？","keys":["kubectl rollout undo deployment/<名稱>","kubectl rollout history 看版本","--to-revision 指定版本","kubectl rollout status 確認回滾完成","rollout undo 不會回滾 DB migration/ConfigMap/Secret","用 GitOps/Helm 時應從該工具回滾"]},
+{"id":"index","q":"資料庫索引什麼時候不應該加？","keys":["寫入頻繁的表會變慢","低選擇性欄位（如性別、布林）效果差","很小的表不需要","很少被查詢條件使用的欄位","索引佔儲存空間","重複或多餘的索引","應用 EXPLAIN 實測決定"]},
+{"id":"spring403","q":"Spring Boot 的 POST API 一直回 403，GET 正常，可能是什麼原因？","keys":["Spring Security 預設開啟 CSRF 防護","POST 沒帶 CSRF token 被擋","純 API 可停用 CSRF 或改用 token 驗證","檢查 SecurityFilterChain 的授權規則","CORS 預檢失敗也可能造成","開 Spring Security debug log 看原因"]}
+]
