@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指數成長 What-if 計算器｜yanchen.app</title>
+<meta name="description" content="輸入起始物的質量、長度與加倍週期，算出它何時比藍鯨、台北 101、地球、太陽重，何時變成黑洞，並匯出短影音字幕 SRT。">
+<style>
+  :root { --ink:#111; --paper:#fffdf5; --accent:#ffd23f; --muted:#555; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; background:var(--paper); color:var(--ink); line-height:1.6; }
+  main { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; letter-spacing:.01em; }
+  .lead { color:var(--muted); margin:0 0 20px; }
+  .card { background:#fff; border:3px solid var(--ink); box-shadow:5px 5px 0 var(--ink); padding:16px; margin-bottom:20px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
+  label { display:flex; flex-direction:column; font-size:.85rem; font-weight:700; gap:4px; }
+  input, select { font:inherit; font-weight:400; padding:6px 8px; border:2px solid var(--ink); background:var(--paper); }
+  .presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  button { font:inherit; font-weight:700; padding:6px 12px; border:2px solid var(--ink); background:#fff; cursor:pointer; box-shadow:3px 3px 0 var(--ink); }
+  button:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  button.primary { background:var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; }
+  th, td { border-bottom:1px solid #ddd; padding:6px 8px; text-align:left; vertical-align:top; }
+  th { border-bottom:2px solid var(--ink); }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .src { color:var(--muted); font-size:.78rem; }
+  .summary { font-size:1.05rem; }
+  .summary b { background:var(--accent); padding:0 4px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  svg { width:100%; height:auto; display:block; }
+  footer { font-size:.8rem; color:var(--muted); }
+  footer a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>指數成長 What-if 計算器</h1>
+  <p class="lead">輸入起始物和加倍週期，算出它何時超過每個比較物。質量用 log2 算跨越時間，長度假設等比例放大（質量變 2 倍、長度變 2 的 1/3 次方倍）。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h" style="margin-top:0;font-size:1.1rem">1. 起始條件</h2>
+    <div class="presets" id="presets"></div>
+    <div class="grid">
+      <label>起始物名稱<input id="name" value="吳郭魚"></label>
+      <label>起始質量（kg）<input id="m0" type="number" step="any" min="0.000001" value="1"></label>
+      <label>起始長度（cm）<input id="l0" type="number" step="any" min="0.01" value="38.8"></label>
+      <label>每幾小時加倍<input id="period" type="number" step="any" min="0.01" value="1"></label>
+      <label>密度（kg/m³，算黑洞用）<input id="rho" type="number" step="any" min="1" value="1050"></label>
+      <label>每條字幕秒數<input id="secs" type="number" step="0.5" min="1" value="3"></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="out-h">
+    <h2 id="out-h" style="margin-top:0;font-size:1.1rem">2. 里程碑</h2>
+    <p class="summary" id="summary"></p>
+    <svg id="chart" viewBox="0 0 900 260" role="img" aria-label="質量隨時間成長的對數圖與里程碑"></svg>
+    <table>
+      <thead><tr><th>里程碑</th><th class="num">跨越時間</th><th class="num">字幕寫</th><th class="num">當時長度</th><th>參考值與出處</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="actions">
+      <button class="primary" id="srt">下載字幕 SRT</button>
+      <button id="csv">下載 CSV</button>
+    </div>
+  </section>
+
+  <footer>
+    參考值查詢日期 2026-12-23。這頁的公式與逐條查證腳本見
+    <a href="https://yanchen.app/blog/what-if-tilapia-weight-doubling-exponential-shorts/">原文</a>，腳本
+    <a href="whatif_check.py">whatif_check.py</a>。黑洞時間是理想化計算：假設物體維持原密度、不被自身重力壓縮。
+  </footer>
+</main>
+<script>
+"use strict";
+const G = 6.674e-11, C = 2.998e8, M_SUN = 1.989e30;
+
+const MILESTONES = Object.freeze([
+  { label: "已知最重的吳郭魚", kind: "mass", value: 4.3, src: "FishBase 尼羅吳郭魚最大發表重量 4.3 kg" },
+  { label: "一個成年人", kind: "mass", value: 70, src: "以 70 kg 計" },
+  { label: "2026 東港第一鮪", kind: "mass", value: 190, src: "190 kg，2026-04-08 拍賣（中央社）" },
+  { label: "龍膽石斑最大紀錄", kind: "mass", value: 400, src: "FishBase 最大發表重量 400 kg" },
+  { label: "一台轎車", kind: "mass", value: 1500, src: "以 1.5 公噸計" },
+  { label: "最大的鯨鯊", kind: "mass", value: 34000, src: "FishBase 最大發表重量 34 t" },
+  { label: "藍鯨", kind: "mass", value: 190000, src: "金氏世界紀錄 190 t（1947 年南冰洋雌鯨）" },
+  { label: "台北 101 的高度", kind: "length", value: 508, src: "508 m" },
+  { label: "玉山的高度", kind: "length", value: 3952, src: "3,952 m" },
+  { label: "台灣本島南北長", kind: "length", value: 394000, src: "約 394 km" },
+  { label: "全世界海水", kind: "mass", value: 1.368e21, src: "NOAA 海洋體積 1.335×10⁹ km³ × 1,025 kg/m³" },
+  { label: "月球", kind: "mass", value: 7.346e22, src: "NASA 行星資料表" },
+  { label: "地球", kind: "mass", value: 5.972e24, src: "NASA 行星資料表" },
+  { label: "太陽", kind: "mass", value: M_SUN, src: "IAU 太陽質量" },
+  { label: "銀河系中心黑洞 人馬座 A*", kind: "mass", value: 4.297e6 * M_SUN, src: "GRAVITY 2022：429.7 萬太陽質量" },
+  { label: "整個銀河系（含暗物質）", kind: "mass", value: 1.5e12 * M_SUN, src: "NASA/ESA 2019（Hubble+Gaia）約 1.5 兆太陽質量" },
+  { label: "可觀測宇宙的所有恆星", kind: "mass", value: 8.2e51, src: "Ω*≈0.0027 × 臨界密度 × 可觀測宇宙體積，誤差可達數倍" },
+]);
+
+const PRESETS = Object.freeze([
+  { name: "吳郭魚", m0: 1, l0: 38.8, period: 1, rho: 1050 },
+  { name: "珍珠奶茶", m0: 0.7, l0: 20, period: 1, rho: 1050 },
+  { name: "家貓", m0: 4.5, l0: 46, period: 1, rho: 1000 },
+  { name: "一粒米", m0: 0.00002, l0: 0.6, period: 1, rho: 1500 },
+]);
+
+const $ = (id) => document.getElementById(id);
+
+function readInputs() {
+  const num = (id) => Number($(id).value);
+  const input = {
+    name: $("name").value.trim() || "它",
+    m0: num("m0"), l0: num("l0") / 100, period: num("period"), rho: num("rho"), secs: num("secs"),
+  };
+  const valid = [input.m0, input.l0, input.period, input.rho, input.secs].every((v) => Number.isFinite(v) && v > 0);
+  return valid ? input : null;
+}
+
+function blackHoleMass(rho) {
+  return Math.sqrt((3 * C ** 6) / (32 * Math.PI * rho * G ** 3));
+}
+
+function compute(input) {
+  const doublings = (ratio) => Math.log2(ratio);
+  const rows = MILESTONES.map((m) => {
+    const n = m.kind === "mass" ? doublings(m.value / input.m0) : 3 * doublings(m.value / input.l0);
+    return { ...m, hours: n * input.period, doublings: n };
+  });
+  const bhMass = blackHoleMass(input.rho);
+  const bhN = doublings(bhMass / input.m0);
+  rows.push({ label: "變成黑洞（半徑 = 史瓦西半徑）", kind: "mass", value: bhMass,
+    src: `質量 ${fmtSci(bhMass)} kg，密度 ${input.rho} kg/m³`, hours: bhN * input.period, doublings: bhN });
+  return rows.filter((r) => r.doublings > 0).sort((a, b) => a.hours - b.hours);
+}
+
+function fmtSci(v) {
+  if (v < 1e6) return v.toLocaleString("zh-TW", { maximumFractionDigits: 1 });
+  const [mant, exp] = v.toExponential(1).split("e");
+  return `${mant}×10^${Number(exp)}`;
+}
+
+function fmtLen(m) {
+  if (m < 1) return `${(m * 100).toFixed(1)} cm`;
+  if (m < 1000) return `${m.toFixed(0)} m`;
+  if (m < 1e7) return `${(m / 1000).toLocaleString("zh-TW", { maximumFractionDigits: 1 })} km`;
+  return `${fmtSci(m / 1000)} km`;
+}
+
+function fmtTime(h) {
+  return h < 48 ? `${h.toFixed(1)} 小時` : `${h.toFixed(1)} 小時（${(h / 24).toFixed(1)} 天）`;
+}
+
+function render() {
+  const input = readInputs();
+  if (!input) { $("summary").textContent = "請輸入大於 0 的數字。"; $("rows").innerHTML = ""; return; }
+  const rows = compute(input);
+  $("rows").innerHTML = "";
+  for (const r of rows) {
+    const tr = document.createElement("tr");
+    const lengthNow = input.l0 * 2 ** (r.doublings / 3);
+    tr.innerHTML = `<td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="src"></td>`;
+    const cells = tr.children;
+    cells[0].textContent = r.label;
+    cells[1].textContent = fmtTime(r.hours);
+    cells[2].textContent = `第 ${Math.ceil(r.hours)} 小時`;
+    cells[3].textContent = fmtLen(lengthNow);
+    cells[4].textContent = r.src;
+    $("rows").appendChild(tr);
+  }
+  const earth = rows.find((r) => r.label === "地球");
+  const bh = rows.find((r) => r.label.startsWith("變成黑洞"));
+  $("summary").innerHTML = "";
+  const s = document.createElement("span");
+  s.innerHTML = `<span></span>第 <b></b> 小時比地球重，第 <b></b> 小時變成黑洞。`;
+  s.children[0].textContent = `${input.name}從 ${fmtSci(input.m0)} kg 開始，每 ${input.period} 小時加倍：`;
+  s.children[1].textContent = earth ? Math.ceil(earth.hours) : "—";
+  s.children[2].textContent = bh ? Math.ceil(bh.hours) : "—";
+  $("summary").appendChild(s);
+  drawChart(rows, input);
+  window.__whatif = { input, rows };
+}
+
+function drawChart(rows, input) {
+  const svg = $("chart");
+  const W = 900, H = 260, P = 40;
+  const maxH = Math.max(...rows.map((r) => r.hours)) * 1.05 || 1;
+  const maxLog = Math.log10(input.m0) + (maxH / input.period) * Math.log10(2);
+  const minLog = Math.log10(input.m0);
+  const x = (h) => P + (h / maxH) * (W - 2 * P);
+  const y = (lg) => H - P - ((lg - minLog) / (maxLog - minLog || 1)) * (H - 2 * P);
+  const parts = [`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`,
+    `<line x1="${P}" y1="${H - P}" x2="${W - P}" y2="${H - P}" stroke="#111" stroke-width="2"/>`,
+    `<line x1="${P}" y1="${P}" x2="${P}" y2="${H - P}" stroke="#111" stroke-width="2"/>`,
+    `<line x1="${x(0)}" y1="${y(minLog)}" x2="${x(maxH)}" y2="${y(maxLog)}" stroke="#111" stroke-width="3"/>`,
+    `<text x="${P}" y="${H - 2}" font-size="12">0 小時</text>`,
+    `<text x="${W - P}" y="${H - 2}" font-size="12" text-anchor="end">${maxH.toFixed(0)} 小時</text>`,
+    `<text x="${P + 6}" y="${P + 4}" font-size="12">質量（對數刻度）</text>`];
+  const MIN_LABEL_GAP = 90;
+  let lastLabelX = -Infinity;
+  rows.forEach((r) => {
+    const lg = minLog + (r.hours / input.period) * Math.log10(2);
+    const cx = x(r.hours), cy = y(lg);
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="5" fill="#ffd23f" stroke="#111" stroke-width="2"/>`);
+    if (cx - lastLabelX < MIN_LABEL_GAP) return;
+    const nearRight = cx > W - P - 160;
+    const dy = nearRight ? -10 : 16;
+    const anchor = nearRight ? ' text-anchor="end"' : "";
+    const tx = nearRight ? cx - 8 : cx + 6;
+    parts.push(`<text x="${tx}" y="${cy + dy}" font-size="11"${anchor}>${escapeXml(r.label)}</text>`);
+    lastLabelX = cx;
+  });
+  svg.innerHTML = parts.join("");
+}
+
+function escapeXml(s) {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+function srtTime(sec) {
+  const ms = Math.round(sec * 1000);
+  const pad = (n, w = 2) => String(n).padStart(w, "0");
+  return `${pad(Math.floor(ms / 3600000))}:${pad(Math.floor(ms / 60000) % 60)}:${pad(Math.floor(ms / 1000) % 60)},${pad(ms % 1000, 3)}`;
+}
+
+function buildSrt({ input, rows }) {
+  const verb = (r) => (r.kind === "length" ? `比${r.label}還長` : r.label.startsWith("變成黑洞") ? "被自己的重力壓成黑洞" : `比${r.label}還重`);
+  const lines = [`如果${input.name}每 ${input.period} 小時重量加倍？`, ...rows.map((r) => `第 ${Math.ceil(r.hours)} 小時，${input.name}${verb(r)}`)];
+  return lines.map((t, i) => `${i + 1}\n${srtTime(i * input.secs)} --> ${srtTime((i + 1) * input.secs - 0.1)}\n${t}\n`).join("\n");
+}
+
+function buildCsv({ rows }) {
+  const head = "milestone,hours,caption_hour,source";
+  const body = rows.map((r) => [r.label, r.hours.toFixed(2), Math.ceil(r.hours), r.src].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
+  return [head, ...body].join("\n");
+}
+
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+for (const p of PRESETS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = p.name;
+  b.addEventListener("click", () => {
+    $("name").value = p.name; $("m0").value = p.m0; $("l0").value = p.l0; $("period").value = p.period; $("rho").value = p.rho;
+    render();
+  });
+  $("presets").appendChild(b);
+}
+document.querySelectorAll("input").forEach((el) => el.addEventListener("input", render));
+$("srt").addEventListener("click", () => window.__whatif && download("whatif.srt", buildSrt(window.__whatif), "application/x-subrip"));
+$("csv").addEventListener("click", () => window.__whatif && download("whatif.csv", "\ufeff" + buildCsv(window.__whatif), "text/csv"));
+window.__buildSrt = buildSrt;
+render();
+</script>
+</body>
+</html>
