@@ -2092,6 +2092,35 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'karpathy-claude-skills',
+    publishDate: '2026-05-03',
+    updateDate: '2026-12-24',
+    title: 'Karpathy 的 CLAUDE.md 四條規則值得照抄嗎？逐條拿掉跑 90 次：只有兩條量得到效果',
+    excerpt:
+      '我們把 Karpathy 版 CLAUDE.md 的四條規則逐條拿掉，讓 Claude Opus 5.5 在同一個專案跑 5 個任務、共 90 次。第 1 條讓模糊需求先問清楚的比例從 1/6 升到 11/12；拿掉第 4 條，補測試從 12/12 掉到 3/12；第 2、3 條量不出差別。附可重跑的實驗包。',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'CLAUDE.md', 'Karpathy', 'Skills', 'Anthropic', 'AI 工作流', '對照實驗'],
+    faqItems: [
+      {
+        q: 'Karpathy 的 CLAUDE.md 四條規則，哪一條最有用？',
+        a: '第 1 條「Think Before Coding」。我們用 Claude Opus 5.5 跑 90 次對照，模糊需求下有第 1 條時 12 次中 11 次先問清楚再寫；沒有它的 6 次只有 1 次先問。',
+      },
+      {
+        q: '只抄「簡單優先」和「手術式修改」兩條可以嗎？',
+        a: '不建議單獨抄。拿掉第 4 條「目標驅動」後，小修改補測試的比例從 12/12 掉到 3/12，比完全不放 CLAUDE.md 的 11/12 還低。要抄這兩條，請連第 4 條一起放。',
+      },
+      {
+        q: '放這份 CLAUDE.md 會讓 Claude 變貴或變慢嗎？',
+        a: '幾乎不會。6 組平均每次成本 $0.061–0.078，時間中位數 21–27 秒，差距在重複執行的變異範圍內。',
+      },
+      {
+        q: '這份規則會讓 Claude 少改無關的程式碼嗎？',
+        a: '在我們的 60 次小修改裡，6 組都沒有動到任務以外的函式，也都沒有刪掉死碼，連不放規則的那組也一樣。Claude Opus 5.5 在小任務本來就很克制，差別要在大任務才可能量到。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'karpathy-llm-wiki',
     publishDate: '2026-05-20',
     title:
