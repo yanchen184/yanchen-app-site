@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你認得出這是哪種風格嗎？7 支試片盲測</title>
+<meta name="description" content="同一個題目、7 種風格，先看片再猜風格，並查 99 種風格的盲測答案與文字重疊率。">
+<style>
+:root{color-scheme:light dark;--bg:#f7f6f3;--card:#fff;--ink:#1c1b19;--sub:#66625b;--line:#dedad2;--acc:#1757ac;--ok:#1d6b3a;--bad:#a83a16}
+@media(prefers-color-scheme:dark){:root{--bg:#161615;--card:#201f1e;--ink:#efede8;--sub:#a5a097;--line:#383631;--acc:#84b9f3;--ok:#86d3a0;--bad:#ff9d78}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:920px;margin:auto;padding:44px 20px 60px}h1{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.2;letter-spacing:-.015em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:1.3rem;line-height:1.35;margin:52px 0 8px}p{max-width:44em;margin:0 0 12px}.s{color:var(--sub);font-size:.94rem}a{color:var(--acc)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+button,input{font:inherit;color:inherit;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:10px 14px}
+button{cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button:disabled{cursor:default}button.ok{border-color:var(--ok);color:var(--ok);font-weight:700}button.no{border-color:var(--bad);color:var(--bad)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;gap:16px;justify-content:space-between;align-items:center;min-height:52px;flex-wrap:wrap}
+input{width:100%;max-width:340px;display:block;margin-top:6px}.w{overflow:auto;max-height:560px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:var(--bg);font-weight:600;color:var(--sub);font-size:.9rem;white-space:nowrap}.r{text-align:right}.miss{color:var(--bad)}
+</style></head><body><main>
+<h1>你認得出這是哪種風格嗎？</h1>
+<p>7 支片的題目都是「一篇部落格文章從草稿到上線」，由 Claude 寫程式逐格畫出來，沒有用影片生成模型。先看片，再選風格。</p>
+<video id="v" controls muted playsinline preload="metadata"></video>
+<div class="ch" id="c"></div>
+<div class="bar"><span id="m" aria-live="polite"></span><button id="n" hidden>下一支</button></div>
+<h2>99 種風格的盲測與重疊率</h2>
+<p>盲測：讓一個沒看過製作過程的 Claude 只看官方海報，從 99 個名稱選前三名。重疊率：這份說明書裡，連續 8 個英文詞也出現在別份說明書的比例。</p>
+<label>找風格<input id="q" type="search" placeholder="例如 ink、neon、toon"></label>
+<div class="w" tabindex="0"><table><thead><tr><th>風格</th><th>盲測第一名</th><th class="r">說明書字數</th><th class="r">重疊率</th></tr></thead><tbody id="t"></tbody></table></div>
+<p class="s" id="k"></p>
+<p class="s">資料日期 2026-12-24，lemo-opuscar commit 439b98a。原始資料 <a href="data.json">data.json</a>，腳本 <a href="blind.mjs">blind.mjs</a>、<a href="dup.py">dup.py</a>。風格庫 <a href="https://github.com/lemomo-ai/lemo-opuscar" rel="nofollow">Lemo-Opuscar by Lemomo (LemoLab)</a>。</p>
+<p><a href="/blog/lemo-opuscar-claude-code-99-film-styles/">回到完整研究</a></p>
+</main><script type="module">
+const $=i=>document.getElementById(i),D=await(await fetch('data.json')).json();
+const decoy={countdown:['新聞快報','監視器牆'],'neon-tubes':['光繪塗鴉','LED 看板'],spreadsheet:['像素遊戲','終端機'],'pop-art':['漫畫分格','絹印海報'],'ink-wash':['水彩','木刻版畫'],risograph:['剪紙','平面向量'],backrooms:['黑色電影','8 釐米底片']};
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let Q=sh(D.films),i=0,ok=0;
+function show(){const f=Q[i];$('v').src=f.slug+'.mp4';$('v').setAttribute('aria-label','試片 '+(i+1));$('n').hidden=true;$('m').textContent=`第 ${i+1} 支，共 ${Q.length} 支`;$('c').replaceChildren(...sh([f.name,...decoy[f.slug]]).map(x=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{for(const o of $('c').children){o.disabled=true;if(o.textContent===f.name)o.className='ok'}const y=x===f.name;if(y)ok++;else b.className='no';$('m').textContent=`${y?'答對':'答案是'+f.name}。這支花 ${Math.round(f.sec/60)} 分鐘、US$${f.usd.toFixed(2)}`;$('n').hidden=false;$('n').textContent=i<Q.length-1?'下一支':'看結果'};return b}))}
+$('n').onclick=()=>{if(++i<Q.length)return show();if(i===Q.length){$('c').replaceChildren();$('m').textContent=`你答對 ${ok} 支，共 ${Q.length} 支`;$('n').textContent='再玩一次';return}Q=sh(D.films);i=ok=0;show()};show();
+const O=Object.fromEntries(D.overlap.styles.map(s=>[s.name,s]));
+function tab(){const q=$('q').value.trim().toLowerCase(),L=D.official.filter(o=>o.slug.includes(q));$('t').replaceChildren(...L.map(o=>{const r=document.createElement('tr'),hit=o.guess[0]===o.slug;[[o.slug],[hit?'命中':'選成 '+o.guess[0],hit?'':'miss'],[O[o.slug].words.toLocaleString(),'r'],[O[o.slug].shared_pct.toFixed(1)+'%','r']].forEach(([t,c])=>{const d=r.insertCell();d.textContent=t;if(c)d.className=c});return r}));$('k').textContent=L.length?`顯示 ${L.length} 種`:'沒有符合的風格，換個英文關鍵字試試'}
+$('q').oninput=tab;tab();
+</script></body></html>

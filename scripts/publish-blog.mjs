@@ -8352,30 +8352,31 @@ const posts = [
   },
   {
     slug: 'lemo-opuscar-claude-code-99-film-styles',
-    title: 'lemo-opuscar 實測：Claude Code 用程式拍 99 種風格短片，一支 20 秒片 11 到 15 分鐘',
+    title: '「99 種電影風格」真的分得出來嗎？我們用 Claude Code 拍 10 種、盲測 129 次，算出每支成本',
     metaDescription:
-      'lemo-opuscar 是讓 Claude Code 照 99 種風格說明書寫程式、渲成 MP4 的外掛，不用影片生成模型。我用 Opus 5.5 做水彩、瑞士平面、CRT 終端機三支 20 秒片，全部一次出片，每支 US$2.90 到 US$4.77，並逐段讀 LICENSE 釐清能不能營利。',
+      'lemo-opuscar 的 99 種風格是不是換皮？我們實拍 10 種、做 129 次盲測、比對 99 份說明書：10 種全部認得出來，說明書重疊中位 2.4%，10 秒片每支中位 US$2.61。附試玩頁與資料。',
     excerpt:
-      'lemo-opuscar 是 LemoLab 的 Claude Code 外掛（v2.0.0，3.1 萬星），內建 15 類 99 種影片風格說明書，Claude 照著寫 Canvas、Three.js 程式渲成 1080p MP4，不用影片生成模型。我做了三支 20 秒片，每支 11 到 15 分鐘、US$2.90 到 US$4.77 全部一次出片——但風格說明書是 CC BY-NC，「微軟開源的曉甄」其實是微軟線上語音服務，商用前要先看條款。',
+      '我們用 lemo-opuscar 實拍 10 種風格，再讓沒看過製作過程的 Claude 只看畫面猜：10 種猜 30 次全對，官方 99 張海報第一名命中 91 張。文章附每支片的成本與時間、容易搞混的 8 組風格，以及可以試玩的猜風格頁。',
     category: 'AI 工具',
-    tags: ['lemo-opuscar', 'Claude Code', 'AI 影片', '動畫', 'Three.js', 'Claude Code plugin', '授權', '開源'],
+    tags: ['Claude Code', 'lemo-opuscar', 'AI 影片', '動畫', '盲測', '成本試算', '授權'],
     publishDate: '2027-01-06',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'lemo-opuscar 要錢嗎？',
-        a: '外掛和程式是 MIT、免費。花的是 Claude 用量：我用 Opus 5.5 做 20 秒片，claude -p 回報 US$2.90 到 US$4.77 的 API 計價等值，訂閱方案則是扣用量額度。',
+        a: '外掛本身免費，花的是 Claude 用量。我們做的 7 支 10 秒無聲短片，每支 2.18 到 3.59 美元，中位 2.61 美元，時間 10 到 30 分鐘。',
       },
       {
-        q: 'lemo-opuscar 做的片子可以放 YouTube 營利嗎？',
-        a: 'LICENSE 的 FILMS YOU MAKE 段寫明，用它做出來的片子歸你、包括商用、不用標註。要另外確認的是配音服務（例如微軟 Edge TTS）、Clawd 角色與第三方素材的條款，風格說明書本身是 CC BY-NC，不能轉賣。',
+        q: '99 種風格真的分得出來嗎？',
+        a: '大多分得出來。我們做的 10 種各猜 3 次全部命中；官方 99 張海報第一名命中 91 張，前三名全部命中。評審是 Claude 而且是選擇題，不等於真人的辨識率。',
       },
       {
-        q: '曉甄配音是開源模型嗎？',
-        a: '不是。lemo-opuscar 用 edge-tts 呼叫微軟線上語音服務，原始碼註明要連網、商用前請自己看微軟條款。離線的 Kokoro 中文在我實測時，Whisper 聽寫不出原句。',
+        q: '用 lemo-opuscar 做的影片可以商用嗎？',
+        a: '可以。授權檔寫明做出來的片子歸你，可商用、不用標註。但風格說明書本身是 CC BY-NC 4.0，不能商用；片中用到的第三方素材照各自條款。',
       },
       {
-        q: 'lemo-opuscar 一定要用 Opus 嗎？',
-        a: 'README 寫它為 Claude 打造、建議 effort 開 high。我只測了 Opus 5.5 effort high，三支片都一次成功，其他模型沒有測。',
+        q: '沒有顯示卡可以用嗎？',
+        a: '可以。設環境變數 LEMO_ANGLE=swiftshader 就改用 CPU 繪圖，我們的 7 支片都是這樣算出來的，只是比較慢。',
       },
     ],
     featured: false,
