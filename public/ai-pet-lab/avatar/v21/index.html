@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跟著游標轉頭的頭像：21 格版</title>
+<meta name="description" content="21 格關鍵格版：同一批素材只留 21 格，換格時交叉淡化 120ms。">
+<style>
+  :root { color-scheme: dark; font: 100%/1.5 system-ui, sans-serif; }
+  body { margin: 0; min-height: 100svh; display: grid; place-items: center; background: #0b0b0d; color: #e8e8ea; }
+  main { width: min(92vw, 440px); text-align: center; padding: 1.5rem 0; }
+  h1 { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 .25rem; }
+  p { margin: 0 0 1rem; color: #a1a1a6; font-size: .9rem; }
+  canvas { width: 100%; aspect-ratio: 1; border-radius: 1.25rem; touch-action: none; display: block; background: #000; }
+  .row { display: flex; gap: .5rem; justify-content: center; margin-top: 1rem; }
+  button { font: inherit; color: inherit; background: #2c2c2e; border: 0; border-radius: 999px; padding: .55rem 1.1rem; min-height: 44px; }
+  button:active { transform: scale(.97); transition: transform 100ms ease-out; }
+  a { color: #64d2ff; }
+  picture { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>21 格版</h1>
+  <p>21 格關鍵格版：同一批素材只留 21 格，換格時交叉淡化 120ms。滑鼠移動或手指在臉上拖曳，頭會跟著轉。</p>
+  <picture>
+    <source srcset="sheet.avif" type="image/avif">
+    <source srcset="sheet.webp" type="image/webp">
+    <img id="sheet-v21" src="sheet.jpg" alt="" width="1" height="1">
+  </picture>
+  <canvas data-sprite="./" data-sheet="sheet-v21" data-fade="120" aria-label="會跟著游標轉頭的虛構人物頭像"></canvas>
+  <div class="row"><button data-expr="smile">笑一個</button><button data-expr="surprise">嚇一跳</button></div>
+  <p style="margin-top:1rem"><a href="../">回到兩版對照</a></p>
+</main>
+<script src="../avatar.js" defer></script>
+</body>
+</html>

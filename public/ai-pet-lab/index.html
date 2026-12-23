@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 萌寵實驗室：Wan2.2 本機實測的試片、數據與腳本</title>
+<meta name="description" content="yanchen.app 用 RTX 4070 12GB 跑 Wan2.2 做寫實動物與 AI 角色短片的對照實驗，公開試片、量測數據與腳本。">
+<style>
+  :root { color-scheme: light dark; font: 100%/1.6 system-ui, sans-serif; }
+  body { margin: 0; }
+  main { max-width: 880px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: clamp(1.5rem, 3.4vw, 2.2rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .5rem; }
+  h2 { font-size: 1.2rem; margin: 2.5rem 0 .5rem; }
+  section { border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent); padding-top: .5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent); vertical-align: top; }
+  code { font-size: .88em; }
+  .muted { opacity: .7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AI 萌寵實驗室</h1>
+  <p>這裡收齊 <a href="https://yanchen.app/blog/">yanchen.app</a> Wan2.2 系列文章的試片、量測數據與腳本。硬體是單張 RTX 4070 12GB，介面是 ComfyUI 0.3.71。每段標明量測日期，數字可以用列出的指令重跑。</p>
+
+  <h2>共用工具</h2>
+  <table>
+    <thead><tr><th>檔案</th><th>做什麼</th></tr></thead>
+    <tbody>
+      <tr><td><a href="tools/wan_lab.py"><code>wan_lab.py</code></a></td><td>讀 JSONL 工作清單，透過 ComfyUI API 批次跑 Wan2.2（t2v、i2v 5B／14B、首尾格、文生圖），記錄秒數與平均瓦數。</td></tr>
+      <tr><td><a href="tools/footage_meter.py"><code>footage_meter.py</code></a></td><td>量影片的亮度、高頻雜訊、晃動（相位相關平移）、剪接點與色溫。</td></tr>
+      <tr><td><a href="tools/consistency_score.py"><code>consistency_score.py</code></a></td><td>用 CLIP ViT-B/32 與 DINOv2-small 算影片格跟參考圖的相似度。</td></tr>
+      <tr><td><a href="tools/avatar_sprite_builder.py"><code>avatar_sprite_builder.py</code></a></td><td>把頭像格子打包成 JPEG／WebP／AVIF sprite，並算相鄰格 1−SSIM。</td></tr>
+      <tr><td><a href="tools/avatar_probe.py"><code>avatar_probe.py</code></a>、<a href="tools/first_face_ms.py"><code>first_face_ms.py</code></a></td><td>Playwright 探針：滑鼠／觸控行為、限速網路下的出臉時間。</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">共用數據：<a href="data/source-metrics-2026-12-23.json">研究起點貼文的 2026-12-23 互動數</a>、<a href="data/higgsfield-2026-12-23.json">Higgsfield 方案與每秒成本（2026-12-23 查）</a>。</p>
+
+  <section id="avatar">
+    <h2>跟著游標轉頭的頭像：95 格 vs 21 格</h2>
+    <p>同一批 Wan2.2 I2V 抽格素材做兩版。95 格版左轉平均格差 0.040，21 格版 0.209；21 格版 AVIF 101 KB、限速下 0.97 秒出臉。量測日期 2026-12-23。</p>
+    <p><a href="avatar/">兩版 demo 與量測表</a> ・ <a href="data/avatar-2026-12-23.json">原始數據</a> ・ <a href="https://yanchen.app/blog/ai-avatar-follow-cursor-wan22/">文章</a></p>
+  </section>
+</main>
+</body>
+</html>

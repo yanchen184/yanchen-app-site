@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跟著游標轉頭的頭像：95 格 vs 21 格實測</title>
+<meta name="description" content="同一批 Wan2.2 抽格素材，做成 95 格連續版與 21 格關鍵格版，量檔案大小、相鄰格差、Lighthouse 與手機觸控。">
+<style>
+  :root { color-scheme: dark; font: 100%/1.55 system-ui, sans-serif; }
+  body { margin: 0; background: #0b0b0d; color: #e8e8ea; }
+  main { max-width: 960px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 2.5rem 0 .75rem; }
+  p, li { color: #c7c7cc; }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+  iframe { width: 100%; height: 640px; border: 0; border-radius: 1rem; background: #000; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #2c2c2e; }
+  th { color: #a1a1a6; font-weight: 600; }
+  td.n { font-variant-numeric: tabular-nums; text-align: right; }
+  a { color: #64d2ff; }
+  code { font-size: .88em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>跟著游標轉頭的頭像：95 格 vs 21 格</h1>
+  <p>素材是同一批：Wan2.2 I2V 從一張虛構人物定裝照生 6 支短片，抽出 95 格。21 格版從中挑出正面 1、眨眼 2、左右各 4、上下各 3、笑與驚訝各 2，換格時交叉淡化 120ms。量測日期 2026-12-23。</p>
+
+  <div class="pair">
+    <iframe src="v95/" title="95 格版" loading="lazy"></iframe>
+    <iframe src="v21/" title="21 格版" loading="lazy"></iframe>
+  </div>
+
+  <h2>量測結果</h2>
+  <table>
+    <thead><tr><th>項目</th><th>95 格 sprite</th><th>21 格 sprite</th><th>原本的單檔 HTML</th></tr></thead>
+    <tbody>
+      <tr><td>圖檔大小（AVIF / WebP / JPEG）</td><td class="n">458 / 592 / 1,174 KB</td><td class="n">101 / 129 / 257 KB</td><td class="n">1,505 KB（base64 JPEG）</td></tr>
+      <tr><td>解碼後記憶體（RGBA）</td><td class="n">64.0 MB</td><td class="n">13.4 MB</td><td class="n">—</td></tr>
+      <tr><td>左轉相鄰格差（1−SSIM）平均 / 最大</td><td class="n">0.040 / 0.202</td><td class="n">0.209 / 0.257</td><td class="n">同 95 格</td></tr>
+      <tr><td>左轉超過 0.1 的步數</td><td class="n">1 / 18</td><td class="n">4 / 4</td><td class="n">—</td></tr>
+      <tr><td>Lighthouse 手機效能分（3 次）</td><td class="n">99, 99, 97</td><td class="n">100, 100, 100</td><td class="n">57, 57, 57</td></tr>
+      <tr><td>限速 1.6 Mbps 下臉出現（中位數）</td><td class="n">3.01 秒</td><td class="n">0.97 秒</td><td class="n">7.50 秒</td></tr>
+      <tr><td>橫掃游標 1 秒經過的不同格數</td><td class="n">37</td><td class="n">9</td><td class="n">—</td></tr>
+      <tr><td>手機觸控拖曳轉頭／頁面誤捲動</td><td>會轉／0px</td><td>會轉／0px</td><td>只會自己張望</td></tr>
+    </tbody>
+  </table>
+  <p>原始數據：<a href="../data/avatar-2026-12-23.json">avatar-2026-12-23.json</a>。</p>
+
+  <h2>工具</h2>
+  <ul>
+    <li><a href="../tools/avatar_sprite_builder.py"><code>avatar_sprite_builder.py</code></a>：把格子打包成 sprite sheet（JPEG / WebP / AVIF）並輸出 <code>sprite.json</code>；<code>smooth</code> 子指令算相鄰格 1−SSIM。</li>
+    <li><a href="../tools/avatar_probe.py"><code>avatar_probe.py</code></a>：用 Playwright 對兩版做滑鼠四方向、橫掃、手機觸控拖曳。</li>
+    <li><a href="../tools/first_face_ms.py"><code>first_face_ms.py</code></a>：限速網路下量 canvas 第一次畫出臉的時間。</li>
+    <li><a href="avatar.js"><code>avatar.js</code></a>：兩版共用的播放程式。</li>
+  </ul>
+  <p><a href="../">回到 AI 萌寵實驗室</a></p>
+</main>
+</body>
+</html>
