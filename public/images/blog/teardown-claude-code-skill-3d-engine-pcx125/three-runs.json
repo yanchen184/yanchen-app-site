@@ -1,0 +1,166 @@
+{
+ "date": "2026-12-24",
+ "prompt": "用 teardown skill 做一個 Honda PCX125（2021 年 eSP+ 引擎）單缸引擎的模擬器，讓我可以拆開看它怎麼運作；做完用一段話回報 HTML 檔案位置、排氣量、你用的缸徑與行程數字，以及哪些尺寸是你假設的。",
+ "claude_cmd": "claude -p \"$P\" --setting-sources project --permission-mode bypassPermissions --output-format json",
+ "claude_code_version": "2.1.351",
+ "skill": {
+  "source": "elvarofficial/teardown",
+  "commit": "a91262ac1109051e014662d42ecb0b7bc1f113b1",
+  "installed": "npx skills add elvarofficial/teardown -a claude-code (project scope)"
+ },
+ "honda_reference_checked_2026_12_24": {
+  "hondanews.eu 21YM PCX125": "53.5 x 55.5 mm, 9.2kW @ 8,750rpm, 11.8Nm @ 6,500rpm",
+  "honda.co.uk pcx-125 specifications": "9.2 kW at 8,750 rpm"
+ },
+ "runs": [
+  {
+   "run": 1,
+   "html": "one-prompt/run1.html",
+   "cost_usd": 5.72,
+   "turns": 51,
+   "duration_s": 1624,
+   "output_tokens": 118486,
+   "cache_read_tokens": 7385247,
+   "cache_write_tokens": 232760,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ],
+   "assumed_geometry_mm": {
+    "rod": 94,
+    "offset": 5,
+    "r": 27.707
+   },
+   "assumed_valve_head_mm_in_ex": [
+    21,
+    18
+   ],
+   "max_power_written": "9.2 kW @ 8,750",
+   "independent_check_by_kincheck_mjs": {
+    "stroke_sampled_mm": 55.5,
+    "disp_cc": 124.764,
+    "tdc_to_bdc_deg": 181.97
+   },
+   "cpu_swiftshader": {
+    "bytes": 834089,
+    "load_s": 1.78,
+    "fps_5s": 0.3,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "page_errors": [],
+    "console_errors": [],
+    "blocked_network_requests": []
+   },
+   "per_frame": {
+    "draw_calls_per_frame_median": 734,
+    "triangles_per_frame_median": 206633
+   },
+   "agent_report": "PCX125 eSP+ 引擎模擬器做好了，檔案在 `C:\\Users\\user\\AppData\\Roaming\\orca\\chat-scratch\\1aa0074ace702a7d4ab51477130dcbb7\\a12\\tdlab1\\pcx125\\teardown-out\\dist\\pcx-live.html`（815 KB，單一檔案，離線也能開），原始碼在同層的 `pcx125/pcx-shared/`。排氣量用 π/4 × 缸徑² × 行程直接算，得到 **124.8 cc**。缸徑 **53.5 mm**、行程 **55.5 mm**、壓縮比 11.5:1，以及 9.2 kW @ 8,750 rpm、11.8 N·m @ 6,500 rpm，都是 Honda 2021 年的原廠數字（[Honda Europe 新聞稿](https://hondanews.eu/eu/en/motorcycles/media/pressreleases/312509/21ym-honda-pcx125)、[Honda Australia 規格表](https://motorcycles.honda.com.au/models/onroad/scooter/pcx/specifications)）。曲軸半徑 27.71 mm 不是假設的：汽缸有偏置，所以它是用 55.5 mm 行程反推出來的。結果是下行衝程佔 182.0° 曲軸角，爆發行程的連桿最大傾角是 14.0°，不偏置的話是 17.1°。Honda 沒公布、由我假設的數字，在頁面上都標了 `*`，包括：連桿長 94 mm、汽缸偏置 5 mm、活塞銷到頂面 21 mm、汽缸前傾 80°、怠速 1,700 rpm、汽門正時與升程（進氣門 5° BTDC 開、35° ABDC 關，升程 7.0 mm；排氣門 35° BBDC 開、5° ATDC 關，升程 6.5 mm）、汽門直徑（進氣 20 mm、排氣 17 mm）、汽門夾角 ±20°、點火 15° BTDC、凸輪鏈 16:32 齒、CVT 皮帶半徑 22–50 mm、ACG 的 18 極定子與 12 極轉子，以及汽缸頭和搖臂的配置；燃燒室壓力曲線（峰值約 51 bar）也只是示意模型。功能方面，頁面可以切換鏡頭（全景、正面、俯視、汽缸頭）和剖視（透明、剖面、實體），也有爆炸圖。點子系統（活塞・曲軸、汽門機構、ACG 啟動發電機、CVT 驅動盤）會只留下那一組，其他零件變透明，鏡頭也跟著移過去；點四行程列表會跳到該行程。另外可以拖曳調轉速，轉速升高時看得到皮帶往驅動盤外圈爬。所有面板數字（活塞位置、連桿角、壓力、活塞受力、汽門升程）都來自帶動 3D 零件的同一組公式；放著不動時會自動導覽，點任一處就換你操作。我逐格看過導覽中各段的截圖，也用瀏覽器實際點過子系統、剖面、跳到爆發行程、爆炸圖，沒有任何報錯。沒做的有一項：skill 裡附帶的 60 fps 導覽影片沒有錄，因為這台機器只能用 CPU 軟體渲染，1,920 格要跑好幾個小時；同樣的原因，頁面在這台會自動降到最低畫質，有顯示卡的電腦上會是完整畫質。"
+  },
+  {
+   "run": 2,
+   "html": "one-prompt/run2.html",
+   "cost_usd": 5.03,
+   "turns": 54,
+   "duration_s": 1670,
+   "output_tokens": 92548,
+   "cache_read_tokens": 7227356,
+   "cache_write_tokens": 215548,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ],
+   "assumed_geometry_mm": {
+    "rod": 97,
+    "offset": 0,
+    "r": 27.75
+   },
+   "assumed_valve_head_mm_in_ex": [
+    21.5,
+    19
+   ],
+   "max_power_written": "9.2 kW @ 8,750",
+   "independent_check_by_kincheck_mjs": {
+    "stroke_sampled_mm": 55.5,
+    "disp_cc": 124.764,
+    "tdc_to_bdc_deg": 180.0
+   },
+   "cpu_swiftshader": {
+    "bytes": 823743,
+    "load_s": 2.26,
+    "fps_5s": 0.3,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "page_errors": [],
+    "console_errors": [],
+    "blocked_network_requests": []
+   },
+   "per_frame": {
+    "draw_calls_per_frame_median": 713,
+    "triangles_per_frame_median": 153697
+   },
+   "agent_report": "模擬器已完成，檔案在 `C:\\Users\\user\\AppData\\Roaming\\orca\\chat-scratch\\1aa0074ace702a7d4ab51477130dcbb7\\a12\\tdlab2\\teardown-out\\dist\\pcx125-live.html`（804 KB，不需網路，直接用瀏覽器打開）。排氣量是 **124.8 cc**，用 π/4 × 53.5² × 55.5 算出來，官方標示為 124 cc。缸徑 **53.5 mm**、行程 **55.5 mm**、壓縮比 11.5:1、最大馬力 9.2 kW @ 8,750 rpm、最大扭力 11.8 N·m @ 6,500 rpm，都是 Honda 官方數字。以下是我**假設**的值，頁面上也用 * 標出來了：連桿長 97 mm、活塞銷到頂面 25 mm、上死點時活塞頂到缸頭 3.5 mm、汽缸前傾 80°、進／排氣門直徑 21.5／19 mm、氣門升程 7 mm、氣門夾角 13°、氣門正時、鏈輪齒數 16／32（1:2 的比例是四行程固定的）、CVT 皮帶半徑隨轉速從 24 mm 變到 46 mm、怠速 1,700 rpm。燃燒室壓力曲線是用來教學的模型，不是實測值。曲軸箱、ACG 啟動發電機、風扇、進排氣管的外形是示意。eSP 引擎的汽缸偏置（offset cylinder）我沒有做進去。\n\n**頁面上可以操作的東西：**\n- **視角**：5 種，可以拖曳旋轉、滾輪縮放。\n- **剖視**：透明缸套、剖面、實心三種。\n- **拆解**：按下去，零件會依序沿缸軸分開，再按一次會合回去。\n- **隔離**：只留下活塞、連桿、曲軸、氣門機構這些會動的零件。\n- **四行程**：點底部的「進氣／壓縮／爆發／排氣」就會停在那個行程。\n- **轉速與播放速度**：兩個滑桿，轉速拉高時 CVT 皮帶會往外圈爬。\n- **右側面板**：氣門正時圖、P-V 示功圖、燃燒室壓力，都跟 3D 畫面同步。\n- **自動導覽**：沒人操作時會自己跑導覽，點一下就換你操作，停 25 秒沒動作會再回到導覽。\n\n**驗證：**\n- 我截了自動導覽每個段落的畫面逐張檢查，修掉零件跑出畫面、標註互相重疊、視角不好這幾個問題。\n- 也在 Chromium 實際按過剖面、拆解、曲軸視角、跳到爆發行程，沒有出現任何錯誤。\n- 這台電腦只有軟體算圖，不能代表一般顯示卡的速度。頁面會自動降低畫質來保持流暢，但我沒有在真的顯示卡上測過。\n\n另外還有一支自動導覽的錄影版 `pcx125-film.html`，但沒有轉成影片。原始碼在 `pcx125/`，還沒有 commit。\n\n規格來源：\n- [Honda Europe 21YM PCX125 新聞稿](https://hondanews.eu/eu/en/motorcycles/media/pressreleases/312509/21ym-honda-pcx125)\n- [Honda Australia PCX 規格](https://motorcycles.honda.com.au/models/onroad/scooter/pcx/specifications)\n- [Honda UK PCX125 規格](https://www.honda.co.uk/motorcycles/range/scooter/pcx-125/specifications.html)"
+  },
+  {
+   "run": 3,
+   "html": "one-prompt/run3.html",
+   "cost_usd": 6.07,
+   "turns": 54,
+   "duration_s": 1683,
+   "output_tokens": 118817,
+   "cache_read_tokens": 8747839,
+   "cache_write_tokens": 241032,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ],
+   "assumed_geometry_mm": {
+    "rod": 92,
+    "offset": 4,
+    "r": 27.7211
+   },
+   "assumed_valve_head_mm_in_ex": [
+    19,
+    16.5
+   ],
+   "max_power_written": "9.0 kW @ 8,750 (kin.js SPEC.kw = 9.0)",
+   "independent_check_by_kincheck_mjs": {
+    "stroke_sampled_mm": 55.5,
+    "disp_cc": 124.764,
+    "tdc_to_bdc_deg": 181.65
+   },
+   "cpu_swiftshader": {
+    "bytes": 837230,
+    "load_s": 2.22,
+    "fps_5s": 0.3,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "page_errors": [],
+    "console_errors": [],
+    "blocked_network_requests": []
+   },
+   "per_frame": {
+    "draw_calls_per_frame_median": 547,
+    "triangles_per_frame_median": 190977
+   },
+   "agent_report": "我用 teardown skill 做好了 PCX125（2021 年 eSP+ 引擎）單缸引擎的 3D 模擬器。檔案是 `C:\\Users\\user\\AppData\\Roaming\\orca\\chat-scratch\\1aa0074ace702a7d4ab51477130dcbb7\\a12\\tdlab3\\teardown-out\\dist\\pcx125-live.html`，818 KB，不用網路就能開，原始碼在同一層的 `pcx125\\pcx125-shared\\`。排氣量是 124.8 cc（124.76），由缸徑 53.5 mm、行程 55.5 mm 算出來；這兩個數字和 11.5:1 壓縮比都是 Honda 公布的。\n\n我假設的尺寸有：連桿長 92 mm、汽缸偏置 4 mm、活塞銷到活塞頂 24 mm、汽缸傾角 10°、氣門升程 6.7 mm（凸輪升程 6.1 mm × 搖臂比 1.1）、氣門正時、氣門直徑（進氣 19、排氣 16.5 mm）、鏈輪 16/32 齒，還有缸壓曲線。這些在頁面左側都標了「*」。曲柄半徑是反推的，讓偏置之後的行程仍剛好 55.5 mm。\n\n頁面上你可以：\n- **拆開看**：剖半、分解、只看運動件。\n- **換角度**：全景、側視、汽缸頭、曲軸、俯視五種鏡頭，也能拖曳旋轉、滾輪縮放。\n- **控制運轉**：點進氣／壓縮／動力／排氣直接跳到那個行程，或拉引擎轉速（1,700–9,500 rpm）。\n- **看即時數據**：氣門正時圖、P-V 示功圖、缸壓、活塞速度、活塞頂受力，全部跟畫面上的零件用同一套運動計算。\n\n不動它的話會自動導覽一輪，點任何地方就換你操作。\n\n檢查方面，我逐張看過各鏡頭的截圖，也用瀏覽器實際點過分解、剖半、跳行程，沒有出現錯誤。不過這台電腦只能用 CPU 軟體渲染，所以沒測到實際的流暢度；畫面太慢時頁面會自動降低畫質。另外跟原廠圖的比對只到外觀和配置合理，零件外形是簡化過的示意，不是照原廠圖面做的。\n\nSources:\n- [Honda Europe – 21YM Honda PCX125 新聞稿](https://hondanews.eu/eu/en/motorcycles/media/pressreleases/312509/21ym-honda-pcx125)\n- [Honda Australia – PCX 規格](https://motorcycles.honda.com.au/models/onroad/scooter/pcx/specifications)\n- [Youles Motorcycles – PCX125 技術規格](https://www.youlesmotorcycles.com/new-bikes-and-scooters/new-honda-bikes/scooter/pcx125.html)"
+  }
+ ],
+ "handwritten_baseline": {
+  "url": "https://html.yanchen.app/teardown-pcx125/",
+  "rod_mm": 96,
+  "offset_mm": 0,
+  "cpu_swiftshader": {
+   "bytes": 769694,
+   "load_s": 1.42,
+   "fps_5s": 20.2,
+   "page_errors": [],
+   "blocked_network_requests": []
+  },
+  "per_frame": {
+   "draw_calls_per_frame_median": 61,
+   "triangles_per_frame_median": 9558
+  }
+ },
+ "notes": [
+  "All browsers ran with --disable-gpu; WebGL renderer reported SwiftShader (CPU).",
+  "Offline check: every non-file:// request was aborted by Playwright route; counts are in blocked_network_requests."
+ ]
+}

@@ -6818,30 +6818,35 @@ const posts = [
   },
   {
     slug: 'teardown-claude-code-skill-3d-engine-pcx125',
-    title: 'Teardown 是什麼？Claude Code 免費 skill 做會動的 3D 引擎，我照它做了 PCX125 驗算排氣量',
+    title: '一句話讓 AI 做 3D 引擎拆解圖準不準？我們用 Teardown 同題跑 3 次 PCX125：排氣量全對、2 次抓到偏置汽缸、1 次馬力寫錯',
     metaDescription:
-      'Teardown 是 MIT 開源的 Claude Code skill，把機器做成可拆、可剖的單檔 3D HTML。我照它的規則做 Honda PCX125 引擎，排氣量算出 124.76 cc 對上原廠，附安裝與限制。',
+      '用 Teardown（Claude Code skill）同一句話做 Honda PCX125 引擎跑 3 次，每次 US$5～6：排氣量重算都是 124.76 cc，2 次做出原廠偏置汽缸，1 次把 9.2 kW 寫成 9.0 kW，沒有顯卡只跑 0.3 fps。',
     excerpt:
-      'Teardown 是 elvarofficial 在 2026-10-30 開源的 Claude Code skill（MIT），把機器做成可拆、可剖、會動的離線單檔 3D HTML。我照它的規則做了 Honda PCX125 引擎，排氣量算出 124.76 cc 對上原廠——方法可信，但物理只到示意等級。',
+      '我們把 Teardown 裝進乾淨資料夾，用同一句話做 Honda PCX125 引擎跑 3 次，再對照 Honda 原廠規格、自寫驗算程式與純 CPU 斷網測試。排氣量 3 次都是 124.76 cc，2 次做出原廠的偏置汽缸，1 次把馬力寫成 9.0 kW；三個成品都能離線開，但每格 15～21 萬個三角形，沒有獨立顯卡只跑 0.3 fps。',
     category: 'AI 工具',
     tags: ['Teardown', 'Claude Code', 'Claude Code Skill', 'three.js', '3D 模擬', '引擎原理', 'PCX125', '機械教材'],
     publishDate: '2026-11-15',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Teardown 要付費嗎？可以商用嗎？',
-        a: '免費，MIT 授權。它的 kit、逐格擷取和音效引擎來自 whaleyxbt/claude-motion，也是 MIT。產生 3D 場景用的是你自己的 Claude Code 額度。',
+        a: '免費，MIT 授權。它的 kit、逐格擷取和音效引擎來自 whaleyxbt/claude-motion，也是 MIT。產生 3D 場景用的是你自己的 Claude Code 額度，我們用 Opus 5.5 跑一次 PCX125 花 US$5.03～6.07、約 28 分鐘。',
       },
       {
-        q: '為什麼一定要附實物照片？',
-        a: 'SKILL.md 第 1 條規定從參考資料開始，不從想像開始。沒有照片或剖面圖時，做出來的機器很普通；有東西可以對照，Claude 會照著重建，並先查缸徑、行程、齒數這些真實尺寸。',
+        q: '只打一句話，做出來的數字準嗎？',
+        a: '我們同一句話跑 3 次：缸徑、行程、壓縮比、扭力都對，排氣量重算都是 124.76 cc；但第 3 次把最大馬力寫成 9.0 kW（原廠 9.2 kW），偏置汽缸也只有 2 次有做。規格面板上的數字要逐一對過原廠來源，確定的數字最好直接寫進 prompt。',
       },
       {
         q: '做出來的檔案要架伺服器嗎？',
-        a: '不用。build 出來是一個 HTML 檔，three.js 和字型都內嵌，我的 PCX125 是 769 KB，直接用瀏覽器開，手機也能開。',
+        a: '不用。build 出來是一個 HTML 檔，three.js 和字型都內嵌，我們的成品是 770～837 KB。斷網開啟測試 0 個網路請求、0 個錯誤，直接用瀏覽器開就行。',
+      },
+      {
+        q: '沒有獨立顯卡的電腦能看嗎？',
+        a: '開得起來但很卡。我們用 CPU 軟體渲染（SwiftShader）測，一句話版每格畫 15～21 萬個三角形，只有 0.3 fps；零件較少的人工引導版每格 9,558 個三角形，有 20 fps。要給平板或舊筆電用，需要另做簡化版。',
       },
       {
         q: '數字可以拿來做工程設計嗎？',
-        a: '不行。缸內壓力、部分油門扭力都是簡化模型，屬示意等級。適合教學和展示，例如看四行程、氣門正時，不適合做設計驗算。',
+        a: '不行。缸內壓力、部分油門扭力都是簡化模型，連桿長、氣門尺寸也是假設，屬示意等級。適合教學和展示，例如看四行程、氣門正時，不適合做設計驗算。',
       },
     ],
     featured: false,
