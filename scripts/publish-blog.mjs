@@ -5267,30 +5267,35 @@ const posts = [
   },
   {
     slug: 'claude-code-reel-auto-edit-pipeline',
-    title: 'Claude Code 剪影片 5 步流程實測：45 秒口播自動剪成 24 秒 Reel，剪空白、上字幕、配樂全在本機',
+    title: 'Claude 剪口播影片剪得準嗎？5 段口播、4 種剪法對照：贅詞與重講 13 處全部剪對',
     metaDescription:
-      '用 Claude Code 剪 Reel 的 5 步流程實測：faster-whisper 逐字時間軸加 ffmpeg，45 秒剪成 24 秒、繁中字幕、配樂自動閃避，不用付費 API，附程式與限制。',
+      '用 5 段有標準答案的口播比較 4 種剪法：只看音量刪對 0 處，固定規則 8 處，Claude 讀逐字稿 13 處全對，每次不到 0.03 美元。附 Python 程式、試聽頁與 CPU 耗時。',
     excerpt:
-      'IG 上流傳「5 步用 Claude 剪 Reel」，做法要留言才拿得到；我把它做成一支 178 行的 Python 管線，faster-whisper 產逐字時間軸、ffmpeg 剪空白、燒繁中字幕、配樂自動閃避，全部在本機跑。45.23 秒口播剪成 24.35 秒、停頓 8 段歸零——剪靜音夠用，要剪「嗯、那個」才需要讓 LLM 讀逐字稿的 video-use。',
+      '我們做了 5 段口播，事先記下 7 處贅詞和 6 處講錯重來，再讓 4 種剪法各剪一次。只看音量的做法一處都沒刪，固定規則刪對 8 處，Claude 讀逐字稿刪對 13 處。程式、試聽對照與計分方法都能下載，也寫出響度和字幕還會出錯的地方。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'ffmpeg', 'faster-whisper', '短影音剪輯', 'Reels', '自動字幕', 'OpenCC'],
+    tags: ['Claude Code', 'ffmpeg', 'faster-whisper', '短影音剪輯', 'Reels', '自動字幕', '實測'],
     publishDate: '2026-11-01',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '用 Claude 剪影片需要付費 API 嗎？',
-        a: '這套不用。轉錄是本機的 faster-whisper，剪接是 ffmpeg，Claude Code 只在寫程式和調參數時用到，執行時不呼叫 LLM。video-use 這類讓 LLM 讀逐字稿挑剪點的方案，才需要轉錄 API 的金鑰（ElevenLabs）。',
+        q: 'Claude 可以直接剪影片嗎？',
+        a: 'Claude 讀的是帶秒數的逐字稿，決定哪幾段要刪，實際剪接由 ffmpeg 執行。我們的測試裡，它把 13 處贅詞與重講全部挑對，真人朗讀那段沒有誤刪。',
       },
       {
-        q: 'Whisper 中文輸出是簡體怎麼辦？',
-        a: 'initial_prompt 寫繁體不保證有效，我這次就還是簡體。穩定做法是轉錄後用 OpenCC s2twp 轉台灣繁體，再用自己的專有名詞表修 Whisper 聽錯的字，例如把 Cloud Code 改回 Claude Code。',
+        q: 'auto-editor 和 Claude 剪輯差在哪？',
+        a: 'auto-editor 預設只看音量，能剪停頓，但剪不掉「嗯」和講錯重來的句子。我們的 13 處測試中它刪對 0 處，Claude 刪對 13 處。如果照稿念、很少講錯，只剪停頓就夠。',
       },
       {
-        q: '剪掉停頓後字幕為什麼會對不上？',
-        a: 'Whisper 給的是原片時間。剪掉停頓後每一句都提前了，要把每個時間點換算成「它前面保留了多少秒」，也就是文中第 4 步的 remap 函式。',
+        q: '沒有顯示卡可以用 AI 剪口播嗎？',
+        a: '可以。38.3 秒的口播全部用 CPU 跑，從頭到成品 3 分 14 秒，其中語音辨識占 185.6 秒。量測時電腦同時有其他工作，屬於偏慢的數字。',
       },
       {
-        q: '背景音樂怎麼在講話時自動變小？',
-        a: '用 ffmpeg 的 sidechaincompress，拿人聲當觸發訊號壓縮音樂軌。我設 threshold=0.02、ratio=10，講話時音樂比停頓時低約 14 dB。混音時 amix 要加 normalize=0，人聲才不會跟著變小。',
+        q: '用 Claude 剪一支口播要多少錢？',
+        a: '30 到 46 秒的口播，每次判斷約 3,800 到 4,000 token，費用 0.001 到 0.027 美元。語音辨識與剪接在本機執行，不另外收費。',
+      },
+      {
+        q: '影片內容會上傳嗎？',
+        a: '影片和聲音留在本機，只有逐字稿文字會送到 Anthropic。內容不能外傳時，可以改用規則模式，全程在本機執行，但會漏掉部分贅詞與重講。',
       },
     ],
     featured: false,
