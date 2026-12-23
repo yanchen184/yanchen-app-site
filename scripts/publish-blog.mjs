@@ -3301,9 +3301,11 @@ const posts = [
   },
   {
     slug: 'rea-reverse-engineer-anything-claude-code',
-    title: 'REA 是什麼？24.7 萬星的 AI 逆向工程 MCP，我實測拆 Electron App',
+    title: '講一句話就拆 App 是真的嗎？我們實測逆向工程 MCP：原始碼 7/7，混淆後 0/7',
+    metaDescription:
+      '我們用 REA 7.2.0 拆答案已知的 Electron App 6 個版本：原始碼與壓縮版 7/7，字串陣列混淆 0/7，webcrack 還原後回到 7/7；Claude Code 一句話 66 秒列出 4 條 IPC。',
     excerpt:
-      'REA 是 morluto 在 2026 年 4 月開源的 MIT 專案，用 MCP 把 Hopper、Ghidra、IDA、JADX 等逆向工具接給 Claude Code、Codex，讓 agent 帶著證據分析 App 怎麼運作。我用 6.5.0 實測 Electron 範例，兩條 IPC 呼叫鏈全部配對正確、還會標出哪些只是候選——但要 Node 22.19+、setup 會改全域設定，原生二進位還得另裝反組譯引擎。',
+      '我們研究逆向工程 MCP（REA 7.2.0）宣稱的「跟 Claude Code 講一句話就拆 App」能做到哪裡：自己寫答案已知的 Electron App，做出 6 個版本加一個 WASM 小遊戲，用腳本對 7 項答案打分。原始碼與壓縮版 7/7，字串陣列混淆後 0/7，webcrack 還原後回到 7/7；Claude Code 一句話 66 秒、US$0.68 列出 4 條 IPC。5 項宣稱 3 項成立、2 項有條件成立。',
     category: 'AI 工具',
     tags: [
       'REA',
@@ -3312,55 +3314,58 @@ const posts = [
       'MCP',
       'Claude Code',
       'Electron',
-      'AI 工具',
+      'WebAssembly',
+      '程式碼混淆',
     ],
     publishDate: '2026-10-15',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'REA 要錢嗎？',
-        a: 'REA 本身是 MIT 授權、免費，在本機執行。但原生二進位分析要搭配反組譯引擎：Ghidra 免費，Hopper 與 IDA 是商業軟體，REA 不附授權。agent 呼叫模型的 token 費用另計。',
+        q: 'REA 能拆混淆過的 Electron App 嗎？',
+        a: '要先還原。我們用 javascript-obfuscator 5.12.2 做字串陣列混淆後，REA 7.2.0 對 7 項已知答案 0/7，unknowns 從 117 增加到 941 與 1,984；先用 webcrack 2.16.0 還原再拆，兩個混淆版都回到 7/7。',
+      },
+      {
+        q: '在 Claude Code 裡講一句話真的能拆出 IPC 嗎？',
+        a: '原始碼版可以。我們只開放 REA 的 MCP 工具、禁用檔案讀取，Claude Code 用 14 回合、66.1 秒、US$0.681 列出 preload 的 4 個成員與 4 條 IPC 頻道，全部正確；混淆版用 10 回合、US$0.564，回報找到 0 個頻道，沒有編造。',
       },
       {
         q: '分析 JavaScript 或 Electron App 需要裝 Ghidra 嗎？',
-        a: '不需要。靜態 JavaScript 與 Electron 分析只要 Node.js（22.19+、24.11+ 或 26+）。我機器上 Ghidra、IDA、JADX 都沒設定，analyze-javascript-application 照樣跑完。',
+        a: '不需要。JavaScript 與 Electron 分析只要 Node.js，rea-agents 7.2.0 的 engines 是 ^22.23.4、^24.22.1 或 >=26.12.1，我們用 node v24.22.3。WASM 分析另外要 WABT 1.0.x，並用 REA_WABT_BIN_DIRECTORY 指到它的 bin。',
       },
       {
-        q: 'REA 會把我要分析的 App 上傳出去嗎？',
-        a: 'REA 的分析在本機跑，不上傳目標檔案。但 agent 拿到的工具結果會送給模型供應商，適用對方的資料政策，分析公司內部程式前要先確認。',
-      },
-      {
-        q: '用 REA 能拿到別人 App 的原始碼嗎？',
-        a: '不能。它回傳的是偽代碼、組合語言或模組關係等證據。DISCLAIMER 也明列不支援繞過 DRM、授權檢查、反作弊，或複製專有軟體受保護的程式碼。只用在你有權限分析的軟體上。',
+        q: 'REA 能分析大型 WASM 嗎？',
+        a: '小檔可以，大檔要注意。我們 244 bytes、去掉符號的 WASM 小遊戲，匯入函式與 3 個速度常數全部找到；13.9 MB 的 esbuild.wasm 先撞到預設 8,388,608 bytes 輸入上限，調高後撞到 WABT 指令 timeout；直接用 wasm2wat 反組譯，輸出就有 1.9 GB，agent 讀不完。',
       },
     ],
     featured: false,
   },
   {
     slug: 'rea-obfuscated-js-dino-speed-rule',
-    title: 'REA 實測混淆 JS：小恐龍速度規則全挖出，381KB 大檔卻撞上 2 萬節點上限',
+    title: 'AI 讀得懂混淆 JS 嗎？我們實測 6 種大小：98KB 起撞 2 萬節點上限，調高上限或分塊都能救回',
     metaDescription:
-      '我用 REA 6.8.0 分析混淆過的恐龍遊戲：552 bytes 檔 7 秒挖出初速 6、每幀 +0.001、上限 13；同段程式埋進 381KB bundle，語意圖截斷在 20,000 節點，常數全消失。',
+      '我們把同一段恐龍速度規則埋進 552 B 到 390 KB 的 6 種 bundle 用 REA 7.2.0 分析：66 KB 以下 3/3，98 KB 以上撞 20,000 節點上限 0/3；調高上限或 AST 分塊都回到 3/3。',
     excerpt:
-      '照 IG 影片的小恐龍題目，我把自寫的恐龍遊戲用 esbuild 壓縮混淆成 552 bytes 交給 REA 6.8.0，7 秒產出語意圖，初速 6、每幀 +0.001、上限 13 全對上原始碼。但不給證據 Claude 也答得出來，而同一段程式埋進 381KB bundle 時，REA 的語意圖撞到每檔 20,000 節點上限、常數節點 0 個——它的價值在可追溯的證據，大檔要先看 truncated 再下結論。',
+      '我們研究 AI 逆向工具 REA 7.2.0 讀混淆 JavaScript 有沒有大小天花板：把初速 6、每幀 +0.001、上限 13 的恐龍規則埋進 552 bytes 到 390,786 bytes 的 6 種 bundle，用腳本自動判斷。66 KB 以下 3/3，98 KB 以上撞每檔 20,000 節點上限、常數 0 個；調高上限或用 AST 分塊切成 50 KB，3 個大檔都回到 3/3，證據檔約 190 MB。',
     category: 'AI 工具',
-    tags: ['REA', 'rea-agents', '逆向工程', 'JavaScript', '程式碼混淆', 'esbuild', 'Claude Code', 'MCP'],
+    tags: ['REA', 'rea-agents', '逆向工程', 'JavaScript', '程式碼混淆', 'esbuild', 'AST', 'MCP'],
     publishDate: '2026-10-30',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'REA 能還原混淆過的 JavaScript 嗎？',
-        a: '能還原關係，不能還原名稱。我實測 552 bytes、屬性名被混淆成單一字母的 bundle，REA 的語意圖記錄了「哪個常數寫進哪個欄位、哪個函式讀它」，讓 agent 答出初速 6、每幀 +0.001、上限 13。原本的 INITIAL_SPEED 這類名字不會回來。',
+        q: 'REA 分析混淆 JavaScript 的大小上限在哪？',
+        a: '預設是每檔 20,000 個語意節點。我們實測 66,296 bytes 的 bundle 用到 16,124 個節點、規則 3/3 找到；98,416 bytes 起就撞到上限、coverage.truncated 為 true、常數節點 0 個，規則 0/3。',
       },
       {
-        q: '小檔案直接丟給 Claude 讀就好，為什麼要用 REA？',
-        a: '只要答案的話，小檔確實不用。我拿同一個 552 bytes bundle 不給證據直接問 Claude，答案一樣。REA 多給的是可追溯性：每個結論對得回一條帶來源路徑與 sha256 的關係，適合寫進報告或交給別人複查。',
+        q: '撞到節點上限怎麼救？',
+        a: '兩種方法都有效。一是加 --max-semantic-nodes-per-file 400000 --max-semantic-nodes 400000；二是用 acorn 把 bundle 依頂層敘述切成約 50 KB 的小塊分別分析。390,786 bytes 的 openpgp bundle 用前者 70.9 秒、後者切 9 塊 75.8 秒，都回到 3/3。',
       },
       {
-        q: 'REA 分析大檔案有上限嗎？',
-        a: '有。6.8.0 的語意圖每個檔案最多 20,000 個節點、全部最多 100,000 個。我 381.6 KB 的 bundle 就撞到每檔上限，coverage.truncated 為 true，常數節點一個都沒留下。看到 truncated 時要把 bundle 拆小或先定位區段，不能把「沒找到」當成「不存在」。',
+        q: '調高上限和分塊要選哪個？',
+        a: '一次性的分析直接調高上限最簡單；記憶體吃緊或要平行處理時用分塊。兩者證據檔大小接近，openpgp 分別是 192.8 MB 與 187.6 MB，都比預設的 42.5 MB 大 4 倍多。',
       },
       {
-        q: 'REA 會執行我要分析的程式嗎？',
-        a: 'analyze-javascript-application 不會。輸出的 limitations 寫明 JavaScript 與 HTML 只當純文字解析，bundle 的啟動程式從未執行。分析在本機跑，但 agent 讀證據時，證據內容會送到模型供應商。',
+        q: 'REA 能還原混淆後的變數名稱嗎？',
+        a: '不能。它還原的是關係：哪個常數寫進哪個欄位、哪個函式讀它。在 552 bytes 的版本裡，函式 e 讀 m=0.001 與 o=13、函式 u 讀 u=6，原本的 INITIAL_SPEED 這類名稱不會回來。',
       },
     ],
     featured: false,
