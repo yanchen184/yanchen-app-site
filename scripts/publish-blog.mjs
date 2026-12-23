@@ -4716,26 +4716,31 @@ const posts = [
   },
   {
     slug: 'threejs-low-poly-game-map',
-    title: 'three.js 低多邊形遊戲地圖怎麼做？22 KB 單檔實作，關掉 3 個渲染設定的對照實驗',
+    title: '低多邊形遊戲地圖的質感從哪來？22 KB three.js 浮島逐一開關 8 個設定，量出像素變化與每幀成本',
     metaDescription:
-      '用 three.js 單檔做低多邊形 3D 遊戲地圖：229 個內建幾何體、零模型檔。對照實驗顯示關掉 ACES 色調映射改變 45.8% 像素，附程式碼、踩坑與 Playwright 驗證。',
+      '自製 three.js 低多邊形浮島，凍結時間後逐一開關 8 個渲染設定：關 ACES 改變 59.3% 像素且幾乎不花效能，SSAO 在手機尺寸成本 31.7 倍，水面改 GPU 計算讓降速 6 倍的 JS 從 25 ms 降到 1.2 ms。附線上實驗室與量測腳本。',
     excerpt:
-      '照 Threads 上「Claude 用 three.js 做 3D 遊戲畫面」的方向，我做了一張原創浮島地圖：單一 HTML 22 KB、229 個內建幾何體拼成、零模型檔，點地點角色會沿路走過去。對照實驗裡關掉 ACES 色調映射改變 45.8% 的像素、陰影 10.2%、flatShading 只有 0.6%——畫面質感主要靠這兩行渲染設定，不是靠細節堆出來的。',
+      '我們把 22 KB 的 three.js 低多邊形浮島做成線上渲染實驗室，凍結時間後逐像素比對、量每幀成本。關 ACES 改變 59.3% 像素卻幾乎不花效能，SSAO 在手機尺寸成本 31.7 倍，水面改 GPU 計算讓降速 6 倍的 JS 從 25.3 ms 降到 1.2 ms。',
     category: '工程實作',
-    tags: ['three.js', 'Low Poly', '低多邊形', 'WebGL', '網頁遊戲', 'Claude', 'Playwright'],
+    tags: ['three.js', 'Low Poly', '低多邊形', 'WebGL', '網頁遊戲', '效能優化', 'Playwright'],
     publishDate: '2026-11-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'three.js 的 low poly 風格一定要開 flatShading 嗎？',
-        a: '在我這張地圖裡影響很小，關掉只改變 0.6% 的像素。稜角主要來自幾何體的分段數少，例如 0 次細分的二十面體和 8 段圓柱。分段數高的模型才需要靠 flatShading 做出面感。',
+        q: 'three.js 低多邊形場景，哪個渲染設定對畫面影響最大？',
+        a: 'ACES 色調映射。在我們的浮島上關掉它改變 59.3% 的像素，每幀成本幾乎不變（136 對 137 ms）。其次是霧 13.5%、陰影 9.2%；flatShading 只有 0.6%。',
       },
       {
-        q: '哪個設定對畫面影響最大？',
-        a: 'ACES 色調映射。關掉後 45.8% 的像素明顯改變，天空和草地變得更飽和刺眼。其次是陰影，關掉後島底下的投影消失，島看起來像貼在背景上。',
+        q: 'Bloom 和 SSAO 值得開嗎？',
+        a: '桌機可以考慮，手機不建議。1280×720 下只接 EffectComposer 每幀就從 136 ms 變 283 ms，加 Bloom 412 ms、加 SSAO 576 ms；手機直式像素比 3 時，Bloom 是基準的 7.4 倍、SSAO 是 31.7 倍。數字來自 SwiftShader 軟體渲染，是相對比較。',
+      },
+      {
+        q: '手機上 three.js 場景卡頓，先查哪裡？',
+        a: '先量 JS。我們的水面每幀在 CPU 更新 8,281 個頂點並重算法線，CPU 降速 6 倍時要 25 到 28 ms，已超過 60 FPS 的 16.7 ms 預算。把波浪公式移進頂點著色器後降到 1.2 ms，畫面像素差是 0。',
       },
       {
         q: 'THREE.MathUtils.smoothstep 跟 GLSL 的 smoothstep 有什麼不同？',
-        a: '參數順序相反。three.js 是 smoothstep(x, min, max)，值在第一個；GLSL 是 smoothstep(edge0, edge1, x)，值在最後。照 GLSL 的習慣寫 three.js 版本，結果會錯。',
+        a: '參數順序相反。three.js 是 smoothstep(x, min, max)，值在第一個；GLSL 是 smoothstep(edge0, edge1, x)，值在最後。照 GLSL 的習慣寫 three.js 版本，島會變成方的。',
       },
     ],
     featured: false,
