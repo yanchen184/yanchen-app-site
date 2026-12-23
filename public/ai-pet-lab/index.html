@@ -38,6 +38,8 @@
       <tr><td><a href="tools/comfyui_readonly_mmap/__init__.py"><code>comfyui_readonly_mmap</code></a></td><td>ComfyUI 節點：以唯讀對映載入模型檔，減少 Windows 的記憶體認可用量。</td></tr>
       <tr><td><a href="tools/series_runner/series_runner.py"><code>series_runner.py</code></a></td><td>讀一集的 YAML，依序做關鍵格、圖生影片、剪接，並記錄每一步的秒數。</td></tr>
       <tr><td><a href="tools/clip_giant.py"><code>clip_giant.py</code></a></td><td>用 CLIP ViT-B/32 算圖片比較像「巨大動物」還是「普通大小」。</td></tr>
+      <tr><td><a href="tools/subject_motion.py"><code>subject_motion.py</code></a></td><td>扣掉運鏡後，量畫面裡的主體還動了多少。</td></tr>
+      <tr><td><a href="tools/pet_short/fc-i2v.txt"><code>pet_short/</code></a></td><td>18 秒萌寵短片的 ffmpeg 濾鏡腳本，分<a href="tools/pet_short/fc-static.txt">靜態圖版</a>與<a href="tools/pet_short/fc-i2v.txt">圖生影片版</a>，配音稿在 <a href="tools/pet_short/lines.tsv">lines.tsv</a>。</td></tr>
     </tbody>
   </table>
   <p class="muted">共用數據：<a href="data/source-metrics-2026-12-23.json">研究起點貼文的 2026-12-23 互動數</a>、<a href="data/higgsfield-2026-12-23.json">Higgsfield 方案與每秒成本（2026-12-23 查）</a>。</p>
@@ -64,6 +66,11 @@
     <h2>巨大動物的「巨大感」：寫法 × 參照物</h2>
     <p>Wan2.2 ti2v 5B 只生 1 格當圖片，3 種大小寫法 × 有無小人參照 × 3 個 seed 共 18 張。打亂後標註「明顯是巨獸」：有參照 9 張中 8 張，無參照 9 張中 0 張；CLIP 分數平均 0.30 vs 0.11。量測日期 2026-12-24。</p>
     <p><a href="../images/blog/ai-giant-animal-video-wan22-rtx-4070/scale-matrix-wall.jpg">18 張圖牆</a> ・ <a href="data/a1-6-giant-2026-12-24.json">原始數據</a> ・ <a href="data/a1-6-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="https://yanchen.app/blog/ai-giant-animal-video-wan22-rtx-4070/">文章</a></p>
+  </section>
+  <section id="static-i2v">
+    <h2>靜態圖＋運鏡 vs 圖生影片</h2>
+    <p>同三張關鍵格、同一份配音，各做一支 18 秒短片。扣掉運鏡後，靜態版有 0% 的畫面在動，圖生影片版 21.7%；後者多花 653 秒 GPU（4 支、33.6 Wh），清晰度較低。量測日期 2026-12-24。</p>
+    <p><a href="../images/blog/realistic-ai-pet-short-codex-cli-ffmpeg/static-vs-i2v.mp4">並排影片</a> ・ <a href="data/a1-8-static-i2v-2026-12-24.json">原始數據</a> ・ <a href="data/a1-8-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="https://yanchen.app/blog/realistic-ai-pet-short-codex-cli-ffmpeg/">文章</a></p>
   </section>
 </main>
 </body>

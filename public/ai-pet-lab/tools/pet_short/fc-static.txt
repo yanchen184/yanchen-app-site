@@ -1,0 +1,10 @@
+[0:v]scale=1080:1920,zoompan=z='1+0.0006*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=192:s=1080x1920:fps=24,setsar=1[v1];
+[1:v]scale=1080:1920,zoompan=z='1.12-0.0008*on':x='iw/2-(iw/zoom/2)':y='ih*0.25-(ih/zoom/4)':d=108:s=1080x1920:fps=24,setsar=1[v2];
+[2:v]scale=1080:1920,zoompan=z='1+0.0005*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=132:s=1080x1920:fps=24,setsar=1[v3];
+[v1][v2][v3]concat=n=3:v=1:a=0,format=yuv420p,
+drawtext=fontfile=font.ttc:textfile=sub/1.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,0.4,4.5)',
+drawtext=fontfile=font.ttc:textfile=sub/2.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,4.6,8)',
+drawtext=fontfile=font.ttc:textfile=sub/3.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,8.4,11.2)',
+drawtext=fontfile=font.ttc:textfile=sub/4.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,13.4,17)'[v];
+[3:a]adelay=400|400[a1];[4:a]adelay=4600|4600[a2];[5:a]adelay=8400|8400[a3];[6:a]adelay=13400|13400[a4];
+[a1][a2][a3][a4]amix=inputs=4:normalize=0:duration=longest,apad,atrim=0:18,loudnorm=I=-16[a]

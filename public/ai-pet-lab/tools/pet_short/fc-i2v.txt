@@ -1,0 +1,12 @@
+[0:v]trim=0:4.5,setpts=PTS-STARTPTS,scale=1080:1920:flags=lanczos,setsar=1,fps=24[a];
+[1:v]trim=0:3.5,setpts=PTS-STARTPTS,crop=iw*0.74:ih*0.74:iw*0.13:ih*0.1,scale=1080:1920:flags=lanczos,setsar=1,fps=24[b];
+[a][b]concat=n=2:v=1[v1];
+[2:v]trim=0:4.5,setpts=PTS-STARTPTS,scale=1080:1920:flags=lanczos,setsar=1,fps=24[v2];
+[3:v]setpts=1.0914*(PTS-STARTPTS),scale=1080:1920:flags=lanczos,setsar=1,fps=24,trim=0:5.5[v3];
+[v1][v2][v3]concat=n=3:v=1:a=0,format=yuv420p,
+drawtext=fontfile=font.ttc:textfile=sub/1.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,0.4,4.5)',
+drawtext=fontfile=font.ttc:textfile=sub/2.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,4.6,8)',
+drawtext=fontfile=font.ttc:textfile=sub/3.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,8.4,11.2)',
+drawtext=fontfile=font.ttc:textfile=sub/4.txt:fontsize=56:fontcolor=white:borderw=5:bordercolor=black:x=(w-tw)/2:y=1560:enable='between(t,13.4,17)'[v];
+[4:a]adelay=400|400[a1];[5:a]adelay=4600|4600[a2];[6:a]adelay=8400|8400[a3];[7:a]adelay=13400|13400[a4];
+[a1][a2][a3][a4]amix=inputs=4:normalize=0:duration=longest,apad,atrim=0:18,loudnorm=I=-16[a]
