@@ -1,0 +1,121 @@
+{
+  "prices": {
+    "checkedAt": "2026-12-24",
+    "aws": {
+      "source": "AWS Price List API: AWSDataTransfer (publication 2026-12-16T20:12:15Z), AmazonEC2 ap-northeast-2 Linux on-demand (2026-12-22T21:49:50Z)",
+      "egressTiersGB": [
+        [
+          10240,
+          0.126
+        ],
+        [
+          40960,
+          0.122
+        ],
+        [
+          102400,
+          0.117
+        ],
+        [
+          1000000000,
+          0.108
+        ]
+      ],
+      "c7gXlargePerHour": 0.1632
+    },
+    "cloudflareDO": {
+      "source": "https://developers.cloudflare.com/durable-objects/platform/pricing/",
+      "includedRequestsPerMonth": 1000000,
+      "perMillionRequests": 0.15,
+      "incomingWsMessagesPerRequest": 20,
+      "includedGBsPerMonth": 400000,
+      "perMillionGBs": 12.5,
+      "gbPerObject": 0.128,
+      "workersPaidMinimumPerMonth": 5
+    }
+  },
+  "scenario": {
+    "users": 5000,
+    "hours": 2,
+    "eventsPerMonth": 30,
+    "moveHz": 4,
+    "roomCap": 100,
+    "usersPerProcess": 1250
+  },
+  "oneEvent": {
+    "aws_rooms100": {
+      "egressGB": 867.6,
+      "egressUSD": 109.32,
+      "servers": 1,
+      "computeUSD": 0.33,
+      "totalUSD": 109.64
+    },
+    "aws_aoiUniform": {
+      "egressGB": 388.8,
+      "egressUSD": 48.99,
+      "servers": 1,
+      "computeUSD": 0.33,
+      "totalUSD": 49.32
+    },
+    "aws_aoiHotspot": {
+      "egressGB": 6976.8,
+      "egressUSD": 879.08,
+      "servers": 1,
+      "computeUSD": 0.33,
+      "totalUSD": 879.4
+    },
+    "aws_singleRoom": {
+      "egressGB": 9039.6,
+      "egressUSD": 1138.99,
+      "servers": 1,
+      "computeUSD": 0.33,
+      "totalUSD": 1139.32
+    },
+    "cloudflareDO_rooms100": {
+      "rooms": 50,
+      "billedRequests": 7205000,
+      "gbSeconds": 46080,
+      "requestsUSD": 0.93,
+      "durationUSD": 0,
+      "totalUSD": 5.93
+    }
+  },
+  "month": {
+    "aws_rooms100": {
+      "egressGB": 26028,
+      "egressUSD": 3216.38,
+      "servers": 1,
+      "computeUSD": 9.79,
+      "totalUSD": 3226.17
+    },
+    "aws_aoiUniform": {
+      "egressGB": 11664,
+      "egressUSD": 1463.97,
+      "servers": 1,
+      "computeUSD": 9.79,
+      "totalUSD": 1473.76
+    },
+    "aws_aoiHotspot": {
+      "egressGB": 209304,
+      "egressUSD": 24284.19,
+      "servers": 1,
+      "computeUSD": 9.79,
+      "totalUSD": 24293.98
+    },
+    "aws_singleRoom": {
+      "egressGB": 271188,
+      "egressUSD": 30967.66,
+      "servers": 1,
+      "computeUSD": 9.79,
+      "totalUSD": 30977.46
+    },
+    "cloudflareDO_rooms100": {
+      "rooms": 50,
+      "billedRequests": 216150000,
+      "gbSeconds": 1382400,
+      "requestsUSD": 32.27,
+      "durationUSD": 12.28,
+      "totalUSD": 49.55
+    }
+  }
+}
