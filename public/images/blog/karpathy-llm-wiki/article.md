@@ -1,348 +1,183 @@
-> **TL;DR**
-> - 本文解決:Karpathy 2026 年 4 月丟出來那個爆紅的 LLM Wiki 到底是什麼、跟 RAG 差在哪、實際對個人/教學/工作流有沒有用
-> - 推薦給:已經用 Claude Code / Codex / Cursor 一段時間,手邊有一堆 PDF、會議逐字稿、筆記散在各處,RAG 用過但每次問都覺得「怎麼又重抓一次」的人
-> - 讀完你會知道:三層架構長怎樣、為什麼 token 用量會比 RAG 少 95%、怎麼用 Claude Code skill 在 30 分鐘內跑起來、什麼情境裝了反而是負擔
+> **懶人包**
+> - 我們想知道 Karpathy 提出的 LLM Wiki（讓 LLM 先把資料整理成 markdown 知識庫，之後查 wiki 回答）是不是真的比 RAG 省 token，所以照他的做法實際建了一份 wiki，跟三種常見做法比。
+> - 驗證方式：24 篇部落格文章、10 題（5 題事實題＋5 題跨文章綜合題），Claude Opus 5.5 每種做法每題跑 3 次，共 120 次回答，由 Opus 5.5 對照標準答案逐點評分。
+> - 答對率：讀 wiki 的 agent 和直接搜原文的 agent 同為 0.983，全文塞進 prompt 0.975，BM25 RAG 0.824；RAG 的綜合題只拿 0.648，寫錯 10 個事實。
+> - token：讀 wiki 每題平均 $0.139，比直接搜原文的 $0.101 貴 38%；綜合題讀進 96,079 個 input token，是搜原文的 2.8 倍。
+> - 建 wiki 本身花了 $15.37、46 分鐘，而且每多一篇越貴：第 1 篇 $0.23，第 24 篇 $0.81。在 24 篇這個規模，LLM Wiki 沒有省到 token。
 
-![Andrej Karpathy 的 llm-wiki gist 社交預覽圖](gist-social.png)
+Karpathy 在 2026 年 4 月用一份 gist 描述了 LLM Wiki 的做法，中文圈流傳的說法常是「改用 LLM Wiki 可以省下大部分 token」。我們沒有再寫一篇概念介紹，而是把 24 篇自己的文章交給 Claude Opus 5.5 照 schema 編成 67 頁的 wiki，再用 10 題、120 次回答，跟 RAG、全文塞 prompt、直接搜原文三種做法比答對率和成本。結果在這個規模，wiki 答得一樣準，但每題比直接搜原文貴 38%，另外還要先付 $15.37 的建置費。
+
+<img src="/images/blog/karpathy-llm-wiki/wiki-vs-rag-chart.png" alt="LLM Wiki 與 RAG 對照：綜合題得分 RAG 0.65、搜原文 0.97、讀 wiki 0.97、全文 0.95；每題平均成本 RAG $0.038、搜原文 $0.101、讀 wiki $0.139、全文 $0.466" style="border-radius: 8px; margin: 1rem 0; width: 100%;" />
 
 ## 📌 目錄
 
-1. [LLM Wiki 是什麼](#llm-wiki-是什麼)
-2. [跟 RAG 到底差在哪](#跟-rag-到底差在哪)
-3. [三層架構拆解](#三層架構拆解)
-4. [實際跑起來:30 分鐘上手路徑](#實際跑起來30-分鐘上手路徑)
-5. [我用兩週的真實體驗](#我用兩週的真實體驗)
-6. [LLM Wiki vs RAG vs 純筆記 對照表](#llm-wiki-vs-rag-vs-純筆記-對照表)
-7. [踩到的坑](#踩到的坑)
-8. [什麼情境別裝](#什麼情境別裝)
-9. [常見問題](#常見問題)
-10. [延伸資源](#延伸資源)
+1. [LLM Wiki 在做什麼](#llm-wiki-在做什麼)
+2. [實驗怎麼設計](#實驗怎麼設計)
+3. [結果一：答對率，只有 RAG 掉分](#結果一答對率只有-rag-掉分)
+4. [結果二：token 與成本，wiki 沒有比較省](#結果二token-與成本wiki-沒有比較省)
+5. [結果三：建 wiki 的成本會越來越高](#結果三建-wiki-的成本會越來越高)
+6. [agent 實際怎麼讀 wiki](#agent-實際怎麼讀-wiki)
+7. [什麼情況 LLM Wiki 才划算](#什麼情況-llm-wiki-才划算)
+8. [這次實驗的限制](#這次實驗的限制)
+9. [自己重跑](#自己重跑)
+10. [常見問題](#常見問題)
 
-## 🎯 LLM Wiki 是什麼
+## LLM Wiki 在做什麼
 
-[Andrej Karpathy](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)(OpenAI 共同創辦人、前 Tesla AI 主管)2026 年 4 月在自己的 GitHub gist 上丟了一份叫 `llm-wiki.md` 的文件。沒有 repo、沒有 demo、沒有發 paper,就一份 markdown 描述「一個模式」。一週後全網炸開,目前 12 個以上社群 implementation,Claude Code 官方在 5 月把它列進推薦 skill 範例。
+RAG 是每次提問時，從原始文件裡找出幾段相關內容交給模型。LLM Wiki 把整理工作提前做：每加入一份新資料，就讓 LLM 讀它，再更新一個 markdown 知識庫。知識庫裡有來源摘要頁、工具與人物頁、概念頁、跨來源的綜合頁，加上一份總目錄 `index.md` 和 ingest 紀錄 `log.md`。之後回答問題時，模型先讀目錄，再讀相關頁。
 
-一句話講:**讓 LLM 把你丟給它的所有資料,增量編譯成一個結構化、互相連結的 markdown 知識庫,以後你問問題不是查原始檔案、是查這個被「整理過」的 wiki**。
+這個做法的主張是：整理只做一次，之後每次提問都讀整理過的頁，不用再翻原文。所以它應該比較省 token，綜合題也應該答得比較好。這兩點都可以量，我們就去量。
 
-關鍵字是「**編譯**」(compile)。Karpathy 自己在原文的比喻:
+我們用的 schema 放在 [wiki-schema-CLAUDE.md](/images/blog/karpathy-llm-wiki/bench/wiki-schema-CLAUDE.md)，照 Karpathy 描述的三層結構寫成：
 
-> Most people's experience with LLMs and documents looks like RAG: you upload a collection of files, the LLM retrieves relevant chunks at query time, and generates an answer. (...) The LLM is rediscovering knowledge from scratch on every question—there's no accumulation.
-
-換句話說,**RAG 是「每次查詢都從零開始拼湊」,LLM Wiki 是「一次拼湊好、之後反覆查詢」**。前者跟編譯式語言 vs 解釋式語言的差別很像——你寧願 build 一次 binary 跑很多次,還是每次執行都重新 parse 原始碼?
-
-到 2026 年 5 月,光是 Claude Code skill 形式的實作就有:
-
-- [6eanut/llm-wiki](https://github.com/6eanut/llm-wiki) — 最完整的 skill 版本
-- [vanillaflava/llm-wiki-claude-skills](https://github.com/vanillaflava/llm-wiki-claude-skills) — 拆成 5 個 sub-skill 的版本
-- [kfchou/wiki-skills](https://github.com/kfchou/wiki-skills) — 學術論文 ingest 強化版
-- [sdyckjq-lab/llm-wiki-skill](https://github.com/sdyckjq-lab/llm-wiki-skill) — 多平台支援(Claude/Codex/Cursor 各自的 plugin 配置)
-- [Ar9av/obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) — Obsidian-native,backlink/graph view 直接吃
-
-這篇用 `6eanut/llm-wiki` 跑示範,因為它最貼近 Karpathy 原文意圖、相依最少。
-
-## ⚔️ 跟 RAG 到底差在哪
-
-先用最具體的場景對照。假設你手邊有:
-
-- 100 份過去半年的會議逐字稿
-- 30 篇你訂的技術 newsletter 存檔
-- 一本你在讀的書(PDF)
-- GitHub 上 5 個你 star 的相關 repo
-
-你想問:「**這半年我關注的 AI agent 工作流,大家共同的痛點是什麼?**」
-
-### 用 RAG 會發生什麼
-
-1. 所有檔案切成 chunk、跑 embedding、塞 vector DB(Pinecone / Chroma / pgvector)
-2. 你的問題也跑一次 embedding,跟 vector DB 做 cosine similarity 找最像的 30 個 chunk
-3. 把這 30 個 chunk 塞進 prompt,叫 LLM 整理出答案
-4. **下一次你問同樣問題,從第 2 步重跑**
-
-問題出在哪:
-- 第 2 步的 retrieval 是「**字面語意接近**」,但「痛點」這個概念可能在 100 份逐字稿裡用不同詞彙講(卡關、不順、瓶頸、麻煩、繞路、token 燒光),embedding 不一定抓得回來
-- 第 3 步 LLM 看到的是 30 個破碎 chunk,**從來不知道整體脈絡**——它不知道某個痛點在 A 文件出現過 3 次、在 B 文件被反駁過、C 文件提了解法
-- 每次問都重做一次,**昨天問過今天再問,跟全新的對話沒兩樣**
-
-### 用 LLM Wiki 會發生什麼
-
-1. 你跑 `/ingest-source <檔案>`,Claude 讀那份檔案,**同時讀目前已有的 wiki**
-2. 抽出新內容、更新 5-15 個相關頁面(實體頁、概念頁、來源摘要頁、總覽頁),標註「這個聲明跟之前的 X 頁矛盾」「這延伸了之前 Y 頁的論點」
-3. 100 份逐字稿一份一份慢慢吃,**每吃一份 wiki 就比昨天更聰明一點**
-4. 你問「半年共同痛點」的時候,Claude 直接去翻 `concepts/agent-workflow-pain-points.md`——這頁已經被 100 份逐字稿、30 篇 newsletter、那本書、5 個 repo 反覆「擦寫」過,**裡面寫的東西不是 30 個破碎 chunk,是 100 次精煉的結論**
-
-實測數字(來自 [MindStudio 案例](https://www.mindstudio.ai/blog/karpathy-llm-wiki-pattern-cut-claude-token-usage-95-percent)):同一個人把 383 個檔案 + 100 場會議逐字稿從 RAG 改成 LLM Wiki,**Claude token 用量降 95%**,因為 query 階段不再每次都餵幾十個 chunk,只餵被編譯過的結論頁。
-
-![nashsu/llm_wiki 桌面 app 預覽](nashsu-llm-wiki-social.png)
-
-## 🏗️ 三層架構拆解
-
-Karpathy 原文把整個系統拆成三層,我覺得這是這個方案最值得抄的設計:
-
-```
-sources/          ← Layer 1: 你的原始檔案(immutable, 你管)
-  ├── meetings/   ← 逐字稿原檔
-  ├── papers/     ← 論文 PDF
-  ├── articles/   ← 文章存檔
-  └── notes/      ← 隨手筆記
-
-wiki/             ← Layer 2: LLM 編譯出的 markdown(可變, LLM 管)
-  ├── index.md    ← 全 wiki 目錄, LLM 進來先讀這個
-  ├── log.md      ← append-only 操作紀錄(誰被 ingest、誰改了哪頁)
-  ├── overview.md ← 整個 wiki 的 high-level synthesis
-  ├── sources/    ← 每個 ingest 過的來源各一份摘要
-  ├── entities/   ← 人、工具、組織、repo 各一頁(Wikipedia 風格)
-  ├── concepts/   ← 概念、模式、技術各一頁
-  └── synthesis/  ← 跨多個來源的綜合分析
-
-CLAUDE.md         ← Layer 3: 教 LLM 怎麼維護 wiki 的 schema
-                    (Codex 用 AGENTS.md, Cursor 用 .cursorrules)
-```
-
-三層分工清楚到嚇人:
-
-| Layer | 誰擁有 | 可變性 | 角色 |
-|---|---|---|---|
-| **sources/** | 你 | immutable | 真相來源 (source of truth) |
-| **wiki/** | LLM | LLM 隨時改 | 編譯產物、知識結晶 |
-| **CLAUDE.md** | 你 | 你慢慢調 | 規則書、LLM 的 SOP |
-
-**最關鍵的是 Layer 3 那份 schema**。它定義了 wiki 的目錄結構、頁面 frontmatter 格式、wikilink 寫法、什麼時候該開新頁 / 什麼時候該更新舊頁、衝突怎麼標、confidence rating 怎麼給。寫得好不好決定 wiki 長期會不會崩盤。
-
-Karpathy 原文的 schema 大概 200 行,vanillaflava / 6eanut / kfchou 各自的版本都微調過,但核心三條沒人動:
-
-1. **每頁有 frontmatter**: `type`、`tags`、`sources`(列出此頁知識來源的 source ID)、`last_updated`、`confidence`(low/medium/high)
-2. **互連用 `[[wikilink]]`**: Claude 寫的每個專有名詞都要連到 entity 或 concept 頁,Obsidian / Logseq 直接 render
-3. **衝突要顯式標 contradiction block**:不是 silent overwrite,而是寫 `> ⚠️ Contradiction: source A 說 X,source B (2026-03-15) 說 Y。本頁採信 B,理由:時間較新`
-
-第 3 條是這個方案最反 RAG 的地方——**RAG 的 chunk-and-retrieve 永遠不會發現自己內部矛盾,因為它從來沒站在「全部」的視角看過**。
-
-![Ar9av/obsidian-wiki:Obsidian 版本架構圖](obsidian-wiki-social.png)
-
-## 🚀 實際跑起來:30 分鐘上手路徑
-
-我把實際安裝跟第一份 ingest 的過程拆成 30 分鐘:
-
-### 0-5 分鐘:準備環境
-
-```bash
-# 已經有 Claude Code 跳過這一步
-brew install claude-code  # or: npm i -g @anthropic-ai/claude-code
-
-# 建一個專案資料夾,結構照 Karpathy 那套
-mkdir -p ~/my-llm-wiki/{sources,wiki}
-cd ~/my-llm-wiki
-```
-
-### 5-10 分鐘:裝 skill
-
-從 `6eanut/llm-wiki` 抄過來最快:
-
-```bash
-# 抓 skill 跟 schema 範本
-git clone https://github.com/6eanut/llm-wiki.git /tmp/llm-wiki-template
-cp /tmp/llm-wiki-template/CLAUDE.md ./
-cp -r /tmp/llm-wiki-template/.claude/skills ./.claude/
-
-# Claude Code 啟動會自動掃 .claude/skills/,觸發詞 "ingest-source" / "build-wiki"
-claude
-```
-
-裡面附 3 個 skill:`ingest-source`、`build-wiki`、`query-wiki`。前兩個是寫入端,第三個是讀取端(其實也可以不用,直接跟 Claude 講「翻 wiki 回答我」)。
-
-### 10-25 分鐘:丟第一份來源、看 Claude 編譯
-
-```bash
-# 把你要 ingest 的檔案丟進 sources/
-cp ~/Downloads/karpathy-llm-wiki-original.md sources/articles/
-
-# 在 Claude Code 裡講:
-> 用 ingest-source skill 把 sources/articles/karpathy-llm-wiki-original.md 編進 wiki
-
-# Claude 會做的事:
-# 1. 讀那份檔案
-# 2. 讀 wiki/index.md(空的)
-# 3. 開 sources/karpathy-llm-wiki-original.md(摘要)
-# 4. 開 entities/andrej-karpathy.md
-# 5. 開 concepts/llm-wiki-pattern.md
-# 6. 開 concepts/rag-vs-compiled-knowledge.md
-# 7. 更新 wiki/index.md 加入新頁
-# 8. append wiki/log.md 紀錄 "ingested karpathy-llm-wiki-original.md"
-```
-
-整個過程 Claude 會自己決定要開幾頁、頁名怎麼取、互相怎麼連。**第一次 ingest 通常要 5-10 分鐘**(Claude 要建立目錄結構、決定命名 convention),從第二份開始快很多。
-
-### 25-30 分鐘:驗證
-
-開 `wiki/` 看 Claude 編出什麼。重點看:
-- `index.md` 有沒有列出所有開過的頁
-- 隨便挑一頁(例如 `entities/andrej-karpathy.md`),看 frontmatter 有沒有照 schema、wikilink 有沒有連通
-- `log.md` 有沒有完整紀錄
-
-**踩坑警告**:第一份 ingest 完之後,絕對先 commit 一版 wiki 到 git,當 baseline。Claude 偶爾會在後續 ingest 時把 wiki 結構改壞,有 baseline 才能 diff 看它幹了什麼蠢事(後面踩坑章節展開)。
-
-## 🔬 我用兩週的真實體驗
-
-我手邊一直有個情境:**企業內訓教學素材**。過去半年我講過 4 堂 Claude Code 課、3 堂 Hermes Agent 課,每堂課的 4 件套(投影片 outline、逐字稿、demo code、學員 QA)散在不同資料夾,還有歷次學員 Discord 提問、自己的反省筆記。每次要備新一堂,我就得重翻一次。完全 RAG 場景。
-
-把這些塞進 LLM Wiki,跑了兩週,實際體驗:
-
-### 第一週:吃資料
-
-- **Day 1**:丟 7 場逐字稿 + 7 份簡報 outline。Claude 開了 28 頁(7 個 concept、7 個 source 摘要、5 個 entity、其他綜合頁),花 1.5 小時、$8 美金
-- **Day 3**:丟學員 Discord 問答 archive(~200 則訊息)。Claude 在已存在的 concept 頁面加了 contradiction block——它發現我第 1 堂課跟第 4 堂課對「context window 該怎麼解釋給新手」講法不同,標出來
-- **Day 5**:丟自己的反省筆記。Claude 大量 update `concepts/teaching-feedback-patterns.md`,把「學員卡點」「我的解法」「下次該調的地方」串起來
-
-### 第二週:用資料
-
-我準備新一堂課,問:「**過去 7 堂課,新手最常卡的 3 個點是什麼?我有針對哪個調整過教法?哪個還沒解?**」
-
-- **沒 LLM Wiki 之前**:RAG 翻 7 場逐字稿 + 200 則 Discord,答案破碎、要我自己拼
-- **有 LLM Wiki 之後**:Claude 直接讀 `concepts/teaching-feedback-patterns.md`(已經被 7 場逐字稿 + 200 則 Discord + 反省筆記反覆擦寫過),3 分鐘吐出結構化答案,連我哪一堂課針對哪個點改了什麼都列出來——**因為這些事實在 ingest 階段就被編譯進去了**
-
-token 對比(Anthropic console 看):
-
-| 任務 | 純 RAG 模式 | LLM Wiki 模式 |
+| 層 | 位置 | 誰寫 |
 |---|---|---|
-| 問「半年共同痛點」 | 38k input tokens, $0.57 | 4k input tokens, $0.06 |
-| 問「第 3 堂課大家為什麼卡?」 | 24k, $0.36 | 2k, $0.03 |
-| 整理一份 Q&A 文件 | 跑 3 次共 110k, $1.65 | 跑 1 次 12k, $0.18 |
+| 原始資料 | `sources/` | 人放進去，LLM 只讀不改 |
+| 知識庫 | `wiki/index.md`、`wiki/log.md`、`wiki/sources/`、`wiki/entities/`、`wiki/concepts/`、`wiki/synthesis/` | LLM 每次 ingest 時更新 |
+| 規則 | `CLAUDE.md` | 人寫，規定頁面格式、何時開新頁、矛盾怎麼記 |
 
-**平均 token 用量降 87%**(沒有 MindStudio 案例那麼誇張,但方向一致)。
+schema 裡有三條規則會影響成本：每頁要有 frontmatter（type、sources、updated、confidence）；一個工具或概念被 2 份以上來源提到才開專屬頁；新舊說法衝突時不覆蓋，加一段「矛盾」註記。
 
-**比省 token 更重要的**:Claude 看到的是「**已經被精煉過的結論**」,不是「**未經整理的 chunk**」。回答品質的差距遠大於 token 差距。
+## 實驗怎麼設計
 
-![sdyckjq-lab/llm-wiki-skill 多平台版本](llm-wiki-skill-social.png)
+**資料**：我們部落格上 24 篇 Claude Code、agent 工具相關的文章，共 201,701 字。文章清單是 [corpus100.json](/images/blog/karpathy-llm-wiki/bench/corpus100.json) 的前 24 個 slug。
 
-## ⚖️ LLM Wiki vs RAG vs 純筆記 對照表
+**建 wiki**：用 `claude -p`（Claude Opus 5.5）一篇一篇 ingest，每篇開一個新 session，只給 Read、Write、Edit、Glob、Grep 工具，系統提示放上面的 schema。24 篇做完得到 67 頁：24 頁來源摘要、20 頁工具與人物、14 頁概念、7 頁綜合，加上 index 和 log。完整 wiki 在 [wiki-snap-024.zip](/images/blog/karpathy-llm-wiki/bench/wiki-snap-024.zip)。
 
-| 維度 | LLM Wiki | 傳統 RAG | 純人工筆記 (Obsidian only) |
+**題目**：10 題，由 Opus 5.5 從文章出題並附上原文證據句，我們逐題檢查證據句確實出現在原文。
+
+| 類型 | 題數 | 例子 |
+|---|---|---|
+| 事實題 | 5 | codex-plugin-cc 的 review gate Stop hook timeout 是多少秒？（答案：900 秒） |
+| 綜合題 | 5 | 讓 Claude 讀平面圖再用 three.js 建 3D，乾淨圖、建案風格圖、門窗高度三種情況各自準確度多少？（答案要合併 2 篇文章） |
+
+**四種回答方式**，都是 Claude Opus 5.5、同一句回答指示：
+
+| 做法 | 模型拿到什麼 | 工具 |
+|---|---|---|
+| BM25 RAG | 24 篇切成 800 字一段，取分數最高的 8 段 | 無 |
+| 全文塞 prompt | 24 篇全文 | 無 |
+| Agent 搜原文 | 資料夾裡的 24 篇原文 | Read、Grep、Glob |
+| Agent 讀 wiki | 資料夾裡的 67 頁 wiki | Read、Grep、Glob |
+
+每種做法每題跑 3 次，共 120 次。評分由另一個 Opus 5.5 對照標準答案：事實題對就 1 分；綜合題按標準答案的要點計分，數字寫錯的要點不算，並列出和標準答案矛盾的具體事實。成本、token、時間都取自 `claude -p` 的 stream-json 輸出。
+
+## 結果一：答對率，只有 RAG 掉分
+
+| 做法 | 總分 | 事實題 | 綜合題 | 寫錯的事實 |
+|---|---|---|---|---|
+| BM25 RAG | 0.824 | 1.000 | 0.648 | 10 |
+| Agent 搜原文 | 0.983 | 1.000 | 0.967 | 3 |
+| Agent 讀 wiki | 0.983 | 1.000 | 0.967 | 1 |
+| 全文塞 prompt | 0.975 | 1.000 | 0.950 | 2 |
+
+事實題四種做法都是 15 次全對，差別全在綜合題。
+
+RAG 掉分最多的是第 5 題：要合併「學術改寫 skill 實測」和「醫療用藥建議 agent」兩篇文章，各自說出模型加料或算錯的狀況和解法。BM25 取回的 8 段裡，4 段來自醫療那篇，學術改寫那篇只有 1 段，另外 3 段來自無關的文章。3 次回答平均只拿 0.22 分。綜合題的關鍵字常集中在其中一篇，固定取 8 段時，另一篇就被擠掉了。
+
+讀 wiki 和搜原文的總分相同。讀 wiki 寫錯的事實比較少（1 個對 3 個），但 30 次回答裡只差 2 個，不足以說 wiki 比較準。
+
+## 結果二：token 與成本，wiki 沒有比較省
+
+| 做法 | input token 中位數 | 每題平均成本 | 時間中位數 |
 |---|---|---|---|
-| **建立成本** | 高(第一次 ingest 久) | 中(設 vector DB) | 0 |
-| **每次查詢 token** | 極低(只讀整理後的頁) | 高(每次餵 chunk) | 0(不用 LLM) |
-| **知識會累積嗎** | ✅ 會,每 ingest 都長一點 | ❌ 不會,永遠重來 | ✅ 會,但要你自己整理 |
-| **發現矛盾** | ✅ ingest 時主動標 | ❌ 從不知道 | 看你有沒有花時間對 |
-| **問模糊問題** | ✅ 強,因為已綜合 | ⚠️ 看 retrieval 拼運氣 | ❌ 不能問 |
-| **問字面查詢** | ⚠️ 弱(可能漏細節) | ✅ 強(retrieval 精準) | ✅ 全文搜尋 |
-| **資料新鮮度** | 看你勤不勤 ingest | 即時(新檔案丟進去就吃) | 看你勤不勤更新 |
-| **適合的人** | 願意花週末建一次、長期吃利息 | 想丟資料就立刻能問 | 不想跟 LLM 打交道 |
-| **每月成本** | $5-20(ingest 階段燒) | $20-100(每次查都燒) | 0 |
+| BM25 RAG | 8,437 | $0.0385 | 10.9 秒 |
+| Agent 搜原文 | 27,673 | $0.1007 | 19.4 秒 |
+| Agent 讀 wiki | 56,750 | $0.1388 | 17.1 秒 |
+| 全文塞 prompt | 158,151 | $0.4661 | 15.7 秒 |
 
-**選法**:
+拆成兩種題型看，差距在綜合題：
 
-- **你已經有大量散落資料(>50 份),會長期用同一批知識** → LLM Wiki,前期投資值得
-- **資料常變、要即時、不在乎細節** → 傳統 RAG(NotebookLM、Cursor docs)
-- **資料少於 20 份、你會手動整理筆記** → 別碰 LLM Wiki,Obsidian + 全文搜尋夠用
+| 題型 | 搜原文 input token | 讀 wiki input token | 搜原文成本 | 讀 wiki 成本 |
+|---|---|---|---|---|
+| 事實題 | 13,158 | 15,734 | $0.0302 | $0.0405 |
+| 綜合題 | 33,962 | 96,079 | $0.1711 | $0.2370 |
 
-**重點是後兩種跟 LLM Wiki 不衝突**——我的 NotebookLM 持續吃新 newsletter(快、即時),LLM Wiki 吃定版資料(教學素材、書、論文),Obsidian 放我自己手寫筆記。三套並行。
+綜合題讀 wiki 要讀進 96,079 個 input token，是搜原文的 2.8 倍；回合數中位數 10 對 5，工具呼叫 8 對 4。原因在下一節：wiki 頁之間互相連結，agent 讀了一頁會再跟著連結讀別頁，還有不少次讀錯路徑。
 
-## 🪤 踩到的坑
+全文塞 prompt 的平均成本 $0.466 主要來自每題第一次呼叫：第一次約 $1.26，之後 prompt cache 命中，每次降到約 $0.03–0.08。全部 30 次的成本中位數是 $0.077。同一批文件會被連續問很多次時，全文塞 prompt 不一定最貴；但文件一多超過 context 上限，這個做法就不能用了。
 
-### 坑 1:第一份 ingest 太貪心
+## 結果三：建 wiki 的成本會越來越高
 
-第一次跑 ingest,我把 7 場逐字稿一次丟進去,叫 Claude 一次吃完。**結果**:Claude 開到一半 context 滿了,開的頁全是 stub(空殼),目錄亂掉、wikilink 大量斷裂。
+24 篇 ingest 總共花 $15.37、2,793 秒（約 46 分鐘），模型輸出 308,548 個 token，每篇的回合數中位數是 31。逐篇記錄在 [ingest-log-24.csv](/images/blog/karpathy-llm-wiki/bench/ingest-log-24.csv)。
 
-**解法**:一次只 ingest 1-2 份,**每次 ingest 完強迫 Claude 跑 `/lint-wiki`** 檢查連結完整性,確認再吃下一份。
+| 範圍 | 成本 |
+|---|---|
+| 第 1 篇 | $0.23 |
+| 第 1–12 篇 | $5.53 |
+| 第 13–24 篇 | $9.84 |
+| 第 24 篇 | $0.81 |
 
-### 坑 2:schema 一開始定不下來
+後 12 篇比前 12 篇貴 78%。原因是 schema 要求每次 ingest 都先讀 `index.md` 和相關的既有頁，再更新它們；wiki 越大，每次要讀、要改的頁越多。24 篇時 `index.md` 已經有 14,577 字，整份 wiki 218,991 字，比 24 篇原文的 201,701 字還多。
 
-第一次寫 CLAUDE.md 我直接抄 Karpathy 原文,跑 3 份檔案之後發現他的 entity 分類(person / org / tool / repo)對我教學素材場景不夠用——我需要 `lesson`、`student-question`、`teaching-pattern`。改 schema 之後 Claude 在已存在頁面亂搞,因為它分不清「舊規則」跟「新規則」。
+我們繼續 ingest 到 100 篇，第 25 篇就花了 $1.40、60 個回合，成本還在往上走。100 篇規模的數字寫在 [LLM Wiki 實作篇](/blog/llm-wiki-claude-code-obsidian-setup)。
 
-**解法**:schema 改完之後,**叫 Claude 跑一次 wiki migration**——`> 我剛改了 CLAUDE.md,你重讀一次,然後逐頁檢查既有 wiki 頁面有沒有不合規範的,逐頁修正,寫進 log.md`。一次性付清遷移成本。
+## agent 實際怎麼讀 wiki
 
-### 坑 3:Claude 偷懶不開新頁
+我們把讀 wiki 那 30 次回答的工具呼叫逐筆拉出來，看到兩件事。
 
-我發現某些 ingest 之後,Claude 只更新既有頁、不開新概念頁,導致某些重要概念被塞進別頁的子段、沒有專屬入口。原因是 schema 沒寫清楚「什麼程度的概念該開獨立頁」。
+**事實題幾乎沒有用到 wiki 的結構。** 15 次事實題共 20 次工具呼叫，其中 16 次是 Grep 或 Glob，直接在 wiki 資料夾搜關鍵字，Read 只有 4 次。例如 timeout 那題，agent 第一步就在 `wiki/` 搜 `stop-review-gate|review gate|timeout`，搜到就答。這和搜原文的做法一樣，只是搜的對象換成 wiki。
 
-**解法**:CLAUDE.md 裡明確寫「**一個 concept 被 2 個以上 source 引用、且不是現存頁的子集 → 必須開獨立 page**」。這條規則加上之後,Claude 主動開頁的行為穩定很多。
+**綜合題有 35% 的 Read 讀錯路徑。** 15 次綜合題共 101 次 Read，其中 35 次讀的檔案不存在。schema 規定頁內用 `[[頁名]]` 連結，但頁名不帶資料夾。agent 看到 `[[floor-plan-to-json-modeling]]`，就去讀 `wiki/floor-plan-to-json-modeling.md`；實際檔案在 `wiki/concepts/` 底下，讀失敗後只好再找一次。每次讀錯就多一個回合，這是綜合題回合數翻倍的原因之一。
 
-### 坑 4:wiki 跟 sources 不同步
+要用這個 schema，可以把連結寫成含資料夾的 `[[concepts/floor-plan-to-json-modeling]]`，或在 `index.md` 每行寫出完整路徑。這個修正我們還沒有實測。
 
-我有時候會直接改 wiki 頁面(發現 Claude 寫錯了手動修),改完忘記同步到 sources/。下次 ingest 新檔案、Claude 重新讀 wiki + 該 source 摘要,發現摘要跟 wiki 對不上,**會嘗試「修正」wiki 回到摘要的版本**——把我手改的東西改回去。
+## 什麼情況 LLM Wiki 才划算
 
-**解法**:**永遠不要手改 wiki**。發現 Claude 寫錯,改 source 摘要(`wiki/sources/xxx.md`),然後叫 Claude 「重新編譯這份 source 觸及的所有頁面」。讓 LLM 永遠保有 wiki 的所有權,你只動 source 跟 schema。
+用這次的數字算回收點：
 
-### 坑 5:跨 harness(Claude / Codex / Cursor)設定漂移
+- **對全文塞 prompt**：讀 wiki 每題省 $0.466 − $0.139 = $0.327，$15.37 的建置費要問 47 題才回本。這還沒算全文塞 prompt 的 cache 折扣，實際要更多題。
+- **對 agent 搜原文**：讀 wiki 每題反而多花 $0.038，在 24 篇的規模回不了本。
+- **對 RAG**：RAG 最便宜，但綜合題只有 0.648。如果你的問題大多是查單一事實，RAG 就夠了。
 
-我同時用 Claude Code 跟 Codex。一個 wiki 兩個 LLM 工作,結果發現:Claude 跟 Codex 對 schema 的「解讀」不同——Codex 比較常用 nested list、Claude 比較常用 prose;久了 wiki 風格大亂。
+所以在這個規模，「LLM Wiki 省 token」不成立。它可能划算的情況有兩種：文件量大到 agent 搜原文時一次搜出太多結果；或你本來就想要一份人看得懂、會記錄矛盾的整理筆記，token 只是附帶成本。第一種要更大的規模才量得到，我們在實作篇用 100 篇繼續測。
 
-**解法**:**選一個當 wiki 的主 LLM(我選 Claude),另一個只當 reader**。或者用 `sdyckjq-lab/llm-wiki-skill` 那種多平台版本,它的 CLAUDE.md / AGENTS.md / .cursorrules 是同步生成的,風格約束強很多。
+## 這次實驗的限制
 
-## 🚫 什麼情境別裝
+- 只有 24 篇，而且都是同一個部落格、主題相近的文章。主題分散或文件數上千時，結果可能不同。
+- 只有 10 題，每題 3 次。事實題四種做法都滿分，表示這些題目對這個規模太簡單，分不出高下。
+- wiki 只建了一次。同一份 schema 再建一次，頁數和結構可能不同，建置成本也會有變異。
+- 出題、回答、評分都是 Claude Opus 5.5。我們檢查過每題的證據句確實在原文裡，但評分沒有人工複核。
+- 成本是 `claude -p` 回報的 `total_cost_usd`，用的是 API 計價。用訂閱方案的人，實際消耗的是用量額度，不是這些金額。
 
-LLM Wiki 不是萬靈丹。下面這幾種情境裝了反而是負擔:
+## 自己重跑
 
-- **資料量小於 20 份**:沒到 LLM Wiki 編譯的甜蜜點,直接 Obsidian + Claude Code 全文搜尋更快
-- **資料常變**:新聞、Twitter feed、股票數據——LLM Wiki 假設「真相不太變」,常變的資料每次 ingest 都要寫 contradiction block,維護成本爆炸
-- **你只是要「問檔案內容」**:NotebookLM / Cursor docs / Perplexity File mode 直接餵原檔答得很好,沒必要先編譯
-- **你不打算動 schema**:LLM Wiki 的 80% 價值在你願意調 CLAUDE.md 適配自己領域。不想動 schema → 用 NotebookLM
-- **你公司資料合規不能丟 Claude API**:wiki 編譯階段會把整批資料丟 LLM,合規問題要先解;Hermes Agent + 內網 LLM 可以接但是另外一個故事
+需要 Python 3 和已登入的 Claude Code CLI。
 
-## ❓ 常見問題
+| 檔案 | 用途 |
+|---|---|
+| [dump.py](/images/blog/karpathy-llm-wiki/bench/dump.py) | 從 Firestore 匯出文章到 `all/`，要設 `FIRESTORE_API_KEY` |
+| [corpus100.json](/images/blog/karpathy-llm-wiki/bench/corpus100.json) | 文章順序，這篇用前 24 篇 |
+| [wiki-schema-CLAUDE.md](/images/blog/karpathy-llm-wiki/bench/wiki-schema-CLAUDE.md) | wiki schema，放到 `kit/CLAUDE.md` |
+| [ingest.py](/images/blog/karpathy-llm-wiki/bench/ingest.py) | 逐篇 ingest，`python ingest.py 24` |
+| [gen_q.py](/images/blog/karpathy-llm-wiki/bench/gen_q.py)、[q-a91.json](/images/blog/karpathy-llm-wiki/bench/q-a91.json) | 出題腳本與這次用的 10 題 |
+| [query.py](/images/blog/karpathy-llm-wiki/bench/query.py) | 回答，例如 `python query.py rag q-a91.json 24 3` |
+| [judge.py](/images/blog/karpathy-llm-wiki/bench/judge.py)、[aggregate.py](/images/blog/karpathy-llm-wiki/bench/aggregate.py) | 評分與彙總 |
+| [results-q-a91.csv](/images/blog/karpathy-llm-wiki/bench/results-q-a91.csv)、[summary-q-a91.json](/images/blog/karpathy-llm-wiki/bench/summary-q-a91.json) | 120 次回答的逐筆結果與彙總 |
+| [runs.zip](/images/blog/karpathy-llm-wiki/bench/runs.zip) | 每次回答的完整答案、用量、工具呼叫、評分 |
+| [wiki-snap-024.zip](/images/blog/karpathy-llm-wiki/bench/wiki-snap-024.zip) | 24 篇建出的 67 頁 wiki |
+| [chart.py](/images/blog/karpathy-llm-wiki/bench/chart.py) | 本文的圖 |
 
-### Q1:這跟 Notion AI / Mem.ai / Reflect 那種 AI 筆記工具有什麼不同?
+## 常見問題
 
-Notion AI 那批是「**在你既有筆記裡加 AI 查詢入口**」,本質還是 RAG——你寫的筆記是 source,AI 是 reader。
+**LLM Wiki 真的比 RAG 省 token 嗎？**
+在我們 24 篇文件的實測裡沒有。讀 wiki 每題平均 $0.139，BM25 RAG 只要 $0.0385，直接讓 agent 搜原文是 $0.101。wiki 只比把全文塞進 prompt 便宜，而且要先花 $15.37 建置。
 
-LLM Wiki 是「**AI 自己生成筆記、自己維護**」,你的 source 跟 AI 的 wiki 是兩層。差別在於 wiki 是 AI 為了 AI 自己以後查詢方便而寫的——所以結構是給 AI 看的(frontmatter、wikilink、confidence rating),不是給人看的(雖然人也看得懂)。
+**LLM Wiki 的綜合題答得比較好嗎？**
+比 RAG 好，和直接搜原文一樣。綜合題讀 wiki 拿 0.967，搜原文也是 0.967，RAG 只有 0.648。RAG 的問題是固定取 8 段，其中一篇文章的內容常被擠掉。
 
-### Q2:那為什麼還要 markdown?直接存 SQL / vector DB 不就好了?
+**建一份 LLM Wiki 要花多少？**
+我們用 Claude Opus 5.5 ingest 24 篇文章，共 $15.37、約 46 分鐘。每篇越來越貴，第 1 篇 $0.23，第 24 篇 $0.81，第 25 篇 $1.40，因為每次都要讀並更新越來越多既有頁。
 
-Karpathy 原文有解釋:**markdown 是 LLM 最熟的格式**。LLM 看 markdown 像人看母語,寫 markdown 也最自然。如果用結構化 schema(JSON / SQL),你會花時間在 schema migration、欄位設計,而不是知識本身。
+**用 LLM Wiki 要注意什麼？**
+連結寫法。schema 用不帶資料夾的 `[[頁名]]` 時，agent 在綜合題有 35% 的 Read 讀到不存在的路徑，多花回合。連結請帶資料夾，或在 index 寫完整路徑。
 
-更實際的理由:**markdown 可以丟 Obsidian / Logseq / 你 cmd-line 的 grep**。完全 tool-agnostic、永遠不會被綁定、git diff 看得懂。
+## 研究起點、來源與延伸資源
 
-### Q3:wiki 會不會被 LLM hallucination 污染?
+- 這篇原本是 LLM Wiki 的概念介紹與使用心得。2026-12 我們改成實測：拿掉舊文裡沒有附資料的數字，換成這次可以重跑的 120 次回答。
+- <a href="https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f" rel="nofollow">Karpathy 的 llm-wiki gist</a>：2026-04-04 建立，頁面顯示 5,000+ stars、5,000+ forks（2026-12-24 查詢，頁面最多只顯示到 5,000+）
+- <a href="https://www.mindstudio.ai/blog/karpathy-llm-wiki-pattern-cut-claude-token-usage-95-percent" rel="nofollow">MindStudio：LLM Wiki 讓 Claude token 降 95% 的案例</a>：383 個檔案加 100 場會議逐字稿的規模，文中沒有附可重跑的資料；我們在 24 篇的規模沒有看到同樣的方向。
+- 社群實作：<a href="https://github.com/Ar9av/obsidian-wiki" rel="nofollow">Ar9av/obsidian-wiki</a>、<a href="https://github.com/sdyckjq-lab/llm-wiki-skill" rel="nofollow">sdyckjq-lab/llm-wiki-skill</a>、<a href="https://github.com/kfchou/wiki-skills" rel="nofollow">kfchou/wiki-skills</a>
+- 同一系列：[Karpathy 的 CLAUDE.md 四條規則對照實驗](/blog/karpathy-claude-skills)、[LLM Wiki 實作篇](/blog/llm-wiki-claude-code-obsidian-setup)
 
-會。**這是這方案最大的風險**。解法:
-
-1. **frontmatter 寫 sources**:每個 claim 都連回原始 source,人類抽查時可以順著查
-2. **confidence rating**:LLM 對自己 hallucinate 出來的東西通常會給 low(這不是 100% 準,但比沒寫好)
-3. **定期跑 lint-wiki**:Claude 會自我審查 wiki,找 broken link、孤兒頁、矛盾未解
-4. **重要 claim 你親眼讀過 source 再放心用**
-
-LLM Wiki 不是「自動產生可信知識庫」,是「**自動產生一個你可以快速 audit 的草稿知識庫**」。心態調對才不會出包。
-
-### Q4:可以多人共用嗎?
-
-技術上可以(把 wiki/ 跟 sources/ 放 git repo),但**實務上很痛**。兩個人同時 ingest 會 race condition、schema 偏好不同會打架、commit conflict 在 markdown 上難 resolve。
-
-如果要團隊用,**指定一個 wiki librarian** 統一負責 ingest,其他人 read-only 用。或者每人各自一個 wiki,定期跨 wiki synthesis(這還是 alpha 階段的玩法)。
-
-### Q5:Karpathy 自己現在還在維護那份 gist 嗎?
-
-到 2026 年 5 月為止 **gist 本體沒再更新**。但社群 fork 持續迭代——sdyckjq-lab、vanillaflava、kfchou 三家活躍度最高,各自有自己的 schema 變種。Karpathy 自己在 Twitter 多次轉發實作版,但沒指定官方分支。**目前是社群驅動,沒有 canonical implementation**。
-
-### Q6:跟 Claude Code 的 [[wikilink]] 內建支援有關嗎?
-
-無關。Claude Code 本身不認 wikilink,**wikilink 是給 Obsidian / Logseq / Foam 這些 markdown editor 看的**。LLM Wiki 寫 [[]] 是因為它假設你會用上面那些工具當 viewer,Claude Code 純粹當 maintainer。如果你只用 VS Code 看,wikilink 也只是字串,不影響運作。
-
-## 📚 延伸資源
-
-**官方 / 原始**
-- [Karpathy 的 llm-wiki gist 原文](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) — 200 行 markdown,先讀這個
-- [Data Science Dojo 的 tutorial](https://datasciencedojo.com/blog/llm-wiki-tutorial/) — 最完整的入門 walkthrough
-- [Beyond RAG: Karpathy LLM Wiki Pattern](https://levelup.gitconnected.com/beyond-rag-how-andrej-karpathys-llm-wiki-pattern-builds-knowledge-that-actually-compounds-31a08528665e) — 跟 RAG 對比最仔細的分析
-
-**社群實作(Claude Code skill 版本)**
-- [6eanut/llm-wiki](https://github.com/6eanut/llm-wiki) — 最貼近原文、相依最少,新手從這個開始
-- [vanillaflava/llm-wiki-claude-skills](https://github.com/vanillaflava/llm-wiki-claude-skills) — 拆 5 個 sub-skill,GUI 安裝
-- [kfchou/wiki-skills](https://github.com/kfchou/wiki-skills) — 學術論文 ingest 強化
-- [sdyckjq-lab/llm-wiki-skill](https://github.com/sdyckjq-lab/llm-wiki-skill) — Claude/Codex/Cursor 跨平台
-
-**Obsidian 整合**
-- [Ar9av/obsidian-wiki](https://github.com/Ar9av/obsidian-wiki) — 直接吃 Obsidian vault
-- [Theo James 的 10 分鐘 Obsidian 設定](https://medium.com/better-workflow/karpathy-llm-wiki-in-obsidian-setup-in-10-minutes-754fddbc8ea5) — graph view 視覺化最佳實踐
-
-**桌面 app**
-- [nashsu/llm_wiki](https://github.com/nashsu/llm_wiki) — 不想動 Claude Code 設定的話,跨平台桌面版
-
-**實戰案例**
-- [MindStudio 降 95% token 案例](https://www.mindstudio.ai/blog/karpathy-llm-wiki-pattern-cut-claude-token-usage-95-percent) — 383 檔案 + 100 場逐字稿
-- [Manav Ghosh:Building with Claude Code + Obsidian](https://medium.com/@manavghosh/building-an-llm-wiki-with-claude-code-and-obsidian-eb6c0990e723) — 個人實作日誌
-- [Mehmet Gökçe:Claude Code + Logseq](https://mehmetgoekce.substack.com/p/i-built-karpathys-llm-wiki-with-claude) — Logseq 替代 Obsidian 的版本
-
----
-
-**結論**:LLM Wiki 不是新技術,只是把「**讓 LLM 在 ingest 時就把知識編譯好**」這件原本沒人認真做的事,用一份 200 行 schema 系統化。看似簡單,跑兩週就會發現:你終於不是每次都從零拼湊答案,你的知識庫終於會「**長利息**」。對教學素材整理、長期專案知識管理、研究員整理文獻——這方案值得花一個週末搭起來。
-
-對「**手邊資料很多但每次都要重翻**」的人,這篇值得收藏。
+如果你的團隊正在決定內部文件要用 RAG、LLM Wiki 還是直接讓 agent 搜，我們可以用你們自己的文件和問題跑一輪同樣的對照，留下能重跑的評測腳本，[看看合作方式](https://yanchen.app/services/)。

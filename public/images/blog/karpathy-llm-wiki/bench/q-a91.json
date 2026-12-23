@@ -1,0 +1,131 @@
+[
+ {
+  "id": "openai-codex-plugin-claude-code",
+  "type": "lookup",
+  "sources": [
+   "openai-codex-plugin-claude-code"
+  ],
+  "pos": 11,
+  "q": "在 OpenAI 官方 Claude Code 外掛 codex-plugin-cc 中，開啟 review gate 後，其 Stop hook（stop-review-gate-hook.mjs）設定的 timeout 是多少秒？",
+  "gold": "900 秒（15 分鐘）",
+  "evidence": "hook 的 timeout 設定是 **900 秒（15 分鐘）**"
+ },
+ {
+  "id": "yc-plugin-pitfalls",
+  "type": "lookup",
+  "sources": [
+   "yc-plugin-pitfalls"
+  ],
+  "pos": 5,
+  "q": "在 Claude Code Plugin 的 marketplace.json 中，若 plugin 與 marketplace 位於同一個 repo，`source` 欄位寫成 `\".\"` 會出現「This plugin uses a source type your Claude Code version does not support」錯誤，正確應該寫成什麼值？",
+  "gold": "\"./\"",
+  "evidence": "我寫的是 `\".\"`（一個點）。**官方接受的是 `\"./\"`（點加斜線）**。"
+ },
+ {
+  "id": "live-search-injection",
+  "type": "lookup",
+  "sources": [
+   "live-search-injection"
+  ],
+  "pos": 13,
+  "q": "在用 Claude Code 寫部落格、對引用數字做「Live Search 即時查證」的做法中，作者提到自己踩過的坑：Karpathy 的 repo 草稿裡寫的是 43k stars，到發文時實際已經變成多少 stars？",
+  "gold": "108k",
+  "evidence": "我自己踩過：草稿寫 43k，發文時已經 108k——被 Twitter 上有人指出來「你的數字過時了」，那種尷尬不想再來一次。"
+ },
+ {
+  "id": "claude-vs-chatgpt-floor-plan-to-3d",
+  "type": "lookup",
+  "sources": [
+   "claude-vs-chatgpt-floor-plan-to-3d"
+  ],
+  "pos": 21,
+  "q": "在用 Claude 盲讀 5 張建案風格平面圖、再比對門窗座標的測試中，被漏掉的那扇門位於題目 #303 的哪個房間上方，寬度是幾公分？",
+  "gold": "浴室上方，85 cm",
+  "evidence": "漏掉的是 #303 浴室上方、隔間牆左端那扇 85 cm 的門。"
+ },
+ {
+  "id": "apple-design-skill-claude-code",
+  "type": "lookup",
+  "sources": [
+   "apple-design-skill-claude-code"
+  ],
+  "pos": 2,
+  "q": "在 Claude Code 中用 Playwright 實測 Emil Kowalski 的 apple-design skill 所產生的 bottom sheet（390×760 視窗，抓住後往上拉 150px），面板以橡皮筋阻力移動了多少 px？",
+  "gold": "68.5px",
+  "evidence": "對照組的 sheet 一動也不動（位移 0px）；實驗組往上移了 68.5px。"
+ },
+ {
+  "id": "syn1",
+  "type": "synthesis",
+  "q": "在 Claude Code 裝 emilkowalski/skills 裡的 apple-design、animation-performance、break-ui 這三支 skill。如果需求裡沒有點名 skill，它們各自被自動載入的實測情況如何？哪些 skill 只能手動點名？實務上該怎麼確保 skill 真的生效？",
+  "gold": "- apple-design：同一句 bottom sheet 需求、沒點名跑 3 次，只有 1 次自動觸發。三次的 session 初始化清單都有列出它，所以不是沒裝好，而是模型判斷不需要；加上 /apple-design 那次就直接用上。\n- animation-performance：用「審查動畫效能」這類需求、沒點名跑 3 次，3 次都自動載入。需求裡有效能、掉幀、卡頓這類字時，命中率高。\n- break-ui：frontmatter 沒有 disable-model-invocation，可以自動觸發；但實驗是用 /break-ui 點名跑的，自動觸發率沒有測。\n- 同 repo 15 支 skill 裡，帶 disable-model-invocation、只能手動點名的是 pick-ui-library、prototype、review-animations 三支，上述三支都不在其中。\n- 結論：可以自動觸發不等於一定會被用上。想要穩定效果，在需求前加 /skill 名稱或明寫「依照某 skill」，並從產出驗收（例如 apple-design 有沒有出現 spring、0.998、0.55 這些數值）。",
+  "sources": [
+   "apple-design-skill-claude-code",
+   "animation-performance-skill-claude-code",
+   "break-ui-skill-claude-code"
+  ],
+  "evidence": [
+   "同一句需求、沒點名 skill 的情況我跑了 3 次，只有 1 次自動觸發",
+   "我用一句「審查動畫效能」的需求、沒點名跑了 3 次，3 次都自動載入。",
+   "整個 repo 15 支 skill 裡，帶這個旗標、只能手動點名的是 pick-ui-library、prototype、review-animations 三支（我用 grep 查過 2d22863 這個版本）。"
+  ]
+ },
+ {
+  "id": "syn2",
+  "type": "synthesis",
+  "q": "讓 Claude 讀平面圖、輸出座標，再用 three.js 建出 3D 房子。在乾淨的圖、含門弧與歪斜的建案風格圖、以及門窗高度這三種情況下，讀圖準確度各是多少？要做出可靠的成品，輸入資料應該怎麼準備？",
+  "gold": "- 乾淨測試圖（12 m × 9 m）：10 面牆全對，11 個門窗開口只有 1 個偏 5 cm（次臥門 5.25 對 5.3 m）。\n- 5 張建案風格盲測（厚牆、門弧、家具符號，其中 2 張歪斜 1.5°/−2°，2 張為低品質 JPEG）：29 間房 IoU 全部 1.000；70 個門窗找到 69 個，平均誤差 2.25 cm。沒歪斜的 3 張平均 0.35 cm、最大 5 cm；歪斜的 2 張平均 5.38 cm、最大 10 cm。JPEG 壓縮幾乎沒有影響，主要誤差來源是歪斜。漏掉的 1 扇門是兩段門弧和馬桶符號疊在一起造成誤判。\n- 房間尺寸全對，是因為圖上有「寬×深」標註；門窗沒有標註，只能量像素，誤差都出在這裡。\n- 門窗高度：只給平面圖時 16 個高度值對 9 個，全部套慣例 90/210；加一張立面圖或一張高度表都是 16/16。\n- 輸入準備：一定要另外提供立面圖或高度表；掃描圖先拉正再讀；房間尺寸可以直接信，門窗位置預留約 ±10 cm；讀完後檢查每個牆線缺口都有對應的開口。",
+  "sources": [
+   "floor-plan-to-3d-walkthrough-threejs",
+   "claude-vs-chatgpt-floor-plan-to-3d"
+  ],
+  "evidence": [
+   "我讓 Claude 對同一張圖判讀 16 個高度值：只給平面圖 9／16 對，全部套慣例 90／210；加一張立面圖或高度表都是 16／16。",
+   "29 間房的 IoU 全部 1.000；70 個門窗找到 69 個，平均誤差 2.25 cm。沒有歪斜的 3 張平均 0.35 cm、最大 5 cm，歪斜的 2 張平均 5.38 cm、最大 10 cm。"
+  ]
+ },
+ {
+  "id": "syn3",
+  "type": "synthesis",
+  "q": "在 Claude Code 用 hook 做自動驗收或自動驗證時，容易陷入無限重試或把工作卡住。請舉三個實際設計，說明它們各自用什麼上限或規則收斂，以及各自的代價。",
+  "gold": "- Stop hook 加 acceptance-evaluator：用 state file 記 round_count，驗收沒過就讓主 orchestrator 繼續修，連續 3 輪沒過就升級給人；另外用 stop_hook_active 旗標，避免 hook 自己派出的 sub-agent 結束時又觸發 Stop。\n- git push 後驗證 GitHub Actions 的 PostToolUse hook：不寫 while 迴圈，用 ScheduleWakeup 約 70 秒後查一次（配合 5 分鐘的 prompt cache TTL）。最多探 3 次（約 3.5 分鐘），全綠就停，失敗就抓 log 修；用 headSha 對齊，同一個 commit 的所有 run 都要 success。這是一次性驗證，不是常駐輪詢。\n- Codex 外掛的 review gate（預設關閉）：Stop hook 的 timeout 是 900 秒；回傳無法解析、逾時或執行失敗都當作 block。代價是基礎設施出問題時也會擋住你，而且可能長時間來回、快速消耗額度，官方建議只在有人盯著時開。\n- 共同原則：設定次數或時間上限，超過就交給人，不讓 agent 無限重試。",
+  "sources": [
+   "zenbu-powers-claude-code-plugin-design",
+   "claude-code-hook-auto-verify-deploy",
+   "openai-codex-plugin-claude-code"
+  ],
+  "evidence": [
+   "Evaluator 自動補這道驗收,3 輪沒過才升級給人,既不會無限燒 token、又不會把爛產出直接丟出來。",
+   "最多探 3 次（約 3.5 分鐘）：超過就不再排，避免 workflow 卡死時無限重排。",
+   "回傳無法解析、逾時、或執行失敗，一律當作 block 處理"
+  ]
+ },
+ {
+  "id": "syn4",
+  "type": "synthesis",
+  "q": "要讓 Codex 在 Claude Code 裡幫忙，可以自己掛 codex MCP server，也可以裝 OpenAI 官方的 codex-plugin-cc。這兩種方式下 Codex 能不能直接改檔？用來審程式碼時效果如何？",
+  "gold": "- 自掛 codex MCP server：透過 codex 開 session、codex-reply 帶 threadId 延續，是結構化的輪流問答，Codex 不會主動回報。這個 session 預設 read-only sandbox，能讀檔、跑 tsc、查資料，但寫不了檔，要另開 workspace-write 權限的 session。模型實際可用的是 gpt-5.5（gpt-5.4、gpt-5.2-codex 在 ChatGPT 帳號下不支援）。\n- 官方外掛 v1.0.6：/codex:review 與 /codex:adversarial-review 都是 read-only，只有 /codex:rescue 會實際動手改。\n- 實測故意寫壞的付款程式碼：/codex:review 花 41 秒抓出 2 個 P1（SQL injection、非原子操作）；/codex:adversarial-review 抓出 4 個，多出「刪訂單破壞稽核軌跡」和「缺少退款授權邊界」兩個設計層問題。\n- 結論：兩種方式的審查都只看不改；上線前把關建議用 adversarial review；要 Codex 落地產出，必須另外給寫入權限或用 rescue。",
+  "sources": [
+   "claude-code-codex-mcp-collab",
+   "openai-codex-plugin-claude-code"
+  ],
+  "evidence": [
+   "MCP 接過去的 Codex session 預設 `read-only`,要它真的寫檔,得另開 `workspace-write` 權限的 session。",
+   "`/codex:review` 花 41 秒抓出 2 個 P1；但同一份程式碼換 `/codex:adversarial-review` 抓出 4 個，多出來的兩個是「刪訂單摧毀稽核軌跡」和「完全沒有退款授權邊界」——這兩個標準 review 完全沒提。"
+  ]
+ },
+ {
+  "id": "syn5",
+  "type": "synthesis",
+  "q": "用 LLM 處理高風險內容時（例如改寫學術論文、給臨床用藥建議），實測中出現了哪些「模型自己加料或算錯」的狀況？分別用什麼結構性做法壓下來，效果如何？",
+  "gold": "- 論文去 AI 味：只下一句「改到不像 AI 寫的」，英文補了 9 處、中文 7 處原文沒有的說法，包含原稿沒寫的機制和實驗設定。載入 Academic Humanizer skill 後降到 6 處和 3 處，而且多是定義句、待填空格這類輕微項目；它把沒證據的誇大刪掉或收窄，並列出要作者補的項目。只加一句「不准新增事實」雖然把捏造降到 4 處和 0 處，但沒證據的誇大全部留著。（每格只跑 1 次，只代表方向。）\n- 醫療 CDSS：早期讓 LLM 自己判斷 LDL 是否達標，跑 100 個案有 4 個把 < 當成 ≤。改成把確定性公式寫成 Python module、強制用 sandbox execute_code 呼叫後，錯誤率歸零；再加上 skill 定義、RAG 引用與 JSONL trace，構成可審計的證據鏈。\n- 共同結論：靠一句禁令或模型自律不夠。要用結構約束收回模型的自由度：主張與證據對齊、確定性計算交給程式、強制結構化輸出，並保留人工覆核。",
+  "sources": [
+   "academic-humanizer-claude-skill-test",
+   "hermes-agent-medical-cdss"
+  ],
+  "evidence": [
+   "只下那一句的對照組會補內容：英文 9 處、中文 7 處原文沒有的說法，包含原稿沒寫的機制和實驗設定",
+   "跑 100 個案出來,有 4 個 LLM 把 `<` 看成 `≤`,差一條命。"
+  ]
+ }
+]
