@@ -5285,30 +5285,39 @@ const posts = [
   },
   {
     slug: 'claude-subscription-perks-fact-check',
-    title: 'Claude 隱藏福利查核：ultrareview 3 次免費、Max 每月 100 美元 API 額度，3 處已跟官方不同',
+    title: 'Claude 訂閱的「隱藏福利」哪些是真的？我們逐條對照 2026-12 官方文件，並實際操作',
     metaDescription:
-      'IG 爆紅的 Claude 5 個隱藏福利逐點對官方文件：ultrareview 免費 3 次、Max／Ultra 每月 API 額度、Guest Pass、Limit Reset、Projects beta，附只讀帳號檢查腳本。',
+      'Claude 訂閱 5 項福利逐條對照官方文件：ultrareview 免費 3 次與 Team 開放、Max／Ultra／Team 每月 API 額度、Guest Pass、Limit Reset 與 Fable reset、Projects 公開 beta，附 11 月對 12 月差異表與只讀帳號檢查腳本。',
     excerpt:
-      'IG 帳號 @lynexaai 在 2026-10-30 整理的 Claude 訂閱 5 個隱藏福利，我在 11-03 逐點對 Anthropic 官方文件查核，並寫了一支只讀腳本檢查自己的帳號適用哪幾項。5 點方向都對，但 ultrareview 指令與價格、API 額度的方案名稱已經變了，Guest Pass 也漏了「收到的人必須沒付費訂閱過」——最值錢的是 Max 每月 100 美元 API 額度，不領每月作廢，但 Console 組織綁了就不能自己改。',
+      '我們把社群流傳的 Claude 訂閱 5 項福利逐條對照 Anthropic 官方文件，2026-11-03 與 12-23 各查一次，並用只讀腳本在 Claude Code 2.1.351 的 Max 帳號上實跑判定。5 項方向都對，但 50 天內有 4 項官方規則被改過：ultrareview 開放 Team 與 Enterprise、API 額度多涵蓋 Managed Agents、Limit Reset 多了手機按鈕與 Fable reset、Projects 擴大成公開 beta。',
     category: 'AI 工具',
     tags: ['Claude', 'Claude Code', 'ultrareview', 'Claude API', 'Claude Max', 'Guest Pass', '查核'],
     publishDate: '2026-11-03',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: 'Claude Max 每月 API 額度可以拿來跑 Claude Code 嗎？',
-        a: '互動式 Claude Code 不行，終端機、IDE、桌面版、網頁版和 GitHub Action 都算 Claude Code 用量。例外是用綁定組織發的 API key 跑 claude -p 或 Agent SDK，這時扣的是 API 額度；用訂閱帳號登入跑則扣方案用量。',
+        a: '互動式 Claude Code 不行。官方文件寫明額度不涵蓋 Claude Code，組織只有這筆額度時開 Claude Code session 會看到 Credit balance too low。能用的是 Claude API、Claude Managed Agents、Agent SDK 與 playground，做法是在綁定的 Console 組織開 API key 給自動化腳本用。',
       },
       {
         q: 'ultrareview 免費 3 次用完會再補嗎？',
-        a: '不會。官方文件寫 Pro、Max、Ultra 的 3 次是每個帳號一次性的額度，不會刷新。雲端 session 一啟動就算一次，中途停掉或失敗也會扣掉；之後每次約 5 到 25 美元，以 usage credits 計費。',
+        a: '不會。Pro、Max、Ultra 的 3 次是每個帳號一次性的額度。雲端 session 一啟動就算一次，中途停掉或失敗也會扣掉；之後每次通常 5 到 25 美元，以 usage credits 計費。',
+      },
+      {
+        q: 'Claude Team 或 Enterprise 方案可以用 ultrareview 嗎？',
+        a: '2026-12 起可以，但沒有免費次數，費用記到組織帳上。條件是 Claude Code v2.1.321 以上、組織能用 cloud sessions 並開啟 usage credits；版本不夠時 /code-review ultra 會改跑本機 review，不會報錯。',
       },
       {
         q: 'API 額度綁錯 Console 組織可以改嗎？',
-        a: '不能自己改。一個方案只能連一個 Console 組織，一個組織也只能收一個方案的額度，要換只能聯絡客服。所以領之前先決定要綁平常開發用的那個組織。',
+        a: '不能自己改。一個方案只能連一個 Console 組織，一個組織也只能收一個方案的額度，要換只能聯絡客服。新訂閱要滿 7 天才能領，每個計費週期沒用完就作廢。',
       },
       {
         q: 'Guest Pass 可以送給以前訂閱過 Claude 的朋友嗎？',
-        a: '不行。說明中心寫收到的人必須是第一次付費訂閱 Claude。對方拿到 7 天 Pro，要填付款方式，試用期間不扣款，不取消就自動轉成付費 Pro。',
+        a: '不行。收到的人必須從未付費訂閱過 Claude。對方拿到 7 天 Pro，要填付款方式，試用期間不扣款，不取消就自動轉成付費 Pro。',
+      },
+      {
+        q: 'Fable limit reset 跟一般的 Limit Reset 有什麼不同？',
+        a: '一般的重置是把 5 小時或每週上限整個回滿；Fable limit reset 只退回花在 Fable 模型的週用量，其他模型的用量不動，有 5 小時上限的帳號則 5 小時額度整個回滿。兩種都在網頁、Desktop 或手機 App 的 Settings > Usage 使用，用了不能撤回。',
       },
     ],
     featured: false,
