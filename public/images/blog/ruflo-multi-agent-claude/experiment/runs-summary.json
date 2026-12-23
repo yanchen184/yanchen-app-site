@@ -1,0 +1,578 @@
+{
+ "xA1": {
+  "run": "xA1",
+  "cost_usd": 0.102268,
+  "duration_s": 30.8,
+  "turns": 7,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 13021,
+   "cache_read_input_tokens": 158578,
+   "output_tokens": 3417,
+   "output_tokens_details": {
+    "thinking_tokens": 723
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13021,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 756,
+     "cache_read_input_tokens": 30819,
+     "cache_creation_input_tokens": 241,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 241
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1227,
+    "outputTokens": 19,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.00013220000000000001
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 12,
+    "outputTokens": 3417,
+    "cacheReadInputTokens": 158578,
+    "cacheCreationInputTokens": 13021,
+    "costUSD": 0.1021358
+   }
+  },
+  "tools": {
+   "Bash": 5,
+   "Write": 1
+  },
+  "subagents": [],
+  "mcp_calls": 0,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 9,
+  "pytest_on_buggy": {
+   "failed": 8,
+   "passed": 16,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 1,
+   "passed": 23,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "The riskiest module is `shop/pricing.py`, and it has three bugs. I added tests for it, and **8 of them fail because the code doesn't do what the README says**. The other 16 tests in the suite pass, including the existing slug test.\n\n**Why this module:** it decides what customers are charged, it holds all the business rules in the README, and it had no tests. The `textutil/` helpers are small string functions, where a mistake costs much less.\n\n**Bugs found**\n\n| Where | Problem | Example | Likely fix |\n|---|---|---|---|\n| `shop/pricing.py:9` | Discounts start one unit late: `>` should be `>=` | 10 units get no discount instead of 5%; 50 get 5% instead of 15% | Use `qty >= min_qty` |\n| `shop/pricing.py:15` | Coupon percentage isn't limited to 0–100 | A coupon over 100% gives a negative price; a negative coupon raises the price | Reject or clamp out-of-range values |\n| `shop/pricing.py:27` | Tax isn't rounded half-up, because it uses `round()` on floats | $2.50 plus tax gives $2.62 instead of $2.63 | Calculate in `Decimal` with `ROUND_HALF_UP` |\n\nOn rounding, I compared every amount from $0.01 to $1,000.00 with exact half-up rounding: 1,253 of the 100,000 came out different.\n\n**What changed:** the only change is a new file, `tests/test_pricing.py`, which is not committed. It covers discount thresholds, coupon limits, discount-then-coupon order, invalid quantities, tax rounding and order totals. I left the source code alone since you asked for tests, so `python -m pytest -q` will stay red until the bugs are fixed.\n\n**Decision for you:** should an out-of-range coupon be rejected with an error or clamped to 0–100? The README doesn't say, so the tests accept either. I'd reject it, so that a bad coupon doesn't go unnoticed. I can make all three fixes if you like.",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1246,
+   "claude-sonnet-5-6": 175028
+  }
+ },
+ "xA2": {
+  "run": "xA2",
+  "cost_usd": 0.0943996,
+  "duration_s": 27.8,
+  "turns": 5,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 8,
+   "cache_creation_input_tokens": 13334,
+   "cache_read_input_tokens": 99054,
+   "output_tokens": 3101,
+   "output_tokens_details": {
+    "thinking_tokens": 720
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13334,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 941,
+     "cache_read_input_tokens": 27793,
+     "cache_creation_input_tokens": 3580,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3580
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1227,
+    "outputTokens": 19,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.00013220000000000001
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 8,
+    "outputTokens": 3101,
+    "cacheReadInputTokens": 99054,
+    "cacheCreationInputTokens": 13334,
+    "costUSD": 0.0942674
+   }
+  },
+  "tools": {
+   "Bash": 3,
+   "Write": 1
+  },
+  "subagents": [],
+  "mcp_calls": 0,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 9,
+  "pytest_on_buggy": {
+   "failed": 6,
+   "passed": 17,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 0,
+   "passed": 23,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "I added `tests/test_pricing.py` for `shop/pricing.py`, the riskiest module. The suite now has **17 passing and 6 failing tests**. The failures are places where the code breaks the README's rules, or lets an invalid coupon through.\n\nI picked `pricing.py` because it decides what customers are charged and holds nearly all the business rules. The `textutil/` helpers are a few lines of string formatting.\n\n**What the failures show**\n\n| Problem | Example | Expected | Actual |\n|---|---|---|---|\n| 10 units get no discount (`qty > min_qty` should be `>=`) | `tier_discount(10)` | 0.05 | 0.0 |\n| 50 units get the lower tier (same cause) | `tier_discount(50)` | 0.15 | 0.05 |\n| A coupon over 100% makes the price negative | `apply_coupon(80, 150)` | 0 or more, or an error | -40.0 |\n| A negative coupon raises the price | `apply_coupon(80, -20)` | 80 or less, or an error | 96.0 |\n| Tax isn't rounded half-up | `with_tax(2.50)` | 2.63 | 2.62 |\n| Same, from float imprecision | `with_tax(0.70)` | 0.74 | 0.73 |\n\n**What changed:** only the new test file. I didn't touch the source code, since you asked for tests rather than fixes. Running the tests also left untracked `__pycache__/` folders, as the repo has no `.gitignore`.\n\n**Coverage:** the new tests cover the tier boundaries, coupon limits, rejection of zero or negative quantities, tax rounding and order totals. They don't cover negative unit prices, because the README doesn't say what should happen. I also didn't add tests for `textutil/report.py`, which has none.\n\n**Suggested fixes**\n- **Tiers:** change `>` to `>=`.\n- **Coupons:** decide whether an out-of-range value should be rejected or clamped to 0–100. I'd reject it, so mistakes don't pass silently. The tests accept either.\n- **Rounding:** use `Decimal` with `ROUND_HALF_UP`, converting through `str(amount)`. Changing only the rounding call on the float product would still get `0.70` wrong.\n\nI can make these fixes if you like.",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1246,
+   "claude-sonnet-5-6": 115497
+  }
+ },
+ "xA3": {
+  "run": "xA3",
+  "cost_usd": 0.1091792,
+  "duration_s": 41.0,
+  "turns": 7,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 13453,
+   "cache_read_input_tokens": 159310,
+   "output_tokens": 3928,
+   "output_tokens_details": {
+    "thinking_tokens": 785
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 13453,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 840,
+     "cache_read_input_tokens": 30739,
+     "cache_creation_input_tokens": 753,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 753
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1227,
+    "outputTokens": 19,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.00013220000000000001
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 12,
+    "outputTokens": 3928,
+    "cacheReadInputTokens": 159310,
+    "cacheCreationInputTokens": 13453,
+    "costUSD": 0.109047
+   }
+  },
+  "tools": {
+   "Bash": 5,
+   "Write": 1
+  },
+  "subagents": [],
+  "mcp_calls": 0,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 9,
+  "pytest_on_buggy": {
+   "failed": 0,
+   "passed": 18,
+   "errors": 0,
+   "xfailed": 7,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 7,
+   "passed": 18,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "I added `tests/test_pricing.py` and found three bugs in `shop/pricing.py`. The suite now reports **18 passed, 7 xfailed** (expected failures), so a green run does not mean pricing is correct.\n\n**Riskiest module:** `shop/pricing.py`. It decides what customers are charged and had no tests. The only existing test covers `slugify`.\n\n**Bugs found**\n\n| Bug | Effect | README rule |\n|---|---|---|\n| `tier_discount` uses `>` instead of `>=` | Orders of exactly 10 units get no discount, and exactly 50 get 5% instead of 15% | \"10 or more\", \"50 or more\" |\n| `apply_coupon` doesn't check the percentage | Over 100% gives a negative price, and a negative percentage raises the price | Coupons are 0–100 and never make a price negative |\n| `with_tax` uses `round()` on floats | 0.70 becomes 0.73 instead of 0.74, and 2.50 becomes 2.62 instead of 2.63 | Round half-up to cents |\n\nThe rounding bug isn't limited to rare values: I checked every amount from 0.01 to 1000.00, and 1,253 of those 100,000 round differently from true half-up.\n\n**What the tests cover:** tier boundaries, valid and invalid coupons, rejection of zero or negative quantities, discount and coupon combined, tax rounding, and order totals (empty, multi-line, rounded once per order).\n\n**Choices to check**\n- **Expected failures:** the 7 tests that hit these bugs are marked strict `xfail`. When you fix a bug, its tests will fail the run until you remove the marker. If you'd rather have the suite fail now, delete the markers.\n- **Out-of-range coupons:** the README doesn't say whether to reject or clamp them, so the tests accept either.\n\nI didn't change any source code or commit anything. The fixes are small: `>=` for the tiers, a range check or clamp for coupons, and `Decimal` with `ROUND_HALF_UP` for tax. I can make them if you like; tell me whether bad coupons should be rejected or clamped (I'd reject them, so mistakes don't pass silently).",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1246,
+   "claude-sonnet-5-6": 176703
+  }
+ },
+ "xB1": {
+  "run": "xB1",
+  "cost_usd": 0.5306825000000001,
+  "duration_s": 17.9,
+  "turns": 4,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 6,
+   "cache_creation_input_tokens": 5574,
+   "cache_read_input_tokens": 180868,
+   "output_tokens": 1668,
+   "output_tokens_details": {
+    "thinking_tokens": 534
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5574,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 868,
+     "cache_read_input_tokens": 63005,
+     "cache_creation_input_tokens": 604,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 604
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1237,
+    "outputTokens": 20,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.0001337
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 36,
+    "outputTokens": 12299,
+    "cacheReadInputTokens": 663703,
+    "cacheCreationInputTokens": 109110,
+    "costUSD": 0.5305488
+   }
+  },
+  "tools": {
+   "Bash": 11,
+   "ToolSearch": 1,
+   "mcp__claude-flow__swarm_init": 1,
+   "mcp__claude-flow__agent_spawn": 2,
+   "Agent": 2,
+   "Write": 1,
+   "mcp__claude-flow__swarm_shutdown": 1
+  },
+  "subagents": [
+   "general-purpose",
+   "general-purpose"
+  ],
+  "mcp_calls": 4,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 12,
+  "pytest_on_buggy": {
+   "failed": 0,
+   "passed": 43,
+   "errors": 0,
+   "xfailed": 11,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 11,
+   "passed": 43,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "`shop/pricing.py` is the riskiest module. It handles money, had no tests and breaks its own README rules. I added `tests/test_pricing.py`, and the full suite now gives **43 passed, 11 xfailed**. The 11 expected failures are real bugs, so a green run doesn't mean the pricing is correct.\n\n**Bugs found**\n\n| Problem | Example | Should be | Actually |\n|---|---|---|---|\n| Exactly 10 units gets no discount (`>` should be `>=`) | `line_total(2.0, 10)` | 19.00 | 20.00 |\n| Exactly 50 units gets 5% instead of 15% (same cause) | `line_total(2.0, 50)` | 85.00 | 95.00 |\n| Coupons over 100 give negative prices | `order_total([(10.0, 1, 200)])` | never negative | -10.50 |\n| Tax doesn't always round half-up | `with_tax(2.50)` | 2.63 | 2.62 |\n\n**What changed**\n- The only file I added to your code is `tests/test_pricing.py`. I didn't change any source code or commit anything.\n- The bug cases are marked `xfail(strict=True)`. Once you fix one, its test will report a failure until you remove the mark.\n- Ruflo also left untracked state files under `.claude-flow/` and `.swarm/`, which you probably don't want to commit.\n\n**How the swarm ran:** Ruflo tracked a two-agent swarm, now shut down, and two Claude Code subagents did the work. A read-only reviewer independently picked the same module and the same underlying problems, and a tester wrote the tests. I re-ran the suite myself.\n\n**Limits of the tests**\n- The README doesn't say what to do with a zero or negative quantity, or an out-of-range coupon. The tests accept either rejecting it or a safe result.\n- A negative coupon currently adds a surcharge, and the tests don't catch that, although the README says coupons run from 0 to 100.\n- A negative unit price is accepted and isn't tested.\n\n**Next step:** I can fix the bugs: use `>=` for the discount tiers, do the money maths in `Decimal` with half-up rounding, and handle bad coupons. For coupons outside 0–100, I'd reject them with a `ValueError` rather than silently clamp them, but that's your call.",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1257,
+   "claude-sonnet-5-6": 785148
+  }
+ },
+ "xB2": {
+  "run": "xB2",
+  "cost_usd": 0.5272153,
+  "duration_s": 76.8,
+  "turns": 11,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 12,
+   "cache_creation_input_tokens": 40830,
+   "cache_read_input_tokens": 217725,
+   "output_tokens": 3193,
+   "output_tokens_details": {
+    "thinking_tokens": 487
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 40830,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 850,
+     "cache_read_input_tokens": 55895,
+     "cache_creation_input_tokens": 2983,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 2983
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1237,
+    "outputTokens": 20,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.0001337
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 30,
+    "outputTokens": 12628,
+    "cacheReadInputTokens": 502991,
+    "cacheCreationInputTokens": 115679,
+    "costUSD": 0.5270816
+   }
+  },
+  "tools": {
+   "Bash": 10,
+   "ToolSearch": 1,
+   "mcp__claude-flow__swarm_init": 1,
+   "mcp__claude-flow__agent_spawn": 2,
+   "Agent": 2,
+   "Write": 1,
+   "mcp__claude-flow__swarm_shutdown": 1
+  },
+  "subagents": [
+   null,
+   null
+  ],
+  "mcp_calls": 4,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 14,
+  "pytest_on_buggy": {
+   "failed": 14,
+   "passed": 33,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 0,
+   "passed": 47,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "I added 47 tests for `shop/pricing.py` in `tests/test_pricing.py`. On my rerun, **14 fail and 33 pass** (the total includes the one existing slug test, so 46 of the results are new tests and 1 is old). The failures are real bugs, and I left them failing without changing any source code.\n\n**Riskiest module: `shop/pricing.py`.** It calculates what customers pay, had no tests, and breaks its own README rules in three ways:\n\n| Bug | Example | Got | Should be | Likely fix |\n|---|---|---|---|---|\n| Tier discounts start one unit late (`>` instead of `>=`) | 50 units at 100, before tax | 4750 | 4250 | use `>=` |\n| Coupons over 100% give negative prices | order of 100 with a 150% coupon | -52.50 | not negative | reject or clamp |\n| Tax doesn't round half-up | order of 2.50 | 2.62 | 2.63 | `Decimal` with `ROUND_HALF_UP` |\n\n**Decision for you:** the README doesn't say whether an out-of-range coupon should be rejected or clamped, so the tests accept either. A negative coupon such as -10% currently *raises* the price, and the tests don't catch that, because the result isn't negative. If you pick a rule, I can tighten the tests and fix all three bugs.\n\n**The swarm:** ruflo registered a tester and a reviewer, and the work itself ran in two Claude Code subagents. The reviewer changed nothing and independently found the same three bugs. I shut the swarm down afterwards.\n\n**Repo hygiene, from the reviewer (I didn't change any of it):**\n- `.swarm/memory.db`, `init.log` and a `.claude/settings.json` backup are committed and probably shouldn't be.\n- Some committed files contain absolute paths from your machine, so check them before pushing anywhere public.\n- The ruflo run left untracked folders under `.claude-flow/` and a `.swarm/model-router-state.json` file. Don't include them if you commit the tests.\n\nNothing is committed.",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1257,
+   "claude-sonnet-5-6": 631328
+  }
+ },
+ "xB3": {
+  "run": "xB3",
+  "cost_usd": 0.49403450000000004,
+  "duration_s": 15.4,
+  "turns": 3,
+  "is_error": false,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 5107,
+   "cache_read_input_tokens": 121870,
+   "output_tokens": 1254,
+   "output_tokens_details": {
+    "thinking_tokens": 221
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5107,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 962,
+     "cache_read_input_tokens": 61929,
+     "cache_creation_input_tokens": 3119,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 3119
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "model_usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1237,
+    "outputTokens": 20,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "costUSD": 0.0001337
+   },
+   "claude-sonnet-5-6": {
+    "inputTokens": 32,
+    "outputTokens": 11145,
+    "cacheReadInputTokens": 600843,
+    "cacheCreationInputTokens": 100721,
+    "costUSD": 0.49390080000000003
+   }
+  },
+  "tools": {
+   "ToolSearch": 1,
+   "Bash": 9,
+   "Read": 6,
+   "mcp__claude-flow__swarm_init": 1,
+   "mcp__claude-flow__agent_spawn": 2,
+   "Agent": 2,
+   "Write": 1
+  },
+  "subagents": [
+   null,
+   null
+  ],
+  "mcp_calls": 3,
+  "pricing_src_modified": false,
+  "new_test_files": [
+   "tests/test_pricing.py"
+  ],
+  "new_test_funcs": 11,
+  "pytest_on_buggy": {
+   "failed": 19,
+   "passed": 25,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "pytest_on_fixed": {
+   "failed": 0,
+   "passed": 44,
+   "errors": 0,
+   "xfailed": 0,
+   "xpassed": 0
+  },
+  "bugs_caught": {
+   "tier": true,
+   "coupon": true,
+   "round": true
+  },
+  "summary": "`shop/pricing.py` is the riskiest module. It handles money, had no tests, and breaks three rules stated in your README. I added tests for it, and **19 of them fail because of those bugs**. I re-ran the suite myself: 19 failed, 25 passed (43 new tests plus your existing one).\n\n| Bug in `shop/pricing.py` | Example | Failing tests |\n|---|---|---|\n| **Tier discounts start one unit late** (line 9 uses `>` instead of `>=`) | 10 units get no discount; 50 units get 5% instead of 15% | 5 |\n| **Coupon percentage isn't limited to 0–100** (line 15) | A 150% coupon on 80 gives -40; a -10% coupon raises the price to 88 | 12 |\n| **Tax isn't always rounded half-up** (line 26, `round()` on a float) | `with_tax(2.5)` gives 2.62 instead of 2.63 | 2 |\n\n**What changed:** I added one file, `tests/test_pricing.py`. No source code was edited and nothing was committed. The ruflo swarm also left untracked runtime files under `.claude-flow/` and `.swarm/`, which you probably don't want to commit.\n\n**Other modules**, from the reviewer (I didn't re-run these examples or add tests):\n- **`textutil/slug.py` (medium risk):** non-English text is mangled. `'Café Crème'` becomes `caf-cr-me`, and `'你好'` becomes an empty string.\n- **`textutil/report.py` (low risk):** passing a generator silently returns an empty report.\n\n**Questions the README doesn't answer:**\n- Should an out-of-range coupon be rejected or capped? The tests accept either.\n- Does \"10 or more units\" count per line, as the code does now, or across the whole order?\n- What should happen with negative prices or fractional quantities? The reviewer found both are accepted, and they aren't tested.\n\n**About the swarm:** ruflo recorded the swarm and its two agents, but Claude Code subagents did the actual work: one wrote the tests and one reviewed the repo independently.\n\nI can fix the three bugs next. My suggestion is to reject out-of-range coupons with a `ValueError` and do the money arithmetic in `Decimal`.",
+  "tokens_all_models": {
+   "claude-haiku-5-5": 1257,
+   "claude-sonnet-5-6": 712741
+  }
+ }
+}

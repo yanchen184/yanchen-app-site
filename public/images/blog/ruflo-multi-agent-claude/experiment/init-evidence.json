@@ -1,0 +1,83 @@
+{
+ "package": "ruflo@3.88.1",
+ "queried": "2026-12-24",
+ "command": "npx -y ruflo@3.88.1 init --no-global --no-signup --no-telemetry-prompt --no-codex-detect --no-skills-sh --no-plugin-install",
+ "init_seconds": 8,
+ "files_added": 250,
+ "size_total": "2.2M",
+ "default_agents": 17,
+ "agents": [
+  "consensus/byzantine-coordinator.md",
+  "consensus/crdt-synchronizer.md",
+  "consensus/gossip-coordinator.md",
+  "consensus/performance-benchmarker.md",
+  "consensus/quorum-manager.md",
+  "consensus/raft-manager.md",
+  "consensus/security-manager.md",
+  "core/planner.md",
+  "sparc/architecture.md",
+  "sparc/pseudocode.md",
+  "sparc/refinement.md",
+  "sparc/specification.md",
+  "swarm/adaptive-coordinator.md",
+  "swarm/hierarchical-coordinator.md",
+  "swarm/mesh-coordinator.md",
+  "testing/production-validator.md",
+  "testing/tdd-london-swarm.md"
+ ],
+ "all_agents_flag_count": 89,
+ "skills": 22,
+ "commands": 148,
+ "helpers": 45,
+ "claude_md_bytes": 10602,
+ "hook_events": [
+  "PreToolUse",
+  "PostToolUse",
+  "UserPromptSubmit",
+  "SessionStart",
+  "SessionEnd",
+  "Stop",
+  "PreCompact",
+  "SubagentStart",
+  "SubagentStop"
+ ],
+ "hook_count": 11,
+ "permissions": {
+  "allow": [
+   "Bash(npx @claude-flow*)",
+   "Bash(npx claude-flow*)",
+   "mcp__claude-flow__*"
+  ],
+  "deny": [
+   "Read(./.env)",
+   "Read(./.env.*)"
+  ]
+ },
+ "enabledPlugins": {
+  "ruflo-mods@ruflo": true,
+  "ruflo-swarm@ruflo": true,
+  "ruflo-console@ruflo": true,
+  "ruflo-protector@ruflo": true
+ },
+ "mcp_env": {
+  "npm_config_update_notifier": "false",
+  "CLAUDE_FLOW_MODE": "v3",
+  "CLAUDE_FLOW_HOOKS_ENABLED": "true",
+  "CLAUDE_FLOW_TOPOLOGY": "hierarchical-mesh",
+  "CLAUDE_FLOW_MAX_AGENTS": "15",
+  "CLAUDE_FLOW_MEMORY_BACKEND": "hybrid"
+ },
+ "global_files_unchanged_sha1_check": "OK (~/.claude/CLAUDE.md, ~/.claude/settings.json) with fake USERPROFILE",
+ "init_help_defaults": {
+  "--no-global": "Skip the ~/.claude/CLAUDE.md \"Ruflo Integration\" pointer block",
+  "--all-agents": "default is ~24 substrate agents; this restores the full set of ~89",
+  "--plugin-install": "With mods: refresh the ruflo marketplace and claude plugin install the mods"
+ },
+ "agent_spawn_response_example": {
+  "model": "haiku",
+  "modelRoutedBy": "router",
+  "status": "registered",
+  "tier": 2,
+  "note": "Agent registered for coordination. Three execution paths: (1) call agent_execute(agentId, prompt) — direct LLM call via Anthropic Messages API (requires ANTHROPIC_API_KEY); (2) Claude Code Task tool — spawns a real subagent; (3) claude -p — headless background instance."
+ }
+}
