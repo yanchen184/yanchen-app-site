@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>短影音同腳本比對頁：字面、多語語意、聲音指紋</title><meta name="description" content="貼上短影音的畫面文字，或放進影片檔，在瀏覽器裡比對哪幾支用了同一套腳本或同一段聲音。">
+<style>
+:root{color-scheme:light dark;--bg:#f5f5f7;--fg:#1d1d1f;--sub:#5b5b60;--card:#fff;--line:#d9d9de;--ac:#0a5fc4;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#111113;--fg:#f2f2f4;--sub:#a9a9b0;--card:#1c1c1f;--line:#37373c;--ac:#6cb0ff;--on:#111113}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:auto;padding:2rem 1rem 3rem}h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.15rem;margin:0 0 .4rem}p{margin:.4rem 0;color:var(--sub)}
+section{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem;margin:1.2rem 0}
+textarea{width:100%;min-height:12rem;font:inherit;font-size:1rem;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:.7rem;padding:.7rem;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0}button,.file{font:inherit;min-height:44px;padding:.5rem .95rem;border-radius:.7rem;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;touch-action:manipulation;transition:transform .1s ease-out;display:inline-flex;align-items:center}
+button:active,.file:active{transform:scale(.97)}button:disabled{opacity:.5;cursor:default}.pri{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:600}.file input{position:absolute;opacity:0;width:1px;height:1px}.file:focus-within,button:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+ol{padding-left:1.3rem;margin:.6rem 0}li{margin:.7rem 0;overflow-wrap:anywhere}.c{display:grid;grid-template-columns:3.6rem 1fr;gap:.6rem;border-top:1px solid var(--line);padding:.3rem 0;color:var(--sub)}.c b{color:var(--fg);font-variant-numeric:tabular-nums}.s{min-height:1.6em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<h1>短影音同腳本比對頁</h1><p>貼上的文字和放進來的檔案都留在你的瀏覽器裡，不會上傳。結果是待查清單：排在前面代表值得人工看一眼，不代表有合作關係。</p>
+<section><h2>比文字：每一行找最像的 3 行</h2><p>一行一支影片，格式是「帳號｜畫面文字或口白」。有寫帳號時，只跟別的帳號比。</p>
+<textarea id="t" aria-label="每行一支影片的文字" spellcheck="false"></textarea>
+<div class="row"><button class="pri" id="lex">字面比對</button><button id="sem">多語語意比對（首次下載約 118 MB）</button><button id="all">載入 106 支匿名資料</button></div>
+<p class="s" id="ts" role="status"></p><ol id="to"></ol></section>
+<section><h2>比聲音：哪幾支用了同一段聲音</h2><p>放進 2 支以上的影片或音檔，每支取前 60 秒。命中數 25 以上視為同一段聲音；實測的配對多半低於 5 或高於 100。</p>
+<div class="row"><label class="file pri">選擇檔案<input type="file" id="f" multiple accept="audio/*,video/*"></label><button id="demo">用 3 個示範音檔試跑</button></div>
+<p class="s" id="as" role="status"></p><ol id="ao"></ol></section>
+</main><script type="module">
+import { lexical, fingerprint, matchAudio } from './script-match.js';
+const $ = (id) => document.getElementById(id), MODEL = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
+$('t').value = ['甲｜POV: 你终于明白为什么大家都在删Chat Gpt', '乙｜Pov: hai finalmente capito perché tutto il mondo ha disinstallato chatGPT', '丙｜POV: Du checkst plötzlich wieso alle ChatGPT löschen', '丁｜这三个网站超级危险', '戊｜ヤバすぎる神サイト3選 この3つのサイト', '己｜今天教大家煮一鍋番茄牛肉湯'].join('\n');
+const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text, className: cls || '' });
+const rows = () => $('t').value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^([^｜|]{1,20})[｜|](.+)$/); return m ? { ch: m[1], text: m[2] } : { ch: null, text: l }; });
+const line = (score, text) => { const d = el('div', '', 'c'); d.append(el('b', score), el('span', text)); return d; };
+function show(R, score, name) {
+  const items = R.map((r, i) => ({ r, top: R.map((o, j) => ({ o, s: j === i || (r.ch && o.ch === r.ch) ? -1 : score(i, j) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s).slice(0, 3) }))
+    .sort((a, b) => (b.top[0]?.s ?? 0) - (a.top[0]?.s ?? 0));
+  $('to').replaceChildren(...items.map(({ r, top }) => { const li = el('li', (r.ch ? r.ch + '｜' : '') + r.text); li.append(...top.map((x) => line(x.s.toFixed(2), (x.o.ch ? x.o.ch + '｜' : '') + x.o.text))); return li; }));
+  $('ts').textContent = `${name}：${R.length} 行，依最高分排序。`;
+}
+const guard = (id) => { const R = rows(); if (R.length < 2) { $('ts').textContent = '至少要兩行文字才能比。'; return null; } return R; };
+$('lex').onclick = () => { const R = guard(); if (R) show(R, (i, j) => lexical(R[i].text, R[j].text), '字面比對'); };
+let pipe;
+$('sem').onclick = async () => {
+  const R = guard(); if (!R) return;
+  $('sem').disabled = true;
+  try {
+    if (!pipe) {
+      $('ts').textContent = '載入模型中…';
+      const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+      pipe = await pipeline('feature-extraction', MODEL, { dtype: 'q8', device: 'wasm', progress_callback: (p) => { if (p.status === 'progress' && p.file.endsWith('.onnx')) $('ts').textContent = `下載模型 ${Math.round(p.progress)}%`; } });
+    }
+    const V = [];
+    for (let i = 0; i < R.length; i += 8) {
+      $('ts').textContent = `計算語意向量 ${i}/${R.length}`;
+      V.push(...(await pipe(R.slice(i, i + 8).map((r) => r.text), { pooling: 'mean', normalize: true })).tolist());
+    }
+    show(R, (i, j) => Math.max(0, V[i].reduce((s, x, k) => s + x * V[j][k], 0)), '多語語意比對');
+  } catch (e) { pipe = undefined; $('ts').textContent = `模型載入或計算失敗：${e.message}。可以先用字面比對。`; }
+  $('sem').disabled = false;
+};
+$('all').onclick = async () => {
+  try {
+    const r = await fetch('dataset.json'); if (!r.ok) throw Error(r.status);
+    $('t').value = (await r.json()).filter((x) => x.screen).map((x) => `${x.ch}｜${x.screen}`).join('\n'); $('ts').textContent = '已載入，按上面的比對按鈕。'; $('to').replaceChildren();
+  } catch (e) { $('ts').textContent = `資料載入失敗：${e.message}`; }
+};
+async function audio(files) {
+  if (files.length < 2) { $('as').textContent = '至少要兩個檔案才能比。'; return; }
+  $('ao').replaceChildren(); const F = [], bad = [];
+  for (const f of files) {
+    $('as').textContent = `處理 ${f.name}`; await new Promise((r) => setTimeout(r));
+    try {
+      const b = await new OfflineAudioContext(1, 8000, 8000).decodeAudioData(await f.arrayBuffer()), n = Math.min(b.length, 480000), x = new Float32Array(n);
+      for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) x[i] += d[i] / b.numberOfChannels; }
+      F.push({ name: f.name, m: fingerprint(x) });
+    } catch { bad.push(f.name); }
+  }
+  const P = F.flatMap((a, i) => F.slice(0, i).map((b) => ({ a, b, ...matchAudio(a.m, b.m) }))).sort((x, y) => y.hits - x.hits), hit = P.filter((p) => p.hits >= 25).length;
+  $('ao').replaceChildren(...P.slice(0, 50).map((p) => { const li = el('li', `${p.b.name} ↔ ${p.a.name}`); li.append(line(String(p.hits), p.hits >= 25 ? `同一段聲音，起點相差約 ${Math.abs(p.offset).toFixed(1)} 秒` : '沒有對到同一段聲音')); return li; }));
+  $('as').textContent = `${P.length} 對裡有 ${hit} 對用了同一段聲音。` + (bad.length ? `無法解碼：${bad.join('、')}` : '');
+}
+$('f').onchange = (e) => audio([...e.target.files]);
+$('demo').onclick = async () => {
+  try { audio(await Promise.all([1, 2, 3].map(async (n) => { const r = await fetch(`demo-${n}.mp3`); if (!r.ok) throw Error(r.status); return new File([await r.blob()], `demo-${n}.mp3`); }))); }
+  catch (e) { $('as').textContent = `示範音檔載入失敗：${e.message}`; }
+};
+$('lex').click();
+</script></body></html>
