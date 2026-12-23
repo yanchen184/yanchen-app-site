@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>360° 立體書紙雕寬度計算器｜yanchen.app</title>
+<meta name="description" content="拖動頁數 N、距書脊 d、紙雕寬度 w，即時看紙雕有沒有穿出兩側書頁：寬度上限 2·d·tan(180°/N)，角點半徑上限為書頁寬 R。">
+<style>
+:root{--ink:#1d1d1f;--mut:#6e6e73;--ok:#1a7f37;--bad:#c62828;--line:#d2d2d7;--bg:#fbfbfd;--acc:#0a66c2}
+*{box-sizing:border-box}
+body{margin:0;font:100%/1.55 system-ui,-apple-system,"Noto Sans TC",sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:1040px;margin:0 auto;padding:1.5rem 1rem 3rem}
+h1{font-size:clamp(1.4rem,3.2vw,2rem);line-height:1.15;letter-spacing:-.02em;margin:.2rem 0 .4rem}
+p.lead{color:var(--mut);margin:0 0 1.2rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:1rem 1.1rem}
+label{display:grid;grid-template-columns:7.5rem 1fr 4.2rem;align-items:center;gap:.6rem;margin:.55rem 0;font-size:.95rem}
+label output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.presets{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0 0}
+.presets button{font:inherit;font-size:.85rem;border:1px solid var(--line);background:#fff;border-radius:999px;padding:.25rem .75rem;cursor:pointer}
+.presets button:active{transform:scale(.97)}
+.stat{display:grid;grid-template-columns:1fr auto;gap:.25rem .8rem;font-size:.95rem;margin-top:.8rem;font-variant-numeric:tabular-nums}
+.stat b{text-align:right}
+.verdict{margin-top:.8rem;padding:.6rem .8rem;border-radius:10px;font-weight:600}
+.verdict.ok{background:#e8f5ec;color:var(--ok)}.verdict.bad{background:#fdecea;color:var(--bad)}
+svg{width:100%;height:auto;display:block}
+.cap{font-size:.82rem;color:var(--mut);margin:.4rem 0 0}
+#p3d{height:300px;perspective:900px;perspective-origin:50% 30%;position:relative;overflow:hidden;border-radius:10px;background:#f2efe8}
+#w3d{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translateZ(-160px) rotateX(-28deg) rotateY(-90deg)}
+.pg,.ly{position:absolute;transform-style:preserve-3d}
+.pg{left:0;transform-origin:0 50%;background:rgba(255,253,246,.92);border:1px solid #b9ad92}
+.ly{background:rgba(10,102,194,.78);border:1px solid #084c91}
+.ly.bad{background:rgba(198,40,40,.8);border-color:#8e1b1b}
+table{border-collapse:collapse;width:100%;font-size:.9rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:.35rem .4rem;text-align:right}
+th:first-child,td:first-child{text-align:left}
+tr.cur td{font-weight:700;color:var(--acc)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
+a{color:var(--acc)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>360° 立體書：紙雕寬度計算器</h1>
+<p class="lead">N 張書頁繞書脊排成一圈，每兩頁之間夾一層平面紙雕。紙雕要同時守住兩條限制：寬度 <code>w ≤ 2·d·tan(180°/N)</code>（不穿出兩側書頁），角點半徑 <code>√(d² + (w/2)²) ≤ R</code>（不超出書頁外緣）。拖動滑桿即時檢查。</p>
+<div class="grid">
+<section class="card">
+<label>頁數 N<input id="N" type="range" min="3" max="12" step="1" value="6"><output id="oN"></output></label>
+<label>書頁寬 R（px）<input id="R" type="range" min="120" max="400" step="1" value="250"><output id="oR"></output></label>
+<label>距書脊 d（px）<input id="d" type="range" min="10" max="400" step="0.5" value="210"><output id="od"></output></label>
+<label>紙雕寬 w（px）<input id="w" type="range" min="4" max="500" step="1" value="236"><output id="ow"></output></label>
+<div class="presets" aria-label="範例：yanchen.app 立體書的三層紙雕">
+<button data-p="6,250,62,70">遠景 62/70</button><button data-p="6,250,135,150">角色 135/150</button><button data-p="6,250,210,236">前景 210/236</button><button data-p="max">這個 N 的最寬紙雕</button>
+</div>
+<div class="stat">
+<span>這個 d 的寬度上限 2·d·tan(180°/N)</span><b id="sLim"></b>
+<span>角點離書脊的距離</span><b id="sRad"></b>
+<span>角點偏離平分線的角度（上限 180°/N）</span><b id="sAng"></b>
+<span>這個 N 能放的最寬紙雕 2·R·sin(180°/N)</span><b id="sMax"></b>
+<span>最寬紙雕要放在 d = R·cos(180°/N)</span><b id="sMaxD"></b>
+</div>
+<div id="verdict" class="verdict"></div>
+</section>
+<section class="card">
+<svg id="plan" viewBox="-280 -280 560 560" role="img" aria-label="俯視圖：書頁與紙雕的位置"></svg>
+<p class="cap">俯視圖。灰線是書頁，淡藍扇形是第 0 幕能用的區域，粗線是紙雕；紙雕變紅代表穿出。</p>
+</section>
+<section class="card">
+<div id="p3d"><div id="w3d"></div></div>
+<p class="cap">同一組參數的 CSS 3D 預覽（只畫第 0 幕兩側書頁與紙雕）。跟計算一樣，用 <code>rotateY</code>、<code>translateX</code>、<code>preserve-3d</code> 組出來。</p>
+</section>
+<section class="card">
+<table id="tbl"><thead><tr><th>頁數 N</th><th>夾角</th><th>最寬紙雕</th><th>放在 d</th><th>d=135 時上限</th></tr></thead><tbody></tbody></table>
+<p class="cap">表中 R 用目前滑桿值。N 每多一頁，最寬紙雕就變窄；N=5 比 N=6 寬 17.6%。</p>
+</section>
+</div>
+<p class="cap">說明文章：<a href="https://yanchen.app/blog/css-3d-carousel-pop-up-book/">純 CSS 能做 360° 立體書嗎？</a>｜線上立體書：<a href="https://html.yanchen.app/owl-pussycat-popup/">html.yanchen.app/owl-pussycat-popup</a></p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const deg = Math.PI / 180;
+const ids = ['N', 'R', 'd', 'w'];
+function calc(N, R, d, w) {
+  const a = 180 / N;
+  const lim = 2 * d * Math.tan(a * deg);
+  const rad = Math.hypot(d, w / 2);
+  const ang = Math.atan2(w / 2, d) / deg;
+  return { a, lim, rad, ang, wmax: 2 * R * Math.sin(a * deg), dmax: R * Math.cos(a * deg), okW: w <= lim + 0.05, okR: rad <= R + 0.05 };
+}
+function plan(N, R, d, w, c) {
+  const P = (r, t) => [(r * Math.cos(t * deg)).toFixed(2), (r * Math.sin(t * deg)).toFixed(2)];
+  let s = '';
+  const [x0, y0] = P(R, -c.a), [x1, y1] = P(R, c.a);
+  s += `<path d="M0 0L${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}Z" fill="#dbeafe"/>`;
+  for (let i = 0; i < N; i++) { const [x, y] = P(R, -c.a + i * 2 * c.a); s += `<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#8e8e93" stroke-width="3"/>`; }
+  s += `<circle r="${R}" fill="none" stroke="#d2d2d7" stroke-dasharray="4 6"/>`;
+  const col = c.okW && c.okR ? '#0a66c2' : '#c62828';
+  s += `<line x1="${d}" y1="${-w / 2}" x2="${d}" y2="${w / 2}" stroke="${col}" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<line x1="0" y1="0" x2="${d}" y2="0" stroke="${col}" stroke-dasharray="3 4"/>`;
+  s += `<text x="${d / 2}" y="-8" font-size="16" text-anchor="middle" fill="${col}">d</text>`;
+  s += `<circle r="5" fill="#1d1d1f"/>`;
+  $('plan').innerHTML = s;
+}
+function preview(N, R, d, w, c) {
+  const k = 150 / Math.max(R, d + 10);
+  const H = 120, h = 80;
+  const pages = [-c.a, c.a].map(t => `<div class="pg" style="top:${-H / 2}px;width:${R * k}px;height:${H}px;transform:rotateY(${t}deg)"></div>`).join('');
+  const ly = `<div class="ly${c.okW && c.okR ? '' : ' bad'}" style="left:${-w * k / 2}px;top:${H / 2 - h}px;width:${w * k}px;height:${h}px;transform:translateX(${d * k}px) rotateY(90deg)"></div>`;
+  $('w3d').innerHTML = pages + ly;
+}
+function table(R) {
+  const rows = [];
+  for (const N of [4, 5, 6, 7, 8, 10, 12]) {
+    const c = calc(N, R, 135, 0);
+    rows.push(`<tr class="${N === +$('N').value ? 'cur' : ''}"><td>${N}</td><td>${(2 * c.a).toFixed(1)}°</td><td>${c.wmax.toFixed(1)} px</td><td>${c.dmax.toFixed(1)} px</td><td>${c.lim.toFixed(1)} px</td></tr>`);
+  }
+  document.querySelector('#tbl tbody').innerHTML = rows.join('');
+}
+function update() {
+  const [N, R, d, w] = ids.map(i => +$(i).value);
+  ids.forEach(i => $('o' + i).textContent = $(i).value);
+  const c = calc(N, R, d, w);
+  $('sLim').textContent = c.lim.toFixed(1) + ' px';
+  $('sRad').textContent = c.rad.toFixed(1) + ' px';
+  $('sAng').textContent = c.ang.toFixed(2) + '° / ' + c.a.toFixed(2) + '°';
+  $('sMax').textContent = c.wmax.toFixed(1) + ' px';
+  $('sMaxD').textContent = c.dmax.toFixed(1) + ' px';
+  const v = $('verdict');
+  if (c.okW && c.okR) { v.className = 'verdict ok'; v.textContent = `放得下：寬度還有 ${(c.lim - w).toFixed(1)} px、半徑還有 ${(R - c.rad).toFixed(1)} px 餘裕。`; }
+  else { v.className = 'verdict bad'; v.textContent = [!c.okW && `寬度超過上限 ${(w - c.lim).toFixed(1)} px，邊緣會穿出兩側書頁`, !c.okR && `角點超出書頁外緣 ${(c.rad - R).toFixed(1)} px`].filter(Boolean).join('；') + '。'; }
+  plan(N, R, d, w, c); preview(N, R, d, w, c); table(R);
+}
+ids.forEach(i => $(i).addEventListener('input', update));
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.p === 'max') { const c = calc(+$('N').value, +$('R').value, 0, 0); $('d').value = c.dmax.toFixed(1); $('w').value = Math.floor(c.wmax); }
+  else b.dataset.p.split(',').forEach((v, k) => { $(ids[k]).value = v; });
+  update();
+}));
+update();
+</script>
+</body>
+</html>

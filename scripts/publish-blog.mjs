@@ -6362,30 +6362,31 @@ const posts = [
   },
   {
     slug: 'css-3d-carousel-pop-up-book',
-    title: 'CSS 3D 做 360° 旋轉立體書：6 頁 rotateY 排成星形，紙雕寬度守住 2·d·tan30°',
+    title: '純 CSS 能做 360° 立體書嗎？我們推導紙雕寬度公式 2·d·tan30°，做出 25KB POC',
     metaDescription:
-      '用純 CSS 3D 做網頁版 360° 旋轉立體書（carousel book）：6 張書頁以書脊為軸 rotateY 排成星形，三層紙雕寬度守住 2·d·tan30° 不穿出書頁，scaleX／scaleY 做出拉開才立起的開書動畫，附線上成品。',
+      '用純 CSS 3D 做 360° 旋轉立體書的研究：推導紙雕不穿出書頁的兩條限制 w ≤ 2·d·tan(180°/N) 與角點半徑 ≤ R，算出各幕數最寬紙雕 2R·sin(180°/N)，附互動計算器與 Chromium、Firefox、WebKit 三引擎角點實測。',
     excerpt:
-      '照 Threads 上 Opus 5.5 做的《貓頭鷹與小貓》旋轉立體書，我用純 CSS 3D 做了一本 6 幕版本：單一 HTML 檔 25 KB、不用 three.js，可拖曳旋轉、每幕一個互動和即時合成音效。關鍵是一條幾何限制——紙雕層寬度不超過 2·d·tan30°，才卡得進兩頁之間；代價是 60° 的楔形偏窄，要大場景就改 5 幕。',
+      '我們用純 CSS 3D 做了一本 25KB 的 360° 旋轉立體書，並推導出紙雕不穿出書頁的兩條限制：寬度 2·d·tan(180°/N)、角點半徑不超過書頁長度。用 Playwright 在三個瀏覽器引擎量 18 層紙雕角點，誤差都在 0.005° 內，另附可拖動的寬度計算器。',
     category: '工程實作',
-    tags: ['CSS 3D', 'preserve-3d', '立體書', '互動網頁', 'WebAudio', 'Threads'],
+    tags: ['CSS 3D', 'preserve-3d', '立體書', '互動網頁', '幾何推導', '跨瀏覽器測試'],
     publishDate: '2026-11-13',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: 'CSS 3D 做立體書一定要用 three.js 嗎？',
         a: '不用。這本書只用 perspective、transform-style: preserve-3d 和 rotateY／translateX／scale，JS 只負責每一幀改 transform 字串。整份是單一 HTML 檔、25,069 bytes，沒有外部套件。',
       },
       {
-        q: '360° 立體書的紙雕層為什麼會穿出書頁？',
-        a: '紙雕是平面，站在兩頁夾出的楔形裡；離書脊越近，兩頁之間越窄。6 頁時夾角 60°，距書脊 d 的位置可用寬度是 2·d·tan30°，紙雕寬過這個值邊緣就會穿出書頁背面。',
+        q: '360° 立體書的紙雕層怎樣才不會穿出書頁？',
+        a: '要同時守兩條限制。一是寬度 w ≤ 2·d·tan(180°/N)，d 是紙雕到書脊的距離，6 幕時是 2·d·tan30°；二是角點半徑 √(d² + (w/2)²) 不能超過書頁長度 R，否則會從書口露出來。',
       },
       {
-        q: '要改成 5 幕或 8 幕要動哪裡？',
-        a: '改 N 之後每頁間隔變成 360/N 度，寬度上限變成 2·d·tan(180/N 度)。5 幕時同樣的距離可以放寬約 26%，8 幕則變窄，SLOT 裡每層的寬度要跟著重算。',
+        q: '6 幕的立體書，紙雕最寬能放多寬？',
+        a: '最寬是 2R·sin(180°/N)，要放在距書脊 R·cos(180°/N) 的位置。書頁長 250px 的 6 幕書最寬 250px、放在 216.5px；改成 5 幕最寬 293.9px，多 17.6%。',
       },
       {
-        q: '開書時紙雕怎麼做到拉開才立起？',
-        a: 'scaleX 用 tan(目前半角)/tan30° 跟著楔形一起張開，scaleY 在開書進度 15% 之後才從 0 線性長到 1，所以畫面先看到書頁散開、再看到紙雕彈起。',
+        q: 'Safari 能正常顯示嗎？',
+        a: '幾何部分已用 Playwright WebKit 27.2 量過，角點位置跟 Chromium、Firefox 一致。但 Windows 與 Linux 上的 Playwright WebKit 都沒有 3D 合成，畫面是平的，連最小的立方體也一樣，所以真 Safari 的畫面這次未驗證。',
       },
     ],
     featured: false,
