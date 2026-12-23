@@ -1,0 +1,10 @@
+{
+  "f1": "=GROUPBY($D$2:$D$30,$I$2:$I$30,SUM,3,0)",
+  "f2": "=GROUPBY(VSTACK(\"月份\",TEXT($B$3:$B$30,\"yyyy/mm\")),$I$2:$I$30,SUM,3,0)",
+  "f3": "=GROUPBY(CHOOSECOLS($F$2:$H$30,1,3),$I$2:$I$30,SUM,3,2)",
+  "f4": "=GROUPBY($D$2:$D$30,$I$2:$I$30,SUM,3,-1)",
+  "f5": "=GROUPBY($D$2:$D$30,$I$2:$I$30,SUM,3,1,-2,VSTACK(TRUE,$C$3:$C$30=\"台北市\"))",
+  "f6": "=PIVOTBY($F$3:$F$30,$H$3:$H$30,$I$3:$I$30,SUM,0,0,,0)",
+  "f7": "=VSTACK(HSTACK(\"縣市\",\"加總\",\"占比\"),GROUPBY($C$3:$C$30,$I$3:$I$30,LAMBDA(x,HSTACK(SUM(x),SUM(x)/SUM($I$3:$I$30))),0,0))",
+  "f8": "=AND($K2=\"總計\",LEN(TRIM(K$2))>0)"
+}

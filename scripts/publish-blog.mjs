@@ -7226,26 +7226,27 @@ const posts = [
   },
   {
     slug: 'claude-youtube-learn-skill-reads-captions',
-    title: 'Claude 會看 YouTube 學技能嗎？其實是讀字幕：youtube-learn skill 實測，21 分鐘教學 1 分鐘變 SKILL.md',
+    title: 'Claude 看 YouTube 學技能有用嗎？6 支教學、210 次任務實測，什麼時候只讀字幕就夠',
     metaDescription:
-      'IG 爆紅 Reel 說 Claude 能看 YouTube 學任何技能。實際做法是抓字幕和影格交給 Claude 讀。附完整 youtube-learn SKILL.md 與 72 行抓字幕腳本、3 支影片實測、只讀字幕的限制，以及何時改用會抽影格的 claude-video。',
+      '我們用 6 支 YouTube 教學做出 54 份 SKILL.md，再跑 210 次任務評分。只出現在畫面上的資訊，只讀字幕寫到 7/69，加上影格清單 69/69。附 youtube-learn skill、評分腳本與全部答案下載。',
     excerpt:
-      '一支 40.6 秒的 IG Reel 宣稱「Claude 現在能看 YouTube 影片學任何技能」，3 天拿到 1,707 則留言，靠的是留言 YouTube 換私訊。Claude 其實是讀字幕：我寫的 youtube-learn skill 把 21 分鐘剪映教學在 1 分 03 秒內整理成 165 行 SKILL.md——講方法的影片夠用，軟體操作類要改用會抽影格的 claude-video。',
+      '我們讓 Claude 從 6 支 YouTube 教學整理出 54 份 skill，再做 210 次任務，由程式評分。講個人方法的影片只讀字幕就從 0/5 變 5/5，新功能要連影格一起讀才會 5/5，Opus 本來就會的工具學了沒差；只出現在畫面上的 23 項資訊，只讀字幕寫到 7/69，給影格檔名清單是 69/69。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Skills', 'YouTube 字幕', 'youtube-transcript-api', 'yt-dlp', 'claude-video', 'Instagram Reels', '短影音拆解'],
+    tags: ['Claude Code', 'Claude Skills', 'YouTube 字幕', 'SKILL.md', 'yt-dlp', 'Whisper', '對照實驗', '教育訓練'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Claude 能直接看 YouTube 影片嗎？',
-        a: 'Claude Code 沒有內建播放 YouTube 的能力。這類 skill 是在你的電腦上用 yt-dlp 或 youtube-transcript-api 抓字幕，進階版再用 ffmpeg 抽影格，把文字和截圖交給 Claude 讀。',
+        a: '不能直接播放。這類 skill 是在你的電腦上抓字幕、用 ffmpeg 抽影格，再把文字和截圖交給 Claude 讀。我們實測 23 項只出現在畫面上的資訊，只讀字幕的 skill 寫到 7/69，讀完 40 張影格的寫到 69/69。',
       },
       {
-        q: '只讀字幕的做法什麼影片不適用？',
-        a: '沒有字幕的影片做不了，要先用 Whisper 轉錄。軟體操作教學也吃虧，因為「點這裡」的「這裡」只在畫面上，字幕沒有。講方法、講觀念的影片用字幕就夠。',
+        q: '什麼影片只讀字幕就夠？',
+        a: '講方法、標準、判斷流程的影片。我們測的文案教學，只讀字幕就讓 Opus 5.5 的任務從 0/5 變 5/5。操作類和剛推出的新功能，指令常常只在畫面上，要加影格。',
       },
       {
-        q: '要抽影格的話用什麼？',
-        a: 'GitHub 的 bradautomates/claude-video（MIT，2026-11-25 約 2.1 萬星）提供 /watch，會下載影片、抽帶時間點的影格並抓字幕，沒字幕時可用本機 WhisperX。需要 Python 3.10+、FFmpeg、最新版 yt-dlp，抓 YouTube 還要 Deno。',
+        q: '做一份 skill 要花多少錢？',
+        a: '以 Claude Opus 5.5 整理 5 到 11 分鐘的影片，我們的平均是只讀字幕 $0.15、約 44 秒；字幕加 40 張影格並附檔名清單 $0.73、約 90 秒。費用是 Claude Code 回報的數字。',
       },
     ],
     featured: false,

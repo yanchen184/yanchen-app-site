@@ -1,0 +1,10 @@
+{
+  "f1": "=GROUPBY(D2:D30,I2:I30,SUM,3)",
+  "f2": "=GROUPBY(TEXT(B2:B30,\"yyyy/mm\"),I2:I30,SUM,3)",
+  "f3": "=GROUPBY(HSTACK(F2:F30,H2:H30),I2:I30,SUM,3,2)",
+  "f4": "=GROUPBY(D2:D30,I2:I30,SUM,3,-1)",
+  "f5": "=GROUPBY(D2:D30,I2:I30,SUM,3,1,-2,C2:C30=\"台北市\")",
+  "f6": "=PIVOTBY(F3:F30,H3:H30,I3:I30,SUM,,0,,0)",
+  "f7": "=GROUPBY(C2:C30,I2:I30,HSTACK(SUM,PERCENTOF),3)",
+  "f8": "=AND($K2=\"總計\",K$2<>\"\")"
+}
