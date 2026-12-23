@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>萌寵打工短劇分鏡產生器 v2｜可調片長與鏡長</title>
+<meta name="description" content="填角色與職業，指定片長和目標鏡長，產出逐鏡時間碼、提示詞、SRT 字幕與剪輯表。">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#17191c;--sub:#5c636d;--line:#dfe3e8;--ac:#1f6fcb;--soft:#e8f1fc;--grey:#a9b0b9;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#131517;--card:#1d2023;--ink:#f0f2f4;--sub:#a6adb6;--line:#343a40;--ac:#6cabf5;--soft:#1f2f42;--grey:#6c747d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:60rem;margin:auto;padding:2rem 1.1rem 4rem}
+h1{font-size:clamp(1.55rem,4.6vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}h2{font-size:1.2rem;margin:2rem 0 .7rem}
+.lead{color:var(--sub);margin:0 0 1.3rem;max-width:42rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.9rem}
+label{display:grid;gap:.3rem;font-size:.86rem;color:var(--sub)}label output{color:var(--ink);font-weight:700}
+input,select{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:.5rem .65rem;min-height:44px;width:100%}
+input[type=range]{padding:0;accent-color:var(--ac)}
+#custom{margin-top:.9rem}#custom[hidden]{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+button{font:inherit;font-weight:600;min-height:44px;border:0;border-radius:10px;padding:.4rem 1rem;background:var(--soft);color:var(--ac);cursor:pointer}
+button:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.sum{font-size:1.05rem;margin:0 0 .9rem}.sum b{font-size:1.35rem}
+.bar{display:flex;height:34px;gap:1px;border-radius:6px;overflow:hidden;margin:.2rem 0 .8rem}.bar i{background:var(--ac);min-width:1px}.bar i:nth-child(even){opacity:.55}.bar.o i{background:var(--grey)}
+.cap{font-size:.84rem;color:var(--sub)}
+.beat{border-top:1px solid var(--line);padding:1rem 0}.beat h3{margin:0 0 .2rem;font-size:1rem}.beat .q{margin:0 0 .5rem}
+.beat ol{margin:0;padding:0;list-style:none;font-size:.9rem}.beat li{display:grid;grid-template-columns:2.2rem 7.6rem 3.4rem 1fr;gap:.4rem;padding:.15rem 0;font-variant-numeric:tabular-nums}
+.beat li span:nth-child(3){color:var(--sub)}
+details{margin-top:.5rem;font-size:.86rem}summary{cursor:pointer;color:var(--ac);min-height:32px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.6rem;margin:.4rem 0;font:.8rem/1.5 Consolas,monospace}
+#msg{color:#b3261e;min-height:1.4em;margin:.5rem 0 0;font-size:.9rem}
+@media(max-width:480px){.beat li{grid-template-columns:1.8rem 6.6rem 3rem 1fr;font-size:.84rem}}
+</style></head><body><main>
+<h1>萌寵打工短劇分鏡產生器 v2</h1>
+<p class="lead">填角色和職業，拉片長和鏡長，下面會即時算出每一鏡的時間碼，以及實際要生成幾段影片。資料只在你的瀏覽器裡處理。</p>
+<form id="f" class="card" onsubmit="return false"><div class="grid">
+<label>角色名字<input name="nameZh" value="刺刺" maxlength="12"></label>
+<label>動物（英文，給提示詞用）<input name="animalEn" value="hedgehog" maxlength="30"></label>
+<label>材質<select name="material"><option value="felt">羊毛氈</option><option value="plush">絨毛玩偶</option><option value="clay">黏土</option></select></label>
+<label>職業<select name="job"><option value="douhua">豆花攤</option><option value="bento">便當外送</option><option value="coffee">咖啡車</option><option value="custom">自己填（放你的店）</option></select></label>
+<label>片長 <output id="ot"></output><input type="range" name="total" min="24" max="120" step="1" value="73"></label>
+<label>目標鏡長 <output id="os"></output><input type="range" name="shot" min="1" max="5" step="0.1" value="1.7"></label></div>
+<div class="grid" id="custom" hidden>
+<label>賣什麼<input name="item" value="手沖咖啡豆"></label><label>賣什麼（英文）<input name="itemEn" value="small bags of roasted coffee beans"></label>
+<label>攤位長相（英文）<input name="stall" value="a tiny wooden coffee-bean stall"></label><label>多送的小東西<input name="bonus" value="一張手寫小卡"></label>
+<label>多送的小東西（英文）<input name="bonusEn" value="a tiny handwritten card in every bag"></label><label>誰來攔路<input name="blocker" value="社區警衛"></label>
+<label>誰來攔路（英文）<input name="blockerEn" value="a neighborhood security guard"></label><label>荒謬交通工具（英文）<input name="rideEn" value="riding on the back of a giant snail"></label></div>
+<div class="btns"><button type="button" id="b1">下載剪輯表 CSV</button><button type="button" id="b2">下載字幕 SRT</button><button type="button" id="b3">複製生成清單</button></div><p id="msg" role="status"></p></form>
+<h2>節奏對照</h2><div class="card"><p class="sum" id="sum"></p>
+<div class="cap">你的分鏡</div><div class="bar" id="mine"></div>
+<div class="cap">我們量的參考片：72.8 秒、42 鏡、平均 1.73 秒</div><div class="bar o" id="orig"></div>
+<div class="cap">一格是一鏡，寬度是秒數。</div></div>
+<h2>逐鏡表</h2><div class="card" id="out"></div>
+</main>
+<script id="core">
+(function(root){
+const ORIG=[1.97, 1.76, 4.0, 3.34, 1.83, 2.17, 1.46, 1.27, 1.83, 1.84, 0.5, 0.5, 0.6, 0.76, 0.8, 0.84, 0.5, 0.66, 3.5, 1.14, 1.43, 1.93, 1.57, 1.93, 1.74, 1.16, 3.1, 1.64, 1.16, 0.94, 1.1, 3.33, 2.47, 1.93, 1.23, 2.94, 1.86, 1.57, 1.47, 2.83, 2.17, 2.03];
+const MAT={felt:'needle-felted wool, visible soft fibers, handmade felt texture',plush:'soft plush toy, fluffy short fur, stitched seams',clay:'matte clay figure, subtle fingerprints, stop-motion look'};
+const JOBS={
+douhua:{item:'豆花',itemEn:'bowls of tofu pudding with syrup',stall:'a tiny tofu-pudding cart with a striped umbrella',bonus:'一顆湯圓',bonusEn:'one extra glutinous rice ball on top',rideEn:'riding on the back of a giant calm tortoise',blocker:'捷運站保全',blockerEn:'a metro station security guard'},
+bento:{item:'便當',itemEn:'paper bento boxes with rice and braised pork',stall:'a tiny bento counter with a red lantern',bonus:'一顆滷蛋',bonusEn:'one extra braised egg in each box',rideEn:'riding on the back of a big white goose',blocker:'大樓管理員',blockerEn:'an office building concierge'},
+coffee:{item:'拿鐵',itemEn:'paper cups of latte',stall:'a tiny vintage coffee van',bonus:'一個愛心拉花',bonusEn:'a small heart latte art in every cup',rideEn:'riding on the back of a happy shiba inu',blocker:'園區警衛',blockerEn:'a business park security guard'}};
+const TAIL='photorealistic, real city street, natural golden hour light, shallow depth of field, 35mm handheld, vertical 9:16';
+/* 每段：節拍、比重（秒）、說話的人、台詞、主畫面、反應畫面、細節畫面 */
+function beats(n,j){return[
+['價格誤會',4,'上班族','這麼小一份，要一百塊？',`A tired office worker in a suit holds ${j.itemEn} at ${j.stall}, ${n} stands on the counter looking up`,`Close-up of ${n} tilting its head, confused`,`Close-up of ${j.itemEn} in the worker's hand`],
+['看錯了',4,'上班族','我看錯了，十塊錢。不好意思。',`The office worker leans in to read a small blank price board on the stall, embarrassed`,`Close-up of ${n} smiling with relief`,`Close-up of a blank price board, add text in post`],
+['大單',4,'上班族','給我來一百份，下午三點送到這裡。',`The office worker hands a folded note to ${n}, who takes it with both tiny paws`,`Close-up of ${n}, eyes wide open`,`Macro shot of the folded note in tiny paws`],
+['製作一',4,'','',`${n} carefully prepares ${j.itemEn}, steam and soft light`,`Close-up of ${n} concentrating, cheeks puffed`,`Macro shot of ${j.itemEn} being filled`],
+['製作二：埋伏筆',4,'','',`Top-down shot of ${n} adding ${j.bonusEn}`,`Close-up of ${n} nodding to itself`,`Macro shot of ${j.bonusEn}`],
+['製作三：收攤',3,'','',`${n} packs everything into a small pastel delivery bag and closes the stall`,`Close-up of ${n} wiping its forehead`,`Macro shot of a zipper closing on the bag`],
+['有人想白拿',4,'路人','給我一份啦，有生意還不做？',`A delivery rider reaches into the bag to take one, ${n} hugs the bag protectively`,`Close-up of ${n} pouting`,`Close-up of a hand reaching into the bag`],
+['有人出面',4,'警察','又是你，上禮拜就有人檢舉。',`A police officer stops the rider while ${n} watches`,`Close-up of ${n} peeking from behind the bag`,`Close-up of the rider putting the item back`],
+['規則擋路',4,j.blocker,'小傢伙，這裡不能騎車，先停下。',`${n} pedals a tiny tricycle with the bag, ${j.blockerEn} raises a hand to stop it`,`Close-up of ${n}, ears drooping`,`Close-up of the tricycle wheels stopping`],
+['荒謬反轉',5,'','',`${n} ${j.rideEn}, carrying the delivery bag past the building entrance`,`Close-up of ${n} looking proud, wind in its fur`,`Wide shot of passers-by turning their heads`],
+['伏筆回收',4,'上班族',`怎麼每份都多送了${j.bonus}？`,`The office worker opens the bag in the lobby and finds ${j.bonusEn}`,`Close-up of the office worker's smile`,`Macro shot of ${j.bonusEn}`],
+['內心字卡',4,'字卡','（多一點才夠甜呀）',`Close-up of ${n} smiling shyly, holding up one of ${j.itemEn}`,`${n} waves at the camera`,`Wide shot of ${n} walking home at dusk`]]}
+const PAT=[1.25,.8,1.05,.75,1.15,.9],ANG=['主畫面','反應','細節'];
+const r2=x=>Math.round(x*100)/100;
+function generate(o){
+ const total=+o.total,shot=+o.shot;
+ if(!(total>=24&&total<=120))throw Error('片長要在 24 到 120 秒之間');
+ if(!(shot>=1&&shot<=5))throw Error('鏡長要在 1 到 5 秒之間');
+ if(!o.nameZh||!o.animalEn)throw Error('角色名字和動物都要填');
+ const j=o.job==='custom'?o:JOBS[o.job];if(!j)throw Error('沒有這個職業');
+ const nm='the '+o.animalEn,lock=`A tiny ${o.animalEn} character made of ${MAT[o.material]||MAT.felt}, big shiny black bead eyes, rosy cheeks, wearing a tiny apron, about 15 cm tall, same face and outfit in every shot`;
+ const B=beats(nm,j),W=B.reduce((a,b)=>a+b[1],0);
+ /* 最大餘數法分配鏡數，總鏡數等於片長 ÷ 目標鏡長 */
+ const want=Math.max(B.length,Math.round(total/shot)),raw=B.map(b=>b[1]/W*want),n=raw.map(x=>Math.max(1,Math.floor(x)));
+ const order=raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);
+ for(let k=0,s=n.reduce((a,b)=>a+b);s<want;k++,s++)n[order[k%order.length][1]]++;
+ let t=0,id=0;const clips=[],shots=[];
+ const groups=B.map((b,bi)=>{const len=total*b[1]/W,w=Array.from({length:n[bi]},(_,i)=>n[bi]===1?1:PAT[i%PAT.length]),sw=w.reduce((a,c)=>a+c),t0=t,g=[];
+  w.forEach((x,i)=>{const a=i%4===0?0:i%2===1?1:i%4===2?2:0,d=len*x/sw,start=t;t+=d;const s={no:++id,beat:b[0],angle:ANG[a],start:r2(start),end:r2(t),dur:r2(t-start)};g.push(s);shots.push(s)});
+  const used=[0,1,2].map(a=>({a,sec:g.filter(s=>s.angle===ANG[a]).reduce((c,s)=>c+s.dur,0)})).filter(u=>u.sec>0);
+  const cs=used.flatMap(u=>Array.from({length:Math.ceil(u.sec/5-1e-9)},(_,k)=>({id:`${bi+1}${'ABC'[u.a]}${k||''}`,angle:ANG[u.a],sec:r2(u.sec),prompt:`${lock}. ${b[4+u.a]}. ${TAIL}`})));
+  clips.push(...cs);return{beat:b[0],who:b[2]==='字卡'?o.nameZh:b[2],line:b[3],start:r2(t0),end:r2(t),shots:g,clips:cs}});
+ const d=shots.map(s=>s.dur).sort((a,b)=>a-b),m=d.length>>1;
+ return{lock,total,groups,shots,clips,mean:r2(total/shots.length),median:r2(d.length%2?d[m]:(d[m-1]+d[m])/2)}}
+const p2=(n,w=2)=>String(n).padStart(w,'0');
+const tc=s=>{const m=Math.round(s*1000);return`${p2(m/36e5|0)}:${p2((m/6e4|0)%60)}:${p2((m/1e3|0)%60)},${p2(m%1000,3)}`};
+const srt=r=>r.groups.filter(g=>g.line).map((g,i)=>`${i+1}\n${tc(g.start+.1)} --> ${tc(g.end-.1)}\n${g.line}\n`).join('\n');
+const q=s=>/^[=+\-@]/.test(s)?"'"+s:s,csv=r=>'\ufeff'+[['鏡','節拍','角度','開始秒','結束秒','長度秒'],...r.shots.map(s=>[s.no,s.beat,s.angle,s.start,s.end,s.dur])].map(a=>a.map(x=>q(String(x))).join(',')).join('\n')+'\n';
+const api={generate,srt,csv,ORIG,JOBS};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SB=api;
+})(this);
+</script>
+<script>
+const $=i=>document.getElementById(i),f=$('f');let R;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const bar=(n,a)=>n.replaceChildren(...a.map(d=>{const i=el('i');i.style.flex=d+' 1 0';i.title=d+' 秒';return i}));
+const mm=s=>`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
+function draw(){const o=Object.fromEntries(new FormData(f));$('custom').hidden=o.job!=='custom';$('ot').textContent=o.total+' 秒';$('os').textContent=(+o.shot).toFixed(1)+' 秒';$('msg').textContent='';
+ try{R=SB.generate(o)}catch(e){$('msg').textContent=e.message;return}
+ $('sum').replaceChildren(el('b',R.shots.length+' 鏡'),`，平均 ${R.mean} 秒。要生成 `,el('b',R.clips.length+' 段'),'影片（一段最多用 5 秒），再剪成這些鏡頭。');
+ bar($('mine'),R.shots.map(s=>s.dur));
+ $('out').replaceChildren(...R.groups.map((g,i)=>{const d=el('section',null,'beat');d.append(el('h3',`${i+1}. ${g.beat}（${mm(g.start)}–${mm(g.end)}）`),el('p',g.line?`${g.who}：${g.line}`:'沒有對白，只放動作和聲音。','q'));
+  const l=el('ol');g.shots.forEach(s=>{const li=el('li');li.append(el('span',s.no),el('span',mm(s.start)+'–'+mm(s.end)),el('span',s.dur.toFixed(2)+'s'),el('span',s.angle));l.append(li)});d.append(l);
+  const t=el('details');t.append(el('summary',`${g.clips.length} 段生成提示詞`));g.clips.forEach(c=>t.append(el('pre',`[${c.id} ${c.angle}] ${c.prompt}`)));d.append(t);return d}))}
+f.addEventListener('input',draw);
+const dl=(n,t)=>{const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3)};
+$('b1').onclick=()=>dl('cut-list.csv',SB.csv(R));$('b2').onclick=()=>dl('subtitle.srt',SB.srt(R));
+$('b3').onclick=()=>navigator.clipboard.writeText(R.clips.map(c=>`[${c.id} ${c.angle}] ${c.prompt}`).join('\n\n')).then(()=>$('msg').textContent='已複製 '+R.clips.length+' 段提示詞',()=>$('msg').textContent='瀏覽器不讓網頁寫入剪貼簿，請展開各段手動複製');
+bar($('orig'),SB.ORIG);draw();
+</script></body></html>
