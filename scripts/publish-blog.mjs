@@ -4879,30 +4879,31 @@ const posts = [
   },
   {
     slug: 'gitdiagram-gitingest-github-url-trick',
-    title: 'GitHub 網址改一個字出架構圖？gitdiagram 與 gitingest 實測，44 萬 token 砍到 11 萬',
+    title: 'gitdiagram 架構圖準嗎？我們拿 4 個 repo 逐條對原始碼：72 條連線 61 條有 import 證據',
     metaDescription:
-      'github 改成 gitdiagram 出架構圖、改成 gitingest 出 AI 可讀的純文字。實測 pallets/click：全抓 44.3 萬 token，排除 tests、docs 與 uv.lock 後剩 11.0 萬，附私有 repo 注意事項。',
+      '我們把 gitdiagram 為 click、ky、hono、vite 畫的架構圖逐條對回 2026-12 的原始碼：72 條連線 61 條有 import 證據，7 條指向已刪除的檔案。gitingest 本機實測排除測試與 lock 檔可少 55–76% token，附檢查腳本與私有 repo 隱私整理。',
     excerpt:
-      '把 GitHub 網址的 hub 換成 diagram 或 ingest，就能拿到 LLM 畫的架構圖，或整個 repo 攤平成貼給 AI 的純文字，兩個都是 MIT 開源、星數過萬的工具。實測 pallets/click 全抓有 44.3 萬 token，光一個 uv.lock 就占三分之一——改網址很簡單，真正要做的是先過濾再餵 AI。',
+      '我們用腳本把 gitdiagram 為 4 個開源 repo 畫的架構圖逐條對回原始碼，再用 gitingest CLI 在本機量三種過濾條件的 token 數。72 條連線有 61 條找得到 import，錯的多半是圖過期後留下的已刪除模組；gitingest 排除測試與 lock 檔可少 55–76% token。',
     category: 'AI 工具',
     tags: ['gitdiagram', 'gitingest', 'GitHub', '架構圖', 'Token', 'Claude Code'],
     publishDate: '2026-10-30',
+    updateDate: '2026-12-23',
     faqItems: [
       {
-        q: 'gitdiagram 和 gitingest 要錢嗎？',
-        a: '開 pallets/click 這個公開 repo 時，兩個網站都沒有要求登入或付費。兩個專案都是 MIT 授權；gitdiagram 產生新的解說影片目前是 early access。',
+        q: 'gitdiagram 畫的架構圖可以直接相信嗎？',
+        a: '我們檢查 4 個 repo 的 72 條程式碼連線，61 條有 import 證據。錯誤集中在過期的圖：hono 的圖日期是 2026-11-10，卻畫了 2026-10-02 就移除的 5 個 adapter。先看 .md 開頭的 last updated 日期，點方塊確認檔案還在。',
+      },
+      {
+        q: 'gitingest 抓整個 repo 要多少 token？',
+        a: '2026-12-23 在本機實測：ky 30.8 萬、click 42.5 萬、hono 100 萬、vite 180 萬（gitingest 以 o200k_base 估算）。排除測試、文件、lock 檔與 changelog 後少 55–76%，只抓原始碼資料夾再少一半。',
       },
       {
         q: '為什麼 gitingest 網頁版跟 CLI 抓出來的數字不一樣？',
-        a: '網頁版預設只收 50kB 以下的檔，CLI 預設上限是 10MB。click 在網頁版是 166 個檔、22.0 萬 token，CLI 全抓是 171 個檔、44.3 萬 token。',
-      },
-      {
-        q: 'gitingest 的 token 數準嗎？',
-        a: '摘要寫的是 Estimated tokens，是估算值。拿來比較不同過濾條件的大小很好用，實際消耗以使用的模型計費為準。',
+        a: '網頁版預設只收 50kB 以下的檔，CLI 預設上限是 10MB。另外 CLI 對本機資料夾跑時，沒寫進 .gitignore 的產物也會被收進去，要用 -e 或 .gitingestignore 排除。',
       },
       {
         q: '公司 GitLab 的私有專案可以用嗎？',
-        a: '先 git clone 到本機，再用 gitingest CLI 對資料夾跑，例如 gitingest ./my-project -e "*.lock"，程式碼不會上傳到第三方網站。gitdiagram 是對 GitHub 網址運作，私有 repo 要交出 GitHub token。',
+        a: '先 git clone 到本機，再用 gitingest CLI 對資料夾跑，原始碼不會離開本機。gitdiagram 只吃 GitHub 網址，私有 repo 要授權給它，內容會送給它的 AI 供應商產圖。',
       },
     ],
     featured: false,

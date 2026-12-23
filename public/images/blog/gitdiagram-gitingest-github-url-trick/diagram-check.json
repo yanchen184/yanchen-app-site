@@ -1,0 +1,879 @@
+{
+ "checked_on": "2026-12-23",
+ "method": "gitdiagram.com/<owner>/<repo>.md fetched 2026-12-23; components/paths checked against a fresh --depth 1 clone; each code-to-code connection checked for a relative import between the two paths (check-diagram.py), the rest read by hand.",
+ "repos": [
+  {
+   "repo": "pallets/click",
+   "clone": "656c391 (2026-12-10)",
+   "diagram_date": "2026-11-22",
+   "components_with_path": 15,
+   "paths_exist": 14,
+   "code_edges": 20,
+   "import_verified": 18,
+   "stale": 2,
+   "unsupported": 0,
+   "notes": "src/click/parser.py was removed by \"Parser rewrite 2 (#3924)\" on 2026-12-09, after the diagram date; the 2 parser edges were right when drawn."
+  },
+  {
+   "repo": "honojs/hono",
+   "clone": "602ee77 (2026-12-22)",
+   "diagram_date": "2026-11-10",
+   "components_with_path": 20,
+   "paths_exist": 15,
+   "code_edges": 19,
+   "import_verified": 11,
+   "partial": 1,
+   "unsupported": 2,
+   "stale": 5,
+   "notes": "5 adapter nodes point to src/adapter/*, removed by commit 2fbb240 (#5499) on 2026-10-02, 39 days before the diagram date. hono-base -> src/middleware and hono-base -> validator have no import either way (hono-base composes handlers via compose.ts). hono-base -> client is reversed: client.ts imports the Hono type."
+  },
+  {
+   "repo": "vitejs/vite",
+   "clone": "46e06b1 (2026-12-23)",
+   "diagram_date": "2026-12-22",
+   "components_with_path": 21,
+   "paths_exist": 21,
+   "code_edges": 21,
+   "import_verified": 20,
+   "unsupported": 1,
+   "stale": 0,
+   "notes": "ssr/ssrTransform.ts -> plugins/resolve.ts has no import either way."
+  },
+  {
+   "repo": "sindresorhus/ky",
+   "clone": "1feef4d (2026-12-09)",
+   "diagram_date": "2025-03-29",
+   "components_with_path": 8,
+   "paths_exist": 8,
+   "code_edges": 12,
+   "import_verified": 12,
+   "unsupported": 0,
+   "stale": 0,
+   "notes": "Old diagram format (no Components list), checked by hand at folder level. All 8 paths exist, but source/errors now has 8 error classes vs the 2 drawn, and core/retry-timing.ts is not on the diagram."
+  }
+ ],
+ "diagram_md_tokens_o200k": {
+  "pallets/click": 2679,
+  "honojs/hono": 2735,
+  "sindresorhus/ky": 1145,
+  "vitejs/vite": 3377
+ },
+ "raw_checker_output": {
+  "pallets_click": {
+   "components": [
+    {
+     "name": "Command decorators",
+     "path": "src/click/decorators.py",
+     "exists": true
+    },
+    {
+     "name": "Commands and contexts",
+     "path": "src/click/core.py",
+     "exists": true
+    },
+    {
+     "name": "Context access",
+     "path": "src/click/globals.py",
+     "exists": true
+    },
+    {
+     "name": "Argument parser",
+     "path": "src/click/parser.py",
+     "exists": false
+    },
+    {
+     "name": "Parameter types",
+     "path": "src/click/types.py",
+     "exists": true
+    },
+    {
+     "name": "Shell completion",
+     "path": "src/click/shell_completion.py",
+     "exists": true
+    },
+    {
+     "name": "Help formatting",
+     "path": "src/click/formatting.py",
+     "exists": true
+    },
+    {
+     "name": "Text wrapping",
+     "path": "src/click/_textwrap.py",
+     "exists": true
+    },
+    {
+     "name": "Terminal UI",
+     "path": "src/click/termui.py",
+     "exists": true
+    },
+    {
+     "name": "UI implementations",
+     "path": "src/click/_termui_impl.py",
+     "exists": true
+    },
+    {
+     "name": "CLI exceptions",
+     "path": "src/click/exceptions.py",
+     "exists": true
+    },
+    {
+     "name": "File and stream utilities",
+     "path": "src/click/utils.py",
+     "exists": true
+    },
+    {
+     "name": "Platform compatibility",
+     "path": "src/click/_compat.py",
+     "exists": true
+    },
+    {
+     "name": "Windows console",
+     "path": "src/click/_winconsole.py",
+     "exists": true
+    },
+    {
+     "name": "CLI test utilities",
+     "path": "src/click/testing.py",
+     "exists": true
+    },
+    {
+     "name": "CLI author",
+     "path": null,
+     "exists": null
+    },
+    {
+     "name": "CLI user",
+     "path": null,
+     "exists": null
+    },
+    {
+     "name": "Filesystem",
+     "path": null,
+     "exists": null
+    },
+    {
+     "name": "Shell environment",
+     "path": null,
+     "exists": null
+    },
+    {
+     "name": "Pager and editor",
+     "path": null,
+     "exists": null
+    }
+   ],
+   "connections": [
+    {
+     "src": "CLI author",
+     "dst": "Command decorators",
+     "label": "defines CLI",
+     "evidence": "`README.md`",
+     "import": null
+    },
+    {
+     "src": "Command decorators",
+     "dst": "Commands and contexts",
+     "label": "creates commands",
+     "evidence": "`src/click/decorators.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "CLI user",
+     "dst": "Commands and contexts",
+     "label": "invokes CLI",
+     "evidence": "`README.md`",
+     "import": null
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Argument parser",
+     "label": "parses arguments",
+     "evidence": "`src/click/core.py`",
+     "import": null
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Parameter types",
+     "label": "converts parameters",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Context access",
+     "label": "manages context",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Shell completion",
+     "label": "dispatches completion",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Help formatting",
+     "label": "formats help",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "Terminal UI",
+     "label": "uses terminal UI",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Commands and contexts",
+     "dst": "CLI exceptions",
+     "label": "raises CLI errors",
+     "evidence": "`src/click/core.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Argument parser",
+     "dst": "CLI exceptions",
+     "label": "reports parse errors",
+     "evidence": "`src/click/parser.py`",
+     "import": null
+    },
+    {
+     "src": "Parameter types",
+     "dst": "CLI exceptions",
+     "label": "reports conversion errors",
+     "evidence": "`src/click/types.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Help formatting",
+     "dst": "Text wrapping",
+     "label": "wraps help text",
+     "evidence": "`src/click/formatting.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Terminal UI",
+     "dst": "UI implementations",
+     "label": "delegates UI",
+     "evidence": "`src/click/termui.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Terminal UI",
+     "dst": "File and stream utilities",
+     "label": "uses stream helpers",
+     "evidence": "`src/click/termui.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "UI implementations",
+     "dst": "Pager and editor",
+     "label": "launches pager or editor",
+     "evidence": "`src/click/_termui_impl.py`",
+     "import": null
+    },
+    {
+     "src": "Shell completion",
+     "dst": "Shell environment",
+     "label": "generates shell scripts",
+     "evidence": "`README.md`",
+     "import": null
+    },
+    {
+     "src": "Shell completion",
+     "dst": "Commands and contexts",
+     "label": "queries CLI",
+     "evidence": "`src/click/shell_completion.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "File and stream utilities",
+     "dst": "Filesystem",
+     "label": "opens files",
+     "evidence": "`src/click/utils.py`",
+     "import": null
+    },
+    {
+     "src": "File and stream utilities",
+     "dst": "Platform compatibility",
+     "label": "uses stream adapters",
+     "evidence": "`src/click/utils.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Platform compatibility",
+     "dst": "Windows console",
+     "label": "uses Windows console",
+     "evidence": "`src/click/_compat.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Parameter types",
+     "dst": "Platform compatibility",
+     "label": "uses platform helpers",
+     "evidence": "`src/click/types.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "CLI test utilities",
+     "dst": "Commands and contexts",
+     "label": "invokes commands",
+     "evidence": "`src/click/testing.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "CLI test utilities",
+     "dst": "Terminal UI",
+     "label": "captures UI",
+     "evidence": "`src/click/testing.py`",
+     "import": "src->dst"
+    },
+    {
+     "src": "CLI test utilities",
+     "dst": "File and stream utilities",
+     "label": "uses stream helpers",
+     "evidence": "`src/click/testing.py`",
+     "import": "src->dst"
+    }
+   ]
+  },
+  "honojs_hono": {
+   "components": [
+    {
+     "name": "Hono app",
+     "path": "src/hono.ts",
+     "exists": true
+    },
+    {
+     "name": "App routing API",
+     "path": "src/hono-base.ts",
+     "exists": true
+    },
+    {
+     "name": "Router interface",
+     "path": "src/router.ts",
+     "exists": true
+    },
+    {
+     "name": "RegExp router",
+     "path": "src/router/reg-exp-router/router.ts",
+     "exists": true
+    },
+    {
+     "name": "Smart router",
+     "path": "src/router/smart-router/router.ts",
+     "exists": true
+    },
+    {
+     "name": "Request context",
+     "path": "src/context.ts",
+     "exists": true
+    },
+    {
+     "name": "Request parsing",
+     "path": "src/request.ts",
+     "exists": true
+    },
+    {
+     "name": "JSX elements",
+     "path": "src/jsx/base.ts",
+     "exists": true
+    },
+    {
+     "name": "JSX context",
+     "path": "src/jsx/context.ts",
+     "exists": true
+    },
+    {
+     "name": "JSX streaming",
+     "path": "src/jsx/streaming.ts",
+     "exists": true
+    },
+    {
+     "name": "DOM server rendering",
+     "path": "src/jsx/dom/server.ts",
+     "exists": true
+    },
+    {
+     "name": "HTML escaping",
+     "path": "src/utils/html.ts",
+     "exists": true
+    },
+    {
+     "name": "Built-in middleware",
+     "path": "src/middleware",
+     "exists": true
+    },
+    {
+     "name": "Input validation",
+     "path": "src/validator/validator.ts",
+     "exists": true
+    },
+    {
+     "name": "Typed RPC client",
+     "path": "src/client/client.ts",
+     "exists": true
+    },
+    {
+     "name": "AWS Lambda adapter",
+     "path": "src/adapter/aws-lambda/handler.ts",
+     "exists": false
+    },
+    {
+     "name": "Cloudflare adapters",
+     "path": "src/adapter/cloudflare-workers",
+     "exists": false
+    },
+    {
+     "name": "Deno adapter",
+     "path": "src/adapter/deno",
+     "exists": false
+    },
+    {
+     "name": "Bun adapter",
+     "path": "src/adapter/bun",
+     "exists": false
+    },
+    {
+     "name": "Other platform adapters",
+     "path": "src/adapter",
+     "exists": false
+    },
+    {
+     "name": "Application developer",
+     "path": null,
+     "exists": null
+    }
+   ],
+   "connections": [
+    {
+     "src": "Application developer",
+     "dst": "Hono app",
+     "label": "configures routes",
+     "evidence": null,
+     "import": null
+    },
+    {
+     "src": "Hono app",
+     "dst": "App routing API",
+     "label": "extends",
+     "evidence": "`src/hono.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Hono app",
+     "dst": "Smart router",
+     "label": "selects router",
+     "evidence": "`src/hono.ts`",
+     "import": "none"
+    },
+    {
+     "src": "Hono app",
+     "dst": "RegExp router",
+     "label": "configures router",
+     "evidence": "`src/hono.ts`",
+     "import": "none"
+    },
+    {
+     "src": "Request context",
+     "dst": "Request parsing",
+     "label": "constructs request",
+     "evidence": "`src/context.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "JSX elements",
+     "dst": "HTML escaping",
+     "label": "escapes markup",
+     "evidence": "`src/jsx/base.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "JSX context",
+     "dst": "JSX elements",
+     "label": "renders children",
+     "evidence": "`src/jsx/context.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "JSX streaming",
+     "dst": "JSX elements",
+     "label": "renders elements",
+     "evidence": "`src/jsx/streaming.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "JSX streaming",
+     "dst": "HTML escaping",
+     "label": "resolves HTML",
+     "evidence": "`src/jsx/streaming.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "DOM server rendering",
+     "dst": "JSX streaming",
+     "label": "streams output",
+     "evidence": "`src/jsx/dom/server.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "App routing API",
+     "dst": "Router interface",
+     "label": "uses routing",
+     "evidence": null,
+     "import": "src->dst"
+    },
+    {
+     "src": "App routing API",
+     "dst": "Built-in middleware",
+     "label": "dispatches middleware",
+     "evidence": null,
+     "import": "none"
+    },
+    {
+     "src": "App routing API",
+     "dst": "Request context",
+     "label": "creates context",
+     "evidence": null,
+     "import": "src->dst"
+    },
+    {
+     "src": "App routing API",
+     "dst": "Input validation",
+     "label": "supports validation",
+     "evidence": null,
+     "import": "none"
+    },
+    {
+     "src": "App routing API",
+     "dst": "Typed RPC client",
+     "label": "exposes typed routes",
+     "evidence": null,
+     "import": "none"
+    },
+    {
+     "src": "AWS Lambda adapter",
+     "dst": "Hono app",
+     "label": "dispatches requests",
+     "evidence": "`src/adapter/aws-lambda/handler.ts`",
+     "import": null
+    },
+    {
+     "src": "Cloudflare adapters",
+     "dst": "Hono app",
+     "label": "dispatches requests",
+     "evidence": null,
+     "import": null
+    },
+    {
+     "src": "Deno adapter",
+     "dst": "Hono app",
+     "label": "dispatches requests",
+     "evidence": null,
+     "import": null
+    },
+    {
+     "src": "Bun adapter",
+     "dst": "Hono app",
+     "label": "dispatches requests",
+     "evidence": null,
+     "import": null
+    },
+    {
+     "src": "Other platform adapters",
+     "dst": "Hono app",
+     "label": "dispatches requests",
+     "evidence": "`src/adapter/aws-lambda/handler.ts`",
+     "import": null
+    }
+   ]
+  },
+  "vitejs_vite": {
+   "components": [
+    {
+     "name": "Developer",
+     "path": null,
+     "exists": null
+    },
+    {
+     "name": "Project scaffolding",
+     "path": "packages/create-vite/src/index.ts",
+     "exists": true
+    },
+    {
+     "name": "Configuration",
+     "path": "packages/vite/src/node/config.ts",
+     "exists": true
+    },
+    {
+     "name": "Dev server",
+     "path": "packages/vite/src/node/server/index.ts",
+     "exists": true
+    },
+    {
+     "name": "Plugin container",
+     "path": "packages/vite/src/node/server/pluginContainer.ts",
+     "exists": true
+    },
+    {
+     "name": "HTML middleware",
+     "path": "packages/vite/src/node/server/middlewares/indexHtml.ts",
+     "exists": true
+    },
+    {
+     "name": "CSS transforms",
+     "path": "packages/vite/src/node/plugins/css.ts",
+     "exists": true
+    },
+    {
+     "name": "HTML transforms",
+     "path": "packages/vite/src/node/plugins/html.ts",
+     "exists": true
+    },
+    {
+     "name": "Import analysis",
+     "path": "packages/vite/src/node/plugins/importAnalysis.ts",
+     "exists": true
+    },
+    {
+     "name": "HMR coordinator",
+     "path": "packages/vite/src/node/server/hmr.ts",
+     "exists": true
+    },
+    {
+     "name": "Browser client",
+     "path": "packages/vite/src/client/client.ts",
+     "exists": true
+    },
+    {
+     "name": "HMR client protocol",
+     "path": "packages/vite/src/shared/bundledDevHmr.ts",
+     "exists": true
+    },
+    {
+     "name": "Build pipeline",
+     "path": "packages/vite/src/node/build.ts",
+     "exists": true
+    },
+    {
+     "name": "Build import analysis",
+     "path": "packages/vite/src/node/plugins/importAnalysisBuild.ts",
+     "exists": true
+    },
+    {
+     "name": "Worker bundling",
+     "path": "packages/vite/src/node/plugins/worker.ts",
+     "exists": true
+    },
+    {
+     "name": "Preview server",
+     "path": "packages/vite/src/node/preview.ts",
+     "exists": true
+    },
+    {
+     "name": "Module runner",
+     "path": "packages/vite/src/module-runner/runner.ts",
+     "exists": true
+    },
+    {
+     "name": "SSR transforms",
+     "path": "packages/vite/src/node/ssr/ssrTransform.ts",
+     "exists": true
+    },
+    {
+     "name": "Dependency optimizer",
+     "path": "packages/vite/src/node/optimizer/index.ts",
+     "exists": true
+    },
+    {
+     "name": "Optimizer metadata",
+     "path": "packages/vite/src/node/optimizer/optimizer.ts",
+     "exists": true
+    },
+    {
+     "name": "Dependency scanner",
+     "path": "packages/vite/src/node/optimizer/scan.ts",
+     "exists": true
+    },
+    {
+     "name": "Module resolver",
+     "path": "packages/vite/src/node/plugins/resolve.ts",
+     "exists": true
+    }
+   ],
+   "connections": [
+    {
+     "src": "Developer",
+     "dst": "Project scaffolding",
+     "label": "scaffolds project",
+     "evidence": "`packages/create-vite/src/index.ts`",
+     "import": null
+    },
+    {
+     "src": "Developer",
+     "dst": "Dev server",
+     "label": "starts development",
+     "evidence": "`packages/vite/src/node/server/index.ts`",
+     "import": null
+    },
+    {
+     "src": "Developer",
+     "dst": "Build pipeline",
+     "label": "builds project",
+     "evidence": "`packages/vite/src/node/build.ts`",
+     "import": null
+    },
+    {
+     "src": "Dev server",
+     "dst": "Configuration",
+     "label": "resolves configuration",
+     "evidence": "`packages/vite/src/node/server/index.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Dev server",
+     "dst": "HMR coordinator",
+     "label": "handles updates",
+     "evidence": "`packages/vite/src/node/server/index.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Dev server",
+     "dst": "HTML middleware",
+     "label": "serves HTML",
+     "evidence": "`packages/vite/src/node/server/index.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Dev server",
+     "dst": "Plugin container",
+     "label": "runs plugins",
+     "evidence": "`packages/vite/src/node/server/index.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "HTML middleware",
+     "dst": "HTML transforms",
+     "label": "transforms HTML",
+     "evidence": "`packages/vite/src/node/server/middlewares/indexHtml.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "CSS transforms",
+     "dst": "Build pipeline",
+     "label": "configures build output",
+     "evidence": "`packages/vite/src/node/plugins/css.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "HTML transforms",
+     "dst": "CSS transforms",
+     "label": "links CSS assets",
+     "evidence": "`packages/vite/src/node/plugins/html.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "HMR coordinator",
+     "dst": "Import analysis",
+     "label": "checks imports",
+     "evidence": "`packages/vite/src/node/server/hmr.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "HMR coordinator",
+     "dst": "Dev server",
+     "label": "restarts server",
+     "evidence": "`packages/vite/src/node/server/hmr.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Browser client",
+     "dst": "HMR client protocol",
+     "label": "connects HMR",
+     "evidence": null,
+     "import": "src->dst"
+    },
+    {
+     "src": "Module runner",
+     "dst": "HMR client protocol",
+     "label": "creates HMR handler",
+     "evidence": "`packages/vite/src/module-runner/runner.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Build pipeline",
+     "dst": "Build import analysis",
+     "label": "analyzes build imports",
+     "evidence": "`packages/vite/src/node/build.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Build pipeline",
+     "dst": "Worker bundling",
+     "label": "bundles workers",
+     "evidence": "`packages/vite/src/node/build.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Build pipeline",
+     "dst": "Configuration",
+     "label": "resolves build options",
+     "evidence": "`packages/vite/src/node/build.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Preview server",
+     "dst": "Dev server",
+     "label": "creates close handler",
+     "evidence": "`packages/vite/src/node/preview.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Preview server",
+     "dst": "HTML middleware",
+     "label": "serves HTML",
+     "evidence": "`packages/vite/src/node/preview.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Dependency optimizer",
+     "dst": "Dependency scanner",
+     "label": "scans dependencies",
+     "evidence": "`packages/vite/src/node/optimizer/index.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Optimizer metadata",
+     "dst": "Dependency optimizer",
+     "label": "initializes optimization metadata",
+     "evidence": "`packages/vite/src/node/optimizer/optimizer.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Dependency scanner",
+     "dst": "Plugin container",
+     "label": "creates plugin container",
+     "evidence": "`packages/vite/src/node/optimizer/scan.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "Module resolver",
+     "dst": "Dependency optimizer",
+     "label": "reads optimized dependency data",
+     "evidence": "`packages/vite/src/node/plugins/resolve.ts`",
+     "import": "src->dst"
+    },
+    {
+     "src": "SSR transforms",
+     "dst": "Module resolver",
+     "label": "resolves modules",
+     "evidence": null,
+     "import": "none"
+    }
+   ]
+  }
+ }
+}
