@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>末班車｜你會怎麼選？第 1 集互動版</title>
+<meta name="description" content="原創懸疑互動短劇〈末班車〉第 1 集。你是陳宥廷，高二，末班捷運上只剩你一個人。選 A 下車或 B 留在車上，兩條路都看得到。">
+<style>
+:root{color-scheme:dark;--a:#2f6fd6;--b:#cf3340;--ink:#f3f5f4;--dim:#a9b5b3;font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#05090a;color:var(--ink)}
+body{display:grid;place-items:center;overflow:hidden}
+#stage{position:relative;height:min(100dvh,calc(100vw*480/264));aspect-ratio:264/480;overflow:hidden;background:#000;user-select:none;-webkit-user-select:none;touch-action:manipulation;cursor:pointer}
+@media(min-width:700px){#stage{height:min(94dvh,900px);border-radius:18px;box-shadow:0 30px 80px #000a}}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .5s;transform:scale(1.02)}
+.bg.on{opacity:1;animation:push 14s ease-out forwards}
+@keyframes push{to{transform:scale(var(--z,1.14))}}
+#stage::after{content:"";position:absolute;inset:0;background:linear-gradient(#0007,#0000 22%,#0000 50%,#000c);pointer-events:none}
+#bars{position:absolute;z-index:5;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;gap:4px}
+#bars i{flex:1;height:3px;border-radius:2px;background:#fff4}
+#bars i.done{background:#fff}
+#top{position:absolute;z-index:6;top:22px;left:14px;right:8px;display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:#fffc}
+#snd{appearance:none;border:0;background:none;color:inherit;font:inherit;padding:12px;cursor:pointer}
+#led{position:absolute;z-index:2;left:58.3%;width:41.7%;top:31.2%;height:6.7%;display:none;align-items:center;overflow:hidden;background:#2a0405;color:#ff4a3d;font-weight:700;font-size:clamp(.8rem,2.6vh,1.35rem);white-space:nowrap;text-shadow:0 0 12px #ff2a1a;padding-left:6px}
+#led.on{display:flex}
+#line{position:absolute;z-index:3;left:6%;right:6%;top:13%;display:grid;gap:8px}
+.msg{background:#f4f6f5;color:#14201e;border-radius:16px;padding:10px 14px;box-shadow:0 10px 30px #0008;animation:drop .35s cubic-bezier(.2,.8,.2,1)}
+.msg b{display:flex;justify-content:space-between;font-size:.78rem;color:#4b5a57;font-weight:600}
+.msg p{margin:2px 0 0;font-size:1.05rem;font-weight:600}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}}
+#say{position:absolute;z-index:3;left:7%;right:7%;bottom:9%;margin:0;font-size:clamp(1.08rem,2.9vh,1.4rem);line-height:1.55;font-weight:600;text-shadow:0 2px 10px #000;text-wrap:pretty;animation:fade .35s}
+@keyframes fade{from{opacity:0}}
+#hint{position:absolute;z-index:3;left:7%;bottom:3.6%;font-size:.8rem;color:#fffb}
+#panel{position:absolute;z-index:8;inset:0;display:none;flex-direction:column;justify-content:center;gap:12px;padding:0 8%;background:#04090bc9;cursor:default;overflow:auto}
+#panel.on{display:flex;animation:fade .3s}
+main:has(#panel.on) #line{visibility:hidden}
+h1{font-size:clamp(1.4rem,4.2vh,2rem);line-height:1.25;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.opt{appearance:none;border:0;border-radius:14px;color:#fff;font:inherit;text-align:left;padding:14px 18px;cursor:pointer;transition:transform .1s ease-out}
+.opt:active{transform:scale(.97)}
+.opt b{display:block;font-size:1.2rem}.opt span{font-size:.92rem;opacity:.92}
+.a{background:var(--a)}.b{background:var(--b)}.n{background:#24312f}
+.small{font-size:.84rem;color:var(--dim);margin:0}
+.small a,.link{color:#a9d4ff}
+.row{display:grid;gap:4px}.row .cap{display:flex;justify-content:space-between;font-size:.95rem}
+.track{height:12px;border-radius:6px;background:#fff2;overflow:hidden}.track i{display:block;height:100%;border-radius:6px}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd66b;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.bg.on{animation:none}.msg,#say,#panel.on{animation:none}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="末班車互動短劇">
+  <div class="bg" data-k="car" style="background-image:url(last-train-car.jpg)"></div>
+  <div class="bg" data-k="phone" style="background-image:url(last-train-phone.jpg)"></div>
+  <div class="bg" data-k="door" style="background-image:url(last-train-door.jpg);--z:1.02"></div>
+  <div class="bg" data-k="platform" style="background-image:url(last-train-platform.jpg);--z:1.5;transform-origin:88% 50%"></div>
+  <div id="bars" aria-hidden="true"></div>
+  <div id="top"><span id="ep">末班車・第 1 集</span><button id="snd" type="button" aria-pressed="false">聲音：關</button></div>
+  <div id="led"></div>
+  <div id="line"></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="hint">點畫面繼續</div>
+  <section id="panel"></section>
+</main>
+<script>
+const mom=(t,at='22:41')=>({who:'媽',t,at});
+const COMMON=[
+  {bg:'car',say:'你是陳宥廷，高二。'},
+  {bg:'car',say:'補習到九點半。末班車開了三站，車廂裡只剩你。',sfx:'rail'},
+  {bg:'phone',say:'手機震了一下。',msg:[mom('今天別在中山站下車。')],sfx:'ping'},
+  {bg:'phone',say:'你還沒回，第二則就到了。',msg:[mom('今天別在中山站下車。'),mom('不管聽到什麼。')],sfx:'ping'},
+  {bg:'door',say:'列車開始減速。',led:'下一站：中山'},
+  {bg:'door',say:'跑馬燈跳了一下。',led:'下一站：陳宥廷',sfx:'low'},
+  {bg:'platform',say:'門開了。月台上站著一個人，跟你穿同一套制服。',sfx:'door'},
+  {bg:'platform',say:'他對著你揮手，像在叫你快一點。'},
+];
+const BRANCH={
+  A:[
+    {bg:'platform',say:'你踏上月台。門在你背後關上。',sfx:'door'},
+    {bg:'platform',say:'那個人不揮手了。他把手機舉起來，螢幕對著你。'},
+    {bg:'phone',say:'聊天室的名字是「宥廷」。訊息是從他那支手機傳出去的。',msg:[{who:'你傳給 宥廷',t:'今天別在中山站下車。',at:'22:41'}],sfx:'low'},
+    {bg:'phone',say:'傳警告給你的不是媽媽，是他。',msg:[{who:'你傳給 宥廷',t:'今天別在中山站下車。',at:'22:41'},{who:'你傳給 宥廷',t:'你為什麼每次都要下來？',at:'22:44'}],sfx:'ping'},
+  ],
+  B:[
+    {bg:'door',say:'你沒有動。門關上，月台往後退。',led:'下一站：陳宥廷',sfx:'door'},
+    {bg:'car',say:'你坐回原位，跟媽媽說你沒下車。',sfx:'rail'},
+    {bg:'phone',say:'她馬上已讀。',msg:[mom('很好。',"22:44")],sfx:'ping'},
+    {bg:'phone',say:'車廂另一頭，有人的手機跟著響了一聲。',msg:[mom('很好。',"22:44"),mom('那你對面坐的是誰？',"22:45")],sfx:'low'},
+  ]
+};
+const OPT={A:['下車看清楚','末班車不會等你'],B:['留在車上','不知道下一站是哪裡']};
+const $=id=>document.getElementById(id), stage=$('stage'), panel=$('panel');
+const saved=(()=>{try{return localStorage.getItem('last-train-ep1')}catch{return null}})();
+let list=COMMON,i=0,branch=null,first=saved,seen=new Set();
+
+let ac=null,on=false;
+function tone(f,t,g,type='sine',to){const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+t);v.gain.setValueAtTime(0,n);v.gain.linearRampToValueAtTime(g,n+.02);v.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(v).connect(ac.destination);o.start();o.stop(n+t)}
+const SFX={ping(){tone(880,.25,.16);setTimeout(()=>on&&tone(1175,.35,.14),110)},low(){tone(58,2.6,.5,'sawtooth',41)},door(){tone(660,.35,.12);setTimeout(()=>on&&tone(520,.5,.12),260)},rail(){[0,180,900,1080].forEach(d=>setTimeout(()=>on&&tone(95,.12,.35,'triangle',50),d))}};
+const play=k=>{if(on&&k)SFX[k]()};
+$('snd').onclick=e=>{e.stopPropagation();on=!on;if(on){ac??=new AudioContext();ac.resume();SFX.ping()}$('snd').textContent='聲音：'+(on?'開':'關');$('snd').setAttribute('aria-pressed',on)};
+
+function show(){
+  const s=list[i];
+  document.querySelectorAll('.bg').forEach(b=>b.classList.toggle('on',b.dataset.k===s.bg));
+  const say=$('say');say.textContent=s.say;say.style.animation='none';say.offsetWidth;say.style.animation='';
+  $('led').textContent=s.led||'';$('led').classList.toggle('on',!!s.led);
+  const line=$('line');
+  if(!s.msg)line.replaceChildren();
+  else{while(line.children.length>s.msg.length)line.lastChild.remove();
+    s.msg.forEach((m,k)=>{if(line.children[k]?.dataset.t===m.t)return;const d=document.createElement('div');d.className='msg';d.dataset.t=m.t;const b=document.createElement('b'),n=document.createElement('span'),t=document.createElement('span'),p=document.createElement('p');n.textContent=m.who;t.textContent=m.at;p.textContent=m.t;b.append(n,t);d.append(b,p);line.children[k]?line.children[k].replaceWith(d):line.append(d)})}
+  $('bars').replaceChildren(...list.map((_,k)=>{const e=document.createElement('i');if(k<=i)e.className='done';return e}));
+  $('ep').textContent='末班車・第 1 集'+(branch?'・你選了 '+branch:'');
+  play(s.sfx);
+}
+function next(){if(panel.classList.contains('on'))return;if(i<list.length-1){i++;show()}else branch?result():choose()}
+function back(){if(panel.classList.contains('on')||i===0)return;i--;show()}
+function btn(cls,title,sub,fn){const b=document.createElement('button');b.type='button';b.className='opt '+cls;const t=document.createElement('b');t.textContent=title;b.append(t);if(sub){const s=document.createElement('span');s.textContent=sub;b.append(s)}b.onclick=e=>{e.stopPropagation();fn()};return b}
+function open(...n){panel.replaceChildren(...n);panel.classList.add('on');panel.querySelector('button')?.focus({preventScroll:true})}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+function choose(){play('low');open(el('h1','','門要關了，你會怎麼選？'),btn('a','A・'+OPT.A[0],OPT.A[1],()=>pick('A')),btn('b','B・'+OPT.B[0],OPT.B[1],()=>pick('B')),el('p','small',first?'你第一次選的是 '+first+'，這次不會再計票。':'第一次的選擇會匿名計票，只記 A 或 B 和時間。'))}
+function pick(c){
+  if(!first){first=c;try{localStorage.setItem('last-train-ep1',c)}catch{}vote('last-train-ep1','ep1',c)}
+  branch=c;seen.add(c);list=BRANCH[c];i=0;panel.classList.remove('on');show();
+}
+const ROOT='https://firestore.googleapis.com/v1/projects/forbidden-beauty/databases/(default)/documents';
+const post=(p,b)=>fetch(ROOT+p,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()});
+let sent=Promise.resolve();
+function vote(poll,item,choice){
+  const s=v=>({stringValue:v}),name='projects/forbidden-beauty/databases/(default)/documents/bob_poll_votes/'+crypto.randomUUID();
+  sent=post(':commit',{writes:[{update:{name,fields:{poll:s(poll),item:s(item),choice:s(choice)}},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}]}).catch(e=>console.warn('計票失敗',e));
+}
+function count(poll,item,choice){
+  const f=(k,v)=>({fieldFilter:{field:{fieldPath:k},op:'EQUAL',value:{stringValue:v}}});
+  return post(':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'bob_poll_votes'}],where:{compositeFilter:{op:'AND',filters:[f('poll',poll),f('item',item),f('choice',choice)]}}},aggregations:[{alias:'n',count:{}}]}}).then(r=>+r[0].result.aggregateFields.n.integerValue);
+}
+async function result(){
+  const other=branch==='A'?'B':'A',box=el('div','row'),both=seen.size===2;
+  const art=el('a','link','這一集怎麼做的、數據怎麼量的');art.href='https://yanchen.app/blog/ig-choose-your-path-ai-horror-series-comfyui-wan22/';
+  open(el('h1','',both?'兩條路你都看過了':'第 1 集結束'),box,
+    btn(other.toLowerCase(),(both?'再看一次 ':'回到車門，改選 ')+other,OPT[other][0],()=>pick(other)),
+    btn('n','從頭看','',()=>{list=COMMON;i=0;branch=null;panel.classList.remove('on');show()}),art);
+  box.append(el('p','small','正在讀取大家的選擇…'));
+  try{
+    await sent;const [a,b]=await Promise.all(['A','B'].map(c=>count('last-train-ep1','ep1',c))),n=a+b;
+    const row=(c,v)=>{const r=el('div','row'),h=el('div','cap');h.append(el('span','',c+'・'+OPT[c][0]),el('span','',`${n?Math.round(v/n*100):0}%（${v} 票）`));const t=el('div','track'),f=el('i',c.toLowerCase());f.style.width=(n?v/n*100:0)+'%';t.append(f);r.append(h,t);return r};
+    box.replaceChildren(row('A',a),row('B',b));
+  }catch{box.replaceChildren(el('p','small','現在讀不到票數，劇情不受影響。'))}
+}
+stage.addEventListener('click',e=>{if(e.target.closest('button,a,#panel'))return;const r=stage.getBoundingClientRect();(e.clientX-r.left)/r.width<.25?back():next()});
+addEventListener('keydown',e=>{if(e.target.closest?.('button,a'))return;if(e.key===' '||e.key==='ArrowRight'||e.key==='Enter'){e.preventDefault();next()}else if(e.key==='ArrowLeft')back()});
+show();
+</script>
+</body>
+</html>
