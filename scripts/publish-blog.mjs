@@ -7392,26 +7392,31 @@ const posts = [
   },
   {
     slug: 'claude-md-too-long-context-audit',
-    title: 'CLAUDE.md 太長 AI 就不守規則？先量每次載入多少：照官方規則寫體檢腳本，實測 8,405 tokens',
+    title: 'CLAUDE.md 太長 AI 就不守規則？實測 800 行遵守 47/48，但每次請求多 9,857 tokens',
     metaDescription:
-      '官方建議 CLAUDE.md 每支 200 行內，太長會降低遵守度。我照官方載入規則寫了 121 行 Python 體檢腳本，分出每次載入、碰到 paths 才載入、不載入三類，實測每次只載入 8,405 tokens，附完整程式與 gate。',
+      '把 6 支真實 CLAUDE.md 單獨放進空資料夾，用 claude -p 的 usage 量載入成本：5 行多 419 tokens、211 行多 6,644，字數估算低估 1.47～1.96 倍。同一條規則放進 800 行檔案的開頭、中間、結尾各跑 12 次，遵守 47/48。附腳本與原始數據。',
     excerpt:
-      '關登元的 Reel 講全域 CLAUDE.md 長到 812 行、117KB 後 AI 開始不守規則，他分三批搬出去剩 22KB。我照官方載入規則寫了體檢腳本重量自己的設定：629 行的 AGENTS.md 其實不會被讀，每次載入只有 14 支檔、約 8,405 tokens——瘦身前先量對，才不會砍錯地方。',
+      '我用 claude -p 的 usage 量 6 支真實 CLAUDE.md 的載入成本，再把同一條規則放進 5 行和 800 行的檔案各跑 12 次。結果：211 行的全域檔每次多 6,644 tokens，字數估算低估約 1.5 倍；800 行遵守率 47/48，代價是每次多 9,857 tokens。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'CLAUDE.md', 'context', 'rules', 'paths', 'AGENTS.md', 'Python', '體檢腳本'],
+    tags: ['Claude Code', 'CLAUDE.md', 'context', 'tokens', 'rules', 'paths', '實測', '體檢腳本'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-23',
     faqItems: [
       {
+        q: '一支 CLAUDE.md 會讓每次請求多幾個 tokens？',
+        a: '2026-12-23 用 Claude Code 2.1.351 和 haiku 實測：5 行的檔多 419 tokens，141 行的英文檔多 3,013，211 行的中英混合檔多 6,644。每支另有約 160 tokens 的固定包裝。',
+      },
+      {
+        q: 'CLAUDE.md 寫到 800 行，AI 還會照規則做嗎？',
+        a: '一條清楚的格式規則放在 800 行檔案的開頭、中間、結尾，各跑 12 次，haiku 遵守 12、11、12 次，跟 5 行檔的 12/12 差不多。規則衝突和長對話沒有測。確定的代價是每次請求多 9,857 tokens。',
+      },
+      {
+        q: '用字數估 CLAUDE.md 的 tokens 準嗎？',
+        a: '中文 1 字算 1、其他 4 字元算 1 的估法，實測全部偏低，真實數字是估算的 1.47 到 1.96 倍。純英文檔約 2.8 個字元就是 1 token。要算成本，乘 1.5 或用 claude -p --output-format json 的 usage 直接量。',
+      },
+      {
         q: 'CLAUDE.md 最長可以寫多長？',
-        a: '官方記憶文件建議每支 CLAUDE.md 目標在 200 行以內，理由是越長越佔 context，遵守度也越低。這是建議值，不是硬上限。',
-      },
-      {
-        q: 'Claude Code 會讀 AGENTS.md 嗎？',
-        a: '工作目錄或上層沒有 CLAUDE.md 時才會讀。已經有 CLAUDE.md 的話，要在 CLAUDE.md 裡寫 @AGENTS.md 匯入，Claude Code 才會讀它。',
-      },
-      {
-        q: '怎麼確認這個 session 實際載入了哪些 CLAUDE.md？',
-        a: '在 Claude Code 裡跑 /context all，載入的指令檔會列在 Memory files 底下。子資料夾的 CLAUDE.md 是讀到那個資料夾的檔案才載入，啟動時不會出現在清單裡。',
+        a: '官方記憶文件建議每支 CLAUDE.md 目標在 200 行以內。這是建議值，不是硬上限；判斷標準是那條規則是不是每一次對話都用得到。',
       },
       {
         q: '規則只跟某種檔案有關，要怎麼避免每次都載入？',
