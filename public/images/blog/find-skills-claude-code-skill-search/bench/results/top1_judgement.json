@@ -1,0 +1,82 @@
+[
+ {
+  "id": "changelog",
+  "need": "從 git commit 自動產生 changelog",
+  "claude_run0_top1": "wshobson/agents@changelog-automation",
+  "claude_run1_top1": "composiohq/awesome-claude-skills@changelog-generator",
+  "cli_top1": "elevenlabs@update-skills-from-changelog",
+  "cli_top1_verdict": "不切題：是把上游 changelog 同步進 skill"
+ },
+ {
+  "id": "pdf-table",
+  "need": "從 PDF 擷取表格",
+  "claude_run0_top1": "anthropics/skills@pdf（並指出已內建）",
+  "claude_run1_top1": "anthropics/skills@pdf（並指出已內建）",
+  "cli_top1": "anthropics/skills@pdf",
+  "cli_top1_verdict": "切題"
+ },
+ {
+  "id": "playwright",
+  "need": "寫 Playwright E2E 測試",
+  "claude_run0_top1": "currents-dev/playwright-best-practices-skill",
+  "claude_run1_top1": "currents-dev/playwright-best-practices-skill",
+  "cli_top1": "microsoft/playwright-cli@playwright-cli",
+  "cli_top1_verdict": "半切題：瀏覽器操作 CLI，不是寫測試檔"
+ },
+ {
+  "id": "pg-perf",
+  "need": "PostgreSQL 查詢效能調校",
+  "claude_run0_top1": "supabase/agent-skills@supabase-postgres-best-practices",
+  "claude_run1_top1": "supabase/agent-skills@supabase-postgres-best-practices",
+  "cli_top1": "cjharmath/claude-agents-skills@postgres-performance",
+  "cli_top1_verdict": "名稱切題，但只有 13 次安裝"
+ },
+ {
+  "id": "pptx",
+  "need": "做 PowerPoint 簡報",
+  "claude_run0_top1": "anthropics/skills@pptx（已內建）",
+  "claude_run1_top1": "內建 anthropic-skills:pptx，未搜尋",
+  "cli_top1": "anthropics/skills@pptx",
+  "cli_top1_verdict": "切題"
+ },
+ {
+  "id": "seo",
+  "need": "網站 SEO 健檢",
+  "claude_run0_top1": "coreyhaines31/marketingskills@seo-audit",
+  "claude_run1_top1": "coreyhaines31/marketingskills@seo-audit",
+  "cli_top1": "coreyhaines31/marketingskills@seo-audit",
+  "cli_top1_verdict": "切題"
+ },
+ {
+  "id": "docker",
+  "need": "寫 Dockerfile 與 docker compose",
+  "claude_run0_top1": "github/awesome-copilot@multi-stage-dockerfile＋docker/skills@docker-compose-patterns",
+  "claude_run1_top1": "docker/skills@docker-compose-patterns＋multi-stage-dockerfile",
+  "cli_top1": "buruviqis88/agent-skills-kit@docker-compose",
+  "cli_top1_verdict": "可疑：上架 1 天、灌量帳號"
+ },
+ {
+  "id": "figma",
+  "need": "Figma 設計稿轉程式碼",
+  "claude_run0_top1": "figma/mcp-server-guide@figma-design-to-code",
+  "claude_run1_top1": "figma/mcp-server-guide@figma-design-to-code",
+  "cli_top1": "heygen-com/hyperframes@figma",
+  "cli_top1_verdict": "不切題：做影片用的 Figma 匯入"
+ },
+ {
+  "id": "subtitle",
+  "need": "影片語音轉字幕",
+  "claude_run0_top1": "faster-whisper（依名稱推斷）",
+  "claude_run1_top1": "whisper-transcription（依名稱推斷）",
+  "cli_top1": "zeropointrepo/youtube-skills@subtitles",
+  "cli_top1_verdict": "半切題：抓 YouTube 現成字幕，不做轉錄"
+ },
+ {
+  "id": "commit-msg",
+  "need": "寫 Conventional Commits 訊息",
+  "claude_run0_top1": "github/awesome-copilot@git-commit",
+  "claude_run1_top1": "github/awesome-copilot@git-commit",
+  "cli_top1": "patricio0312rev/skills@conventional-commits",
+  "cli_top1_verdict": "切題，538 次安裝"
+ }
+]

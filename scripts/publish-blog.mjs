@@ -3288,9 +3288,11 @@ const posts = [
   },
   {
     slug: 'find-skills-claude-code-skill-search',
-    title: 'find-skills 是什麼？讓 Claude Code 自己找 skill，380 萬安裝實測',
+    title: '讓 Claude 自己找 skill 可靠嗎？find-skills 20 次實測：第一推薦 20/20 切題，CLI 只有 5/10',
+    metaDescription:
+      '我們用 10 個需求各問 2 次測 find-skills：Claude 第一推薦 20 次都切題，CLI 原始第一名 5/10；8 次避開灌量帳號、0 次安裝，53 支推薦 skill 的 SkillSpector 掃描結果也逐支看過。',
     excerpt:
-      'find-skills 是 Vercel 開源的 skill：問 Claude「有沒有 skill 能做 X」，它就搜 skills.sh、照安裝數與來源篩選，問過你才裝，已有 380 萬次安裝。我實測它不會擅自安裝，但 CLI 只按安裝數排序——相關性要靠 Claude 讀結果判斷。',
+      '我們用 10 個開發需求各問 Claude Code 2 次，測裝了 find-skills 後的推薦品質：第一推薦 20 次都切題，npx skills find 原始第一名只有 5/10，其中一個是上架 1 天就 7K 安裝的灌量帳號，Claude 8 次都標成避開。被推薦的 53 支 skill 用 SkillSpector 掃，DO_NOT_INSTALL 10 支，人工看完沒有惡意。',
     category: 'AI 工具',
     tags: [
       'find-skills',
@@ -3302,22 +3304,23 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-10-13',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'find-skills 會自動安裝 skill 嗎？',
-        a: '不會主動安裝。SKILL.md 的流程是先列推薦，使用者要裝才執行 npx skills add。我用「先不要安裝」實測，跑完 lock 檔裡沒有新增任何 skill。但它給的安裝指令帶 -y，要靠 Claude Code 的權限確認做最後一道關卡。',
+        a: '這次 20 次實測都沒有。SKILL.md 寫的是使用者同意才跑 npx skills add，紀錄裡沒有任何一次嘗試。真正的關卡是 Claude Code 的權限設定，不要讓 npx 自動放行。',
       },
       {
-        q: 'find-skills 只能用在 Claude Code 嗎？',
-        a: '不是。Skills CLI 支援多種 agent，安裝時用 -a 指定，不指定會偵測你電腦上裝了哪些。只裝給 Claude Code 就用 -a claude-code。',
+        q: 'find-skills 推薦的 skill 安全嗎？',
+        a: '不保證。53 支被推薦的 skill 裡，SkillSpector 判 10 支 DO_NOT_INSTALL，人工看完都不是惡意的；但搜尋結果裡確實有灌量帳號，這次是 Claude 自己擋掉的。裝之前至少看一次 SKILL.md，或用 bench 裡的 vet_skill.py 體檢。',
       },
       {
-        q: 'find-skills 要錢嗎？',
-        a: 'skill 本身和 Skills CLI 都是 MIT 授權、免費。實際花的是 Claude 執行搜尋與整理時的 token，我那次一輪約 0.64 美元。',
+        q: '一次搜尋要花多少錢？',
+        a: '2026-12-24 實測 20 次的中位數是 0.18 美元、44 秒，最貴一次 0.56 美元。',
       },
       {
-        q: '不裝 find-skills 也能找 skill 嗎？',
-        a: '可以。直接跑 npx skills find <關鍵字>，或到 skills.sh 搜。find-skills 做的是讓 Claude 在你問問題時自己想到要去找，並幫你濾掉不相關的結果。',
+        q: '不裝 find-skills，直接用 npx skills find 不行嗎？',
+        a: '可以，但要自己過濾。這次 CLI 原始排序的第一名 10 個只有 5 個切題，docker 那題第一名是灌量帳號。find-skills 讓 Claude 讀每筆的用途，把不相關和可疑的濾掉。',
       },
     ],
     featured: false,
