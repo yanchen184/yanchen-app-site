@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hook6 — 短影音前 6 秒開場檢查器</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3b5c'/%3E%3Cpath d='M18 46 L28 30 L36 38 L46 18' stroke='white' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='46' cy='18' r='5' fill='white'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f6f8;--card:#fff;--fg:#1c1c1e;--mut:#6e6e73;--line:#e3e3e8;--acc:#ff3b5c;--b:#0a84ff;--ok:#1f9d55;--bad:#d93025}
+@media (prefers-color-scheme:dark){:root{--bg:#111113;--card:#1c1c1f;--fg:#f2f2f7;--mut:#a1a1a8;--line:#333338}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+textarea{width:100%;min-height:96px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical}
+label{font-weight:600;display:block;margin-bottom:6px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 16px;background:var(--acc);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+input[type=number]{width:70px;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.score{font-size:40px;font-weight:800;line-height:1}
+.tagA{color:var(--acc)}.tagB{color:var(--b)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;margin:1px 2px;border:1px solid var(--line)}
+.chip.p{color:var(--ok);border-color:var(--ok)}.chip.n{color:var(--bad);border-color:var(--bad)}
+ul{margin:4px 0;padding-left:20px}
+.note{font-size:13px;color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;max-height:260px;overflow:auto}
+svg text{fill:var(--mut);font-size:11px}
+</style>
+</head>
+<body>
+<main>
+<h1>Hook6 — 前 6 秒開場檢查器</h1>
+<p class="sub">貼上影片開場口播稿，依語速切成第 1–6 秒，用規則估算每秒留存並給修改建議。可同時比較兩版開場。全部在瀏覽器內計算，不上傳任何資料。</p>
+
+<div class="card">
+  <div class="grid">
+    <div><label class="tagA">版本 A</label><textarea id="a">哈囉大家好，我是Ryan，今天要跟大家分享一個我最近很常用的剪片小工具，它可以幫你分析影片開頭。</textarea></div>
+    <div><label class="tagB">版本 B（選填）</label><textarea id="b">這是兩支看起來一模一樣的影片，一支二十萬觀看，一支五億九千萬。差別只在前兩秒，大帳號絕對不會告訴你。</textarea></div>
+  </div>
+  <div class="row">
+    <button id="run">分析</button>
+    <span>語速 <input id="rate" type="number" value="4.5" step="0.5" min="2" max="8"> 字／秒</span>
+    <span class="note">中文口播一般約 4–5 字／秒</span>
+  </div>
+</div>
+
+<div id="out"></div>
+
+<div class="card">
+  <h2>LLM 深度分析 prompt</h2>
+  <p class="note">規則引擎只看字面訊號。要分析畫面、語氣、字幕，把下面這段連同影片或腳本貼給 Claude／ChatGPT。</p>
+  <pre id="prompt"></pre>
+  <button class="ghost" id="copy">複製 prompt</button>
+</div>
+
+<p class="note">說明：分數與留存曲線是規則估算，不是平台數據。2026-12-24 用 87 支中文 Shorts 的前 6 秒逐字稿驗證，分數與公開觀看數 Spearman ρ = −0.17（p = 0.13），預測不了觀看數；僅供比較兩版開場的結構差異。<a href="https://yanchen.app/blog/hookace-first-6-seconds-retention/">驗證方法</a></p>
+</main>
+
+<script>
+const SIGNALS = [
+  // [id, 名稱, regex, 權重, 適用秒數範圍, 建議文字(負向才有)]
+  ['contrast','反差／對比',/但|卻|竟然|沒想到|其實|一模一樣|差了|差別|反而|vs|VS|居然/g, 7,[1,6]],
+  ['number','具體數字',/[0-9０-９]+(\.[0-9]+)?|[一二兩三四五六七八九十百千]+[萬億倍](?!別)|[一二兩三四五六七八九十百]+(%|成|天|秒|元)/g, 5,[1,6]],
+  ['question','提問',/？|\?|為什麼|怎麼|你知道|是不是|憑什麼/g, 5,[1,4]],
+  ['you','直呼觀眾「你」',/你/g, 3,[1,6]],
+  ['gap','好奇缺口',/秘密|真相|沒人|不會告訴|關鍵|原因|祕密|內幕|隱藏/g, 7,[1,6]],
+  ['warn','警告／損失',/千萬別|不要再|別再|錯了|踩雷|後悔|小心|危險|浪費/g, 6,[1,6]],
+  ['result','結果先行',/結果|成功|賺|漲|爆|觀看|翻倍|省下/g, 4,[1,6]],
+  ['promise','承諾推進',/教你|方法|步驟|第一|三個|秘訣|原因是|因為|關鍵在|看到最後|怎麼做/g, 4,[3,6]],
+  ['greet','寒暄開場',/大家好|哈囉|嗨|歡迎|我是|今天要|今天跟|跟大家|分享一個|首先|在開始之前|話說/g, -9,[1,3],
+    '前 3 秒在寒暄或自我介紹，觀眾還不知道為什麼要留下。把結論、數字或反差搬到第一句。'],
+  ['filler','贅詞',/然後|就是|那個|其實呢|嗯|呃|基本上/g, -3,[1,6],
+    '贅詞拖慢資訊密度，剪掉。'],
+];
+const BASE = [0.80,0.88,0.92,0.94,0.95,0.96]; // 無訊號時每秒的保留比例
+
+// 依語速把每個字元標上「第幾秒」：中文一字一單位、英數字串一單位、標點不佔時間
+function timeline(text, rate){
+  const clean = text.replace(/\s+/g,' ').trim();
+  const secOf = new Array(clean.length);
+  const re=/[A-Za-z0-9]+|[\s\S]/g; let m, count=0;
+  while((m=re.exec(clean))){
+    const isUnit = !/^[\s，。、！？,.!?；;：:「」"'…—]$/.test(m[0]);
+    const sec = Math.floor(count/rate)+1;
+    for(let k=0;k<m[0].length;k++) secOf[m.index+k]=sec;
+    if(isUnit) count++;
+  }
+  const secs=['','','','','',''];
+  for(let i=0;i<clean.length;i++) if(secOf[i]<=6) secs[secOf[i]-1]+=clean[i];
+  return {clean, secOf, secs, seconds:count/rate};
+}
+function analyze(text, rate){
+  const {clean, secOf, secs, seconds} = timeline(text, rate);
+  // 在全文比對訊號，再歸到訊號開頭所在的那一秒（避免詞被秒界切斷）
+  const hitsBySec=[[],[],[],[],[],[]];
+  for(const sig of SIGNALS){
+    const [id,name,re,w,[lo,hi],tip]=sig;
+    for(const m of clean.matchAll(re)){
+      const sec=secOf[m.index];
+      if(sec>=lo && sec<=hi && sec<=6 && !hitsBySec[sec-1].some(h=>h.id===id)) hitsBySec[sec-1].push({id,name,w,tip,word:m[0]});
+    }
+  }
+  let r=100, curve=[100], rows=[], seen={}, problems=[], strengths=[];
+  secs.forEach((seg,i)=>{
+    const sec=i+1, hits=hitsBySec[i];
+    let adj=0;
+    for(const {id,name,w,tip} of hits){
+      const decay = seen[id] ? 0.4 : 1; // 同一訊號重複出現，效果遞減
+      adj += w*decay; seen[id]=true;
+      if(w<0 && tip && !problems.includes(tip)) problems.push(tip);
+      if(w>0 && sec<=2 && !strengths.includes(name)) strengths.push(name);
+    }
+    if(seg && !hits.some(h=>h.w>0) && sec>=3) adj -= 2; // 這一秒沒有新的鉤子
+    let keep = Math.min(0.995, Math.max(0.55, BASE[i] + adj/100));
+    if(!seg) keep = 1; // 腳本已結束，不再估算
+    r = r*keep; curve.push(r);
+    rows.push({sec,seg,hits,keep});
+  });
+  const firstPos = rows.findIndex(x=>x.hits.some(h=>h.w>0));
+  if(firstPos<0) problems.push('前 6 秒找不到任何鉤子訊號（反差、數字、提問、好奇缺口、警告）。');
+  else if(firstPos>=2) problems.push(`第一個鉤子出現在第 ${firstPos+1} 秒，太晚。第 1–2 秒就要給觀眾留下來的理由。`);
+  if(!rows.slice(2).some(x=>x.hits.some(h=>['promise','gap','result','number'].includes(h.id))))
+    problems.push('第 3–6 秒沒有推進開場承諾（方法、原因、結果），容易在第 4–6 秒流失。');
+  if(seconds<6) problems.push(`腳本約 ${seconds.toFixed(1)} 秒，不足 6 秒的部分不估算。`);
+  const score = Math.round(Math.max(0, Math.min(100, (curve[6]-35)/(80-35)*100)));
+  return {rows,curve,score,problems,strengths,seconds};
+}
+
+function suggest(res){
+  const tips=[];
+  const has=id=>res.rows.slice(0,2).some(x=>x.hits.some(h=>h.id===id));
+  if(!has('contrast')) tips.push('反差句型：「這兩個＿＿看起來一樣，結果差了＿＿倍。」');
+  if(!has('number')) tips.push('數字句型：「我用＿＿天，把＿＿從＿＿做到＿＿。」');
+  if(!has('question')&&!has('gap')) tips.push('缺口句型：「為什麼＿＿都在做＿＿？原因只有一個。」');
+  if(!has('warn')) tips.push('警告句型：「如果你還在＿＿，這支先看完再說。」');
+  return tips;
+}
+
+function chart(results){
+  const W=440,H=200,P=30, x=i=>P+i*(W-2*P)/6, y=v=>H-P-(v-30)/(100-30)*(H-2*P);
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="每秒留存估算">`;
+  for(const v of [40,60,80,100]) g+=`<line x1="${P}" x2="${W-P}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="2" y="${y(v)+4}">${v}%</text>`;
+  for(let i=0;i<=6;i++) g+=`<text x="${x(i)-4}" y="${H-8}">${i}s</text>`;
+  results.forEach(([res,color])=>{
+    g+=`<polyline fill="none" stroke="${color}" stroke-width="3" points="${res.curve.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;
+    res.curve.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="${color}"/>`);
+  });
+  return g+'</svg>';
+}
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function block(label,cls,res){
+  return `<div class="card" data-version="${label}"><h2 class="${cls}">版本 ${label}</h2>
+  <div class="row"><span class="score" data-score>${res.score}</span><span class="note">／100 開場分數<br>第 6 秒估算留存 ${res.curve[6].toFixed(0)}%</span></div>
+  <table><tr><th>秒</th><th>口播</th><th>訊號</th><th>估留存</th></tr>
+  ${res.rows.map((x,i)=>`<tr><td>${x.sec}</td><td>${esc(x.seg)||'<span class="note">（結束）</span>'}</td><td>${x.hits.map(h=>`<span class="chip ${h.w>0?'p':'n'}">${h.name}</span>`).join('')}</td><td>${res.curve[i+1].toFixed(0)}%</td></tr>`).join('')}
+  </table>
+  ${res.strengths.length?`<p><b>有效：</b>${res.strengths.join('、')}</p>`:''}
+  ${res.problems.length?`<p><b>問題：</b></p><ul>${res.problems.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+  ${suggest(res).length?`<p><b>可試的開場句型：</b></p><ul>${suggest(res).map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+  </div>`;
+}
+function buildPrompt(a,b){
+  return `你是短影音留存分析師。只分析影片的前 6 秒。
+${b?'以下有兩個開場版本，請分別分析並比較。':'以下是一個開場版本。'}
+
+輸出格式：
+1. 第 1–6 秒每秒的預估留存（%）與參考區間，並特別說明第 2 秒與第 6 秒。
+2. 前 2 秒是否快速建立吸引力；第 3–6 秒是否持續推進開場承諾。
+3. 有效的設計（保留）與最影響繼續觀看的問題。
+4. 具體優化：開場台詞、字幕、資訊順序、畫面銜接，各給一個改寫版本。
+5. 註明：數字是推估，不是平台數據。
+
+版本 A：
+${a}${b?`
+
+版本 B：
+${b}`:''}`;
+}
+function run(){
+  const rate=+document.getElementById('rate').value||4.5;
+  const a=document.getElementById('a').value.trim(), b=document.getElementById('b').value.trim();
+  const ra=a&&analyze(a,rate), rb=b&&analyze(b,rate);
+  let html=`<div class="card"><h2>每秒留存估算 <span class="tagA">● A</span> <span class="tagB">● B</span></h2>${chart([ra&&[ra,'#ff3b5c'],rb&&[rb,'#0a84ff']].filter(Boolean))}</div><div class="grid">`;
+  if(ra) html+=block('A','tagA',ra);
+  if(rb) html+=block('B','tagB',rb);
+  document.getElementById('out').innerHTML=html+'</div>';
+  document.getElementById('prompt').textContent=buildPrompt(a,b);
+  window.__hook6={a:ra,b:rb};
+}
+document.getElementById('run').onclick=run;
+document.getElementById('copy').onclick=()=>navigator.clipboard.writeText(document.getElementById('prompt').textContent);
+run();
+</script>
+</body>
+</html>
