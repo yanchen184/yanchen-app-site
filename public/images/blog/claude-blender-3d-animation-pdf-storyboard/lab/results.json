@@ -1,0 +1,136 @@
+{
+ "date": "2026-12-24",
+ "blender": "4.5.18 LTS",
+ "cpu": "Intel Core i9-13900KF，與其他工作共用",
+ "model": "claude-opus-5-6",
+ "loops": {
+  "a-earbuds": [
+   {
+    "round": 1,
+    "lines": 349,
+    "cost": 0.3537403,
+    "claude_sec": 137.6,
+    "preview_sec": 37.3,
+    "error": null,
+    "review": "PASS",
+    "pass": true,
+    "final_review_cost": 0.1269091,
+    "final_review_sec": 21.1
+   }
+  ],
+  "b-drink": [
+   {
+    "round": 1,
+    "lines": 601,
+    "cost": 0.5783959000000001,
+    "claude_sec": 255.2,
+    "preview_sec": 45.0,
+    "error": null,
+    "review": "- S5：鏡頭環繞後，左側背景出現大片灰暗陰影。4.88 秒從左緣露出，5.75 秒約占畫面左側三分之一，背景不再是米白、暖色窗光。原因是陽光來自左前方，環繞後拍到的弧形背景牆背光。\n- S5：立牌剛升起時（約影格 109–114），下半截會從桌板前緣下方的縫隙露出，看起來像憑空出現在桌下，不是由桌後升起。這段不在預覽格內，是由腳本的座標推算出來的。"
+   },
+   {
+    "round": 2,
+    "lines": 609,
+    "cost": 0.5747992,
+    "claude_sec": 177.7,
+    "preview_sec": 99.7,
+    "error": null,
+    "review": "PASS",
+    "pass": true,
+    "final_review_cost": 0.21321669999999998,
+    "final_review_sec": 46.0
+   }
+  ],
+  "c-robot": [
+   {
+    "round": 1,
+    "lines": 574,
+    "cost": 0.7782104,
+    "claude_sec": 316.9,
+    "preview_sec": 123.1,
+    "error": null,
+    "review": "- S3：機器人停在 x=-1.1，整個車身中心落在中間貨架左緣（x=-1.0）之外，畫面上像停在左側貨架前，不符合「停在中間貨架前方」。\n- S7：後段（6.79 秒）機器人已開進門洞，正面、眼睛與手臂被門軌和牆面切掉，看不到完整的機器人開向門口。\n- S8：機器人過曝，黃色車身洗成粉膚色，白眼睛幾乎看不出來，藍色紙箱褪成灰白。\n- S8：「送達」受光過強，呈粉橘色，不是分鏡要求的紅色。\n- S8：機器人停在門框內，背後是暗的室內，沒有真正停在門口日光中。"
+   },
+   {
+    "round": 2,
+    "lines": 582,
+    "cost": 0.6308817000000001,
+    "claude_sec": 186.0,
+    "preview_sec": 222.1,
+    "error": null,
+    "review": "PASS",
+    "pass": true,
+    "final_review_cost": 0.2632272,
+    "final_review_sec": 89.5
+   }
+  ]
+ },
+ "render_640x360_12spp": {
+  "a-earbuds": {
+   "frames": 96,
+   "process_sec": 283.6,
+   "median_frame_sec": 2.45,
+   "max_frame_sec": 13.0
+  },
+  "b-drink": {
+   "frames": 144,
+   "process_sec": 509.4,
+   "median_frame_sec": 3.01,
+   "max_frame_sec": 9.8
+  },
+  "c-robot": {
+   "frames": 65,
+   "of": 192,
+   "process_sec_about": 615
+  }
+ },
+ "samples_vs_192spp": {
+  "a-earbuds": {
+   "4": [
+    48.4,
+    0.995
+   ],
+   "12": [
+    50.6,
+    0.996
+   ],
+   "48": [
+    53.3,
+    0.997
+   ]
+  },
+  "b-drink": {
+   "4": [
+    44.4,
+    0.989
+   ],
+   "12": [
+    46.9,
+    0.993
+   ],
+   "48": [
+    49.3,
+    0.995
+   ]
+  },
+  "c-robot": {
+   "4": [
+    40.7,
+    0.986
+   ],
+   "12": [
+    43.8,
+    0.991
+   ],
+   "48": [
+    47.1,
+    0.995
+   ]
+  }
+ },
+ "samples_metric": [
+  "PSNR dB",
+  "SSIM"
+ ],
+ "rerender_same_frame_max_pixel_diff": 0
+}

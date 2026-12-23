@@ -4416,30 +4416,31 @@ const posts = [
   },
   {
     slug: 'claude-blender-3d-animation-pdf-storyboard',
-    title: 'Claude 做 3D 動畫：PDF 分鏡寫成 Blender 腳本，72 秒渲染出 8 秒影片',
+    title: 'Claude 讀 PDF 分鏡就能做 Blender 3D 動畫嗎？3 份分鏡實測修正次數、費用與 CPU 渲染時間',
     metaDescription:
-      'Threads 爆紅的「PDF 丟進 Opus 5.5 出動畫」其實是 Blender 3D 渲染。我寫 1 頁分鏡、讓 Claude Code 寫 275 行 bpy 腳本，RTX 4070 渲染 72 秒出 8 秒 720p 影片。',
+      '我們寫 3 份分鏡 PDF 讓 Claude 做 Blender 動畫：都在 2 版內過關，每份 0.48 到 1.67 美元，不用顯示卡，4 秒片 CPU 算 4 分 44 秒。附分鏡、腳本、成片與它放過的 3 處差異。',
     excerpt:
-      'Threads 上「一份 PDF 丟進 Claude Opus 5.5 就出動畫」的橘色方塊影片，抽格看是 Blender 3D 渲染：PDF 是分鏡規格，Claude 寫的是 Blender Python 腳本。我照做一次，1 頁分鏡加 275 行腳本，RTX 4070 渲染 72 秒出 8 秒 720p MP4——不用會 Blender 介面，但一定要裝 Blender。',
+      '3 份分鏡 PDF 交給 Claude 寫 Blender 腳本，最簡單的一次通過，另外兩份各修 1 次。我們記下每輪的錯誤、費用與 CPU 渲染時間，比較取樣數對畫質的影響，也逐鏡核對，找出 Claude 自己判定通過卻沒做對的 3 處。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Blender', 'Blender Python', 'AI 動畫', '3D 動畫', 'Opus 5.5', '分鏡'],
+    tags: ['Claude Code', 'Blender', '3D 動畫', '分鏡', 'Python', '產品影片', '實測'],
     publishDate: '2026-10-27',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '把 PDF 丟給 Claude 就會直接輸出影片嗎？',
-        a: '不會。Claude 輸出的是 Blender Python 腳本，要在本機用 Blender 執行、逐格渲染，再用 ffmpeg 合成 MP4。轉貼者在留言也補充，原作者說要另外裝 Blender 和現成的程式庫。',
+        q: 'Claude 可以直接做 3D 動畫嗎？',
+        a: 'Claude 寫的是 Blender 的 Python 腳本，畫面由你電腦上的 Blender 算出來，所以一定要裝 Blender。我們的 3 份分鏡都在 2 版以內完成。',
       },
       {
-        q: '需要會操作 Blender 嗎？',
-        a: '不用會介面。腳本用 blender -b -P 在背景模式執行，整個流程在命令列完成。但要看得懂預覽圖哪裡不對，並把問題描述清楚讓 Claude 改。',
+        q: '沒有顯示卡可以用嗎？',
+        a: '可以，改用 Cycles 引擎以 CPU 渲染。640×360 的 4 秒片算了 4 分 44 秒，6 秒片 8 分 29 秒。EEVEE 引擎只支援 GPU。',
       },
       {
-        q: '渲染要多久？',
-        a: '我這支 8 秒、1280×720、192 格的動畫，用 Blender 4.5 的 EEVEE 在 RTX 4070 上花 72 秒。沒有獨立顯示卡會慢很多，我沒有實測 CPU 的時間。',
+        q: '做一支要花多少錢？',
+        a: 'Blender 免費，花的是 Claude 用量。我們的 3 鏡、5 鏡、8 鏡分鏡各花 0.48、1.37、1.67 美元，含寫腳本、修正與看圖審查。',
       },
       {
-        q: '影片裡的橘色角色可以商用嗎？',
-        a: '那是 Anthropic 的吉祥物 Clawd。練習可以，公開或商用的作品建議換成自己的角色，腳本裡角色只是幾個方塊，替換不難。',
+        q: '不會用 Blender 介面也能做嗎？',
+        a: '可以，全程用指令執行。但要看得懂預覽圖哪裡不符合分鏡，並把問題講清楚，因為 Claude 會放過一些小差異。',
       },
     ],
     featured: false,

@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分鏡與成片對照｜Claude 寫 Blender 動畫</title>
+<style>
+:root{color-scheme:light dark;--bg:#f7f6f3;--ink:#1c1b19;--sub:#6a665e;--line:#d9d5cb;--hot:#b4431f;font:100%/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#171614;--ink:#f1eee7;--sub:#a49f94;--line:#39362f;--hot:#f0855c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:1120px;margin:0 auto;padding:clamp(20px,4vw,56px)}
+h1{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 .5rem}p{color:var(--sub);margin:0 0 1.5rem;max-width:44em}
+nav{display:flex;gap:24px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow-x:auto}
+nav button{all:unset;cursor:pointer;padding:12px 0;min-height:44px;white-space:nowrap;color:var(--sub);border-bottom:2px solid transparent;margin-bottom:-1px}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--hot)}button:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.w{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px}@media(max-width:760px){.w{grid-template-columns:minmax(0,1fr)}}
+video{width:100%;aspect-ratio:16/9;background:#000;display:block}ol{list-style:none;margin:0;padding:0}
+li button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:10px 0;border-bottom:1px solid var(--line);color:var(--sub)}
+li button:active,nav button:active{opacity:.6}li b{font-variant-numeric:tabular-nums;margin-right:.6em}li button[aria-current=true]{color:var(--ink)}li button[aria-current=true] b{color:var(--hot)}li button:disabled{cursor:default;opacity:.55}
+.n{font-size:.9rem;margin:12px 0 0}a{color:var(--hot)}
+</style></head><body><main><h1>分鏡寫什麼，Claude 做出什麼</h1><p>播放時會標出目前是哪一鏡。點鏡號可以跳到那一鏡，自己核對畫面有沒有照分鏡做。</p>
+<nav role="tablist"></nav><div class="w"><div><video controls muted playsinline loop></video><p class="n"></p></div><ol></ol></div></main>
+<script>
+const D=[
+{t:'耳機盒 4 秒',v:'a-earbuds',p:'a-earbuds',n:'腳本 349 行，一次通過。96 格，640×360，每格 12 次取樣。',s:[[0,1.5,'白色耳機盒放在圓形展示台中央，靜止'],[1.5,3,'展示台帶著盒子轉 360 度'],[3,4,'盒蓋打開 60 度，露出兩顆灰色耳機，鏡頭推近']]},
+{t:'手搖飲 6 秒',v:'b-drink',p:'b-drink',n:'第 2 版腳本 609 行。144 格，640×360，每格 12 次取樣。',s:[[0,1,'空的木桌面，俯角'],[1,2,'透明塑膠杯落到桌面，彈起一次再停住'],[2,3.5,'深梅紫色飲料由底往上升到八分滿'],[3.5,4.5,'三顆冰塊依序落入，綠色吸管斜插進去'],[4.5,6,'米白立牌從桌後升起，鏡頭往右環繞，看得到「梅窗」']]},
+{t:'倉庫機器人 8 秒',v:'c-robot-first65',p:'c-robot',n:'第 2 版腳本 582 行。整支要 192 格，我們只渲了前 65 格（2.7 秒）；後面幾鏡請看文章裡的預覽圖。',s:[[0,1,'三座貨架，中間那座第二層有藍色紙箱'],[1,2,'黃色圓筒機器人從左邊開進來'],[2,3,'機器人停在中間貨架前方，鏡頭跟著推近'],[3,4,'手臂伸向藍色紙箱'],[4,5,'紙箱放到機器人頭頂'],[5,6,'機器人頂著紙箱轉 180 度'],[6,7,'開向倉庫門，鐵捲門打開'],[7,8,'停在門口，出現紅色立體字「送達」']]}];
+const $=q=>document.querySelector(q),V=$('video'),N=$('nav'),O=$('ol');let c;
+function mark(){[...O.querySelectorAll('button')].forEach((b,i)=>b.setAttribute('aria-current',V.currentTime>=c.s[i][0]&&V.currentTime<c.s[i][1]));}
+function show(i){c=D[i];[...N.children].forEach((b,j)=>b.setAttribute('aria-selected',i===j));V.src=c.v+'.mp4';const end=c.v==='c-robot-first65'?2.7:99;
+$('.n').textContent=c.n+' ';for(const[h,t]of[[c.p+'.pdf','下載分鏡 PDF'],[c.p+'.py','看 Blender 腳本']]){const a=document.createElement('a');a.href=h;a.textContent=t;$('.n').append(a,'　');}
+O.replaceChildren(...c.s.map(([a,b,x],k)=>{const l=document.createElement('li'),u=document.createElement('button'),e=document.createElement('b');e.textContent=`S${k+1} ${a}–${b} 秒`;u.append(e,x);u.disabled=a>=end;u.onclick=()=>{V.currentTime=a+.02;mark();};l.append(u);return l;}));mark();}
+D.forEach((d,i)=>{const b=document.createElement('button');b.role='tab';b.textContent=d.t;b.onclick=()=>show(i);N.append(b);});
+V.ontimeupdate=V.onseeked=mark;show(0);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)V.play().catch(()=>{});
+</script></body></html>
