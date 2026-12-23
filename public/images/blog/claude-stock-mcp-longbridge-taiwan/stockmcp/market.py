@@ -1,213 +1,142 @@
-"""Read-only market data for Taiwan and US stocks from public, key-less endpoints."""
+"""台股收盤資料，只用證交所與櫃買中心的 OpenAPI，不需要帳號或金鑰。"""
 import datetime as dt
 import json
 import re
-import urllib.parse
 import urllib.request
-
-from indicators import summarize
+from collections.abc import Callable
 
 TIMEOUT_SECONDS = 20
-USER_AGENT = "Mozilla/5.0 (stockmcp POC)"
+USER_AGENT = "stockmcp/2.0"
 TAIPEI = dt.timezone(dt.timedelta(hours=8))
-TW_SYMBOL = re.compile(r"^\d{4,6}[A-Z]?$")
-US_SYMBOL = re.compile(r"^[A-Z][A-Z\-]{0,9}$")
+SYMBOL = re.compile(r"^\d{4,6}[A-Z]?$")
+TWSE = "https://openapi.twse.com.tw/v1"
+TPEX = "https://www.tpex.org.tw/openapi/v1"
 
-TW_BOARDS = {
-    "tse": {
-        "yahoo_suffix": ".TW",
-        "valuation_url": "https://openapi.twse.com.tw/v1/exchangeReport/BWIBBU_ALL",
-        "revenue_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+BOARDS = {
+    "上市": {
+        "quote_url": f"{TWSE}/exchangeReport/STOCK_DAY_ALL",
+        "valuation_url": f"{TWSE}/exchangeReport/BWIBBU_ALL",
+        "revenue_url": f"{TWSE}/opendata/t187ap05_L",
     },
-    "otc": {
-        "yahoo_suffix": ".TWO",
-        "valuation_url": "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_peratio_analysis",
-        "revenue_url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+    "上櫃": {
+        "quote_url": f"{TPEX}/tpex_mainboard_quotes",
+        "valuation_url": f"{TPEX}/tpex_mainboard_peratio_analysis",
+        "revenue_url": f"{TPEX}/mopsfin_t187ap05_O",
     },
 }
+
+Row = dict[str, str]
+Section = dict[str, object]
 
 
 class SymbolError(ValueError):
     pass
 
 
-def _get_json(url):
+def _get_json(url: str) -> list[Row]:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
         return json.loads(response.read().decode("utf-8"))
 
 
-def _number(value):
+def _number(value: object) -> float | None:
     try:
         return float(str(value).replace(",", ""))
-    except (TypeError, ValueError):
+    except ValueError:
         return None
 
 
-def _first_price(levels):
-    """mis.twse order-book fields look like '2135.0000_2130.0000_'."""
-    return _number((levels or "").split("_")[0])
+def _pick(row: Row, *keys: str) -> str | None:
+    return next((row[key] for key in keys if key in row), None)
 
 
-def normalize_symbol(raw):
+def roc_to_iso(value: str) -> str:
+    """'1151222' → '2026-12-22'"""
+    return dt.date(int(value[:-4]) + 1911, int(value[-4:-2]), int(value[-2:])).isoformat()
+
+
+def normalize_symbol(raw: object) -> str:
     symbol = str(raw or "").strip().upper()
-    if TW_SYMBOL.match(symbol):
-        return {"market": "TW", "symbol": symbol}
-    if US_SYMBOL.match(symbol):
-        return {"market": "US", "symbol": symbol}
-    raise SymbolError(f"Unsupported symbol: {raw!r}. Use 2330 or AAPL.")
+    if not SYMBOL.match(symbol):
+        raise SymbolError(f"Unsupported symbol: {raw!r}. Taiwan codes only, e.g. 2330 or 6488.")
+    return symbol
 
 
-def fetch_tw_quote(code):
-    channels = "|".join(f"{board}_{code}.tw" for board in TW_BOARDS)
-    url = (
-        "https://mis.twse.com.tw/stock/api/getStockInfo.jsp?"
-        + urllib.parse.urlencode({"ex_ch": channels, "json": 1, "delay": 0}, safe="|")
-    )
-    rows = [r for r in _get_json(url).get("msgArray", []) if r.get("c") == code]
-    if not rows:
-        raise LookupError(f"TWSE/TPEx returned no quote for {code}")
-    row = rows[0]
-    previous_close = _number(row.get("y"))
-    last_trade = _number(row.get("z"))
-    bid = _first_price(row.get("b"))
-    ask = _first_price(row.get("a"))
-    mid = (bid + ask) / 2 if bid and ask else None
-    price = last_trade if last_trade is not None else mid
-    change = price - previous_close if price is not None and previous_close else None
-    return {
-        "board": row["ex"],
-        "name": row.get("n"),
-        "currency": "TWD",
-        "price": price,
-        "price_basis": "last_trade" if last_trade is not None else "bid_ask_mid",
-        "previous_close": previous_close,
-        "change": change,
-        "change_pct": change / previous_close * 100 if change is not None else None,
-        "as_of": f"{row.get('d')} {row.get('t')} Asia/Taipei",
-        "source": "mis.twse.com.tw",
-    }
-
-
-def fetch_history(yahoo_symbol):
-    url = (
-        f"https://query1.finance.yahoo.com/v8/finance/chart/"
-        f"{urllib.parse.quote(yahoo_symbol)}?range=1y&interval=1d"
-    )
-    result = _get_json(url)["chart"]["result"][0]
-    ohlcv = result["indicators"]["quote"][0]
-    bars = [
-        {"time": t, "open": o, "high": h, "low": l, "close": c, "volume_shares": v}
-        for t, o, h, l, c, v in zip(
-            result["timestamp"], ohlcv["open"], ohlcv["high"], ohlcv["low"], ohlcv["close"], ohlcv["volume"]
-        )
-        if c is not None
-    ]
-    return {"meta": result["meta"], "bars": bars}
-
-
-def fetch_us_quote(history):
-    meta = history["meta"]
-    closes = [bar["close"] for bar in history["bars"]]
-    price = meta.get("regularMarketPrice")
-    previous = closes[-2] if len(closes) >= 2 else None
-    change = price - previous if price is not None and previous else None
-    as_of = dt.datetime.fromtimestamp(meta["regularMarketTime"], TAIPEI)
-    return {
-        "board": meta.get("exchangeName"),
-        "name": meta.get("longName") or meta.get("shortName"),
-        "currency": meta.get("currency"),
-        "price": price,
-        "price_basis": "regular_market",
-        "previous_close": previous,
-        "change": change,
-        "change_pct": change / previous * 100 if change is not None else None,
-        "as_of": as_of.strftime("%Y-%m-%d %H:%M:%S Asia/Taipei"),
-        "source": "query1.finance.yahoo.com",
-    }
-
-
-def _row_for(rows, *code_keys, code):
-    for row in rows:
-        if any(row.get(key) == code for key in code_keys):
+def _find(url: str, code: str) -> Row:
+    for row in _get_json(url):
+        if _pick(row, "Code", "SecuritiesCompanyCode", "公司代號") == code:
             return row
-    raise LookupError(f"{code} not found in dataset")
+    raise LookupError(f"{code} not in {url}")
 
 
-def fetch_tw_valuation(code, board):
-    rows = _get_json(TW_BOARDS[board]["valuation_url"])
-    row = _row_for(rows, "Code", "SecuritiesCompanyCode", code=code)
+def fetch_quote(code: str, board: str) -> Section:
+    url = BOARDS[board]["quote_url"]
+    row = _find(url, code)
+    close = _number(_pick(row, "ClosingPrice", "Close"))
+    change = _number(row.get("Change"))
+    trade_date = roc_to_iso(row["Date"])
+    age = (dt.datetime.now(TAIPEI).date() - dt.date.fromisoformat(trade_date)).days
     return {
-        "pe": _number(row.get("PEratio") or row.get("PriceEarningRatio")),
-        "pb": _number(row.get("PBratio") or row.get("PriceBookRatio")),
-        "dividend_yield_pct": _number(row.get("DividendYield") or row.get("YieldRatio")),
-        "as_of_roc": row.get("Date"),
-        "source": TW_BOARDS[board]["valuation_url"],
+        "name": _pick(row, "Name", "CompanyName"),
+        "trade_date": trade_date,
+        "note": f"{trade_date} 的收盤價，不是即時報價；距今 {age} 天",
+        "open": _number(_pick(row, "OpeningPrice", "Open")),
+        "high": _number(_pick(row, "HighestPrice", "High")),
+        "low": _number(_pick(row, "LowestPrice", "Low")),
+        "close": close,
+        "change": change,
+        "change_pct": round(change / (close - change) * 100, 2) if close and change is not None else None,
+        "volume_shares": _number(_pick(row, "TradeVolume", "TradingShares")),
+        "source": url,
     }
 
 
-def fetch_tw_revenue(code, board):
-    rows = _get_json(TW_BOARDS[board]["revenue_url"])
-    row = _row_for(rows, "公司代號", code=code)
+def fetch_valuation(code: str, board: str) -> Section:
+    url = BOARDS[board]["valuation_url"]
+    row = _find(url, code)
     return {
-        "period_roc": row.get("資料年月"),
-        "monthly_revenue_thousand_twd": _number(row.get("營業收入-當月營收")),
+        "trade_date": roc_to_iso(row["Date"]),
+        "pe": _number(_pick(row, "PEratio", "PriceEarningRatio")),
+        "pb": _number(_pick(row, "PBratio", "PriceBookRatio")),
+        "dividend_yield_pct": _number(_pick(row, "DividendYield", "YieldRatio")),
+        "source": url,
+    }
+
+
+def fetch_revenue(code: str, board: str) -> Section:
+    url = BOARDS[board]["revenue_url"]
+    row = _find(url, code)
+    period = row["資料年月"]
+    return {
+        "month": f"{int(period[:-2]) + 1911}-{period[-2:]}",
+        "revenue_thousand_twd": _number(row.get("營業收入-當月營收")),
         "mom_pct": _number(row.get("營業收入-上月比較增減(%)")),
         "yoy_pct": _number(row.get("營業收入-去年同月增減(%)")),
         "ytd_yoy_pct": _number(row.get("累計營業收入-前期比較增減(%)")),
-        "company_note": row.get("備註"),
-        "source": TW_BOARDS[board]["revenue_url"],
+        "source": url,
     }
 
 
-def _section(fetch):
-    """A failing data source reports its own error without dropping the others."""
+def _section(fetch: Callable[[str, str], Section], code: str, board: str) -> Section:
+    """單一資料源失敗時只回報該區塊的錯誤，其他區塊照常回傳。"""
     try:
-        return fetch()
-    except Exception as error:  # Each upstream fails differently; the error is surfaced to the caller.
+        return fetch(code, board)
+    except Exception as error:
         return {"unavailable": f"{type(error).__name__}: {error}"}
 
 
-def _technicals(history):
-    if "unavailable" in history:
-        return history
-    last = history["bars"][-1]
-    last_bar = {
-        "date": dt.datetime.fromtimestamp(last["time"], TAIPEI).date().isoformat(),
-        **{key: last[key] for key in ("open", "high", "low", "close", "volume_shares")},
-    }
-    closes = [bar["close"] for bar in history["bars"]]
-    return {**summarize(closes), "last_bar": last_bar, "source": "query1.finance.yahoo.com"}
-
-
-def snapshot_tw(code):
-    quote = _section(lambda: fetch_tw_quote(code))
-    board = quote.get("board")
-    if board not in TW_BOARDS:
-        unavailable = {"unavailable": "board unknown because the quote lookup failed"}
-        return {"quote": quote, "valuation": unavailable, "revenue": unavailable, "technicals": unavailable}
-    suffix = TW_BOARDS[board]["yahoo_suffix"]
-    history = _section(lambda: fetch_history(f"{code}{suffix}"))
-    return {
-        "quote": quote,
-        "valuation": _section(lambda: fetch_tw_valuation(code, board)),
-        "revenue": _section(lambda: fetch_tw_revenue(code, board)),
-        "technicals": _technicals(history),
-    }
-
-
-def snapshot_us(symbol):
-    history = _section(lambda: fetch_history(symbol))
-    quote = history if "unavailable" in history else _section(lambda: fetch_us_quote(history))
-    return {
-        "quote": quote,
-        "valuation": {"unavailable": "not implemented for US symbols in this POC"},
-        "revenue": {"unavailable": "not implemented for US symbols in this POC"},
-        "technicals": _technicals(history),
-    }
-
-
-def stock_snapshot(raw_symbol):
-    target = normalize_symbol(raw_symbol)
-    fetch = snapshot_tw if target["market"] == "TW" else snapshot_us
-    return {**target, **fetch(target["symbol"])}
+def stock_snapshot(raw_symbol: object) -> Section:
+    code = normalize_symbol(raw_symbol)
+    failures = {}
+    for board in BOARDS:
+        quote = _section(fetch_quote, code, board)
+        if "unavailable" not in quote:
+            return {
+                "symbol": code,
+                "board": board,
+                "quote": quote,
+                "valuation": _section(fetch_valuation, code, board),
+                "revenue": _section(fetch_revenue, code, board),
+            }
+        failures[board] = quote["unavailable"]
+    return {"symbol": code, "unavailable": failures}
