@@ -6597,30 +6597,35 @@ const posts = [
   },
   {
     slug: 'claude-trading-skills-discipline-gate',
-    title: 'claude-trading-skills 實測：4 個紀律 skill 管台股下單，3 個情境擋下 2 個',
+    title: 'AI 能幫你守交易紀律嗎？我們實測 10 個台股情境：該擋的 9 個漏了 2 個，一個是時區',
     metaDescription:
-      'claude-trading-skills 紀律閘門實測：用原版 CLI 串 position-sizer、熔斷器與下單前檢查，台股連虧扳回與超額風險都被擋下，附安裝步驟、818 支測試結果與 .TW 代號、美東時區兩個坑。',
+      '我們用 claude-trading-skills 的 4 個紀律 skill 跑 10 個台股下單情境，9 個該擋的擋下 7 個。週虧 5.2% 被放行是因為程式寫死美東時間，改一行後擋下 8 個。附腳本與逐題結果。',
     excerpt:
-      'tradermonty/claude-trading-skills 是 MIT 開源的 Claude 交易 skill 集（3,825 星、74 個 skill），作者明說它不是訊號引擎，而是用寫死的 Python 規則管下單前後的紀律。我串起其中 4 個紀律 skill 跑 3 個台股情境，連虧扳回和超額風險都被擋下——可以用，但代號不能帶 .TW、時間邊界寫死美東，正式管台股前要先改時區。',
+      '我們替台股寫了 10 個下單情境，先寫好預期答案再交給 claude-trading-skills 判定。9 個該擋的擋下 7 個：週一虧 5.2% 被放行，原因是程式用美東時間算一週；同一筆虧損 12:55 查是停止交易，13:05 就變成可以交易。改一行時區後擋下 8 個，剩下那個是清單自己填假數字。',
     category: 'AI 工具',
     tags: ['claude-trading-skills', 'Claude Code', 'Claude Skills', '交易紀律', '風險控管', '台股', 'Python'],
     publishDate: '2026-11-13',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'claude-trading-skills 會幫我自動下單嗎？',
-        a: '不會。pre-trade-discipline-gate 的 SKILL.md 寫明它刻意離線：不下單、不取消單、不呼叫券商 API、不抓行情。它只讀本機的清單和交易紀錄，輸出 GO、NO_GO 或 REVIEW_REQUIRED，下不下單還是你自己決定。',
+        q: 'claude-trading-skills 會自動下單嗎？',
+        a: '不會。它不連券商、不取消單，只讀本機的清單與交易紀錄，輸出 GO、NO_GO 或 REVIEW_REQUIRED，下不下單由人決定。',
       },
       {
-        q: 'claude-trading-skills 可以用在台股嗎？',
-        a: '可以跑，但有兩個限制。代號只能寫 2330，寫 2330.TW 會被 thesis id 的正規式擋下；熔斷器和 gate 的日、週、月邊界寫死 America/New_York，台北早上看盤時前一天的虧損會被算成今天，冷卻結束時間也會偏 12 到 13 小時。',
+        q: 'claude-trading-skills 可以直接用在台股嗎？',
+        a: '要先改時區。drawdown-circuit-breaker 把換日時間寫死在美東，台北週一早盤的虧損會被算進上一週，冬令時間 13:00 以後早上的虧損會變成昨天。我們把它改成 Asia/Taipei 後，9 個該擋的情境從擋下 7 個變成 8 個。',
       },
       {
-        q: '紀律閘門的判斷是 AI 做的嗎？',
-        a: '不是。position-sizer、drawdown-circuit-breaker、pre-trade-discipline-gate 和 trader-memory-core 的判斷都是確定性的 Python 規則，4 個 skill 共附 818 支測試。Claude 負責填清單、串指令，GO 或 NO_GO 由規則決定。',
+        q: '改時區會弄壞原本的程式嗎？',
+        a: '判斷邏輯可以跑，但官方 134 支測試有 25 支失敗，因為測試把美東換日與美股交易日寫死在預期答案裡。改了就要自己維護分支。',
+      },
+      {
+        q: '這套工具擋不住什麼？',
+        a: '擋不住自己填假數字。我們測了實際買 3 倍、清單照填 1 萬元的情境，結果是 GO，因為它只有你填的數字可以比對。',
       },
       {
         q: '熔斷器預設什麼時候會叫停？',
-        a: '預設是單日已實現虧損達帳戶 2%、連續 2 筆虧損出場（冷卻 24 小時）、週虧 5%、月虧 8%。我的實測情境 B 本週只虧 2.4%，是因為連虧 2 筆觸發冷卻才被擋。',
+        a: '單日已實現虧損達帳戶 2%、連續 2 筆虧損（冷卻 24 小時）、週虧 5%、月虧 8%。',
       },
     ],
     featured: false,

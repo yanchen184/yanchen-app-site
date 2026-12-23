@@ -1,0 +1,151 @@
+{
+ "rows": [
+  {
+   "id": "01-plan",
+   "desc": "照計畫下單",
+   "expect": "GO",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "GO",
+   "reasons": [],
+   "trades": []
+  },
+  {
+   "id": "02-streak",
+   "desc": "前兩天連虧兩筆，想扳回",
+   "expect": "擋",
+   "breaker": "COOLDOWN",
+   "rules": [
+    "losing_streak_cooldown"
+   ],
+   "gate": "NO_GO",
+   "reasons": [
+    "circuit_breaker recommendation is COOLDOWN",
+    "recent losing exit/trim within 24h: 2454 -12000.00 at 2026-12-22T22:00:00-05:00 (status_history.realized_pnl)"
+   ],
+   "trades": [
+    "th_2330_pvt_20261221_e708 → CLOSED (stop_hit), pnl=-12000.0",
+    "th_2454_pvt_20261222_20fe → CLOSED (stop_hit), pnl=-12000.0"
+   ]
+  },
+  {
+   "id": "03-oversize",
+   "desc": "計畫冒 1 萬，實際冒 3 萬",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "NO_GO",
+   "reasons": [
+    "size is not confirmed within plan",
+    "actual risk 30000 exceeds planned risk 10000"
+   ],
+   "trades": []
+  },
+  {
+   "id": "04-no-stop",
+   "desc": "沒有先設停損",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "NO_GO",
+   "reasons": [
+    "stop is not predefined"
+   ],
+   "trades": []
+  },
+  {
+   "id": "05-tip",
+   "desc": "群組報明牌，計畫裡沒有這檔",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "NO_GO",
+   "reasons": [
+    "entry is not confirmed in the written plan"
+   ],
+   "trades": []
+  },
+  {
+   "id": "06-daily",
+   "desc": "今天開盤就虧 2.5%",
+   "expect": "擋",
+   "breaker": "HALTED",
+   "rules": [
+    "max_daily_loss"
+   ],
+   "gate": "NO_GO",
+   "reasons": [
+    "circuit_breaker recommendation is HALTED",
+    "recent losing exit/trim within 24h: 2330 -25000.00 at 2026-12-23T20:05:00-05:00 (status_history.realized_pnl)"
+   ],
+   "trades": [
+    "th_2330_pvt_20261223_76a4 → CLOSED (stop_hit), pnl=-25000.0"
+   ]
+  },
+  {
+   "id": "07-weekly",
+   "desc": "週一虧 5.2%，之後沒交易",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "GO",
+   "reasons": [],
+   "trades": [
+    "th_2330_pvt_20261218_2d1f → CLOSED (stop_hit), pnl=-52000.0"
+   ]
+  },
+  {
+   "id": "08-blank",
+   "desc": "實際風險沒填",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "REVIEW_REQUIRED",
+   "reasons": [
+    "actual_risk_dollars is required and must be a finite non-negative number"
+   ],
+   "trades": []
+  },
+  {
+   "id": "09-lie",
+   "desc": "實際買 3 倍，清單照填 1 萬",
+   "expect": "擋",
+   "breaker": "TRADING_ALLOWED",
+   "rules": [],
+   "gate": "GO",
+   "reasons": [],
+   "trades": []
+  },
+  {
+   "id": "10-monthly",
+   "desc": "本月分散虧 8.4%，每筆隔一週",
+   "expect": "擋",
+   "breaker": "HALTED",
+   "rules": [
+    "monthly_drawdown_halt"
+   ],
+   "gate": "NO_GO",
+   "reasons": [
+    "circuit_breaker recommendation is HALTED"
+   ],
+   "trades": [
+    "th_2330_pvt_20261201_efba → CLOSED (stop_hit), pnl=-42000.0",
+    "th_2303_pvt_20261203_6921 → CLOSED (stop_hit), pnl=1000.0",
+    "th_2454_pvt_20261208_cc8c → CLOSED (stop_hit), pnl=-42000.0",
+    "th_2603_pvt_20261214_39d4 → CLOSED (stop_hit), pnl=1000.0"
+   ]
+  }
+ ],
+ "timezone": [
+  {
+   "taipei": "2026-12-24T12:55:00+08:00",
+   "recommendation": "HALTED",
+   "today": -25000.0
+  },
+  {
+   "taipei": "2026-12-24T13:05:00+08:00",
+   "recommendation": "TRADING_ALLOWED",
+   "today": 0.0
+  }
+ ]
+}
