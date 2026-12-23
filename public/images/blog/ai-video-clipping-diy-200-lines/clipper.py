@@ -8,6 +8,7 @@ from pathlib import Path
 from faster_whisper import WhisperModel
 
 MIN_SEC, MAX_SEC = 20, 60
+SOFT_SEC, PAUSE_SEC, HARD_SEC = 15, 0.5, 30
 PROMPT = """You are a short-form video editor. Below is a numbered transcript of a long video
 (index, start-end seconds, sentence). Pick up to {n} self-contained segments for YouTube Shorts / Reels.
 Each segment = consecutive sentences, total length {mn}-{mx} seconds, must open with a strong hook,
@@ -40,9 +41,12 @@ def transcribe(path, model_name):
 
 def sentences(words):
     out, cur = [], []
-    for w in words:
+    for i, w in enumerate(words):
         cur.append(w)
-        if re.search(r"[.!?。！？]$", w[2].strip()):
+        gap = words[i + 1][0] - w[1] if i + 1 < len(words) else 0
+        long_run = w[1] - cur[0][0]
+        if (re.search(r"[.!?。！？]$", w[2].strip())
+                or (long_run > SOFT_SEC and gap >= PAUSE_SEC) or long_run > HARD_SEC):
             out.append(cur)
             cur = []
     if cur:
@@ -147,7 +151,12 @@ def main():
 
     t = time.time()
     print("[1/3] 轉錄中…", flush=True)
-    words, lang = transcribe(src, a.whisper)
+    cache = out / "words.json"
+    if cache.exists():
+        words, lang = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        words, lang = transcribe(src, a.whisper)
+        cache.write_text(json.dumps([words, lang], ensure_ascii=False), encoding="utf-8")
     sents = sentences(words)
     timing["transcribe_sec"] = round(time.time() - t, 1)
     (out / "transcript.json").write_text(json.dumps(
