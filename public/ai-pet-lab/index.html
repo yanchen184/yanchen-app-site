@@ -34,6 +34,9 @@
       <tr><td><a href="tools/consistency_score.py"><code>consistency_score.py</code></a></td><td>用 CLIP ViT-B/32 與 DINOv2-small 算影片格跟參考圖的相似度。</td></tr>
       <tr><td><a href="tools/avatar_sprite_builder.py"><code>avatar_sprite_builder.py</code></a></td><td>把頭像格子打包成 JPEG／WebP／AVIF sprite，並算相鄰格 1−SSIM。</td></tr>
       <tr><td><a href="tools/avatar_probe.py"><code>avatar_probe.py</code></a>、<a href="tools/first_face_ms.py"><code>first_face_ms.py</code></a></td><td>Playwright 探針：滑鼠／觸控行為、限速網路下的出臉時間。</td></tr>
+      <tr><td><a href="tools/add_handshake.py"><code>add_handshake.py</code></a></td><td>用 5 條不同頻率的正弦波替影片補手震，<code>--px</code> 指定強度。</td></tr>
+      <tr><td><a href="tools/comfyui_readonly_mmap/__init__.py"><code>comfyui_readonly_mmap</code></a></td><td>ComfyUI 節點：以唯讀對映載入模型檔，減少 Windows 的記憶體認可用量。</td></tr>
+      <tr><td><a href="tools/series_runner.py"><code>series_runner.py</code></a></td><td>讀一集的 YAML，依序做關鍵格、圖生影片、剪接，並記錄每一步的秒數。</td></tr>
     </tbody>
   </table>
   <p class="muted">共用數據：<a href="data/source-metrics-2026-12-23.json">研究起點貼文的 2026-12-23 互動數</a>、<a href="data/higgsfield-2026-12-23.json">Higgsfield 方案與每秒成本（2026-12-23 查）</a>。</p>
@@ -48,6 +51,12 @@
     <h2>跟著游標轉頭的頭像：95 格 vs 21 格</h2>
     <p>同一批 Wan2.2 I2V 抽格素材做兩版。95 格版左轉平均格差 0.040，21 格版 0.209；21 格版 AVIF 101 KB、限速下 0.97 秒出臉。量測日期 2026-12-23。</p>
     <p><a href="avatar/">兩版 demo 與量測表</a> ・ <a href="data/avatar-2026-12-23.json">原始數據</a> ・ <a href="https://yanchen.app/blog/ai-avatar-follow-cursor-wan22/">文章</a></p>
+  </section>
+
+  <section id="footage">
+    <h2>像手機拍的夜拍：逐段拿掉提示詞</h2>
+    <p>Wan2.2 ti2v 5B 文生影片，9 種提示詞 × 3 個 seed 共 27 支，跟 3 支真實手機夜拍比亮度、噪點、晃動、色溫。拿掉「很暗」亮度 28.0 → 49.8；拿掉「手震」晃動 1.92 → 2.27px；後製補手震 3.5px，差距分數 0.312 → 0.165。量測日期 2026-12-24。</p>
+    <p><a href="../images/blog/ai-cat-night-fishing-reel-phone-footage-prompt-wan22/prompt-ablation-wall.jpg">27 支圖牆</a> ・ <a href="../images/blog/ai-cat-night-fishing-reel-phone-footage-prompt-wan22/real-vs-ai-vs-shake.mp4">真實／AI／補手震並排</a> ・ <a href="data/a1-4-footage-2026-12-24.json">原始數據</a> ・ <a href="data/a1-4-jobs-2026-12-24.jsonl">工作清單</a> ・ <a href="https://yanchen.app/blog/ai-cat-night-fishing-reel-phone-footage-prompt-wan22/">文章</a></p>
   </section>
 </main>
 </body>
