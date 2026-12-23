@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程式水彩實驗台：5 個演算法，自己拉參數</title>
+<style>
+:root{color-scheme:light dark;--bg:#faf7f1;--card:#fff;--ink:#26211c;--mute:#6b6259;--line:#e4dccf;--acc:#a63d2a;font:100%/1.6 system-ui,"Microsoft JhengHei","PingFang TC",sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#211e1a;--ink:#f0e9de;--mute:#b0a698;--line:#3a352e;--acc:#f0937c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:1080px;margin:auto;padding:2rem 1rem 4rem}h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.25rem;line-height:1.3;margin:0 0 .25rem}p{margin:.25rem 0 .75rem;color:var(--mute)}a{color:var(--acc)}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem;margin:1.25rem 0;display:grid;gap:1.1rem;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:760px){section{grid-template-columns:minmax(0,1fr)}}
+canvas{width:100%;height:auto;display:block;border-radius:8px;border:1px solid var(--line)}
+label{display:grid;grid-template-columns:1fr auto;font-size:.95rem;margin:.55rem 0}label output{font-variant-numeric:tabular-nums;color:var(--acc);font-weight:600}
+input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:1.75rem;margin:0}
+button{font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:.5rem .9rem;min-height:44px;cursor:pointer}button:active{transform:scale(.97)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}figure{margin:0}figcaption{font-size:.85rem;color:var(--mute);margin-top:.3rem}
+.r{font-size:.92rem;background:var(--bg);border-radius:10px;padding:.6rem .8rem;color:var(--ink)}code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>程式水彩實驗台</h1>
+<p>5 個演算法取自 <a href="https://html.yanchen.app/code-watercolor/">〈溪山晚照〉</a> 的原始碼。每張圖都在你的瀏覽器裡即時算出來，沒有圖檔。</p>
+<section id="s1"><div><canvas width="720" height="400"></canvas></div><div><h2>1 暈染：疊很多層變形的多邊形</h2><p>每層透明度很低、形狀都不同。中心每層都蓋到，所以濃；邊緣只蓋到幾層，所以淡。</p></div></section>
+<section id="s2"><div><canvas width="720" height="400"></canvas></div><div><h2>2 先切邊再變形</h2><p>中點的位移量跟邊長成正比。長邊不先切短，第一刀就會偏好幾百像素。把上限拉到最大看多邊形怎麼炸開。</p></div></section>
+<section id="s3"><div><canvas width="720" height="400"></canvas></div><div><h2>3 飛白：一筆拆成幾十根毛</h2><p>每根毛沿筆跡讀一維噪聲，低於門檻就斷墨。門檻往筆尾升高，墨就越來越乾。</p></div></section>
+<section id="s4"><div><canvas width="720" height="400"></canvas></div><div><h2>4 紙紋：顆粒加纖維</h2><p>每個像素加隨機亮度，再畫幾千條很淡的彎曲短線。</p></div></section>
+<section id="s5"><div><div class="two"><figure><canvas width="360" height="260"></canvas><figcaption>8-bit 畫布：順序相反的差異 ×8</figcaption></figure><figure><canvas width="360" height="260"></canvas><figcaption id="f16cap">float16 畫布：順序相反的差異 ×8</figcaption></figure></div></div><div><h2>5 疊色順序：8-bit 會累積誤差</h2><p>兩片顏料用 multiply 疊。數學上順序無關，但 8-bit 每疊一層就四捨五入一次。越亮代表差越多。</p></div></section>
+<section id="s6"><div><canvas width="720" height="400"></canvas></div><div><h2>你的瀏覽器畫出哪一幅？</h2><p>固定 seed 20261025，把整張像素算成一個指紋，跟我們量過的三種引擎比對。</p><div class="r" id="fp">計算中…</div></div></section>
+</main><script>
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+let SEED=20261025,rng=mul(SEED);
+const gauss=()=>{let u=0;while(!u)u=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*rng())};
+const h1=n=>{const s=Math.sin(n*127.1+SEED*.0137)*43758.5453;return s-Math.floor(s)};
+const noise=x=>{const i=Math.floor(x),f=x-i,u=f*f*(3-2*f);return h1(i)*(1-u)+h1(i+1)*u};
+const deform=(p,depth,va)=>{for(let d=0;d<depth;d++){const o=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length],l=Math.hypot(b.x-a.x,b.y-a.y),v=(a.v+b.v)/2;o.push(a,{x:(a.x+b.x)/2+gauss()*l*va*v,y:(a.y+b.y)/2+gauss()*l*va*v,v:v*(.85+rng()*.3)})});p=o}return p};
+const cut=(p,m)=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/m));return Array.from({length:n},(_,k)=>({x:a.x+(b.x-a.x)*k/n,y:a.y+(b.y-a.y)*k/n,v:a.v+(b.v-a.v)*k/n}))});
+const path=p=>{const q=new Path2D();p.forEach((a,i)=>i?q.lineTo(a.x,a.y):q.moveTo(a.x,a.y));q.closePath();return q};
+const circle=(x,y,r,n,v=1)=>Array.from({length:n},(_,i)=>({x:x+Math.cos(i/n*2*Math.PI)*r,y:y+Math.sin(i/n*2*Math.PI)*r,v}));
+function wash(base,{layers=45,alpha=.04,vr=.3,max=70}){const b=deform(cut(base,max),2,vr);return{alpha,paths:Array.from({length:layers},()=>path(deform(b,3,vr)))}}
+function paint(g,w,color){g.save();g.globalCompositeOperation='multiply';g.fillStyle=color;g.globalAlpha=w.alpha;w.paths.forEach(p=>g.fill(p));g.restore()}
+function paper(g,W,H,grain=14,fib=700){g.globalAlpha=1;g.globalCompositeOperation='source-over';g.fillStyle='#f3ead8';g.fillRect(0,0,W,H);const im=g.getImageData(0,0,W,H),d=im.data;
+ for(let i=0;i<d.length;i+=4){const n=(rng()-.5)*grain;d[i]+=n;d[i+1]+=n;d[i+2]+=n*.9}g.putImageData(im,0,0);
+ for(let i=0;i<fib;i++){const x=rng()*W,y=rng()*H,l=15+rng()*70,a=rng()*Math.PI*2,b=(rng()-.5)*30;g.strokeStyle=rng()<.6?'#a08764':'#fffcf0';g.globalAlpha=.04+rng()*.09;g.lineWidth=.4+rng()*.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l/2+b,y+Math.sin(a)*l/2+b,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.globalAlpha=1}
+function brush(g,{width=46,hairs=90,dry=.85,start=.35}){const n=260;g.strokeStyle='#221d19';g.lineCap='round';for(let k=0;k<hairs;k++){const off=Math.max(-1,Math.min(1,(rng()*2-1)*.85+gauss()*.08)),ink=rng(),sk=rng()*5000;g.globalAlpha=.55*(.45+.55*ink);g.lineWidth=Math.max(.9,width/hairs*2.4)*(.7+.6*ink);g.beginPath();let pen=0;
+ for(let j=0;j<n;j++){const s=j/(n-1),x=40+s*640,y=200+Math.sin(s*4.2)*70-s*40,w=width*(s<.08?.55+.45*s/.08:1)*(s>.7?1-(s-.7)/.3*.7:1),yy=y+(off+(noise(sk+j*.04)-.5)*.12)*w/2;
+  const th=(s<start?.12:.12+(s-start)/(1-start)*dry)+(.5-ink)*.3+off*off*.35;if(noise(sk+j*.11)*.65+noise(sk*1.7+j*.45)*.35>th){pen?g.lineTo(x,yy):g.moveTo(x,yy);pen=1}else pen=0}g.stroke()}g.globalAlpha=1}
+const $=(s,r=document)=>r.querySelector(s),reset=s=>{SEED=s;rng=mul(s)};
+function lab(id,defs,draw){const el=$(id),box=el.lastElementChild,v={};let seed=20261025,q=0;const go=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;reset(seed);draw(v,el)})};
+ for(const[k,name,min,max,step,val,f]of defs){v[k]=val;const l=document.createElement('label');l.append(name);const o=document.createElement('output'),i=document.createElement('input');Object.assign(i,{type:'range',min,max,step});i.value=val;const show=()=>o.textContent=f?f(v[k]):v[k];show();i.oninput=()=>{v[k]=+i.value;show();go()};l.append(o,i);box.append(l)}
+ const b=document.createElement('button');b.textContent='換一個 seed';b.onclick=()=>{seed=Math.random()*1e9|0;go()};box.append(b);go()}
+const pc=x=>(x*100).toFixed(1)+'%',cx=(el,i=0)=>el.querySelectorAll('canvas')[i].getContext('2d');
+lab('#s1',[['layers','層數',1,90,1,45],['alpha','每層透明度',.005,.12,.005,.04,pc],['vr','變形幅度',0,.6,.02,.3]],(v,el)=>{const g=cx(el);paper(g,720,400);paint(g,wash(circle(260,200,110,10),v),'#e2683c');paint(g,wash(circle(450,215,115,10),v),'#5b84ad')});
+lab('#s2',[['max','邊長上限（px）',20,760,20,70],['vr','變形幅度',.1,.6,.02,.3]],(v,el)=>{const g=cx(el);paper(g,720,400);paint(g,wash([[-10,210],[180,130],[360,220],[540,110],[730,200],[730,330],[-10,330]].map(([x,y])=>({x,y,v:1})),{...v,layers:46,alpha:.03}),'#5d7c78')});
+lab('#s3',[['hairs','毛的數量',4,140,1,90],['dry','乾的程度',0,1.4,.05,.85],['start','從哪裡開始乾',0,.9,.05,.35,pc]],(v,el)=>{const g=cx(el);paper(g,720,400);brush(g,v)});
+lab('#s4',[['grain','顆粒強度',0,60,2,14],['fib','纖維數量',0,3000,50,800]],(v,el)=>paper(cx(el),720,400,v.grain,v.fib));
+lab('#s5',[['layers','每片層數',4,90,1,46],['alpha','每層透明度',.01,.12,.005,.03,pc]],(v,el)=>{const A=wash(circle(140,130,75,10),v),B=wash(circle(220,130,75,10),v);let out=[];
+ [undefined,'float16'].forEach((ct,i)=>{const mk=ord=>{const c=document.createElement('canvas');c.width=360;c.height=260;const g=c.getContext('2d',ct?{colorType:ct}:{});g.fillStyle='#fff';g.fillRect(0,0,360,260);ord.forEach(([w,k])=>paint(g,w,k));out[i]=g.getContextAttributes?.().colorType;return g.getImageData(0,0,360,260).data};
+  const a=mk([[A,'#e2683c'],[B,'#5b84ad']]),b=mk([[B,'#5b84ad'],[A,'#e2683c']]),g=cx(el,i),im=g.createImageData(360,260);let m=0,n=0;for(let p=0;p<a.length;p+=4){let d=0;for(let c=0;c<3;c++){const e=Math.abs(a[p+c]-b[p+c]);d=Math.max(d,e);im.data[p+c]=Math.min(255,e*8)}im.data[p+3]=255;if(d)n++;m=Math.max(m,d)}g.putImageData(im,0,0);
+  el.querySelectorAll('figcaption')[i].textContent=(i&&out[1]!=='float16')?'這個瀏覽器不支援 float16 畫布，右圖仍是 8-bit':`${i?'float16':'8-bit'}：最多差 ${m} 階，${(n/936).toFixed(1)}% 像素不同（圖放大 8 倍）`})});
+{reset(20261025);const g=$('#s6 canvas').getContext('2d',{willReadFrequently:true});paper(g,720,400);paint(g,wash(circle(260,190,110,10),{}),'#e2683c');paint(g,wash(circle(450,215,115,10),{}),'#5b84ad');brush(g,{});
+ const d=g.getImageData(0,0,720,400).data;let h=0x811c9dc5;for(let i=0;i<d.length;i++)h=Math.imul(h^d[i],16777619);h=(h>>>0).toString(16).padStart(8,'0');window.FP=h;
+ const K={da070aa4:'Chromium 系（Chrome 159、Chromium 143，關閉 GPU）',cf5ccd7c:'Firefox 144',b6d777d7:'WebKit 26.0'};$('#fp').innerHTML=`指紋 <code>${h}</code><br>`+(K[h]?`跟我們量到的 ${K[h]} 相同。`:'跟我們量過的引擎都不同。可能是引擎、版本或 GPU 加速造成的。')}
+</script></body></html>

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>溪山晚照｜純程式碼算出來的水彩動畫</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='6' fill='%23b3261e'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='%23f3ead8' font-family='serif'%3E%E7%AE%97%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --paper:#f3ead8; --ink:#2b2520; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1d1a17; color:#e9dfcc; font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; }
+  main { max-width:1280px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:22px; font-weight:600; margin:0 0 4px; }
+  .sub { color:#b6a990; font-size:14px; margin:0 0 14px; }
+  canvas { width:100%; height:auto; display:block; border-radius:6px; box-shadow:0 10px 40px rgba(0,0,0,.45); }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+  button { background:#3a332b; color:#f3ead8; border:1px solid #5b5044; border-radius:6px; padding:7px 14px; font-size:14px; cursor:pointer; }
+  button:hover { background:#4a4137; }
+  input[type=range] { flex:1; min-width:200px; accent-color:#c0563c; }
+  .time { font-variant-numeric:tabular-nums; min-width:96px; color:#cbbfa8; font-size:14px; }
+  .notes { margin-top:22px; display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .notes div { background:#26221e; border:1px solid #3a332b; border-radius:8px; padding:12px 14px; font-size:14px; line-height:1.65; color:#d6cbb6; }
+  .notes b { color:#f0b48a; }
+  body.render { background:#000; }
+  body.render main { padding:0; max-width:none; }
+  body.render canvas { width:1280px; border-radius:0; box-shadow:none; }
+  body.render .ui { display:none; }
+</style>
+</head>
+<body>
+<main>
+  <div class="ui">
+    <h1>溪山晚照 — 沒有一張 AI 生成圖，每一筆都是算出來的</h1>
+    <p class="sub">Canvas 2D 程序式水彩：宣紙纖維、低透明度疊色暈染、乾筆飛白、旁白字幕同步。同一個 seed 每次結果完全一樣，換 seed 就是另一幅。</p>
+  </div>
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div class="ui">
+    <div class="bar">
+      <button id="play">暫停</button>
+      <input id="scrub" type="range" min="0" max="32" step="0.01" value="0">
+      <span class="time" id="time">0.0 / 32.0 s</span>
+      <button id="reseed">換一幅（新 seed）</button>
+      <button id="png">下載目前畫面 PNG</button>
+      <span class="time" id="seedLabel"></span>
+    </div>
+    <div class="notes">
+      <div><b>水彩暈染</b>：Tyler Hobbs 的作法——多邊形中點遞迴加高斯位移，同一形狀變形 26～46 次，大面積每層只用 1.6～4.5% 透明度疊上去，邊緣自然變軟、中心變濃。</div>
+      <div><b>乾筆飛白</b>：一筆拆成 16～90 根「毛」，沿筆跡各自取 1D 噪聲，墨量隨筆畫往後遞減，噪聲低於門檻的地方就斷開，形成順著筆勢的白絲。</div>
+      <div><b>宣紙</b>：底色＋細顆粒噪點＋上千條隨機短纖維，最後再用 multiply 疊一次顆粒，讓顏料「吃」進紙紋。</div>
+      <div><b>可算成影片</b>：畫面只由時間 t 和 seed 決定（<code>renderAt(t)</code>），逐格截圖丟給 ffmpeg 就是 MP4，長度只看你想算多久。</div>
+    </div>
+  </div>
+</main>
+<script>
+(() => {
+const W = 1280, H = 720, DURATION = 32;
+const qs = new URLSearchParams(location.search);
+let SEED = parseInt(qs.get('seed') || '20261025', 10);
+const RENDER = qs.get('render') === '1';
+if (RENDER) document.body.classList.add('render');
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const KAI = '"DFKai-SB","BiauKai","KaiTi","STKaiti","標楷體",serif';
+
+// ---------- random ----------
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let rng;
+function gauss() { let u = 0; while (!u) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+function hash1(n) { const s = Math.sin(n * 127.1 + SEED * 0.0137) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash1(i) * (1 - u) + hash1(i + 1) * u; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeOut = x => 1 - Math.pow(1 - x, 3);
+const easeInOut = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+// ---------- watercolor wash (Hobbs) ----------
+function deform(pts, depth, variance) {
+  let out = pts;
+  for (let d = 0; d < depth; d++) {
+    const next = [];
+    for (let i = 0; i < out.length; i++) {
+      const a = out[i], b = out[(i + 1) % out.length];
+      next.push(a);
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      const v = (a.v + b.v) / 2;
+      next.push({ x: (a.x + b.x) / 2 + gauss() * len * variance * v, y: (a.y + b.y) / 2 + gauss() * len * variance * v, v: v * (0.85 + rng() * 0.3) });
+    }
+    out = next;
+  }
+  return out;
+}
+const GEO=[];function toPath(pts) { GEO.push(pts); const p = new Path2D(); p.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) p.lineTo(pts[i].x, pts[i].y); p.closePath(); return p; }
+function centroid(pts) { let x = 0, y = 0; for (const p of pts) { x += p.x; y += p.y; } return { x: x / pts.length, y: y / pts.length }; }
+function circlePts(cx, cy, r, n, v = 1) { const a = []; for (let i = 0; i < n; i++) { const t = i / n * Math.PI * 2; a.push({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r, v }); } return a; }
+
+function subdivide(pts, maxLen) {
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / maxLen));
+    for (let k = 0; k < n; k++) { const t = k / n; out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, v: a.v + (b.v - a.v) * t }); }
+  }
+  return out;
+}
+function makeWash({ base, color, layers = 45, alpha = 0.04, baseDepth = 2, baseVar = 0.3, layerDepth = 3, layerVar = 0.3, edge = '', maxLen = 70 }) {
+  const b = deform(subdivide(base, maxLen), baseDepth, baseVar);
+  const paths = [];
+  for (let i = 0; i < layers; i++) paths.push(toPath(deform(b, layerDepth, layerVar)));
+  return { kind: 'wash', paths, color, alpha, edge, c: centroid(base) };
+}
+function drawWash(g, w, p) {
+  const n = p * w.paths.length;
+  const s = 0.9 + 0.1 * easeOut(p);
+  g.save();
+  g.translate(w.c.x, w.c.y); g.scale(s, s); g.translate(-w.c.x, -w.c.y);
+  g.fillStyle = w.color;
+  for (let i = 0; i < w.paths.length && i < n; i++) {
+    g.globalAlpha = w.alpha * Math.min(1, n - i);
+    g.fill(w.paths[i]);
+    if (w.edge && i % 9 === 0) { g.strokeStyle = w.edge; g.lineWidth = 1.1; g.globalAlpha *= 0.9; g.stroke(w.paths[i]); }
+  }
+  g.restore();
+}
+
+// ---------- dry brush (飛白) ----------
+function catmull(pts, step) {
+  const P = [pts[0], ...pts, pts[pts.length - 1]], dense = [];
+  for (let i = 1; i < P.length - 2; i++) {
+    const p0 = P[i - 1], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2];
+    for (let k = 0; k < 30; k++) {
+      const t = k / 30, t2 = t * t, t3 = t2 * t;
+      const f = c => 0.5 * (2 * p1[c] + (-p0[c] + p2[c]) * t + (2 * p0[c] - 5 * p1[c] + 4 * p2[c] - p3[c]) * t2 + (-p0[c] + 3 * p1[c] - 3 * p2[c] + p3[c]) * t3);
+      dense.push({ x: f('x'), y: f('y') });
+    }
+  }
+  dense.push(pts[pts.length - 1]);
+  const out = [dense[0]]; let acc = 0;
+  for (let i = 1; i < dense.length; i++) { acc += Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y); if (acc >= step) { out.push(dense[i]); acc = 0; } }
+  return out;
+}
+function makeBrush({ pts, width, color = '#2b2520', bristles = 60, dryStart = 0.45, dry = 0.75, alpha = 0.5, taper = 0.7 }) {
+  const S = catmull(pts.map(([x, y]) => ({ x, y })), 2.5), n = S.length;
+  const nx = new Float32Array(n), ny = new Float32Array(n);
+  for (let j = 0; j < n; j++) {
+    const a = S[Math.max(0, j - 1)], b = S[Math.min(n - 1, j + 1)];
+    const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+    nx[j] = -dy / L; ny[j] = dx / L;
+  }
+  const brs = [];
+  for (let k = 0; k < bristles; k++) {
+    const off = clamp((rng() * 2 - 1) * 0.85 + gauss() * 0.08, -1, 1), ink = rng(), sk = rng() * 5000;
+    const xs = new Float32Array(n), ys = new Float32Array(n), on = new Uint8Array(n);
+    for (let j = 0; j < n; j++) {
+      const s = j / (n - 1);
+      const press = (s < 0.08 ? 0.55 + 0.45 * s / 0.08 : 1) * (s > 0.7 ? 1 - (s - 0.7) / 0.3 * taper : 1);
+      const w = width * press;
+      const jit = (vnoise(sk + j * 0.04) - 0.5) * 0.12;
+      xs[j] = S[j].x + nx[j] * (off + jit) * w * 0.5;
+      ys[j] = S[j].y + ny[j] * (off + jit) * w * 0.5;
+      let th = s < dryStart ? 0.12 : 0.12 + (s - dryStart) / (1 - dryStart) * dry;
+      th += (0.5 - ink) * 0.3 + Math.abs(off) * Math.abs(off) * 0.35;
+      const val = vnoise(sk + j * 0.11) * 0.65 + vnoise(sk * 1.7 + j * 0.45) * 0.35;
+      on[j] = val > th ? 1 : 0;
+    }
+    brs.push({ xs, ys, on, ink });
+  }
+  return { kind: 'brush', brs, n, color, lw: Math.max(0.9, width / bristles * 2.4), alpha };
+}
+function drawBrush(g, b, p) {
+  const m = Math.floor(p * (b.n - 1));
+  if (m < 1) return;
+  g.save();
+  g.strokeStyle = b.color; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const br of b.brs) {
+    g.globalAlpha = b.alpha * (0.45 + 0.55 * br.ink);
+    g.lineWidth = b.lw * (0.7 + 0.6 * br.ink);
+    g.beginPath();
+    let pen = false;
+    for (let j = 0; j <= m; j++) {
+      if (br.on[j]) { if (pen) g.lineTo(br.xs[j], br.ys[j]); else { g.moveTo(br.xs[j], br.ys[j]); pen = true; } }
+      else pen = false;
+    }
+    g.stroke();
+  }
+  g.restore();
+}
+
+// ---------- paper ----------
+function makePaper() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f3ead8'; g.fillRect(0, 0, W, H);
+  const img = g.getImageData(0, 0, W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (rng() - 0.5) * 14; d[i] += n; d[i + 1] += n; d[i + 2] += n * 0.9; }
+  g.putImageData(img, 0, 0);
+  for (let i = 0; i < 2600; i++) {
+    const x = rng() * W, y = rng() * H, len = 15 + rng() * 70, a = rng() * Math.PI * 2, bend = (rng() - 0.5) * 30;
+    g.strokeStyle = rng() < 0.6 ? 'rgba(160,135,100,1)' : 'rgba(255,252,240,1)';
+    g.globalAlpha = 0.04 + rng() * 0.09; g.lineWidth = 0.4 + rng() * 0.8;
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a) * len / 2 + bend, y + Math.sin(a) * len / 2 + bend, x + Math.cos(a) * len, y + Math.sin(a) * len);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  const vg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.75);
+  vg.addColorStop(0, 'rgba(120,90,50,0)'); vg.addColorStop(1, 'rgba(120,90,50,0.16)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  return c;
+}
+function makeGrain() {
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const fx = (i / 4) % W, fy = Math.floor(i / 4 / W);
+    const v = 255 - Math.max(0, (rng() - 0.55)) * 55 - vnoise(fx * 0.9 + fy * 37.1) * 6;
+    d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// ---------- scene ----------
+let ELEMENTS = [], PAPER, GRAIN;
+const CAPTIONS = [
+  [0.3, 4.6, '一張宣紙，先讓水氣慢慢暈開。'],
+  [4.8, 10, '遠山一層層疊上去，每層只有 3% 的顏料。'],
+  [10.2, 15, '夕陽落下，暖色滲進水裡。'],
+  [15.2, 21, '乾筆掃過，墨快乾了，就留下飛白。'],
+  [21.2, 26, '梅花一朵朵開，小舟慢慢靠岸。'],
+  [26.2, 32, '沒有一張 AI 生成圖——每一筆，都是程式算出來的。'],
+];
+function ridge(baseY, amp, step, freq, vRidge = 1, vBottom = 2.6, depthY = 90) {
+  const pts = [], ph = rng() * 100;
+  for (let x = -100; x <= W + 100; x += step) {
+    const h = (Math.sin(x * freq + ph) * 0.5 + 0.5) * 0.6 + vnoise(x * freq * 2.3 + ph) * 0.6;
+    pts.push({ x, y: baseY - h * amp, v: vRidge });
+  }
+  pts.push({ x: W + 100, y: baseY + depthY, v: vBottom });
+  pts.push({ x: W * 0.5, y: baseY + depthY + 20, v: vBottom });
+  pts.push({ x: -100, y: baseY + depthY, v: vBottom });
+  return pts;
+}
+function build() {
+  rng = mulberry32(SEED);
+  PAPER = makePaper(); GRAIN = makeGrain();
+  const E = [];
+  const add = (start, end, obj, ease = easeOut) => E.push({ start, end, obj, ease });
+  // sky mist
+  add(0.3, 4.5, makeWash({ base: [{ x: -60, y: -60, v: 1 }, { x: W + 60, y: -60, v: 1 }, { x: W + 60, y: 380, v: 2.5 }, { x: -60, y: 400, v: 2.5 }], color: '#f0c79c', layers: 36, alpha: 0.016, layerVar: 0.22 }));
+  // mountains far -> near
+  add(2.2, 7.5, makeWash({ base: ridge(370, 120, 70, 0.006, 1, 1.8), color: '#a7b7c9', layers: 46, alpha: 0.03, layerVar: 0.22, edge: '#8da1b6' }));
+  add(4.3, 9.5, makeWash({ base: ridge(440, 140, 60, 0.008, 1, 1.8), color: '#7690aa', layers: 46, alpha: 0.03, layerVar: 0.22, edge: '#5f7891' }));
+  add(6.8, 11.5, makeWash({ base: ridge(515, 120, 55, 0.011, 1.1, 2), color: '#5d7c78', layers: 46, alpha: 0.032, layerVar: 0.22, edge: '#3c5655' }));
+  // sun, wet-in-wet
+  add(9.5, 13.5, makeWash({ base: circlePts(905, 150, 50, 10, 0.5), color: '#e2683c', layers: 42, alpha: 0.045, layerVar: 0.16 }));
+  add(10.6, 14, makeWash({ base: circlePts(898, 144, 30, 8, 0.6), color: '#f6c25a', layers: 30, alpha: 0.025 }));
+  // water
+  add(11.2, 15.2, makeWash({ base: [{ x: -80, y: 545, v: 0.5 }, { x: W + 80, y: 535, v: 0.5 }, { x: W + 80, y: H + 80, v: 1 }, { x: -80, y: H + 80, v: 1 }], color: '#a9c6d2', layers: 40, alpha: 0.03, layerVar: 0.12 }));
+  add(12.4, 15.6, makeWash({ base: [{ x: 820, y: 560, v: 0.4 }, { x: 990, y: 560, v: 0.4 }, { x: 960, y: 690, v: 1.5 }, { x: 850, y: 690, v: 1.5 }], color: '#f0a060', layers: 26, alpha: 0.035, layerVar: 0.25 }));
+  // ripples (light ink dry brush)
+  const rip = [[60, 600, 330], [420, 640, 260], [700, 595, 180], [1010, 625, 210], [200, 680, 300]];
+  rip.forEach(([x, y, l], i) => add(13 + i * 0.45, 14.6 + i * 0.45, makeBrush({ pts: [[x, y], [x + l * 0.5, y - 3], [x + l, y + 1]], width: 7, bristles: 24, alpha: 0.22, color: '#4a5a66', dryStart: 0.2, dry: 0.6 }), easeInOut));
+  // plum branch (dry brush)
+  const INK = '#221d19';
+  add(15.2, 18.6, makeBrush({ pts: [[-30, 120], [110, 160], [250, 145], [370, 205], [480, 195]], width: 30, bristles: 90, alpha: 0.55, color: INK, dryStart: 0.35, dry: 0.85 }), easeInOut);
+  add(17, 19.4, makeBrush({ pts: [[245, 148], [285, 100], [350, 70], [395, 72]], width: 14, bristles: 50, alpha: 0.55, color: INK, dryStart: 0.4 }), easeInOut);
+  add(18, 20.2, makeBrush({ pts: [[372, 205], [405, 255], [455, 290], [500, 300]], width: 12, bristles: 44, alpha: 0.55, color: INK, dryStart: 0.4 }), easeInOut);
+  add(19, 20.8, makeBrush({ pts: [[110, 160], [130, 215], [175, 250]], width: 9, bristles: 32, alpha: 0.5, color: INK }), easeInOut);
+  add(19.6, 21.2, makeBrush({ pts: [[420, 200], [470, 160], [520, 150]], width: 7, bristles: 26, alpha: 0.5, color: INK }), easeInOut);
+  // blossoms
+  const bl = [[395, 72], [352, 70], [300, 96], [500, 300], [455, 290], [520, 150], [470, 160], [175, 250], [135, 214], [480, 195], [250, 145], [410, 250]];
+  bl.forEach(([x, y], i) => {
+    const s = 21.2 + i * 0.32;
+    const r = 9 + rng() * 5;
+    add(s, s + 1.1, makeWash({ base: circlePts(x + (rng() - 0.5) * 8, y + (rng() - 0.5) * 8, r, 5, 0.9), color: i % 3 ? '#d8435a' : '#e9859a', layers: 16, alpha: 0.11, layerVar: 0.2 }));
+    add(s + 0.6, s + 1.2, makeWash({ base: circlePts(x, y, 2.2, 5, 0.5), color: '#3a2a1a', layers: 6, alpha: 0.35 }));
+  });
+  // boat
+  add(22.4, 24, makeBrush({ pts: [[775, 552], [815, 566], [870, 567], [915, 552]], width: 9, bristles: 30, alpha: 0.65, color: INK, dryStart: 0.6 }), easeInOut);
+  add(23.4, 24.4, makeBrush({ pts: [[838, 562], [841, 530], [843, 520]], width: 5, bristles: 16, alpha: 0.65, color: INK }), easeInOut);
+  add(23.8, 24.8, makeWash({ base: circlePts(843, 514, 5, 6, 0.4), color: '#2b2520', layers: 8, alpha: 0.25 }));
+  add(24.2, 25.6, makeBrush({ pts: [[790, 578], [850, 582], [905, 577]], width: 5, bristles: 16, alpha: 0.22, color: '#4a5a66', dryStart: 0.1 }), easeInOut);
+  // seal
+  add(29, 30.2, makeWash({ base: [{ x: 1152, y: 392, v: 0.15 }, { x: 1208, y: 392, v: 0.15 }, { x: 1208, y: 448, v: 0.15 }, { x: 1152, y: 448, v: 0.15 }], color: '#b3261e', layers: 22, alpha: 0.16, layerVar: 0.1, baseVar: 0.08 }));
+  ELEMENTS = E;
+  settledKey = null;
+}
+
+// ---------- render ----------
+const settled = document.createElement('canvas'); settled.width = W; settled.height = H;
+const sg = settled.getContext('2d');
+let settledKey = null;
+function drawEl(g, el, p) { if (el.obj.kind === 'wash') drawWash(g, el.obj, p); else drawBrush(g, el.obj, p); }
+
+function renderAt(t) {
+  // Multiply blending is commutative, so finished elements can be cached in any order.
+  const done = [];
+  ELEMENTS.forEach((el, i) => { if (t >= el.end) done.push(i); });
+  const key = done.join(',');
+  if (key !== settledKey) {
+    sg.globalCompositeOperation = 'source-over'; sg.globalAlpha = 1;
+    sg.fillStyle = '#fff'; sg.fillRect(0, 0, W, H);
+    sg.globalCompositeOperation = 'multiply';
+    if (window.REV) done.reverse(); for (const i of done) drawEl(sg, ELEMENTS[i], 1);
+    settledKey = key;
+  }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.drawImage(PAPER, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.drawImage(settled, 0, 0);
+  for (const el of ELEMENTS) {
+    if (t > el.start && t < el.end) drawEl(ctx, el, el.ease(clamp((t - el.start) / (el.end - el.start), 0, 1)));
+  }
+  // title, vertical calligraphy
+  const title = '溪山晚照';
+  ctx.fillStyle = '#231e1a'; ctx.font = `46px ${KAI}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < title.length; i++) {
+    const a = clamp((t - 26.4 - i * 0.6) / 0.9, 0, 1);
+    if (a > 0) { ctx.globalAlpha = a * 0.9; ctx.fillText(title[i], 1180, 140 + i * 58); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.drawImage(GRAIN, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  // seal glyph
+  const sa = clamp((t - 29.6) / 0.6, 0, 1);
+  if (sa > 0) { ctx.globalAlpha = sa * 0.92; ctx.fillStyle = '#f3ead8'; ctx.font = `38px ${KAI}`; ctx.fillText('算', 1180, 421); }
+  // caption
+  for (const [s, e, txt] of CAPTIONS) {
+    if (t < s || t > e) continue;
+    const a = Math.min(clamp((t - s) / 0.5, 0, 1), clamp((e - t) / 0.5, 0, 1));
+    ctx.globalAlpha = a;
+    ctx.font = `30px ${KAI}`; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(243,234,216,0.95)'; ctx.shadowBlur = 12;
+    ctx.fillStyle = '#2b2520'; ctx.fillText(txt, W / 2, 690);
+    ctx.shadowBlur = 0;
+  }
+  ctx.globalAlpha = 1;
+}
+
+build();
+window.renderAt = renderAt;
+window.LAB={GEO,paper:()=>PAPER,grain:()=>GRAIN,el:()=>ELEMENTS,reset(){settledKey=null},hash1,vnoise,cv,ctx};
+window.DURATION = DURATION;
+window.SEED = SEED;
+
+// ---------- player ----------
+const playBtn = document.getElementById('play'), scrub = document.getElementById('scrub'), timeEl = document.getElementById('time');
+document.getElementById('seedLabel').textContent = `seed ${SEED}`;
+let playing = !RENDER, t0 = performance.now(), cur = parseFloat(qs.get('t') || '0');
+if (qs.get('t')) playing = false;
+function setTime(t) { cur = clamp(t, 0, DURATION); renderAt(cur); scrub.value = cur; timeEl.textContent = `${cur.toFixed(1)} / ${DURATION.toFixed(1)} s`; }
+function loop(now) {
+  if (playing) { setTime(cur + (now - t0) / 1000); if (cur >= DURATION) { playing = false; playBtn.textContent = '重播'; } }
+  t0 = now; requestAnimationFrame(loop);
+}
+playBtn.onclick = () => { if (cur >= DURATION) cur = 0; playing = !playing; playBtn.textContent = playing ? '暫停' : '播放'; };
+scrub.oninput = () => { playing = false; playBtn.textContent = '播放'; setTime(parseFloat(scrub.value)); };
+document.getElementById('reseed').onclick = () => {
+  SEED = Math.floor(Math.random() * 1e9); window.SEED = SEED;
+  document.getElementById('seedLabel').textContent = `seed ${SEED}`;
+  build(); cur = 0; playing = true; playBtn.textContent = '暫停';
+};
+document.getElementById('png').onclick = () => { const a = document.createElement('a'); a.download = `watercolor-${SEED}-${cur.toFixed(1)}s.png`; a.href = cv.toDataURL('image/png'); a.click(); };
+setTime(cur);
+if (!RENDER) requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
