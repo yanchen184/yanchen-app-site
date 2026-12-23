@@ -1,0 +1,332 @@
+{
+ "zones": [
+  {
+   "id": 1,
+   "name": "月影據點",
+   "type": "start"
+  },
+  {
+   "id": 2,
+   "name": "荒草驛道",
+   "type": "zone"
+  },
+  {
+   "id": 3,
+   "name": "斷橋岔口",
+   "type": "zone"
+  },
+  {
+   "id": 4,
+   "name": "枯木林地",
+   "type": "zone"
+  },
+  {
+   "id": 5,
+   "name": "碎石坡道",
+   "type": "zone"
+  },
+  {
+   "id": 6,
+   "name": "鐵門前廳",
+   "type": "zone"
+  },
+  {
+   "id": 7,
+   "name": "哨兵走廊",
+   "type": "zone"
+  },
+  {
+   "id": 8,
+   "name": "地下水道口",
+   "type": "zone"
+  },
+  {
+   "id": 9,
+   "name": "銹蝕閘門區",
+   "type": "zone"
+  },
+  {
+   "id": 10,
+   "name": "熔爐大廳",
+   "type": "zone"
+  },
+  {
+   "id": 11,
+   "name": "王座前庭",
+   "type": "zone"
+  },
+  {
+   "id": 12,
+   "name": "深淵魔王殿",
+   "type": "boss"
+  },
+  {
+   "id": 13,
+   "name": "迷霧沼澤",
+   "type": "zone"
+  },
+  {
+   "id": 14,
+   "name": "沼澤守衛巢穴",
+   "type": "key",
+   "key": "iron"
+  },
+  {
+   "id": 15,
+   "name": "藤蔓捷徑",
+   "type": "zone"
+  },
+  {
+   "id": 16,
+   "name": "蝙蝠洞窟",
+   "type": "zone"
+  },
+  {
+   "id": 17,
+   "name": "水道守護者之室",
+   "type": "key",
+   "key": "flood"
+  },
+  {
+   "id": 18,
+   "name": "排水暗渠",
+   "type": "zone"
+  },
+  {
+   "id": 19,
+   "name": "熔岩裂谷",
+   "type": "zone"
+  },
+  {
+   "id": 20,
+   "name": "熔爐核心",
+   "type": "key",
+   "key": "crown"
+  },
+  {
+   "id": 21,
+   "name": "灰燼迴廊",
+   "type": "zone"
+  },
+  {
+   "id": 22,
+   "name": "獵人營地",
+   "type": "zone"
+  },
+  {
+   "id": 23,
+   "name": "陷阱小徑",
+   "type": "zone"
+  },
+  {
+   "id": 24,
+   "name": "廢棄哨塔",
+   "type": "zone"
+  },
+  {
+   "id": 25,
+   "name": "哨塔寶庫",
+   "type": "treasure"
+  },
+  {
+   "id": 26,
+   "name": "骸骨墓穴",
+   "type": "zone"
+  },
+  {
+   "id": 27,
+   "name": "亡者祕藏",
+   "type": "treasure"
+  },
+  {
+   "id": 28,
+   "name": "蛛網通道",
+   "type": "zone"
+  },
+  {
+   "id": 29,
+   "name": "蛛后寶巢",
+   "type": "treasure"
+  },
+  {
+   "id": 30,
+   "name": "據點後院儲藏室",
+   "type": "treasure"
+  }
+ ],
+ "edges": [
+  {
+   "from": 1,
+   "to": 2,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "kind": "path"
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "kind": "path"
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "kind": "path"
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "kind": "lock",
+   "key": "iron"
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 10,
+   "kind": "lock",
+   "key": "flood"
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "kind": "path"
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "kind": "lock",
+   "key": "crown"
+  },
+  {
+   "from": 3,
+   "to": 13,
+   "kind": "path"
+  },
+  {
+   "from": 13,
+   "to": 14,
+   "kind": "path"
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "kind": "path"
+  },
+  {
+   "from": 15,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 16,
+   "kind": "path"
+  },
+  {
+   "from": 16,
+   "to": 17,
+   "kind": "path"
+  },
+  {
+   "from": 17,
+   "to": 18,
+   "kind": "path"
+  },
+  {
+   "from": 18,
+   "to": 9,
+   "kind": "path"
+  },
+  {
+   "from": 10,
+   "to": 19,
+   "kind": "path"
+  },
+  {
+   "from": 19,
+   "to": 20,
+   "kind": "path"
+  },
+  {
+   "from": 20,
+   "to": 21,
+   "kind": "path"
+  },
+  {
+   "from": 21,
+   "to": 11,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 22,
+   "kind": "path"
+  },
+  {
+   "from": 22,
+   "to": 23,
+   "kind": "path"
+  },
+  {
+   "from": 23,
+   "to": 4,
+   "kind": "path"
+  },
+  {
+   "from": 6,
+   "to": 24,
+   "kind": "path"
+  },
+  {
+   "from": 24,
+   "to": 25,
+   "kind": "path"
+  },
+  {
+   "from": 7,
+   "to": 26,
+   "kind": "path"
+  },
+  {
+   "from": 26,
+   "to": 27,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 28,
+   "kind": "path"
+  },
+  {
+   "from": 28,
+   "to": 29,
+   "kind": "path"
+  },
+  {
+   "from": 1,
+   "to": 30,
+   "kind": "path"
+  },
+  {
+   "from": 11,
+   "to": 1,
+   "kind": "oneway"
+  }
+ ]
+}

@@ -1,0 +1,342 @@
+{
+ "zones": [
+  {
+   "id": 1,
+   "name": "新手營地",
+   "type": "start"
+  },
+  {
+   "id": 2,
+   "name": "荒原岔路",
+   "type": "zone"
+  },
+  {
+   "id": 3,
+   "name": "哥布林哨站",
+   "type": "zone"
+  },
+  {
+   "id": 4,
+   "name": "枯木林",
+   "type": "zone"
+  },
+  {
+   "id": 5,
+   "name": "碎石隘口",
+   "type": "zone"
+  },
+  {
+   "id": 6,
+   "name": "紅鑰匙洞穴",
+   "type": "key",
+   "key": "red"
+  },
+  {
+   "id": 7,
+   "name": "廢棄礦坑入口",
+   "type": "zone"
+  },
+  {
+   "id": 8,
+   "name": "蝙蝠長廊",
+   "type": "zone"
+  },
+  {
+   "id": 9,
+   "name": "礦工遺寶室",
+   "type": "treasure"
+  },
+  {
+   "id": 10,
+   "name": "蜘蛛巢穴",
+   "type": "zone"
+  },
+  {
+   "id": 11,
+   "name": "地下暗河",
+   "type": "zone"
+  },
+  {
+   "id": 12,
+   "name": "石像鬼大廳",
+   "type": "zone"
+  },
+  {
+   "id": 13,
+   "name": "藍鑰匙祭壇",
+   "type": "key",
+   "key": "blue"
+  },
+  {
+   "id": 14,
+   "name": "沼澤邊境",
+   "type": "zone"
+  },
+  {
+   "id": 15,
+   "name": "毒霧濕地",
+   "type": "zone"
+  },
+  {
+   "id": 16,
+   "name": "蛙人村落",
+   "type": "zone"
+  },
+  {
+   "id": 17,
+   "name": "腐木橋",
+   "type": "zone"
+  },
+  {
+   "id": 18,
+   "name": "沉船寶庫",
+   "type": "treasure"
+  },
+  {
+   "id": 19,
+   "name": "巫婆小屋",
+   "type": "zone"
+  },
+  {
+   "id": 20,
+   "name": "金鑰匙神殿",
+   "type": "key",
+   "key": "gold"
+  },
+  {
+   "id": 21,
+   "name": "沼澤守門人",
+   "type": "zone"
+  },
+  {
+   "id": 22,
+   "name": "熔岩前哨",
+   "type": "zone"
+  },
+  {
+   "id": 23,
+   "name": "火山口廣場",
+   "type": "zone"
+  },
+  {
+   "id": 24,
+   "name": "炎魔衛兵營",
+   "type": "zone"
+  },
+  {
+   "id": 25,
+   "name": "黑曜石迴廊",
+   "type": "zone"
+  },
+  {
+   "id": 26,
+   "name": "熔岩寶箱室",
+   "type": "treasure"
+  },
+  {
+   "id": 27,
+   "name": "岩漿巨像",
+   "type": "zone"
+  },
+  {
+   "id": 28,
+   "name": "龍骨寶庫",
+   "type": "treasure"
+  },
+  {
+   "id": 29,
+   "name": "魔王前廳",
+   "type": "zone"
+  },
+  {
+   "id": 30,
+   "name": "深淵魔王王座",
+   "type": "boss"
+  }
+ ],
+ "edges": [
+  {
+   "from": 1,
+   "to": 2,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 4,
+   "kind": "path"
+  },
+  {
+   "from": 3,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 4,
+   "to": 6,
+   "kind": "path"
+  },
+  {
+   "from": 5,
+   "to": 7,
+   "kind": "lock",
+   "key": "red"
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 10,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 11,
+   "kind": "path"
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "kind": "path"
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "kind": "path"
+  },
+  {
+   "from": 12,
+   "to": 13,
+   "kind": "path"
+  },
+  {
+   "from": 13,
+   "to": 7,
+   "kind": "oneway"
+  },
+  {
+   "from": 11,
+   "to": 14,
+   "kind": "lock",
+   "key": "blue"
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "kind": "path"
+  },
+  {
+   "from": 15,
+   "to": 16,
+   "kind": "path"
+  },
+  {
+   "from": 15,
+   "to": 17,
+   "kind": "path"
+  },
+  {
+   "from": 16,
+   "to": 18,
+   "kind": "path"
+  },
+  {
+   "from": 17,
+   "to": 19,
+   "kind": "path"
+  },
+  {
+   "from": 18,
+   "to": 19,
+   "kind": "path"
+  },
+  {
+   "from": 19,
+   "to": 20,
+   "kind": "path"
+  },
+  {
+   "from": 19,
+   "to": 21,
+   "kind": "path"
+  },
+  {
+   "from": 20,
+   "to": 14,
+   "kind": "oneway"
+  },
+  {
+   "from": 21,
+   "to": 22,
+   "kind": "lock",
+   "key": "gold"
+  },
+  {
+   "from": 22,
+   "to": 23,
+   "kind": "path"
+  },
+  {
+   "from": 23,
+   "to": 24,
+   "kind": "path"
+  },
+  {
+   "from": 23,
+   "to": 25,
+   "kind": "path"
+  },
+  {
+   "from": 24,
+   "to": 26,
+   "kind": "path"
+  },
+  {
+   "from": 25,
+   "to": 27,
+   "kind": "path"
+  },
+  {
+   "from": 26,
+   "to": 28,
+   "kind": "path"
+  },
+  {
+   "from": 27,
+   "to": 28,
+   "kind": "path"
+  },
+  {
+   "from": 28,
+   "to": 29,
+   "kind": "path"
+  },
+  {
+   "from": 28,
+   "to": 22,
+   "kind": "oneway"
+  },
+  {
+   "from": 29,
+   "to": 30,
+   "kind": "oneway"
+  }
+ ]
+}

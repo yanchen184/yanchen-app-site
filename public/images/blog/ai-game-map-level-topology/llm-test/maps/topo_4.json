@@ -1,0 +1,320 @@
+{
+ "zones": [
+  {
+   "id": 1,
+   "name": "營地據點",
+   "type": "start"
+  },
+  {
+   "id": 2,
+   "name": "荒原岔路",
+   "type": "zone"
+  },
+  {
+   "id": 3,
+   "name": "枯木林",
+   "type": "zone"
+  },
+  {
+   "id": 4,
+   "name": "腐沼入口",
+   "type": "zone"
+  },
+  {
+   "id": 5,
+   "name": "斷橋",
+   "type": "zone"
+  },
+  {
+   "id": 6,
+   "name": "廢棄礦坑口",
+   "type": "zone"
+  },
+  {
+   "id": 7,
+   "name": "礦坑主道",
+   "type": "zone"
+  },
+  {
+   "id": 8,
+   "name": "地底湖岸",
+   "type": "zone"
+  },
+  {
+   "id": 9,
+   "name": "蛛網洞窟",
+   "type": "zone"
+  },
+  {
+   "id": 10,
+   "name": "鐵門前廳",
+   "type": "zone"
+  },
+  {
+   "id": 11,
+   "name": "古堡外庭",
+   "type": "zone"
+  },
+  {
+   "id": 12,
+   "name": "王座前廊",
+   "type": "zone"
+  },
+  {
+   "id": 13,
+   "name": "毒霧沼澤",
+   "type": "zone"
+  },
+  {
+   "id": 14,
+   "name": "沉沒神殿",
+   "type": "zone"
+  },
+  {
+   "id": 15,
+   "name": "守墓人的小屋",
+   "type": "key",
+   "key": "A"
+  },
+  {
+   "id": 16,
+   "name": "崩塌坑道",
+   "type": "zone"
+  },
+  {
+   "id": 17,
+   "name": "蝙蝠巢穴",
+   "type": "zone"
+  },
+  {
+   "id": 18,
+   "name": "武器庫",
+   "type": "zone"
+  },
+  {
+   "id": 19,
+   "name": "血月迴廊",
+   "type": "zone"
+  },
+  {
+   "id": 20,
+   "name": "鐘塔頂層",
+   "type": "key",
+   "key": "B"
+  },
+  {
+   "id": 21,
+   "name": "獵人營地",
+   "type": "zone"
+  },
+  {
+   "id": 22,
+   "name": "獵人的寶箱",
+   "type": "treasure"
+  },
+  {
+   "id": 23,
+   "name": "殘破風車",
+   "type": "zone"
+  },
+  {
+   "id": 24,
+   "name": "風車地窖寶庫",
+   "type": "treasure"
+  },
+  {
+   "id": 25,
+   "name": "蜘蛛深巢",
+   "type": "zone"
+  },
+  {
+   "id": 26,
+   "name": "絲繭寶藏",
+   "type": "treasure"
+  },
+  {
+   "id": 27,
+   "name": "熔岩壁龕",
+   "type": "treasure"
+  },
+  {
+   "id": 28,
+   "name": "骸骨長階",
+   "type": "zone"
+  },
+  {
+   "id": 29,
+   "name": "騎士陵墓",
+   "type": "treasure"
+  },
+  {
+   "id": 30,
+   "name": "深淵魔王之間",
+   "type": "boss"
+  }
+ ],
+ "edges": [
+  {
+   "from": 1,
+   "to": 2,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "kind": "path"
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "kind": "path"
+  },
+  {
+   "from": 4,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 5,
+   "to": 6,
+   "kind": "path"
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "kind": "path"
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 10,
+   "kind": "path"
+  },
+  {
+   "from": 10,
+   "to": 11,
+   "kind": "lock",
+   "key": "A"
+  },
+  {
+   "from": 11,
+   "to": 12,
+   "kind": "path"
+  },
+  {
+   "from": 12,
+   "to": 30,
+   "kind": "lock",
+   "key": "B"
+  },
+  {
+   "from": 4,
+   "to": 13,
+   "kind": "path"
+  },
+  {
+   "from": 13,
+   "to": 14,
+   "kind": "path"
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "kind": "path"
+  },
+  {
+   "from": 15,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 6,
+   "to": 16,
+   "kind": "path"
+  },
+  {
+   "from": 16,
+   "to": 17,
+   "kind": "path"
+  },
+  {
+   "from": 17,
+   "to": 8,
+   "kind": "path"
+  },
+  {
+   "from": 11,
+   "to": 18,
+   "kind": "path"
+  },
+  {
+   "from": 18,
+   "to": 19,
+   "kind": "path"
+  },
+  {
+   "from": 19,
+   "to": 20,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 21,
+   "kind": "path"
+  },
+  {
+   "from": 21,
+   "to": 22,
+   "kind": "path"
+  },
+  {
+   "from": 5,
+   "to": 23,
+   "kind": "path"
+  },
+  {
+   "from": 23,
+   "to": 24,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 25,
+   "kind": "path"
+  },
+  {
+   "from": 25,
+   "to": 26,
+   "kind": "path"
+  },
+  {
+   "from": 10,
+   "to": 27,
+   "kind": "path"
+  },
+  {
+   "from": 12,
+   "to": 28,
+   "kind": "path"
+  },
+  {
+   "from": 28,
+   "to": 29,
+   "kind": "path"
+  },
+  {
+   "from": 12,
+   "to": 2,
+   "kind": "oneway"
+  }
+ ]
+}

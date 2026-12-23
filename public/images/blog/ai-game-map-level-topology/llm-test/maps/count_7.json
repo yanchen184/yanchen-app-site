@@ -1,0 +1,339 @@
+{
+ "zones": [
+  {
+   "id": 1,
+   "name": "迷霧營地",
+   "type": "start"
+  },
+  {
+   "id": 2,
+   "name": "枯木林道",
+   "type": "zone"
+  },
+  {
+   "id": 3,
+   "name": "史萊姆沼澤",
+   "type": "zone"
+  },
+  {
+   "id": 4,
+   "name": "荒廢哨站",
+   "type": "zone"
+  },
+  {
+   "id": 5,
+   "name": "赤紅祭壇",
+   "type": "key",
+   "key": "red"
+  },
+  {
+   "id": 6,
+   "name": "赤門關口",
+   "type": "zone"
+  },
+  {
+   "id": 7,
+   "name": "骷髏墓園",
+   "type": "zone"
+  },
+  {
+   "id": 8,
+   "name": "亡靈迴廊",
+   "type": "zone"
+  },
+  {
+   "id": 9,
+   "name": "腐骨地窖",
+   "type": "zone"
+  },
+  {
+   "id": 10,
+   "name": "蒼藍聖壇",
+   "type": "key",
+   "key": "blue"
+  },
+  {
+   "id": 11,
+   "name": "盜墓者寶庫",
+   "type": "treasure"
+  },
+  {
+   "id": 12,
+   "name": "蒼藍水門",
+   "type": "zone"
+  },
+  {
+   "id": 13,
+   "name": "蜘蛛巢穴",
+   "type": "zone"
+  },
+  {
+   "id": 14,
+   "name": "毒霧洞窟",
+   "type": "zone"
+  },
+  {
+   "id": 15,
+   "name": "蝙蝠峽谷",
+   "type": "zone"
+  },
+  {
+   "id": 16,
+   "name": "菌菇坑道",
+   "type": "zone"
+  },
+  {
+   "id": 17,
+   "name": "翠綠神殿",
+   "type": "key",
+   "key": "green"
+  },
+  {
+   "id": 18,
+   "name": "水晶礦脈",
+   "type": "treasure"
+  },
+  {
+   "id": 19,
+   "name": "地精市集",
+   "type": "zone"
+  },
+  {
+   "id": 20,
+   "name": "翠門前庭",
+   "type": "zone"
+  },
+  {
+   "id": 21,
+   "name": "熔岩平台",
+   "type": "zone"
+  },
+  {
+   "id": 22,
+   "name": "火焰鍛造場",
+   "type": "zone"
+  },
+  {
+   "id": 23,
+   "name": "炎魔迴廊",
+   "type": "zone"
+  },
+  {
+   "id": 24,
+   "name": "黑曜石橋",
+   "type": "zone"
+  },
+  {
+   "id": 25,
+   "name": "龍骨寶窟",
+   "type": "treasure"
+  },
+  {
+   "id": 26,
+   "name": "金色王印室",
+   "type": "key",
+   "key": "yellow"
+  },
+  {
+   "id": 27,
+   "name": "王城外庭",
+   "type": "zone"
+  },
+  {
+   "id": 28,
+   "name": "近衛軍營",
+   "type": "zone"
+  },
+  {
+   "id": 29,
+   "name": "王座前廳",
+   "type": "zone"
+  },
+  {
+   "id": 30,
+   "name": "魔王王座",
+   "type": "boss"
+  }
+ ],
+ "edges": [
+  {
+   "from": 1,
+   "to": 2,
+   "kind": "path"
+  },
+  {
+   "from": 2,
+   "to": 3,
+   "kind": "path"
+  },
+  {
+   "from": 3,
+   "to": 4,
+   "kind": "path"
+  },
+  {
+   "from": 3,
+   "to": 5,
+   "kind": "path"
+  },
+  {
+   "from": 4,
+   "to": 6,
+   "kind": "lock",
+   "key": "red"
+  },
+  {
+   "from": 6,
+   "to": 7,
+   "kind": "path"
+  },
+  {
+   "from": 7,
+   "to": 8,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 9,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 6,
+   "kind": "path"
+  },
+  {
+   "from": 8,
+   "to": 10,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 11,
+   "kind": "path"
+  },
+  {
+   "from": 9,
+   "to": 2,
+   "kind": "oneway"
+  },
+  {
+   "from": 8,
+   "to": 12,
+   "kind": "lock",
+   "key": "blue"
+  },
+  {
+   "from": 12,
+   "to": 13,
+   "kind": "path"
+  },
+  {
+   "from": 13,
+   "to": 14,
+   "kind": "path"
+  },
+  {
+   "from": 14,
+   "to": 15,
+   "kind": "path"
+  },
+  {
+   "from": 15,
+   "to": 12,
+   "kind": "path"
+  },
+  {
+   "from": 13,
+   "to": 16,
+   "kind": "path"
+  },
+  {
+   "from": 16,
+   "to": 17,
+   "kind": "path"
+  },
+  {
+   "from": 16,
+   "to": 19,
+   "kind": "path"
+  },
+  {
+   "from": 14,
+   "to": 18,
+   "kind": "path"
+  },
+  {
+   "from": 19,
+   "to": 15,
+   "kind": "oneway"
+  },
+  {
+   "from": 15,
+   "to": 20,
+   "kind": "lock",
+   "key": "green"
+  },
+  {
+   "from": 20,
+   "to": 21,
+   "kind": "path"
+  },
+  {
+   "from": 21,
+   "to": 22,
+   "kind": "path"
+  },
+  {
+   "from": 22,
+   "to": 23,
+   "kind": "path"
+  },
+  {
+   "from": 23,
+   "to": 24,
+   "kind": "path"
+  },
+  {
+   "from": 21,
+   "to": 25,
+   "kind": "path"
+  },
+  {
+   "from": 22,
+   "to": 26,
+   "kind": "path"
+  },
+  {
+   "from": 24,
+   "to": 20,
+   "kind": "oneway"
+  },
+  {
+   "from": 24,
+   "to": 27,
+   "kind": "lock",
+   "key": "yellow"
+  },
+  {
+   "from": 27,
+   "to": 28,
+   "kind": "path"
+  },
+  {
+   "from": 28,
+   "to": 29,
+   "kind": "path"
+  },
+  {
+   "from": 27,
+   "to": 29,
+   "kind": "path"
+  },
+  {
+   "from": 29,
+   "to": 30,
+   "kind": "path"
+  }
+ ]
+}
