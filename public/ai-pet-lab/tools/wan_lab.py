@@ -9,7 +9,8 @@ Each line of jobs.jsonl is one job:
    "seed": 1, "frames": 49, "width": 480, "height": 832, "steps": 20, "out": "path.mp4",
    "weight_dtype": "fp8_e4m3fn",   # optional, 5B only; casts the UNET to fp8 at load time
    "unet": "wan2.2_ti2v_5B_fp8_e4m3fn.safetensors",   # optional, 5B only; default wan2.2_ti2v_5B_fp16.safetensors
-   "tiled_decode": true}   # optional; VAEDecodeTiled instead of VAEDecode
+   "tiled_decode": true,   # optional, 5B only; VAEDecodeTiled instead of VAEDecode
+   "cached_text": true}   # optional; CachedTextEncode from comfyui_readonly_mmap instead of CLIPLoader + CLIPTextEncode
 
 Jobs whose "out" file already exists are skipped, so the batch can be resumed.
 GPU power is sampled with nvidia-smi every second while a job runs; energy_wh is the integral.
@@ -25,6 +26,7 @@ import uuid
 from pathlib import Path
 
 SERVER = "http://127.0.0.1:8188"
+SERVER_SILENCE_LIMIT_S = 180
 COMFY_DIR = Path(r"C:\Users\user\Documents\ComfyUI")
 
 NEGATIVE = (
@@ -123,6 +125,16 @@ def wf_14b(job, image_name, end_name):
     return wf
 
 
+def use_cached_text(wf):
+    """Replace every CLIPLoader + CLIPTextEncode pair with one CachedTextEncode node."""
+    loaders = {k: n for k, n in wf.items() if n["class_type"] == "CLIPLoader"}
+    cached = {k: {"class_type": "CachedTextEncode",
+                  "inputs": {"text": n["inputs"]["text"], "type": loaders[n["inputs"]["clip"][0]]["inputs"]["type"],
+                             "clip_name": loaders[n["inputs"]["clip"][0]]["inputs"]["clip_name"]}}
+              for k, n in wf.items() if n["class_type"] == "CLIPTextEncode"}
+    return {k: cached.get(k, n) for k, n in wf.items() if k not in loaders}
+
+
 def http(path, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     req = urllib.request.Request(SERVER + path, data=data, headers={"Content-Type": "application/json"})
@@ -172,12 +184,21 @@ def run_job(job):
         wf = wf_14b(job, image_name, end_name)
     else:
         wf = wf_5b(job, image_name)
+    if job.get("cached_text"):
+        wf = use_cached_text(wf)
     prompt_id = http("/prompt", {"prompt": wf, "client_id": str(uuid.uuid4())})["prompt_id"]
     meter = PowerMeter()
     meter.start()
     t0 = time.time()
+    last_reply = t0
     while True:
-        hist = http(f"/history/{prompt_id}")
+        try:
+            hist = http(f"/history/{prompt_id}")
+            last_reply = time.time()
+        except (TimeoutError, OSError):
+            if time.time() - last_reply > SERVER_SILENCE_LIMIT_S:
+                raise
+            hist = {}
         if prompt_id in hist:
             entry = hist[prompt_id]
             break
