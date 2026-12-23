@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>剪紙 · Paper-cut</title>
+<style>
+  body{
+    /* 黃昏調色盤 */
+    --sky1:#fde2b8; --sky2:#f4a582;
+    --sun:#fff4dc; --ring:#ffd9a0; --ring2:#ffe9c7;
+    --cloud:#fff1e0;
+    --m1:#f2a593; --m2:#dd7f7f; --m3:#b95f75; --m4:#8a4466;
+    --hill:#6b3358; --tree:#4a2140; --window:#6b3358;
+    --w1:#6fb7b9; --w2:#4a95a3; --w3:#2f6f86; --w4:#1f4c66;
+    --boat:#f7efe2; --sail:#e8574e; --sail2:#f6c36a;
+    --bird:#5e2d4f; --frame:#f3e9d8;
+    --stars:0; --snow:0; --crater:0;
+    --hint:#5e2d4f;
+    margin:0; height:100vh; overflow:hidden; background:var(--frame);
+    cursor:pointer; user-select:none;
+    font-family:"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+    transition:background 1.6s ease;
+  }
+  body.night{
+    --sky1:#16213f; --sky2:#3d4f7d;
+    --sun:#f6f0d6; --ring:#c9cbd8; --ring2:#8e98b8;
+    --cloud:#56638f;
+    --m1:#4b5d8f; --m2:#384a78; --m3:#283862; --m4:#1d2a50;
+    --hill:#16213f; --tree:#0c1329; --window:#ffd36b;
+    --w1:#3a6e8f; --w2:#2a5677; --w3:#1c3f5e; --w4:#102a45;
+    --boat:#e9e2cf; --sail:#d9a441; --sail2:#c45a4a;
+    --bird:#0c1329; --frame:#2a2440;
+    --stars:1; --snow:1; --crater:1;
+    --hint:#e9e2cf;
+  }
+  svg{width:100vw;height:100vh;display:block}
+  svg path, svg circle, svg rect{transition:fill 1.6s ease}
+  stop{transition:stop-color 1.6s ease}
+  .paper{stroke:rgba(255,255,255,.22);stroke-width:1.4;stroke-linejoin:round}
+  .rise{animation:rise 1.9s cubic-bezier(.16,1,.3,1) both}
+  @keyframes rise{
+    from{transform:translateY(520px);opacity:0}
+    30%{opacity:1}
+    to{transform:translateY(0);opacity:1}
+  }
+  .fade{transition:opacity 1.6s ease}
+  .star{animation:tw 3s ease-in-out infinite}
+  @keyframes tw{50%{opacity:.25}}
+  #hint{
+    position:fixed;left:50%;bottom:52px;transform:translateX(-50%);
+    color:var(--hint);font-size:14px;letter-spacing:.25em;opacity:0;
+    animation:hint 1.5s 2.6s ease forwards;transition:color 1.6s;
+    pointer-events:none;white-space:nowrap;
+  }
+  @keyframes hint{to{opacity:.75}}
+</style>
+</head>
+<body>
+
+<svg id="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--sky1)"/>
+      <stop offset="1" style="stop-color:var(--sky2)"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-30%" width="140%" height="170%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#1e0a18" flood-opacity=".38"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope=".9"/></feComponentTransfer>
+    </filter>
+    <filter id="fiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .06" numOctaves="2" seed="7"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <radialGradient id="vignette" cx=".5" cy=".5" r=".75">
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".35"/>
+    </radialGradient>
+  </defs>
+
+  <rect x="-200" y="-200" width="2000" height="1300" fill="url(#skyGrad)"/>
+  <g id="root"></g>
+
+  <!-- 紙張紋理 -->
+  <rect width="1600" height="900" filter="url(#grain)" opacity=".16" style="mix-blend-mode:multiply" pointer-events="none"/>
+  <rect width="1600" height="900" filter="url(#fiber)" opacity=".08" style="mix-blend-mode:multiply" pointer-events="none"/>
+  <rect width="1600" height="900" fill="url(#vignette)" pointer-events="none"/>
+  <g id="frameLayer"></g>
+</svg>
+
+<div id="hint">點擊切換 黃昏 ／ 夜晚 · 移動滑鼠看看紙的層次</div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const W = 1600, H = 900;
+const root = document.getElementById('root');
+
+function el(tag, attrs = {}, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function rng(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+const layers = [];
+function layer(depth, delay, shadow = true){
+  const outer = el('g', {}, root);
+  const inner = el('g', {class:'rise'}, outer);
+  inner.style.animationDelay = delay + 's';
+  if (shadow) inner.setAttribute('filter', 'url(#shadow)');
+  layers.push({outer, depth});
+  return inner;
+}
+
+/* ---------- 星星 ---------- */
+const starLayer = layer(0.03, 0.1, false);
+starLayer.classList.add('fade');
+starLayer.style.opacity = 'var(--stars)';
+{
+  const r = rng(11);
+  for (let i = 0; i < 70; i++){
+    const x = r() * W, y = r() * 430, s = 2 + r() * 5;
+    const d = `M0,${-s} L${s*.28},${-s*.28} L${s},0 L${s*.28},${s*.28} L0,${s} L${-s*.28},${s*.28} L${-s},0 L${-s*.28},${-s*.28}Z`;
+    const p = el('path', {d, transform:`translate(${x} ${y})`, fill:'#fff8e0', class:'star'}, starLayer);
+    p.style.animationDelay = (r() * 3) + 's';
+    p.style.animationDuration = (2 + r() * 3) + 's';
+  }
+}
+
+/* ---------- 太陽 / 月亮 ---------- */
+const sunLayer = layer(0.06, 0.25);
+const SX = 1080, SY = 300;
+el('circle', {cx:SX, cy:SY, r:175, class:'paper', style:'fill:var(--ring2)', opacity:.55}, sunLayer);
+el('circle', {cx:SX, cy:SY, r:135, class:'paper', style:'fill:var(--ring)'}, sunLayer);
+el('circle', {cx:SX, cy:SY, r:98,  class:'paper', style:'fill:var(--sun)'}, sunLayer);
+const craters = el('g', {class:'fade'}, sunLayer);
+craters.style.opacity = 'var(--crater)';
+[[-30,-20,18],[28,12,12],[-8,38,9],[40,-34,7],[-44,18,6]].forEach(([dx,dy,r]) =>
+  el('circle', {cx:SX+dx, cy:SY+dy, r, fill:'#d8d3bd'}, craters));
+
+/* ---------- 雲 ---------- */
+const cloudLayer = layer(0.12, 0.45);
+const clouds = [];
+function makeCloud(x, y, s, speed){
+  const g = el('g', {}, cloudLayer);
+  const parts = [[0,0,40],[45,-22,52],[98,-8,42],[138,6,30],[-36,10,28]];
+  parts.forEach(([cx,cy,r]) => el('circle', {cx:cx*s, cy:cy*s, r:r*s, style:'fill:var(--cloud)'}, g));
+  el('rect', {x:-60*s, y:6*s, width:226*s, height:32*s, rx:16*s, style:'fill:var(--cloud)'}, g);
+  clouds.push({g, x, y, speed});
+}
+makeCloud(180, 170, 1, 9);
+makeCloud(760, 120, .7, 6);
+makeCloud(1320, 210, .85, 11);
+makeCloud(-200, 300, .55, 14);
+
+/* ---------- 山 ---------- */
+function ridge(base, amp, seed, peaks){
+  const r = rng(seed), pts = [], n = peaks * 2;
+  for (let i = 0; i <= n; i++){
+    const x = -150 + (W + 300) * i / n + (r() - .5) * 60;
+    const y = i % 2 ? base - amp * (0.55 + r() * 0.55) : base - amp * r() * 0.25;
+    pts.push([x, y]);
+  }
+  let d = `M-150,${H+60} L${pts[0][0]},${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++){
+    const [x0,y0] = pts[i], [x1,y1] = pts[i+1];
+    d += ` Q${x0},${y0} ${(x0+x1)/2},${(y0+y1)/2}`;
+  }
+  const last = pts[pts.length - 1];
+  d += ` L${last[0]},${last[1]} L${W+150},${H+60} Z`;
+  return d;
+}
+[
+  {base:470, amp:200, seed:3,  peaks:5, c:'--m1', depth:.18, delay:.6},
+  {base:530, amp:160, seed:8,  peaks:6, c:'--m2', depth:.25, delay:.75},
+  {base:585, amp:130, seed:21, peaks:7, c:'--m3', depth:.32, delay:.9},
+  {base:635, amp:95,  seed:5,  peaks:8, c:'--m4', depth:.40, delay:1.05},
+].forEach(m => {
+  const g = layer(m.depth, m.delay);
+  el('path', {d:ridge(m.base, m.amp, m.seed, m.peaks), class:'paper', style:`fill:var(${m.c})`}, g);
+});
+
+/* ---------- 飛鳥 ---------- */
+const birdLayer = layer(0.3, 1.6);
+const birds = [];
+for (let i = 0; i < 6; i++){
+  const p = el('path', {style:'fill:var(--bird)'}, birdLayer);
+  birds.push({p, ox:(i % 3) * 38 + (i > 2 ? 20 : 0), oy:(i % 3) * 16 + (i > 2 ? 28 : 0), s:.7 + (i % 3) * .15, ph:i * 1.3});
+}
+let birdX = -200;
+
+/* ---------- 前景小丘、松樹、寶塔 ---------- */
+const hillY = x => Math.min(540 + 0.0007 * (x - 250) ** 2, 610 + 0.0011 * (x - 1380) ** 2);
+const hillLayer = layer(0.48, 1.2);
+{
+  let d = `M-150,${H+60}`;
+  for (let x = -150; x <= W + 150; x += 20) d += ` L${x},${hillY(x)}`;
+  d += ` L${W+150},${H+60}Z`;
+  el('path', {d, class:'paper', style:'fill:var(--hill)'}, hillLayer);
+
+  const pine = 'M0,-90 L18,-55 L10,-55 L26,-28 L14,-28 L32,0 L4,0 L4,10 L-4,10 L-4,0 L-32,0 L-14,-28 L-26,-28 L-10,-55 L-18,-55Z';
+  [[80,.8],[140,1],[195,.65],[340,.75],[400,1.05],[465,.8],[540,.9],[1290,.7],[1335,.95],[1445,.8],[1490,.6]]
+    .forEach(([x,s]) => el('path', {d:pine, class:'paper', style:'fill:var(--tree)',
+      transform:`translate(${x} ${hillY(x)+10}) scale(${s})`}, hillLayer));
+
+  const pg = el('g', {transform:`translate(268 ${hillY(268)+6}) scale(.85)`}, hillLayer);
+  const pagoda = 'M-30,0 L-30,-40 L-48,-40 L-28,-56 L-22,-56 L-22,-86 L-38,-86 L-20,-100 L-15,-100 L-15,-124 L-28,-124 L-2,-150 L-2,-172 L2,-172 L2,-150 L28,-124 L15,-124 L15,-100 L20,-100 L38,-86 L22,-86 L22,-56 L28,-56 L48,-40 L30,-40 L30,0Z';
+  el('path', {d:pagoda, class:'paper', style:'fill:var(--tree)'}, pg);
+  el('rect', {x:-8, y:-32, width:16, height:22, rx:8, style:'fill:var(--window)'}, pg);
+  el('rect', {x:-6, y:-80, width:12, height:16, rx:6, style:'fill:var(--window)'}, pg);
+}
+
+/* ---------- 海浪與小船 ---------- */
+const sea = [
+  {base:690, A:10, k:.0060, s: .9, ph:0,   c:'--w1', depth:.55, delay:1.35},
+  {base:732, A:13, k:.0045, s:-.7, ph:1.3, c:'--w2', depth:.65, delay:1.5},
+  {base:782, A:16, k:.0038, s:1.1, ph:2.1, c:'--w3', depth:.78, delay:1.65},
+  {base:842, A:20, k:.0030, s:-.8, ph:.4,  c:'--w4', depth:.92, delay:1.8},
+];
+let boatG;
+sea.forEach((w, i) => {
+  const g = layer(w.depth, w.delay);
+  w.path = el('path', {class:'paper', style:`fill:var(${w.c})`}, g);
+  if (i === 0){
+    const bl = layer(.6, 1.45);
+    boatG = el('g', {}, bl);
+    el('rect', {x:-2.5, y:-118, width:5, height:112, style:'fill:var(--tree)'}, boatG);
+    el('path', {d:'M4,-112 L4,-14 L62,-14Z', class:'paper', style:'fill:var(--sail)'}, boatG);
+    el('path', {d:'M-4,-86 L-4,-14 L-46,-14Z', class:'paper', style:'fill:var(--sail2)'}, boatG);
+    el('path', {d:'M-72,-8 L72,-8 L50,20 L-50,20Z', class:'paper', style:'fill:var(--boat)'}, boatG);
+  }
+});
+
+/* ---------- 紙雪 ---------- */
+const snowLayer = layer(1.0, 0, false);
+snowLayer.classList.add('fade');
+snowLayer.style.opacity = 'var(--snow)';
+const flakes = [];
+{
+  const r = rng(99);
+  for (let i = 0; i < 70; i++){
+    const size = 2 + r() * 4.5;
+    const c = el('circle', {r:size, fill:'#fffaf0', opacity:.6 + r() * .4}, snowLayer);
+    flakes.push({c, x:r() * W, y:r() * H, v:20 + size * 9, ph:r() * 6.28});
+  }
+}
+
+/* ---------- 剪紙外框（扇貝邊） ---------- */
+{
+  const fl = document.getElementById('frameLayer');
+  const x0 = 34, y0 = 34, x1 = W - 34, y1 = H - 34;
+  let d = `M0,0 H${W} V${H} H0Z M${x0},${y0}`;
+  const edge = (ax, ay, bx, by) => {
+    const len = Math.hypot(bx - ax, by - ay), n = Math.round(len / 26);
+    const r = len / n / 2;
+    for (let i = 1; i <= n; i++){
+      d += ` A${r},${r} 0 0 0 ${ax + (bx - ax) * i / n},${ay + (by - ay) * i / n}`;
+    }
+  };
+  edge(x0, y0, x1, y0); edge(x1, y0, x1, y1); edge(x1, y1, x0, y1); edge(x0, y1, x0, y0);
+  d += 'Z';
+  el('path', {d, 'fill-rule':'evenodd', filter:'url(#shadow)', style:'fill:var(--frame)'}, fl);
+}
+
+/* ---------- 互動 ---------- */
+let tx = 0, ty = 0, mx = 0, my = 0, lastMove = -10;
+window.addEventListener('mousemove', e => {
+  tx = (e.clientX / innerWidth) * 2 - 1;
+  ty = (e.clientY / innerHeight) * 2 - 1;
+  lastMove = t;
+});
+const toggle = () => document.body.classList.toggle('night');
+window.addEventListener('click', toggle);
+window.addEventListener('keydown', e => { if (e.code === 'Space'){ e.preventDefault(); toggle(); } });
+
+/* ---------- 動畫迴圈 ---------- */
+const wy = (w, x) => w.base + w.A * Math.sin(x * w.k + t * w.s + w.ph)
+                    + w.A * .45 * Math.sin(x * w.k * 2.3 - t * w.s * 1.4 + w.ph * 2);
+let t = 0, last = performance.now();
+
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now; t += dt;
+
+  // 視差（閒置時自動輕晃）
+  let gx = tx, gy = ty;
+  if (t - lastMove > 3){ gx = Math.sin(t * .25) * .45; gy = Math.sin(t * .17) * .2; }
+  mx += (gx - mx) * .04; my += (gy - my) * .04;
+  for (const L of layers){
+    L.outer.setAttribute('transform', `translate(${(-mx * 45 * L.depth).toFixed(2)} ${(-my * 22 * L.depth).toFixed(2)})`);
+  }
+
+  // 海浪
+  for (const w of sea){
+    let d = `M-160,${H+60}`;
+    for (let x = -160; x <= W + 160; x += 24) d += ` L${x},${wy(w, x).toFixed(1)}`;
+    d += ` L${W+160},${H+60}Z`;
+    w.path.setAttribute('d', d);
+  }
+
+  // 小船
+  const bx = 840 + 240 * Math.sin(t * .07);
+  const by = wy(sea[0], bx) + 4;
+  const ang = Math.atan2(wy(sea[0], bx + 30) - wy(sea[0], bx - 30), 60) * 180 / Math.PI;
+  boatG.setAttribute('transform', `translate(${bx.toFixed(1)} ${by.toFixed(1)}) rotate(${ang.toFixed(2)})`);
+
+  // 雲
+  for (const c of clouds){
+    c.x += c.speed * dt;
+    if (c.x > W + 250) c.x = -350;
+    c.g.setAttribute('transform', `translate(${c.x.toFixed(1)} ${c.y})`);
+  }
+
+  // 飛鳥
+  birdX += 55 * dt;
+  if (birdX > W + 300) birdX = -300;
+  const by0 = 230 + Math.sin(t * .6) * 20;
+  for (const b of birds){
+    const f = Math.sin(t * 7 + b.ph) * 9 * b.s, s = 14 * b.s;
+    const x = birdX - b.ox, y = by0 + b.oy;
+    b.p.setAttribute('d',
+      `M${x - s},${y - f} Q${x - s * .45},${y - 4 - f * .3} ${x},${y + 3} Q${x + s * .45},${y - 4 - f * .3} ${x + s},${y - f} Q${x + s * .4},${y - f * .2 + 2} ${x},${y + 6} Q${x - s * .4},${y - f * .2 + 2} ${x - s},${y - f}Z`);
+  }
+
+  // 紙雪
+  for (const f of flakes){
+    f.y += f.v * dt;
+    if (f.y > H + 10){ f.y = -10; f.x = Math.random() * W; }
+    f.c.setAttribute('cx', (f.x + Math.sin(t * .8 + f.ph) * 18).toFixed(1));
+    f.c.setAttribute('cy', f.y.toFixed(1));
+  }
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

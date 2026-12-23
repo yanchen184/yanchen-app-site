@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Pixel Art · 雪夜奔跑</title>
+<style>
+  html,body{margin:0;height:100%;background:#07061a;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;cursor:pointer}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+// ===== 基本設定 =====
+const W = 192, H = 108, Gy = 92;           // 低解析度畫布，Gy = 地面高度
+const c = document.getElementById('c');
+const ctx = c.getContext('2d');
+c.width = W; c.height = H;
+ctx.imageSmoothingEnabled = false;
+
+function resize(){
+  const s = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
+  c.style.width = W * s + 'px';
+  c.style.height = H * s + 'px';
+}
+addEventListener('resize', resize); resize();
+
+const px1 = (x, y, col) => { ctx.fillStyle = col; ctx.fillRect(x | 0, y | 0, 1, 1); };
+
+// ===== 雜湊 / 雜訊 =====
+function hash(i){
+  let h = Math.imul((i | 0) ^ 0x9e3779b9, 0x85ebca6b);
+  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967296;
+}
+function noise(x, scale, seed){
+  const xi = Math.floor(x / scale), f = x / scale - xi;
+  const a = hash(xi + seed * 7919), b = hash(xi + 1 + seed * 7919);
+  const t = f * f * (3 - 2 * f);
+  return a + (b - a) * t;
+}
+
+// ===== 天空（預先繪製：抖色漸層 + 月亮）=====
+const sky = document.createElement('canvas'); sky.width = W; sky.height = H;
+const sx = sky.getContext('2d');
+const bands = ['#0a0a24', '#141640', '#221f5a', '#3a2c70', '#5a3a7e', '#7a4a86'];
+const bayer = [[0, 2], [3, 1]];
+for (let y = 0; y < Gy; y++){
+  const bi = Math.min(bands.length - 1, Math.floor(y / 16)), ly = y % 16;
+  for (let x = 0; x < W; x++){
+    let col = bands[bi];
+    if (ly >= 12 && bi + 1 < bands.length){
+      const lvl = (ly - 11) / 5, th = (bayer[y & 1][x & 1] + 0.5) / 4;
+      if (th < lvl) col = bands[bi + 1];
+    }
+    sx.fillStyle = col; sx.fillRect(x, y, 1, 1);
+  }
+}
+// 月亮 + 光暈
+const MX = 152, MY = 20, MR = 8;
+for (let y = -16; y <= 16; y++) for (let x = -16; x <= 16; x++){
+  const d = Math.hypot(x, y);
+  let col = null;
+  if (d <= MR){
+    col = '#f6f0c8';
+    if (x + y > 6) col = '#d9cf9c';                       // 陰影
+    if (Math.hypot(x + 3, y + 2) < 2 || Math.hypot(x - 2, y - 3) < 1.5 || Math.hypot(x - 1, y + 4) < 1.2) col = '#cfc58e';
+  } else if (d <= 11 && (x + y) % 2 === 0) col = '#4b3f8a';
+  else if (d <= 14 && (x % 2 === 0) && (y % 2 === 0)) col = '#33296e';
+  if (col){ sx.fillStyle = col; sx.fillRect(MX + x, MY + y, 1, 1); }
+}
+
+// 星星
+const stars = [];
+while (stars.length < 70){
+  const x = Math.floor(Math.random() * W), y = Math.floor(Math.random() * 60);
+  if (Math.hypot(x - MX, y - MY) < 16) continue;
+  stars.push({ x, y, ph: Math.random() * 6.28, sp: 0.02 + Math.random() * 0.06, big: Math.random() < 0.12 });
+}
+
+// ===== 精靈圖 =====
+const PAL = { k:'#1b1b2f', s:'#f4c39a', r:'#d63a3a', w:'#f4f4f4', b:'#3456a8', y:'#ffd23f',
+              g:'#3fa34d', G:'#9aa0b0', d:'#5d6273', o:'#ff8c1a', n:'#6b3e26' };
+const OUTLINE = '#0d0b1e';
+
+function makeSprite(rows, pal, outline){
+  const h = rows.length, w = rows[0].length;
+  const cv = document.createElement('canvas'); cv.width = w + 2; cv.height = h + 2;
+  const g = cv.getContext('2d');
+  const filled = (x, y) => y >= 0 && y < h && x >= 0 && x < w && rows[y][x] !== '.';
+  if (outline){
+    g.fillStyle = outline;
+    for (let y = -1; y <= h; y++) for (let x = -1; x <= w; x++){
+      if (filled(x, y)) continue;
+      if (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1)) g.fillRect(x + 1, y + 1, 1, 1);
+    }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const ch = rows[y][x]; if (ch === '.') continue;
+    g.fillStyle = pal[ch]; g.fillRect(x + 1, y + 1, 1, 1);
+  }
+  return cv;
+}
+
+const HEAD = ["...rrr....", ".wrrrrr...", "..wwwwww..", "..ssssks..", "..ssssss..", "...ssss..."];
+const ARM_A = ".srrrrrrs.", ARM_B = "..srrrrs..";
+const LEGS = [
+  ["..bb.bb...", ".bb...bb..", "nn.....nn."],
+  ["...bbb....", "...bbb....", "...nnn...."],
+  ["...bb.bb..", "..bb...bb.", ".nn.....nn"],
+  ["....bbb...", "....bbb...", "....nnn..."],
+];
+const LEGS_JUMP = ["..bbbbb...", ".bb...bb..", ".nn....nn."];
+const body = arm => ["..rrrrrr..", arm, "..kkykkk.."];
+
+const runFrames = LEGS.map((l, i) => makeSprite([...HEAD, ...body(i % 2 ? ARM_B : ARM_A), ...l], PAL, OUTLINE));
+const jumpFrame = makeSprite([...HEAD, ...body(ARM_A), ...LEGS_JUMP], PAL, OUTLINE);
+
+const rockSpr = makeSprite(["..www...", ".GGGGd..", "GGGGddd.", "GGGddddd", "dddddddd"], PAL, OUTLINE);
+const snowmanSpr = makeSprite(["..kkk..", "..kkk..", ".kkkkk.", ".wwwww.", ".wkwkw.", ".wwoww.",
+  "..www..", ".rrrrr.", "wwwkwww", "wwwwwww", "wwwkwww", ".wwwww."], PAL, OUTLINE);
+const GIFT = ["..y.y..", "rrryrrr", "rrryrrr", "yyyyyyy", "rrryrrr", "rrryrrr", "rrryrrr"];
+const giftRed = makeSprite(GIFT, PAL, OUTLINE);
+const giftGreen = makeSprite(GIFT, { ...PAL, r: '#3fa34d' }, OUTLINE);
+
+// ===== 數字字型 3x5 =====
+const FONT = ["111101101101111","010110010010111","111001111100111","111001111001111","101101111001001",
+              "111100111001111","111100111101111","111001001001001","111101111101111","111101111001111"];
+function drawNum(n, x, y, col){
+  for (const ch of String(n)){
+    const bits = FONT[+ch];
+    ctx.fillStyle = col;
+    for (let i = 0; i < 15; i++) if (bits[i] === '1') ctx.fillRect(x + i % 3, y + Math.floor(i / 3), 1, 1);
+    x += 4;
+  }
+}
+
+// ===== 遊戲狀態 =====
+const SPEED = 1.3, GRAV = 0.18, JUMP_V = -3.2;
+const PX = 40, GROUND_PY = Gy - 11;
+let cam = 0, t = 0, py = GROUND_PY, vy = 0, onG = true, score = 0;
+let items = [], nextSpawn = 160, particles = [], shoot = null;
+
+const flakes = Array.from({ length: 150 }, () => {
+  const layer = Math.random() < 0.6 ? 0 : 1;
+  return { x: Math.random() * W, y: Math.random() * H, layer,
+           v: layer ? 0.4 + Math.random() * 0.35 : 0.15 + Math.random() * 0.15,
+           big: layer && Math.random() < 0.25, ph: Math.random() * 6.28 };
+});
+
+function jump(){ if (onG){ vy = JUMP_V; onG = false; } }
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp'){ e.preventDefault(); jump(); } });
+c.addEventListener('pointerdown', jump);
+
+function burst(x, y, cols, n, power){
+  for (let i = 0; i < n; i++){
+    const a = Math.random() * Math.PI * 2, s = Math.random() * power;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.6, life: 25 + Math.random() * 20,
+                     col: cols[i % cols.length] });
+  }
+}
+
+// ===== 更新 =====
+function step(){
+  t++; cam += SPEED;
+
+  // 生成物件
+  while (nextSpawn < cam + W + 20){
+    const r = Math.random();
+    const type = r < 0.35 ? 'rock' : r < 0.6 ? 'snowman' : 'gift';
+    items.push({ type, wx: nextSpawn, gy: Gy - 38 + Math.random() * 8, green: Math.random() < 0.5, ph: Math.random() * 6 });
+    nextSpawn += 70 + Math.random() * 90;
+  }
+  items = items.filter(o => !o.dead && o.wx - cam > -20);
+
+  // 自動跳躍
+  if (onG){
+    for (const o of items){
+      const gap = (o.wx - cam) - (PX + 10);
+      if (o.type === 'gift' ? (gap <= 15 && gap > 10) : (gap < 8 && gap > 0)){ jump(); break; }
+    }
+  }
+
+  // 物理
+  if (!onG){
+    vy += GRAV; py += vy;
+    if (py >= GROUND_PY){
+      py = GROUND_PY; vy = 0; onG = true;
+      burst(PX + 5, Gy, ['#eef4ff', '#c8d4f0'], 6, 0.8);
+    }
+  }
+
+  // 收集禮物
+  for (const o of items){
+    if (o.type !== 'gift') continue;
+    const gx = o.wx - cam, gy = o.gy + Math.sin(t * 0.08 + o.ph) * 1.5;
+    if (PX < gx + 7 && PX + 10 > gx && py < gy + 7 && py + 12 > gy){
+      o.dead = true; score++;
+      burst(gx + 3, gy + 3, ['#ffd23f', '#ffffff', o.green ? '#3fa34d' : '#d63a3a', '#ff8c1a'], 18, 1.6);
+    }
+  }
+
+  // 粒子
+  for (const p of particles){ p.vy += 0.05; p.x += p.vx; p.y += p.vy; p.life--; }
+  particles = particles.filter(p => p.life > 0);
+
+  // 雪花
+  const wind = Math.sin(t * 0.01) * 0.25;
+  for (const f of flakes){
+    f.y += f.v;
+    f.x += wind + Math.sin(t * 0.03 + f.ph) * 0.15 - (f.layer ? 0.7 : 0.2);
+    if (f.y > H){ f.y = -2; f.x = Math.random() * W; }
+    if (f.x < -2) f.x += W + 4;
+    if (f.x > W + 2) f.x -= W + 4;
+  }
+
+  // 流星
+  if (!shoot && Math.random() < 0.004) shoot = { x: 40 + Math.random() * 150, y: Math.random() * 25, life: 32 };
+  if (shoot){ shoot.x -= 2.6; shoot.y += 1.2; if (--shoot.life <= 0) shoot = null; }
+}
+
+// ===== 繪製 =====
+function drawTree(bx, h){
+  ctx.fillStyle = '#2b1a14'; ctx.fillRect(bx, Gy - 3, 1, 3);
+  for (let r = 0; r < h; r++){
+    const yy = Gy - 3 - h + r;
+    const hw = Math.floor((r % 5) * 0.6 + r * 0.28);
+    ctx.fillStyle = (r % 5 === 1) ? '#cfdaf5' : '#0f1a30';
+    ctx.fillRect(bx - hw, yy, hw * 2 + 1, 1);
+  }
+}
+
+function render(){
+  ctx.drawImage(sky, 0, 0);
+
+  // 星星閃爍
+  for (const s of stars){
+    const b = Math.sin(t * s.sp + s.ph);
+    if (b < -0.6) continue;
+    const col = b > 0.4 ? '#ffffff' : '#8a8ac0';
+    px1(s.x, s.y, col);
+    if (s.big && b > 0.8){
+      ctx.fillStyle = '#6e6eb0';
+      ctx.fillRect(s.x - 1, s.y, 1, 1); ctx.fillRect(s.x + 1, s.y, 1, 1);
+      ctx.fillRect(s.x, s.y - 1, 1, 1); ctx.fillRect(s.x, s.y + 1, 1, 1);
+    }
+  }
+
+  // 流星
+  if (shoot){
+    const cols = ['#ffffff', '#e0e0ff', '#a0a0e0', '#7070c0', '#505098'];
+    cols.forEach((col, i) => px1(shoot.x + i * 2, shoot.y - i, col));
+  }
+
+  // 遠山
+  const o1 = Math.floor(cam * 0.15);
+  for (let x = 0; x < W; x++){
+    const wx = x + o1;
+    const y = Math.floor(50 - noise(wx, 36, 1) * 22 - noise(wx, 9, 2) * 5);
+    ctx.fillStyle = '#2a2660'; ctx.fillRect(x, y, 1, Gy - y);
+    if (y < 38){ ctx.fillStyle = '#8b86c8'; ctx.fillRect(x, y, 1, 2); }
+  }
+  // 近山
+  const o2 = Math.floor(cam * 0.3);
+  for (let x = 0; x < W; x++){
+    const wx = x + o2;
+    const y = Math.floor(72 - noise(wx, 28, 3) * 24 - noise(wx, 7, 4) * 4);
+    ctx.fillStyle = '#1c1a44'; ctx.fillRect(x, y, 1, Gy - y);
+    if (y < 58){
+      ctx.fillStyle = '#c8d4f0'; ctx.fillRect(x, y, 1, 2);
+      if ((x + wx) % 2 === 0){ ctx.fillStyle = '#7d86b8'; ctx.fillRect(x, y + 2, 1, 1); }
+    }
+  }
+
+  // 遠層雪花
+  for (const f of flakes) if (!f.layer) px1(f.x, f.y, '#8f9ad0');
+
+  // 樹林
+  const o3 = Math.floor(cam * 0.6), SP = 9;
+  for (let i = Math.floor(o3 / SP) - 2; i < Math.floor((o3 + W) / SP) + 3; i++){
+    if (hash(i + 777) < 0.45) continue;
+    const bx = i * SP + Math.floor(hash(i + 31) * 6) - o3;
+    drawTree(bx, 10 + Math.floor(hash(i + 99) * 14));
+  }
+
+  // 地面
+  const og = Math.floor(cam);
+  ctx.fillStyle = '#3d2a40'; ctx.fillRect(0, Gy + 4, W, H - Gy - 4);
+  for (let x = 0; x < W; x++){
+    const wx = x + og;
+    const bump = hash(wx >> 2) > 0.75 ? 1 : 0;
+    ctx.fillStyle = '#eef4ff'; ctx.fillRect(x, Gy - bump, 1, bump + 3);
+    ctx.fillStyle = '#a9b8e0'; ctx.fillRect(x, Gy + 3, 1, 1);
+    for (let y = Gy + 5; y < H; y++){
+      const hv = hash(wx * 131 + y * 7);
+      if (hv > 0.94) px1(x, y, '#5e3e56');
+      else if (hv < 0.03) px1(x, y, '#2a1c2e');
+    }
+  }
+
+  // 物件
+  for (const o of items){
+    const ox = Math.floor(o.wx - cam);
+    if (o.type === 'rock') ctx.drawImage(rockSpr, ox - 1, Gy - 4);
+    else if (o.type === 'snowman') ctx.drawImage(snowmanSpr, ox - 1, Gy - 11);
+    else {
+      const gy = Math.floor(o.gy + Math.sin(t * 0.08 + o.ph) * 1.5);
+      ctx.drawImage(o.green ? giftGreen : giftRed, ox - 1, gy - 1);
+      if ((t + o.ph * 10 | 0) % 40 < 4) px1(ox + 7, gy - 1, '#ffffff');   // 閃光
+    }
+  }
+
+  // 主角
+  const f = Math.floor(t / 5) % 4;
+  const spr = onG ? runFrames[f] : jumpFrame;
+  const bob = onG && f % 2 === 1 ? -1 : 0;
+  if (onG){ ctx.fillStyle = '#a9b8e0'; ctx.fillRect(PX + 1, Gy + 1, 8, 1); }   // 影子
+  ctx.drawImage(spr, PX - 1, Math.floor(py) + bob - 1);
+
+  // 粒子
+  for (const p of particles) px1(p.x, p.y, p.col);
+
+  // 近層雪花
+  for (const f of flakes) if (f.layer){
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(f.x | 0, f.y | 0, f.big ? 2 : 1, f.big ? 2 : 1);
+  }
+
+  // HUD
+  ctx.drawImage(giftRed, 3, 3);
+  drawNum(score, 14, 6, '#0d0b1e');
+  drawNum(score, 13, 5, '#ffffff');
+}
+
+// ===== 主迴圈（固定 60fps 邏輯）=====
+let last = performance.now(), acc = 0;
+function loop(now){
+  acc += Math.min(100, now - last); last = now;
+  while (acc >= 1000 / 60){ step(); acc -= 1000 / 60; }
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

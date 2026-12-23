@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHYSICS · 物理模擬</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#06080e;
+    font-family:"JetBrains Mono","Consolas","Noto Sans TC",monospace;color:#cfe8ff;user-select:none}
+  canvas{display:block;cursor:crosshair}
+  #top{position:fixed;left:20px;top:18px;pointer-events:none}
+  #top h1{font-size:15px;letter-spacing:4px;font-weight:600;color:#7fe7ff;text-shadow:0 0 12px #2bd9ff88}
+  #top h1 span{color:#ff5fd2}
+  #scene{margin-top:6px;font-size:22px;font-weight:700;letter-spacing:1px}
+  #desc{margin-top:4px;font-size:12px;color:#8aa4bf;max-width:420px;line-height:1.6}
+  #tabs{position:fixed;right:20px;top:18px;display:flex;gap:8px}
+  #tabs button{background:#0d1422cc;border:1px solid #23415f;color:#9fc6e8;padding:7px 12px;
+    font:inherit;font-size:12px;cursor:pointer;border-radius:4px;transition:.2s}
+  #tabs button:hover{border-color:#7fe7ff;color:#fff}
+  #tabs button.on{background:#10324acc;border-color:#7fe7ff;color:#7fe7ff;box-shadow:0 0 12px #2bd9ff55}
+  #stats{position:fixed;left:20px;bottom:16px;font-size:12px;color:#7fa2c4;line-height:1.7;pointer-events:none}
+  #stats b{color:#7fe7ff;font-weight:600}
+  #keys{position:fixed;right:20px;bottom:16px;font-size:11px;color:#5d7894;text-align:right;line-height:1.8;pointer-events:none}
+  #keys kbd{border:1px solid #2a4560;border-radius:3px;padding:0 5px;color:#9fc6e8;background:#0d1422}
+  #paused{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);font-size:28px;letter-spacing:8px;
+    color:#ff5fd2;text-shadow:0 0 18px #ff5fd2;display:none;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="top">
+  <h1>PHYSICS <span>//</span> 物理模擬</h1>
+  <div id="scene"></div>
+  <div id="desc"></div>
+</div>
+<div id="tabs">
+  <button data-i="0">1 · 碰撞</button>
+  <button data-i="1">2 · 雙擺</button>
+  <button data-i="2">3 · 布料</button>
+</div>
+<div id="stats"></div>
+<div id="keys"></div>
+<div id="paused">PAUSED</div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+let W, H, DPR, scene = null, sceneIdx = 0;
+let paused = false, slow = false, simTime = 0, fade = 1;
+const rand = (a, b) => a + Math.random() * (b - a);
+const mouse = { x: 0, y: 0, down: false, right: false, shift: false };
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (scene && scene.resize) scene.resize();
+}
+addEventListener('resize', resize);
+
+/* ---------- 背景網格 ---------- */
+function drawGrid() {
+  ctx.fillStyle = '#06080e';
+  ctx.fillRect(0, 0, W, H);
+  const s = 40;
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#0f1a28';
+  ctx.beginPath();
+  for (let x = (W / 2) % s; x < W; x += s) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = (H / 2) % s; y < H; y += s) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+  ctx.strokeStyle = '#142538';
+  ctx.beginPath();
+  for (let x = (W / 2) % (s * 5); x < W; x += s * 5) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, H); }
+  for (let y = (H / 2) % (s * 5); y < H; y += s * 5) { ctx.moveTo(0, y + .5); ctx.lineTo(W, y + .5); }
+  ctx.stroke();
+  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- 粒子特效 ---------- */
+const sparks = [];
+function burst(x, y, n, hue, power) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, v = rand(.3, 1) * power;
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue });
+  }
+}
+function updateSparks(dt) {
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const p = sparks[i];
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94;
+    p.life -= dt * 2.2;
+    if (p.life <= 0) sparks.splice(i, 1);
+  }
+}
+function drawSparks() {
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of sparks) {
+    ctx.fillStyle = `hsla(${p.hue},100%,70%,${p.life})`;
+    ctx.fillRect(p.x - 1.5, p.y - 1.5, 3, 3);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* =========================================================
+   場景 1：彈性碰撞
+   ========================================================= */
+const Balls = {
+  name: '彈性碰撞 · Elastic Collisions',
+  desc: '動量守恆 m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′。點擊空白處生成小球，拖曳小球可以拋擲。',
+  keys: '<kbd>G</kbd> 切換重力 &nbsp; <kbd>E</kbd> 爆炸',
+  init() {
+    this.b = []; this.grab = null; this.gravity = true; this.e = .92;
+    const n = Math.min(32, Math.floor(W * H / 32000));
+    for (let i = 0; i < n; i++) this.spawn(rand(80, W - 80), rand(100, H * .55));
+  },
+  spawn(x, y) {
+    const r = rand(12, 34);
+    this.b.push({ x, y, vx: rand(-300, 300), vy: rand(-250, 50), r, m: r * r, hue: rand(175, 330), flash: 0 });
+  },
+  down(x, y) {
+    for (let i = this.b.length - 1; i >= 0; i--) {
+      const o = this.b[i];
+      if ((o.x - x) ** 2 + (o.y - y) ** 2 < o.r * o.r) { this.grab = o; return; }
+    }
+    if (this.b.length < 120) { this.spawn(x, y); burst(x, y, 14, 190, 260); }
+  },
+  up() { this.grab = null; },
+  key(k) {
+    if (k === 'g') this.gravity = !this.gravity;
+    if (k === 'e') for (const o of this.b) {
+      const dx = o.x - W / 2, dy = o.y - H / 2, d = Math.hypot(dx, dy) + 1;
+      o.vx += dx / d * 1400 * 30 / o.r; o.vy += dy / d * 1400 * 30 / o.r;
+      burst(W / 2, H / 2, 3, o.hue, 600);
+    }
+  },
+  step(dt) {
+    const sub = 6, h = dt / sub, g = this.gravity ? 1400 : 0, B = this.b;
+    for (let s = 0; s < sub; s++) {
+      for (const o of B) {
+        if (o === this.grab) {
+          o.vx = (mouse.x - o.x) * 18; o.vy = (mouse.y - o.y) * 18;
+        } else {
+          o.vy += g * h;
+          o.vx *= .99995; o.vy *= .99995;
+        }
+        o.x += o.vx * h; o.y += o.vy * h;
+        if (o.x < o.r) { o.x = o.r; o.vx = Math.abs(o.vx) * this.e; }
+        if (o.x > W - o.r) { o.x = W - o.r; o.vx = -Math.abs(o.vx) * this.e; }
+        if (o.y < o.r) { o.y = o.r; o.vy = Math.abs(o.vy) * this.e; }
+        if (o.y > H - o.r) {
+          o.y = H - o.r;
+          if (o.vy > 500) burst(o.x, H, 4, o.hue, o.vy * .3);
+          o.vy = -Math.abs(o.vy) * this.e; o.vx *= .995;
+        }
+      }
+      for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+        const a = B[i], b = B[j];
+        const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 === 0) continue;
+        const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, ov = rr - d, tm = a.m + b.m;
+        a.x -= nx * ov * b.m / tm; a.y -= ny * ov * b.m / tm;
+        b.x += nx * ov * a.m / tm; b.y += ny * ov * a.m / tm;
+        const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (rv < 0) {
+          const J = -(1 + this.e) * rv / (1 / a.m + 1 / b.m);
+          a.vx -= J * nx / a.m; a.vy -= J * ny / a.m;
+          b.vx += J * nx / b.m; b.vy += J * ny / b.m;
+          if (-rv > 350) {
+            const f = Math.min(1, -rv / 1200);
+            a.flash = Math.max(a.flash, f); b.flash = Math.max(b.flash, f);
+            burst(a.x + nx * a.r, a.y + ny * a.r, 6, (a.hue + b.hue) / 2, -rv * .4);
+          }
+        }
+      }
+    }
+    for (const o of B) o.flash = Math.max(0, o.flash - dt * 3);
+  },
+  draw() {
+    for (const o of this.b) {
+      ctx.strokeStyle = `hsla(${o.hue},90%,65%,.35)`;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x + o.vx * .08, o.y + o.vy * .08); ctx.stroke();
+    }
+    for (const o of this.b) {
+      const g = ctx.createRadialGradient(o.x - o.r * .35, o.y - o.r * .4, o.r * .1, o.x, o.y, o.r);
+      g.addColorStop(0, `hsl(${o.hue},100%,${82 + o.flash * 18}%)`);
+      g.addColorStop(.55, `hsl(${o.hue},85%,${50 + o.flash * 30}%)`);
+      g.addColorStop(1, `hsl(${o.hue},80%,18%)`);
+      ctx.shadowColor = `hsl(${o.hue},100%,60%)`;
+      ctx.shadowBlur = 12 + o.flash * 30;
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+      if (o === this.grab) {
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r + 6, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+    ctx.shadowBlur = 0;
+  },
+  stats() {
+    let ke = 0, pe = 0, px = 0, py = 0;
+    for (const o of this.b) {
+      ke += .5 * o.m * (o.vx * o.vx + o.vy * o.vy);
+      pe += o.m * (this.gravity ? 1400 : 0) * (H - o.y);
+      px += o.m * o.vx; py += o.m * o.vy;
+    }
+    const k = 1e-6;
+    return `物體數 <b>${this.b.length}</b> &nbsp; 重力 <b>${this.gravity ? 'ON' : 'OFF'}</b> &nbsp; 恢復係數 e = <b>${this.e}</b><br>
+      動能 K = <b>${(ke * k).toFixed(1)}</b> &nbsp; 位能 U = <b>${(pe * k).toFixed(1)}</b> &nbsp; |p| = <b>${(Math.hypot(px, py) * 1e-3).toFixed(1)}</b>`;
+  }
+};
+
+/* =========================================================
+   場景 2：雙擺混沌
+   ========================================================= */
+const Pendulum = {
+  name: '雙擺混沌 · Double Pendulum',
+  desc: '7 組雙擺的初始角度只差 0.0001 rad。微小的差異會被指數放大，這就是混沌系統的蝴蝶效應。點擊畫面可以設定新的初始角度。',
+  keys: '<kbd>T</kbd> 切換軌跡',
+  N: 7, L1: 1, L2: 1, m1: 1, m2: 1, g: 9.81,
+  init(t1 = Math.PI * .72, t2 = Math.PI * .95) {
+    this.p = []; this.showTrail = true;
+    for (let i = 0; i < this.N; i++)
+      this.p.push({ s: [t1 + i * 1e-4, t2, 0, 0], trail: [], hue: 180 + i * (150 / (this.N - 1)) });
+    this.E0 = this.energy(this.p[0].s);
+    this.resize();
+  },
+  resize() { this.scale = Math.min(W, H) * .21; this.ox = W / 2; this.oy = H * .4; },
+  deriv(s) {
+    const [t1, t2, w1, w2] = s, { m1, m2, L1, L2, g } = this;
+    const d = t1 - t2, den = 2 * m1 + m2 - m2 * Math.cos(2 * d);
+    const a1 = (-g * (2 * m1 + m2) * Math.sin(t1) - m2 * g * Math.sin(t1 - 2 * t2)
+      - 2 * Math.sin(d) * m2 * (w2 * w2 * L2 + w1 * w1 * L1 * Math.cos(d))) / (L1 * den);
+    const a2 = (2 * Math.sin(d) * (w1 * w1 * L1 * (m1 + m2) + g * (m1 + m2) * Math.cos(t1)
+      + w2 * w2 * L2 * m2 * Math.cos(d))) / (L2 * den);
+    return [w1, w2, a1, a2];
+  },
+  rk4(s, h) {
+    const add = (a, b, k) => a.map((v, i) => v + b[i] * k);
+    const k1 = this.deriv(s), k2 = this.deriv(add(s, k1, h / 2)),
+      k3 = this.deriv(add(s, k2, h / 2)), k4 = this.deriv(add(s, k3, h));
+    return s.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  },
+  energy(s) {
+    const [t1, t2, w1, w2] = s, { m1, m2, L1, L2, g } = this;
+    const T = .5 * m1 * (L1 * w1) ** 2 + .5 * m2 * ((L1 * w1) ** 2 + (L2 * w2) ** 2 + 2 * L1 * L2 * w1 * w2 * Math.cos(t1 - t2));
+    const V = -(m1 + m2) * g * L1 * Math.cos(t1) - m2 * g * L2 * Math.cos(t2);
+    return T + V;
+  },
+  pos(s) {
+    const x1 = this.ox + Math.sin(s[0]) * this.L1 * this.scale, y1 = this.oy + Math.cos(s[0]) * this.L1 * this.scale;
+    return [x1, y1, x1 + Math.sin(s[1]) * this.L2 * this.scale, y1 + Math.cos(s[1]) * this.L2 * this.scale];
+  },
+  down(x, y) {
+    const t = Math.atan2(x - this.ox, y - this.oy);
+    this.init(t, t + .3);
+    burst(x, y, 20, 300, 300);
+  },
+  up() {},
+  key(k) { if (k === 't') this.showTrail = !this.showTrail; },
+  step(dt) {
+    const sub = 10, h = dt / sub;
+    for (const p of this.p) {
+      for (let i = 0; i < sub; i++) p.s = this.rk4(p.s, h);
+      const [, , x2, y2] = this.pos(p.s);
+      p.trail.push(x2, y2);
+      if (p.trail.length > 900) p.trail.splice(0, 2);
+    }
+  },
+  draw() {
+    ctx.globalCompositeOperation = 'lighter';
+    if (this.showTrail) for (const p of this.p) {
+      const t = p.trail, n = t.length / 2;
+      ctx.lineWidth = 1.6;
+      for (let i = 1; i < n; i++) {
+        ctx.strokeStyle = `hsla(${p.hue},100%,60%,${(i / n) * .7})`;
+        ctx.beginPath(); ctx.moveTo(t[i * 2 - 2], t[i * 2 - 1]); ctx.lineTo(t[i * 2], t[i * 2 + 1]); ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let i = this.p.length - 1; i >= 0; i--) {
+      const p = this.p[i], [x1, y1, x2, y2] = this.pos(p.s);
+      ctx.strokeStyle = `hsla(${p.hue},70%,75%,.55)`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(this.ox, this.oy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.shadowColor = `hsl(${p.hue},100%,60%)`; ctx.shadowBlur = 16;
+      ctx.fillStyle = `hsl(${p.hue},100%,72%)`;
+      ctx.beginPath(); ctx.arc(x1, y1, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x2, y2, 10, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    ctx.fillStyle = '#cfe8ff';
+    ctx.beginPath(); ctx.arc(this.ox, this.oy, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#3c5a78'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(this.ox - 40, this.oy); ctx.lineTo(this.ox + 40, this.oy); ctx.stroke();
+  },
+  stats() {
+    const s = this.p[0].s, E = this.energy(s), err = Math.abs((E - this.E0) / (Math.abs(this.E0) + 1e-9)) * 100;
+    const last = this.p[this.p.length - 1].s;
+    const div = Math.abs(s[1] - last[1]);
+    return `積分器 <b>RK4</b> &nbsp; θ₁ = <b>${(s[0] * 180 / Math.PI % 360).toFixed(1)}°</b> &nbsp; θ₂ = <b>${(s[1] * 180 / Math.PI % 360).toFixed(1)}°</b><br>
+      能量誤差 ΔE/E = <b>${err.toExponential(2)}%</b> &nbsp; 軌道分歧 Δθ₂ = <b>${div.toFixed(4)} rad</b>`;
+  }
+};
+
+/* =========================================================
+   場景 3：布料模擬
+   ========================================================= */
+const Cloth = {
+  name: '布料模擬 · Verlet Cloth',
+  desc: 'Verlet 積分加上距離約束。左鍵拖曳布料，右鍵或按住 Shift 拖曳可以撕裂布料，過度拉扯也會讓布料斷開。',
+  keys: '<kbd>W</kbd> 切換風力',
+  init() {
+    this.wind = true; this.sel = [];
+    const cols = 48, rows = 30;
+    const sp = Math.min((W * .7) / cols, (H * .62) / rows);
+    const sx = (W - (cols - 1) * sp) / 2, sy = H * .12;
+    this.pts = []; this.cons = [];
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const px = sx + x * sp, py = sy + y * sp;
+      this.pts.push({ x: px, y: py, ox: px, oy: py, pin: y === 0 && (x % 4 === 0 || x === cols - 1) });
+    }
+    const id = (x, y) => y * cols + x;
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      if (x < cols - 1) this.cons.push({ a: this.pts[id(x, y)], b: this.pts[id(x + 1, y)], len: sp, s: 1 });
+      if (y < rows - 1) this.cons.push({ a: this.pts[id(x, y)], b: this.pts[id(x, y + 1)], len: sp, s: 1 });
+    }
+    this.sp = sp;
+  },
+  down(x, y) {
+    if (mouse.right || mouse.shift) return;
+    this.sel = this.pts.filter(p => (p.x - x) ** 2 + (p.y - y) ** 2 < 900)
+      .map(p => ({ p, dx: p.x - x, dy: p.y - y }));
+  },
+  up() { this.sel = []; },
+  key(k) { if (k === 'w') this.wind = !this.wind; },
+  step(dt) {
+    dt = Math.min(dt, 1 / 40);
+    const g = 1100, t = simTime;
+    if (mouse.down && (mouse.right || mouse.shift)) {
+      const r2 = 14 * 14;
+      this.cons = this.cons.filter(c => {
+        const mx = (c.a.x + c.b.x) / 2, my = (c.a.y + c.b.y) / 2;
+        if ((mx - mouse.x) ** 2 + (my - mouse.y) ** 2 < r2) {
+          if (Math.random() < .3) burst(mx, my, 2, 320, 150);
+          return false;
+        }
+        return true;
+      });
+    }
+    for (const p of this.pts) {
+      if (p.pin) continue;
+      const vx = (p.x - p.ox) * .99, vy = (p.y - p.oy) * .99;
+      p.ox = p.x; p.oy = p.y;
+      let ax = 0, ay = g;
+      if (this.wind) {
+        ax += (Math.sin(t * 1.3 + p.y * .01) * .5 + .6) * 260 + Math.sin(t * 3.7 + p.x * .02) * 120;
+        ay += Math.sin(t * 2.1 + p.x * .015) * 80;
+      }
+      p.x += vx + ax * dt * dt; p.y += vy + ay * dt * dt;
+    }
+    for (const s of this.sel) { s.p.x = mouse.x + s.dx; s.p.y = mouse.y + s.dy; }
+    for (let it = 0; it < 8; it++) {
+      for (const c of this.cons) {
+        const dx = c.b.x - c.a.x, dy = c.b.y - c.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1e-6;
+        const diff = (d - c.len) / d * .5;
+        const ox = dx * diff, oy = dy * diff;
+        if (!c.a.pin) { c.a.x += ox; c.a.y += oy; }
+        if (!c.b.pin) { c.b.x -= ox; c.b.y -= oy; }
+      }
+      for (const p of this.pts) {
+        if (p.y > H - 2) p.y = H - 2;
+        if (p.x < 2) p.x = 2; if (p.x > W - 2) p.x = W - 2;
+      }
+    }
+    const before = this.cons.length;
+    this.cons = this.cons.filter(c => {
+      const d = Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y);
+      c.s = d / c.len;
+      return c.s < 4.5;
+    });
+    if (this.cons.length < before) burst(mouse.x, mouse.y, 6, 330, 200);
+  },
+  draw() {
+    const buckets = 6, paths = Array.from({ length: buckets }, () => new Path2D());
+    for (const c of this.cons) {
+      const k = Math.min(buckets - 1, Math.max(0, Math.floor((c.s - 1) * 6)));
+      paths[k].moveTo(c.a.x, c.a.y); paths[k].lineTo(c.b.x, c.b.y);
+    }
+    ctx.lineWidth = 1.2;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < buckets; k++) {
+      const hue = 190 + k * 26;
+      ctx.strokeStyle = `hsla(${hue},100%,${55 + k * 5}%,.85)`;
+      ctx.stroke(paths[k]);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#ff5fd2';
+    ctx.shadowColor = '#ff5fd2'; ctx.shadowBlur = 10;
+    for (const p of this.pts) if (p.pin) { ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#3c5a78'; ctx.lineWidth = 2;
+    const top = this.pts[0];
+    ctx.beginPath(); ctx.moveTo(top.x - 20, top.y); ctx.lineTo(this.pts[47].x + 20, top.y); ctx.stroke();
+    if (mouse.right || mouse.shift) {
+      ctx.strokeStyle = '#ff5fd2aa'; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.arc(mouse.x, mouse.y, 14, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+  },
+  stats() {
+    let maxS = 0; for (const c of this.cons) if (c.s > maxS) maxS = c.s;
+    return `質點 <b>${this.pts.length}</b> &nbsp; 約束 <b>${this.cons.length}</b> &nbsp; 迭代 <b>8</b> &nbsp; 風力 <b>${this.wind ? 'ON' : 'OFF'}</b><br>
+      最大伸長率 <b>${((maxS - 1) * 100).toFixed(1)}%</b> &nbsp; 撕裂閾值 <b>350%</b>`;
+  }
+};
+
+/* ---------- 場景管理 ---------- */
+const scenes = [Balls, Pendulum, Cloth];
+const tabs = document.querySelectorAll('#tabs button');
+function setScene(i) {
+  sceneIdx = i; scene = scenes[i]; scene.init(); simTime = 0; fade = 1; sparks.length = 0;
+  document.getElementById('scene').textContent = scene.name;
+  document.getElementById('desc').textContent = scene.desc;
+  document.getElementById('keys').innerHTML =
+    `${scene.keys}<br><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 切換場景 &nbsp; <kbd>Space</kbd> 暫停 &nbsp; <kbd>S</kbd> 慢動作 &nbsp; <kbd>R</kbd> 重置`;
+  tabs.forEach((b, j) => b.classList.toggle('on', j === i));
+}
+tabs.forEach(b => b.onclick = e => { e.stopPropagation(); setScene(+b.dataset.i); });
+
+/* ---------- 輸入 ---------- */
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY; mouse.down = true;
+  mouse.right = e.button === 2; mouse.shift = e.shiftKey;
+  cv.setPointerCapture(e.pointerId);
+  scene.down(mouse.x, mouse.y);
+});
+cv.addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.shift = e.shiftKey; });
+cv.addEventListener('pointerup', () => { mouse.down = false; mouse.right = false; scene.up(); });
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (k === 'shift') mouse.shift = true;
+  if (k === ' ') { paused = !paused; document.getElementById('paused').style.display = paused ? 'block' : 'none'; e.preventDefault(); }
+  else if (k === 's') slow = !slow;
+  else if (k === 'r') setScene(sceneIdx);
+  else if ('123'.includes(k)) setScene(+k - 1);
+  else scene.key(k);
+});
+addEventListener('keyup', e => { if (e.key === 'Shift') mouse.shift = false; });
+
+/* ---------- 主迴圈 ---------- */
+let last = performance.now(), fps = 60, statTimer = 0;
+function loop(now) {
+  let dt = Math.min((now - last) / 1000, 1 / 30); last = now;
+  fps += (1 / Math.max(dt, 1e-4) - fps) * .05;
+  const sdt = dt * (slow ? .25 : 1);
+  if (!paused) { scene.step(sdt); updateSparks(sdt); simTime += sdt; }
+
+  drawGrid();
+  scene.draw();
+  drawSparks();
+
+  if (fade > 0) { ctx.fillStyle = `rgba(6,8,14,${fade})`; ctx.fillRect(0, 0, W, H); fade -= dt * 2; }
+
+  statTimer += dt;
+  if (statTimer > .1) {
+    statTimer = 0;
+    document.getElementById('stats').innerHTML =
+      `${scene.stats()}<br>t = <b>${simTime.toFixed(2)} s</b> &nbsp; FPS <b>${fps.toFixed(0)}</b>${slow ? ' &nbsp; <b style="color:#ff5fd2">× 0.25 SLOW-MO</b>' : ''}`;
+  }
+  requestAnimationFrame(loop);
+}
+
+resize();
+setScene(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>3D Chart</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  body { display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; }
+  #stage { width: 540px; height: 960px; position: relative; }
+  canvas { display: block; width: 540px; height: 960px; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="540" height="960"></canvas></div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 540, H = 960, DURATION = 3;
+const canvas = document.getElementById('c');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1020);
+scene.fog = new THREE.Fog(0x0b1020, 18, 40);
+
+const camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
+
+// Lights: one directional + ambient
+scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+const dir = new THREE.DirectionalLight(0xffffff, 2.2);
+dir.position.set(6, 12, 8);
+dir.castShadow = true;
+dir.shadow.mapSize.set(1024, 1024);
+dir.shadow.camera.left = -10; dir.shadow.camera.right = 10;
+dir.shadow.camera.top = 10; dir.shadow.camera.bottom = -10;
+dir.shadow.camera.near = 1; dir.shadow.camera.far = 40;
+dir.shadow.bias = -0.0005;
+scene.add(dir);
+
+// Plane
+const plane = new THREE.Mesh(
+  new THREE.PlaneGeometry(14, 10),
+  new THREE.MeshStandardMaterial({ color: 0x1c2438, roughness: 0.9, metalness: 0.05 })
+);
+plane.rotation.x = -Math.PI / 2;
+plane.receiveShadow = true;
+scene.add(plane);
+
+const grid = new THREE.GridHelper(14, 14, 0x3a4766, 0x2a3450);
+grid.position.y = 0.005;
+grid.scale.z = 10 / 14;
+scene.add(grid);
+
+// Data
+const values = [42, 68, 35, 87, 56, 74];
+const colors = [0x4f8cff, 0x36c9a0, 0xffb547, 0xff5d73, 0xa77bff, 0x4fd4ff];
+const maxH = 6;
+const maxV = 100;
+const spacing = 1.6;
+const bars = [];
+const labels = [];
+
+function makeLabelTexture(text) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = 'rgba(10,14,28,0.75)';
+  const r = 24, x = 16, y = 16, w = 224, h = 96;
+  g.beginPath();
+  g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+  g.fill();
+  g.fillStyle = '#ffffff';
+  g.font = 'bold 64px Arial, Helvetica, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, 128, 66);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+boxGeo.translate(0, 0.5, 0); // base at y=0
+
+values.forEach((v, i) => {
+  const mat = new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.35, metalness: 0.2 });
+  const m = new THREE.Mesh(boxGeo, mat);
+  m.position.set((i - (values.length - 1) / 2) * spacing, 0, 0);
+  m.scale.set(1, 0.0001, 1);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  scene.add(m);
+  bars.push({ mesh: m, target: (v / maxV) * maxH });
+
+  const sm = new THREE.SpriteMaterial({ map: makeLabelTexture(String(v)), transparent: true, depthWrite: false, opacity: 0 });
+  const s = new THREE.Sprite(sm);
+  s.scale.set(1.2, 0.6, 1);
+  s.position.set(m.position.x, 0, 0);
+  scene.add(s);
+  labels.push(s);
+});
+
+function easeOutCubic(x) { return 1 - Math.pow(1 - x, 3); }
+function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+function renderAt(t) {
+  t = ((t % DURATION) + DURATION) % DURATION;
+
+  // Bars grow over first 1.5s, slightly staggered (all done by 1.5s)
+  const n = bars.length;
+  bars.forEach((b, i) => {
+    const start = i * 0.08;
+    const end = 1.5 - (n - 1 - i) * 0.0; // all finish by 1.5
+    const p = easeOutCubic(clamp01((t - start) / (end - start)));
+    const h = Math.max(0.0001, b.target * p);
+    b.mesh.scale.y = h;
+    const lab = labels[i];
+    lab.position.y = h + 0.5;
+    lab.material.opacity = clamp01((p - 0.6) / 0.4);
+  });
+
+  // Camera orbits 30 degrees over the loop
+  const startA = -15 * Math.PI / 180;
+  const a = startA + (30 * Math.PI / 180) * (t / DURATION);
+  const R = 14;
+  camera.position.set(Math.sin(a) * R, 8.5, Math.cos(a) * R);
+  camera.lookAt(0, 2.6, 0);
+  camera.updateMatrixWorld();
+
+  renderer.render(scene, camera);
+}
+
+window.renderAt = renderAt;
+renderAt(0);
+window.ready = true;
+
+const capture = new URLSearchParams(location.search).get('capture') === '1';
+if (!capture) {
+  let t0 = null;
+  function loop(now) {
+    if (t0 === null) t0 = now;
+    renderAt(((now - t0) / 1000) % DURATION);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blueprint 藍圖動畫 · Gear Train Assembly</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body {
+    background-color: #0b3c86;
+    background-image:
+      radial-gradient(ellipse at center, rgba(40,110,210,.35) 0%, rgba(0,0,0,0) 60%, rgba(0,10,40,.55) 100%),
+      linear-gradient(rgba(255,255,255,.13) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.13) 1px, transparent 1px),
+      linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 100% 100%, 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+    font-family: Consolas, "Courier New", monospace;
+    cursor: pointer;
+  }
+  /* 掃描光帶 */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: linear-gradient(to bottom, transparent 0%, rgba(180,220,255,.06) 48%, rgba(180,220,255,.12) 50%, rgba(180,220,255,.06) 52%, transparent 100%);
+    background-size: 100% 300%;
+    animation: scan 7s linear infinite;
+  }
+  @keyframes scan { from { background-position: 0 100%; } to { background-position: 0 -200%; } }
+
+  svg { width: 100vw; height: 100vh; display: block; transition: opacity 1s ease; }
+  svg.fade { opacity: 0; }
+
+  .m, .t, .dash { fill: none; stroke: #e8f4ff; stroke-linecap: round; stroke-linejoin: round; }
+  .m { stroke-width: 2.2; filter: drop-shadow(0 0 2px rgba(200,230,255,.6)); }
+  .t { stroke-width: 1.1; opacity: .9; }
+  .b { stroke-width: 4; }
+  .dash { stroke-width: 1; stroke-dasharray: 18 5 3 5; opacity: .65; }
+  .hatch { stroke-width: .9; opacity: .75; }
+  text { fill: #e8f4ff; font-family: Consolas, "Courier New", "Microsoft JhengHei", monospace; }
+  .s  { font-size: 15px; }
+  .xs { font-size: 12px; opacity: .85; }
+  .l  { font-size: 26px; letter-spacing: 3px; font-weight: bold; }
+  .xl { font-size: 40px; letter-spacing: 10px; font-weight: bold; }
+  #pen line, #pen circle { stroke: #fff; fill: none; }
+  #pen { filter: drop-shadow(0 0 6px #9fd4ff); }
+  #hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%);
+          color: rgba(232,244,255,.45); font-size: 12px; letter-spacing: 2px; pointer-events: none; }
+</style>
+</head>
+<body>
+<svg id="bp" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12"
+            markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0 1.5 L10 5 L0 8.5 Z" fill="#e8f4ff"/>
+    </marker>
+    <clipPath id="secClip"><circle cx="1000" cy="640" r="55"/></clipPath>
+  </defs>
+
+  <!-- ===== 圖框 ===== -->
+  <rect class="m" x="30" y="30" width="1540" height="840" data-d="1400"/>
+  <rect class="t" x="42" y="42" width="1516" height="816" data-d="1000"/>
+  <text class="xl" x="70" y="100" data-d="700">BLUEPRINT</text>
+  <text class="s"  x="72" y="126" data-d="500">GEAR TRAIN ASSEMBLY · 齒輪傳動組 · REV. A</text>
+  <text class="s" id="coord" x="1530" y="74" text-anchor="end">X 0000.00  Y 0000.00</text>
+
+  <!-- ===== 中心線與節圓（虛線，淡入） ===== -->
+  <path class="dash" d="M240 430 H860" data-d="600"/>
+  <path class="dash" d="M450 225 V640" data-d="500"/>
+  <path class="dash" d="M706 300 V560" data-d="500"/>
+  <circle class="dash" cx="450" cy="430" r="160" data-d="500"/>
+  <circle class="dash" cx="706" cy="430" r="96" data-d="500"/>
+
+  <!-- ===== 齒輪 A ===== -->
+  <g transform="translate(450 430)">
+    <g id="gA">
+      <path class="m" id="gearA" data-d="2600"/>
+      <circle class="t" r="125" data-d="700"/>
+      <circle class="m" r="50" data-d="500"/>
+      <circle class="m" r="22" data-d="400"/>
+      <path class="m" d="M-6 -21 V-30 H6 V-21" data-d="300"/>
+      <g id="holesA"></g>
+    </g>
+  </g>
+
+  <!-- ===== 齒輪 B ===== -->
+  <g transform="translate(706 430)">
+    <g id="gB">
+      <path class="m" id="gearB" data-d="1800"/>
+      <circle class="t" r="64" data-d="500"/>
+      <circle class="m" r="34" data-d="400"/>
+      <circle class="m" r="16" data-d="300"/>
+      <path class="m" d="M-5 -15 V-22 H5 V-15" data-d="300"/>
+      <g id="holesB"></g>
+    </g>
+  </g>
+
+  <!-- ===== 齒輪尺寸標註 ===== -->
+  <path class="t" d="M450 280 V188" data-d="300"/>
+  <path class="t" d="M706 350 V188" data-d="300"/>
+  <path class="t" d="M450 200 H706" data-d="600" data-mk="1"/>
+  <text class="s" x="578" y="192" text-anchor="middle" data-d="400">a = 256</text>
+
+  <path class="t" d="M325.5 554.5 L250 640 H110" data-d="600"/>
+  <text class="s" x="114" y="632" data-d="500">Ø352  Z=20  m=16</text>
+
+  <path class="t" d="M785 351 L840 270 H975" data-d="600"/>
+  <text class="s" x="845" y="262" data-d="500">Ø224  Z=12  m=16</text>
+
+  <!-- ===== 傳動軸側視圖 ===== -->
+  <path class="dash" d="M930 430 H1460" data-d="500"/>
+  <path class="m" d="M980 390 H1080 V370 H1300 V400 H1420 V460 H1300 V490 H1080 V470 H980 Z" data-d="2200"/>
+  <path class="m" d="M1080 390 V470" data-d="300"/>
+  <path class="m" d="M1300 400 V460" data-d="300"/>
+  <path class="m" d="M1140 370 V384 H1240 V370" data-d="500"/>
+  <path class="m b" d="M1190 345 V360" data-d="200"/>
+  <path class="m b" d="M1190 500 V515" data-d="200"/>
+  <text class="s" x="1198" y="352" data-d="200">A</text>
+  <text class="s" x="1198" y="522" data-d="200">A</text>
+
+  <path class="t" d="M980 385 V318" data-d="300"/>
+  <path class="t" d="M1420 395 V318" data-d="300"/>
+  <path class="t" d="M980 330 H1420" data-d="700" data-mk="1"/>
+  <text class="s" x="1200" y="322" text-anchor="middle" data-d="300">440</text>
+
+  <path class="t" d="M1305 370 H1490" data-d="300"/>
+  <path class="t" d="M1305 490 H1490" data-d="300"/>
+  <path class="t" d="M1475 370 V490" data-d="500" data-mk="1"/>
+  <text class="s" x="1497" y="435" data-d="300">Ø120</text>
+
+  <path class="t" d="M1390 460 L1430 535 H1520" data-d="400"/>
+  <text class="s" x="1434" y="528" data-d="300">Ø60 h7</text>
+  <path class="t" d="M1010 470 L1060 545 H1120" data-d="400"/>
+  <text class="s" x="1064" y="538" data-d="300">Ø80</text>
+
+  <!-- ===== 剖面 A-A ===== -->
+  <path class="m" d="M1000 585 A55 55 0 1 1 999.9 585 Z" id="secOutline" data-d="800"/>
+  <g clip-path="url(#secClip)" id="hatch"></g>
+  <path class="m" d="M988 585 V600 H1012 V585" data-d="300"/>
+  <text class="s" x="1000" y="722" text-anchor="middle" data-d="400">SECTION A-A</text>
+
+  <!-- ===== 註記 ===== -->
+  <text class="s"  x="70" y="760" data-d="300">NOTES:</text>
+  <text class="xs" x="70" y="784" data-d="500">1. 所有尺寸單位為 mm</text>
+  <text class="xs" x="70" y="804" data-d="500">2. 材質 S45C，調質處理 HRC 28-32</text>
+  <text class="xs" x="70" y="824" data-d="500">3. 齒輪模數 m = 16，壓力角 20°</text>
+  <text class="xs" x="70" y="844" data-d="500">4. 未註公差依 ISO 2768-m</text>
+
+  <!-- ===== 標題欄 ===== -->
+  <path class="m" d="M1150 720 H1558 V858 H1150 Z" data-d="900"/>
+  <path class="t" d="M1150 772 H1558" data-d="400"/>
+  <path class="t" d="M1150 815 H1558" data-d="400"/>
+  <path class="t" d="M1360 772 V858" data-d="300"/>
+  <text class="l"  x="1166" y="752" data-d="700">GEAR TRAIN ASSY</text>
+  <text class="xs" x="1166" y="766" data-d="400">齒輪傳動組 · 藍圖</text>
+  <text class="xs" x="1166" y="790" data-d="300">DWG NO.</text>
+  <text class="s"  x="1166" y="808" data-d="400">BP-2026-1224</text>
+  <text class="xs" x="1376" y="790" data-d="300">SCALE</text>
+  <text class="s"  x="1376" y="808" data-d="300">1 : 2</text>
+  <text class="xs" x="1166" y="833" data-d="300">DATE</text>
+  <text class="s"  x="1166" y="851" data-d="300">2026-12-24</text>
+  <text class="xs" x="1376" y="833" data-d="300">SHEET</text>
+  <text class="s"  x="1376" y="851" data-d="300">1 / 1</text>
+
+  <!-- 繪圖筆 -->
+  <g id="pen" opacity="0">
+    <circle r="5" stroke-width="1.5"/>
+    <line x1="-14" y1="0" x2="14" y2="0" stroke-width="1"/>
+    <line x1="0" y1="-14" x2="0" y2="14" stroke-width="1"/>
+  </g>
+</svg>
+<div id="hint">CLICK / PRESS R TO REDRAW</div>
+
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.getElementById("bp");
+
+  // ---------- 生成齒輪輪廓 ----------
+  function gearPath(z, m) {
+    const rp = z * m / 2, ro = rp + m, rr = rp - 1.25 * m;
+    const step = Math.PI * 2 / z;
+    const P = (r, a) => `${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}`;
+    let d = "";
+    for (let i = 0; i < z; i++) {
+      const a = i * step;
+      d += (i === 0 ? "M" : "L") + P(rr, a - step * 0.5);
+      d += " L" + P(rr, a - step * 0.27);
+      d += " L" + P(ro, a - step * 0.12);
+      d += " L" + P(ro, a + step * 0.12);
+      d += " L" + P(rr, a + step * 0.27) + " ";
+    }
+    return d + "Z";
+  }
+  document.getElementById("gearA").setAttribute("d", gearPath(20, 16));
+  document.getElementById("gearB").setAttribute("d", gearPath(12, 16));
+
+  function holes(id, n, R, r, dur) {
+    const g = document.getElementById(id);
+    for (let i = 0; i < n; i++) {
+      const a = i * Math.PI * 2 / n - Math.PI / 2 + Math.PI / n;
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("class", "m");
+      c.setAttribute("cx", (R * Math.cos(a)).toFixed(2));
+      c.setAttribute("cy", (R * Math.sin(a)).toFixed(2));
+      c.setAttribute("r", r);
+      c.dataset.d = dur;
+      c.dataset.o = "0.35";
+      g.appendChild(c);
+    }
+  }
+  holes("holesA", 5, 92, 24, 450);
+  holes("holesB", 4, 50, 10, 350);
+
+  // 剖面線
+  const hg = document.getElementById("hatch");
+  for (let k = -120; k <= 120; k += 12) {
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("class", "t hatch");
+    p.setAttribute("d", `M${1000 + k - 60} 700 L${1000 + k + 60} 580`);
+    p.dataset.d = 160;
+    p.dataset.o = "0.3";
+    hg.appendChild(p);
+  }
+
+  // ---------- 建立時間軸 ----------
+  const items = [];
+  let cursor = 500;
+  svg.querySelectorAll("[data-d]").forEach(el => {
+    const dur = +el.dataset.d;
+    const it = { el, dur, start: cursor };
+    if (el.tagName === "text") {
+      it.type = "text";
+      it.full = el.textContent;
+    } else if (el.classList.contains("dash")) {
+      it.type = "fade";
+    } else {
+      it.type = "line";
+      it.len = el.getTotalLength();
+      el.style.strokeDasharray = it.len;
+      it.mk = !!el.dataset.mk;
+    }
+    items.push(it);
+    cursor += dur * (el.dataset.o ? +el.dataset.o : 0.55);
+  });
+  const DRAW_END = Math.max(...items.map(i => i.start + i.dur)) + 300;
+  const SPIN_TIME = 9000;
+
+  const pen = document.getElementById("pen");
+  const coord = document.getElementById("coord");
+  const gA = document.getElementById("gA");
+  const gB = document.getElementById("gB");
+
+  function resetAll() {
+    items.forEach(it => {
+      it.done = false;
+      if (it.type === "text") it.el.textContent = "";
+      else if (it.type === "fade") it.el.style.opacity = 0;
+      else {
+        it.el.style.strokeDashoffset = it.len;
+        it.el.removeAttribute("marker-start");
+        it.el.removeAttribute("marker-end");
+      }
+    });
+    angle = 0; speed = 0;
+    gA.setAttribute("transform", "rotate(0)");
+    gB.setAttribute("transform", "rotate(15)");
+    svg.classList.remove("fade");
+  }
+
+  const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const toSvg = (el, x, y) => {
+    const pt = svg.createSVGPoint(); pt.x = x; pt.y = y;
+    return pt.matrixTransform(svg.getScreenCTM().inverse().multiply(el.getScreenCTM()));
+  };
+
+  let t0 = performance.now(), last = t0, angle = 0, speed = 0, fading = false;
+  resetAll();
+
+  function restart() { t0 = performance.now(); fading = false; resetAll(); }
+
+  function frame(now) {
+    const el = now - t0, dt = Math.min(50, now - last);
+    last = now;
+    let active = null;
+
+    for (const it of items) {
+      if (it.done) continue;
+      const raw = Math.max(0, Math.min(1, (el - it.start) / it.dur));
+      if (raw <= 0) continue;
+      const p = ease(raw);
+      if (it.type === "text") {
+        it.el.textContent = it.full.slice(0, Math.ceil(it.full.length * raw));
+      } else if (it.type === "fade") {
+        it.el.style.opacity = p * 0.65;
+      } else {
+        it.el.style.strokeDashoffset = it.len * (1 - p);
+        if (raw < 1) active = { it, p };
+      }
+      if (raw >= 1) {
+        it.done = true;
+        if (it.mk) {
+          it.el.setAttribute("marker-start", "url(#ar)");
+          it.el.setAttribute("marker-end", "url(#ar)");
+        }
+      }
+    }
+
+    // 繪圖筆
+    if (active) {
+      const lp = active.it.el.getPointAtLength(active.it.len * active.p);
+      const sp = toSvg(active.it.el, lp.x, lp.y);
+      pen.setAttribute("transform", `translate(${sp.x} ${sp.y})`);
+      pen.setAttribute("opacity", 1);
+      coord.textContent = `X ${sp.x.toFixed(2).padStart(7, "0")}  Y ${sp.y.toFixed(2).padStart(7, "0")}`;
+    } else {
+      pen.setAttribute("opacity", 0);
+    }
+
+    // 齒輪運轉
+    if (el > DRAW_END) {
+      speed = Math.min(0.06, speed + dt * 0.00003); // deg / ms
+      angle += speed * dt;
+      gA.setAttribute("transform", `rotate(${angle})`);
+      gB.setAttribute("transform", `rotate(${15 - angle * 20 / 12})`);
+      coord.textContent = `RPM  A ${(speed * 1000 / 6 * 60 / 60).toFixed(1).padStart(5, "0")}  B ${(speed * 1000 / 6 * 20 / 12).toFixed(1).padStart(5, "0")}`;
+    }
+
+    // 循環
+    if (el > DRAW_END + SPIN_TIME && !fading) {
+      fading = true;
+      svg.classList.add("fade");
+    }
+    if (el > DRAW_END + SPIN_TIME + 1200) restart();
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.addEventListener("click", restart);
+  document.addEventListener("keydown", e => { if (e.key === "r" || e.key === "R") restart(); });
+})();
+</script>
+</body>
+</html>

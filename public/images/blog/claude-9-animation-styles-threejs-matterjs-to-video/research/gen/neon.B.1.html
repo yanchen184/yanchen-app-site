@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Neon Terminal</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;background:#000;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // State built deterministically from a fixed seed
+  let state = null;
+  function buildState(){
+    const rnd = mulberry32(0xC0FFEE);
+    const noise = [];
+    for (let i = 0; i < 200; i++) noise.push(rnd());
+    const hexRows = [];
+    for (let i = 0; i < 24; i++){
+      let s = '';
+      for (let j = 0; j < 8; j++) s += Math.floor(rnd()*256).toString(16).padStart(2,'0') + (j<7?' ':'');
+      hexRows.push(s);
+    }
+    const lines = [
+      { text: '> boot neon.sys',              start: 0.10, cps: 34, color: '#39ff88' },
+      { text: '[ok] kernel 霓虹 loaded',       start: 0.60, cps: 40, color: '#4dfcff' },
+      { text: '> connect --host 10.0.0.7',    start: 1.00, cps: 44, color: '#39ff88' },
+      { text: 'handshake ......... done',     start: 1.55, cps: 50, color: '#4dfcff' },
+      { text: '> run render.exe',             start: 1.95, cps: 44, color: '#39ff88' },
+      { text: 'PROGRESS',                     start: 2.30, cps: 0,  color: '#4dfcff', progress: true },
+      { text: '>> ACCESS GRANTED',            start: 2.55, cps: 40, color: '#b6ffd8', big: true }
+    ];
+    state = { noise, hexRows, lines };
+  }
+  buildState();
+
+  function clamp(x,a,b){ return x<a?a:x>b?b:x; }
+
+  function glowText(str, x, y, color, blur){
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = blur;
+    ctx.fillText(str, x, y);
+    ctx.shadowBlur = blur * 0.35;
+    ctx.fillText(str, x, y);
+    ctx.shadowBlur = 0;
+  }
+
+  function renderAt(tIn){
+    let t = ((tIn % DUR) + DUR) % DUR;
+    const fi = Math.floor(t * 30);
+    const n = state.noise[fi % state.noise.length];
+    const flicker = 0.93 + 0.07 * n;
+
+    // fade in/out for seamless loop
+    const fade = clamp(t / 0.12, 0, 1) * clamp((DUR - t) / 0.18, 0, 1);
+
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0,0,W,H);
+
+    // subtle vignette glow
+    const g = ctx.createRadialGradient(W/2, H/2, 50, W/2, H/2, H*0.7);
+    g.addColorStop(0, 'rgba(0,60,40,0.22)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+
+    ctx.globalAlpha = fade * flicker;
+    ctx.textBaseline = 'alphabetic';
+
+    // header bar
+    ctx.font = 'bold 16px "Courier New", Consolas, monospace';
+    ctx.strokeStyle = 'rgba(77,252,255,0.6)';
+    ctx.shadowColor = '#4dfcff'; ctx.shadowBlur = 10;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(24, 40, W-48, H-80);
+    ctx.shadowBlur = 0;
+    glowText('NEON://TERMINAL  v3.0', 40, 72, '#4dfcff', 12);
+    glowText('tty0', W - 84, 72, '#39ff88', 10);
+    ctx.fillStyle = 'rgba(77,252,255,0.35)';
+    ctx.fillRect(40, 86, W-80, 1);
+
+    // background hex dump scrolling (faint)
+    ctx.font = '13px "Courier New", Consolas, monospace';
+    const scroll = (t * 40) % 20;
+    for (let i = 0; i < state.hexRows.length; i++){
+      const y = 560 + i*20 - scroll;
+      if (y < 540 || y > H - 60) continue;
+      ctx.fillStyle = 'rgba(57,255,136,0.13)';
+      ctx.fillText(state.hexRows[(i + Math.floor(t*2)) % state.hexRows.length], 44, y);
+    }
+
+    // terminal lines
+    const lh = 50, x0 = 44, y0 = 140;
+    let cursorX = x0, cursorY = y0, cursorH = 26, active = null;
+    for (let i = 0; i < state.lines.length; i++){
+      const L = state.lines[i];
+      if (t < L.start) break;
+      const y = y0 + i*lh;
+      if (L.progress){
+        const p = clamp((t - L.start) / 0.25, 0, 1);
+        const cells = 18, filled = Math.floor(p * cells);
+        const bar = '[' + '#'.repeat(filled) + '.'.repeat(cells-filled) + '] ' + String(Math.floor(p*100)).padStart(3,' ') + '%';
+        ctx.font = '22px "Courier New", Consolas, monospace';
+        glowText(bar, x0, y, L.color, 14);
+        cursorX = x0 + ctx.measureText(bar).width + 4; cursorY = y; cursorH = 26;
+        active = L;
+        continue;
+      }
+      ctx.font = (L.big ? 'bold 30px ' : '22px ') + '"Courier New", Consolas, monospace';
+      const chars = Array.from(L.text);
+      const count = Math.min(chars.length, Math.floor((t - L.start) * L.cps));
+      const shown = chars.slice(0, count).join('');
+      let blur = L.big ? 22 + 8*Math.sin(t*20) : 14;
+      glowText(shown, x0, y, L.color, blur);
+      cursorX = x0 + ctx.measureText(shown).width + 4;
+      cursorY = y; cursorH = L.big ? 34 : 26;
+      active = L;
+    }
+
+    // blinking block cursor (solid while typing)
+    let typing = false;
+    if (active && !active.progress){
+      typing = (t - active.start) * active.cps < Array.from(active.text).length;
+    }
+    const blinkOn = typing || (Math.floor(t * 4) % 2 === 0);
+    if (blinkOn){
+      const cw = cursorH * 0.55;
+      ctx.fillStyle = '#39ff88';
+      ctx.shadowColor = '#39ff88';
+      ctx.shadowBlur = 18;
+      ctx.fillRect(cursorX, cursorY - cursorH + 4, cw, cursorH);
+      ctx.shadowBlur = 0;
+    }
+
+    // footer status
+    ctx.font = '14px "Courier New", Consolas, monospace';
+    const tick = String(Math.floor(t*1000)).padStart(4,'0');
+    glowText('SYS OK  | MEM 0x' + (0x3F00 + fi*7).toString(16).toUpperCase() + ' | T+' + tick + 'ms', 40, H - 56, 'rgba(77,252,255,0.8)', 8);
+
+    ctx.globalAlpha = 1;
+
+    // scanlines
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    // rolling bright band
+    const by = ((t / DUR) * (H + 200)) - 100;
+    const bg = ctx.createLinearGradient(0, by-60, 0, by+60);
+    bg.addColorStop(0, 'rgba(120,255,200,0)');
+    bg.addColorStop(0.5, 'rgba(120,255,200,0.05)');
+    bg.addColorStop(1, 'rgba(120,255,200,0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, by-60, W, 120);
+  }
+
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  if (!/[?&]capture=1/.test(location.search)){
+    let t0 = null;
+    function loop(ts){
+      if (t0 === null) t0 = ts;
+      renderAt(((ts - t0) / 1000) % DUR);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

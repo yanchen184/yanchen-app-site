@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水墨 · Ink Wash</title>
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#efe7d6}
+  canvas{display:block;width:100vw;height:100vh;cursor:crosshair}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+const cvs = document.getElementById('c');
+const ctx = cvs.getContext('2d');
+const FONT = "'Ma Shan Zheng','KaiTi','STKaiti','BiauKai','DFKai-SB',serif";
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = t => 1 - Math.pow(1 - t, 3);
+const mod = (a, n) => ((a % n) + n) % n;
+const TAU = Math.PI * 2;
+
+let W, H, DPR, paper;
+let layers = [], mists = [], waves = [], birds = [], segs = [], flowers = [], petals = [], blooms = [];
+let boat, branchDone = 0, sc = 1;
+const T0 = performance.now();
+let last = 0;
+
+/* ---------- 離屏畫布 ---------- */
+function mk(w, h) {
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+  const g = c.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  return [c, g];
+}
+
+/* ---------- 宣紙 ---------- */
+function buildPaper() {
+  const [c, g] = mk(W, H);
+  g.fillStyle = '#efe7d6'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 40; i++) {
+    const x = rand(0, W), y = rand(0, H), r = rand(80, 300);
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(160,130,90,0.045)'); gr.addColorStop(1, 'rgba(160,130,90,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const n = W * H / 40;
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = `rgba(${Math.random() < .5 ? '90,70,40' : '255,255,250'},${rand(.02, .07)})`;
+    g.fillRect(rand(0, W), rand(0, H), rand(.5, 1.6), rand(.5, 1.6));
+  }
+  for (let i = 0; i < W * H / 900; i++) {
+    const x = rand(0, W), y = rand(0, H);
+    g.strokeStyle = `rgba(120,100,70,${rand(.03, .07)})`;
+    g.lineWidth = rand(.3, .8);
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + rand(-10, 10), y + rand(-10, 10), x + rand(-22, 22), y + rand(-22, 22));
+    g.stroke();
+  }
+  const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .78);
+  vg.addColorStop(0, 'rgba(110,80,40,0)'); vg.addColorStop(1, 'rgba(110,80,40,0.24)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  paper = c;
+}
+
+/* ---------- 山巒（可無縫循環） ---------- */
+function ridge(L) {
+  const terms = [];
+  for (let k = 1; k <= 5; k++) terms.push([k, rand(.5, 1) / Math.pow(k, .9), rand(0, TAU)]);
+  for (let i = 0; i < 14; i++) terms.push([Math.floor(rand(6, 30)), rand(.04, .12), rand(0, TAU)]);
+  for (let i = 0; i < 20; i++) terms.push([Math.floor(rand(35, 120)), rand(.01, .03), rand(0, TAU)]);
+  const arr = new Float32Array(L + 1);
+  let mn = 1e9, mx = -1e9;
+  for (let x = 0; x <= L; x++) {
+    let f = 0;
+    for (const [k, a, p] of terms) f += a * Math.sin(TAU * k * x / L + p);
+    arr[x] = f; mn = Math.min(mn, f); mx = Math.max(mx, f);
+  }
+  for (let x = 0; x <= L; x++) arr[x] = (arr[x] - mn) / (mx - mn);
+  return arr;
+}
+
+function buildLayer(cfg) {
+  const L = Math.ceil(W * 1.6);
+  const base = cfg.base * H, amp = cfg.amp * H, fade = cfg.fade * H;
+  const cs = `rgba(${cfg.col.join(',')},`;
+  const a = cfg.a;
+  const n = ridge(L);
+  const gp = rand(0, TAU);
+  const ys = new Float32Array(L + 1);
+  for (let x = 0; x <= L; x++) {
+    let v = Math.pow(n[x], cfg.pow);
+    if (cfg.gap) v *= clamp((Math.sin(TAU * 2 * x / L + gp) + .35) / 1.35);
+    ys[x] = base - amp * v;
+  }
+  const [c, g] = mk(L, H);
+  const shape = () => {
+    g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= L; x += 2) g.lineTo(x, ys[x]);
+    g.lineTo(L, ys[L]); g.lineTo(L, H); g.closePath();
+  };
+  const ridgePath = dy => {
+    g.beginPath(); g.moveTo(0, ys[0] + dy);
+    for (let x = 2; x <= L; x += 2) g.lineTo(x, ys[x] + dy);
+  };
+
+  // 底色暈染
+  const gr = g.createLinearGradient(0, base - amp, 0, base + fade);
+  gr.addColorStop(0, cs + a * .85 + ')');
+  gr.addColorStop(.5, cs + a * .45 + ')');
+  gr.addColorStop(1, cs + '0)');
+  shape(); g.fillStyle = gr; g.fill();
+
+  g.save(); shape(); g.clip();
+  g.lineJoin = 'round';
+  // 層層積墨
+  for (let k = 0; k < 5; k++) {
+    g.strokeStyle = cs + a * .22 * (1 - k / 5) + ')';
+    g.lineWidth = 10 + k * 6;
+    ridgePath(k * amp * .07); g.stroke();
+  }
+  // 皴法
+  g.lineCap = 'round';
+  for (let i = 0; i < L * .6 * cfg.tex; i++) {
+    const x = rand(0, L), top = ys[x | 0];
+    const y0 = top + rand(0, (base - top) * .6);
+    const len = rand(8, 40);
+    g.strokeStyle = cs + rand(.04, .12) * cfg.tex + ')';
+    g.lineWidth = rand(.6, 2.2);
+    g.beginPath(); g.moveTo(x, y0);
+    g.quadraticCurveTo(x + rand(-6, 6), y0 + len / 2, x + rand(-10, 10), y0 + len);
+    g.stroke();
+  }
+  // 苔點
+  for (let i = 0; i < L / 15 * cfg.tex; i++) {
+    const x = rand(0, L), y = ys[x | 0] + rand(-1, 7);
+    g.fillStyle = cs + rand(.25, .6) * cfg.tex + ')';
+    g.beginPath(); g.ellipse(x, y, rand(.8, 2.4), rand(.6, 1.6), rand(0, 3), 0, TAU); g.fill();
+  }
+  g.restore();
+
+  // 輪廓線（粗細變化）
+  const p1 = rand(0, TAU), p2 = rand(0, TAU);
+  g.strokeStyle = cs + a * .85 + ')'; g.lineCap = 'round';
+  for (let x = 0; x < L; x += 3) {
+    const x2 = Math.min(x + 3, L);
+    g.lineWidth = cfg.edge * (.3 + .7 * Math.abs(Math.sin(x * .011 + p1) * Math.sin(x * .037 + p2))) + .3;
+    g.beginPath(); g.moveTo(x, ys[x]); g.lineTo(x2, ys[x2]); g.stroke();
+  }
+
+  let out = c;
+  if (cfg.blur > 0) {
+    const [c2, g2] = mk(L, H);
+    g2.filter = `blur(${cfg.blur * DPR}px)`;
+    g2.drawImage(c, 0, 0, L, H);
+    out = c2;
+  }
+  return { c: out, L, ...cfg };
+}
+
+const LAYER_CFG = [
+  { base: .58, amp: .30, col: [70, 75, 85], a: .28, blur: 5,   speed: 3,  edge: 1,   tex: .4,  fade: .12, pow: 1.6, delay: 1.0 },
+  { base: .66, amp: .32, col: [50, 52, 60], a: .45, blur: 2.5, speed: 7,  edge: 1.5, tex: .7,  fade: .10, pow: 1.8, delay: 1.8 },
+  { base: .75, amp: .30, col: [30, 30, 35], a: .66, blur: 1,   speed: 13, edge: 2.2, tex: 1,   fade: .07, pow: 2.0, delay: 2.6 },
+  { base: .90, amp: .26, col: [18, 18, 20], a: .88, blur: 0,   speed: 24, edge: 3,   tex: 1.3, fade: .06, pow: 2.2, delay: 3.4, gap: true },
+];
+
+/* ---------- 梅枝 ---------- */
+function buildBranch() {
+  segs = []; flowers = [];
+  sc = Math.min(W, H) / 900;
+  const grow = (x, y, a, len, w, d, t) => {
+    const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+    const dur = len / (240 * sc);
+    segs.push({ x, y, x2, y2, w, t, dur });
+    const te = t + dur;
+    branchDone = Math.max(branchDone, te);
+    if (d <= 0 || w < 1.1) {
+      addFlower(x2, y2, te);
+      return;
+    }
+    const n = d > 4 ? 2 : (Math.random() < .6 ? 2 : 1);
+    for (let i = 0; i < n; i++) {
+      const na = a + rand(-.7, .7) + (i ? .35 : -.25) + .05;
+      grow(x2, y2, na, len * rand(.6, .82), w * rand(.6, .75), d - 1, te);
+    }
+    if (Math.random() < .55) addFlower(x2 + rand(-4, 4), y2 + rand(-4, 4), te + .2);
+  };
+  const addFlower = (x, y, t) => flowers.push({
+    x, y, t, r: rand(4, 8) * sc, rot: rand(0, TAU), bud: Math.random() < .3
+  });
+  grow(-10, H * .1, .35, 150 * sc, 14 * sc, 6, 1.2);
+  grow(-10, H * .2, .1, 110 * sc, 9 * sc, 5, 2.0);
+}
+
+/* ---------- 其他元素 ---------- */
+function buildMisc() {
+  mists = [];
+  for (let i = 0; i < 8; i++) mists.push({
+    layer: i % 3, x0: rand(0, W), y: H * rand(.48, .86),
+    rx: W * rand(.25, .5), ry: H * rand(.035, .08), sp: rand(5, 16), a: rand(.5, .85)
+  });
+  waves = [];
+  for (let i = 0; i < 70; i++) {
+    const y = H * rand(.77, 1);
+    waves.push({ x0: rand(0, W + 200), y, len: rand(20, 130), sp: rand(5, 15),
+      a: rand(.06, .18) * (0.5 + (y / H - .77) * 2), w: rand(.6, 1.4) });
+  }
+  birds = [];
+  for (let i = 0; i < 6; i++) birds.push({
+    x0: W * .5 + i * rand(25, 45), y: H * .3 + rand(-30, 30), s: rand(.6, 1.1) * Math.max(sc, .7),
+    ph: rand(0, TAU), sp: rand(18, 24)
+  });
+  boat = { x0: W * .62, y: H * .82, sp: 9 };
+}
+
+/* ---------- 墨滴暈開 ---------- */
+function noisyRing(K = 64, amt = .15) {
+  let p = Array.from({ length: K }, () => Math.random());
+  for (let s = 0; s < 3; s++) p = p.map((v, i) => (p[(i - 1 + K) % K] + v + p[(i + 1) % K]) / 3);
+  const mn = Math.min(...p), mx = Math.max(...p);
+  return p.map(v => 1 - amt + 2 * amt * (v - mn) / (mx - mn || 1) + rand(-.02, .02));
+}
+function spawn(x, y, max, dark = 1, hold = 3, delay = 0) {
+  const sats = [];
+  const n = Math.floor(rand(2, 7));
+  for (let i = 0; i < n; i++) sats.push({ ang: rand(0, TAU), d: rand(1.05, 1.5), r: rand(.05, .16), pts: noisyRing(32, .2) });
+  blooms.push({ x, y, max, dark, hold, born: now() + delay, pts: noisyRing(), pts2: noisyRing(48, .25),
+    cx: rand(-.1, .1) * max, cy: rand(-.1, .1) * max, sats });
+}
+function inkBlob(cx, cy, r, pts, al) {
+  if (r < 1 || al <= 0) return;
+  const gr = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 1.15);
+  gr.addColorStop(0,   `rgba(30,30,34,${al * .28})`);
+  gr.addColorStop(.6,  `rgba(30,30,34,${al * .38})`);
+  gr.addColorStop(.83, `rgba(18,18,22,${al * .6})`);
+  gr.addColorStop(.87, `rgba(18,18,22,${al * .25})`);
+  gr.addColorStop(1,   'rgba(18,18,22,0)');
+  const K = pts.length;
+  ctx.beginPath();
+  for (let i = 0; i <= K; i++) {
+    const ang = i / K * TAU, rr = r * pts[i % K];
+    i ? ctx.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr)
+      : ctx.moveTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr);
+  }
+  ctx.closePath(); ctx.fillStyle = gr; ctx.fill();
+}
+function drawBloom(b, t) {
+  const age = t - b.born;
+  if (age < 0) return true;
+  const r = b.max * (1 - Math.exp(-age * 1.4));
+  const a = age < b.hold ? 1 : 1 - (age - b.hold) / 5;
+  if (a <= 0) return false;
+  inkBlob(b.x, b.y, r, b.pts, a * b.dark);
+  inkBlob(b.x + b.cx, b.y + b.cy, r * .45, b.pts2, a * b.dark * .6);
+  const sg = clamp(age * 2);
+  for (const s of b.sats)
+    inkBlob(b.x + Math.cos(s.ang) * s.d * r, b.y + Math.sin(s.ang) * s.d * r, s.r * b.max * sg, s.pts, a * b.dark * .9);
+  return true;
+}
+
+/* ---------- 繪製小物 ---------- */
+function drawBoat(x, y, s, t) {
+  ctx.save();
+  ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.1) * .025);
+  ctx.fillStyle = 'rgba(22,22,24,.88)';
+  ctx.beginPath();
+  ctx.moveTo(-40 * s, -6 * s);
+  ctx.quadraticCurveTo(0, 10 * s, 45 * s, -9 * s);
+  ctx.quadraticCurveTo(0, 2 * s, -40 * s, -6 * s);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(30,30,32,.72)';
+  ctx.beginPath(); ctx.ellipse(8 * s, -3 * s, 14 * s, 11 * s, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = 'rgba(22,22,24,.9)'; ctx.lineCap = 'round';
+  ctx.lineWidth = 4 * s;
+  ctx.beginPath(); ctx.moveTo(-20 * s, -3 * s); ctx.lineTo(-22 * s, -19 * s); ctx.stroke();
+  ctx.fillStyle = 'rgba(22,22,24,.9)';
+  ctx.beginPath(); ctx.moveTo(-32 * s, -19 * s); ctx.lineTo(-22 * s, -28 * s); ctx.lineTo(-12 * s, -19 * s); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 1.1 * s;
+  ctx.beginPath(); ctx.moveTo(-22 * s, -15 * s); ctx.lineTo(-75 * s, -42 * s); ctx.stroke();
+  ctx.lineWidth = .5 * s; ctx.strokeStyle = 'rgba(22,22,24,.5)';
+  ctx.beginPath(); ctx.moveTo(-75 * s, -42 * s); ctx.lineTo(-77 * s, 4 * s + Math.sin(t * 1.3) * s); ctx.stroke();
+  ctx.restore();
+}
+function drawBird(x, y, s, f) {
+  ctx.beginPath();
+  ctx.moveTo(x - 12 * s, y - 6 * s * f);
+  ctx.quadraticCurveTo(x - 5 * s, y - 3 * s, x, y);
+  ctx.quadraticCurveTo(x + 5 * s, y - 3 * s, x + 12 * s, y - 6 * s * f);
+  ctx.lineWidth = 1.6 * s; ctx.stroke();
+}
+function drawFlower(f, t) {
+  const p = ease(clamp((t - f.t) / .8));
+  if (p <= 0) return;
+  const r = f.r * p;
+  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+  if (f.bud) {
+    ctx.fillStyle = 'rgba(170,25,40,.85)';
+    ctx.beginPath(); ctx.arc(0, 0, r * .55, 0, TAU); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(196,40,52,.62)';
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * TAU;
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * .6, Math.sin(a) * r * .6, r * .55, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(40,20,15,.7)'; ctx.lineWidth = .7;
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU + .3;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * r * .5, Math.sin(a) * r * .5); ctx.stroke();
+      ctx.fillStyle = 'rgba(30,15,10,.8)';
+      ctx.beginPath(); ctx.arc(Math.cos(a) * r * .55, Math.sin(a) * r * .55, .9, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- 主迴圈 ---------- */
+const now = () => (performance.now() - T0) / 1000;
+
+function frame() {
+  const t = now();
+  const dt = Math.min(.05, t - last); last = t;
+
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(paper, 0, 0, W, H);
+
+  // 紅日
+  const sa = ease(clamp((t - .3) / 2.5));
+  const sx = W * .7, sy = H * .25 - sa * H * .03, sr = Math.min(W, H) * .075;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+  sg.addColorStop(0, `rgba(200,60,45,${.6 * sa})`);
+  sg.addColorStop(.85, `rgba(200,60,45,${.52 * sa})`);
+  sg.addColorStop(1, 'rgba(200,60,45,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+  ctx.restore();
+
+  layers.forEach((ly, i) => {
+    const al = ease(clamp((t - ly.delay) / 2.5));
+    if (al > 0) {
+      const off = mod(t * ly.speed, ly.L), rise = (1 - al) * 25;
+      ctx.globalAlpha = al;
+      ctx.drawImage(ly.c, -off, rise, ly.L, H);
+      ctx.drawImage(ly.c, -off + ly.L, rise, ly.L, H);
+      ctx.globalAlpha = 1;
+    }
+    // 雲霧
+    for (const m of mists) {
+      if (m.layer !== i) continue;
+      const x = mod(m.x0 - t * m.sp, W + m.rx * 2) - m.rx;
+      ctx.save(); ctx.translate(x, m.y); ctx.scale(1, m.ry / m.rx);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, m.rx);
+      g.addColorStop(0, `rgba(239,231,214,${m.a})`); g.addColorStop(1, 'rgba(239,231,214,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, m.rx, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    if (i === 0) { // 飛鳥
+      const ba = clamp((t - 5) / 2);
+      ctx.strokeStyle = `rgba(25,25,28,${.75 * ba})`; ctx.lineCap = 'round';
+      for (const b of birds) {
+        const x = mod(b.x0 - t * b.sp, W + 200) - 100;
+        drawBird(x, b.y + Math.sin(t * .7 + b.ph) * 8, b.s * 1.2, Math.sin(t * 6 + b.ph));
+      }
+    }
+    if (i === 2) { // 水紋與孤舟
+      const wa = clamp((t - 2.5) / 2);
+      ctx.lineCap = 'round';
+      for (const w of waves) {
+        const x = mod(w.x0 - t * w.sp, W + 200) - 100;
+        ctx.strokeStyle = `rgba(40,40,45,${w.a * wa})`; ctx.lineWidth = w.w;
+        ctx.beginPath(); ctx.moveTo(x, w.y); ctx.lineTo(x + w.len, w.y + Math.sin(t + w.x0) * .8); ctx.stroke();
+      }
+      const ba = clamp((t - 3.5) / 2);
+      if (ba > 0) {
+        const bx = mod(boat.x0 - t * boat.sp, W + 300) - 150;
+        const by = boat.y + Math.sin(t * 1.2) * 1.5;
+        const s = Math.max(.7, sc * 1.1);
+        ctx.globalAlpha = ba;
+        drawBoat(bx, by, s, t);
+        ctx.save(); ctx.globalAlpha = ba * .15;
+        ctx.translate(0, by * 2 + 4 * s); ctx.scale(1, -1);
+        drawBoat(bx, by, s, t); ctx.restore();
+        ctx.globalAlpha = ba;
+        ctx.strokeStyle = 'rgba(40,40,45,.18)'; ctx.lineWidth = .8;
+        for (let k = 0; k < 3; k++) {
+          const rp = mod(t * .6 + k / 3, 1);
+          ctx.globalAlpha = ba * (1 - rp);
+          ctx.beginPath(); ctx.ellipse(bx, by + 3 * s, 40 * s + rp * 60 * s, 3 * s + rp * 4 * s, 0, 0, TAU); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+    }
+  });
+
+  // 梅枝
+  ctx.lineCap = 'round';
+  for (const s of segs) {
+    const p = clamp((t - s.t) / s.dur);
+    if (p <= 0) continue;
+    const ex = s.x + (s.x2 - s.x) * p, ey = s.y + (s.y2 - s.y) * p;
+    ctx.strokeStyle = 'rgba(90,80,70,.22)'; ctx.lineWidth = s.w * 1.6;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = 'rgba(14,12,12,.9)'; ctx.lineWidth = s.w;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'multiply';
+  for (const f of flowers) drawFlower(f, t);
+
+  // 落花
+  if (t > branchDone + 1 && flowers.length && Math.random() < dt * 1.2) {
+    const f = flowers[(Math.random() * flowers.length) | 0];
+    petals.push({ x: f.x, y: f.y, vx: rand(5, 25), vy: rand(12, 28), rot: rand(0, TAU), vr: rand(-2, 2), ph: rand(0, TAU) });
+  }
+  ctx.fillStyle = 'rgba(196,40,52,.7)';
+  petals = petals.filter(p => {
+    p.x += (p.vx + Math.sin(t * 1.5 + p.ph) * 22) * dt;
+    p.y += p.vy * dt; p.rot += p.vr * dt;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+    ctx.beginPath(); ctx.ellipse(0, 0, 4 * sc + 1, 2.4 * sc + .6, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+    return p.y < H + 20 && p.x < W + 20;
+  });
+
+  // 墨暈
+  blooms = blooms.filter(b => drawBloom(b, t));
+  ctx.restore();
+
+  // 題字與印章
+  const fs = Math.max(26, Math.min(54, W * .032));
+  const tx = W - fs * 1.3, ty = H * .1;
+  const chars = '江山如畫';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  ctx.font = `${fs}px ${FONT}`;
+  [...chars].forEach((ch, i) => {
+    const a = ease(clamp((t - 5 - i * .5) / 1.2));
+    if (a <= 0) return;
+    ctx.fillStyle = `rgba(18,16,16,${.88 * a})`;
+    ctx.fillText(ch, tx, ty + i * fs * 1.15 + (1 - a) * 6);
+  });
+  const ssA = ease(clamp((t - 7.4) / .6));
+  if (ssA > 0) {
+    const ss = fs * .85, sx2 = tx - ss / 2, sy2 = ty + chars.length * fs * 1.15 + fs * .35;
+    ctx.save();
+    ctx.globalAlpha = ssA;
+    ctx.translate(sx2 + ss / 2, sy2 + ss / 2);
+    ctx.scale(1 + (1 - ssA) * .4, 1 + (1 - ssA) * .4);
+    ctx.fillStyle = 'rgba(178,34,34,.88)';
+    ctx.beginPath();
+    const r = ss * .12, h2 = ss / 2;
+    ctx.moveTo(-h2 + r, -h2); ctx.arcTo(h2, -h2, h2, h2, r); ctx.arcTo(h2, h2, -h2, h2, r);
+    ctx.arcTo(-h2, h2, -h2, -h2, r); ctx.arcTo(-h2, -h2, h2, -h2, r); ctx.fill();
+    ctx.fillStyle = '#efe7d6';
+    ctx.font = `${ss * .68}px ${FONT}`; ctx.textBaseline = 'middle';
+    ctx.fillText('墨', 0, ss * .03);
+    ctx.restore();
+  }
+
+  // 提示
+  const ha = clamp((t - 8) / 2) * .35;
+  if (ha > 0) {
+    ctx.fillStyle = `rgba(40,35,30,${ha})`;
+    ctx.font = `14px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('點擊畫面 · 滴墨', 18, H - 14);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 初始化 ---------- */
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cvs.width = W * DPR; cvs.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  buildPaper();
+  layers = LAYER_CFG.map(buildLayer);
+  buildBranch();
+  buildMisc();
+}
+
+let rt;
+addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 200); });
+cvs.addEventListener('pointerdown', e => {
+  spawn(e.clientX, e.clientY, rand(40, 95) * Math.max(sc, .7), rand(.7, 1), rand(1.5, 3));
+});
+
+resize();
+// 開場：一滴濃墨在紙上暈開，散去後山水浮現
+spawn(W * .5, H * .45, Math.min(W, H) * .3, .85, 1.2, .1);
+spawn(W * .38, H * .55, Math.min(W, H) * .08, .7, 1, .6);
+spawn(W * .62, H * .36, Math.min(W, H) * .06, .7, 1, .9);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

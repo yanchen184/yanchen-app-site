@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blueprint · 藍圖動畫</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#082f6b}
+  body{
+    font-family:"Courier New",Consolas,"Noto Sans Mono CJK TC",monospace;
+    background:
+      linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px) 0 0/50px 50px,
+      linear-gradient(90deg,rgba(255,255,255,.10) 1px,transparent 1px) 0 0/50px 50px,
+      linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/10px 10px,
+      linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/10px 10px,
+      radial-gradient(ellipse at 50% 45%,#1b5fba 0%,#104897 50%,#072a60 100%);
+    cursor:pointer;
+  }
+  body::after{ /* 暗角 */
+    content:"";position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,10,40,.55) 100%);
+  }
+  svg{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+  .ln{fill:none;stroke:#eaf4ff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .thick{stroke-width:2.2}
+  .thin{stroke-width:.8;opacity:.85}
+  .dim{stroke-width:.8}
+  .ctr{stroke-dasharray:22 5 3 5;stroke-width:.8;opacity:.75}
+  .hid{stroke-dasharray:6 4;stroke-width:.9;opacity:.7}
+  .cut{stroke-width:3.2}
+
+  text{fill:#eaf4ff;letter-spacing:1px}
+  .t{font-size:13px}
+  .s{font-size:11px}
+  .xs{font-size:10px}
+  .b{font-size:16px;font-weight:bold;letter-spacing:2px}
+  .mid{text-anchor:middle}
+
+  #pen{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;display:none;z-index:5}
+  #pen .h,#pen .v{position:absolute;background:rgba(200,235,255,.75)}
+  #pen .h{left:-18px;top:0;width:36px;height:1px}
+  #pen .v{left:0;top:-18px;width:1px;height:36px}
+  #pen .c{position:absolute;left:-5px;top:-5px;width:9px;height:9px;border:1px solid #fff;border-radius:50%;
+          box-shadow:0 0 10px 3px rgba(160,220,255,.8)}
+  #pen span{position:absolute;left:14px;top:10px;font-size:11px;color:#cfe8ff;white-space:nowrap;
+            background:rgba(5,35,85,.65);padding:1px 5px;border:1px solid rgba(200,235,255,.35)}
+</style>
+</head>
+<body>
+
+<svg id="bp" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <filter id="glow" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="1.1" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <marker id="arr" viewBox="0 0 10 7" refX="10" refY="3.5" markerWidth="10" markerHeight="7"
+            markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+      <path d="M0,0 L10,3.5 L0,7 z" fill="#eaf4ff"/>
+    </marker>
+    <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2.6" fill="#eaf4ff"/>
+    </marker>
+  </defs>
+  <g id="drawing" filter="url(#glow)"></g>
+  <text id="status" x="52" y="700" class="xs" opacity=".85"></text>
+</svg>
+
+<div id="pen"><div class="h"></div><div class="v"></div><div class="c"></div><span id="coord"></span></div>
+
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('bp');
+const root = document.getElementById('drawing');
+const defs = svg.querySelector('defs');
+const items = [];
+
+/* ---------- 建構工具 ---------- */
+function mk(tag, attrs, parent = root) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent.appendChild(e);
+  return e;
+}
+function at(e, t, d, mode) {
+  if (!mode) {
+    const tag = e.tagName, cls = e.getAttribute('class') || '';
+    if (tag === 'line') mode = 'line';
+    else if (tag === 'text') mode = 'fade';
+    else if (/\b(ctr|hid)\b/.test(cls)) mode = 'fade';
+    else mode = 'stroke';
+  }
+  items.push({ e, t, d, mode, last: -1 });
+  return e;
+}
+const L = (x1, y1, x2, y2, cls, t, d, extra = {}, parent) =>
+  at(mk('line', { x1, y1, x2, y2, class: 'ln ' + cls, ...extra }, parent), t, d);
+const C = (cx, cy, r, cls, t, d, parent) =>
+  at(mk('circle', { cx, cy, r, class: 'ln ' + cls }, parent), t, d);
+const P = (dd, cls, t, d, parent, extra = {}) =>
+  at(mk('path', { d: dd, class: 'ln ' + cls, ...extra }, parent), t, d);
+const T = (x, y, str, cls, t, d, mode = 'type', extra = {}, parent) => {
+  const e = mk('text', { x, y, class: cls, ...extra }, parent);
+  e.textContent = str;
+  return at(e, t, d, mode);
+};
+
+/* ---------- 齒輪輪廓產生 ---------- */
+function gearPath(cx, cy, z, rr, rt, offDeg) {
+  const st = 2 * Math.PI / z;
+  let d = '';
+  const pt = (a, r) => (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2);
+  for (let i = 0; i < z; i++) {
+    const a = i * st + offDeg * Math.PI / 180;
+    d += (i === 0 ? 'M' : 'L') + pt(a - st * .30, rr) + ' ';
+    d += 'L' + pt(a - st * .16, rt) + ' ';
+    d += 'L' + pt(a + st * .16, rt) + ' ';
+    d += 'L' + pt(a + st * .30, rr) + ' ';
+    d += `A ${rr} ${rr} 0 0 1 ${pt(a + st * .70, rr)} `;
+  }
+  return d + 'Z';
+}
+
+/* ================= 圖面內容 ================= */
+
+/* 圖框 */
+P('M20 20 H1180 V730 H20 Z', 'thin', 0, 1.4);
+P('M40 40 H1160 V710 H40 Z', 'thick', .3, 1.5);
+
+/* 分區刻度 */
+for (let i = 1; i < 6; i++) {
+  const x = 40 + i * 1120 / 6;
+  L(x, 20, x, 40, 'thin', .8 + i * .05, .2);
+  L(x, 710, x, 730, 'thin', .8 + i * .05, .2);
+}
+for (let i = 0; i < 6; i++) {
+  const x = 40 + (i + .5) * 1120 / 6;
+  T(x, 34, String(i + 1), 's mid', 1.1 + i * .04, .3, 'fade');
+  T(x, 724, String(i + 1), 's mid', 1.1 + i * .04, .3, 'fade');
+}
+for (let i = 1; i < 4; i++) {
+  const y = 40 + i * 670 / 4;
+  L(20, y, 40, y, 'thin', 1 + i * .05, .2);
+  L(1160, y, 1180, y, 'thin', 1 + i * .05, .2);
+}
+'ABCD'.split('').forEach((c, i) => {
+  const y = 40 + (i + .5) * 670 / 4 + 4;
+  T(30, y, c, 's mid', 1.2 + i * .04, .3, 'fade');
+  T(1170, y, c, 's mid', 1.2 + i * .04, .3, 'fade');
+});
+
+/* 標題欄格線 */
+L(790, 600, 1160, 600, '', 1.2, .5);
+L(790, 600, 790, 710, '', 1.4, .3);
+L(790, 628, 1160, 628, 'thin', 1.6, .4);
+L(790, 656, 1160, 656, 'thin', 1.7, .4);
+L(790, 683, 1160, 683, 'thin', 1.8, .4);
+L(900, 628, 900, 710, 'thin', 1.9, .3);
+L(1040, 656, 1040, 710, 'thin', 2.0, .3);
+
+/* 修訂欄格線 */
+L(960, 40, 960, 84, 'thin', 1.5, .2);
+L(990, 40, 990, 84, 'thin', 1.55, .2);
+L(1080, 40, 1080, 84, 'thin', 1.6, .2);
+L(960, 62, 1160, 62, 'thin', 1.65, .3);
+L(960, 84, 1160, 84, 'thin', 1.7, .3);
+
+/* 中心線 */
+L(230, 360, 700, 360, 'ctr', 1.9, .7);
+L(380, 215, 380, 505, 'ctr', 2.1, .5);
+L(580, 255, 580, 465, 'ctr', 2.2, .45);
+L(848, 360, 952, 360, 'ctr', 2.3, .3);
+
+/* 齒輪 A：Z18 */
+const g1 = mk('g', { id: 'g1' });
+P(gearPath(380, 360, 18, 111, 129, 10), 'thick', 2.6, 2.2, g1);
+C(380, 360, 120, 'ctr', 4.8, .6, g1);
+C(380, 360, 95, 'thin', 5.0, .6, g1);
+C(380, 360, 40, '', 5.4, .45, g1);
+C(380, 360, 20, '', 5.75, .35, g1);
+P('M374 340.9 L374 335 L386 335 L386 340.9', '', 6.05, .25, g1);
+for (let i = 0; i < 6; i++) {
+  const a = i * Math.PI / 3 + Math.PI / 6;
+  C((380 + 70 * Math.cos(a)).toFixed(2), (360 + 70 * Math.sin(a)).toFixed(2), 11, '', 5.3 + i * .12, .25, g1);
+}
+
+/* 齒輪 B：Z12 */
+const g2 = mk('g', { id: 'g2' });
+P(gearPath(580, 360, 12, 71, 89, 0), 'thick', 3.4, 1.8, g2);
+C(580, 360, 80, 'ctr', 5.0, .6, g2);
+C(580, 360, 62, 'thin', 5.6, .5, g2);
+C(580, 360, 30, '', 6.0, .4, g2);
+C(580, 360, 14, '', 6.3, .3, g2);
+P('M576 346.6 L576 342 L584 342 L584 346.6', '', 6.55, .2, g2);
+for (let i = 0; i < 4; i++) {
+  const a = i * Math.PI / 2 + Math.PI / 4;
+  C((580 + 46 * Math.cos(a)).toFixed(2), (360 + 46 * Math.sin(a)).toFixed(2), 6, '', 6.1 + i * .1, .2, g2);
+}
+
+/* 剖面圖 A-A */
+const secTop = 'M880 231 L920 231 L920 320 L930 320 L930 340 L870 340 L870 320 L880 320 Z';
+const secBot = 'M880 489 L920 489 L920 400 L930 400 L930 380 L870 380 L870 400 L880 400 Z';
+const clip = mk('clipPath', { id: 'secClip' }, defs);
+mk('path', { d: secTop }, clip);
+mk('path', { d: secBot }, clip);
+P(secTop, 'thick', 6.6, .9);
+P(secBot, 'thick', 7.0, .9);
+L(880, 240, 920, 240, 'ctr', 7.6, .3);
+L(880, 480, 920, 480, 'ctr', 7.6, .3);
+L(880, 249, 920, 249, 'hid', 7.7, .3);
+L(880, 471, 920, 471, 'hid', 7.7, .3);
+const hatch = mk('g', { 'clip-path': 'url(#secClip)' });
+let hk = 0;
+for (let c = 236; c <= 572; c += 9) {
+  L(860, c, 940, c - 80, 'thin', 7.9 + hk * .035, .28, {}, hatch);
+  hk++;
+}
+
+/* 剖切位置 */
+L(380, 200, 380, 218, 'cut', 8.6, .2);
+L(380, 502, 380, 520, 'cut', 8.6, .2);
+L(380, 200, 408, 200, 'dim', 8.8, .25, { 'marker-end': 'url(#arr)' });
+L(380, 520, 408, 520, 'dim', 8.8, .25, { 'marker-end': 'url(#arr)' });
+T(414, 205, 'A', 't', 9.0, .2, 'fade');
+T(414, 525, 'A', 't', 9.0, .2, 'fade');
+
+/* 尺寸：中心距 */
+L(380, 375, 380, 563, 'thin', 9.1, .35);
+L(580, 375, 580, 563, 'thin', 9.15, .35);
+L(380, 555, 580, 555, 'dim', 9.5, .5, { 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+T(480, 547, '200.00 ±0.05', 't mid', 9.9, .5);
+
+/* 尺寸：Ø258 */
+L(360, 231, 190, 231, 'thin', 9.4, .35);
+L(360, 489, 190, 489, 'thin', 9.45, .35);
+L(200, 231, 200, 489, 'dim', 9.8, .5, { 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+T(192, 360, 'Ø258', 't mid', 10.2, .3, 'type', { transform: 'rotate(-90 192 360)' });
+
+/* 尺寸：R89 */
+L(700, 240, 643, 297, 'dim', 10.0, .3, { 'marker-end': 'url(#arr)' });
+L(700, 240, 760, 240, 'dim', 10.2, .2);
+T(706, 234, 'R89', 't', 10.4, .3);
+
+/* 剖面圖尺寸 */
+L(880, 226, 880, 197, 'thin', 10.1, .2);
+L(920, 226, 920, 197, 'thin', 10.15, .2);
+L(880, 205, 920, 205, 'dim', 10.3, .25, { 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+T(900, 197, '40', 's mid', 10.5, .2);
+L(870, 405, 870, 528, 'thin', 10.3, .3);
+L(930, 405, 930, 528, 'thin', 10.35, .3);
+L(870, 520, 930, 520, 'dim', 10.6, .25, { 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+T(900, 538, '60', 's mid', 10.8, .2);
+L(935, 340, 972, 340, 'thin', 10.6, .2);
+L(935, 380, 972, 380, 'thin', 10.65, .2);
+L(965, 340, 965, 380, 'dim', 10.8, .2, { 'marker-start': 'url(#arr)', 'marker-end': 'url(#arr)' });
+T(976, 364, 'Ø40 H7', 's', 11.0, .3);
+
+/* 引線標註 */
+L(300, 440, 240, 580, 'dim', 10.9, .3, { 'marker-start': 'url(#dot)' });
+L(240, 580, 90, 580, 'dim', 11.2, .3);
+T(95, 574, 'GEAR A  Z=18 m=6.67', 's', 11.4, .5);
+L(640, 420, 700, 500, 'dim', 11.0, .25, { 'marker-start': 'url(#dot)' });
+L(700, 500, 820, 500, 'dim', 11.25, .25);
+T(705, 494, 'GEAR B  Z=12', 's', 11.5, .4);
+
+/* 視圖名稱 */
+T(480, 610, '前視圖 FRONT VIEW', 't mid', 11.6, .5);
+T(900, 572, '剖面 SECTION A–A', 't mid', 11.8, .5);
+
+/* 附註 */
+['NOTES / 附註：',
+ '1. 未注明尺寸單位：mm',
+ '2. 材質：S45C 調質 HRC 28–32',
+ '3. 齒形：標準漸開線 壓力角 20°',
+ '4. 未注倒角 C0.5'
+].forEach((s, i) => T(60, 80 + i * 19, s, i ? 's' : 't', 11.8 + i * .35, .4));
+
+/* 修訂欄文字 */
+T(966, 56, 'REV', 'xs', 12.4, .2);
+T(996, 56, 'DESCRIPTION', 'xs', 12.5, .3);
+T(1088, 56, 'DATE', 'xs', 12.6, .2);
+T(970, 78, 'A', 'xs', 12.7, .1);
+T(996, 78, '初版發行', 'xs', 12.8, .3);
+T(1088, 78, '2026-12-24', 'xs', 12.9, .3);
+
+/* 標題欄文字 */
+T(800, 620, '齒輪傳動機構 GEAR TRAIN ASSY', 'b', 12.9, .9);
+T(800, 647, 'DWG NO.', 'xs', 13.3, .2);
+T(910, 647, 'BP-2026-1224-001', 't', 13.4, .6);
+T(800, 674, 'SCALE', 'xs', 13.6, .2);
+T(910, 674, '1 : 2', 't', 13.7, .3);
+T(1050, 674, 'SHEET 1/1', 's', 13.8, .3);
+T(800, 701, 'UNIT', 'xs', 13.9, .2);
+T(910, 701, 'mm  ⌖ ◎', 's', 14.0, .3);
+T(1050, 701, '2026-12-24', 's', 14.1, .3);
+
+/* 核准章 */
+const stamp = mk('g', { opacity: 0 });
+mk('rect', { x: -78, y: -30, width: 156, height: 60, rx: 6, class: 'ln', 'stroke-width': 2.4 }, stamp);
+mk('rect', { x: -72, y: -24, width: 144, height: 48, rx: 4, class: 'ln thin' }, stamp);
+const st1 = mk('text', { x: 0, y: -1, class: 'b mid' }, stamp); st1.textContent = 'APPROVED';
+const st2 = mk('text', { x: 0, y: 17, class: 's mid' }, stamp); st2.textContent = '核 准 · QC PASSED';
+
+/* ================= 動畫引擎 ================= */
+const DRAW_END = 14.6, ROT_START = 14.8, FADE_START = 23, CYCLE = 24;
+const pen = document.getElementById('pen');
+const coord = document.getElementById('coord');
+const status = document.getElementById('status');
+const clamp = v => Math.max(0, Math.min(1, v));
+const ease = p => .5 - .5 * Math.cos(Math.PI * p);
+
+items.forEach(it => {
+  const e = it.e;
+  if (it.mode === 'line') {
+    it.o = ['x1', 'y1', 'x2', 'y2'].map(k => +e.getAttribute(k));
+  } else if (it.mode === 'stroke') {
+    it.len = e.getTotalLength();
+    e.style.strokeDasharray = it.len + ' ' + it.len;
+  } else if (it.mode === 'type') {
+    it.full = e.textContent;
+  }
+});
+
+function apply(it, p) {
+  if (p === it.last) return;
+  it.last = p;
+  const e = it.e;
+  e.style.visibility = p <= 0 ? 'hidden' : 'visible';
+  const q = ease(p);
+  switch (it.mode) {
+    case 'line': {
+      const [x1, y1, x2, y2] = it.o;
+      e.setAttribute('x2', x1 + (x2 - x1) * q);
+      e.setAttribute('y2', y1 + (y2 - y1) * q);
+      break;
+    }
+    case 'stroke': e.style.strokeDashoffset = it.len * (1 - q); break;
+    case 'fade': e.style.opacity = p; break;
+    case 'type': {
+      const n = Math.ceil(it.full.length * p);
+      e.textContent = it.full.slice(0, n) + (p > 0 && p < 1 ? '▌' : '');
+      break;
+    }
+  }
+}
+
+function penPoint(it, p) {
+  const q = ease(p);
+  const pt = svg.createSVGPoint();
+  if (it.mode === 'line') {
+    const [x1, y1, x2, y2] = it.o;
+    pt.x = x1 + (x2 - x1) * q; pt.y = y1 + (y2 - y1) * q;
+  } else {
+    const s = it.e.getPointAtLength(it.len * q);
+    pt.x = s.x; pt.y = s.y;
+  }
+  return pt.matrixTransform(it.e.getScreenCTM());
+}
+
+function update(t) {
+  let active = null, ap = 0;
+  for (const it of items) {
+    const p = clamp((t - it.t) / it.d);
+    apply(it, p);
+    if (p > 0 && p < 1 && (it.mode === 'line' || it.mode === 'stroke') && (!active || it.t >= active.t)) {
+      active = it; ap = p;
+    }
+  }
+
+  // 繪圖筆游標
+  if (active) {
+    const s = penPoint(active, ap);
+    pen.style.display = 'block';
+    pen.style.transform = `translate(${s.x}px,${s.y}px)`;
+    const u = svg.createSVGPoint(); u.x = s.x; u.y = s.y;
+    const v = u.matrixTransform(svg.getScreenCTM().inverse());
+    coord.textContent = `X ${v.x.toFixed(1)}  Y ${(750 - v.y).toFixed(1)}`;
+  } else pen.style.display = 'none';
+
+  // 齒輪轉動（囓合：轉速比 18:12）
+  let th = 0;
+  if (t > ROT_START) {
+    const dt = t - ROT_START, ramp = 1.5, w = 36;
+    th = dt < ramp ? w * dt * dt / (2 * ramp) : w * (dt - ramp / 2);
+  }
+  g1.setAttribute('transform', `rotate(${th} 380 360)`);
+  g2.setAttribute('transform', `rotate(${-th * 1.5} 580 360)`);
+
+  // 核准章
+  const sp = clamp((t - 14.3) / .35);
+  const sc = sp < 1 ? 1.8 - .8 * (1 - Math.pow(1 - sp, 3)) : 1;
+  stamp.setAttribute('opacity', sp * .9);
+  stamp.setAttribute('transform', `translate(700 140) rotate(-12) scale(${sc})`);
+
+  // 狀態列
+  const prog = clamp(t / DRAW_END);
+  if (prog < 1) {
+    const n = 20, f = Math.round(prog * n);
+    status.textContent = `PLOTTING  [${'█'.repeat(f)}${'░'.repeat(n - f)}]  ${Math.round(prog * 100)}%`;
+  } else {
+    status.textContent = `COMPLETE ✓  ·  MESH TEST  ω₁ : ω₂ = 2 : 3`;
+  }
+
+  // 循環淡出
+  const fo = 1 - clamp((t - FADE_START) / (CYCLE - FADE_START));
+  root.style.opacity = fo;
+  status.style.opacity = .85 * fo;
+}
+
+let t0 = performance.now();
+function frame(now) {
+  let t = (now - t0) / 1000;
+  if (t > CYCLE) { t0 = now; t = 0; }
+  update(t);
+  requestAnimationFrame(frame);
+}
+document.addEventListener('click', () => { t0 = performance.now(); });
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

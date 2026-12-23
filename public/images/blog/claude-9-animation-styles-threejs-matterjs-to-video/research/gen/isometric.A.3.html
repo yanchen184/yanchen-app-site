@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一則訊息的旅程｜Isometric 說明動畫</title>
+<style>
+  :root{--ink:#2b2d42;--accent:#ff6b6b;--bg1:#f6f2ea;--bg2:#e3edf2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2))}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+  header{position:fixed;top:28px;left:36px;pointer-events:none}
+  header .tag{font-size:12px;letter-spacing:.25em;font-weight:800;color:var(--accent)}
+  header h1{font-size:30px;font-weight:900;margin-top:6px;letter-spacing:.02em}
+  header p{font-size:14px;opacity:.55;margin-top:4px}
+
+  .panel{position:fixed;left:36px;bottom:36px;width:min(390px,calc(100% - 72px));
+    background:#fff;border-radius:18px;padding:22px 24px 20px;
+    box-shadow:0 14px 40px rgba(43,45,66,.12),0 2px 0 rgba(43,45,66,.05)}
+  .panel .num{display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;
+    font-weight:900;font-size:15px;margin-right:10px;vertical-align:middle}
+  .panel h2{display:inline;font-size:21px;font-weight:900;vertical-align:middle}
+  .panel p{font-size:14.5px;line-height:1.75;margin-top:12px;opacity:.8;min-height:76px}
+  .fade{animation:fade .45s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .nav{display:flex;gap:6px;margin-top:14px;align-items:center}
+  .seg{flex:1;height:30px;border:none;border-radius:8px;background:#eef1f4;cursor:pointer;
+    position:relative;overflow:hidden;font:inherit;font-size:12px;font-weight:700;color:#8a8fa3}
+  .seg span{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,107,107,.18)}
+  .seg b{position:relative}
+  .seg.on{color:var(--accent)}
+  .ctrl{width:34px;height:30px;border:none;border-radius:8px;background:var(--ink);color:#fff;
+    cursor:pointer;font-size:13px}
+  .hint{position:fixed;right:28px;bottom:24px;font-size:12px;opacity:.4}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header>
+  <div class="tag">HOW IT WORKS</div>
+  <h1>一則訊息的旅程</h1>
+  <p>按下「傳送」之後，到底發生了什麼事？</p>
+</header>
+
+<div class="panel">
+  <div id="cap"><span class="num" id="num">1</span><h2 id="title"></h2><p id="desc"></p></div>
+  <div class="nav">
+    <button class="seg" data-i="0"><span></span><b>輸入</b></button>
+    <button class="seg" data-i="1"><span></span><b>傳送</b></button>
+    <button class="seg" data-i="2"><span></span><b>處理</b></button>
+    <button class="seg" data-i="3"><span></span><b>送達</b></button>
+    <button class="ctrl" id="play" title="播放 / 暫停（空白鍵）">❚❚</button>
+  </div>
+</div>
+<div class="hint">空白鍵：暫停　← →：切換步驟</div>
+
+<script>
+/* ============ 基本設定 ============ */
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const C30 = Math.cos(Math.PI / 6);
+const ACCENT = '#ff6b6b', INK = '#2b2d42';
+const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+let W, H, T, OX, OY;
+
+function resize() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  T = Math.min(W / 23, H / 14.5);
+  // 讓平台中心 (6,4,0) 落在畫面偏右的位置
+  OX = W * 0.56 - 2 * T * C30;
+  OY = H * 0.54 - 5 * T;
+}
+addEventListener('resize', resize); resize();
+
+/* 等角投影：世界座標 → 螢幕座標 */
+const P = (x, y, z) => [OX + (x - y) * T * C30, OY + (x + y) * T * 0.5 - z * T];
+
+/* ============ 工具函式 ============ */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeInOut = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+const easeOutBack = u => { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(u - 1, 3) + c * Math.pow(u - 1, 2); };
+
+function shade(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  if (a > 0) { r += (255 - r) * a; g += (255 - g) * a; b += (255 - b) * a; }
+  else { r *= 1 + a; g *= 1 + a; b *= 1 + a; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+
+function poly(pts, fill, stroke, lw = 1) {
+  ctx.beginPath();
+  pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+/* 等角方塊：繪製可見的三個面（上、左前、右前） */
+function box(x, y, z, w, d, h, col, o = {}) {
+  const st = o.stroke === undefined ? 'rgba(43,45,66,.22)' : o.stroke;
+  const top = o.top || shade(col, .28), L = o.left || col, R = o.right || shade(col, -.2);
+  poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], L, st);
+  poly([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], R, st);
+  poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], top, st);
+}
+/* 位於 x = X 平面 / y = Y 平面 的小四邊形（窗、燈、螢幕） */
+const quadX = (X, y0, y1, z0, z1, c) => poly([P(X, y0, z0), P(X, y1, z0), P(X, y1, z1), P(X, y0, z1)], c);
+const quadY = (Y, x0, x1, z0, z1, c) => poly([P(x0, Y, z0), P(x1, Y, z0), P(x1, Y, z1), P(x0, Y, z1)], c);
+
+function rrect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* 地面上的等角圓（世界座標半徑 r） */
+function isoCircle(x, y, z, r, fill, stroke, lw = 2) {
+  const [cx, cy] = P(x, y, z);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(1, 0.57735);
+  ctx.beginPath(); ctx.arc(0, 0, r * T * C30 * Math.SQRT2, 0, Math.PI * 2);
+  ctx.restore();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+}
+
+/* ============ 場景資料 ============ */
+const STEPS = [
+  { t: '輸入訊息', d: '你在手機 A 打下一句「嗨！」。按下傳送的瞬間，訊息被切成數個小小的「封包」，每個封包都帶著目的地地址。' },
+  { t: '無線傳送', d: '封包化身電波，飛向最近的基地台。基地台接收訊號後，把封包轉進高速的電信骨幹網路。' },
+  { t: '雲端處理', d: '資料中心的伺服器驗證寄件人身分、查出收件人目前的位置，並把封包排進傳送佇列。' },
+  { t: '送達對方', d: '封包抵達手機 B，依照順序重新組合成完整訊息。通知跳出——對方收到了你的「嗨！👋」。' },
+];
+const STAGE_LEN = 4, LOOP = STAGE_LEN * STEPS.length;
+
+// 各節點的關鍵座標
+const NODE = {
+  A:  { c: [1.8, 5.1], top: [1.8, 5.2, 1.75], r: 1.15, label: '手機 A' },
+  TW: { c: [4.1, 1.9], top: [4.1, 1.9, 3.25], r: 1.0,  label: '基地台' },
+  DC: { c: [7.9, 1.8], top: [7.9, 1.8, 2.95], r: 1.9,  label: '資料中心' },
+  B:  { c: [10.3, 5.3], top: [10.3, 5.4, 1.75], r: 1.15, label: '手機 B' },
+};
+const PACKET_COLORS = ['#ff6b6b', '#ffd166', '#06d6a0'];
+
+/* ============ 狀態 ============ */
+let t = 0, intro = 0, playing = true, last = performance.now(), lastStage = -1;
+
+/* ============ 物件繪製 ============ */
+function phone(x, y, z, lit, glowCol) {
+  box(x, y, z, .8, .18, 1.4, '#3d405b');
+  const Y = y + .18;
+  quadY(Y, x + .08, x + .72, z + .14, z + 1.3, lit ? '#bdeeff' : '#1f2135');
+  if (lit) {
+    quadY(Y, x + .14, x + .5, z + .95, z + 1.08, glowCol);
+    quadY(Y, x + .3, x + .66, z + .7, z + .83, '#ffffff');
+    quadY(Y, x + .14, x + .44, z + .45, z + .58, glowCol);
+  }
+}
+function tree(x, y, dz) {
+  box(x, y, dz, .16, .16, .45, '#a1887f');
+  box(x - .24, y - .24, .45 + dz, .64, .64, .64, '#8bd3a0');
+  box(x - .12, y - .12, 1.09 + dz, .4, .4, .3, '#a8e6b8');
+}
+
+function buildObjects(stage, p, time) {
+  const litA = stage === 0 || (stage === 1 && p < .35);
+  const litB = stage === 3 && p > .68;
+  const processing = stage === 2 && p > .45;
+  return [
+    { k: 3.2,  f: dz => tree(.6, 2.6, dz) },
+    { k: 3.4,  f: dz => tree(2.2, 1.0, dz) },
+    { k: 6.0,  f: dz => { // 基地台
+        box(3.6, 1.4, dz, 1, 1, .3, '#a8dadc');
+        box(3.95, 1.75, .3 + dz, .3, .3, 2.6, '#457b9d');
+        box(3.7, 1.5, 1.4 + dz, .8, .08, .08, '#457b9d');
+        box(3.8, 1.6, 2.9 + dz, .6, .6, .25, '#e63946');
+        const blink = Math.sin(time * 6) > 0;
+        box(4.03, 1.83, 3.15 + dz, .14, .14, .14, blink ? '#ffd166' : '#b0603a', { stroke: null });
+      } },
+    { k: 6.9,  f: dz => { // 手機 A 與桌墊
+        box(.9, 4.4, dz, 1.8, 1.4, .12, '#ffd6a5');
+        phone(1.4, 5.0, .12 + dz, litA, '#ff9f9f');
+      } },
+    { k: 9.7,  f: dz => { // 資料中心
+        const x = 6.6, y = .8, w = 2.6, d = 2, h = 2.4;
+        box(x, y, dz, w, d, h, '#7b88dc', { top: '#c6ccf5' });
+        // 右面：伺服器指示燈
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+          const z0 = .4 + r * .48 + dz, y0 = y + .22 + c * .34;
+          const speed = processing ? 14 : 2.2;
+          const on = Math.sin(time * speed + r * 3.1 + c * 1.7) > (processing ? -.1 : .55);
+          quadX(x + w, y0, y0 + .2, z0, z0 + .12, on ? (processing ? '#9ef01a' : '#ffd166') : '#3e4686');
+        }
+        // 左面：機櫃條紋 + 門
+        for (let c = 0; c < 5; c++) {
+          const x0 = x + .2 + c * .5;
+          if (c === 2) continue;
+          quadY(y + d, x0, x0 + .3, .5 + dz, 2.0 + dz, '#5d6ac4');
+        }
+        quadY(y + d, x + 1.15, x + 1.55, dz, .85 + dz, INK);
+        // 屋頂設備
+        box(7.0, 1.1, h + dz, .8, .6, .35, '#adb5f0');
+        box(8.2, 1.3, h + dz, .5, .5, .2, '#adb5f0');
+      } },
+    { k: 12.1, f: dz => tree(5.6, 6.5, dz) },
+    { k: 12.2, f: dz => tree(10.8, 1.4, dz) },
+    { k: 15.6, f: dz => { // 手機 B 與桌墊
+        box(9.4, 4.6, dz, 1.8, 1.4, .12, '#bde0fe');
+        phone(9.9, 5.2, .12 + dz, litB, '#7ad9b5');
+      } },
+    { k: 18.0, f: dz => tree(11.2, 7.1, dz) },
+  ];
+}
+
+/* ============ 特效 ============ */
+function travel(a, b, u, lift) {
+  const e = easeInOut(u);
+  return [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e + Math.sin(Math.PI * e) * lift];
+}
+function packet(pos, col, s = 1) {
+  const q = .3 * s;
+  ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 14;
+  box(pos[0] - q / 2, pos[1] - q / 2, pos[2] - q / 2, q, q, q, col, { stroke: 'rgba(43,45,66,.35)' });
+  ctx.restore();
+}
+function packetStream(a, b, p, lift) {
+  PACKET_COLORS.forEach((col, i) => {
+    const u = clamp((p - .06 - i * .1) / .55);
+    if (u <= 0 || u >= 1) return;
+    const aa = [a[0] + (i - 1) * .3, a[1], a[2]];
+    for (let k = 4; k >= 1; k--) { // 拖尾
+      const tp = travel(aa, b, clamp(u - k * .025), lift), [sx, sy] = P(...tp);
+      ctx.globalAlpha = .12 * (5 - k);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.arc(sx, sy, 5 - k * .7, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    packet(travel(aa, b, u, lift), col);
+  });
+}
+function waves(node, time, strength = 1) {
+  const [cx, cy] = P(...node.top);
+  for (let k = 0; k < 3; k++) {
+    const r = (time * .9 + k / 3) % 1;
+    ctx.globalAlpha = (1 - r) * .7 * strength;
+    ctx.strokeStyle = ACCENT; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 14 + r * 60, (14 + r * 60) * .5, 0, 0, 7); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function bubble(cx, cy, text, scale, bg = '#fff', fg = INK) {
+  if (scale <= 0) return;
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+  ctx.font = `800 16px ${FONT}`;
+  const w = Math.max(54, ctx.measureText(text).width + 28), h = 38;
+  ctx.shadowColor = 'rgba(43,45,66,.18)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+  rrect(-w / 2, -h, w, h, 14); ctx.fillStyle = bg; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(w / 2 - 22, -2); ctx.lineTo(w / 2 - 6, 12); ctx.lineTo(w / 2 - 8, -2); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 0, -h / 2 + 1);
+  ctx.restore();
+}
+function typingDots(cx, cy, scale, time) {
+  if (scale <= 0) return;
+  bubble(cx, cy, '      ', scale);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = INK;
+    ctx.globalAlpha = .35 + .65 * Math.max(0, Math.sin(time * 8 - i * .9));
+    ctx.beginPath(); ctx.arc(-10 + i * 10, -19, 3.2, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+function spinner(node, time, alpha) {
+  const [cx, cy] = P(...node.top);
+  const y = cy - 36;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#fff'; rrect(cx - 52, y - 16, 104, 32, 16); ctx.fill();
+  ctx.strokeStyle = '#9ef01a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx - 32, y, 8, time * 7, time * 7 + 4.2); ctx.stroke();
+  ctx.fillStyle = INK; ctx.font = `800 13px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('處理中…', cx - 18, y + 1);
+  ctx.globalAlpha = 1; ctx.lineCap = 'butt';
+}
+function callout(node, n, active, time) {
+  const [ax, ay] = P(...node.top);
+  const bx = ax, by = ay - 62 - (active ? Math.sin(time * 4) * 3 : 0);
+  ctx.setLineDash([3, 4]);
+  ctx.strokeStyle = active ? ACCENT : 'rgba(43,45,66,.3)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(ax, ay - 4); ctx.lineTo(bx, by + 13); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = active ? ACCENT : 'rgba(43,45,66,.4)';
+  ctx.beginPath(); ctx.arc(ax, ay - 4, 2.5, 0, 7); ctx.fill();
+
+  ctx.font = `800 12.5px ${FONT}`;
+  const lw = ctx.measureText(node.label).width + 44;
+  ctx.globalAlpha = active ? 1 : .75;
+  ctx.fillStyle = '#fff'; rrect(bx - 14, by - 14, lw, 28, 14); ctx.fill();
+  ctx.strokeStyle = active ? ACCENT : 'rgba(43,45,66,.12)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = active ? ACCENT : INK;
+  ctx.beginPath(); ctx.arc(bx, by, 10, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(n, bx, by + 1);
+  ctx.fillStyle = INK; ctx.textAlign = 'left';
+  ctx.fillText(node.label, bx + 16, by + 1);
+  ctx.globalAlpha = 1;
+}
+
+/* ============ 主繪製 ============ */
+function draw(time) {
+  ctx.clearRect(0, 0, W, H);
+  const stage = Math.floor(t / STAGE_LEN), p = (t % STAGE_LEN) / STAGE_LEN;
+  const nodes = [NODE.A, NODE.TW, NODE.DC, NODE.B];
+  const activeNode = [NODE.A, NODE.TW, NODE.DC, NODE.B][stage];
+
+  // 進場：平台淡入，物件依序落下
+  const platE = easeInOut(clamp(intro / .7));
+  ctx.globalAlpha = platE;
+
+  // 平台陰影
+  ctx.save(); ctx.filter = 'blur(18px)';
+  poly([P(.4, .8, -1.4), P(12.8, .8, -1.4), P(12.8, 8.8, -1.4), P(.4, 8.8, -1.4)], 'rgba(43,45,66,.18)');
+  ctx.restore();
+
+  // 平台
+  const pz = -(1 - platE) * 1.5;
+  box(0, 0, -.6 + pz, 12, 8, .6, '#dfe6ea', { top: '#fbfcfd', right: '#c2ccd3', stroke: 'rgba(43,45,66,.15)' });
+
+  // 格線
+  ctx.strokeStyle = 'rgba(43,45,66,.06)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 12; i++) { const a = P(i, 0, pz), b = P(i, 8, pz); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+  for (let j = 1; j < 8; j++) { const a = P(0, j, pz), b = P(12, j, pz); ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+
+  // 地面路線（虛線），目前路段高亮
+  const route = [NODE.A.c, NODE.TW.c, NODE.DC.c, NODE.B.c];
+  for (let i = 0; i < 3; i++) {
+    const on = stage === i + 1;
+    ctx.setLineDash(on ? [] : [6, 6]);
+    ctx.lineDashOffset = -time * 20;
+    ctx.strokeStyle = on ? 'rgba(255,107,107,.55)' : 'rgba(43,45,66,.18)';
+    ctx.lineWidth = on ? 3 : 2;
+    ctx.beginPath(); ctx.moveTo(...P(...route[i], pz)); ctx.lineTo(...P(...route[i + 1], pz)); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+
+  // 目前步驟的地面光圈
+  const pulse = (Math.sin(time * 3) + 1) / 2;
+  isoCircle(...activeNode.c, pz, activeNode.r + pulse * .15, 'rgba(255,107,107,.10)', 'rgba(255,107,107,.55)', 2);
+  isoCircle(...activeNode.c, pz, activeNode.r + .45 + pulse * .25, null, `rgba(255,107,107,${.25 * (1 - pulse)})`, 1.5);
+  ctx.globalAlpha = 1;
+
+  // 物件（依深度排序後繪製）
+  const objs = buildObjects(stage, p, time).sort((a, b) => a.k - b.k);
+  objs.forEach((o, i) => {
+    const u = clamp((intro - .35 - i * .08) / .6);
+    if (u <= 0) return;
+    ctx.globalAlpha = clamp(u * 2);
+    o.f((1 - easeOutBack(u)) * 3);
+  });
+  ctx.globalAlpha = 1;
+  if (intro < .4) return;
+
+  // ===== 各步驟動畫 =====
+  const [ax, ay] = P(...NODE.A.top), [bx, by] = P(...NODE.B.top);
+  if (stage === 0) {
+    const s = easeOutBack(clamp(p / .18)) * (1 - easeInOut(clamp((p - .78) / .12)));
+    if (p < .42) typingDots(ax - 56, ay - 4, s, time);
+    else bubble(ax - 56, ay - 4, '嗨！👋', s);
+    // 封包生成
+    PACKET_COLORS.forEach((col, i) => {
+      const u = clamp((p - .8 - i * .04) / .12);
+      if (u > 0) packet([NODE.A.top[0] + (i - 1) * .3, NODE.A.top[1], NODE.A.top[2] + .25 * easeOutBack(u)], col, easeOutBack(u));
+    });
+  }
+  if (stage === 1) {
+    const start = [NODE.A.top[0], NODE.A.top[1], NODE.A.top[2] + .25];
+    packetStream(start, NODE.TW.top, p, 1.4);
+    if (p > .5) waves(NODE.TW, time, clamp((p - .5) * 4));
+  }
+  if (stage === 2) {
+    if (p < .3) waves(NODE.TW, time, 1 - p / .3);
+    packetStream([NODE.TW.top[0] + .3, NODE.TW.top[1], NODE.TW.top[2]], NODE.DC.top, p * 1.15, 1.2);
+    if (p > .5) spinner(NODE.DC, time, clamp((p - .5) * 5) * (1 - clamp((p - .95) * 20)));
+  }
+  if (stage === 3) {
+    packetStream([NODE.DC.top[0] + .3, NODE.DC.top[1], NODE.DC.top[2]], NODE.B.top, p, 1.6);
+    if (p > .62) waves(NODE.B, time, clamp((p - .62) * 3) * .6);
+    const s = easeOutBack(clamp((p - .7) / .15));
+    bubble(bx - 70, by - 4, '嗨！👋  ✓ 已送達', s, '#2b2d42', '#fff');
+  }
+
+  // 編號標註
+  nodes.forEach((n, i) => callout(n, i + 1, i === stage, time));
+
+  updateUI(stage, p);
+}
+
+/* ============ UI ============ */
+const segs = [...document.querySelectorAll('.seg')];
+const playBtn = document.getElementById('play');
+function updateUI(stage, p) {
+  if (stage !== lastStage) {
+    lastStage = stage;
+    const cap = document.getElementById('cap');
+    document.getElementById('num').textContent = stage + 1;
+    document.getElementById('title').textContent = STEPS[stage].t;
+    document.getElementById('desc').textContent = STEPS[stage].d;
+    cap.classList.remove('fade'); void cap.offsetWidth; cap.classList.add('fade');
+  }
+  segs.forEach((s, i) => {
+    s.classList.toggle('on', i === stage);
+    s.firstElementChild.style.width = (i < stage ? 100 : i === stage ? p * 100 : 0) + '%';
+  });
+}
+const jump = i => { t = ((i % STEPS.length) + STEPS.length) % STEPS.length * STAGE_LEN + .001; };
+const toggle = () => { playing = !playing; playBtn.textContent = playing ? '❚❚' : '▶'; };
+segs.forEach(s => s.onclick = () => jump(+s.dataset.i));
+playBtn.onclick = toggle;
+addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); toggle(); }
+  if (e.code === 'ArrowRight') jump(Math.floor(t / STAGE_LEN) + 1);
+  if (e.code === 'ArrowLeft') jump(Math.floor(t / STAGE_LEN) - 1);
+});
+
+/* ============ 迴圈 ============ */
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  intro += dt;
+  if (playing && intro > 1.2) t = (t + dt) % LOOP;
+  draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

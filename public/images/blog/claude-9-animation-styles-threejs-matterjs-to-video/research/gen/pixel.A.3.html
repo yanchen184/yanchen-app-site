@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixel Night ✦ 像素動畫</title>
+<style>
+  html,body{margin:0;height:100%;background:#0a0b1a;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;
+         box-shadow:0 0 0 4px #000,0 0 40px #000}
+  #hint{position:fixed;bottom:10px;width:100%;text-align:center;color:#5f6a9a;
+        font:12px monospace;letter-spacing:2px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">CLICK / SPACE 跳躍 · P 暫停</div>
+<script>
+// ===== 基本設定 =====
+const W = 192, H = 108, GY = 88;           // 內部解析度與地面高度
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+cv.width = W; cv.height = H;
+ctx.imageSmoothingEnabled = false;
+
+function fit(){
+  const s = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H)));
+  cv.style.width = W * s + 'px';
+  cv.style.height = H * s + 'px';
+}
+addEventListener('resize', fit); fit();
+
+// PICO-8 風格調色盤
+const C = {
+  k:'#000000', n:'#1d2b53', p:'#7e2553', g:'#008751', b:'#ab5236', d:'#5f574f',
+  l:'#c2c3c7', w:'#fff1e8', r:'#ff004d', o:'#ffa300', y:'#ffec27', G:'#00e436',
+  c:'#29adff', v:'#83769c', m:'#ff77a8', f:'#ffccaa'
+};
+
+const hash = n => { n = Math.sin(n * 127.1 + 311.7) * 43758.5453; return n - Math.floor(n); };
+function rect(x, y, w, h, col){ ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+function px(x, y, col){ rect(x, y, 1, 1, col); }
+
+// ===== 天空（預先繪製，帶 Bayer 抖色）=====
+const sky = document.createElement('canvas'); sky.width = W; sky.height = H;
+(() => {
+  const s = sky.getContext('2d');
+  const bands = ['#06071a', '#0b0e2a', '#141a45', '#1d2b53', '#3a2f6b', '#5a3a7a'];
+  const bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  for (let y = 0; y < H; y++){
+    const t = Math.min(0.999, y / GY) * (bands.length - 1);
+    const i = Math.floor(t), f = t - i;
+    for (let x = 0; x < W; x++){
+      const useNext = f * 16 > bayer[y % 4][x % 4];
+      s.fillStyle = bands[Math.min(bands.length - 1, i + (useNext ? 1 : 0))];
+      s.fillRect(x, y, 1, 1);
+    }
+  }
+})();
+
+// ===== 星星 =====
+const stars = Array.from({length: 70}, (_, i) => ({
+  x: Math.floor(hash(i) * W), y: Math.floor(hash(i + 99) * 55),
+  p: hash(i + 7) * 6.28, s: 1 + hash(i + 3) * 3, big: hash(i + 5) < 0.12
+}));
+
+// ===== 山脈高度表（整數頻率 → 無縫循環）=====
+function makeRange(L, base, amps){
+  const a = new Int16Array(L);
+  for (let i = 0; i < L; i++){
+    let h = base;
+    for (const [k, amp, ph] of amps) h -= Math.sin(2 * Math.PI * k * i / L + ph) * amp;
+    a[i] = Math.round(h);
+  }
+  return a;
+}
+const FAR_L = 768, MID_L = 512;
+const far = makeRange(FAR_L, 50, [[3, 9, 0], [7, 5, 1.3], [17, 2, 2.1]]);
+const mid = makeRange(MID_L, 68, [[4, 6, 0.5], [9, 3, 2.2], [23, 1.5, 0.7]]);
+
+function drawRange(arr, L, off, body, cap, capLine){
+  const o = Math.floor(off) % L;
+  for (let x = 0; x < W; x++){
+    const h = arr[(x + o) % L];
+    rect(x, h, 1, GY - h, body);
+    if (cap && h < capLine){
+      const depth = Math.min(4, capLine - h);
+      rect(x, h, 1, depth, cap);
+    }
+  }
+}
+
+// 循環排列的物件（樹、房子、路燈）
+function eachWrapped(items, L, off, fn){
+  const o = off % L;
+  for (const it of items){
+    for (const k of [-1, 0, 1]){
+      const sx = Math.round(it.x - o + k * L);
+      if (sx > -40 && sx < W + 40) fn(sx, it);
+    }
+  }
+}
+
+// ===== 松樹 =====
+const TREE_L = 256;
+const trees = Array.from({length: 18}, (_, k) => ({
+  x: k * 14 + Math.floor(hash(k + 40) * 8), s: 9 + Math.floor(hash(k + 80) * 8)
+}));
+function pine(sx, size){
+  const base = GY - 1;
+  rect(sx, base - 2, 1, 3, C.b);
+  for (let r = 0; r < size; r++){
+    const half = Math.floor((r % 4) * 0.9 + r / 3.2);
+    const y = base - 2 - size + r;
+    rect(sx - half, y, half * 2 + 1, 1, '#123a32');
+    if (r % 4 === 0){ px(sx - half, y, C.w); px(sx + half, y, C.l); }
+  }
+  px(sx, base - 2 - size, C.w);
+}
+
+// ===== 房子 =====
+const HOUSE_L = 384;
+const houses = [
+  {x: 20,  w: 22, h: 14, wall: '#6b3a3a', roof: '#3b1f3a'},
+  {x: 110, w: 28, h: 18, wall: '#3e4f7a', roof: '#232a4f'},
+  {x: 200, w: 20, h: 12, wall: '#6a5a3a', roof: '#3a2a20'},
+  {x: 290, w: 26, h: 16, wall: '#4a3a6a', roof: '#2a1f40'}
+];
+function house(sx, hs, i, t){
+  const top = GY - hs.h, w = hs.w, rh = Math.ceil(w / 2) + 1;
+  // 煙囪 + 煙
+  const chx = sx + w - 7, chTop = top - rh + 2;
+  rect(chx, chTop, 3, rh, C.b); rect(chx - 1, chTop - 1, 5, 1, C.w);
+  for (let k = 0; k < 5; k++){
+    const ph = (t * 0.35 + k / 5 + i * 0.13) % 1;
+    const sy = chTop - 2 - ph * 22;
+    const sxp = chx + 1 + Math.sin(ph * 6 + i) * 2 + ph * 6;
+    const sz = ph < 0.3 ? 1 : 2;
+    ctx.globalAlpha = 0.7 * (1 - ph);
+    rect(sxp, sy, sz, sz, C.l);
+    ctx.globalAlpha = 1;
+  }
+  // 牆
+  rect(sx, top, w, hs.h, hs.wall);
+  rect(sx, top, w, 1, 'rgba(0,0,0,.35)');
+  // 屋頂（階梯狀 + 積雪）
+  for (let r = 0; r < rh; r++){
+    const rw = w + 2 - r * 2; if (rw <= 0) break;
+    const y = top - 1 - r, x0 = sx - 1 + r;
+    rect(x0, y, rw, 1, hs.roof);
+    px(x0, y, C.w); px(x0 + rw - 1, y, C.w);
+    if (rw <= 3) rect(x0, y, rw, 1, C.w);
+  }
+  rect(sx - 1, top - 1, w + 2, 1, C.w);
+  // 窗戶（燈光閃爍）
+  const wy = top + 3;
+  for (const wx of [sx + 3, sx + w - 7]){
+    const flick = hash(i * 13 + wx + Math.floor(t * 3)) < 0.08;
+    const lit = hash(i * 7 + wx) < 0.85;
+    rect(wx - 1, wy - 1, 6, 6, 'rgba(255,200,80,.18)');
+    rect(wx, wy, 4, 4, lit ? (flick ? C.o : C.y) : '#1a1530');
+    px(wx + 1, wy, C.o); rect(wx, wy + 2, 4, 1, hs.roof); rect(wx + 2, wy, 1, 4, hs.roof);
+  }
+  // 門 + 聖誕花圈
+  const dx = sx + Math.floor(w / 2) - 2;
+  rect(dx, GY - 7, 4, 7, C.b);
+  px(dx + 3, GY - 4, C.y);
+  px(dx + 1, GY - 6, C.g); px(dx + 2, GY - 6, C.g); px(dx + 1, GY - 5, C.r);
+}
+
+// ===== 路燈 =====
+const LAMP_L = 160;
+const lamps = [{x: 40}, {x: 120}];
+function lamp(sx, t){
+  const top = GY - 16;
+  // 光暈（像素圓形）
+  const R = 10 + (Math.sin(t * 8) > 0.95 ? 1 : 0);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++){
+    const d = dx * dx + dy * dy;
+    if (d <= R * R && ((dx + dy) & 1 || d < 30)){
+      ctx.fillStyle = `rgba(255,220,100,${d < 30 ? 0.18 : 0.08})`;
+      ctx.fillRect(sx + dx, top + dy, 1, 1);
+    }
+  }
+  rect(sx, top, 1, 16, C.d);
+  rect(sx - 1, GY - 1, 3, 1, C.d);
+  rect(sx - 1, top - 1, 3, 3, C.y); px(sx, top - 2, C.d);
+  // 地上的光圈
+  ctx.fillStyle = 'rgba(255,220,100,.25)';
+  for (let dx = -6; dx <= 6; dx += 2) ctx.fillRect(sx + dx, GY + 1, 1, 1);
+}
+
+// ===== 主角精靈圖 =====
+const HEAD = [
+  '...88...',
+  '..8888..',
+  '.88888w.',
+  '..ffff..',
+  '..f0f0..',
+  '..ffff..'
+];
+const FRAMES = [
+  [...HEAD, '.cccccc.', 'f.cccc.f', '..cccc..', '..1..1..', '.1....1.', '00....00'],
+  [...HEAD, '.cccccc.', '.fcccc..', '..cccc..', '...11...', '...11...', '...000..'],
+  [...HEAD, '.cccccc.', 'f.cccc.f', '..cccc..', '..1..1..', '..1...1.', '.00...00'],
+  [...HEAD, '.cccccc.', '..ccccf.', '..cccc..', '...11...', '...11...', '..000...']
+];
+const JUMP = [...HEAD, 'fcccccc f'.replace(' ', ''), '..cccc..', '..cccc..', '.1....1.', '1......1', '0......0'];
+const SPR_COL = {'8': C.r, 'w': C.w, 'f': C.f, '0': C.k, 'c': C.G, '1': C.n};
+function sprite(rows, sx, sy){
+  // 外框陰影
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.') px(sx + x, sy + y + 1, 'rgba(0,0,0,.35)');
+  }));
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
+    if (ch !== '.' && SPR_COL[ch]) px(sx + x, sy + y, SPR_COL[ch]);
+  }));
+}
+
+// ===== 3x5 像素字型 =====
+const FONT = {
+  P:['111','101','111','100','100'], I:['111','010','010','010','111'],
+  X:['101','101','010','101','101'], E:['111','100','110','100','111'],
+  L:['100','100','100','100','111'], N:['101','111','111','101','101'],
+  G:['111','100','101','101','111'], H:['101','101','111','101','101'],
+  T:['111','010','010','010','010'], ' ':['000','000','000','000','000']
+};
+function text(str, x, y, col, shadow){
+  [...str].forEach((ch, i) => {
+    const g = FONT[ch]; if (!g) return;
+    g.forEach((row, ry) => [...row].forEach((b, rx) => {
+      if (b === '1'){
+        if (shadow) px(x + i * 4 + rx + 1, y + ry + 1, shadow);
+        px(x + i * 4 + rx, y + ry, col);
+      }
+    }));
+  });
+}
+
+// ===== 雪花 & 粒子 =====
+const flakes = Array.from({length: 90}, (_, i) => ({
+  x: Math.random() * W, y: Math.random() * H,
+  v: 4 + Math.random() * 10, ph: Math.random() * 6.28, big: Math.random() < 0.18
+}));
+let dust = [];
+let shoot = null, shootTimer = 3;
+
+// ===== 狀態 =====
+let t = 0, scroll = 0, paused = false;
+const hero = {x: 62, y: 0, vy: 0, frame: 0, ft: 0};
+function jump(){ if (hero.y === 0){ hero.vy = -95; for (let i = 0; i < 6; i++) dust.push(mkDust(true)); } }
+function mkDust(big){
+  return {x: hero.x + 3 + Math.random() * 3, y: GY - 1, vx: -20 - Math.random() * 25,
+          vy: -10 - Math.random() * (big ? 30 : 12), life: 0.5 + Math.random() * 0.3};
+}
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp'){ e.preventDefault(); jump(); }
+  if (e.code === 'KeyP') paused = !paused;
+});
+addEventListener('pointerdown', jump);
+
+// ===== 更新 =====
+function update(dt){
+  t += dt;
+  scroll += 40 * dt;
+
+  // 主角跑步動畫 (10fps)
+  hero.ft += dt;
+  if (hero.ft > 0.1){
+    hero.ft = 0; hero.frame = (hero.frame + 1) % 4;
+    if (hero.y === 0 && hero.frame % 2 === 0) dust.push(mkDust(false));
+  }
+  // 跳躍物理
+  if (hero.y < 0 || hero.vy < 0){
+    hero.vy += 300 * dt; hero.y += hero.vy * dt;
+    if (hero.y >= 0){ hero.y = 0; hero.vy = 0; for (let i = 0; i < 4; i++) dust.push(mkDust(true)); }
+  }
+  // 粒子
+  dust.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.vy += 80 * dt; d.life -= dt; if (d.y > GY - 1) d.y = GY - 1; });
+  dust = dust.filter(d => d.life > 0);
+
+  // 雪花
+  const wind = Math.sin(t * 0.3) * 6 - 4;
+  for (const f of flakes){
+    f.y += f.v * dt * (f.big ? 1.4 : 1);
+    f.x += (wind + Math.sin(t * 1.5 + f.ph) * 4) * dt;
+    if (f.y > H){ f.y = -2; f.x = Math.random() * W; }
+    if (f.x < -2) f.x += W + 4; if (f.x > W + 2) f.x -= W + 4;
+  }
+
+  // 流星
+  shootTimer -= dt;
+  if (!shoot && shootTimer <= 0){
+    shoot = {x: 20 + Math.random() * 120, y: 5 + Math.random() * 15, life: 0.8};
+    shootTimer = 4 + Math.random() * 6;
+  }
+  if (shoot){ shoot.x += 110 * dt; shoot.y += 45 * dt; shoot.life -= dt; if (shoot.life <= 0) shoot = null; }
+}
+
+// ===== 繪製 =====
+function render(){
+  ctx.drawImage(sky, 0, 0);
+
+  // 星星
+  for (const s of stars){
+    const b = Math.sin(t * s.s + s.p);
+    if (b < -0.6) continue;
+    const col = b > 0.6 ? C.w : C.v;
+    px(s.x, s.y, col);
+    if (s.big && b > 0.7){
+      px(s.x - 1, s.y, C.v); px(s.x + 1, s.y, C.v); px(s.x, s.y - 1, C.v); px(s.x, s.y + 1, C.v);
+    }
+  }
+
+  // 月亮
+  const mx = 154, my = 20, R = 9;
+  for (let dy = -R - 4; dy <= R + 4; dy++) for (let dx = -R - 4; dx <= R + 4; dx++){
+    const d = dx * dx + dy * dy;
+    if (d <= R * R){
+      const shade = dx + dy > 6 ? C.l : C.w;
+      px(mx + dx, my + dy, shade);
+    } else if (d <= (R + 4) * (R + 4) && ((dx + dy + mx) & 1) === 0){
+      ctx.fillStyle = 'rgba(255,241,232,.12)'; ctx.fillRect(mx + dx, my + dy, 1, 1);
+    }
+  }
+  rect(mx - 4, my - 3, 2, 2, C.l); rect(mx + 2, my + 1, 3, 3, C.l); px(mx - 1, my + 4, C.l); px(mx + 3, my - 5, C.l);
+
+  // 流星
+  if (shoot){
+    for (let i = 0; i < 8; i++){
+      ctx.globalAlpha = (1 - i / 8) * Math.min(1, shoot.life * 2);
+      px(shoot.x - i * 2.4, shoot.y - i, i < 2 ? C.w : C.c);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 標題
+  const bob = Math.round(Math.sin(t * 2));
+  text('PIXEL NIGHT', W / 2 - 22, 6 + bob, C.y, C.p);
+
+  // 視差圖層
+  drawRange(far, FAR_L, scroll * 0.1, '#2a2f5e', '#9aa0c8', 42);
+  drawRange(mid, MID_L, scroll * 0.25, '#1a1f40', '#c2c3c7', 60);
+  eachWrapped(trees, TREE_L, scroll * 0.45, (sx, tr) => pine(sx, tr.s));
+  eachWrapped(houses, HOUSE_L, scroll * 0.7, (sx, hs) => house(sx, hs, houses.indexOf(hs), t));
+
+  // 地面
+  rect(0, GY, W, H - GY, C.w);
+  rect(0, GY, W, 1, C.l);
+  const go = Math.floor(scroll);
+  for (let x = 0; x < W; x++){
+    const wx = x + go;
+    if (hash(wx) < 0.12) px(x, GY + 2 + Math.floor(hash(wx + 9) * 16), C.l);
+    if (hash(wx * 3.1) < 0.03) px(x, GY + 3 + Math.floor(hash(wx + 4) * 14), '#b8c4e8');
+  }
+  eachWrapped(lamps, LAMP_L, scroll, sx => lamp(sx, t));
+
+  // 主角影子 + 本體
+  const hy = Math.round(GY - 12 + hero.y);
+  const sw = Math.max(2, 6 + Math.round(hero.y / 6));
+  rect(hero.x + 4 - sw / 2, GY, sw, 1, 'rgba(29,43,83,.45)');
+  sprite(hero.y < 0 ? JUMP : FRAMES[hero.frame], hero.x, hy);
+
+  // 腳下雪塵
+  for (const d of dust){ ctx.globalAlpha = Math.min(1, d.life * 2); px(d.x, d.y, C.l); }
+  ctx.globalAlpha = 1;
+
+  // 雪花（前景）
+  for (const f of flakes){
+    if (f.big){ rect(f.x, f.y, 2, 2, C.w); }
+    else px(f.x, f.y, hash(f.ph) < 0.5 ? C.w : C.l);
+  }
+
+  // 暗角
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.fillRect(0, 0, W, 1); ctx.fillRect(0, H - 1, W, 1);
+  ctx.fillRect(0, 0, 1, H); ctx.fillRect(W - 1, 0, 1, H);
+
+  if (paused) text('P', W - 6, 3, C.w);
+}
+
+// ===== 主迴圈（固定步長）=====
+let last = performance.now(), acc = 0;
+const STEP = 1 / 60;
+function loop(now){
+  acc += Math.min(0.1, (now - last) / 1000); last = now;
+  if (!paused) while (acc >= STEP){ update(STEP); acc -= STEP; }
+  else acc = 0;
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

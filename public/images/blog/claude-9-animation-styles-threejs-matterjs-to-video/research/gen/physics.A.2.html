@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHYSICS // Verlet Simulation</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#05070d;font-family:"JetBrains Mono",Consolas,monospace;color:#9fe8ff}
+  canvas{display:block;cursor:crosshair}
+  #hud{position:fixed;top:16px;left:16px;pointer-events:none;font-size:12px;line-height:1.7;
+       background:rgba(5,12,24,.6);border:1px solid rgba(120,220,255,.25);padding:12px 16px;border-radius:6px;
+       backdrop-filter:blur(4px);min-width:230px}
+  #hud h1{font-size:14px;letter-spacing:4px;color:#fff;margin-bottom:6px}
+  #hud h1 span{color:#3cf}
+  #hud .row{display:flex;justify-content:space-between;gap:16px}
+  #hud .v{color:#fff}
+  #hud .on{color:#6f6}.off{color:#f66}
+  #help{position:fixed;bottom:16px;left:16px;font-size:11px;color:rgba(160,230,255,.6);line-height:1.6;pointer-events:none}
+  #help b{color:#3cf;font-weight:normal;border:1px solid rgba(60,200,255,.4);padding:0 5px;border-radius:3px;margin-right:4px}
+  #scope{position:fixed;right:16px;bottom:16px;border:1px solid rgba(120,220,255,.25);background:rgba(5,12,24,.6);border-radius:6px}
+  #scopeLabel{position:fixed;right:24px;bottom:122px;font-size:11px;color:rgba(160,230,255,.7);pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+  <h1>PHYSICS<span>//</span>SIM</h1>
+  <div class="row"><span>FPS</span><span class="v" id="fps">0</span></div>
+  <div class="row"><span>BODIES</span><span class="v" id="cnt">0</span></div>
+  <div class="row"><span>CONSTRAINTS</span><span class="v" id="con">0</span></div>
+  <div class="row"><span>KINETIC E</span><span class="v" id="ke">0</span></div>
+  <div class="row"><span>SUBSTEPS</span><span class="v" id="sub">8</span></div>
+  <div class="row"><span>GRAVITY</span><span id="gv" class="on">ON</span></div>
+  <div class="row"><span>TIME</span><span id="tm" class="v">1.00x</span></div>
+</div>
+
+<div id="help">
+  <div><b>拖曳</b>抓取物體並甩出 &nbsp; <b>點擊</b>生成球體 &nbsp; <b>右鍵</b>爆炸衝擊波</div>
+  <div><b>G</b>重力 <b>V</b>速度向量 <b>T</b>殘影 <b>S</b>慢動作 <b>E</b>爆炸 <b>R</b>重置 <b>Space</b>暫停</div>
+</div>
+
+<div id="scopeLabel">KINETIC ENERGY ▸ t</div>
+<canvas id="scope" width="260" height="100"></canvas>
+
+<script>
+const cvs = document.getElementById('c'), ctx = cvs.getContext('2d');
+const scope = document.getElementById('scope'), sctx = scope.getContext('2d');
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+let W, H;
+
+function resize(){
+  W = innerWidth; H = innerHeight;
+  cvs.width = W * DPR; cvs.height = H * DPR;
+  cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+addEventListener('resize', resize); resize();
+
+// ---------- 參數 ----------
+const SUB = 8, ITER = 2;
+const G = 1400;            // px/s^2
+const REST = 0.55;         // 牆面恢復係數
+const DAMP = 0.9995;
+const MAXV = 40;           // 每子步最大位移
+let gravityOn = true, showVec = false, trails = true, paused = false, slow = false;
+
+let P = [], S = [];
+let groupId = 1;
+
+function addP(x, y, r, o = {}){
+  const h = 1/60/SUB;
+  const p = {
+    x, y,
+    px: x - (o.vx || 0) * h,
+    py: y - (o.vy || 0) * h,
+    r, m: r * r,
+    pin: !!o.pin,
+    g: o.g || 0,
+    hue: o.hue ?? (180 + Math.random() * 60),
+    rope: !!o.rope,
+    born: performance.now()
+  };
+  P.push(p); return p;
+}
+function addS(a, b, len){ S.push({a, b, len: len ?? Math.hypot(a.x-b.x, a.y-b.y)}); }
+
+// ---------- 場景 ----------
+function buildScene(){
+  P = []; S = []; groupId = 1;
+
+  // 繩索吊橋
+  {
+    const g = groupId++, n = 26;
+    const x0 = W*0.32, x1 = W*0.68, y = H*0.42;
+    let prev = null;
+    for(let i = 0; i <= n; i++){
+      const p = addP(x0 + (x1-x0)*i/n, y, 5, {pin: i===0 || i===n, g, hue: 40, rope: true});
+      if(prev) addS(prev, p);
+      prev = p;
+    }
+  }
+  // 鏈條單擺
+  {
+    const g = groupId++, n = 12, L = 22;
+    const ax = W*0.14, ay = 70;
+    let prev = addP(ax, ay, 4, {pin: true, g, hue: 320, rope: true});
+    for(let i = 1; i <= n; i++){
+      const last = i === n;
+      const p = addP(ax + i*L, ay, last ? 26 : 4, {g, hue: 320, rope: !last});
+      addS(prev, p, L);
+      prev = p;
+    }
+  }
+  // 第二個單擺（右側）
+  {
+    const g = groupId++, n = 9, L = 22;
+    const ax = W*0.86, ay = 70;
+    let prev = addP(ax, ay, 4, {pin: true, g, hue: 120, rope: true});
+    for(let i = 1; i <= n; i++){
+      const last = i === n;
+      const p = addP(ax - i*L*0.7, ay + i*L*0.7, last ? 22 : 4, {g, hue: 120, rope: !last});
+      addS(prev, p, L);
+      prev = p;
+    }
+  }
+  // 隨機球體
+  for(let i = 0; i < 70; i++){
+    addP(W*0.25 + Math.random()*W*0.5, 20 + Math.random()*H*0.3,
+         8 + Math.random()*14,
+         {vx: (Math.random()-.5)*300, vy: Math.random()*200});
+  }
+}
+buildScene();
+
+// ---------- 空間網格 ----------
+const CELL = 64;
+let grid = [], cols = 0, rows = 0;
+function buildGrid(){
+  cols = Math.ceil(W / CELL) + 2; rows = Math.ceil(H / CELL) + 2;
+  const n = cols * rows;
+  if(grid.length !== n){ grid = Array.from({length: n}, () => []); }
+  else for(const c of grid) c.length = 0;
+  for(const p of P){
+    let cx = Math.floor(p.x / CELL) + 1, cy = Math.floor(p.y / CELL) + 1;
+    cx = Math.max(0, Math.min(cols-1, cx)); cy = Math.max(0, Math.min(rows-1, cy));
+    grid[cy*cols + cx].push(p);
+  }
+}
+
+function collide(a, b){
+  if(a.g && a.g === b.g) return;            // 同一條繩子不互撞
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const rr = a.r + b.r, d2 = dx*dx + dy*dy;
+  if(d2 >= rr*rr || d2 === 0) return;
+  const d = Math.sqrt(d2), ov = (rr - d), nx = dx/d, ny = dy/d;
+  const ia = a.pin ? 0 : 1/a.m, ib = b.pin ? 0 : 1/b.m, s = ia + ib;
+  if(s === 0) return;
+  a.x -= nx * ov * ia/s; a.y -= ny * ov * ia/s;
+  b.x += nx * ov * ib/s; b.y += ny * ov * ib/s;
+}
+
+function solveCollisions(){
+  buildGrid();
+  for(let cy = 0; cy < rows; cy++){
+    for(let cx = 0; cx < cols; cx++){
+      const cell = grid[cy*cols + cx];
+      if(!cell.length) continue;
+      for(let oy = -1; oy <= 1; oy++){
+        for(let ox = -1; ox <= 1; ox++){
+          const nx = cx+ox, ny = cy+oy;
+          if(nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+          const other = grid[ny*cols + nx];
+          for(let i = 0; i < cell.length; i++){
+            const a = cell[i];
+            for(let j = 0; j < other.length; j++){
+              const b = other[j];
+              if(a === b) continue;
+              if(cell === other && j <= i) continue;
+              if(cell !== other && (ny*cols+nx) < (cy*cols+cx)) continue;
+              collide(a, b);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+function solveSticks(){
+  for(const s of S){
+    const a = s.a, b = s.b;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const d = Math.hypot(dx, dy) || 1e-6;
+    const diff = (d - s.len) / d;
+    const ia = a.pin ? 0 : 1/a.m, ib = b.pin ? 0 : 1/b.m, sum = ia + ib;
+    if(sum === 0) continue;
+    a.x += dx * diff * ia/sum; a.y += dy * diff * ia/sum;
+    b.x -= dx * diff * ib/sum; b.y -= dy * diff * ib/sum;
+  }
+}
+
+function bounds(p){
+  if(p.pin) return;
+  if(p.x < p.r){ const v = p.x - p.px; p.x = p.r; p.px = p.x + v*REST; }
+  if(p.x > W - p.r){ const v = p.x - p.px; p.x = W - p.r; p.px = p.x + v*REST; }
+  if(p.y < p.r){ const v = p.y - p.py; p.y = p.r; p.py = p.y + v*REST; }
+  if(p.y > H - p.r){
+    const v = p.y - p.py; p.y = H - p.r; p.py = p.y + v*REST;
+    const vx = p.x - p.px; p.px = p.x - vx*0.985;  // 地面摩擦
+  }
+}
+
+// ---------- 互動 ----------
+let mouse = {x: 0, y: 0, down: false}, drag = null, downPos = null, moved = false;
+let shocks = [];
+
+cvs.addEventListener('contextmenu', e => e.preventDefault());
+cvs.addEventListener('pointerdown', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if(e.button === 2){ explode(mouse.x, mouse.y); return; }
+  mouse.down = true; moved = false; downPos = {x: mouse.x, y: mouse.y};
+  let best = null, bd = 1e9;
+  for(const p of P){
+    const d = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+    if(d < Math.max(p.r + 10, 18) && d < bd){ bd = d; best = p; }
+  }
+  drag = best;
+  cvs.setPointerCapture(e.pointerId);
+});
+cvs.addEventListener('pointermove', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if(downPos && Math.hypot(mouse.x-downPos.x, mouse.y-downPos.y) > 4) moved = true;
+});
+cvs.addEventListener('pointerup', e => {
+  if(e.button === 2) return;
+  if(!drag && !moved && mouse.down){
+    addP(mouse.x, mouse.y, 8 + Math.random()*16, {vy: -100});
+    shocks.push({x: mouse.x, y: mouse.y, t: 0, max: 40, hue: 190});
+  }
+  mouse.down = false; drag = null; downPos = null;
+});
+
+function explode(x, y){
+  const R = 260;
+  for(const p of P){
+    if(p.pin) continue;
+    const dx = p.x - x, dy = p.y - y, d = Math.hypot(dx, dy) || 1;
+    if(d < R){
+      const f = (1 - d/R) * 22;
+      p.px -= dx/d * f; p.py -= dy/d * f;
+    }
+  }
+  shocks.push({x, y, t: 0, max: R, hue: 20});
+}
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if(k === 'g') gravityOn = !gravityOn;
+  else if(k === 'v') showVec = !showVec;
+  else if(k === 't') trails = !trails;
+  else if(k === 's') slow = !slow;
+  else if(k === 'e') explode(W/2 + (Math.random()-.5)*200, H*0.8);
+  else if(k === 'r') buildScene();
+  else if(k === ' '){ paused = !paused; e.preventDefault(); }
+});
+
+// ---------- 模擬 ----------
+function step(dt){
+  const h = dt / SUB, ay = gravityOn ? G : 0;
+  for(let s = 0; s < SUB; s++){
+    for(const p of P){
+      if(p.pin) { p.px = p.x; p.py = p.y; continue; }
+      let vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP;
+      const sp = Math.hypot(vx, vy);
+      if(sp > MAXV){ vx *= MAXV/sp; vy *= MAXV/sp; }
+      p.px = p.x; p.py = p.y;
+      p.x += vx; p.y += vy + ay*h*h;
+    }
+    if(drag){
+      drag.x += (mouse.x - drag.x) * 0.35;
+      drag.y += (mouse.y - drag.y) * 0.35;
+      if(drag.pin){ drag.px = drag.x; drag.py = drag.y; }
+    }
+    for(let i = 0; i < ITER; i++){
+      solveSticks();
+      solveCollisions();
+    }
+    for(const p of P) bounds(p);
+  }
+  return h;
+}
+
+// ---------- 繪圖 ----------
+function drawGrid(){
+  ctx.strokeStyle = 'rgba(60,160,255,0.06)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for(let x = 0; x < W; x += 40){ ctx.moveTo(x+.5, 0); ctx.lineTo(x+.5, H); }
+  for(let y = 0; y < H; y += 40){ ctx.moveTo(0, y+.5); ctx.lineTo(W, y+.5); }
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(60,160,255,0.12)';
+  ctx.beginPath();
+  for(let x = 0; x < W; x += 200){ ctx.moveTo(x+.5, 0); ctx.lineTo(x+.5, H); }
+  for(let y = 0; y < H; y += 200){ ctx.moveTo(0, y+.5); ctx.lineTo(W, y+.5); }
+  ctx.stroke();
+}
+
+function draw(h){
+  if(trails){
+    ctx.fillStyle = 'rgba(5,7,13,0.28)';
+    ctx.fillRect(0, 0, W, H);
+  } else {
+    ctx.fillStyle = '#05070d';
+    ctx.fillRect(0, 0, W, H);
+  }
+  drawGrid();
+
+  // 地面線
+  ctx.strokeStyle = 'rgba(80,200,255,0.5)';
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, H-1); ctx.lineTo(W, H-1); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 約束（繩索）
+  ctx.lineWidth = 2;
+  for(const s of S){
+    const d = Math.hypot(s.a.x-s.b.x, s.a.y-s.b.y);
+    const strain = Math.min(1, Math.abs(d - s.len) / s.len * 8);
+    ctx.strokeStyle = `hsla(${50 - strain*50},100%,${60}%,0.9)`;
+    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
+  }
+
+  // 粒子
+  for(const p of P){
+    const vx = (p.x - p.px)/h, vy = (p.y - p.py)/h;
+    const sp = Math.hypot(vx, vy);
+    const t = Math.min(1, sp / 900);
+    const hue = p.rope ? p.hue : (p.hue - t*170);
+    const age = Math.min(1, (performance.now() - p.born) / 300);
+    const r = p.r * (0.5 + 0.5*age);
+
+    if(p.rope){
+      ctx.fillStyle = p.pin ? '#fff' : `hsl(${hue},100%,65%)`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.pin ? 6 : r, 0, Math.PI*2); ctx.fill();
+      if(p.pin){
+        ctx.strokeStyle = 'rgba(255,255,255,.5)';
+        ctx.strokeRect(p.x-10, p.y-10, 20, 20);
+      }
+      continue;
+    }
+    const g = ctx.createRadialGradient(p.x - r*0.35, p.y - r*0.35, r*0.1, p.x, p.y, r);
+    g.addColorStop(0, `hsla(${hue},100%,85%,1)`);
+    g.addColorStop(0.6, `hsla(${hue},90%,55%,0.95)`);
+    g.addColorStop(1, `hsla(${hue},90%,30%,0.9)`);
+    ctx.fillStyle = g;
+    ctx.shadowColor = `hsla(${hue},100%,60%,${0.3 + t*0.7})`;
+    ctx.shadowBlur = 8 + t*20;
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = `hsla(${hue},100%,80%,0.6)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 旋轉標記（顯示運動方向）
+    const ang = Math.atan2(vy, vx);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + Math.cos(ang)*r*0.8, p.y + Math.sin(ang)*r*0.8); ctx.stroke();
+  }
+
+  // 速度向量
+  if(showVec){
+    ctx.lineWidth = 1.5;
+    for(const p of P){
+      if(p.pin) continue;
+      const vx = (p.x - p.px)/h, vy = (p.y - p.py)/h;
+      const sp = Math.hypot(vx, vy);
+      if(sp < 20) continue;
+      const k = 0.08;
+      const ex = p.x + vx*k, ey = p.y + vy*k;
+      ctx.strokeStyle = 'rgba(255,230,80,0.9)';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(ex, ey); ctx.stroke();
+      const a = Math.atan2(vy, vx);
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - Math.cos(a-0.4)*7, ey - Math.sin(a-0.4)*7);
+      ctx.lineTo(ex - Math.cos(a+0.4)*7, ey - Math.sin(a+0.4)*7);
+      ctx.closePath(); ctx.fillStyle = 'rgba(255,230,80,0.9)'; ctx.fill();
+    }
+  }
+
+  // 拖曳線
+  if(drag){
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(drag.x, drag.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(drag.x, drag.y, drag.r + 6, 0, Math.PI*2); ctx.stroke();
+  }
+
+  // 衝擊波
+  for(let i = shocks.length-1; i >= 0; i--){
+    const s = shocks[i];
+    s.t += 0.04;
+    if(s.t >= 1){ shocks.splice(i, 1); continue; }
+    ctx.strokeStyle = `hsla(${s.hue},100%,60%,${1 - s.t})`;
+    ctx.lineWidth = 3 * (1 - s.t) + 0.5;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.max * Math.sqrt(s.t), 0, Math.PI*2); ctx.stroke();
+  }
+
+  // 準星
+  ctx.strokeStyle = 'rgba(120,220,255,0.6)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(mouse.x-8, mouse.y); ctx.lineTo(mouse.x-3, mouse.y);
+  ctx.moveTo(mouse.x+3, mouse.y); ctx.lineTo(mouse.x+8, mouse.y);
+  ctx.moveTo(mouse.x, mouse.y-8); ctx.lineTo(mouse.x, mouse.y-3);
+  ctx.moveTo(mouse.x, mouse.y+3); ctx.lineTo(mouse.x, mouse.y+8);
+  ctx.stroke();
+}
+
+// ---------- 能量示波器 ----------
+const keHist = new Array(260).fill(0);
+function drawScope(){
+  const w = scope.width, hh = scope.height;
+  sctx.clearRect(0, 0, w, hh);
+  sctx.strokeStyle = 'rgba(60,160,255,0.15)';
+  for(let x = 0; x < w; x += 26){ sctx.beginPath(); sctx.moveTo(x+.5,0); sctx.lineTo(x+.5,hh); sctx.stroke(); }
+  for(let y = 0; y < hh; y += 25){ sctx.beginPath(); sctx.moveTo(0,y+.5); sctx.lineTo(w,y+.5); sctx.stroke(); }
+  const mx = Math.max(...keHist, 1);
+  sctx.beginPath();
+  keHist.forEach((v, i) => {
+    const y = hh - 6 - (v / mx) * (hh - 14);
+    i ? sctx.lineTo(i, y) : sctx.moveTo(i, y);
+  });
+  sctx.strokeStyle = '#3cf'; sctx.lineWidth = 1.5;
+  sctx.shadowColor = '#3cf'; sctx.shadowBlur = 6;
+  sctx.stroke(); sctx.shadowBlur = 0;
+  sctx.lineTo(w, hh); sctx.lineTo(0, hh); sctx.closePath();
+  sctx.fillStyle = 'rgba(50,200,255,0.08)'; sctx.fill();
+}
+
+// ---------- 主迴圈 ----------
+const $ = id => document.getElementById(id);
+let last = performance.now(), fpsAcc = 0, fpsN = 0, frame = 0, fps = 60;
+
+function loop(now){
+  const realDt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  fpsAcc += realDt; fpsN++;
+  if(fpsAcc > 0.5){ fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+
+  const scale = slow ? 0.25 : 1;
+  const dt = (1/60) * scale;
+  let h = dt / SUB;
+  if(!paused) h = step(dt);
+
+  draw(h);
+
+  // 動能
+  let ke = 0;
+  for(const p of P){
+    if(p.pin) continue;
+    const vx = (p.x - p.px)/h/100, vy = (p.y - p.py)/h/100;
+    ke += 0.5 * p.m * 0.01 * (vx*vx + vy*vy);
+  }
+  if(!paused){ keHist.push(ke); keHist.shift(); }
+  drawScope();
+
+  if(frame++ % 6 === 0){
+    $('fps').textContent = fps;
+    $('cnt').textContent = P.length;
+    $('con').textContent = S.length;
+    $('ke').textContent = ke.toFixed(2) + ' J';
+    $('sub').textContent = SUB + ' × ' + ITER;
+    $('gv').textContent = gravityOn ? 'ON' : 'OFF';
+    $('gv').className = gravityOn ? 'on' : 'off';
+    $('tm').textContent = paused ? 'PAUSED' : (scale.toFixed(2) + 'x');
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

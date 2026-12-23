@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Paper-cut 剪紙</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3;
+  const TAU = Math.PI * 2;
+  const OMEGA = TAU / DUR;
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  let state = null;
+
+  function makeHill(rand, base, waves, step, jit){
+    const fn = (x) => {
+      let y = base;
+      for (const w of waves) y += w[0] * Math.sin(x * w[1] + w[2]);
+      return y;
+    };
+    const pts = [];
+    for (let x = -90; x <= W + 90; x += step){
+      pts.push([x, fn(x) + (rand() - 0.5) * jit]);
+    }
+    return { fn, pts };
+  }
+
+  function build(){
+    const rand = mulberry32(20241224);
+    const s = {};
+    s.far = makeHill(rand, 560, [[38, 0.011, rand()*TAU],[16, 0.027, rand()*TAU]], 7, 3);
+    s.mid = makeHill(rand, 650, [[44, 0.008, rand()*TAU],[20, 0.021, rand()*TAU]], 7, 3);
+    s.tree = makeHill(rand, 750, [[30, 0.010, rand()*TAU],[12, 0.031, rand()*TAU]], 6, 3);
+    s.fore = makeHill(rand, 860, [[26, 0.013, rand()*TAU],[10, 0.037, rand()*TAU]], 6, 3);
+
+    // trees
+    s.trees = [];
+    let x = -60;
+    while (x < W + 60){
+      const h = 110 + rand() * 120;
+      s.trees.push({ x, h, tiers: 3 + Math.floor(rand() * 2), w: h * (0.42 + rand() * 0.12), ph: rand() * TAU });
+      x += 45 + rand() * 55;
+    }
+    // small mid-hill trees (round)
+    s.bushes = [];
+    x = -40;
+    while (x < W + 40){
+      s.bushes.push({ x, r: 12 + rand() * 12, ph: rand() * TAU });
+      x += 60 + rand() * 90;
+    }
+    // grass + flowers in foreground
+    s.grass = [];
+    for (let i = 0; i < 40; i++){
+      s.grass.push({ x: -60 + rand() * (W + 120), h: 22 + rand() * 30, w: 5 + rand() * 5, lean: (rand() - 0.5) * 0.5, ph: rand() * TAU });
+    }
+    s.flowers = [];
+    for (let i = 0; i < 7; i++){
+      s.flowers.push({ x: -20 + rand() * (W + 40), stem: 50 + rand() * 50, r: 11 + rand() * 7, petals: 5 + Math.floor(rand() * 3), ph: rand() * TAU });
+    }
+    // clouds
+    s.clouds = [];
+    for (let i = 0; i < 3; i++){
+      const bl = [];
+      const n = 4 + Math.floor(rand() * 2);
+      for (let k = 0; k < n; k++) bl.push([k * 26 - n * 13 + (rand() - 0.5) * 8, (rand() - 0.5) * 10 - (k > 0 && k < n - 1 ? 10 : 0), 18 + rand() * 12]);
+      s.clouds.push({ x: 60 + i * 170 + rand() * 40, y: 170 + rand() * 230, blobs: bl, ph: rand() * TAU });
+    }
+    return s;
+  }
+
+  function hillPath(c, hill, ox, oy){
+    const p = hill.pts;
+    c.beginPath();
+    c.moveTo(p[0][0] + ox, p[0][1] + oy);
+    for (let i = 1; i < p.length; i++) c.lineTo(p[i][0] + ox, p[i][1] + oy);
+    c.lineTo(p[p.length - 1][0] + ox, H + 80);
+    c.lineTo(p[0][0] + ox, H + 80);
+    c.closePath();
+  }
+
+  function cut(c, fnPath){
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    c.beginPath();
+    fnPath();
+    c.fill();
+    c.restore();
+  }
+
+  function diamond(c, x, y, rw, rh){
+    c.moveTo(x, y - rh); c.lineTo(x + rw, y); c.lineTo(x, y + rh); c.lineTo(x - rw, y); c.closePath();
+  }
+
+  function compositeLayer(){
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 6;
+    ctx.shadowBlur = 10;
+    ctx.drawImage(off, 0, 0);
+    ctx.restore();
+  }
+
+  // ---------- layers ----------
+  function layerSun(t){
+    const c = octx;
+    const ox = 6 * Math.sin(OMEGA * t);
+    const oy = 4 * Math.sin(OMEGA * t + 1.2);
+    const cx = 380 + ox, cy = 300 + oy;
+    const rot = (OMEGA * t) * (1 / 12); // 1/12 turn per loop, 12 rays -> seamless
+
+    c.fillStyle = '#d63b2f';
+    // rays
+    c.beginPath();
+    for (let i = 0; i < 12; i++){
+      const a = rot + i * TAU / 12;
+      const a1 = a - 0.11, a2 = a + 0.11;
+      c.moveTo(cx + Math.cos(a1) * 92, cy + Math.sin(a1) * 92);
+      c.lineTo(cx + Math.cos(a) * 128, cy + Math.sin(a) * 128);
+      c.lineTo(cx + Math.cos(a2) * 92, cy + Math.sin(a2) * 92);
+      c.closePath();
+    }
+    c.fill();
+    c.beginPath(); c.arc(cx, cy, 98, 0, TAU); c.fill();
+
+    // cut patterns
+    cut(c, () => {
+      for (let i = 0; i < 10; i++){
+        const a = -rot * 2 + i * TAU / 10;
+        const x = cx + Math.cos(a) * 66, y = cy + Math.sin(a) * 66;
+        c.save();
+        c.translate(x, y); c.rotate(a);
+        diamond(c, 0, 0, 12, 6);
+        c.restore();
+      }
+      c.moveTo(cx + 26, cy); c.arc(cx, cy, 26, 0, TAU);
+    });
+    c.fillStyle = '#d63b2f';
+    c.beginPath(); c.arc(cx, cy, 13, 0, TAU); c.fill();
+
+    // clouds
+    c.fillStyle = '#fff4e4';
+    for (const cl of state.clouds){
+      const dx = 14 * Math.sin(OMEGA * t + cl.ph);
+      c.beginPath();
+      for (const b of cl.blobs){
+        c.moveTo(cl.x + dx + b[0] + b[2], cl.y + b[1]);
+        c.arc(cl.x + dx + b[0], cl.y + b[1], b[2], 0, TAU);
+      }
+      c.fill();
+      // flat bottom cut
+      cut(c, () => { c.rect(cl.x + dx - 120, cl.y + 12, 240, 40); });
+      c.fillStyle = '#fff4e4';
+    }
+  }
+
+  function layerFar(t){
+    const c = octx;
+    const ox = 10 * Math.sin(OMEGA * t + 0.4);
+    const oy = 3 * Math.sin(OMEGA * t * 2 + 0.4);
+    c.fillStyle = '#eda066';
+    hillPath(c, state.far, ox, oy);
+    c.fill();
+    // pagoda silhouette on far hill
+    const px = 120 + ox, py = state.far.fn(120) + oy;
+    c.beginPath();
+    for (let i = 0; i < 4; i++){
+      const w = 34 - i * 7, y = py - 14 - i * 20;
+      c.moveTo(px - w, y + 6); c.lineTo(px + w, y + 6); c.lineTo(px + w * 0.6, y - 6); c.lineTo(px - w * 0.6, y - 6); c.closePath();
+      c.rect(px - w * 0.45, y + 6, w * 0.9, 14);
+    }
+    c.moveTo(px - 2, py - 104); c.lineTo(px + 2, py - 104); c.lineTo(px + 2, py - 80); c.lineTo(px - 2, py - 80); c.closePath();
+    c.fill();
+  }
+
+  function layerMid(t){
+    const c = octx;
+    const ox = 16 * Math.sin(OMEGA * t + 0.9);
+    const oy = 4 * Math.sin(OMEGA * t * 2 + 0.9);
+    c.fillStyle = '#c4473a';
+    hillPath(c, state.mid, ox, oy);
+    c.fill();
+    for (const b of state.bushes){
+      const bx = b.x + ox, by = state.mid.fn(b.x) + oy;
+      const sw = 0.05 * Math.sin(OMEGA * t + b.ph);
+      c.save();
+      c.translate(bx, by); c.rotate(sw);
+      c.beginPath();
+      c.rect(-2.5, -b.r * 1.2, 5, b.r * 1.4);
+      c.moveTo(b.r, -b.r * 2); c.arc(0, -b.r * 2, b.r, 0, TAU);
+      c.fill();
+      c.restore();
+    }
+    // wave cut-outs along hill
+    cut(c, () => {
+      for (let x = -40; x < W + 40; x += 70){
+        const y = state.mid.fn(x) + 60;
+        c.save();
+        c.translate(x + ox, y + oy);
+        c.moveTo(-18, 0);
+        c.quadraticCurveTo(-9, -9, 0, 0);
+        c.quadraticCurveTo(9, 9, 18, 0);
+        c.quadraticCurveTo(9, 4, 0, 4);
+        c.quadraticCurveTo(-9, -5, -18, 0);
+        c.closePath();
+        c.restore();
+      }
+    });
+  }
+
+  function layerTrees(t){
+    const c = octx;
+    const ox = 24 * Math.sin(OMEGA * t + 1.5);
+    const oy = 5 * Math.sin(OMEGA * t * 2 + 1.5);
+    c.fillStyle = '#7e2430';
+    for (const tr of state.trees){
+      const bx = tr.x + ox, by = state.tree.fn(tr.x) + oy + 10;
+      const ang = 0.035 * Math.sin(OMEGA * t + tr.ph);
+      c.save();
+      c.translate(bx, by); c.rotate(ang);
+      c.beginPath();
+      c.rect(-4, -tr.h * 0.25, 8, tr.h * 0.3);
+      const tierH = tr.h * 0.85 / tr.tiers;
+      for (let k = 0; k < tr.tiers; k++){
+        const f = 1 - k / (tr.tiers + 0.6);
+        const yb = -tr.h * 0.18 - k * tierH * 0.72;
+        const w = tr.w * f * 0.5;
+        c.moveTo(-w, yb);
+        c.lineTo(-w * 0.55, yb - tierH * 0.15);
+        c.lineTo(0, yb - tierH * 1.1);
+        c.lineTo(w * 0.55, yb - tierH * 0.15);
+        c.lineTo(w, yb);
+        c.closePath();
+      }
+      c.fill();
+      // diamond cuts in tiers
+      c.save();
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      for (let k = 0; k < tr.tiers; k++){
+        const yb = -tr.h * 0.18 - k * tierH * 0.72;
+        diamond(c, 0, yb - tierH * 0.38, 3.5, 6);
+      }
+      c.fill();
+      c.restore();
+      c.restore();
+    }
+    c.fillStyle = '#7e2430';
+    hillPath(c, state.tree, ox, oy);
+    c.fill();
+  }
+
+  function layerFore(t){
+    const c = octx;
+    const ox = 34 * Math.sin(OMEGA * t + 2.1);
+    const oy = 6 * Math.sin(OMEGA * t * 2 + 2.1);
+    c.fillStyle = '#3e1a27';
+    // grass blades
+    c.beginPath();
+    for (const g of state.grass){
+      const bx = g.x + ox, by = state.fore.fn(g.x) + oy + 6;
+      const sway = g.lean + 0.18 * Math.sin(OMEGA * t + g.ph);
+      c.moveTo(bx - g.w, by);
+      c.quadraticCurveTo(bx + Math.sin(sway) * g.h * 0.4, by - g.h * 0.6, bx + Math.sin(sway) * g.h, by - g.h * Math.cos(sway));
+      c.quadraticCurveTo(bx + Math.sin(sway) * g.h * 0.4 + 2, by - g.h * 0.5, bx + g.w, by);
+      c.closePath();
+    }
+    c.fill();
+    // flowers
+    for (const f of state.flowers){
+      const bx = f.x + ox, by = state.fore.fn(f.x) + oy + 8;
+      const sway = 0.12 * Math.sin(OMEGA * t + f.ph);
+      c.save();
+      c.translate(bx, by); c.rotate(sway);
+      c.beginPath();
+      c.rect(-2, -f.stem, 4, f.stem);
+      // leaf
+      c.moveTo(0, -f.stem * 0.4);
+      c.quadraticCurveTo(14, -f.stem * 0.55, 20, -f.stem * 0.7);
+      c.quadraticCurveTo(8, -f.stem * 0.42, 0, -f.stem * 0.3);
+      c.closePath();
+      c.fill();
+      c.translate(0, -f.stem);
+      c.beginPath();
+      for (let p = 0; p < f.petals; p++){
+        const a = p * TAU / f.petals;
+        const px = Math.cos(a) * f.r, py = Math.sin(a) * f.r;
+        c.moveTo(px + f.r * 0.6, py);
+        c.arc(px, py, f.r * 0.6, 0, TAU);
+      }
+      c.moveTo(f.r * 0.7, 0); c.arc(0, 0, f.r * 0.7, 0, TAU);
+      c.fill();
+      c.save();
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      c.arc(0, 0, f.r * 0.32, 0, TAU);
+      for (let p = 0; p < f.petals; p++){
+        const a = p * TAU / f.petals;
+        c.moveTo(Math.cos(a) * f.r * 1.05 + 2, Math.sin(a) * f.r * 1.05);
+        c.arc(Math.cos(a) * f.r * 1.05, Math.sin(a) * f.r * 1.05, 2, 0, TAU);
+      }
+      c.fill();
+      c.restore();
+      c.restore();
+    }
+    c.fillStyle = '#3e1a27';
+    hillPath(c, state.fore, ox, oy);
+    c.fill();
+    // scalloped cut band
+    cut(c, () => {
+      for (let x = -60; x < W + 60; x += 36){
+        const y = state.fore.fn(x) + 48;
+        c.moveTo(x + ox + 9, y + oy);
+        c.arc(x + ox, y + oy, 9, 0, TAU);
+        diamond(c, x + ox + 18, y + oy + 26, 5, 8);
+      }
+    });
+  }
+
+  const layers = [layerSun, layerFar, layerMid, layerTrees, layerFore];
+  let lastT = -1;
+
+  function renderAt(t){
+    t = Number(t) || 0;
+    t = ((t % DUR) + DUR) % DUR;
+    // stateless per frame, but rebuild (re-seed) if time goes backwards
+    if (!state || t < lastT) state = build();
+    lastT = t;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#f6e1bd';
+    ctx.fillRect(0, 0, W, H);
+
+    for (const L of layers){
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.globalCompositeOperation = 'source-over';
+      octx.clearRect(0, 0, W, H);
+      L(t);
+      compositeLayer();
+    }
+  }
+
+  state = build();
+  window.renderAt = renderAt;
+  window.ready = true;
+
+  const capture = /[?&]capture=1\b/.test(location.search);
+  if (!capture){
+    let start = null;
+    function loop(ts){
+      if (start === null) start = ts;
+      renderAt(((ts - start) / 1000) % DUR);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  } else {
+    renderAt(0);
+  }
+})();
+</script>
+</body>
+</html>

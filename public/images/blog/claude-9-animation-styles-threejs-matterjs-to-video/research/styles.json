@@ -1,0 +1,11 @@
+[
+ {"id":"isometric","zh":"Isometric 等角說明圖","rule":"30° isometric projection. Flat pastel faces: each cube drawn as top + left + right parallelograms with three fixed shades. Small isometric blocks assemble/rise in sequence on a grid floor, with one label line in sans-serif."},
+ {"id":"papercut","zh":"Paper-cut 剪紙","rule":"5 stacked flat-colour layers (hills, trees, sun) cut like paper. Each layer has an offset drop shadow (offsetY 6px, blur 10px, rgba(0,0,0,.35)). Layers sway with gentle parallax; no outlines, no gradients inside shapes."},
+ {"id":"chart3d","zh":"3D Chart 立體長條圖","rule":"three.js@0.170.0. 6 BoxGeometry bars on a plane, heights ease from 0 to target values over the first 1.5s, camera slowly orbits 30°. MeshStandardMaterial with one directional light + ambient. Value labels optional."},
+ {"id":"physics","zh":"Physics 物理模擬","rule":"matter-js@0.20.0. A Galton board: rows of static pegs, balls dropped from the top bounce down into bins. Fixed step 1/60s. Ball spawn positions come from a seeded PRNG."},
+ {"id":"atom","zh":"Glowing Atom 發光原子","rule":"three.js@0.170.0 with UnrealBloomPass (EffectComposer). A glowing nucleus sphere and 3 elliptical electron orbits at different tilts, electrons travel along the orbits, black background, strong cyan/magenta bloom."},
+ {"id":"blueprint","zh":"Blueprint 藍圖","rule":"Prussian-blue background (#0b3d91 range) with a fine 1px grid. A simple machine/house outline is drawn stroke-by-stroke in white 1px-2px lines, then dimension lines with arrowheads and measurements appear. Monospace annotations."},
+ {"id":"pixel","zh":"Pixel Art 像素","rule":"Draw on a 90x160 offscreen canvas and upscale 6x with imageSmoothingEnabled=false. Limited 12-colour palette. A tiny character walks across a scrolling landscape; animation in discrete frames (8 fps steps)."},
+ {"id":"neon","zh":"Neon Terminal 霓虹終端","rule":"Black background, monospace green/cyan text with glow via shadowBlur. Terminal lines type out character by character with a blinking block cursor, faint scanlines over everything."},
+ {"id":"inkwash","zh":"Ink Wash 水墨","rule":"Rice-paper off-white background. Only black ink and greys. Layered mountain silhouettes with soft gradient bleeds (ink diffusion), mist drifting between layers, one red seal stamp in a corner."}
+]

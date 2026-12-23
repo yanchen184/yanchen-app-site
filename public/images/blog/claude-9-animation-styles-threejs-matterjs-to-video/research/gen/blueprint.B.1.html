@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Blueprint</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const MONO = '"Courier New", Consolas, Menlo, monospace';
+
+  // ---------- seeded PRNG ----------
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // ---------- state (rebuilt deterministically) ----------
+  let S = null;
+  function buildState(){
+    const rnd = mulberry32(184);
+    const dwgNo = 'A-' + String(Math.floor(rnd()*900)+100);
+    const rev = String.fromCharCode(65 + Math.floor(rnd()*5));
+    const strokes = [];
+    const P = (arr) => strokes.push(arr);
+
+    // ground line
+    P([[70,760],[470,760]]);
+    // walls
+    P([[120,760],[120,520],[420,520],[420,760]]);
+    // roof
+    P([[95,520],[270,370],[445,520]]);
+    // chimney
+    const ry = x => 370 + (x-270)*150/175;
+    P([[350,ry(350)],[350,410],[382,410],[382,ry(382)]]);
+    P([[344,410],[388,410]]);
+    // gable round window
+    const circ = [];
+    for(let i=0;i<=40;i++){
+      const a = -Math.PI/2 + i/40*Math.PI*2;
+      circ.push([270+Math.cos(a)*20, 462+Math.sin(a)*20]);
+    }
+    P(circ);
+    P([[250,462],[290,462]]);
+    // door
+    P([[245,760],[245,660],[295,660],[295,760]]);
+    P([[285,712],[287,712]]);
+    // windows
+    function win(x){
+      P([[x,570],[x+60,570],[x+60,630],[x,630],[x,570]]);
+      P([[x+30,570],[x+30,630]]);
+      P([[x,600],[x+60,600]]);
+      P([[x-5,636],[x+65,636]]);
+    }
+    win(150); win(330);
+    // hatch on ground
+    const hatch = [];
+    for(let x=80;x<=460;x+=20){ P([[x,760],[x-12,774]]); }
+
+    // lengths
+    let total = 0;
+    const segs = strokes.map(pts=>{
+      let L=0; const ls=[0];
+      for(let i=1;i<pts.length;i++){
+        L += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+        ls.push(L);
+      }
+      const s = {pts, ls, L, start: total};
+      total += L;
+      return s;
+    });
+    S = {segs, total, dwgNo, rev};
+  }
+  buildState();
+
+  // ---------- helpers ----------
+  const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+  const ease = x => { x = clamp(x,0,1); return x<.5 ? 4*x*x*x : 1-Math.pow(-2*x+2,3)/2; };
+  const lin = (t,a,b) => clamp((t-a)/(b-a),0,1);
+
+  function drawPartial(seg, len){
+    // returns tip point
+    const {pts, ls} = seg;
+    if(len <= 0) return null;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    let tip = pts[0];
+    for(let i=1;i<pts.length;i++){
+      if(ls[i] <= len){ ctx.lineTo(pts[i][0], pts[i][1]); tip = pts[i]; }
+      else{
+        const f = (len - ls[i-1]) / (ls[i]-ls[i-1]);
+        const x = pts[i-1][0] + (pts[i][0]-pts[i-1][0])*f;
+        const y = pts[i-1][1] + (pts[i][1]-pts[i-1][1])*f;
+        ctx.lineTo(x,y); tip=[x,y]; break;
+      }
+    }
+    ctx.stroke();
+    return tip;
+  }
+
+  function arrow(x,y,ang,s){
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x - Math.cos(ang-0.28)*s, y - Math.sin(ang-0.28)*s);
+    ctx.lineTo(x - Math.cos(ang+0.28)*s, y - Math.sin(ang+0.28)*s);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function typed(str, k){
+    const n = Math.floor(clamp(k,0,1)*str.length + 1e-6);
+    return str.slice(0,n);
+  }
+
+  // dimension: a,b endpoints; n unit normal; off distance; label; k local progress 0..1
+  function dimension(a, b, n, off, label, k){
+    if(k<=0) return;
+    const ke = lin(k,0,0.3), kd = ease(lin(k,0.2,0.65)), ka = lin(k,0.55,0.7), kt = lin(k,0.6,1);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    // extension lines
+    const ext = (p)=>{
+      const g = 4, e = off+8;
+      const x0 = p[0]+n[0]*g, y0 = p[1]+n[1]*g;
+      const x1 = p[0]+n[0]*(g+(e-g)*ke), y1 = p[1]+n[1]*(g+(e-g)*ke);
+      ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke();
+    };
+    ext(a); ext(b);
+    const A = [a[0]+n[0]*off, a[1]+n[1]*off], B = [b[0]+n[0]*off, b[1]+n[1]*off];
+    const M = [(A[0]+B[0])/2, (A[1]+B[1])/2];
+    if(kd>0){
+      const pa = [M[0]+(A[0]-M[0])*kd, M[1]+(A[1]-M[1])*kd];
+      const pb = [M[0]+(B[0]-M[0])*kd, M[1]+(B[1]-M[1])*kd];
+      ctx.beginPath(); ctx.moveTo(pa[0],pa[1]); ctx.lineTo(pb[0],pb[1]); ctx.stroke();
+    }
+    if(ka>0){
+      const ang = Math.atan2(B[1]-A[1], B[0]-A[0]);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
+      arrow(A[0],A[1],ang+Math.PI, 9*ka);
+      arrow(B[0],B[1],ang, 9*ka);
+    }
+    if(kt>0){
+      const txt = typed(label, kt);
+      const ang = Math.atan2(B[1]-A[1], B[0]-A[0]);
+      ctx.save();
+      ctx.translate(M[0], M[1]);
+      let r = ang;
+      if(r > Math.PI/2 || r < -Math.PI/2) r += Math.PI;
+      ctx.rotate(r);
+      ctx.font = 'bold 13px ' + MONO;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      const w = ctx.measureText(label).width + 8;
+      ctx.fillStyle = '#0d4199';
+      ctx.fillRect(-w/2, -8, w, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'left';
+      ctx.fillText(txt, -w/2+4, 0.5);
+      ctx.restore();
+    }
+  }
+
+  function background(){
+    const g = ctx.createRadialGradient(W/2,H*0.45,60,W/2,H/2,H*0.75);
+    g.addColorStop(0,'#1150b0');
+    g.addColorStop(1,'#082e70');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(180,210,255,0.11)';
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=20){ ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,H); }
+    for(let y=0;y<=H;y+=20){ ctx.moveTo(0,y+0.5); ctx.lineTo(W,y+0.5); }
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(190,220,255,0.24)';
+    ctx.beginPath();
+    for(let x=0;x<=W;x+=100){ ctx.moveTo(x+0.5,0); ctx.lineTo(x+0.5,H); }
+    for(let y=0;y<=H;y+=100){ ctx.moveTo(0,y+0.5); ctx.lineTo(W,y+0.5); }
+    ctx.stroke();
+    // border frame
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.strokeRect(20.5,20.5,W-41,H-41);
+    ctx.strokeRect(26.5,26.5,W-53,H-53);
+  }
+
+  function renderAt(t){
+    t = ((t % DUR) + DUR) % DUR;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha = 1;
+    background();
+
+    const fade = 1 - lin(t, 2.78, 2.98);
+    ctx.globalAlpha = fade;
+
+    // header
+    const kh = lin(t, 0.0, 0.5);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 20px ' + MONO;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(typed('SOUTH ELEVATION', kh), 48, 80);
+    ctx.font = '12px ' + MONO;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.fillText(typed('// residence type A — single storey', lin(t,0.2,0.8)), 48, 102);
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(48,114); ctx.lineTo(48+444*ease(lin(t,0.1,0.7)),114); ctx.stroke();
+
+    // centre line (dash-dot)
+    const kc = ease(lin(t,0.05,0.5));
+    ctx.save();
+    ctx.setLineDash([14,4,2,4]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.moveTo(270.5,330); ctx.lineTo(270.5,330+460*kc); ctx.stroke();
+    ctx.restore();
+
+    // ---- strokes ----
+    const drawStart = 0.15, drawEnd = 1.65;
+    const drawn = S.total * ease(lin(t, drawStart, drawEnd));
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    let tip = null;
+    for(const s of S.segs){
+      const local = drawn - s.start;
+      if(local <= 0) break;
+      ctx.lineWidth = (s.pts.length===2 && s.pts[0][1]===760 && s.pts[1][1]===774) ? 1 : 2;
+      if(s.pts[0][0]===80 || (s.pts[0][1]===760 && s.pts[1][1]===774)) ctx.lineWidth = 1;
+      const tp = drawPartial(s, Math.min(local, s.L));
+      if(local < s.L) tip = tp;
+    }
+    // pen tip
+    if(tip && t < drawEnd){
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(tip[0],tip[1],3,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(tip[0],tip[1],8,0,Math.PI*2); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(tip[0]-14,tip[1]); ctx.lineTo(tip[0]+14,tip[1]);
+      ctx.moveTo(tip[0],tip[1]-14); ctx.lineTo(tip[0],tip[1]+14);
+      ctx.stroke();
+      ctx.font = '10px ' + MONO; ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillText('X' + Math.round(tip[0]*20) + ' Y' + Math.round((760-tip[1])*20), tip[0]+12, tip[1]-10);
+    }
+
+    // ---- dimensions ----
+    const dd = (a)=> lin(t, a, a+0.6);
+    dimension([120,760],[420,760],[0,1], 44, '6000', dd(1.6));
+    dimension([420,520],[420,760],[1,0], 52, '2400', dd(1.72));
+    dimension([95,370],[95,520],[-1,0], 42, '1500', dd(1.84));
+    dimension([245,660],[295,660],[0,-1], 18, '900', dd(1.96));
+    dimension([150,570],[210,570],[0,-1], 16, '1200', dd(2.08));
+
+    // ---- annotations with leaders ----
+    function note(px,py,lx,ly,txt,k){
+      if(k<=0) return;
+      const kl = ease(lin(k,0,0.4));
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(px,py,2.5,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(px,py);
+      ctx.lineTo(px+(lx-px)*kl, py+(ly-py)*kl); ctx.stroke();
+      const kt = lin(k,0.35,1);
+      ctx.font = '11px ' + MONO;
+      ctx.textBaseline = 'bottom';
+      const right = lx > px;
+      ctx.textAlign = right ? 'left' : 'right';
+      const s = typed(txt, kt);
+      ctx.fillText(s, lx + (right?4:-4), ly-2);
+      if(kt>0){
+        const w = ctx.measureText(txt).width;
+        ctx.beginPath();
+        ctx.moveTo(lx,ly);
+        ctx.lineTo(lx + (right?1:-1)*(w+8)*kt, ly); ctx.stroke();
+      }
+      ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    }
+    note(366,425, 420,330, 'CHIMNEY 600x600', lin(t,2.15,2.6));
+    note(184,450, 90,300, 'ROOF 40° PITCH', lin(t,2.22,2.67));
+    note(270,482, 150,410, 'Ø400 VENT', lin(t,2.3,2.75));
+
+    // ---- title block ----
+    const kb = lin(t, 0.3, 1.0);
+    const bx = 40, by = 860, bw = 460, bh = 76;
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1;
+    const per = 2*(bw+bh)*ease(kb);
+    ctx.beginPath();
+    let rem = per;
+    const corners = [[bx,by],[bx+bw,by],[bx+bw,by+bh],[bx,by+bh],[bx,by]];
+    ctx.moveTo(bx+0.5,by+0.5);
+    for(let i=1;i<corners.length && rem>0;i++){
+      const [x0,y0]=corners[i-1],[x1,y1]=corners[i];
+      const L = Math.hypot(x1-x0,y1-y0), f = Math.min(1, rem/L);
+      ctx.lineTo(x0+(x1-x0)*f+0.5, y0+(y1-y0)*f+0.5);
+      rem -= L;
+    }
+    ctx.stroke();
+    const kb2 = lin(t,0.8,1.2);
+    if(kb2>0){
+      ctx.globalAlpha = fade*kb2;
+      ctx.beginPath();
+      ctx.moveTo(bx+300.5,by); ctx.lineTo(bx+300.5,by+bh);
+      ctx.moveTo(bx,by+38.5); ctx.lineTo(bx+bw,by+38.5);
+      ctx.stroke();
+      ctx.globalAlpha = fade;
+    }
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 13px ' + MONO;
+    ctx.fillText(typed('PROJECT: HOUSE TYPE A', lin(t,1.0,1.6)), bx+10, by+24);
+    ctx.font = '11px ' + MONO;
+    ctx.fillText(typed('SCALE 1:100   UNITS: mm', lin(t,1.2,1.8)), bx+10, by+62);
+    ctx.fillText(typed('DWG ' + S.dwgNo, lin(t,1.4,1.8)), bx+312, by+24);
+    ctx.fillText(typed('REV ' + S.rev + '  SHT 1/1', lin(t,1.5,1.9)), bx+312, by+62);
+
+    // north arrow / scale bar
+    const ks = ease(lin(t,2.3,2.7));
+    if(ks>0){
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1;
+      const sx = 48, sy = 838;
+      for(let i=0;i<4;i++){
+        const x = sx + i*25;
+        if(i/4 < ks){
+          if(i%2===0){ ctx.fillStyle='#fff'; ctx.fillRect(x,sy,25,5); }
+          ctx.strokeRect(x+0.5,sy+0.5,25,5);
+        }
+      }
+      ctx.font = '9px ' + MONO; ctx.fillStyle='#fff';
+      ctx.fillText(typed('0    1    2    3    4m', ks), sx-2, sy-4);
+    }
+
+    ctx.globalAlpha = 1;
+  }
+
+  window.renderAt = renderAt;
+  window.ready = true;
+  renderAt(0);
+
+  const capture = /[?&]capture=1/.test(location.search);
+  if(!capture){
+    const t0 = performance.now();
+    function loop(now){
+      renderAt(((now - t0)/1000) % DUR);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

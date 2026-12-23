@@ -7547,26 +7547,27 @@ const posts = [
   },
   {
     slug: 'claude-9-animation-styles-threejs-matterjs-to-video',
-    title: 'Claude 9 種動畫風格怎麼做？用 three.js、matter.js 重做，逐格輸出成 27 秒直式影片',
+    title: 'Claude 做 9 種動畫風格，一句話成功幾種？54 次實測 three.js、matter.js，逐格輸出 27 秒影片',
     metaDescription:
-      '拆解 Matt Penny 的「9 Claude Animation styles」Reel：用 Canvas 2D、three.js 0.170.0、matter.js 0.20.0 在一支 29 KB HTML 重做 9 種風格，靠 renderAt(t) 加 Playwright 逐格截圖、ffmpeg 合成 9:16 影片，附物理模擬 seek 的亂數種子坑與修法。',
+      '讓 Claude 把 9 種動畫風格各做 6 次（一句話 vs 附 7 條規格，共 54 次），Playwright 自動驗收：一句話 25/27 成功但 0 支能逐格轉影片，附規格 27 支都有 renderAt(t)，每次中位數 US$0.13。附 html2video 工具、Chrome 截圖兩個坑與 810 格耗時。',
     excerpt:
-      'Matt Penny 的「9 Claude Animation styles」Reel 清單要留言才拿得到，我直接用 Canvas 2D、three.js 和 matter.js 在一支 29 KB 的 HTML 裡重做 9 種風格，逐格輸出成 540×960、27 秒的直式影片。關鍵是讓畫面只由時間 t 決定——物理模擬的亂數種子沒跟著 reset，倒退 seek 的畫面就會跑掉。',
+      '我們讓 Claude 把 9 種動畫風格各做 6 次，一半只給一句話、一半附 7 條規格，用同一支 Playwright 腳本驗收。一句話組 27 次成功 25 次，卻沒有一支能逐格輸出成影片；附規格組 27 支都留了 renderAt(t)，成本還只有一句話版的四成。逐格輸出時踩到 Chrome 第一張截圖不一致、模糊濾鏡截一張 36 秒兩個坑，修法都附上。',
     category: 'AI 工具',
-    tags: ['Claude', '程式動畫', '動畫風格', 'three.js', 'matter.js', 'Playwright', 'ffmpeg', 'Instagram Reels'],
+    tags: ['Claude', '程式動畫', '動畫風格', 'three.js', 'matter.js', 'Playwright', 'ffmpeg', 'Prompt 實測'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '這 9 種動畫是 AI 生成的影片嗎？',
-        a: '不是。畫面全部是程式在瀏覽器裡即時畫出來的，再逐格截圖合成影片，沒有用影片模型或生圖模型。',
+        q: '一句話就能讓 Claude 做出動畫風格嗎？',
+        a: '可以。我們 27 次裡成功 25 次，風格也都認得出來。但這 27 支都沒有時間介面，只能在瀏覽器播，要轉成影片得另外處理。',
       },
       {
-        q: '沒有顯示卡可以跑 three.js 截圖嗎？',
-        a: '可以。Playwright 啟動 Chromium 時加 --use-angle=swiftshader --enable-unsafe-swiftshader，WebGL 會改用 CPU 算，速度較慢但畫面正確。',
+        q: '要 Claude 做能轉影片的動畫，prompt 該寫什麼？',
+        a: '至少寫兩條：暴露 window.renderAt(t)，畫面只由 t 決定；亂數用固定種子，重建狀態時重新設種子。我們附規格的 27 支都照做了，每次中位數 US$0.13。',
       },
       {
-        q: '為什麼不用螢幕錄影就好？',
-        a: '錄影的影格取決於當下機器效能，會掉格，也無法重現。renderAt(t) 加逐格截圖，同一份程式每次輸出相同的 810 格。',
+        q: '沒有顯示卡能逐格截 three.js 動畫嗎？',
+        a: '可以。Chromium 加 --use-angle=swiftshader --enable-unsafe-swiftshader，WebGL 會改用 CPU 算。發光原子 540×960 每格約 89 毫秒。',
       },
     ],
     featured: false,

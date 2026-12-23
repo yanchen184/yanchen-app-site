@@ -1,0 +1,1 @@
+做一支「Glowing Atom 發光原子」風格的動畫，單一 HTML 檔。

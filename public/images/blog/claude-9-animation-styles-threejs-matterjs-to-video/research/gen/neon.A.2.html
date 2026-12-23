@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><title>Neon Terminal</title>
+<style>
+*{margin:0;box-sizing:border-box}
+body{background:#05010a;height:100vh;overflow:hidden;font-family:Consolas,monospace;display:flex;align-items:center;justify-content:center}
+canvas{position:fixed;inset:0;opacity:.35}
+.term{position:relative;width:min(800px,92vw);height:60vh;border:2px solid #0ff;border-radius:10px;
+ background:rgba(5,0,20,.85);box-shadow:0 0 20px #0ff,0 0 60px #f0f inset;padding:20px;overflow:hidden}
+.bar{color:#f0f;text-shadow:0 0 8px #f0f;margin-bottom:12px}
+#out{color:#0ff;text-shadow:0 0 6px #0ff,0 0 14px #0ff;white-space:pre-wrap;font-size:16px;line-height:1.5}
+.c{display:inline-block;width:10px;background:#0ff;animation:b 1s steps(1) infinite}
+@keyframes b{50%{opacity:0}}
+.term::after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 2px,transparent 2px 4px);animation:f .15s infinite}
+@keyframes f{50%{opacity:.85}}
+.g{color:#f0f;text-shadow:0 0 8px #f0f}
+</style></head><body>
+<canvas id="rain"></canvas>
+<div class="term"><div class="bar">● ● ●  neon@terminal:~</div><div id="out"></div></div>
+<script>
+const cv=document.getElementById('rain'),x=cv.getContext('2d');
+let W,H,cols,drops;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;cols=Math.floor(W/16);drops=Array(cols).fill(0)}
+rs();onresize=rs;
+setInterval(()=>{x.fillStyle='rgba(5,1,10,.1)';x.fillRect(0,0,W,H);x.font='16px monospace';
+ drops.forEach((y,i)=>{x.fillStyle=Math.random()>.5?'#f0f':'#0ff';
+ x.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*16,y*16);
+ drops[i]=y*16>H&&Math.random()>.975?0:y+1})},50);
+
+const lines=["> 初始化霓虹核心...","> 連線至 NEON_GRID ......... [OK]","> 載入記憶模組 ████████████ 100%",
+"> 掃描城市節點: 2077 個","> 解密中 ▒▒▒▒▒▒▒▒","> ACCESS GRANTED","","  歡迎回來，操作員。"];
+const out=document.getElementById('out');let li=0,ci=0,txt="";
+function type(){
+ if(li>=lines.length){setTimeout(()=>{li=0;ci=0;txt="";type()},4000);return}
+ const L=lines[li];
+ if(ci<L.length){txt+=L[ci++];}else{txt+="\n";li++;ci=0}
+ const html=txt.replace(/\[OK\]|ACCESS GRANTED/g,m=>`<span class="g">${m}</span>`);
+ out.innerHTML=html+'<span class="c">&nbsp;</span>';
+ setTimeout(type,ci===0?400:30+Math.random()*50);
+}
+type();
+</script></body></html>

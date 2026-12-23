@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Pixel Walker</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;justify-content:center;align-items:flex-start;}
+  canvas{display:block;width:540px;height:960px;image-rendering:pixelated;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 90, H = 160, SCALE = 6, LOOP = 3, FPS = 8, FRAMES = LOOP * FPS; // 24 frames
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
+
+  // 12-colour palette
+  const PAL_HEX = [
+    '#1a1c2c', // 0 dark
+    '#5d275d', // 1 purple
+    '#b13e53', // 2 red
+    '#ef7d57', // 3 orange
+    '#ffcd75', // 4 yellow
+    '#a7f070', // 5 light green
+    '#38b764', // 6 green
+    '#257179', // 7 teal
+    '#29366f', // 8 navy
+    '#3b5dc9', // 9 blue
+    '#41a6f6', // 10 light blue
+    '#f4f4f4'  // 11 white
+  ];
+  const PAL = PAL_HEX.map(h => {
+    const r = parseInt(h.substr(1,2),16), g = parseInt(h.substr(3,2),16), b = parseInt(h.substr(5,2),16);
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  });
+
+  function px(x, y, c){
+    x |= 0; y |= 0;
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    buf[y * W + x] = PAL[c];
+  }
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Layer periods (px) and speeds (px per animation frame) -> seamless 24-frame loop
+  const CLOUD_P = 48, CLOUD_V = 2;
+  const MTN_P = 72,  MTN_V = 3;
+  const HILL_P = 96, HILL_V = 4;
+  const GND_P = 144, GND_V = 6;
+  const GROUND_Y = 124;
+
+  let S = null;
+  function buildState(){
+    const rnd = mulberry32(20261224);
+    const st = {};
+    st.stars = [];
+    for (let i = 0; i < 14; i++) st.stars.push({x: Math.floor(rnd()*W), y: Math.floor(rnd()*30), ph: Math.floor(rnd()*4)});
+    st.clouds = [];
+    for (let i = 0; i < 2; i++) st.clouds.push({x: Math.floor(i*24 + rnd()*8), y: 14 + Math.floor(rnd()*30), w: 9 + Math.floor(rnd()*6)});
+    st.mtnNoise = [];
+    for (let i = 0; i < MTN_P; i++) st.mtnNoise.push(Math.floor(rnd()*2));
+    st.trees = [];
+    let tx = 0;
+    while (tx < HILL_P - 6) { st.trees.push({x: tx, h: 6 + Math.floor(rnd()*5)}); tx += 7 + Math.floor(rnd()*12); }
+    st.gnd = [];
+    for (let i = 0; i < GND_P; i++) st.gnd.push(rnd());
+    st.feat = [];
+    let fx = 2;
+    while (fx < GND_P - 4) {
+      const r = rnd();
+      const type = r < 0.45 ? 'tuft' : (r < 0.8 ? 'flower' : 'rock');
+      st.feat.push({x: fx, type, c: [2,4,11][Math.floor(rnd()*3)], dy: Math.floor(rnd()*14)});
+      fx += 5 + Math.floor(rnd()*10);
+    }
+    return st;
+  }
+
+  const TAU = Math.PI * 2;
+  function mtnTop(wx){
+    const x = mod(wx, MTN_P);
+    const s = (k, p) => Math.sin(TAU * k * x / MTN_P + p);
+    return 78 - Math.round(8*s(1,0) + 4*s(2,1.3) + 2*s(4,0.7)) + S.mtnNoise[x];
+  }
+  function hillTop(wx){
+    const x = mod(wx, HILL_P);
+    const s = (k, p) => Math.sin(TAU * k * x / HILL_P + p);
+    return 103 - Math.round(5*s(1,0.4) + 3*s(2,2) + 1.5*s(3,0.5));
+  }
+
+  // Character sprite (8 wide)
+  const HEAD = [
+    "..2222..",
+    ".222222.",
+    ".224404.",
+    ".244444.",
+    "..4444.."
+  ];
+  const BODY = [
+    [".999999.",".499994.","..9999..","..8888..",".88..88.",".0....0."],
+    [".999999.","..9949..","..9999..","..8888..","...88...","...00..."],
+    [".999999.",".499994.","..9999..","..8888..",".88..88.",".00..00."],
+    [".999999.","..9499..","..9999..","..8888..","...88...","...00..."]
+  ];
+  const CMAP = {'0':0,'2':2,'4':4,'8':8,'9':9};
+  function drawSprite(rows, x0, y0){
+    for (let r = 0; r < rows.length; r++)
+      for (let c = 0; c < rows[r].length; c++){
+        const ch = rows[r][c];
+        if (ch !== '.') px(x0 + c, y0 + r, CMAP[ch]);
+      }
+  }
+
+  function renderAt(t){
+    if (!S) S = buildState();
+    let tt = mod(t, LOOP);
+    const f = Math.floor(tt * FPS + 1e-6) % FRAMES; // discrete 8 fps steps
+
+    // Sky with dithered bands
+    for (let y = 0; y < H; y++){
+      for (let x = 0; x < W; x++){
+        let c;
+        const chk = (x + y) & 1;
+        if (y < 33) c = 8;
+        else if (y < 36) c = chk ? 9 : 8;
+        else if (y < 62) c = 9;
+        else if (y < 65) c = chk ? 10 : 9;
+        else c = 10;
+        buf[y*W + x] = PAL[c];
+      }
+    }
+    // Twinkling stars
+    for (const s of S.stars){
+      if (((f >> 1) + s.ph) % 4 !== 0) px(s.x, s.y, 11);
+    }
+    // Sun
+    const sx = 64, sy = 54;
+    for (let y = -8; y <= 8; y++) for (let x = -8; x <= 8; x++){
+      const d = x*x + y*y;
+      if (d <= 30) px(sx+x, sy+y, 4);
+      else if (d <= 46 && ((x + y) & 1)) px(sx+x, sy+y, 3);
+    }
+    // Clouds
+    const cOff = f * CLOUD_V;
+    for (const cl of S.clouds){
+      for (let k = -1; k <= 2; k++){
+        const bx = mod(cl.x - cOff, CLOUD_P) + k * CLOUD_P;
+        if (bx > W + 2 || bx + cl.w < -2) continue;
+        for (let x = 0; x < cl.w; x++){
+          const hh = Math.round(2.4 * Math.sin(Math.PI * (x + 0.5) / cl.w)) + 1;
+          for (let y = 0; y < hh; y++) px(bx + x, cl.y - y, 11);
+          px(bx + x, cl.y + 1, 10);
+        }
+      }
+    }
+    // Far mountains
+    const mOff = f * MTN_V;
+    for (let x = 0; x < W; x++){
+      const top = mtnTop(x + mOff);
+      const left = mtnTop(x + mOff - 1);
+      for (let y = top; y < 112; y++){
+        let c = 1;
+        if (top < 72 && y < top + 2) c = 11;
+        else if (top < 72 && y === top + 2 && ((x + y) & 1)) c = 11;
+        else if (left > top && y < top + 4 && ((x+y)&1)) c = 2; // lit edge
+        px(x, y, c);
+      }
+    }
+    // Mid hills
+    const hOff = f * HILL_V;
+    for (let x = 0; x < W; x++){
+      const top = hillTop(x + hOff);
+      for (let y = top; y < GROUND_Y; y++){
+        let c = 7;
+        if (y === top) c = 6;
+        else if (y === top + 1 && ((x + y) & 1)) c = 6;
+        px(x, y, c);
+      }
+    }
+    // Trees on hills
+    for (const tr of S.trees){
+      for (let k = -1; k <= 1; k++){
+        const bx = mod(tr.x - hOff, HILL_P) + k * HILL_P;
+        if (bx < -6 || bx > W + 6) continue;
+        const base = hillTop(tr.x) + 2;
+        for (let r = 0; r < tr.h; r++){
+          const hw = Math.floor((r + 1) / 2.2);
+          for (let dx = -hw; dx <= hw; dx++) px(bx + dx, base - tr.h + r, dx < 0 ? 8 : 0);
+        }
+        px(bx, base, 0); px(bx, base + 1, 0);
+      }
+    }
+    // Ground
+    const gOff = f * GND_V;
+    for (let x = 0; x < W; x++){
+      const wx = mod(x + gOff, GND_P);
+      const n = S.gnd[wx];
+      for (let y = GROUND_Y; y < H; y++){
+        let c;
+        if (y === GROUND_Y) c = 5;
+        else if (y < GROUND_Y + 3) c = (y === GROUND_Y + 2 && n > 0.5) ? 3 : 6;
+        else if (y < 146) c = 3;
+        else c = 2;
+        if ((y === 133 || y === 141) && n > 0.7) c = 2;
+        if (y === 146 && n > 0.5) c = 3;
+        if (y > 150 && ((x + y) & 1) && y > 154) c = 1;
+        px(x, y, c);
+      }
+    }
+    // Ground features
+    for (const ft of S.feat){
+      for (let k = -1; k <= 1; k++){
+        const bx = mod(ft.x - gOff, GND_P) + k * GND_P;
+        if (bx < -4 || bx > W + 4) continue;
+        if (ft.type === 'tuft'){
+          px(bx, GROUND_Y-1, 6); px(bx+2, GROUND_Y-1, 6);
+          px(bx+1, GROUND_Y-1, 5); px(bx+1, GROUND_Y-2, 5);
+        } else if (ft.type === 'flower'){
+          px(bx, GROUND_Y-1, 6); px(bx, GROUND_Y-2, 6);
+          px(bx, GROUND_Y-3, ft.c); px(bx-1, GROUND_Y-3, ft.c); px(bx+1, GROUND_Y-3, ft.c);
+          px(bx, GROUND_Y-4, ft.c); px(bx, GROUND_Y-3, 4);
+        } else {
+          const ry = GROUND_Y + 6 + ft.dy;
+          px(bx, ry, 2); px(bx+1, ry, 2); px(bx+2, ry, 2);
+          px(bx+1, ry-1, 4); px(bx, ry-1, 2);
+          px(bx, ry+1, 1); px(bx+1, ry+1, 1); px(bx+2, ry+1, 1);
+        }
+      }
+    }
+    // Character
+    const wf = f % 4;
+    const bob = (wf === 1 || wf === 3) ? 1 : 0;
+    const cx = 38;
+    const cy = GROUND_Y - 11 - bob;
+    for (let x = 1; x < 7; x++) px(cx + x, GROUND_Y, 6); // shadow
+    drawSprite(HEAD, cx, cy);
+    drawSprite(BODY[wf], cx, cy + 5);
+    // dust puff on foot contact
+    if (wf === 0 || wf === 2){
+      px(cx - 1, GROUND_Y - 1, 11);
+      px(cx - 2, GROUND_Y - 2, 11);
+    } else {
+      px(cx - 3, GROUND_Y - 2, 10);
+    }
+
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, 540, 960);
+    ctx.drawImage(off, 0, 0, W, H, 0, 0, W * SCALE, H * SCALE);
+  }
+
+  S = buildState();
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  const capture = /[?&]capture=1\b/.test(location.search);
+  if (!capture){
+    let start = null;
+    function loop(ts){
+      if (start === null) start = ts;
+      renderAt(((ts - start) / 1000) % LOOP);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

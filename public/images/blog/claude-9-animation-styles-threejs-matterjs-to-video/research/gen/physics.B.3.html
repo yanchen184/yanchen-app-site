@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Galton Board</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  canvas { display: block; width: 540px; height: 960px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js"></script>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function () {
+  const W = 540, H = 960, DURATION = 3, FPS = 60, DT = 1000 / FPS;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const { Engine, Bodies, Composite } = Matter;
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Layout
+  const PEG_R = 4, BALL_R = 5.2;
+  const ROWS = 14, PEG_DX = 34, PEG_DY = 32, PEG_TOP = 150;
+  const BIN_TOP = PEG_TOP + (ROWS - 1) * PEG_DY + 40;
+  const FLOOR_Y = 930;
+  const NUM_BINS = 15;
+  const BIN_W = PEG_DX;
+  const BINS_LEFT = W / 2 - (NUM_BINS * BIN_W) / 2;
+
+  // Static geometry description (for drawing)
+  const pegs = [];
+  for (let r = 0; r < ROWS; r++) {
+    const n = r + 3;
+    const y = PEG_TOP + r * PEG_DY;
+    const x0 = W / 2 - ((n - 1) * PEG_DX) / 2;
+    for (let i = 0; i < n; i++) pegs.push({ x: x0 + i * PEG_DX, y, row: r });
+  }
+  const dividers = [];
+  for (let i = 0; i <= NUM_BINS; i++) dividers.push(BINS_LEFT + i * BIN_W);
+
+  // Spawn schedule
+  const SPAWN_EVERY = 2;
+  const SPAWN_END = 125; // steps
+  let state = null;
+
+  function build() {
+    const rand = mulberry32(20241224);
+    Matter.Common._seed = 12345;
+    Matter.Common._nextId = 0;
+    const engine = Engine.create({ enableSleeping: false });
+    engine.gravity.y = 1.7;
+    engine.positionIterations = 8;
+    engine.velocityIterations = 6;
+
+    const statics = [];
+    const sOpt = { isStatic: true, restitution: 0.5, friction: 0.02 };
+    for (const p of pegs) statics.push(Bodies.circle(p.x, p.y, PEG_R, sOpt, 12));
+    // Funnel walls
+    const funnelL = Bodies.rectangle(W / 2 - 70, 85, 140, 8, Object.assign({ angle: 0.55 }, sOpt));
+    const funnelR = Bodies.rectangle(W / 2 + 70, 85, 140, 8, Object.assign({ angle: -0.55 }, sOpt));
+    statics.push(funnelL, funnelR);
+    // Side walls angled along the peg triangle
+    const lastRowHalf = ((ROWS + 2) * PEG_DX) / 2;
+    const midY = PEG_TOP + ((ROWS - 1) * PEG_DY) / 2;
+    const len = Math.hypot(lastRowHalf - PEG_DX, (ROWS - 1) * PEG_DY) + 60;
+    const ang = Math.atan2((ROWS - 1) * PEG_DY, (lastRowHalf - PEG_DX) - 0);
+    const wallOff = 22;
+    statics.push(Bodies.rectangle(W / 2 - (PEG_DX + lastRowHalf) / 2 - wallOff, midY, len, 8,
+      Object.assign({ angle: -ang + Math.PI }, sOpt)));
+    statics.push(Bodies.rectangle(W / 2 + (PEG_DX + lastRowHalf) / 2 + wallOff, midY, len, 8,
+      Object.assign({ angle: ang }, sOpt)));
+    // Bin dividers
+    for (const x of dividers) {
+      statics.push(Bodies.rectangle(x, (BIN_TOP + FLOOR_Y) / 2, 4, FLOOR_Y - BIN_TOP, sOpt));
+    }
+    // Floor + outer walls
+    statics.push(Bodies.rectangle(W / 2, FLOOR_Y + 20, W, 40, sOpt));
+    statics.push(Bodies.rectangle(-20, H / 2, 40, H * 2, sOpt));
+    statics.push(Bodies.rectangle(W + 20, H / 2, 40, H * 2, sOpt));
+    Composite.add(engine.world, statics);
+
+    const spawns = [];
+    let idx = 0;
+    for (let s = 0; s <= SPAWN_END; s += SPAWN_EVERY) {
+      spawns.push({
+        step: s,
+        x: W / 2 + (rand() - 0.5) * 14,
+        y: 30 + rand() * 10,
+        vx: (rand() - 0.5) * 0.6,
+        hue: (200 + idx * 4.7 + rand() * 20) % 360,
+        idx: idx++
+      });
+    }
+    state = { engine, balls: [], spawns, spawnPtr: 0, step: 0 };
+  }
+
+  function stepOnce() {
+    const st = state;
+    while (st.spawnPtr < st.spawns.length && st.spawns[st.spawnPtr].step === st.step) {
+      const sp = st.spawns[st.spawnPtr++];
+      const b = Bodies.circle(sp.x, sp.y, BALL_R, {
+        restitution: 0.35, friction: 0.01, frictionAir: 0.004, density: 0.002
+      }, 16);
+      Matter.Body.setVelocity(b, { x: sp.vx, y: 0 });
+      b._hue = sp.hue;
+      Composite.add(st.engine.world, b);
+      st.balls.push(b);
+    }
+    Engine.update(st.engine, DT);
+    st.step++;
+  }
+
+  function draw(t) {
+    // background
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0b1026');
+    g.addColorStop(1, '#1a0b24');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // title
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.font = 'bold 26px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('GALTON BOARD', W / 2, 40);
+
+    // funnel + side walls
+    ctx.strokeStyle = 'rgba(160,190,255,0.55)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    for (const b of state.engine.world.bodies) {
+      if (!b.isStatic || b.circleRadius) continue;
+      const v = b.vertices;
+      const w = Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y);
+      const h = Math.hypot(v[2].x - v[1].x, v[2].y - v[1].y);
+      if (b.position.y > H || b.position.x < 0 || b.position.x > W) continue;
+      if (Math.abs(b.position.y - (FLOOR_Y + 20)) < 1) continue;
+      if (b.position.y > BIN_TOP && h > w) continue; // dividers drawn separately
+      ctx.beginPath();
+      const ax = (v[0].x + v[3].x) / 2, ay = (v[0].y + v[3].y) / 2;
+      const bx = (v[1].x + v[2].x) / 2, by = (v[1].y + v[2].y) / 2;
+      ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
+
+    // pegs
+    for (const p of pegs) {
+      const pulse = 0.6 + 0.4 * Math.sin(t * Math.PI * 2 / DURATION * 2 + p.row * 0.5);
+      ctx.fillStyle = `rgba(200,220,255,${0.55 + 0.35 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, PEG_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // bins
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.fillRect(BINS_LEFT, BIN_TOP, NUM_BINS * BIN_W, FLOOR_Y - BIN_TOP);
+    ctx.fillStyle = 'rgba(180,200,255,0.6)';
+    for (const x of dividers) ctx.fillRect(x - 2, BIN_TOP, 4, FLOOR_Y - BIN_TOP);
+    ctx.fillStyle = 'rgba(180,200,255,0.8)';
+    ctx.fillRect(BINS_LEFT - 2, FLOOR_Y, NUM_BINS * BIN_W + 4, 4);
+
+    // ideal bell curve
+    ctx.strokeStyle = 'rgba(255,200,120,0.35)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    const sigma = BIN_W * 1.9;
+    for (let x = BINS_LEFT; x <= BINS_LEFT + NUM_BINS * BIN_W; x += 3) {
+      const d = (x - W / 2) / sigma;
+      const y = FLOOR_Y - 220 * Math.exp(-0.5 * d * d);
+      if (x === BINS_LEFT) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // balls
+    for (const b of state.balls) {
+      const { x, y } = b.position;
+      const rg = ctx.createRadialGradient(x - 1.5, y - 1.5, 0.5, x, y, BALL_R);
+      rg.addColorStop(0, `hsl(${b._hue},100%,85%)`);
+      rg.addColorStop(1, `hsl(${b._hue},85%,50%)`);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(x, y, BALL_R, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // counter
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    ctx.font = '16px sans-serif';
+    ctx.fillText('balls: ' + state.balls.length, W / 2, H - 8);
+
+    // loop fade
+    let fade = 0;
+    if (t < 0.15) fade = 1 - t / 0.15;
+    else if (t > DURATION - 0.25) fade = (t - (DURATION - 0.25)) / 0.25;
+    if (fade > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  window.renderAt = function (t) {
+    t = ((t % DURATION) + DURATION) % DURATION;
+    const target = Math.floor(t * FPS + 1e-6);
+    if (!state || target < state.step) build();
+    while (state.step < target) stepOnce();
+    draw(t);
+  };
+
+  build();
+  window.renderAt(0);
+  window.ready = true;
+
+  if (!/[?&]capture=1/.test(location.search)) {
+    let start = null;
+    function loop(ts) {
+      if (start === null) start = ts;
+      window.renderAt(((ts - start) / 1000) % DURATION);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

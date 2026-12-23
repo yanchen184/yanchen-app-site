@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Art 像素動畫 · Pixel Night Run</title>
+<style>
+  html,body{margin:0;height:100%;background:#07061a;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center}
+  #wrap{position:relative;line-height:0}
+  canvas{
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    display:block;
+    box-shadow:0 0 0 4px #1b1b2a,0 0 0 8px #3a2a6b,0 20px 60px rgba(0,0,0,.6);
+  }
+  /* 微弱 CRT 掃描線 */
+  #wrap::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);
+    mix-blend-mode:multiply;
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><canvas id="c" width="160" height="90"></canvas></div>
+
+<script>
+const cv  = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const W = 160, H = 90;
+const GROUND_Y = 74;
+const SPEED = 0.6;
+
+/* ---------- 縮放：整數倍放大，保持像素銳利 ---------- */
+function fit(){
+  const s = Math.max(1, Math.floor(Math.min(innerWidth / W, innerHeight / H) * 0.95));
+  cv.style.width  = W * s + 'px';
+  cv.style.height = H * s + 'px';
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- 工具 ---------- */
+const hash = n => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
+function px(x, y, c){ ctx.fillStyle = c; ctx.fillRect(x|0, y|0, 1, 1); }
+function rect(x, y, w, h, c){ ctx.fillStyle = c; ctx.fillRect(x|0, y|0, w|0, h|0); }
+
+/* ---------- 3x5 像素字型 ---------- */
+const FONT = {
+  P:["111","101","111","100","100"], I:["111","010","010","010","111"],
+  X:["101","101","010","101","101"], E:["111","100","111","100","111"],
+  L:["100","100","100","100","111"], A:["010","101","111","101","101"],
+  R:["110","101","110","101","101"], T:["111","010","010","010","010"],
+  S:["111","100","111","001","111"], C:["111","100","100","100","111"],
+  J:["001","001","001","101","111"], U:["101","101","101","101","111"],
+  M:["101","111","111","101","101"], O:["111","101","101","101","111"],
+  "0":["111","101","101","101","111"], "1":["010","110","010","010","111"],
+  "2":["111","001","111","100","111"], "3":["111","001","111","001","111"],
+  "4":["101","101","111","001","001"], "5":["111","100","111","001","111"],
+  "6":["111","100","111","101","111"], "7":["111","001","001","001","001"],
+  "8":["111","101","111","101","111"], "9":["111","101","111","001","111"],
+};
+function text(str, x, y, c, shadow){
+  for (const ch of str){
+    const g = FONT[ch];
+    if (g){
+      for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++)
+        if (g[r][k] === '1'){
+          if (shadow) px(x + k + 1, y + r + 1, shadow);
+          px(x + k, y + r, c);
+        }
+    }
+    x += 4;
+  }
+}
+const textW = s => s.length * 4 - 1;
+
+/* ---------- 主角精靈圖 ---------- */
+const PAL = { h:'#5a2d0c', s:'#f6c38b', k:'#1b1b2a', r:'#e43b44', b:'#3a4fa8', w:'#ffffff', y:'#feae34' };
+const TOP = [
+  "..hhhh..",
+  ".hhhhhh.",
+  ".hhskw..",
+  "..ssss..",
+  "..rryr..",
+];
+const ARMS_A = ".srrrr.s", ARMS_B = "s.rrrrs.";
+const LEGS = [
+  [".bb..bb.", ".b....b.", "kk....kk"],
+  ["..bbbb..", "..b.bb..", "..kkk..."],
+  [".bb..bb.", "b.....b.", "k.....kk"],
+  ["..bbbb..", "..bb.b..", "...kkk.."],
+];
+const LEGS_JUMP = ["..bbbb..", ".b...b..", ".k....k."];
+function heroFrame(f, jumping){
+  const arms = jumping ? "s.rrrr.s" : (f % 2 ? ARMS_B : ARMS_A);
+  return [...TOP, arms, "..rrrr..", "..bbbb..", ...(jumping ? LEGS_JUMP : LEGS[f])];
+}
+function drawSprite(rows, x, y){
+  for (let r = 0; r < rows.length; r++)
+    for (let k = 0; k < rows[r].length; k++){
+      const ch = rows[r][k];
+      if (ch !== '.') px(x + k, y + r, PAL[ch]);
+    }
+}
+
+/* ---------- 預先烘焙天空 + 月亮 ---------- */
+const SKY = ['#0b0a23','#151238','#221a4d','#33215e','#4d2b6e','#6e3577','#93437c','#c0587d'];
+const skyCv = document.createElement('canvas'); skyCv.width = W; skyCv.height = H;
+(() => {
+  const g = skyCv.getContext('2d');
+  const B = 8;
+  for (let i = 0; i < SKY.length; i++){
+    g.fillStyle = SKY[i]; g.fillRect(0, i * B, W, i === SKY.length - 1 ? H : B);
+  }
+  // 色帶間的棋盤抖色 (dithering)
+  for (let i = 0; i < SKY.length - 1; i++){
+    g.fillStyle = SKY[i + 1];
+    const y = i * B + B;
+    for (let x = 0; x < W; x++){
+      if ((x + y) % 2 === 0) g.fillRect(x, y - 1, 1, 1);
+      if (x % 4 === (y % 4)) g.fillRect(x, y - 2, 1, 1);
+    }
+  }
+  // 月亮
+  const mx = 124, my = 16, R = 7;
+  for (let dy = -R - 3; dy <= R + 3; dy++)
+    for (let dx = -R - 3; dx <= R + 3; dx++){
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= R){
+        let c = '#fff4d6';
+        if (dx + dy > 5) c = '#e8d7a8';
+        g.fillStyle = c; g.fillRect(mx + dx, my + dy, 1, 1);
+      } else if (d <= R + 3 && (dx + dy) % 2 === 0){
+        g.fillStyle = d <= R + 1.5 ? '#6b4f99' : '#3d2c6c';
+        g.fillRect(mx + dx, my + dy, 1, 1);
+      }
+    }
+  g.fillStyle = '#d9c48f';
+  [[-3,-2],[-2,-2],[-3,-1],[2,1],[3,1],[2,2],[0,4],[-1,3],[3,-3]].forEach(([a,b]) => g.fillRect(mx + a, my + b, 1, 1));
+})();
+
+/* ---------- 星星 ---------- */
+const stars = Array.from({length: 70}, (_, i) => ({
+  x: hash(i + 1) * W, y: hash(i + 99) * 52, p: hash(i + 7) * 6.28, big: hash(i + 3) > 0.9
+}));
+
+/* ---------- 雲 ---------- */
+const clouds = Array.from({length: 4}, (_, i) => ({ x: i * 55 + hash(i) * 20, y: 22 + hash(i + 5) * 16, w: 18 + (hash(i + 9) * 14 | 0) }));
+function drawCloud(x, y, w){
+  rect(x, y, w, 3, '#47387a');
+  rect(x + 3, y - 2, w - 7, 2, '#544389');
+  rect(x + 6, y - 3, w - 13, 1, '#6a5596');
+  rect(x + 1, y + 3, w - 2, 1, '#3a2d68');
+}
+
+/* ---------- 地形 ---------- */
+const farH = wx => 50 - (Math.sin(wx * 0.031) * 7 + Math.sin(wx * 0.083 + 1) * 3 + Math.sin(wx * 0.011) * 5);
+const midH = wx => 64 - (Math.sin(wx * 0.05) * 4 + Math.sin(wx * 0.017 + 2) * 4 + Math.sin(wx * 0.13) * 1);
+
+function drawPine(x, baseY, h, col){
+  const tiers = 3, th = Math.floor(h / tiers);
+  for (let j = 0; j < tiers; j++){
+    const top = baseY - h + j * th;
+    for (let r = 0; r < th + 2; r++){
+      const hw = Math.floor(r * 0.6) + j;
+      rect(x - hw, top + r, hw * 2 + 1, 1, col);
+    }
+  }
+  rect(x, baseY, 1, 4, col);
+}
+
+/* ---------- 螢火蟲 ---------- */
+const flies = Array.from({length: 14}, (_, i) => ({
+  x: hash(i + 200) * W, y: 50 + hash(i + 300) * 22, p: hash(i + 400) * 6.28, v: 0.1 + hash(i + 500) * 0.2
+}));
+
+/* ---------- 狀態 ---------- */
+let t = 0;
+let hero = { y: GROUND_Y, vy: 0, onGround: true };
+let score = 0;
+const collected = new Set();
+let sparks = [];
+let shooting = null;
+let lastInput = -9999;
+
+function jump(){
+  if (hero.onGround){ hero.vy = -2.6; hero.onGround = false; }
+}
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp'){ e.preventDefault(); lastInput = t; jump(); }
+});
+addEventListener('pointerdown', () => { lastInput = t; jump(); });
+
+/* 金幣：每 36px 一格，依雜湊決定有沒有、高或低 */
+function coinAt(i){
+  const h = hash(i * 3.7 + 11);
+  if (h < 0.45 || i < 3) return null;
+  return { wx: i * 36, y: h > 0.75 ? 49 : 66 };
+}
+
+/* ---------- 主迴圈 ---------- */
+function update(){
+  t++;
+  const gs = t * SPEED;
+
+  // 自動駕駛（玩家 5 秒沒操作時自動跳去吃高處金幣）
+  if (t - lastInput > 300 && hero.onGround){
+    const i0 = Math.floor((gs + 40) / 36);
+    for (let i = i0; i < i0 + 3; i++){
+      const c = coinAt(i);
+      if (c && c.y < 60 && !collected.has(i)){
+        const d = (c.wx - gs) - 44;
+        if (d >= 9 && d < 11) jump();
+      }
+    }
+  }
+
+  // 物理
+  if (!hero.onGround){
+    hero.vy += 0.15; hero.y += hero.vy;
+    if (hero.y >= GROUND_Y){
+      hero.y = GROUND_Y; hero.vy = 0; hero.onGround = true;
+      for (let k = 0; k < 4; k++) sparks.push({ x: 42 + k * 1.5, y: GROUND_Y - 1, vx: (k - 1.5) * 0.3, vy: -0.4, life: 12, c: '#8a6a5a' });
+    }
+  }
+
+  // 吃金幣
+  const i0 = Math.floor(gs / 36);
+  for (let i = i0; i < i0 + 6; i++){
+    const c = coinAt(i);
+    if (!c || collected.has(i)) continue;
+    const cx = c.wx - gs;
+    if (cx + 2 > 40 && cx - 2 < 48 && c.y + 2 > hero.y - 11 && c.y - 2 < hero.y){
+      collected.add(i); score++;
+      for (let k = 0; k < 10; k++){
+        const a = k / 10 * Math.PI * 2;
+        sparks.push({ x: cx, y: c.y, vx: Math.cos(a) * 0.8, vy: Math.sin(a) * 0.8, life: 18, c: k % 2 ? '#feae34' : '#fff3a1' });
+      }
+    }
+  }
+
+  // 粒子
+  sparks.forEach(s => { s.x += s.vx; s.y += s.vy; s.vy += 0.03; s.life--; });
+  sparks = sparks.filter(s => s.life > 0);
+
+  // 流星
+  if (!shooting && Math.random() < 0.004) shooting = { x: 60 + Math.random() * 100, y: 2 + Math.random() * 15, life: 40 };
+  if (shooting){ shooting.x -= 1.6; shooting.y += 0.8; if (--shooting.life <= 0) shooting = null; }
+}
+
+function draw(){
+  const gs = t * SPEED;
+
+  // 天空
+  ctx.drawImage(skyCv, 0, 0);
+
+  // 星星
+  for (const s of stars){
+    const sx = ((s.x - t * 0.02) % W + W) % W;
+    const dx = sx - 124, dy = s.y - 16;
+    if (dx * dx + dy * dy < 120) continue;
+    const b = Math.sin(t * 0.05 + s.p);
+    if (b > 0.6){
+      px(sx, s.y, '#ffffff');
+      if (s.big && b > 0.85){
+        px(sx - 1, s.y, '#b8aef0'); px(sx + 1, s.y, '#b8aef0');
+        px(sx, s.y - 1, '#b8aef0'); px(sx, s.y + 1, '#b8aef0');
+      }
+    } else if (b > -0.3) px(sx, s.y, '#8a7fc8');
+  }
+
+  // 流星
+  if (shooting){
+    const cols = ['#ffffff','#fff3c4','#d6c8ff','#9a8fd0','#6b5aa8','#4d3c88'];
+    cols.forEach((c, k) => px(shooting.x + k * 2, shooting.y - k, c));
+    cols.forEach((c, k) => px(shooting.x + k * 2 + 1, shooting.y - k, c));
+  }
+
+  // 雲
+  for (const c of clouds){
+    const span = W + 60;
+    const x = ((c.x - t * 0.08) % span + span) % span - 40;
+    drawCloud(x, c.y, c.w);
+  }
+
+  // 遠山（含雪頂高光）
+  for (let x = 0; x < W; x++){
+    const wx = x + gs * 0.15;
+    const y = Math.floor(farH(wx));
+    rect(x, y, 1, H - y, '#3b2c6e');
+    px(x, y, '#5d4b95');
+    if (y < 42){ px(x, y, '#c9b8e8'); if (y < 40) px(x, y + 1, '#8f7cc0'); }
+  }
+  // 中景丘陵
+  for (let x = 0; x < W; x++){
+    const wx = x + gs * 0.4;
+    const y = Math.floor(midH(wx));
+    rect(x, y, 1, H - y, '#271f52');
+    px(x, y, '#352a66');
+  }
+  // 樹林
+  {
+    const s = gs * 0.75, step = 14;
+    for (let i = Math.floor(s / step) - 2; i < Math.floor(s / step) + W / step + 3; i++){
+      if (hash(i + 0.5) < 0.35) continue;
+      const x = Math.floor(i * step + hash(i) * 8 - s);
+      const h = 10 + Math.floor(hash(i + 1.3) * 10);
+      drawPine(x, GROUND_Y - 4, h, '#17143a');
+    }
+  }
+
+  // 螢火蟲
+  for (const f of flies){
+    const x = ((f.x + Math.sin(t * 0.02 + f.p) * 6 - t * f.v) % W + W) % W;
+    const y = f.y + Math.sin(t * 0.03 + f.p * 2) * 3;
+    const b = Math.sin(t * 0.08 + f.p);
+    if (b > 0.2){
+      px(x, y, '#f9f871');
+      if (b > 0.7){ px(x + 1, y, '#6b6a2a'); px(x - 1, y, '#6b6a2a'); px(x, y - 1, '#6b6a2a'); px(x, y + 1, '#6b6a2a'); }
+    }
+  }
+
+  // 地面
+  rect(0, GROUND_Y, W, H - GROUND_Y, '#4a2f3a');
+  for (let x = 0; x < W; x++){
+    const wx = Math.floor(x + gs);
+    px(x, GROUND_Y, '#5fb35a');
+    px(x, GROUND_Y + 1, (wx % 6 < 3) ? '#3e8948' : '#367a40');
+    px(x, GROUND_Y + 2, (wx % 4 === 0) ? '#367a40' : '#4a2f3a');
+    const h = hash(wx);
+    if (h > 0.78) px(x, GROUND_Y - 1, '#5fb35a');
+    if (h > 0.93) px(x, GROUND_Y - 2, '#7fd36a');
+    if (h > 0.985){ px(x, GROUND_Y - 2, '#e43b44'); px(x, GROUND_Y - 3, '#ff8a9a'); } // 小花
+    for (let y = GROUND_Y + 4; y < H; y++){
+      const p = hash(wx * 31.1 + y * 7.7);
+      if (p > 0.95) px(x, y, '#6b4552');
+      else if (p > 0.94) px(x, y, '#8a5a5a');
+    }
+  }
+
+  // 金幣
+  const i0 = Math.floor(gs / 36);
+  for (let i = i0 - 1; i < i0 + 7; i++){
+    const c = coinAt(i);
+    if (!c || collected.has(i)) continue;
+    const cx = Math.floor(c.wx - gs);
+    const cy = Math.floor(c.y + Math.sin(t * 0.1 + i) * 1);
+    const f = Math.floor(t / 8) % 4;
+    const w = [5, 3, 1, 3][f];
+    const x0 = cx - (w >> 1);
+    rect(x0, cy - 2, w, 5, '#feae34');
+    if (w === 5){ px(x0, cy - 2, null); }
+    if (w >= 3){
+      rect(x0, cy - 2, 1, 5, '#f77622');
+      px(x0 + (w >> 1), cy - 1, '#fff3a1');
+      px(x0 + (w >> 1), cy, '#fff3a1');
+    }
+    if (w === 5){
+      // 圓角
+      ctx.clearRect; // no-op，保持風格
+      px(x0, cy - 2, '#271f52'); px(x0 + 4, cy - 2, '#271f52');
+      px(x0, cy + 2, '#271f52'); px(x0 + 4, cy + 2, '#271f52');
+    }
+  }
+
+  // 主角影子
+  const lift = GROUND_Y - hero.y;
+  const sw = Math.max(2, 7 - Math.floor(lift / 5));
+  rect(44 - (sw >> 1), GROUND_Y, sw, 1, '#2a6b3a');
+
+  // 主角
+  const f = Math.floor(t / 6) % 4;
+  const bob = hero.onGround && (f % 2 === 1) ? -1 : 0;
+  // 圍巾飄動
+  const sy = Math.floor(hero.y) - 11 + 4 + bob;
+  const wave = Math.floor(t / 5) % 2;
+  px(39, sy + wave, '#feae34'); px(38, sy + 1 - wave, '#f77622'); px(37, sy + wave, '#feae34');
+  drawSprite(heroFrame(f, !hero.onGround), 40, Math.floor(hero.y) - 11 + bob);
+
+  // 腳步塵土
+  if (hero.onGround && t % 12 === 0)
+    sparks.push({ x: 41, y: GROUND_Y - 1, vx: -0.4, vy: -0.2, life: 10, c: '#a07a6a' });
+
+  // 粒子
+  for (const s of sparks) px(s.x, s.y, s.c);
+
+  // UI
+  text("PIXEL ART", 4, 4, '#ffe08a', '#3a1f4a');
+  const sc = String(score).padStart(3, '0');
+  // 金幣圖示
+  rect(W - 4 - textW(sc) - 7, 4, 4, 5, '#feae34');
+  rect(W - 4 - textW(sc) - 7, 4, 1, 5, '#f77622');
+  text(sc, W - 4 - textW(sc), 4, '#ffffff', '#3a1f4a');
+
+  if (Math.floor(t / 30) % 2 === 0){
+    const hint = "SPACE TO JUMP";
+    text(hint, Math.floor((W - textW(hint)) / 2), 82, '#d9a6b8', '#2a1a2a');
+  }
+}
+
+/* 固定 60fps 邏輯步進 */
+let acc = 0, last = performance.now();
+function loop(now){
+  acc += Math.min(100, now - last); last = now;
+  while (acc >= 1000 / 60){ update(); acc -= 1000 / 60; }
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

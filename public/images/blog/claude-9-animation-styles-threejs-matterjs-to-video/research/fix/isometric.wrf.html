@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Isometric Assembly</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Isometric projection (30°)
+  const S = 38;                       // cube edge in px
+  const CX = W/2, CY = 470;
+  const C30 = Math.cos(Math.PI/6), S30 = 0.5;
+  const G = 6;                        // grid size
+  const OFF = G/2;
+  function P(x,y,z){
+    const gx = x - OFF, gy = y - OFF;
+    return [CX + (gx - gy)*S*C30, CY + (gx + gy)*S*S30 - z*S];
+  }
+
+  function hexToRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+  function shade(rgb,f){ return 'rgb('+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v*f)))).join(',')+')'; }
+  const PALETTE = ['#9ad7d0','#f6b8b8','#c9b8f0','#f8d9a0','#b5dca5','#a9c8f2'];
+
+  let blocks = [], N = 0;
+  function build(){
+    const rnd = mulberry32(20241224);
+    blocks = [];
+    const heights = [];
+    for(let x=0;x<G;x++){
+      heights[x]=[];
+      for(let y=0;y<G;y++){
+        const d = Math.max(Math.abs(x-2.5),Math.abs(y-2.5));
+        let h = Math.round(4.2 - d*1.25 + (rnd()-0.5)*1.2);
+        if (x===0 && y===0) h = Math.max(h,1);
+        heights[x][y] = Math.max(0, Math.min(5,h));
+      }
+    }
+    for(let x=0;x<G;x++) for(let y=0;y<G;y++){
+      const ci = Math.floor(rnd()*PALETTE.length);
+      for(let z=0;z<heights[x][y];z++){
+        const base = hexToRgb(PALETTE[(ci + z) % PALETTE.length]);
+        blocks.push({x,y,z,top:shade(base,1.08),left:shade(base,0.88),right:shade(base,0.70),key:rnd()});
+      }
+    }
+    // assembly sequence: layer by layer, back to front, slight jitter
+    const seq = blocks.slice().sort((a,b)=> (a.z - b.z) || ((a.x+a.y + a.key*0.8) - (b.x+b.y + b.key*0.8)));
+    N = seq.length;
+    const t0 = 0.15, t1 = 2.25;
+    seq.forEach((b,i)=>{ b.start = t0 + (t1 - t0) * i / Math.max(1,N-1); });
+    // painter's order
+    blocks.sort((a,b)=> (a.x+a.y+a.z) - (b.x+b.y+b.z) || a.z - b.z || a.x - b.x);
+  }
+  build();
+
+  const DROP = 0.38;
+  function easeOutBack(u){ const c1=1.4, c3=c1+1; return 1 + c3*Math.pow(u-1,3) + c1*Math.pow(u-1,2); }
+
+  function poly(pts, fill, stroke){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0],pts[0][1]);
+    for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    if (stroke){ ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+
+  function drawCube(b, z, alpha){
+    const {x,y} = b;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1;
+    ctx.lineJoin = 'round';
+    const st = 'rgba(70,70,100,0.25)';
+    // left face (y+1)
+    poly([P(x,y+1,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x,y+1,z+1)], b.left, st);
+    // right face (x+1)
+    poly([P(x+1,y,z),P(x+1,y+1,z),P(x+1,y+1,z+1),P(x+1,y,z+1)], b.right, st);
+    // top
+    poly([P(x,y,z+1),P(x+1,y,z+1),P(x+1,y+1,z+1),P(x,y+1,z+1)], b.top, st);
+    ctx.globalAlpha = 1;
+  }
+
+  function renderAt(t){
+    t = ((t % DUR) + DUR) % DUR;
+    // background
+    const bg = ctx.createLinearGradient(0,0,0,H);
+    bg.addColorStop(0,'#f7f4ee'); bg.addColorStop(1,'#ebe6f2');
+    ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+
+    // global fade for seamless loop
+    let gA = 1;
+    if (t > 2.7) gA = 1 - (t - 2.7)/0.3;
+
+    // grid floor
+    const ext = 2;
+    poly([P(-ext,-ext,0),P(G+ext,-ext,0),P(G+ext,G+ext,0),P(-ext,G+ext,0)], '#e3e8ef');
+    poly([P(0,0,0),P(G,0,0),P(G,G,0),P(0,G,0)], '#d8dfe9');
+    ctx.strokeStyle = 'rgba(120,130,160,0.35)';
+    ctx.lineWidth = 1;
+    for(let i=-ext;i<=G+ext;i++){
+      let a=P(i,-ext,0), b=P(i,G+ext,0);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+      a=P(-ext,i,0); b=P(G+ext,i,0);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke();
+    }
+
+    // shadows of landing blocks
+    let placed = 0;
+    for(const b of blocks){
+      const u = (t - b.start)/DROP;
+      if (u <= 0) continue;
+      if (u >= 1) placed++;
+      if (b.z === 0 && u < 1){
+        ctx.globalAlpha = 0.25*Math.min(1,u)*gA;
+        poly([P(b.x,b.y,0),P(b.x+1,b.y,0),P(b.x+1,b.y+1,0),P(b.x,b.y+1,0)], '#8a93b0');
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // cubes
+    for(const b of blocks){
+      const u = (t - b.start)/DROP;
+      if (u <= 0) continue;
+      const uc = Math.min(1,u);
+      const z = b.z + (1 - easeOutBack(uc)) * 3.2;
+      const a = Math.min(1, uc*2.5) * gA;
+      drawCube(b, z, a);
+    }
+
+    // label
+    ctx.globalAlpha = Math.min(1, t/0.3) * gA;
+    ctx.fillStyle = '#4a4e6a';
+    ctx.font = '600 26px "Helvetica Neue", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('MODULAR ASSEMBLY  ·  ' + placed + ' / ' + N, W/2, 800);
+    ctx.globalAlpha = 1;
+  }
+
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  if (!/[?&]capture=1/.test(location.search)){
+    let startT = null;
+    function loop(ts){
+      if (startT === null) startT = ts;
+      renderAt(((ts - startT)/1000) % DUR);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

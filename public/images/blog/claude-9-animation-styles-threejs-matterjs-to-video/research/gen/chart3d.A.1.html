@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 立體長條圖動畫</title>
+<style>
+  :root{
+    --fg:#e8ecff; --muted:#8a93b8; --panel:rgba(20,24,48,.55); --line:rgba(255,255,255,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{
+    font-family:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+    color:var(--fg);
+    background:
+      radial-gradient(1200px 700px at 50% 35%, #1d2350 0%, #0d1028 55%, #070816 100%);
+    user-select:none;
+  }
+  canvas{display:block;cursor:grab;touch-action:none}
+  canvas.drag{cursor:grabbing}
+
+  .hud{position:fixed;left:32px;top:28px;pointer-events:none}
+  .hud .tag{font-size:12px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+  .hud h1{font-size:26px;font-weight:700;margin:6px 0 2px;letter-spacing:.04em}
+  .hud .sub{font-size:13px;color:var(--muted)}
+  .year{
+    font-size:84px;font-weight:800;line-height:1;margin-top:18px;letter-spacing:.02em;
+    background:linear-gradient(180deg,#fff 0%,#8fb4ff 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .3s;
+  }
+  .year.flip{transform:translateY(-10px) scale(.96);opacity:.3}
+  .total{margin-top:8px;font-size:14px;color:var(--muted)}
+  .total b{color:#fff;font-size:22px;font-variant-numeric:tabular-nums;margin-left:6px}
+  .progress{width:220px;height:3px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ab8ff,#b77bff);border-radius:3px}
+
+  .legend{position:fixed;right:32px;top:32px;background:var(--panel);backdrop-filter:blur(10px);
+    border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+  .legend div{display:flex;align-items:center;gap:10px;font-size:13px;margin:6px 0}
+  .legend span{width:14px;height:14px;border-radius:4px;box-shadow:0 0 12px currentColor}
+
+  .controls{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);display:flex;gap:8px;
+    background:var(--panel);backdrop-filter:blur(10px);border:1px solid var(--line);
+    border-radius:999px;padding:8px;align-items:center}
+  .controls button{
+    font:inherit;font-size:13px;color:var(--fg);background:transparent;border:0;cursor:pointer;
+    padding:8px 14px;border-radius:999px;transition:background .2s,color .2s}
+  .controls button:hover{background:rgba(255,255,255,.08)}
+  .controls button.on{background:rgba(120,160,255,.22);color:#fff}
+  .controls .sep{width:1px;height:20px;background:var(--line);margin:0 4px}
+  .years{display:flex;gap:4px}
+  .years button{padding:8px 10px;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .years button.on{color:#fff}
+
+  #tip{position:fixed;pointer-events:none;background:rgba(10,12,30,.88);border:1px solid rgba(255,255,255,.14);
+    border-radius:10px;padding:10px 14px;font-size:13px;opacity:0;transform:translate(-50%,-120%);
+    transition:opacity .15s;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  #tip .v{font-size:22px;font-weight:700;margin-top:2px}
+  #tip .k{color:var(--muted);font-size:12px}
+  .hint{position:fixed;right:32px;bottom:34px;font-size:12px;color:var(--muted);pointer-events:none}
+  @media (max-width:760px){
+    .year{font-size:56px}.legend{top:auto;bottom:90px;right:16px}.hud{left:18px;top:18px}.hint{display:none}
+    .years{display:none}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div class="tag">3D Bar Chart</div>
+  <h1>各區每月營收</h1>
+  <div class="sub">單位：百萬元</div>
+  <div class="year" id="year">2022</div>
+  <div class="total">年度總計<b id="total">0</b></div>
+  <div class="progress"><i id="prog"></i></div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="controls">
+  <button id="btnPlay" class="on">⏸ 暫停</button>
+  <button id="btnRot" class="on">⟳ 自動旋轉</button>
+  <button id="btnRand">✦ 隨機資料</button>
+  <div class="sep"></div>
+  <div class="years" id="years"></div>
+</div>
+
+<div id="tip"></div>
+<div class="hint">拖曳旋轉 · 滾輪縮放 · 滑過長條查看數值</div>
+
+<script>
+(() => {
+  // ---------- 資料 ----------
+  const MONTHS = ['一月','二月','三月','四月','五月','六月','七月','八月'];
+  const SERIES = [
+    {name:'北區', hue:200},
+    {name:'中區', hue:262},
+    {name:'南區', hue:328},
+    {name:'東區', hue:32},
+    {name:'離島', hue:152},
+  ];
+  const YEARS = [2022, 2023, 2024, 2025, 2026];
+  const NX = MONTHS.length, NZ = SERIES.length;
+  const CELL = 1, BAR = 0.58, HMAX = 4.2, VMAX = 100;
+  const X0 = -NX*CELL/2, X1 = NX*CELL/2, Z0 = -NZ*CELL/2, Z1 = NZ*CELL/2;
+  const CYCLE = 4.5;
+
+  function rng(seed){ return () => (seed = (seed*16807) % 2147483647) / 2147483647; }
+  function genData(seed){
+    const r = rng(seed);
+    return YEARS.map((_, yi) => SERIES.map((_, s) => MONTHS.map((_, m) => {
+      const base = 22 + (4 - s) * 6 + yi * 7;
+      const wave = Math.sin(m * 0.75 + s * 1.3 + yi * 0.6) * 14;
+      const v = base + wave + (r() - 0.5) * 22;
+      return Math.max(4, Math.min(98, v));
+    })));
+  }
+  let DATA = genData(20261224);
+
+  const bars = [];
+  for (let s = 0; s < NZ; s++) for (let m = 0; m < NX; m++) {
+    bars.push({ s, m, h: 0, v: 0, target: 0, delay: 0,
+      cx: X0 + (m + 0.5) * CELL, cz: Z0 + (s + 0.5) * CELL });
+  }
+
+  // ---------- 狀態 ----------
+  let yearIdx = 0, cycleT = 0, playing = true, autoRot = true, time = 0;
+  let yaw = -0.62, pitch = 0.52, zoom = 1, intro = 0;
+  let hover = null, mouse = { x: -1, y: -1 };
+  const LIGHT = norm([-0.5, 0.85, 0.38]);
+
+  function setYear(i, stagger = true){
+    yearIdx = (i + YEARS.length) % YEARS.length;
+    cycleT = 0;
+    bars.forEach(b => {
+      b.target = DATA[yearIdx][b.s][b.m];
+      b.delay = stagger ? (b.m + b.s) * 0.045 : 0;
+    });
+    const el = document.getElementById('year');
+    el.classList.add('flip');
+    setTimeout(() => { el.textContent = YEARS[yearIdx]; el.classList.remove('flip'); }, 180);
+    document.querySelectorAll('#years button').forEach((b, k) => b.classList.toggle('on', k === yearIdx));
+  }
+
+  // ---------- UI ----------
+  const legend = document.getElementById('legend');
+  SERIES.forEach(s => {
+    const d = document.createElement('div');
+    d.innerHTML = `<span style="background:hsl(${s.hue},80%,60%);color:hsl(${s.hue},80%,60%)"></span>${s.name}`;
+    legend.appendChild(d);
+  });
+  const yearsEl = document.getElementById('years');
+  YEARS.forEach((y, i) => {
+    const b = document.createElement('button');
+    b.textContent = y; b.onclick = () => setYear(i);
+    yearsEl.appendChild(b);
+  });
+  const btnPlay = document.getElementById('btnPlay');
+  btnPlay.onclick = () => {
+    playing = !playing;
+    btnPlay.classList.toggle('on', playing);
+    btnPlay.textContent = playing ? '⏸ 暫停' : '▶ 播放';
+  };
+  const btnRot = document.getElementById('btnRot');
+  btnRot.onclick = () => { autoRot = !autoRot; btnRot.classList.toggle('on', autoRot); };
+  document.getElementById('btnRand').onclick = () => {
+    DATA = genData((Math.random() * 1e9) | 0);
+    setYear(yearIdx);
+  };
+
+  // ---------- Canvas ----------
+  const cvs = document.getElementById('c');
+  const ctx = cvs.getContext('2d');
+  let W, H, DPR;
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cvs.width = W * DPR; cvs.height = H * DPR;
+    cvs.style.width = W + 'px'; cvs.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  // ---------- 互動 ----------
+  let dragging = false, lx = 0, ly = 0;
+  cvs.addEventListener('pointerdown', e => {
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    cvs.classList.add('drag'); cvs.setPointerCapture(e.pointerId);
+  });
+  cvs.addEventListener('pointermove', e => {
+    mouse.x = e.clientX; mouse.y = e.clientY;
+    if (dragging) {
+      yaw += (e.clientX - lx) * 0.008;
+      pitch = Math.max(0.12, Math.min(1.25, pitch + (e.clientY - ly) * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    }
+  });
+  const endDrag = () => { dragging = false; cvs.classList.remove('drag'); };
+  cvs.addEventListener('pointerup', endDrag);
+  cvs.addEventListener('pointercancel', endDrag);
+  cvs.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1; });
+  cvs.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.6, Math.min(1.9, zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+  }, { passive: false });
+
+  // ---------- 3D 數學 ----------
+  function norm(v){ const l = Math.hypot(...v); return v.map(x => x / l); }
+  const DIST = 13, YC = 1.5;
+  let cyw, syw, cp, sp, F, CX, CY, CAM;
+
+  function setupCamera(){
+    cyw = Math.cos(yaw); syw = Math.sin(yaw);
+    cp = Math.cos(pitch); sp = Math.sin(pitch);
+    const e = 1 - Math.pow(1 - intro, 3);
+    F = Math.min(W, H) * 1.22 * zoom * (0.75 + 0.25 * e);
+    CX = W / 2 + (W > 900 ? 40 : 0);
+    CY = H / 2 + 20;
+    CAM = [-DIST * cp * syw, DIST * sp + YC, -DIST * cp * cyw];
+  }
+  function P(x, y, z){
+    y -= YC;
+    const x1 = x * cyw - z * syw;
+    const z1 = x * syw + z * cyw;
+    const up = y * cp + z1 * sp;
+    const depth = z1 * cp - y * sp;
+    const s = F / (DIST + depth);
+    return [CX + x1 * s, CY - up * s, depth];
+  }
+  const depthOf = (x, y, z) => P(x, y, z)[2];
+
+  function poly(pts){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    ctx.closePath();
+  }
+  function inPoly(px, py, pts){
+    let inside = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i], [xj, yj] = pts[j];
+      if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  }
+  function hull(pts){
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const cr = (o, a, b) => (a[0]-o[0])*(b[1]-o[1]) - (a[1]-o[1])*(b[0]-o[0]);
+    const lo = [], up = [];
+    for (const p of pts) { while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], p) <= 0) lo.pop(); lo.push(p); }
+    for (let i = pts.length - 1; i >= 0; i--) { const p = pts[i];
+      while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], p) <= 0) up.pop(); up.push(p); }
+    up.pop(); lo.pop();
+    return lo.concat(up);
+  }
+
+  // ---------- 更新 ----------
+  function update(dt){
+    time += dt;
+    intro = Math.min(1, intro + dt / 2.2);
+    if (autoRot && !dragging) yaw += dt * 0.12;
+
+    if (playing) {
+      cycleT += dt;
+      if (cycleT >= CYCLE) setYear(yearIdx + 1);
+    }
+    document.getElementById('prog').style.width = Math.min(100, cycleT / CYCLE * 100) + '%';
+
+    let total = 0;
+    for (const b of bars) {
+      if (b.delay > 0) { b.delay -= dt; }
+      else {
+        const a = 95 * (b.target - b.h) - 11 * b.v;   // 彈簧
+        b.v += a * dt;
+        b.h += b.v * dt;
+      }
+      total += Math.max(0, b.h);
+    }
+    document.getElementById('total').textContent = total.toFixed(1);
+  }
+
+  // ---------- 繪製 ----------
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    setupCamera();
+
+    // 判斷遠側牆
+    const xWall = depthOf(X0, 0, 0) > depthOf(X1, 0, 0) ? X0 : X1;
+    const zWall = depthOf(0, 0, Z0) > depthOf(0, 0, Z1) ? Z0 : Z1;
+    const xNear = xWall === X0 ? X1 : X0;
+    const zNear = zWall === Z0 ? Z1 : Z0;
+    const PAD = 0.25;
+    const fx0 = X0 - PAD, fx1 = X1 + PAD, fz0 = Z0 - PAD, fz1 = Z1 + PAD;
+    const wx = xWall === X0 ? fx0 : fx1, wz = zWall === Z0 ? fz0 : fz1;
+    const nx = xWall === X0 ? fx1 : fx0, nz = zWall === Z0 ? fz1 : fz0;
+    const hmaxDraw = HMAX * 1.08;
+
+    // 地板
+    poly([P(fx0,0,fz0), P(fx1,0,fz0), P(fx1,0,fz1), P(fx0,0,fz1)]);
+    ctx.fillStyle = 'rgba(90,110,200,0.10)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(160,180,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,180,255,0.08)';
+    ctx.beginPath();
+    for (let i = 1; i < NX; i++) { const x = X0 + i*CELL, a = P(x,0,fz0), b = P(x,0,fz1); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+    for (let i = 1; i < NZ; i++) { const z = Z0 + i*CELL, a = P(fx0,0,z), b = P(fx1,0,z); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+    ctx.stroke();
+
+    // 牆
+    const wallX = [P(wx,0,fz0), P(wx,hmaxDraw,fz0), P(wx,hmaxDraw,fz1), P(wx,0,fz1)];
+    const wallZ = [P(fx0,0,wz), P(fx0,hmaxDraw,wz), P(fx1,hmaxDraw,wz), P(fx1,0,wz)];
+    for (const w of [wallX, wallZ]) {
+      poly(w);
+      const g = ctx.createLinearGradient(0, w[1][1], 0, w[0][1]);
+      g.addColorStop(0, 'rgba(90,110,220,0.02)'); g.addColorStop(1, 'rgba(90,110,220,0.12)');
+      ctx.fillStyle = g; ctx.fill();
+      ctx.strokeStyle = 'rgba(160,180,255,0.14)'; ctx.stroke();
+    }
+    // 刻度線與標籤
+    ctx.font = '11px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    ctx.textBaseline = 'middle';
+    for (let v = 0; v <= VMAX; v += 20) {
+      const y = v / VMAX * HMAX;
+      const a = P(wx,y,nz), b = P(wx,y,wz), c = P(nx,y,wz);
+      ctx.strokeStyle = v === 0 ? 'rgba(160,180,255,0.3)' : 'rgba(160,180,255,0.12)';
+      ctx.setLineDash(v === 0 ? [] : [3, 4]);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      // 標籤放在比較外側的一端
+      const lab = a[0] < c[0] ? a : c;
+      const left = lab === a ? a[0] < b[0] : c[0] < b[0];
+      ctx.fillStyle = 'rgba(200,210,255,0.6)';
+      ctx.textAlign = left ? 'right' : 'left';
+      ctx.fillText(v, lab[0] + (left ? -8 : 8), lab[1]);
+    }
+
+    // 陰影
+    const sk = 0.45, ox = -LIGHT[0] / LIGHT[1] * sk, oz = -LIGHT[2] / LIGHT[1] * sk;
+    ctx.beginPath();
+    for (const b of bars) {
+      const h = Math.max(0, b.h) / VMAX * HMAX;
+      if (h < 0.02) continue;
+      const r = BAR / 2, pts = [];
+      for (const [dx, dz] of [[-r,-r],[r,-r],[r,r],[-r,r]]) {
+        const p1 = P(b.cx+dx, 0, b.cz+dz), p2 = P(b.cx+dx+ox*h, 0, b.cz+dz+oz*h);
+        pts.push([p1[0],p1[1]], [p2[0],p2[1]]);
+      }
+      const hl = hull(pts);
+      ctx.moveTo(hl[0][0], hl[0][1]);
+      for (let i = 1; i < hl.length; i++) ctx.lineTo(hl[i][0], hl[i][1]);
+      ctx.closePath();
+    }
+    ctx.fillStyle = 'rgba(0,0,10,0.28)'; ctx.fill();
+
+    // 長條：依與相機距離排序（畫家演算法）
+    const sorted = bars.slice().sort((a, b) =>
+      ((b.cx-CAM[0])**2 + (b.cz-CAM[2])**2) - ((a.cx-CAM[0])**2 + (a.cz-CAM[2])**2));
+    const hitList = [];
+    let maxBar = null;
+    for (const b of bars) if (!maxBar || b.target > maxBar.target) maxBar = b;
+
+    for (const b of sorted) {
+      const hv = Math.max(0, b.h), h = Math.max(0.015, hv / VMAX * HMAX);
+      const r = BAR / 2, x0 = b.cx - r, x1 = b.cx + r, z0 = b.cz - r, z1 = b.cz + r;
+      const hue = SERIES[b.s].hue, isHover = hover === b;
+      const faces = [
+        { n:[0,0,1],  p:[[x0,0,z1],[x1,0,z1],[x1,h,z1],[x0,h,z1]], side:true },
+        { n:[0,0,-1], p:[[x0,0,z0],[x1,0,z0],[x1,h,z0],[x0,h,z0]], side:true },
+        { n:[1,0,0],  p:[[x1,0,z0],[x1,0,z1],[x1,h,z1],[x1,h,z0]], side:true },
+        { n:[-1,0,0], p:[[x0,0,z0],[x0,0,z1],[x0,h,z1],[x0,h,z0]], side:true },
+        { n:[0,1,0],  p:[[x0,h,z0],[x1,h,z0],[x1,h,z1],[x0,h,z1]], side:false },
+      ];
+      const drawn = [];
+      for (const f of faces) {
+        const v0 = f.p[0];
+        const toCam = [CAM[0]-v0[0], CAM[1]-v0[1], CAM[2]-v0[2]];
+        if (f.n[0]*toCam[0] + f.n[1]*toCam[1] + f.n[2]*toCam[2] <= 0) continue;
+        const pts = f.p.map(q => P(q[0], q[1], q[2]));
+        const lit = 0.35 + 0.65 * Math.max(0, f.n[0]*LIGHT[0] + f.n[1]*LIGHT[1] + f.n[2]*LIGHT[2]);
+        const boost = isHover ? 12 : 0;
+        const dim = hover && !isHover ? 0.55 : 1;
+        poly(pts);
+        if (f.side) {
+          const bot = P(b.cx, 0, b.cz), top = P(b.cx, h, b.cz);
+          const g = ctx.createLinearGradient(bot[0], bot[1], top[0], top[1]);
+          g.addColorStop(0, `hsla(${hue},70%,${(12 + lit*22 + boost)}%,${dim})`);
+          g.addColorStop(1, `hsla(${hue},80%,${(22 + lit*36 + boost)}%,${dim})`);
+          ctx.fillStyle = g;
+        } else {
+          ctx.fillStyle = `hsla(${hue},85%,${(48 + lit*20 + boost)}%,${dim})`;
+        }
+        ctx.fill();
+        ctx.strokeStyle = f.side ? 'rgba(255,255,255,0.06)' : `hsla(${hue},100%,85%,${0.55*dim})`;
+        ctx.lineWidth = f.side ? 1 : 1.2;
+        ctx.stroke();
+        drawn.push(pts);
+      }
+      // 頂部光暈
+      if (hv > 1) {
+        const t = P(b.cx, h, b.cz);
+        const rad = 14 * F / 900;
+        const g = ctx.createRadialGradient(t[0], t[1], 0, t[0], t[1], rad);
+        g.addColorStop(0, `hsla(${hue},100%,75%,${isHover ? 0.5 : 0.18})`);
+        g.addColorStop(1, `hsla(${hue},100%,75%,0)`);
+        ctx.fillStyle = g; ctx.fillRect(t[0]-rad, t[1]-rad, rad*2, rad*2);
+      }
+      hitList.push({ b, polys: drawn });
+    }
+
+    // 懸停偵測（從最上層往下）
+    hover = null;
+    if (!dragging && mouse.x >= 0) {
+      outer: for (let i = hitList.length - 1; i >= 0; i--)
+        for (const p of hitList[i].polys) if (inPoly(mouse.x, mouse.y, p)) { hover = hitList[i].b; break outer; }
+    }
+
+    // 懸停參考線
+    if (hover) {
+      const y = Math.max(0, hover.h) / VMAX * HMAX;
+      const a = P(wx,y,nz), b = P(wx,y,wz), c = P(nx,y,wz), t = P(hover.cx,y,hover.cz);
+      ctx.strokeStyle = `hsla(${SERIES[hover.s].hue},100%,75%,0.8)`;
+      ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(t[0], t[1], 3, 0, Math.PI*2); ctx.fill();
+    }
+
+    // 月份標籤（近側 z）
+    ctx.font = '12px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+    const zs = zNear > 0 ? 1 : -1;
+    for (let m = 0; m < NX; m++) {
+      const p = P(X0 + (m+0.5)*CELL, 0, zNear + zs*0.6);
+      ctx.fillStyle = 'rgba(210,220,255,0.75)'; ctx.textAlign = 'center';
+      ctx.fillText(MONTHS[m], p[0], p[1]);
+    }
+    // 區域標籤（近側 x）
+    const xs = xNear > 0 ? 1 : -1;
+    for (let s = 0; s < NZ; s++) {
+      const p = P(xNear + xs*0.65, 0, Z0 + (s+0.5)*CELL);
+      const c = P(0, 0, Z0 + (s+0.5)*CELL);
+      ctx.fillStyle = `hsl(${SERIES[s].hue},85%,72%)`;
+      ctx.textAlign = p[0] < c[0] ? 'right' : 'left';
+      ctx.fillText(SERIES[s].name, p[0], p[1]);
+    }
+
+    // 最高值標記
+    if (maxBar && maxBar.h > 1) {
+      const t = P(maxBar.cx, Math.max(0, maxBar.h) / VMAX * HMAX + 0.35, maxBar.cz);
+      const bob = Math.sin(time * 3) * 3;
+      const txt = '▲ ' + maxBar.h.toFixed(1);
+      ctx.font = 'bold 13px "Noto Sans TC","Microsoft JhengHei",sans-serif';
+      const w = ctx.measureText(txt).width + 16;
+      ctx.fillStyle = 'rgba(10,12,30,0.8)';
+      ctx.strokeStyle = `hsl(${SERIES[maxBar.s].hue},90%,65%)`;
+      ctx.beginPath(); ctx.roundRect(t[0] - w/2, t[1] - 12 + bob, w, 24, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+      ctx.fillText(txt, t[0], t[1] + bob);
+    }
+
+    // Tooltip
+    const tip = document.getElementById('tip');
+    if (hover) {
+      tip.style.opacity = 1;
+      tip.style.left = mouse.x + 'px'; tip.style.top = (mouse.y - 12) + 'px';
+      const s = SERIES[hover.s];
+      tip.innerHTML = `<div class="k">${YEARS[yearIdx]} · ${MONTHS[hover.m]}</div>
+        <div style="color:hsl(${s.hue},85%,70%)">${s.name}</div>
+        <div class="v">${Math.max(0, hover.h).toFixed(1)}<span class="k"> 百萬</span></div>`;
+      cvs.style.cursor = dragging ? 'grabbing' : 'pointer';
+    } else {
+      tip.style.opacity = 0;
+      cvs.style.cursor = '';
+    }
+  }
+
+  // ---------- 主迴圈 ----------
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw();
+    requestAnimationFrame(frame);
+  }
+  setYear(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

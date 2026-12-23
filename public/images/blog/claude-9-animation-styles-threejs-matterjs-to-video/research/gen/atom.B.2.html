@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Glowing Atom</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;overflow:hidden;}
+  #stage{width:540px;height:960px;position:relative;margin:0 auto;background:#000;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage"><canvas id="c" width="540" height="960"></canvas></div>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 540, H = 960, DUR = 3;
+const TAU = Math.PI * 2;
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true, alpha:false});
+renderer.setPixelRatio(1);
+renderer.setSize(W, H, false);
+renderer.setClearColor(0x000000, 1);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 200);
+camera.position.set(0, 0, 17);
+camera.lookAt(0,0,0);
+
+// glow sprite texture (procedural)
+function makeGlowTex(){
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,1)');
+  gr.addColorStop(0.2,'rgba(255,255,255,0.6)');
+  gr.addColorStop(0.5,'rgba(255,255,255,0.15)');
+  gr.addColorStop(1,'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0,0,128,128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const glowTex = makeGlowTex();
+
+let state = null;
+
+function buildState(){
+  // dispose old
+  if (state) { scene.remove(state.root); scene.remove(state.stars); }
+  const rand = mulberry32(184184);
+  const root = new THREE.Group();
+  scene.add(root);
+
+  // Stars
+  const starN = 400;
+  const sp = new Float32Array(starN*3), sc = new Float32Array(starN*3);
+  for (let i=0;i<starN;i++){
+    sp[i*3] = (rand()-0.5)*60; sp[i*3+1] = (rand()-0.5)*100; sp[i*3+2] = -20 - rand()*30;
+    const b = 0.15 + rand()*0.35; const m = rand();
+    sc[i*3] = b*(0.6+0.4*m); sc[i*3+1] = b*(0.8-0.3*m); sc[i*3+2] = b;
+  }
+  const sg = new THREE.BufferGeometry();
+  sg.setAttribute('position', new THREE.BufferAttribute(sp,3));
+  sg.setAttribute('color', new THREE.BufferAttribute(sc,3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({size:0.12, vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+  scene.add(stars);
+
+  // Nucleus
+  const nucleus = new THREE.Group();
+  root.add(nucleus);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.55, 48, 32), new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,1.3,2.0)}));
+  nucleus.add(core);
+  const nucleons = [];
+  const nucGeo = new THREE.SphereGeometry(0.32, 24, 16);
+  for (let i=0;i<14;i++){
+    const u = rand()*2-1, ph = rand()*TAU, r = 0.45 + rand()*0.25;
+    const s = Math.sqrt(1-u*u);
+    const pos = new THREE.Vector3(s*Math.cos(ph)*r, u*r, s*Math.sin(ph)*r);
+    const isCyan = i%2===0;
+    const col = isCyan ? new THREE.Color(0.2,1.4,1.8) : new THREE.Color(1.8,0.2,1.5);
+    const m = new THREE.Mesh(nucGeo, new THREE.MeshBasicMaterial({color:col}));
+    m.position.copy(pos);
+    nucleus.add(m);
+    nucleons.push({mesh:m, base:pos.clone(), phase:rand()*TAU, baseCol:col.clone()});
+  }
+  const nucGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:new THREE.Color(0.7,0.4,1.0), blending:THREE.AdditiveBlending, transparent:true, depthWrite:false}));
+  nucGlow.scale.set(5,5,1);
+  nucleus.add(nucGlow);
+
+  // Orbits
+  const orbitDefs = [
+    {a:3.4, b:1.25, rx: 1.15, ry: 0.0,  rz: 0.35, color:new THREE.Color(0.1,1.0,1.4),  laps:2, phase:0.0},
+    {a:3.4, b:1.25, rx: 1.15, ry: 2.09, rz: -0.35, color:new THREE.Color(1.4,0.15,1.2), laps:3, phase:1.7},
+    {a:3.4, b:1.25, rx: 1.15, ry: 4.19, rz: 0.2,  color:new THREE.Color(0.6,0.5,1.5),  laps:2, phase:3.9},
+  ];
+  const TRAIL = 60;
+  const orbits = orbitDefs.map((d) => {
+    const g = new THREE.Group();
+    g.rotation.set(d.rx, d.ry, d.rz, 'YXZ');
+    root.add(g);
+    // ellipse line
+    const N = 256, pts = [];
+    for (let i=0;i<N;i++){ const th = i/N*TAU; pts.push(new THREE.Vector3(d.a*Math.cos(th), 0, d.b*Math.sin(th))); }
+    const lg = new THREE.BufferGeometry().setFromPoints(pts);
+    const line = new THREE.LineLoop(lg, new THREE.LineBasicMaterial({color:d.color.clone().multiplyScalar(0.55), transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+    g.add(line);
+    // tube for thicker glow
+    const curve = new THREE.CatmullRomCurve3(pts, true);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 256, 0.025, 6, true),
+      new THREE.MeshBasicMaterial({color:d.color.clone().multiplyScalar(0.6), transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+    g.add(tube);
+    // electron
+    const e = new THREE.Group();
+    const eCore = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,2.2,2.2)}));
+    const eGlow = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color:d.color.clone(), blending:THREE.AdditiveBlending, transparent:true, depthWrite:false}));
+    eGlow.scale.set(1.6,1.6,1);
+    e.add(eCore); e.add(eGlow);
+    g.add(e);
+    // trail points
+    const tp = new Float32Array(TRAIL*3), tc = new Float32Array(TRAIL*3);
+    const tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(tp,3));
+    tg.setAttribute('color', new THREE.BufferAttribute(tc,3));
+    const trail = new THREE.Line(tg, new THREE.LineBasicMaterial({vertexColors:true, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false}));
+    const trailPts = new THREE.Points(tg, new THREE.PointsMaterial({size:0.22, vertexColors:true, transparent:true, map:glowTex, blending:THREE.AdditiveBlending, depthWrite:false}));
+    g.add(trail); g.add(trailPts);
+    return {d, g, e, eGlow, tube, tg, tp, tc};
+  });
+
+  state = {root, stars, nucleus, core, nucleons, nucGlow, orbits, TRAIL};
+}
+
+function angleAt(d, t){
+  // integer laps per loop => seamless; slight speed variation (Kepler-ish) via periodic warp
+  const u = (t / DUR) * d.laps * TAU + d.phase;
+  return u + 0.35 * Math.sin(2*u);
+}
+
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(1);
+composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 1.8, 0.7, 0.08);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+buildState();
+
+function renderAt(t){
+  t = ((t % DUR) + DUR) % DUR;
+  const s = state;
+  const p = t / DUR; // 0..1
+  // gentle sway (periodic)
+  s.root.rotation.y = 0.35 * Math.sin(p*TAU);
+  s.root.rotation.x = 0.18 * Math.sin(p*TAU*2 + 0.6);
+  // nucleus pulse
+  const pulse = 0.5 + 0.5*Math.sin(p*TAU*3);
+  s.nucleus.rotation.y = p*TAU;
+  s.nucleus.rotation.x = p*TAU*0.0 + 0.4;
+  s.core.scale.setScalar(1 + 0.08*pulse);
+  for (const n of s.nucleons){
+    const k = 1 + 0.06*Math.sin(p*TAU*2 + n.phase);
+    n.mesh.position.copy(n.base).multiplyScalar(k);
+    const f = 0.8 + 0.4*(0.5+0.5*Math.sin(p*TAU*3 + n.phase));
+    n.mesh.material.color.copy(n.baseCol).multiplyScalar(f);
+  }
+  const gs = 4.6 + 1.0*pulse;
+  s.nucGlow.scale.set(gs, gs, 1);
+  s.nucGlow.material.opacity = 0.7 + 0.3*pulse;
+  bloom.strength = 1.7 + 0.25*pulse;
+
+  // electrons + trails
+  for (const o of s.orbits){
+    const d = o.d;
+    const th = angleAt(d, t);
+    o.e.position.set(d.a*Math.cos(th), 0, d.b*Math.sin(th));
+    const TR = s.TRAIL;
+    for (let i=0;i<TR;i++){
+      const tt = t - i*0.006*DUR/d.laps*2;
+      const a = angleAt(d, tt);
+      o.tp[i*3] = d.a*Math.cos(a); o.tp[i*3+1] = 0; o.tp[i*3+2] = d.b*Math.sin(a);
+      const f = Math.pow(1 - i/TR, 2) * 1.6;
+      o.tc[i*3] = d.color.r*f; o.tc[i*3+1] = d.color.g*f; o.tc[i*3+2] = d.color.b*f;
+    }
+    o.tg.attributes.position.needsUpdate = true;
+    o.tg.attributes.color.needsUpdate = true;
+    o.tg.computeBoundingSphere();
+    const ep = 1 + 0.15*Math.sin(th*3);
+    o.eGlow.scale.set(1.6*ep, 1.6*ep, 1);
+  }
+
+  composer.render();
+}
+
+window.renderAt = renderAt;
+renderAt(0);
+window.ready = true;
+
+const capture = new URLSearchParams(location.search).get('capture') === '1' || location.search.includes('capture=1');
+if (!capture){
+  let start = null;
+  const loop = (ts) => {
+    if (start === null) start = ts;
+    renderAt(((ts - start)/1000) % DUR);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

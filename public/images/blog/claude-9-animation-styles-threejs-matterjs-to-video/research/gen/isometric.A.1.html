@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isometric 等角說明圖｜智慧物流：一個包裹的旅程</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;
+    background:radial-gradient(rgba(43,45,66,.12) 1px,transparent 1.6px) 0 0/22px 22px,#f5f0e6;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:#2b2d42}
+  canvas{display:block}
+  .hud{position:fixed;left:28px;top:22px;pointer-events:none}
+  .hud .tag{font-size:12px;letter-spacing:.25em;color:#e07a5f;font-weight:800}
+  .hud h1{margin:4px 0 4px;font-size:clamp(20px,2.6vw,32px);letter-spacing:.04em}
+  .hud p{margin:0;font-size:13px;opacity:.6}
+  .stat{position:fixed;left:28px;bottom:24px;background:#fff;border:2px solid #2b2d42;border-radius:12px;
+    padding:10px 18px;box-shadow:4px 4px 0 #2b2d42;font-size:13px}
+  .stat b{font-size:26px;display:block;line-height:1.2}
+  .ctrl{position:fixed;right:24px;bottom:24px;display:flex;gap:8px}
+  .ctrl button{font:inherit;font-size:13px;font-weight:700;background:#fff;color:#2b2d42;border:2px solid #2b2d42;
+    border-radius:10px;padding:8px 14px;box-shadow:3px 3px 0 #2b2d42;cursor:pointer}
+  .ctrl button.on{background:#f2cc8f}
+  .ctrl button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #2b2d42}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <div class="tag">ISOMETRIC EXPLAINER</div>
+  <h1>智慧物流：一個包裹的旅程</h1>
+  <p>出貨 → 掃描 → 裝車，三步驟自動化流程</p>
+</div>
+<div class="stat">已配送包裹<b id="stat">0 件</b></div>
+<div class="ctrl">
+  <button id="pause">❚❚ 暫停</button>
+  <button data-sp="0.5">0.5×</button>
+  <button data-sp="1" class="on">1×</button>
+  <button data-sp="2">2×</button>
+</div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const FONT = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif';
+const INK = '#2b2d42', KRAFT = '#d9a066';
+const C30 = Math.cos(Math.PI / 6);
+let W, H, S, OX, OY, LW, DPR;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  S = Math.min(W / 24, H / 20);
+  OX = W / 2 - 2.6 * S;
+  OY = H / 2 - 4.3 * S + 16;
+  LW = Math.max(1, S * 0.035);
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- 等角投影與繪圖工具 ---------- */
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const P = (x, y, z) => ({ x: OX + (x - y) * C30 * S, y: OY + (x + y) * 0.5 * S - z * S });
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const r = Math.min(255, (n >> 16) * f) | 0, g = Math.min(255, (n >> 8 & 255) * f) | 0, b = Math.min(255, (n & 255) * f) | 0;
+  return `rgb(${r},${g},${b})`;
+}
+function poly(pts, fill, stroke = true) {
+  ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = INK; ctx.lineWidth = LW; ctx.lineJoin = 'round'; ctx.stroke(); }
+}
+function box(x, y, z, w, d, h, c) {
+  poly([P(x, y + d, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x, y + d, z + h)], shade(c, .88)); // +y 面（左前）
+  poly([P(x + w, y, z), P(x + w, y + d, z), P(x + w, y + d, z + h), P(x + w, y, z + h)], shade(c, .72)); // +x 面（右前）
+  poly([P(x, y, z + h), P(x + w, y, z + h), P(x + w, y + d, z + h), P(x, y + d, z + h)], c);                 // 頂面
+}
+const quadX = (x, y0, y1, z0, z1, c, s = true) => poly([P(x, y0, z0), P(x, y1, z0), P(x, y1, z1), P(x, y0, z1)], c, s);
+const quadY = (y, x0, x1, z0, z1, c, s = true) => poly([P(x0, y, z0), P(x1, y, z0), P(x1, y, z1), P(x0, y, z1)], c, s);
+const quadZ = (z, x0, x1, y0, y1, c, s = true) => poly([P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z)], c, s);
+function line3(a, b, color, w) {
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke();
+}
+function textOn(str, o, a, b, size, color, weight = 800) {
+  ctx.save(); ctx.translate(o.x, o.y); ctx.transform(a, b, 0, 1, 0, 0);
+  ctx.font = `${weight} ${size * S}px ${FONT}`; ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, 0, 0); ctx.restore();
+}
+const textOnX = (s, x, yc, zc, size, c) => textOn(s, P(x, yc, zc), C30, -0.5, size, c);
+const textOnY = (s, xc, y, zc, size, c) => textOn(s, P(xc, y, zc), C30, 0.5, size, c);
+function pyr(x, y, z, r, h, c) {
+  const A = P(x, y, z + h);
+  poly([P(x - r, y + r, z), P(x + r, y + r, z), A], shade(c, .92));
+  poly([P(x + r, y - r, z), P(x + r, y + r, z), A], shade(c, .74));
+}
+function tree(x, y, s = 1) {
+  box(x - .07, y - .07, 0, .14, .14, .35 * s, '#a47148');
+  pyr(x, y, .3 * s, .55 * s, 1.0 * s, '#81b29a');
+  pyr(x, y, .85 * s, .4 * s, .8 * s, '#9cc9b1');
+}
+function wheel(cx, y, cz, r, ang) {
+  const ring = (rr) => { const p = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; p.push(P(cx + Math.cos(a) * rr, y, cz + Math.sin(a) * rr)); } return p; };
+  poly(ring(r), INK); poly(ring(r * .45), '#d8dee6');
+  line3(P(cx + Math.cos(ang) * r * .45, y, cz + Math.sin(ang) * r * .45),
+        P(cx - Math.cos(ang) * r * .45, y, cz - Math.sin(ang) * r * .45), INK, LW * 1.2);
+}
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* ---------- 模擬狀態 ---------- */
+const START = 3.0, END = 10.9, BOX = 0.8, SPEED = 1.4, SPACING = 2.2, CAP = 3;
+let T = 0, s = 0, lastSpawnS = -99, lastSpawnT = -99, flashT = -99, delivered = 0;
+let boxes = [], puffs = [];
+const truck = { state: 'loading', tx: 0, v: 0, t: 0, alpha: 1, cargo: 0, wheel: 0, bump: 0, pt: 0 };
+const statEl = document.getElementById('stat');
+const labels = [
+  { n: '01', t: '倉儲出貨', s: '自動揀貨・送上輸送帶', a: [1.8, 2.9, 3.45], o: [-0.3, -2.5], c: '#e07a5f', lv: 0 },
+  { n: '02', t: '掃描分類', s: '讀取條碼・貼配送標籤', a: [6.9, 3.0, 3.0], o: [0.8, -2.3], c: '#3a9e78', lv: 0 },
+  { n: '03', t: '裝車配送', s: '滿 3 件即刻出發', a: [12.8, 3.0, 2.45], o: [1.0, -2.6], c: '#4a7fb5', lv: 0 },
+];
+const clouds = [{ x: .15, y: 1.2, s: 1 }, { x: .55, y: .4, s: .8 }, { x: .85, y: 1.8, s: 1.2 }];
+const easeOut = k => 1 - Math.pow(1 - k, 3);
+
+function update(dt) {
+  T += dt;
+  const belt = boxes.filter(b => b.phase === 'belt');
+  const loadingCount = boxes.filter(b => b.phase === 'load').length;
+  const canLoad = truck.state === 'loading' && truck.cargo + loadingCount < CAP;
+  const lead = belt[0];
+  let ns = s + SPEED * dt;
+  if (lead && !canLoad) ns = Math.min(ns, lead.spawnS + (END - BOX - START)); // 貨車不在 → 輸送帶停
+  s = Math.max(s, ns);
+  if (lead && START + (s - lead.spawnS) >= END - BOX - 1e-4 && canLoad) { lead.phase = 'load'; lead.t = 0; }
+  if (s - lastSpawnS >= SPACING) { boxes.push({ spawnS: s, phase: 'belt', t: 0, scanned: false }); lastSpawnS = s; lastSpawnT = T; }
+
+  for (const b of boxes) {
+    if (b.phase === 'belt') {
+      b.x = START + (s - b.spawnS);
+      if (!b.scanned && b.x + BOX / 2 >= 6.9) { b.scanned = true; flashT = T; }
+    } else {
+      b.t += dt;
+      const k = clamp(b.t / 0.8), e = k * k * (3 - 2 * k);
+      b.x = (END - BOX) + e * (12.6 - (END - BOX));
+      if (k >= 1) { b.done = true; truck.cargo++; truck.bump = 1; }
+    }
+  }
+  boxes = boxes.filter(b => !b.done);
+  if (truck.cargo >= CAP && truck.state === 'loading') { truck.state = 'closing'; truck.t = 0; }
+
+  const prev = truck.tx;
+  switch (truck.state) {
+    case 'closing': truck.t += dt; if (truck.t > 0.5) { truck.state = 'leaving'; truck.v = 0; } break;
+    case 'leaving':
+      truck.v += 3.5 * dt; truck.tx += truck.v * dt;
+      truck.alpha = 1 - clamp((truck.tx - 0.6) / 1.4);
+      truck.pt += dt;
+      if (truck.pt > 0.07) { truck.pt = 0; puffs.push({ x: 11.4 + truck.tx, y: 3.5, z: 0.35, life: 0 }); }
+      if (truck.tx > 2.4) { truck.state = 'away'; truck.t = 0; delivered += CAP; statEl.textContent = delivered + ' 件'; }
+      break;
+    case 'away': truck.t += dt; if (truck.t > 0.7) { truck.state = 'arriving'; truck.t = 0; truck.cargo = 0; truck.tx = 2.4; truck.alpha = 0; } break;
+    case 'arriving': {
+      truck.t += dt; const k = clamp(truck.t / 1.6);
+      truck.tx = 2.4 * (1 - easeOut(k)); truck.alpha = clamp(truck.t / 0.6);
+      if (k >= 1) { truck.state = 'loading'; truck.tx = 0; truck.alpha = 1; }
+    }
+  }
+  truck.wheel += (truck.tx - prev) / 0.32;
+  truck.bump = Math.max(0, truck.bump - dt * 2.5);
+
+  for (const p of puffs) { p.life += dt; p.z += 0.5 * dt; p.x -= 0.4 * dt; }
+  puffs = puffs.filter(p => p.life < 1.2);
+
+  const act = [
+    T - lastSpawnT < 1.2,
+    boxes.some(b => b.phase === 'belt' && b.x + BOX > 6.3 && b.x < 7.5),
+    truck.state !== 'loading' || boxes.some(b => b.phase === 'load'),
+  ];
+  labels.forEach((L, i) => L.lv += ((act[i] ? 1 : 0) - L.lv) * Math.min(1, dt * 6));
+  clouds.forEach(c => { c.x += dt * 0.006 * c.s; if (c.x > 1.15) c.x = -0.15; });
+}
+
+/* ---------- 場景物件 ---------- */
+function drawCloud(c) {
+  const cx = c.x * W, cy = OY + (c.y - 4.5) * S, r = S * 0.55 * c.s;
+  const circ = [[0, 0, 1], [-1.1, .3, .7], [1.1, .3, .75], [.4, -.4, .8]];
+  ctx.lineWidth = LW * 2; ctx.strokeStyle = INK; ctx.fillStyle = '#fff';
+  for (const p of [0, 1]) circ.forEach(([dx, dy, k]) => {
+    ctx.beginPath(); ctx.arc(cx + dx * r, cy + dy * r, k * r, 0, Math.PI * 2);
+    p ? ctx.fill() : ctx.stroke();
+  });
+}
+function drawGround() {
+  box(0, 0, -0.6, 16, 10, 0.6, '#f3f5f7');
+  box(16, 1.7, -0.6, 1.6, 2.6, 0.6, '#9aa5b5');
+  ctx.strokeStyle = 'rgba(43,45,66,.07)'; ctx.lineWidth = 1;
+  for (let i = 1; i < 16; i++) { const a = P(i, 0, 0), b = P(i, 10, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  for (let j = 1; j < 10; j++) { const a = P(0, j, 0), b = P(16, j, 0); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  quadZ(0, 0.3, 9.5, 5.6, 9.7, '#cfe3c3', false);
+  quadZ(0, 10.5, 15.7, 5.4, 9.7, '#cfe3c3', false);
+  quadZ(0, 10.8, 16, 1.7, 4.3, '#9aa5b5', false);
+  for (let x = 11.0; x < 17.4; x += 0.9) quadZ(0, x, Math.min(x + 0.45, 17.6), 2.95, 3.05, '#fff', false);
+  quadZ(0, 11.2, 15.8, 1.95, 2.02, '#f2cc8f', false);
+  quadZ(0, 11.2, 15.8, 3.98, 4.05, '#f2cc8f', false);
+  ctx.font = `800 ${S * 0.3}px ${FONT}`;
+  textOn('EXIT →', P(16.8, 4.05, 0), C30, 0.5, 0.26, '#fff');
+}
+function drawWarehouse() {
+  box(0.6, 0.8, 0, 2.4, 4.2, 3.2, '#f2cc8f');
+  box(0.5, 0.7, 3.2, 2.6, 4.4, 0.25, '#e07a5f');
+  box(1.0, 1.3, 3.45, 0.6, 0.6, 0.35, '#d8dee6');
+  box(1.1, 3.9, 3.45, 0.35, 0.35, 0.25, '#d8dee6');
+  quadX(3.0, 2.25, 3.75, 0, 1.8, '#3d405b');
+  ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+  for (let z = 1.1; z < 1.8; z += 0.15) { const a = P(3, 2.25, z), b = P(3, 3.75, z); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+  quadX(3.0, 1.2, 4.6, 2.3, 2.95, '#fff');
+  textOnX('倉儲中心', 3.0, 2.9, 2.63, 0.34, INK);
+  quadX(3.0, 1.1, 1.7, 0.9, 1.5, '#a8dadc');
+  quadX(3.0, 4.1, 4.7, 0.9, 1.5, '#a8dadc');
+  quadY(5.0, 0.9, 1.5, 1.8, 2.5, '#a8dadc');
+  quadY(5.0, 2.0, 2.6, 1.8, 2.5, '#a8dadc');
+  quadY(5.0, 1.4, 2.2, 0, 1.2, '#81b29a');
+}
+function drawPallet() {
+  box(1.0, 5.6, 0, 1.4, 1.2, 0.15, '#c49a6c');
+  [[1.05, 5.65], [1.75, 5.65], [1.05, 6.2], [1.75, 6.2]].forEach(([x, y]) => box(x, y, 0.15, 0.6, 0.55, 0.55, KRAFT));
+  box(1.4, 5.9, 0.7, 0.6, 0.55, 0.5, '#e3b47c');
+}
+function drawBelt() {
+  [3.4, 5.4, 8.4, 10.6].forEach(x => { box(x, 2.5, 0, .15, .15, .6, '#8d99ae'); box(x, 3.35, 0, .15, .15, .6, '#8d99ae'); });
+  box(3.0, 2.4, 0.6, 8.35, 1.2, 0.4, '#aab4c3');
+  quadZ(1.0, 3.0, END, 2.48, 3.52, '#3d405b');
+  quadZ(1.0, END, 11.35, 2.48, 3.52, '#c9d1dc');
+  for (let x = END + .08; x < 11.35; x += 0.12) line3(P(x, 2.48, 1), P(x, 3.52, 1), 'rgba(43,45,66,.35)', 1);
+  const len = END - START;
+  for (let k = 0; k < 18; k++) {
+    const p = START + ((k * 0.45 + s) % len);
+    line3(P(p, 2.5, 1.0), P(p, 3.5, 1.0), 'rgba(255,255,255,.16)', LW);
+  }
+}
+function drawBox(b) {
+  const a = b.phase === 'belt' ? clamp((b.x - START) / 0.5 + 0.15) : 1;
+  ctx.globalAlpha = a;
+  const x = b.x, z = 1.0, y = 2.6;
+  box(x, y, z, BOX, BOX, BOX, KRAFT);
+  quadZ(z + BOX, x, x + BOX, 2.92, 3.08, '#b97c45', false);
+  quadX(x + BOX, 2.92, 3.08, z + 0.45, z + BOX, '#a86f3e', false);
+  if (b.scanned) {
+    quadY(y + BOX, x + 0.12, x + 0.58, z + 0.18, z + 0.52, '#fff');
+    quadY(y + BOX, x + 0.12, x + 0.58, z + 0.18, z + 0.27, '#3ddc97', false);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawFrontPillar() {
+  box(6.5, 3.75, 0, 0.8, 0.3, 2.6, '#81b29a');
+  quadY(4.05, 6.6, 7.2, 1.35, 2.1, INK);
+  const fl = T - flashT < 0.6;
+  textOnY(fl ? '✓ OK' : 'SCAN', 6.9, 4.05, 1.72, 0.22, fl ? '#3ddc97' : '#9aa5b5');
+}
+function drawScanLight() {
+  const under = boxes.some(b => b.phase === 'belt' && b.x + BOX > 6.5 && b.x < 7.3);
+  const fl = Math.max(0, 1 - (T - flashT) / 0.4);
+  const a = 0.10 + (under ? 0.16 : 0) + fl * 0.35;
+  poly([P(6.9, 2.3, 1), P(6.9, 3.7, 1), P(6.9, 3.7, 2.6), P(6.9, 2.3, 2.6)], `rgba(61,220,151,${a})`, false);
+  const zz = 1.05 + (0.5 + 0.5 * Math.sin(T * 6)) * 1.5;
+  line3(P(6.9, 2.3, zz), P(6.9, 3.7, zz), `rgba(30,170,110,${0.45 + fl * 0.55})`, LW * 1.6);
+}
+function drawBeam() {
+  const under = boxes.some(b => b.phase === 'belt' && b.x + BOX > 6.5 && b.x < 7.3);
+  box(6.5, 1.95, 2.6, 0.8, 2.1, 0.4, '#81b29a');
+  quadY(4.05, 6.62, 7.18, 2.7, 2.9, under ? '#3ddc97' : '#2f6f57');
+}
+function drawTruck() {
+  if (truck.alpha <= 0.01) return;
+  ctx.globalAlpha = truck.alpha;
+  const X = 11.4 + truck.tx, zo = Math.sin(truck.bump * 14) * 0.04 * truck.bump;
+  quadZ(0.003, X + 0.1, X + 4.2, 2.35, 4.05, 'rgba(43,45,66,.15)', false);
+  box(X, 2.3, 0.3, 4.0, 1.4, 0.15, '#3d405b');
+  box(X, 2.2, 0.45 + zo, 2.8, 1.6, 1.95, '#ffffff');
+  quadY(3.8, X, X + 2.8, 0.85 + zo, 1.1 + zo, '#e07a5f', false);
+  textOnY('EXPRESS', X + 1.4, 3.8, 1.55 + zo, 0.36, INK);
+  box(X + 2.85, 2.3, 0.45 + zo, 1.2, 1.4, 1.45, '#e07a5f');
+  quadX(X + 4.05, 2.45, 3.55, 1.25 + zo, 1.75 + zo, '#a8dadc');
+  quadY(3.7, X + 3.3, X + 3.9, 1.25 + zo, 1.75 + zo, '#a8dadc');
+  quadX(X + 4.05, 3.3, 3.55, 0.6 + zo, 0.8 + zo, '#ffe08a');
+  quadX(X + 4.05, 2.45, 2.7, 0.6 + zo, 0.8 + zo, '#ffe08a');
+  [0.6, 2.0, 3.45].forEach(cx => wheel(X + cx, 3.82, 0.34, 0.3, truck.wheel));
+  // 裝載進度
+  const fs = Math.max(11, Math.min(16, S * 0.3)), a = P(X + 1.4, 3.0, 2.95), sz = fs * 0.9;
+  for (let i = 0; i < CAP; i++) {
+    const x = a.x + (i - 1) * (sz + 6) - sz / 2;
+    rr(x, a.y - sz / 2, sz, sz, 3);
+    ctx.fillStyle = i < truck.cargo ? KRAFT : '#fff'; ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawPuffs() {
+  for (const p of puffs) {
+    const q = P(p.x, p.y, p.z);
+    ctx.globalAlpha = (1 - p.life / 1.2) * 0.7 * truck.alpha;
+    ctx.beginPath(); ctx.arc(q.x, q.y, S * (0.08 + p.life * 0.22), 0, Math.PI * 2);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawLabel(L) {
+  const a = P(...L.a), lv = L.lv;
+  const fs = Math.max(11, Math.min(16, S * 0.3));
+  const cx = a.x + L.o[0] * S, by = a.y + L.o[1] * S - lv * 5;
+  ctx.font = `800 ${fs * 1.15}px ${FONT}`; const tw = ctx.measureText(L.t).width;
+  ctx.font = `400 ${fs * .88}px ${FONT}`; const sw = ctx.measureText(L.s).width;
+  const badge = fs * 2, pad = fs * 0.7, w = badge + pad * 3 + Math.max(tw, sw), h = fs * 3.3;
+  const x = cx - w / 2, y = by - h;
+  ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(cx, by); ctx.stroke(); ctx.restore();
+  if (lv > 0.02) {
+    const f = (T * 1.4) % 1;
+    ctx.beginPath(); ctx.arc(a.x, a.y, fs * (0.5 + f * 1.6), 0, Math.PI * 2);
+    ctx.strokeStyle = L.c; ctx.globalAlpha = (1 - f) * lv; ctx.lineWidth = 2; ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  ctx.beginPath(); ctx.arc(a.x, a.y, fs * 0.32, 0, Math.PI * 2);
+  ctx.fillStyle = L.c; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.stroke();
+  rr(x + 4, y + 4, w, h, 10); ctx.fillStyle = INK; ctx.fill();
+  rr(x, y, w, h, 10); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
+  const bx = x + pad + badge / 2, byc = y + h / 2;
+  ctx.beginPath(); ctx.arc(bx, byc, badge / 2, 0, Math.PI * 2);
+  ctx.fillStyle = lv > 0.5 ? L.c : '#c9ced6'; ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = `800 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(L.n, bx, byc + 1);
+  ctx.textAlign = 'left'; ctx.fillStyle = INK;
+  ctx.font = `800 ${fs * 1.15}px ${FONT}`; ctx.fillText(L.t, x + pad * 2 + badge, byc - fs * 0.55);
+  ctx.globalAlpha = 0.65; ctx.font = `400 ${fs * .88}px ${FONT}`; ctx.fillText(L.s, x + pad * 2 + badge, byc + fs * 0.7);
+  ctx.globalAlpha = 1;
+}
+
+const backTrees = [[4.6, 0.9, .9], [8.6, 0.8, 1], [12.5, 0.8, .9], [14.8, 0.9, 1.1]];
+const frontTrees = [[0.9, 7.6, 1.1], [2.4, 8.9, .9], [4.4, 7.4, .8], [6.8, 8.7, 1], [8.6, 7.0, .8],
+                    [12.0, 7.5, 1], [14.6, 6.6, .9], [13.6, 8.9, 1.1], [15.3, 8.6, .7]];
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  clouds.forEach(drawCloud);
+  drawGround();
+  backTrees.forEach(t => tree(...t));
+  drawWarehouse();
+  drawPallet();
+  box(6.5, 1.95, 0, 0.8, 0.3, 2.6, '#81b29a'); // 掃描門後柱
+  drawBelt();
+
+  const items = [];
+  boxes.forEach(b => items.push({ d: b.x + 0.4 + 3.0, f: () => drawBox(b) }));
+  items.push({ d: 10.8, f: drawFrontPillar });
+  items.push({ d: 10.9, f: drawScanLight });
+  items.push({ d: 11.0, f: drawBeam });
+  frontTrees.forEach(t => items.push({ d: t[0] + t[1], f: () => tree(...t) }));
+  items.push({ d: 16.4 + truck.tx, f: drawTruck });
+  items.sort((a, b) => a.d - b.d).forEach(i => i.f());
+
+  drawPuffs();
+  labels.forEach(drawLabel);
+}
+
+/* ---------- 主迴圈與控制 ---------- */
+let speed = 1, paused = false, last = performance.now();
+for (let i = 0; i < 240; i++) update(1 / 60); // 預熱，讓畫面一開始就有包裹
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused) update(dt * speed);
+  draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+const pauseBtn = document.getElementById('pause');
+function togglePause() { paused = !paused; pauseBtn.textContent = paused ? '▶ 播放' : '❚❚ 暫停'; pauseBtn.classList.toggle('on', paused); }
+pauseBtn.onclick = togglePause;
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); togglePause(); } });
+document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+  speed = +b.dataset.sp;
+  document.querySelectorAll('[data-sp]').forEach(x => x.classList.toggle('on', x === b));
+});
+</script>
+</body>
+</html>

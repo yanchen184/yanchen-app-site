@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D 立體長條圖動畫</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 30%, #1d2547 0%, #0b0f22 60%, #05070f 100%);
+    font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    color: #e8ecff;
+  }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+
+  .hud {
+    position: absolute; top: 28px; left: 36px; pointer-events: none;
+  }
+  .hud h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: 1px;
+    background: linear-gradient(90deg, #7fdcff, #c69bff, #ff8ac8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    transition: opacity .4s;
+  }
+  .hud p { margin-top: 6px; font-size: 13px; color: #8f9bd0; letter-spacing: .5px; }
+
+  .legend {
+    position: absolute; top: 32px; right: 36px;
+    display: flex; flex-direction: column; gap: 8px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    padding: 14px 18px; border-radius: 12px;
+    backdrop-filter: blur(6px);
+  }
+  .legend div { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .legend span.sw {
+    width: 14px; height: 14px; border-radius: 3px;
+    box-shadow: 0 0 10px currentColor;
+  }
+
+  .controls {
+    position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 10px;
+  }
+  .controls button {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #dfe5ff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; cursor: pointer; font-family: inherit;
+    transition: all .2s; backdrop-filter: blur(6px);
+  }
+  .controls button:hover { background: rgba(127,220,255,0.18); border-color: #7fdcff; }
+  .controls button.active { background: rgba(198,155,255,0.25); border-color: #c69bff; }
+
+  .tip {
+    position: absolute; pointer-events: none;
+    background: rgba(10,14,35,0.92);
+    border: 1px solid rgba(127,220,255,0.5);
+    padding: 8px 12px; border-radius: 8px; font-size: 13px;
+    opacity: 0; transition: opacity .15s; white-space: nowrap;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.5);
+  }
+  .tip b { font-size: 18px; color: #7fdcff; }
+  .hint {
+    position: absolute; bottom: 34px; right: 36px;
+    font-size: 12px; color: #5d6896;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud">
+  <h1 id="title">2026 年度產品營收</h1>
+  <p id="subtitle">單位：百萬元　｜　各月份 × 產品線</p>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<div class="controls">
+  <button id="btnReplay">↻ 重播</button>
+  <button id="btnNext">⇄ 下一組資料</button>
+  <button id="btnRotate" class="active">⟳ 自動旋轉</button>
+  <button id="btnCycle" class="active">▶ 自動輪播</button>
+</div>
+
+<div class="hint">拖曳旋轉　·　滾輪縮放</div>
+<div class="tip" id="tip"></div>
+
+<script>
+(() => {
+  // ====== 基本設定 ======
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const tip = document.getElementById('tip');
+
+  const months = ['一月', '二月', '三月', '四月', '五月', '六月'];
+  const series = [
+    { name: '產品 A', hue: 192 },
+    { name: '產品 B', hue: 265 },
+    { name: '產品 C', hue: 328 },
+    { name: '產品 D', hue: 38  },
+  ];
+  const nC = months.length, nS = series.length;
+  const SX = 1.5, SZ = 1.65, BW = 0.9, HMAX = 5;
+  const hx = (nC - 1) / 2 * SX + 0.95;
+  const hz = (nS - 1) / 2 * SZ + 0.95;
+
+  const datasets = [
+    { title: '2026 年度產品營收', sub: '單位：百萬元　｜　各月份 × 產品線',
+      data: [[42,55,61,70,78,92],[30,38,35,49,58,64],[65,58,52,47,44,40],[20,28,40,52,66,85]] },
+    { title: '各地區使用者成長', sub: '單位：萬人　｜　各月份 × 產品線',
+      data: [[80,72,85,90,76,95],[25,45,30,60,40,70],[50,52,55,58,62,66],[90,60,75,45,65,35]] },
+    { title: '客戶滿意度指數', sub: '滿分 100　｜　各月份 × 產品線',
+      data: [[60,64,70,75,82,88],[72,70,74,79,77,84],[55,62,58,66,71,69],[48,52,61,63,70,78]] },
+  ];
+  let dsIndex = 0;
+
+  // 圖例
+  const legend = document.getElementById('legend');
+  series.forEach(s => {
+    const d = document.createElement('div');
+    d.innerHTML = `<span class="sw" style="background:hsl(${s.hue},85%,60%);color:hsl(${s.hue},85%,60%)"></span>${s.name}`;
+    legend.appendChild(d);
+  });
+
+  // ====== 長條資料與補間 ======
+  const bars = [];
+  for (let j = 0; j < nS; j++) for (let i = 0; i < nC; i++) {
+    bars.push({
+      i, j,
+      x: (i - (nC - 1) / 2) * SX,
+      z: (j - (nS - 1) / 2) * SZ,
+      from: 0, to: 0, cur: 0, t0: 0, dur: 1300,
+      path: null
+    });
+  }
+
+  const easeOutBack = t => {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeInOut = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+
+  function applyDataset(idx, fromZero) {
+    const ds = datasets[idx];
+    const now = performance.now();
+    const titleEl = document.getElementById('title');
+    titleEl.style.opacity = 0;
+    setTimeout(() => {
+      titleEl.textContent = ds.title;
+      document.getElementById('subtitle').textContent = ds.sub;
+      titleEl.style.opacity = 1;
+    }, 250);
+    bars.forEach(b => {
+      b.from = fromZero ? 0 : b.cur;
+      if (fromZero) b.cur = 0;
+      b.to = ds.data[b.j][b.i] / 100 * HMAX;
+      b.t0 = now + (b.i + b.j) * 70 + (fromZero ? 300 : 0);
+    });
+  }
+
+  // ====== 攝影機 ======
+  let yaw = -0.7, pitch = 0.5, zoom = 1;
+  let intro = 0; // 0→1 開場運鏡
+  let introStart = performance.now();
+  const D = 20;
+  let W, H, unit, dpr;
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    unit = Math.min(W, H * 1.35) / 13.5;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 世界座標 → 視角座標
+  function toView(x, y, z) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const x1 = x * cy - z * sy;
+    const z1 = x * sy + z * cy;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const y2 = y * cp + z1 * sp;
+    const z2 = -y * sp + z1 * cp;
+    return [x1, y2, z2];
+  }
+  function proj(v) {
+    const s = D / (D + v[2]) * unit * zoom;
+    return [W / 2 + v[0] * s, H * 0.6 - (v[1] - 2) * s];
+  }
+  const P = (x, y, z) => proj(toView(x, y, z));
+
+  const light = (() => { const l = [-0.45, 1, -0.65]; const m = Math.hypot(...l); return l.map(v => v / m); })();
+
+  function polyPath(pts) {
+    const p = new Path2D();
+    p.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length; k++) p.lineTo(pts[k][0], pts[k][1]);
+    p.closePath();
+    return p;
+  }
+
+  // ====== 地板與牆面 ======
+  function drawStage() {
+    // 選擇距離攝影機較遠的兩面牆
+    const zBack = toView(0, 0, hz)[2] > toView(0, 0, -hz)[2] ? hz : -hz;
+    const xBack = toView(hx, 0, 0)[2] > toView(-hx, 0, 0)[2] ? hx : -hx;
+    const top = HMAX + 0.4;
+
+    // 地板
+    const floor = polyPath([P(-hx,0,-hz), P(hx,0,-hz), P(hx,0,hz), P(-hx,0,hz)]);
+    const g = ctx.createLinearGradient(0, H*0.4, 0, H);
+    g.addColorStop(0, 'rgba(70,90,180,0.18)');
+    g.addColorStop(1, 'rgba(40,50,110,0.30)');
+    ctx.fillStyle = g; ctx.fill(floor);
+    ctx.strokeStyle = 'rgba(127,220,255,0.35)'; ctx.lineWidth = 1.2; ctx.stroke(floor);
+
+    // 地板格線
+    ctx.strokeStyle = 'rgba(140,160,255,0.10)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let i = 0; i <= nC; i++) {
+      const x = -hx + (2*hx) * i / nC;
+      const a = P(x,0,-hz), b = P(x,0,hz); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
+    }
+    for (let j = 0; j <= nS; j++) {
+      const z = -hz + (2*hz) * j / nS;
+      const a = P(-hx,0,z), b = P(hx,0,z); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
+    }
+    ctx.stroke();
+
+    // 牆面
+    const wall1 = polyPath([P(-hx,0,zBack), P(hx,0,zBack), P(hx,top,zBack), P(-hx,top,zBack)]);
+    const wall2 = polyPath([P(xBack,0,-hz), P(xBack,0,hz), P(xBack,top,hz), P(xBack,top,-hz)]);
+    ctx.fillStyle = 'rgba(90,110,220,0.07)';
+    ctx.fill(wall1); ctx.fill(wall2);
+    ctx.strokeStyle = 'rgba(127,220,255,0.18)';
+    ctx.stroke(wall1); ctx.stroke(wall2);
+
+    // 刻度線與數值
+    ctx.font = '11px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let v = 20; v <= 100; v += 20) {
+      const y = v / 100 * HMAX;
+      ctx.strokeStyle = 'rgba(160,180,255,0.14)';
+      ctx.setLineDash([4, 5]);
+      ctx.beginPath();
+      let a = P(-hx,y,zBack), b = P(hx,y,zBack);
+      ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
+      a = P(xBack,y,-hz); b = P(xBack,y,hz);
+      ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const lp = P(xBack, y, -zBack * 1.12);
+      ctx.fillStyle = 'rgba(170,185,240,0.75)';
+      ctx.fillText(v, lp[0], lp[1]);
+    }
+    return { zBack, xBack };
+  }
+
+  function drawAxisLabels(zBack, xBack) {
+    ctx.font = '600 12px "Microsoft JhengHei", "Segoe UI", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(200,210,255,0.85)';
+    const zn = -zBack, xn = -xBack;
+    bars.filter(b => b.j === 0).forEach(b => {
+      const p = P(b.x, 0, zn + Math.sign(zn) * 0.55);
+      ctx.fillText(months[b.i], p[0], p[1]);
+    });
+    series.forEach((s, j) => {
+      const z = (j - (nS - 1) / 2) * SZ;
+      const p = P(xn + Math.sign(xn) * 0.9, 0, z);
+      ctx.fillStyle = `hsl(${s.hue},85%,72%)`;
+      ctx.fillText(s.name, p[0], p[1]);
+    });
+  }
+
+  // ====== 長條 ======
+  let hovered = null;
+
+  function drawBar(b, now) {
+    const h = Math.max(0.02, b.cur);
+    const w = BW / 2;
+    const x0 = b.x - w, x1 = b.x + w, z0 = b.z - w, z1 = b.z + w;
+    const hue = series[b.j].hue;
+    const isHover = hovered === b;
+
+    const faces = [
+      { n: [0,1,0],  pts: [[x0,h,z0],[x1,h,z0],[x1,h,z1],[x0,h,z1]], top: true },
+      { n: [0,0,-1], pts: [[x0,0,z0],[x1,0,z0],[x1,h,z0],[x0,h,z0]] },
+      { n: [0,0,1],  pts: [[x1,0,z1],[x0,0,z1],[x0,h,z1],[x1,h,z1]] },
+      { n: [-1,0,0], pts: [[x0,0,z1],[x0,0,z0],[x0,h,z0],[x0,h,z1]] },
+      { n: [1,0,0],  pts: [[x1,0,z0],[x1,0,z1],[x1,h,z1],[x1,h,z0]] },
+    ];
+
+    // 底部光暈
+    const c = P(b.x, 0.01, b.z);
+    const glowR = unit * zoom * 0.9;
+    const rg = ctx.createRadialGradient(c[0], c[1], 0, c[0], c[1], glowR);
+    rg.addColorStop(0, `hsla(${hue},90%,60%,${isHover ? 0.45 : 0.22})`);
+    rg.addColorStop(1, `hsla(${hue},90%,60%,0)`);
+    ctx.fillStyle = rg;
+    ctx.beginPath(); ctx.ellipse(c[0], c[1], glowR, glowR * 0.45, 0, 0, Math.PI*2); ctx.fill();
+
+    const full = new Path2D();
+    faces.forEach(f => {
+      const cx = f.pts.reduce((s,p)=>s+p[0],0)/4;
+      const cy = f.pts.reduce((s,p)=>s+p[1],0)/4;
+      const cz = f.pts.reduce((s,p)=>s+p[2],0)/4;
+      const vc = toView(cx, cy, cz);
+      const vn = toView(f.n[0], f.n[1], f.n[2]);
+      // 背面剔除（攝影機位於 view 空間 (0,0,-D)）
+      if (vn[0]*vc[0] + vn[1]*vc[1] + vn[2]*(vc[2] + D) >= 0) return;
+
+      const pts2 = f.pts.map(p => P(p[0], p[1], p[2]));
+      const path = polyPath(pts2);
+      full.addPath(path);
+
+      const lum = 0.35 + 0.65 * Math.max(0, f.n[0]*light[0] + f.n[1]*light[1] + f.n[2]*light[2]);
+      const L = (isHover ? 62 : 48) * lum + (f.top ? 18 : 6);
+      if (f.top) {
+        ctx.fillStyle = `hsl(${hue},90%,${Math.min(L, 85)}%)`;
+      } else {
+        const yTop = Math.min(pts2[2][1], pts2[3][1]);
+        const yBot = Math.max(pts2[0][1], pts2[1][1]);
+        const lg = ctx.createLinearGradient(0, yTop, 0, yBot);
+        lg.addColorStop(0, `hsl(${hue},85%,${L}%)`);
+        lg.addColorStop(1, `hsl(${hue},80%,${L * 0.55}%)`);
+        ctx.fillStyle = lg;
+      }
+      ctx.fill(path);
+      ctx.strokeStyle = f.top ? `hsla(${hue},100%,88%,0.9)` : `hsla(${hue},100%,80%,0.25)`;
+      ctx.lineWidth = f.top ? 1.4 : 0.8;
+      ctx.stroke(path);
+    });
+    b.path = full;
+
+    // 數值標籤
+    const p = (now - b.t0) / b.dur;
+    if (p > 0.15) {
+      const val = Math.round(b.cur / HMAX * 100);
+      const lp = P(b.x, h + 0.35, b.z);
+      ctx.globalAlpha = Math.min(1, (p - 0.15) * 3);
+      ctx.font = `700 ${isHover ? 15 : 12}px "Segoe UI", sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isHover ? '#ffffff' : `hsl(${hue},100%,85%)`;
+      ctx.shadowColor = `hsl(${hue},100%,60%)`; ctx.shadowBlur = 8;
+      ctx.fillText(val, lp[0], lp[1]);
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+  }
+
+  // ====== 背景粒子 ======
+  const stars = Array.from({ length: 90 }, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, s: Math.random() * 2 + 0.5
+  }));
+  function drawStars(t) {
+    stars.forEach(s => {
+      const a = 0.25 + 0.35 * Math.sin(t * 0.001 * s.s + s.x * 10);
+      ctx.fillStyle = `rgba(180,200,255,${a})`;
+      ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  // ====== 互動 ======
+  let autoRotate = true, autoCycle = true;
+  let dragging = false, lastX = 0, lastY = 0, mouseX = -1, mouseY = -1;
+  let lastCycle = performance.now();
+
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    mouseX = e.clientX; mouseY = e.clientY;
+    if (dragging) {
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(0.12, Math.min(1.25, pitch + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX; lastY = e.clientY;
+    }
+  });
+  canvas.addEventListener('pointerup', () => { dragging = false; canvas.classList.remove('dragging'); });
+  canvas.addEventListener('pointerleave', () => { mouseX = mouseY = -1; });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault();
+    zoom = Math.max(0.55, Math.min(1.8, zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+  }, { passive: false });
+
+  function nextDataset() {
+    dsIndex = (dsIndex + 1) % datasets.length;
+    applyDataset(dsIndex, false);
+    lastCycle = performance.now();
+  }
+  document.getElementById('btnReplay').onclick = () => {
+    introStart = performance.now(); intro = 0;
+    applyDataset(dsIndex, true); lastCycle = performance.now();
+  };
+  document.getElementById('btnNext').onclick = nextDataset;
+  document.getElementById('btnRotate').onclick = e => {
+    autoRotate = !autoRotate; e.currentTarget.classList.toggle('active', autoRotate);
+  };
+  document.getElementById('btnCycle').onclick = e => {
+    autoCycle = !autoCycle; e.currentTarget.classList.toggle('active', autoCycle);
+    lastCycle = performance.now();
+  };
+
+  // ====== 主迴圈 ======
+  let lastT = performance.now();
+  applyDataset(0, true);
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+
+    // 開場運鏡
+    intro = Math.min(1, (now - introStart) / 2200);
+    const ie = easeInOut(intro);
+    const camPitch = pitch + (1 - ie) * 0.55;
+    const camZoom = zoom * (0.7 + 0.3 * ie);
+
+    if (autoRotate && !dragging) yaw += dt * 0.18;
+    if (autoCycle && now - lastCycle > 6500) nextDataset();
+
+    // 更新補間
+    bars.forEach(b => {
+      const p = Math.max(0, Math.min(1, (now - b.t0) / b.dur));
+      b.cur = Math.max(0, b.from + (b.to - b.from) * easeOutBack(p));
+    });
+
+    ctx.clearRect(0, 0, W, H);
+    drawStars(now);
+
+    const savedPitch = pitch, savedZoom = zoom;
+    pitch = camPitch; zoom = camZoom;
+
+    const { zBack, xBack } = drawStage();
+    drawAxisLabels(zBack, xBack);
+
+    // 依深度排序（遠 → 近）
+    const sorted = bars.slice().sort((a, b) =>
+      toView(b.x, 0, b.z)[2] - toView(a.x, 0, a.z)[2]);
+    sorted.forEach(b => drawBar(b, now));
+
+    pitch = savedPitch; zoom = savedZoom;
+
+    // 滑鼠懸停偵測（由近到遠）
+    let hit = null;
+    if (mouseX >= 0 && !dragging) {
+      for (let k = sorted.length - 1; k >= 0; k--) {
+        const b = sorted[k];
+        if (b.path && ctx.isPointInPath(b.path, mouseX * dpr, mouseY * dpr)) { hit = b; break; }
+      }
+    }
+    hovered = hit;
+    if (hit) {
+      const val = datasets[dsIndex].data[hit.j][hit.i];
+      tip.innerHTML = `${series[hit.j].name}　${months[hit.i]}<br><b>${val}</b>`;
+      tip.style.left = (mouseX + 16) + 'px';
+      tip.style.top = (mouseY - 10) + 'px';
+      tip.style.opacity = 1;
+      canvas.style.cursor = 'pointer';
+    } else {
+      tip.style.opacity = 0;
+      canvas.style.cursor = '';
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

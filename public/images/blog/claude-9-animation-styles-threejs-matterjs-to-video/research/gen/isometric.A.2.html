@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一則訊息的旅程 · Isometric Explainer</title>
+<style>
+  :root{ --bg:#f4efe6; --ink:#2b2d42; --acc:#ef6f53; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);overflow:hidden;
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+  canvas{display:block;width:100vw;height:100vh;cursor:pointer}
+  .title{position:fixed;top:28px;left:36px;pointer-events:none}
+  .title small{display:block;font-size:12px;letter-spacing:.35em;opacity:.55;margin-bottom:6px;font-weight:700}
+  .title h1{font-size:clamp(20px,3vw,30px);font-weight:900;letter-spacing:.04em}
+  .title h1 span{color:var(--acc)}
+  .hint{position:fixed;top:34px;right:36px;font-size:12px;opacity:.5;letter-spacing:.1em}
+  .panel{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);
+    background:#fff;border:2px solid var(--ink);border-radius:14px;
+    box-shadow:6px 6px 0 var(--ink);padding:16px 24px 20px;
+    width:min(600px,92vw);display:flex;gap:18px;align-items:center;overflow:hidden}
+  .num{font-size:38px;font-weight:900;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1}
+  .txt{flex:1;min-width:0}
+  .txt h2{font-size:18px;font-weight:800}
+  .txt p{font-size:14px;opacity:.7;margin-top:3px;line-height:1.5}
+  .anim{animation:up .5s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .dots{display:flex;gap:6px}
+  .dots i{width:8px;height:8px;border-radius:4px;background:#d6d0c4;transition:.35s}
+  .dots i.on{width:22px;background:var(--acc)}
+  .bar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:#eee6d8}
+  .bar i{display:block;height:100%;width:0;background:var(--ink)}
+  .paused .bar i{background:var(--acc)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="title"><small>HOW IT WORKS</small><h1>一則訊息的<span>旅程</span></h1></div>
+<div class="hint">點擊畫面／空白鍵 暫停</div>
+<div class="panel" id="panel">
+  <div class="num" id="num">01</div>
+  <div class="txt" id="txt"><h2 id="h"></h2><p id="p"></p></div>
+  <div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="bar"><i id="bar"></i></div>
+</div>
+
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const INK = '#2b2d42', ACC = '#ef6f53', BG = '#f4efe6';
+const FONT = '700 14px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const C30 = Math.cos(Math.PI / 6);
+const T = 18;                     // 一個循環的秒數
+let W, H, S, OX, OY, ZOFF = 0;
+
+/* ---------- 基礎工具 ---------- */
+function resize(){
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  S = Math.min(W / 25, H / 17.5);
+  OX = W / 2 - 2 * C30 * S;
+  OY = H / 2 - 5 * S - H * 0.06;
+}
+addEventListener('resize', resize); resize();
+
+const P = (x, y, z) => [OX + (x - y) * C30 * S, OY + (x + y) * 0.5 * S - (z + ZOFF) * S];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOutBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const easeInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const easeIn = k => k * k * k;
+const win = (t, a, b, f = .35) => Math.min(clamp((t - a) / f), clamp((b - t) / f));
+const fract = v => v - Math.floor(v);
+const hash = n => fract(Math.sin(n * 127.1) * 43758.5453);
+
+const shadeCache = {};
+function shade(hex, f){
+  const key = hex + f; if (shadeCache[key]) return shadeCache[key];
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = n >> 8 & 255, b = n & 255;
+  const m = f > 1 ? v => v + (255 - v) * (f - 1) : v => v * f;
+  return shadeCache[key] = `rgb(${m(r) | 0},${m(g) | 0},${m(b) | 0})`;
+}
+
+function poly(pts, fill, stroke = true){
+  ctx.beginPath();
+  pts.forEach((p, i) => { const q = P(...p); i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); });
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (stroke){ ctx.strokeStyle = INK; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.stroke(); }
+}
+
+// 等角方塊：繪製左面、右面、頂面
+function box(x, y, z, w, d, h, c){
+  poly([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]], shade(c, .88));
+  poly([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]], shade(c, .7));
+  poly([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]], shade(c, 1.12));
+}
+// 貼在左面（y 固定）上的矩形
+function faceL(x, y, z, w, h, c, stroke = false){
+  poly([[x, y, z], [x + w, y, z], [x + w, y, z + h], [x, y, z + h]], c, stroke);
+}
+function isoCircle(cx, cy, z, r){
+  ctx.beginPath();
+  for (let i = 0; i <= 48; i++){
+    const a = i / 48 * Math.PI * 2, q = P(cx + Math.cos(a) * r, cy + Math.sin(a) * r, z);
+    i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]);
+  }
+  ctx.closePath();
+}
+function rr(x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* ---------- 場景物件 ---------- */
+function ground(){
+  box(0, 0, -1.1, 14, 10, .5, '#d9b98c');
+  box(0, 0, -.6, 14, 10, .6, '#b8dcae');
+  ctx.strokeStyle = 'rgba(43,45,66,.08)'; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < 14; i++){ const a = P(i, 0, 0), b = P(i, 10, 0); ctx.moveTo(...a); ctx.lineTo(...b); }
+  for (let j = 1; j < 10; j++){ const a = P(0, j, 0), b = P(14, j, 0); ctx.moveTo(...a); ctx.lineTo(...b); }
+  ctx.stroke();
+}
+function roads(a){
+  const paths = [
+    [[3.3, 6.5], [5.7, 6.5], [5.7, 3.9]],
+    [[6.4, 3.2], [10, 3.2], [10, 3.8]],
+    [[11.6, 5.4], [12.5, 5.4], [12.5, 6.7]],
+  ];
+  ctx.save(); ctx.globalAlpha = a; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const pts of paths){
+    const tr = () => { ctx.beginPath(); pts.forEach((p, i) => { const q = P(p[0], p[1], 0); i ? ctx.lineTo(...q) : ctx.moveTo(...q); }); };
+    tr(); ctx.strokeStyle = INK; ctx.lineWidth = S * .55 + 3; ctx.stroke();
+    tr(); ctx.strokeStyle = '#efe6d2'; ctx.lineWidth = S * .55; ctx.stroke();
+    tr(); ctx.strokeStyle = '#cbbd9f'; ctx.lineWidth = 2; ctx.setLineDash([6, 7]);
+    ctx.lineDashOffset = -time * 20; ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+function tree(x, y, s = 1){
+  box(x + .35, y + .35, 0, .3, .3, .5, '#9c6b4e');
+  box(x, y, .5, 1, 1, 1.1 * s, '#79c27f');
+  box(x + .2, y + .2, .5 + 1.1 * s, .6, .6, .45 * s, '#8fd394');
+}
+function phone(x, y, on){
+  box(x - .3, y - .3, 0, 1.6, 1.2, .15, '#efe8da');
+  box(x, y + .2, .15, 1, .3, 1.9, '#3d405b');
+  faceL(x + .1, y + .5, .4, .8, 1.45, on ? '#8ee3f5' : '#5d6285', true);
+  if (on){
+    faceL(x + .2, y + .5, 1.45, .55, .12, '#ffffff');
+    faceL(x + .2, y + .5, 1.2, .35, .12, '#ffffff');
+    faceL(x + .35, y + .5, .9, .45, .12, '#ffffff');
+  }
+  faceL(x + .4, y + .5, .22, .2, .07, '#8a8fb0');
+}
+function tower(x, y){
+  const blink = fract(time * 1.2) < .5;
+  box(x, y, 0, 1.4, 1.4, .3, '#e9e2d4');
+  box(x + .5, y + .5, .3, .4, .4, 1.2, ACC);
+  box(x + .3, y + .3, 1.5, .8, .8, .14, '#f4f1ea');
+  box(x + .5, y + .5, 1.64, .4, .4, 1.06, ACC);
+  box(x + .35, y + .35, 2.7, .7, .7, .14, '#f4f1ea');
+  box(x + .5, y + .5, 2.84, .4, .4, 1.16, ACC);
+  box(x + .9, y + .55, 3.15, .12, .3, .7, '#ffffff');
+  box(x + .55, y + .9, 3.15, .3, .12, .7, '#ffffff');
+  box(x + .6, y + .6, 4.0, .2, .2, .25, blink ? '#ffd166' : '#b8955a');
+}
+function datacenter(x, y){
+  const busy = time > 9.5 && time < 12;
+  const rate = busy ? 14 : 2;
+  box(x - .2, y - .2, 0, 3.6, 2.4, .2, '#d8d2c4');
+  for (let i = 0; i < 3; i++){
+    const rx = x + i * 1.1;
+    box(rx, y, .2, .9, 2, 2.6, '#5b6c8f');
+    for (let j = 0; j < 6; j++){
+      const z = .5 + j * .36;
+      faceL(rx + .12, y + 2, z, .66, .22, '#2b2d42');
+      const on = hash(i * 31 + j * 7 + Math.floor(time * rate) * 13) > .45;
+      const col = busy ? (j % 2 ? '#06d6a0' : '#ffd166') : '#06d6a0';
+      faceL(rx + .56, y + 2, z + .05, .12, .12, on ? col : '#454b68');
+    }
+  }
+}
+function cloud(){
+  const z = 5.7 + Math.sin(time * 1.6) * .15, cx = 8.9, cy = 3.9;
+  box(cx, cy, z, 2.2, 1.4, .7, '#ffffff');
+  box(cx + .3, cy + .25, z + .7, 1.1, .9, .5, '#ffffff');
+  box(cx + 1.25, cy + .35, z + .7, .7, .75, .35, '#ffffff');
+}
+
+const OBJS = [
+  { k: 2.3,  t0: .4,  cx: 1.3,  cy: 1.5, r: .7, draw: () => tree(.8, 1) },
+  { k: 8.9,  t0: .7,  cx: 5.7,  cy: 3.2, r: .9, draw: () => tower(5, 2.5) },
+  { k: 9.0,  t0: 1.0, cx: 2.5,  cy: 6.5, r: .9, draw: () => phone(2, 6.2, time > 3 && time < 6.5) },
+  { k: 9.8,  t0: 1.1, cx: 1.2,  cy: 8.8, r: .6, draw: () => tree(.7, 8.3, .8) },
+  { k: 13.6, t0: 1.2, cx: 4.7,  cy: 8.9, r: .7, draw: () => tree(4.2, 8.4) },
+  { k: 14.4, t0: 1.6, cx: 12.7, cy: 1.5, r: .7, draw: () => tree(12.2, 1) },
+  { k: 15,   t0: 1.4, cx: 10,   cy: 5,   r: 1.8, draw: () => datacenter(8.5, 4) },
+  { k: 16.5, t0: 1.3, cx: 7.9,  cy: 9.1, r: .6, draw: () => tree(7.4, 8.6, .9) },
+  { k: 20,   t0: 1.8, cx: 12.5, cy: 7.5, r: .9, draw: () => phone(12, 7, time > 14.5) },
+  { k: 100,  t0: 2.1, cx: 10,   cy: 4.6, r: 1.3, float: true, draw: cloud },
+].sort((a, b) => a.k - b.k);
+
+// 出場（掉落彈跳）與退場（上升淡出）
+function life(t0){
+  const k = clamp((time - t0) / .8);
+  let dz = (1 - easeOutBack(k)) * 4, a = clamp(k * 2.5);
+  const e = clamp((time - 17 - t0 * .15) / .65);
+  dz += easeIn(e) * 4; a *= 1 - e;
+  return { dz, a, vis: a > .001 };
+}
+
+/* ---------- 封包路徑 ---------- */
+const A = [2.5, 6.55, 2.3], TW = [5.7, 3.2, 4.4], D = [10, 5, 3.0], B = [12.5, 7.35, 2.3];
+const SEGS = [
+  { a: A,  b: TW, t0: 3.3,  t1: 5.8,  h: 2 },
+  { a: TW, b: D,  t0: 7.8,  t1: 9.5,  h: 1.5 },
+  { a: D,  b: B,  t0: 12.1, t1: 14.5, h: 3 },
+];
+const arcPt = (a, b, u, h) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u + Math.sin(Math.PI * u) * h];
+
+function drawPackets(){
+  for (const s of SEGS){
+    if (time >= s.t0 && time <= s.t1){
+      const u = easeInOut((time - s.t0) / (s.t1 - s.t0));
+      for (let i = 8; i >= 1; i--){            // 拖尾
+        const u2 = u - i * .03; if (u2 < 0) continue;
+        const q = P(...arcPt(s.a, s.b, u2, s.h));
+        ctx.fillStyle = `rgba(239,111,83,${.5 - i * .055})`;
+        ctx.beginPath(); ctx.arc(q[0], q[1], 6 - i * .55, 0, 7); ctx.fill();
+      }
+      const p = arcPt(s.a, s.b, u, s.h), q = P(...p);
+      ctx.fillStyle = 'rgba(239,111,83,.22)';
+      ctx.beginPath(); ctx.arc(q[0], q[1], S * .55, 0, 7); ctx.fill();
+      box(p[0] - .2, p[1] - .2, p[2] - .2, .4, .4, .4, ACC);
+    }
+    if (time > s.t1 && time < s.t1 + .7){       // 抵達波紋
+      const k = (time - s.t1) / .7;
+      ctx.save(); ctx.globalAlpha = 1 - k; ctx.strokeStyle = ACC; ctx.lineWidth = 2.5;
+      isoCircle(s.b[0], s.b[1], s.b[2] - .2, .3 + k * 1.4); ctx.stroke(); ctx.restore();
+    }
+  }
+  // 基地台訊號波
+  if (time > 5.6 && time < 8.2){
+    const fade = win(time, 5.6, 8.2, .3);
+    for (let i = 0; i < 3; i++){
+      const k = fract(time * .9 + i / 3);
+      ctx.save(); ctx.globalAlpha = (1 - k) * fade; ctx.strokeStyle = ACC; ctx.lineWidth = 2;
+      isoCircle(TW[0], TW[1], 3.9, .4 + k * 3); ctx.stroke(); ctx.restore();
+    }
+  }
+  // 雲端與伺服器之間的同步資料
+  if (time > 9.5 && time < 12){
+    const fade = win(time, 9.5, 12, .3);
+    const zc = 5.6 + Math.sin(time * 1.6) * .15;
+    for (let i = 0; i < 8; i++){
+      const k = fract(time * 1.3 + i / 8), up = i % 2 === 0;
+      const z = up ? 3.1 + k * (zc - 3.1) : zc - k * (zc - 3.1);
+      const x = 9.3 + (i % 4) * .5, y = 4.9;
+      const q = P(x, y, z);
+      ctx.globalAlpha = fade * Math.sin(k * Math.PI);
+      ctx.fillStyle = up ? '#06d6a0' : '#ffd166';
+      ctx.fillRect(q[0] - 3, q[1] - 3, 6, 6);
+      ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.strokeRect(q[0] - 3, q[1] - 3, 6, 6);
+      ctx.globalAlpha = 1;
+    }
+    const p = clamp((time - 9.7) / 2);
+    ctx.globalAlpha = fade;
+    box(8.6, 6.6, 3.0, 3.0, .35, .3, '#ffffff');
+    if (p > .01) box(8.6, 6.6, 3.0, 3.0 * p, .35, .3, '#06d6a0');
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ---------- 標註與對話泡泡 ---------- */
+function callout(p3, num, text, a, dir = 1){
+  if (a <= 0) return;
+  const [x, y] = P(...p3), e = easeOutBack(a);
+  const lx = x + dir * 48 * e, ly = y - 66 * e;
+  ctx.save(); ctx.globalAlpha = a;
+  ctx.strokeStyle = INK; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx, ly); ctx.stroke();
+  ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(x, y, 3.5, 0, 7); ctx.fill();
+  ctx.font = FONT;
+  const bw = ctx.measureText(text).width + 46, bh = 32;
+  const bx = dir > 0 ? lx : lx - bw, by = ly - bh / 2;
+  ctx.fillStyle = INK; rr(bx + 3, by + 3, bw, bh, 8); ctx.fill();
+  ctx.fillStyle = '#fff'; rr(bx, by, bw, bh, 8); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(bx + 17, by + bh / 2, 10, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 11px system-ui,sans-serif'; ctx.fillText(num, bx + 17, by + bh / 2 + .5);
+  ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.font = FONT; ctx.fillText(text, bx + 34, by + bh / 2 + 1);
+  ctx.restore();
+}
+function bubble(p3, text, a, fill){
+  if (a <= 0) return;
+  const [x, y] = P(...p3), s = easeOutBack(a);
+  ctx.save(); ctx.globalAlpha = a; ctx.translate(x - 30, y - 44); ctx.scale(s, s);
+  ctx.font = '800 15px system-ui,"Microsoft JhengHei",sans-serif';
+  const w = ctx.measureText(text).width + 24, h = 30;
+  ctx.fillStyle = fill; ctx.strokeStyle = INK; ctx.lineWidth = 1.8;
+  rr(-w, -h, w, h, 10); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-14, -1); ctx.lineTo(0, 12); ctx.lineTo(-4, -1); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillRect(-15, -3, 12, 4);
+  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, -w / 2, -h / 2 + 1);
+  ctx.restore();
+}
+function ring(cx, cy, a){
+  if (a <= 0) return;
+  const r = 1.4 + Math.sin(time * 4) * .08;
+  ctx.save(); ctx.globalAlpha = a;
+  isoCircle(cx, cy, 0, r); ctx.fillStyle = 'rgba(239,111,83,.14)'; ctx.fill();
+  ctx.setLineDash([6, 5]); ctx.lineDashOffset = -time * 25;
+  ctx.strokeStyle = ACC; ctx.lineWidth = 2; ctx.stroke();
+  ctx.restore();
+}
+
+/* ---------- 主繪製 ---------- */
+let time = 0;
+function render(){
+  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(43,45,66,.07)';
+  for (let x = 12; x < W; x += 26) for (let y = 12; y < H; y += 26) ctx.fillRect(x, y, 2, 2);
+
+  let L = life(0);
+  if (L.vis){ ctx.globalAlpha = L.a; ZOFF = -L.dz * .5; ground(); ZOFF = 0; ctx.globalAlpha = 1; }
+  roads(life(2.4).a);
+
+  ring(2.5, 6.5,  win(time, 3, 6));
+  ring(5.7, 3.2,  win(time, 6, 9.5));
+  ring(10, 5,     win(time, 9.5, 12));
+  ring(12.5, 7.5, win(time, 12, 17));
+
+  for (const o of OBJS){
+    const L = life(o.t0); if (!L.vis) continue;
+    if (o.float || L.dz > .05){
+      const sa = o.float ? .12 : .18 * (1 - clamp(L.dz / 4));
+      ctx.save(); ctx.globalAlpha = sa * L.a;
+      isoCircle(o.cx, o.cy, 0, o.r); ctx.fillStyle = INK; ctx.fill(); ctx.restore();
+    }
+    ctx.globalAlpha = L.a; ZOFF = L.dz;
+    o.draw();
+    ZOFF = 0; ctx.globalAlpha = 1;
+  }
+
+  drawPackets();
+
+  bubble([2.5, 6.55, 2.2], 'Hi!', win(time, 3.0, 4.8, .3), '#ffffff');
+  bubble([12.5, 7.35, 2.2], '✓ 收到 Hi!', win(time, 14.7, 17, .3), '#c8f5e6');
+
+  callout([2.5, 6.55, 2.3],  '02', '手機 A：發送',  win(time, 3.1, 6), 1);
+  callout([5.7, 3.2, 4.4],   '03', '基地台：中繼',  win(time, 6, 9.5), 1);
+  callout([10.6, 4.6, 6.6],  '04', '雲端資料中心',  win(time, 9.5, 12), 1);
+  callout([12.5, 7.35, 2.3], '05', '手機 B：接收',  win(time, 12.2, 17), -1);
+}
+
+/* ---------- 說明面板 ---------- */
+const STEPS = [
+  { t: 0,   n: '01', h: '建構場景',   p: '手機、基地台與資料中心，串起一條完整的通訊鏈路。' },
+  { t: 3,   n: '02', h: '發送訊息',   p: '手機 A 將文字打包成資料封包，透過無線電波送出。' },
+  { t: 6,   n: '03', h: '基地台中繼', p: '基地台接收訊號，經由骨幹網路轉送到雲端。' },
+  { t: 9.5, n: '04', h: '雲端處理',   p: '伺服器驗證、儲存訊息，並找出收件人的位置。' },
+  { t: 12,  n: '05', h: '送達對方',   p: '封包透過推播通道抵達手機 B，畫面亮起通知。' },
+];
+const $ = id => document.getElementById(id);
+const dots = [...$('dots').children];
+let curStep = -1;
+function updatePanel(){
+  let idx = 0; STEPS.forEach((s, i) => { if (time >= s.t) idx = i; });
+  if (idx !== curStep){
+    curStep = idx; const s = STEPS[idx];
+    $('num').textContent = s.n; $('h').textContent = s.h; $('p').textContent = s.p;
+    for (const el of [$('num'), $('txt')]){ el.classList.remove('anim'); void el.offsetWidth; el.classList.add('anim'); }
+    dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  }
+  $('bar').style.width = (time / T * 100).toFixed(2) + '%';
+}
+
+/* ---------- 迴圈與互動 ---------- */
+let last = performance.now(), paused = false;
+function togglePause(){ paused = !paused; $('panel').classList.toggle('paused', paused); }
+cv.addEventListener('click', togglePause);
+addEventListener('keydown', e => { if (e.code === 'Space'){ e.preventDefault(); togglePause(); } });
+
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!paused) time = (time + dt) % T;
+  render(); updatePanel();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

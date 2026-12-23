@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON TERMINAL // 霓虹終端</title>
+<style>
+  :root{
+    --cyan:#00f0ff;
+    --pink:#ff2bd6;
+    --green:#39ff88;
+    --yellow:#ffe66b;
+    --bg:#05010d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);overflow:hidden;
+    font-family:"Cascadia Code","Fira Code","JetBrains Mono",Consolas,"Microsoft JhengHei",monospace;}
+
+  /* 背景：數位雨 + 透視網格 */
+  #rain{position:fixed;inset:0;z-index:0}
+  .grid{
+    position:fixed;left:-50%;right:-50%;bottom:-10%;height:55%;z-index:1;
+    background:
+      linear-gradient(transparent 0 96%, rgba(255,43,214,.7) 96%) 0 0/100% 40px,
+      linear-gradient(90deg, transparent 0 97%, rgba(0,240,255,.55) 97%) 0 0/60px 100%;
+    transform:perspective(320px) rotateX(62deg);
+    transform-origin:top;
+    animation:gridMove 1.2s linear infinite;
+    mask-image:linear-gradient(to bottom, transparent, #000 40%);
+    -webkit-mask-image:linear-gradient(to bottom, transparent, #000 40%);
+  }
+  @keyframes gridMove{to{background-position:0 40px,0 0}}
+  .sun{
+    position:fixed;left:50%;bottom:42%;width:340px;height:340px;z-index:0;
+    transform:translateX(-50%);border-radius:50%;
+    background:linear-gradient(var(--yellow),var(--pink) 70%);
+    filter:blur(1px);opacity:.35;
+    mask-image:repeating-linear-gradient(transparent 0 58%, #000 58% 100%);
+    box-shadow:0 0 120px var(--pink);
+  }
+
+  /* 終端視窗 */
+  .wrap{position:relative;z-index:5;height:100%;display:grid;place-items:center;padding:20px}
+  .term{
+    width:min(880px,96vw);height:min(560px,82vh);
+    background:rgba(8,2,22,.82);
+    border:1.5px solid var(--cyan);
+    border-radius:10px;
+    box-shadow:
+      0 0 8px var(--cyan),
+      0 0 30px rgba(0,240,255,.45),
+      inset 0 0 40px rgba(0,240,255,.12),
+      0 0 90px rgba(255,43,214,.25);
+    display:flex;flex-direction:column;overflow:hidden;
+    animation:flicker 6s infinite, boot .9s cubic-bezier(.2,1.4,.4,1) both;
+    backdrop-filter:blur(3px);
+  }
+  @keyframes boot{
+    0%{transform:scale(1,.004);filter:brightness(4)}
+    50%{transform:scale(1,.004)}
+    100%{transform:scale(1,1);filter:brightness(1)}
+  }
+  @keyframes flicker{
+    0%,19%,21%,62%,64%,100%{opacity:1}
+    20%{opacity:.82} 63%{opacity:.9}
+  }
+  .bar{
+    display:flex;align-items:center;gap:8px;padding:10px 14px;
+    border-bottom:1px solid rgba(0,240,255,.4);
+    background:linear-gradient(90deg,rgba(255,43,214,.15),rgba(0,240,255,.12));
+  }
+  .dot{width:12px;height:12px;border-radius:50%}
+  .dot:nth-child(1){background:var(--pink);box-shadow:0 0 8px var(--pink)}
+  .dot:nth-child(2){background:var(--yellow);box-shadow:0 0 8px var(--yellow)}
+  .dot:nth-child(3){background:var(--green);box-shadow:0 0 8px var(--green)}
+  .title{
+    margin-left:auto;margin-right:auto;color:var(--pink);font-size:13px;letter-spacing:3px;
+    text-shadow:0 0 6px var(--pink),0 0 14px var(--pink);
+  }
+  .clock{color:var(--cyan);font-size:12px;text-shadow:0 0 6px var(--cyan)}
+
+  .screen{
+    flex:1;padding:16px 20px;overflow:hidden;position:relative;
+    color:var(--cyan);font-size:15px;line-height:1.55;
+    text-shadow:0 0 4px currentColor,0 0 12px currentColor,1px 0 rgba(255,43,214,.5),-1px 0 rgba(0,240,255,.5);
+  }
+  .line{white-space:pre-wrap;word-break:break-all;min-height:1.55em}
+  .prompt{color:var(--pink)}
+  .path{color:var(--yellow)}
+  .ok{color:var(--green)}
+  .warn{color:var(--yellow)}
+  .err{color:#ff4d6d}
+  .dim{color:#7a6fa8;text-shadow:0 0 4px #5b4f8a}
+  .ascii{color:var(--pink);font-size:12px;line-height:1.15;text-shadow:0 0 6px var(--pink),0 0 20px var(--pink)}
+  .ascii.alt{color:var(--cyan);text-shadow:0 0 6px var(--cyan),0 0 20px var(--cyan)}
+
+  .cursor{
+    display:inline-block;width:.6em;height:1.1em;vertical-align:-3px;margin-left:2px;
+    background:var(--cyan);box-shadow:0 0 8px var(--cyan),0 0 18px var(--cyan);
+    animation:blink 1s steps(1) infinite;
+  }
+  @keyframes blink{50%{opacity:0}}
+
+  .glitch{animation:glitch .35s steps(2) 2}
+  @keyframes glitch{
+    0%{transform:translate(0)} 25%{transform:translate(-3px,1px);filter:hue-rotate(90deg)}
+    50%{transform:translate(3px,-1px)} 75%{transform:translate(-1px,2px);filter:hue-rotate(-90deg)}
+    100%{transform:translate(0)}
+  }
+
+  /* CRT 覆蓋層 */
+  .scan{
+    position:fixed;inset:0;z-index:20;pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.28) 2px 3px);
+  }
+  .scan::after{
+    content:"";position:absolute;left:0;right:0;height:120px;
+    background:linear-gradient(transparent,rgba(0,240,255,.07),transparent);
+    animation:roll 7s linear infinite;
+  }
+  @keyframes roll{from{top:-120px}to{top:100%}}
+  .vignette{
+    position:fixed;inset:0;z-index:21;pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.75) 100%);
+  }
+</style>
+</head>
+<body>
+  <canvas id="rain"></canvas>
+  <div class="sun"></div>
+  <div class="grid"></div>
+
+  <div class="wrap">
+    <div class="term" id="term">
+      <div class="bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="title">NEON://TERMINAL — tty0</span>
+        <span class="clock" id="clock">00:00:00</span>
+      </div>
+      <div class="screen" id="screen"></div>
+    </div>
+  </div>
+
+  <div class="scan"></div>
+  <div class="vignette"></div>
+
+<script>
+/* ========== 背景數位雨 ========== */
+const cv = document.getElementById('rain'), ctx = cv.getContext('2d');
+const glyphs = 'アイウエオカキクケコサシスセソ0123456789ABCDEF<>/{}[]#$%&霓虹終端'.split('');
+let cols, drops, fs = 16;
+function resize(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  cols = Math.ceil(cv.width / fs);
+  drops = Array.from({length:cols}, () => Math.random() * -50);
+}
+resize(); addEventListener('resize', resize);
+function rain(){
+  ctx.fillStyle = 'rgba(5,1,13,0.12)';
+  ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.font = fs + 'px monospace';
+  for(let i=0;i<cols;i++){
+    const ch = glyphs[(Math.random()*glyphs.length)|0];
+    const y = drops[i]*fs;
+    ctx.fillStyle = i % 3 === 0 ? 'rgba(255,43,214,.55)' : 'rgba(0,240,255,.45)';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 8;
+    ctx.fillText(ch, i*fs, y);
+    if(y > cv.height && Math.random() > .975) drops[i] = 0;
+    drops[i] += .55;
+  }
+  ctx.shadowBlur = 0;
+  requestAnimationFrame(rain);
+}
+rain();
+
+/* ========== 時鐘 ========== */
+const clock = document.getElementById('clock');
+setInterval(()=>{ clock.textContent = new Date().toLocaleTimeString('zh-TW',{hour12:false}); },1000);
+
+/* ========== 終端腳本 ========== */
+const screen = document.getElementById('screen');
+const term = document.getElementById('term');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const LOGO = String.raw`
+ ███╗   ██╗███████╗ ██████╗ ███╗   ██╗
+ ████╗  ██║██╔════╝██╔═══██╗████╗  ██║
+ ██╔██╗ ██║█████╗  ██║   ██║██╔██╗ ██║
+ ██║╚██╗██║██╔══╝  ██║   ██║██║╚██╗██║
+ ██║ ╚████║███████╗╚██████╔╝██║ ╚████║
+ ╚═╝  ╚═══╝╚══════╝ ╚═════╝ ╚═╝  ╚═══╝`;
+
+function newLine(cls=''){
+  const d = document.createElement('div');
+  d.className = 'line ' + cls;
+  screen.appendChild(d);
+  // 自動捲動：超出高度就移除最上方
+  while(screen.scrollHeight > screen.clientHeight && screen.children.length > 1){
+    screen.removeChild(screen.firstChild);
+  }
+  return d;
+}
+function cursorTo(el){
+  document.querySelectorAll('.cursor').forEach(c=>c.remove());
+  const c = document.createElement('span'); c.className = 'cursor';
+  el.appendChild(c);
+}
+function promptHTML(){
+  return '<span class="prompt">neo@neon</span><span class="dim">:</span><span class="path">~/grid</span><span class="dim">$</span> ';
+}
+
+async function typeCmd(text){
+  const l = newLine();
+  l.innerHTML = promptHTML();
+  const span = document.createElement('span');
+  l.appendChild(span);
+  cursorTo(l);
+  await sleep(500);
+  for(const ch of text){
+    span.textContent += ch;
+    l.appendChild(l.querySelector('.cursor'));
+    await sleep(35 + Math.random()*70);
+  }
+  await sleep(300);
+}
+async function out(html, cls='', delay=90){
+  const l = newLine(cls);
+  l.innerHTML = html;
+  cursorTo(l);
+  await sleep(delay);
+}
+async function progress(label, color='ok'){
+  const l = newLine();
+  const W = 28;
+  for(let p=0;p<=100;p+=Math.ceil(Math.random()*7)){
+    if(p>100) p=100;
+    const f = Math.round(p/100*W);
+    l.innerHTML = `${label} <span class="${color}">[${'█'.repeat(f)}${'░'.repeat(W-f)}]</span> ${String(p).padStart(3)}%`;
+    await sleep(40);
+  }
+  l.innerHTML = `${label} <span class="${color}">[${'█'.repeat(W)}]</span> 100%  <span class="ok">✔</span>`;
+  await sleep(200);
+}
+async function ascii(art, alt=false){
+  for(const row of art.split('\n').filter(Boolean)){
+    await out(row.replace(/</g,'&lt;'), 'ascii' + (alt?' alt':''), 60);
+  }
+}
+async function hexDump(n=6){
+  for(let i=0;i<n;i++){
+    const addr = (0x7f00a0 + i*16).toString(16).toUpperCase();
+    const bytes = Array.from({length:12},()=>((Math.random()*256)|0).toString(16).padStart(2,'0').toUpperCase()).join(' ');
+    await out(`<span class="dim">0x${addr}</span>  ${bytes}`, '', 55);
+  }
+}
+function glitch(){
+  term.classList.remove('glitch'); void term.offsetWidth; term.classList.add('glitch');
+}
+
+async function run(){
+  while(true){
+    screen.innerHTML = '';
+    await out('<span class="dim">NEON-BIOS v8.0.84 (c) 2084 Synthwave Systems</span>', '', 200);
+    await out('<span class="dim">記憶體檢測 ...</span> <span class="ok">65536K OK</span>', '', 250);
+    await out('<span class="dim">載入核心 neon-kernel 6.66</span> <span class="ok">[ OK ]</span>', '', 250);
+    await out('', '', 200);
+    await ascii(LOGO);
+    await out('<span class="warn">      ⟡  T E R M I N A L  ⟡   歡迎回到網格</span>', '', 600);
+    await out('');
+
+    await typeCmd('connect --node tokyo-7 --secure');
+    await out('<span class="dim">» 正在握手 TLS-Q 量子通道...</span>', '', 300);
+    await progress('ENCRYPT ', 'ok');
+    await out('<span class="ok">✔ 連線成功</span>  節點延遲 <span class="warn">3ms</span>', '', 400);
+    await out('');
+
+    await typeCmd('scan --deep /grid/sector-13');
+    await hexDump(6);
+    await out('<span class="warn">⚠ 偵測到異常訊號：0xDEADBEEF</span>', '', 300);
+    glitch();
+    await out('<span class="err">✖ ICE 防火牆觸發！啟動反制程序...</span>', '', 500);
+    await progress('BYPASS  ', 'warn');
+    await out('<span class="ok">✔ 防火牆已繞過</span>', '', 500);
+    await out('');
+
+    await typeCmd('status');
+    await out(`  CPU   <span class="ok">▮▮▮▮▮▮▮▯▯▯</span> 72%`, '', 120);
+    await out(`  MEM   <span class="warn">▮▮▮▮▮▯▯▯▯▯</span> 51%`, '', 120);
+    await out(`  NEON  <span class="prompt">▮▮▮▮▮▮▮▮▮▮</span> 100%  ✦ MAX GLOW`, '', 120);
+    await out(`  TEMP  <span class="ok">38°C</span>  ·  UPTIME <span class="ok">∞</span>`, '', 600);
+    await out('');
+
+    await typeCmd('echo "Wake up, Neo..."');
+    await out('<span class="ok">Wake up, Neo...</span>', '', 900);
+    await out('<span class="ok">The Grid has you.</span>', '', 1400);
+    await out('');
+
+    await typeCmd('reboot');
+    glitch();
+    await out('<span class="err">系統重新啟動中...</span>', '', 1200);
+    // 關機動畫
+    term.style.transition = 'transform .35s ease-in, filter .35s';
+    term.style.transform = 'scale(1,.004)'; term.style.filter = 'brightness(4)';
+    await sleep(500);
+    term.style.transform = 'scale(0,.004)';
+    await sleep(500);
+    screen.innerHTML = '';
+    term.style.transform = ''; term.style.filter = '';
+    await sleep(500);
+  }
+}
+run();
+</script>
+</body>
+</html>

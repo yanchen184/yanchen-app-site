@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Blueprint</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3;
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const MONO = '"Courier New", Courier, monospace';
+
+  // ---------- geometry (static, deterministic) ----------
+  const strokes = [
+    // ground
+    [[60,760],[480,760]],
+    // walls
+    [[120,760],[120,520],[420,520],[420,760]],
+    // roof
+    [[100,520],[270,360],[440,520]],
+    // chimney
+    [[350,449],[350,400],[385,400],[385,482]],
+    // door
+    [[240,760],[240,660],[300,660],[300,760]],
+    // door knob (tiny)
+    [[288,712],[291,712]],
+    // left window
+    [[150,580],[210,580],[210,630],[150,630],[150,580]],
+    [[180,580],[180,630]],
+    [[150,605],[210,605]],
+    // right window
+    [[330,580],[390,580],[390,630],[330,630],[330,580]],
+    [[360,580],[360,630]],
+    [[330,605],[390,605]],
+    // attic vent
+    [[270,430],[290,450],[270,470],[250,450],[270,430]]
+  ];
+  const segInfo = strokes.map(pts=>{
+    let L=0; const ls=[];
+    for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);ls.push(d);L+=d;}
+    return {pts,ls,L};
+  });
+  const totalLen = segInfo.reduce((a,s)=>a+s.L,0);
+
+  // dimensions: a,b endpoints of dimension line; e1,e2 extension origins; label
+  const dims = [
+    {a:[120,815],b:[420,815],e1:[120,768],e2:[420,768],label:'9000',side:'h'},
+    {a:[70,520],b:[70,760],e1:[112,520],e2:[112,760],label:'3600',side:'v'},
+    {a:[475,360],b:[475,520],e1:[278,360],e2:[446,520],label:'2400',side:'v'},
+    {a:[240,645],b:[300,645],e1:[240,655],e2:[300,655],label:'900',side:'h',small:true},
+    {a:[150,565],b:[210,565],e1:[150,575],e2:[210,575],label:'1200',side:'h',small:true}
+  ];
+
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+
+  function drawPartial(s, len){
+    if(len<=0) return null;
+    ctx.beginPath();
+    ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+    let rem=len, tip=s.pts[0];
+    for(let i=1;i<s.pts.length;i++){
+      const d=s.ls[i-1], p0=s.pts[i-1], p1=s.pts[i];
+      if(rem>=d){ctx.lineTo(p1[0],p1[1]); rem-=d; tip=p1;}
+      else{const f=rem/d; tip=[p0[0]+(p1[0]-p0[0])*f,p0[1]+(p1[1]-p0[1])*f]; ctx.lineTo(tip[0],tip[1]); rem=0; break;}
+    }
+    ctx.stroke();
+    return tip;
+  }
+
+  function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+
+  function arrow(x,y,ang,sz){
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    ctx.lineTo(x-Math.cos(ang-0.35)*sz, y-Math.sin(ang-0.35)*sz);
+    ctx.lineTo(x-Math.cos(ang+0.35)*sz, y-Math.sin(ang+0.35)*sz);
+    ctx.closePath(); ctx.fill();
+  }
+
+  function typed(str,p){return str.slice(0,Math.floor(str.length*clamp(p,0,1)+1e-6));}
+
+  function drawGrid(){
+    ctx.fillStyle='#0b3d91'; ctx.fillRect(0,0,W,H);
+    // vignette
+    const g=ctx.createRadialGradient(W/2,H/2,100,W/2,H/2,620);
+    g.addColorStop(0,'rgba(30,90,180,0.35)'); g.addColorStop(1,'rgba(0,10,40,0.45)');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.lineWidth=1;
+    for(let x=0;x<=W;x+=10){
+      ctx.strokeStyle = (x%50===0)?'rgba(170,205,255,0.28)':'rgba(170,205,255,0.10)';
+      line(x+0.5,0,x+0.5,H);
+    }
+    for(let y=0;y<=H;y+=10){
+      ctx.strokeStyle = (y%50===0)?'rgba(170,205,255,0.28)':'rgba(170,205,255,0.10)';
+      line(0,y+0.5,W,y+0.5);
+    }
+    // border frame
+    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=2;
+    ctx.strokeRect(20,20,W-40,H-40);
+    ctx.lineWidth=1; ctx.strokeRect(26,26,W-52,H-52);
+  }
+
+  function renderAt(t){
+    t = ((t % DUR) + DUR) % DUR;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.globalAlpha=1;
+    drawGrid();
+
+    const fade = 1 - seg(t, 2.78, 2.98);
+    ctx.globalAlpha = fade;
+    ctx.lineCap='round'; ctx.lineJoin='round';
+
+    // header text
+    ctx.fillStyle='#ffffff';
+    ctx.font='bold 22px '+MONO; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+    ctx.fillText(typed('SOUTH ELEVATION', seg(t,0.0,0.5)), 48, 80);
+    ctx.font='13px '+MONO; ctx.fillStyle='rgba(220,235,255,0.9)';
+    ctx.fillText(typed('DWG NO. A-201  /  REV B', seg(t,0.25,0.7)), 48, 104);
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=1;
+    const hl = ease(seg(t,0.1,0.6));
+    if(hl>0) line(48,116,48+444*hl,116);
+
+    // house strokes
+    const drawP = ease(seg(t,0.15,1.65));
+    let drawn = drawP*totalLen, tip=null;
+    ctx.strokeStyle='#ffffff';
+    for(let i=0;i<segInfo.length;i++){
+      const s=segInfo[i];
+      ctx.lineWidth = (i<=2)?2:1.5;
+      const L=Math.min(s.L,drawn);
+      const tp=drawPartial(s,L);
+      if(tp && drawn<s.L) tip=tp;
+      drawn-=s.L; if(drawn<=0) break;
+    }
+    // pen tip
+    if(tip && drawP<1){
+      ctx.fillStyle='rgba(255,255,255,0.95)';
+      ctx.beginPath(); ctx.arc(tip[0],tip[1],3,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.4)'; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.arc(tip[0],tip[1],8,0,Math.PI*2); ctx.stroke();
+      // crosshair guides
+      ctx.strokeStyle='rgba(255,255,255,0.18)';
+      line(tip[0],30,tip[0],H-30); line(30,tip[1],W-30,tip[1]);
+    }
+
+    // hatching on ground (appears after drawing)
+    const hp = seg(t,1.5,1.8);
+    if(hp>0){
+      ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=1;
+      const n=Math.floor(28*hp);
+      for(let k=0;k<n;k++){const x=64+k*15; line(x,772,x+10,762);}
+    }
+
+    // dimensions
+    for(let i=0;i<dims.length;i++){
+      const d=dims[i];
+      const st=1.6+i*0.15;
+      const pe=seg(t,st,st+0.15);        // extension lines
+      const pl=ease(seg(t,st+0.08,st+0.33)); // dimension line
+      const pa=seg(t,st+0.3,st+0.36);    // arrowheads
+      const pt=seg(t,st+0.3,st+0.5);     // text
+      if(pe<=0) continue;
+      ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=1;
+      // extension lines from e -> slightly past dim line
+      const ext=(e,p)=>{
+        let ex,ey;
+        if(d.side==='h'){ex=p[0];ey=p[1]+(p[1]>e[1]?6:-6);}
+        else{ex=p[0]+(p[0]>e[0]?6:-6);ey=p[1];}
+        line(e[0],e[1],e[0]+(ex-e[0])*pe,e[1]+(ey-e[1])*pe);
+      };
+      ext(d.e1,d.a); ext(d.e2,d.b);
+      if(pl>0){
+        const mx=(d.a[0]+d.b[0])/2,my=(d.a[1]+d.b[1])/2;
+        ctx.strokeStyle='#ffffff'; ctx.lineWidth=1;
+        line(mx+(d.a[0]-mx)*pl,my+(d.a[1]-my)*pl,mx+(d.b[0]-mx)*pl,my+(d.b[1]-my)*pl);
+      }
+      if(pa>0){
+        ctx.fillStyle='rgba(255,255,255,'+pa+')';
+        const ang=Math.atan2(d.b[1]-d.a[1],d.b[0]-d.a[0]);
+        const sz=d.small?6:9;
+        arrow(d.a[0],d.a[1],ang+Math.PI,sz);
+        arrow(d.b[0],d.b[1],ang,sz);
+        // tick marks
+        ctx.strokeStyle='rgba(255,255,255,'+pa+')';
+      }
+      if(pt>0){
+        const mx=(d.a[0]+d.b[0])/2,my=(d.a[1]+d.b[1])/2;
+        const txt=typed(d.label,pt);
+        ctx.font=(d.small?'11px ':'14px ')+MONO;
+        ctx.fillStyle='#ffffff';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        if(d.side==='h'){
+          const w=ctx.measureText(d.label).width+8;
+          ctx.save(); ctx.globalAlpha=fade;
+          ctx.fillStyle='#0d4199'; ctx.fillRect(mx-w/2,my-8,w,16);
+          ctx.restore(); ctx.globalAlpha=fade; ctx.fillStyle='#ffffff';
+          ctx.fillText(txt,mx,my);
+        } else {
+          ctx.save(); ctx.translate(mx,my); ctx.rotate(-Math.PI/2);
+          const w=ctx.measureText(d.label).width+8;
+          ctx.fillStyle='#0d4199'; ctx.fillRect(-w/2,-8,w,16);
+          ctx.fillStyle='#ffffff'; ctx.fillText(txt,0,0);
+          ctx.restore();
+        }
+      }
+    }
+
+    // annotations with leaders
+    const ann = [
+      {p:[367,420],q:[440,300],txt:'CHIMNEY',s:2.2},
+      {p:[270,710],q:[180,700],txt:'DOOR D1',s:2.3,left:true},
+      {p:[200,540],q:[120,440],txt:'ROOF 40\u00B0',s:2.4,left:true}
+    ];
+    for(const a of ann){
+      const p=ease(seg(t,a.s,a.s+0.15));
+      if(p<=0) continue;
+      ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=1;
+      const ex=a.p[0]+(a.q[0]-a.p[0])*p, ey=a.p[1]+(a.q[1]-a.p[1])*p;
+      line(a.p[0],a.p[1],ex,ey);
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.arc(a.p[0],a.p[1],2,0,Math.PI*2); ctx.fill();
+      const tp=seg(t,a.s+0.12,a.s+0.3);
+      if(tp>0){
+        const dir=a.left?-1:1;
+        line(a.q[0],a.q[1],a.q[0]+dir*60*tp,a.q[1]);
+        ctx.font='11px '+MONO; ctx.textBaseline='bottom';
+        ctx.textAlign=a.left?'right':'left';
+        ctx.fillText(typed(a.txt,tp),a.q[0]+dir*2,a.q[1]-3);
+      }
+    }
+
+    // title block
+    const tb = seg(t,1.9,2.2);
+    if(tb>0){
+      ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=1;
+      const x=290,y=850,w=222,h=82;
+      const pw=ease(tb);
+      line(x,y,x+w*pw,y); line(x,y+h,x+w*pw,y+h);
+      line(x,y,x,y+h*pw); line(x+w,y,x+w,y+h*pw);
+      line(x,y+28,x+w*pw,y+28); line(x,y+55,x+w*pw,y+55);
+      ctx.fillStyle='#ffffff'; ctx.font='11px '+MONO;
+      ctx.textAlign='left'; ctx.textBaseline='middle';
+      ctx.fillText(typed('PROJECT: HOUSE A-01',seg(t,2.05,2.4)),x+8,y+14);
+      ctx.fillText(typed('SCALE 1:100   UNIT mm',seg(t,2.15,2.5)),x+8,y+41);
+      ctx.fillText(typed('DRAWN: BC   2026-12-24',seg(t,2.25,2.6)),x+8,y+68);
+    }
+    // left note
+    ctx.fillStyle='rgba(220,235,255,0.85)'; ctx.font='11px '+MONO;
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.fillText(typed('NOTE: ALL DIMS TO',seg(t,2.3,2.55)),48,872);
+    ctx.fillText(typed('FINISHED SURFACE.',seg(t,2.4,2.65)),48,890);
+    ctx.fillText(typed('DO NOT SCALE.',seg(t,2.5,2.7)),48,908);
+
+    ctx.globalAlpha=1;
+  }
+
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  if(!/[?&]capture=1/.test(location.search)){
+    let start=null;
+    const loop=(ts)=>{
+      if(start===null) start=ts;
+      renderAt(((ts-start)/1000)%DUR);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

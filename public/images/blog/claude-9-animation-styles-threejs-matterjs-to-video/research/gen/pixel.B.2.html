@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel Walk</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #000; }
+  body { display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; }
+  #stage { width: 540px; height: 960px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="540" height="960"></canvas>
+<script>
+(function () {
+  "use strict";
+
+  // ---------- constants ----------
+  const W = 90, H = 160, SCALE = 6, LOOP = 3, FPS = 8;
+  const STEPS = LOOP * FPS; // 24 discrete frames per loop
+
+  // 12-colour palette
+  const PAL = [
+    "#1a1c2c", // 0 dark
+    "#5d275d", // 1 purple
+    "#b13e53", // 2 red
+    "#ef7d57", // 3 orange
+    "#ffcd75", // 4 yellow / sand
+    "#a7f070", // 5 light green
+    "#38b764", // 6 green
+    "#257179", // 7 teal
+    "#29366f", // 8 navy
+    "#3b5dc9", // 9 blue
+    "#41a6f6", // 10 sky
+    "#f4f4f4"  // 11 white
+  ];
+
+  // ---------- canvases ----------
+  const stage = document.getElementById("stage");
+  const sctx = stage.getContext("2d");
+  sctx.imageSmoothingEnabled = false;
+
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const ctx = off.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // ---------- helpers ----------
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function px(x, y, c) {
+    ctx.fillStyle = PAL[c];
+    ctx.fillRect(x | 0, y | 0, 1, 1);
+  }
+  function rect(x, y, w, h, c) {
+    ctx.fillStyle = PAL[c];
+    ctx.fillRect(x | 0, y | 0, w | 0, h | 0);
+  }
+  function sprite(rows, x, y) {
+    for (let j = 0; j < rows.length; j++) {
+      const r = rows[j];
+      for (let i = 0; i < r.length; i++) {
+        const ch = r[i];
+        if (ch === ".") continue;
+        px(x + i, y + j, parseInt(ch, 36));
+      }
+    }
+  }
+
+  // ---------- sprites ----------
+  const HERO = [
+    [ // 0 stride (back arm forward)
+      "..000..",
+      ".00000.",
+      ".00333.",
+      ".00303.",
+      "..333..",
+      ".2222..",
+      "32222..",
+      "..2223.",
+      "..888..",
+      ".88.88.",
+      ".8...8.",
+      "00...00"
+    ],
+    [ // 1 passing
+      "..000..",
+      ".00000.",
+      ".00333.",
+      ".00303.",
+      "..333..",
+      ".2222..",
+      ".2232..",
+      ".2232..",
+      "..888..",
+      "..88...",
+      "..88...",
+      "..000.."
+    ],
+    [ // 2 stride (other arm)
+      "..000..",
+      ".00000.",
+      ".00333.",
+      ".00303.",
+      "..333..",
+      ".2222..",
+      ".22223.",
+      "32222..",
+      "..888..",
+      ".88.88.",
+      ".8...8.",
+      "00...00"
+    ],
+    [ // 3 passing (other leg)
+      "..000..",
+      ".00000.",
+      ".00333.",
+      ".00303.",
+      "..333..",
+      ".2222..",
+      ".2322..",
+      ".2322..",
+      "..888..",
+      "...88..",
+      "...88..",
+      "..000.."
+    ]
+  ];
+
+  const TREE = [
+    "..7..",
+    ".777.",
+    ".767.",
+    "77777",
+    "76777",
+    "..1..",
+    "..1.."
+  ];
+
+  const CLOUD_A = [
+    "...bbb.....",
+    ".bbbbbbb...",
+    "bbbbbbbbbb.",
+    ".aaaaaaaaa."
+  ];
+  const CLOUD_B = [
+    "..bbb..",
+    "bbbbbbb",
+    ".aaaaa."
+  ];
+
+  const BIRD = [
+    ["0...0", ".0.0.", "..0.."],
+    [".....", "00.00", "..0.."]
+  ];
+
+  // ---------- state (rebuilt deterministically) ----------
+  let state = null;
+  function build() {
+    const rnd = mulberry32(20241224);
+    const s = { field: [], path: [], low: [] };
+    // upper field flowers (y 113..118)
+    for (let i = 0; i < 14; i++) {
+      s.field.push({
+        x: Math.floor(rnd() * 90),
+        y: 113 + Math.floor(rnd() * 6),
+        c: [11, 4, 2, 6][Math.floor(rnd() * 4)]
+      });
+    }
+    // path pebbles (y 122..127)
+    for (let i = 0; i < 12; i++) {
+      s.path.push({
+        x: Math.floor(rnd() * 90),
+        y: 122 + Math.floor(rnd() * 5),
+        c: rnd() < 0.6 ? 3 : 11
+      });
+    }
+    // lower field tufts and flowers
+    for (let i = 0; i < 40; i++) {
+      const tuft = rnd() < 0.6;
+      s.low.push({
+        x: Math.floor(rnd() * 90),
+        y: 131 + Math.floor(rnd() * 27),
+        tuft: tuft,
+        c: tuft ? 7 : [11, 4, 2, 1][Math.floor(rnd() * 4)]
+      });
+    }
+    return s;
+  }
+  state = build();
+
+  // ---------- layers ----------
+  function drawSky(step) {
+    for (let y = 0; y < 112; y++) {
+      for (let x = 0; x < W; x++) {
+        let c;
+        if (y < 26) c = 9;
+        else if (y < 30) c = ((x + y) & 1) ? 9 : 10;
+        else if (y < 74) c = 10;
+        else if (y < 80) c = ((x + y) & 1) && (y > 76 || (x & 3) === 0) ? 11 : 10;
+        else c = ((x + y) % 4 === 0) ? 10 : 11;
+        if (c !== 10) px(x, y, c); else if (x === 0) rect(0, y, W, 1, 10);
+      }
+    }
+    // re-fill pure sky rows quickly (above loop paints sky row base on x=0 first)
+    // sun
+    const sx = 68, sy = 20, r = 6;
+    for (let y = -r - 1; y <= r + 1; y++) {
+      for (let x = -r - 1; x <= r + 1; x++) {
+        const d = x * x + y * y;
+        if (d <= r * r - 3) px(sx + x, sy + y, 4);
+        else if (d <= (r + 1) * (r + 1) - 2) px(sx + x, sy + y, 3);
+      }
+    }
+    // sun sparkle (blinks every 4 steps)
+    if ((step >> 2) & 1) {
+      px(sx, sy - r - 3, 4); px(sx, sy + r + 3, 4);
+      px(sx - r - 3, sy, 4); px(sx + r + 3, sy, 4);
+    } else {
+      px(sx - 6, sy - 6, 4); px(sx + 6, sy - 6, 4);
+      px(sx - 6, sy + 6, 4); px(sx + 6, sy + 6, 4);
+    }
+  }
+
+  function drawClouds(step) {
+    const P = 45;
+    const o = Math.round(step * P / STEPS);
+    for (let k = -1; k <= 2; k++) {
+      sprite(CLOUD_A, 4 + k * P - o, 38, 11);
+      sprite(CLOUD_B, 28 + k * P - o, 54, 11);
+    }
+  }
+
+  function drawBirds(step) {
+    const span = 110;
+    const bx = 100 - Math.round(step * span / STEPS);
+    const f = step & 1;
+    sprite(BIRD[f], bx, 30);
+    sprite(BIRD[1 - f], bx + 7, 34 + f);
+  }
+
+  function drawMountains(step) {
+    const P = 45;
+    const o = Math.round(step * P / STEPS);
+    const peaks = [{ p: 11, h: 34 }, { p: 32, h: 25 }];
+    for (let x = 0; x < W; x++) {
+      const u = mod(x + o, P);
+      let best = -1, bd = 0, bp = null;
+      for (const pk of peaks) {
+        let d = u - pk.p;
+        if (d > P / 2) d -= P;
+        if (d < -P / 2) d += P;
+        const hh = pk.h - Math.abs(d) * 1.25;
+        if (hh > best) { best = hh; bd = d; bp = pk; }
+      }
+      const top = Math.round(100 - best);
+      for (let y = top; y < 104; y++) {
+        let c = bd > 0 ? 8 : 9;
+        if (y < top + 1 + Math.max(0, Math.round(best - (bp.h - 7)))) {
+          if (best > bp.h - 7) c = bd > 0 ? 10 : 11;
+        }
+        px(x, y, c);
+      }
+    }
+  }
+
+  function hillTop(u) {
+    const P = 60;
+    return Math.round(104 - 3 * Math.sin(2 * Math.PI * u / P) - 2 * Math.sin(4 * Math.PI * u / P + 1));
+  }
+
+  function drawHills(step) {
+    const P = 60;
+    const o = Math.round(step * P / STEPS);
+    for (let x = 0; x < W; x++) {
+      const u = mod(x + o, P);
+      const top = hillTop(u);
+      rect(x, top, 1, 112 - top, 6);
+      px(x, top, 5);
+    }
+    const trees = [8, 27, 46];
+    for (let k = -1; k <= 2; k++) {
+      for (const tp of trees) {
+        const tx = tp + k * P - o;
+        if (tx < -6 || tx > W + 1) continue;
+        const base = hillTop(mod(tp + 2, P));
+        sprite(TREE, tx, base - 6);
+      }
+    }
+  }
+
+  function drawGround(step) {
+    const P = 90;
+    const o = Math.round(step * P / STEPS);
+    // upper field
+    rect(0, 112, W, 8, 5);
+    for (let x = 0; x < W; x++) if (mod(x + o, 3) === 0) px(x, 112, 6);
+    for (const f of state.field) {
+      const sx = mod(f.x - o, P);
+      px(sx, f.y, f.c);
+      px(sx, f.y + 1, 6);
+    }
+    // path
+    rect(0, 120, W, 9, 4);
+    rect(0, 120, W, 1, 3);
+    rect(0, 128, W, 1, 3);
+    for (let x = 0; x < W; x++) if (mod(x + o, 7) === 0) px(x, 121, 3);
+    for (const p of state.path) {
+      const sx = mod(p.x - o, P);
+      px(sx, p.y, p.c);
+      if (p.c === 3) px(mod(sx + 1, P), p.y, 3);
+    }
+    // lower field
+    rect(0, 129, W, 31, 6);
+    for (let y = 150; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (((mod(x + o, 2)) + y) % 2 === 0 && (y > 154 || (mod(x + o, 4) === 0))) px(x, y, 7);
+      }
+    }
+    for (let x = 0; x < W; x++) if (mod(x + o, 4) < 2) px(x, 129, 5);
+    for (const l of state.low) {
+      const sx = mod(l.x - o, P);
+      for (const xx of [sx, sx - P]) {
+        if (l.tuft) {
+          px(xx, l.y, 7); px(xx + 1, l.y - 1, 7); px(xx + 2, l.y, 7);
+        } else {
+          px(xx, l.y, l.c); px(xx, l.y + 1, 5);
+        }
+      }
+    }
+  }
+
+  function drawHero(step) {
+    const f = step % 4;
+    const bob = (f === 1 || f === 3) ? -1 : 0;
+    const hx = 38, feet = 126;
+    // shadow
+    rect(hx, feet + 1, 7, 1, 3);
+    // dust puffs on stride
+    if (f === 0 || f === 2) {
+      px(hx - 1, feet, 11);
+    } else {
+      px(hx - 3, feet - 1, 11);
+      px(hx - 2, feet, 4);
+    }
+    sprite(HERO[f], hx, feet - 11 + bob);
+  }
+
+  // ---------- public render ----------
+  function renderAt(t) {
+    t = Number(t) || 0;
+    let tt = mod(t, LOOP);
+    let step = Math.floor(tt * FPS + 1e-6) % STEPS;
+
+    ctx.clearRect(0, 0, W, H);
+    drawSky(step);
+    drawClouds(step);
+    drawBirds(step);
+    drawMountains(step);
+    drawHills(step);
+    drawGround(step);
+    drawHero(step);
+
+    sctx.imageSmoothingEnabled = false;
+    sctx.clearRect(0, 0, stage.width, stage.height);
+    sctx.drawImage(off, 0, 0, W, H, 0, 0, W * SCALE, H * SCALE);
+  }
+
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  // ---------- preview loop ----------
+  const capture = /[?&]capture=1(&|$)/.test(location.search);
+  if (!capture) {
+    let start = null;
+    function loop(ts) {
+      if (start === null) start = ts;
+      renderAt(((ts - start) / 1000) % LOOP);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Papercut</title>
+<style>
+  html,body{margin:0;padding:0;background:#000;}
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;}
+  canvas{display:block;width:540px;height:960px;}
+</style>
+</head>
+<body>
+<canvas id="c" width="540" height="960"></canvas>
+<script>
+(function(){
+  const W = 540, H = 960, DUR = 3, TAU = Math.PI * 2;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  function mulberry32(a){
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  // Offscreen buffer per layer (drawn flat, then composited with shadow)
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const octx = off.getContext('2d');
+
+  const BG = '#f4e4c6';
+  let layers = null;
+
+  function buildState(){
+    const rnd = mulberry32(20261224);
+    const mkJitter = (n, amp) => { const a = []; for (let i = 0; i < n; i++) a.push((rnd() - 0.5) * amp); return a; };
+    const L = [];
+    // 0: sun + clouds
+    L.push({ type:'sun', color:'#e8483a', amp:3, ampY:2, ph:0.0 });
+    // 1: far hills
+    L.push({ type:'hill', color:'#f0a45c', amp:6, ampY:2, ph:0.6,
+      base:560, waves:[[50,0.008,0.3],[22,0.021,1.7],[8,0.05,0.2]],
+      jitter:mkJitter(400,3), trees:[], holes:false });
+    // 2: mid hills + small pines
+    L.push({ type:'hill', color:'#cf5a3c', amp:11, ampY:3, ph:1.3,
+      base:660, waves:[[45,0.011,2.1],[18,0.027,0.4],[6,0.07,1.1]],
+      jitter:mkJitter(400,3.5), trees:[], holes:false });
+    // 3: near hills + pines + cut holes
+    L.push({ type:'hill', color:'#93303a', amp:18, ampY:4, ph:2.1,
+      base:760, waves:[[40,0.009,4.0],[20,0.023,2.6],[7,0.06,0.9]],
+      jitter:mkJitter(400,4), trees:[], holes:true });
+    // 4: foreground ground + tall pines
+    L.push({ type:'hill', color:'#4a1622', amp:26, ampY:5, ph:2.9,
+      base:870, waves:[[30,0.012,1.0],[14,0.03,3.3],[5,0.08,0.5]],
+      jitter:mkJitter(400,4.5), trees:[], holes:false });
+
+    const treeSpec = [null, null, [9, 22, 40], [7, 40, 70], [4, 90, 150]];
+    for (let i = 2; i <= 4; i++){
+      const [n, hmin, hmax] = treeSpec[i];
+      const arr = L[i].trees;
+      for (let k = 0; k < n; k++){
+        const x = -40 + (W + 80) * (k + 0.2 + rnd() * 0.6) / n;
+        if (i === 4 && x > 150 && x < 390) continue; // keep center open
+        arr.push({ x, h: hmin + rnd() * (hmax - hmin), w: 0.42 + rnd() * 0.15, tiers: 3 + (rnd() * 2 | 0), ph: rnd() * TAU });
+      }
+    }
+    // Cloud definitions for the sun layer
+    L[0].clouds = [
+      { x:100, y:230, s:1.0 }, { x:430, y:300, s:0.8 }, { x:300, y:150, s:0.6 }
+    ];
+    layers = L;
+  }
+
+  function hillY(layer, lx){
+    let y = layer.base;
+    for (const [a, k, p] of layer.waves) y -= a * Math.sin(lx * k + p);
+    return y;
+  }
+
+  function jitterAt(layer, lx){
+    const n = layer.jitter.length;
+    let i = Math.floor((lx + 200) / 6) % n; if (i < 0) i += n;
+    return layer.jitter[i];
+  }
+
+  function treePath(c, bx, by, tr, sway){
+    const h = tr.h, w = h * tr.w;
+    const trunkH = h * 0.14, trunkW = Math.max(3, w * 0.14);
+    c.moveTo(bx - trunkW / 2, by + 4);
+    c.lineTo(bx - trunkW / 2, by - trunkH);
+    c.lineTo(bx + trunkW / 2, by - trunkH);
+    c.lineTo(bx + trunkW / 2, by + 4);
+    c.closePath();
+    const tiers = tr.tiers;
+    const body = h - trunkH;
+    for (let i = 0; i < tiers; i++){
+      const f0 = i / tiers;
+      const yb = by - trunkH - body * f0 * 0.8;
+      const yt = yb - body * (0.45 + 0.1 * (1 - f0));
+      const ww = w * (1 - f0 * 0.55);
+      const sb = sway * f0, st = sway * Math.min(1, f0 + 0.5);
+      c.moveTo(bx - ww / 2 + sb, yb);
+      // zigzag paper-cut bottom edge
+      const steps = 4;
+      for (let s = 1; s <= steps; s++){
+        const xx = bx - ww / 2 + ww * s / steps + sb;
+        c.lineTo(xx - ww / steps / 2, yb + (s % 2 ? 4 : 2));
+        c.lineTo(xx, yb);
+      }
+      c.lineTo(bx + st, yt);
+      c.closePath();
+    }
+  }
+
+  function drawSunLayer(c, layer, dx, dy, t){
+    const cx = W * 0.62 + dx, cy = 360 + dy;
+    const rot = (TAU / 12) * (t / DUR); // 12 rays -> seamless loop
+    c.fillStyle = layer.color;
+    c.beginPath();
+    const rays = 12, rO = 120, rI = 92;
+    for (let i = 0; i < rays * 2; i++){
+      const a = rot + i * Math.PI / rays;
+      const r = i % 2 ? rI : rO;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      i ? c.lineTo(x, y) : c.moveTo(x, y);
+    }
+    c.closePath();
+    c.fill();
+    // cut-out inner ring and pattern
+    c.globalCompositeOperation = 'destination-out';
+    c.beginPath(); c.arc(cx, cy, 80, 0, TAU); c.arc(cx, cy, 74, 0, TAU, true); c.fill();
+    for (let i = 0; i < 8; i++){
+      const a = -rot + i * TAU / 8;
+      const x = cx + Math.cos(a) * 50, y = cy + Math.sin(a) * 50;
+      c.beginPath();
+      c.moveTo(x, y - 9); c.lineTo(x + 6, y); c.lineTo(x, y + 9); c.lineTo(x - 6, y);
+      c.closePath(); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    // clouds (paper scallops)
+    c.fillStyle = '#fbf3e2';
+    for (let k = 0; k < layer.clouds.length; k++){
+      const cl = layer.clouds[k];
+      const ox = cl.x + dx * 1.6 + 10 * Math.sin(TAU * t / DUR + k * 2);
+      const oy = cl.y + dy;
+      const s = cl.s;
+      c.beginPath();
+      c.arc(ox - 40 * s, oy, 22 * s, Math.PI, 0);
+      c.arc(ox, oy - 8 * s, 30 * s, Math.PI, 0);
+      c.arc(ox + 42 * s, oy, 22 * s, Math.PI, 0);
+      c.lineTo(ox + 64 * s, oy + 10 * s);
+      c.lineTo(ox - 62 * s, oy + 10 * s);
+      c.closePath();
+      c.fill();
+    }
+  }
+
+  function drawHillLayer(c, layer, dx, dy, t){
+    c.fillStyle = layer.color;
+    c.beginPath();
+    c.moveTo(-80, H + 40);
+    for (let x = -80; x <= W + 80; x += 6){
+      const lx = x - dx;
+      c.lineTo(x, hillY(layer, lx) + jitterAt(layer, lx) + dy);
+    }
+    c.lineTo(W + 80, H + 40);
+    c.closePath();
+    c.fill();
+
+    if (layer.trees.length){
+      c.beginPath();
+      for (const tr of layer.trees){
+        const bx = tr.x + dx;
+        const by = hillY(layer, tr.x) + dy + 2;
+        const sway = (tr.h * 0.08) * Math.sin(TAU * t / DUR + tr.ph);
+        treePath(c, bx, by, tr, sway);
+      }
+      c.fill();
+    }
+
+    if (layer.holes){
+      // decorative cut-out row (diamonds and dots)
+      c.globalCompositeOperation = 'destination-out';
+      c.beginPath();
+      for (let lx = -60; lx < W + 60; lx += 36){
+        const x = lx + dx;
+        const y = hillY(layer, lx) + 70 + dy;
+        c.moveTo(x, y - 10); c.lineTo(x + 7, y); c.lineTo(x, y + 10); c.lineTo(x - 7, y); c.closePath();
+        c.moveTo(x + 18 + 3.5, y + 22); c.arc(x + 18, y + 22, 3.5, 0, TAU);
+      }
+      c.fill();
+      c.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  function renderAt(t){
+    if (!layers) buildState();
+    t = ((t % DUR) + DUR) % DUR;
+    const ph = TAU * t / DUR;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.shadowColor = 'rgba(0,0,0,0)';
+    ctx.fillStyle = BG;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const layer of layers){
+      const dx = layer.amp * Math.sin(ph + layer.ph);
+      const dy = layer.ampY * Math.sin(2 * ph + layer.ph);
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+      octx.globalCompositeOperation = 'source-over';
+      octx.clearRect(0, 0, W, H);
+      if (layer.type === 'sun') drawSunLayer(octx, layer, dx, dy, t);
+      else drawHillLayer(octx, layer, dx, dy, t);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.35)';
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 6;
+      ctx.drawImage(off, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  buildState();
+  window.renderAt = renderAt;
+  renderAt(0);
+  window.ready = true;
+
+  if (!/[?&]capture=1/.test(location.search)){
+    let start = null;
+    function loop(ts){
+      if (start === null) start = ts;
+      renderAt(((ts - start) / 1000) % DUR);
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+})();
+</script>
+</body>
+</html>

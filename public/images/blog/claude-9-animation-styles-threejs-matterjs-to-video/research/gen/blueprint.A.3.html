@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blueprint · 藍圖動畫</title>
+<style>
+  :root{
+    --bg:#0c3a78;
+    --line:#eaf3ff;
+    --dim:#9fc6ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden}
+  body{
+    font-family:"Courier New",Consolas,monospace;
+    color:var(--line);
+    background-color:var(--bg);
+    background-image:
+      linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px),
+      linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+    cursor:none;
+  }
+  /* 暗角 + 紙張質感 */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+    background:radial-gradient(ellipse at center,transparent 45%,rgba(0,8,35,.65));
+  }
+  /* 掃描線 */
+  .scan{
+    position:fixed;left:0;right:0;height:120px;pointer-events:none;z-index:4;
+    background:linear-gradient(to bottom,transparent,rgba(160,210,255,.07),transparent);
+    animation:scan 7s linear infinite;
+  }
+  @keyframes scan{from{top:-120px}to{top:100%}}
+
+  svg#bp{position:fixed;inset:0;width:100%;height:100%;z-index:2}
+  .l{fill:none;stroke:var(--line);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .thin{stroke-width:1;stroke:var(--dim)}
+  .center{stroke-dasharray:22 5 3 5}
+  .fill{fill:var(--line);stroke:none}
+  text{fill:var(--line);font-family:inherit;font-size:14px;letter-spacing:1px}
+  text.s{font-size:11px;fill:var(--dim)}
+  text.b{font-size:16px;font-weight:bold;letter-spacing:2px}
+  text.h{font-size:24px;font-weight:bold;letter-spacing:4px}
+
+  /* 繪圖筆頭 */
+  #pen{
+    position:fixed;left:0;top:0;width:0;height:0;z-index:6;pointer-events:none;opacity:0;
+    transition:opacity .2s;
+  }
+  #pen::before{
+    content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;
+    background:#fff;box-shadow:0 0 12px 4px rgba(170,215,255,.9),0 0 30px 10px rgba(120,180,255,.4);
+  }
+  #pen::after{
+    content:"";position:absolute;left:-18px;top:-18px;width:36px;height:36px;
+    border:1px solid rgba(220,240,255,.6);border-radius:50%;
+  }
+
+  /* 滑鼠十字準線 */
+  .cross{position:fixed;background:rgba(200,230,255,.35);pointer-events:none;z-index:7}
+  #cx{top:0;bottom:0;width:1px}
+  #cy{left:0;right:0;height:1px}
+
+  .hud{
+    position:fixed;z-index:8;font-size:12px;letter-spacing:2px;color:var(--dim);
+    text-shadow:0 0 6px rgba(120,180,255,.6);
+  }
+  #coord{left:18px;bottom:14px}
+  #status{right:18px;bottom:14px;text-align:right}
+  #replay{
+    position:fixed;top:14px;right:18px;z-index:8;cursor:pointer;
+    background:transparent;color:var(--line);border:1px solid var(--dim);
+    font:12px "Courier New",monospace;letter-spacing:2px;padding:6px 12px;
+  }
+  #replay:hover{background:rgba(255,255,255,.1)}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<svg id="bp" viewBox="0 0 1200 800"></svg>
+<div id="pen"></div>
+<div class="cross" id="cx"></div>
+<div class="cross" id="cy"></div>
+<div class="hud" id="coord">X 0000.0 &nbsp; Y 0000.0</div>
+<div class="hud" id="status">DRAFTING… 0%</div>
+<button id="replay">↻ REPLAY (R)</button>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById('bp');
+const pen = document.getElementById('pen');
+const statusEl = document.getElementById('status');
+
+let items = [], T = 0, t0 = 0, endT = 1, g1, g2;
+const C1 = [470, 400], C2 = [740, 400], M = 12;
+
+/* ---------- 工具函式 ---------- */
+function el(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  (parent || svg).appendChild(e);
+  return e;
+}
+// 以線條描繪動畫
+function draw(e, dur, gap){
+  const L = e.getTotalLength();
+  e.style.strokeDasharray = L;
+  e.style.strokeDashoffset = L;
+  items.push({e, type:'d', start:T, dur, L});
+  T += (gap ?? dur * 0.55);
+  return e;
+}
+// 淡入動畫
+function fade(e, dur = 600, gap = 80){
+  e.style.opacity = 0;
+  items.push({e, type:'f', start:T, dur});
+  T += gap;
+  return e;
+}
+function txt(x, y, s, cls, parent, extra = {}){
+  const t = el('text', Object.assign({x, y, class:cls || ''}, extra), parent);
+  t.textContent = s;
+  return t;
+}
+// 產生齒輪輪廓
+function gearPath(z, m){
+  const r = m * z / 2, ra = r + m, rr = r - 1.25 * m, s = 2 * Math.PI / z;
+  let d = '';
+  for (let i = 0; i < z; i++){
+    const a = i * s;
+    [[rr, a - .32*s], [ra, a - .13*s], [ra, a + .13*s], [rr, a + .32*s]]
+      .forEach(([R, t], j) => {
+        d += (i === 0 && j === 0 ? 'M' : 'L') +
+             (R * Math.cos(t)).toFixed(2) + ' ' + (R * Math.sin(t)).toFixed(2) + ' ';
+      });
+  }
+  return d + 'Z';
+}
+function arrow(x, y, dir, p, vertical){
+  const d = vertical
+    ? `M${x} ${y} L${x-4} ${y-dir*12} L${x+4} ${y-dir*12}Z`
+    : `M${x} ${y} L${x-dir*12} ${y-4} L${x-dir*12} ${y+4}Z`;
+  return el('path', {d, class:'fill'}, p);
+}
+// 水平尺寸標註
+function dimH(x1, x2, y, e1, e2, label, p){
+  const s1 = Math.sign(y - e1), s2 = Math.sign(y - e2);
+  draw(el('line', {x1, y1:e1, x2:x1, y2:y + s1*8, class:'l thin'}, p), 350, 120);
+  draw(el('line', {x1:x2, y1:e2, x2, y2:y + s2*8, class:'l thin'}, p), 350, 120);
+  draw(el('line', {x1, y1:y, x2, y2:y, class:'l thin'}, p), 600, 300);
+  fade(arrow(x1, y, -1, p), 300, 0);
+  fade(arrow(x2, y, 1, p), 300, 120);
+  fade(txt((x1 + x2) / 2, y - 9, label, '', p, {'text-anchor':'middle'}), 500, 250);
+}
+// 垂直尺寸標註
+function dimV(x, y1, y2, e1, e2, label, p, textSide = -1){
+  const s1 = Math.sign(x - e1), s2 = Math.sign(x - e2);
+  draw(el('line', {x1:e1, y1, x2:x + s1*8, y2:y1, class:'l thin'}, p), 350, 120);
+  draw(el('line', {x1:e2, y1:y2, x2:x + s2*8, y2, class:'l thin'}, p), 350, 120);
+  draw(el('line', {x1:x, y1, x2:x, y2, class:'l thin'}, p), 600, 300);
+  fade(arrow(x, y1, -1, p, true), 300, 0);
+  fade(arrow(x, y2, 1, p, true), 300, 120);
+  const tx = x + textSide * 10, ty = (y1 + y2) / 2;
+  fade(txt(tx, ty, label, '', p, {
+    'text-anchor':'middle',
+    transform:`rotate(-90 ${tx} ${ty})`
+  }), 500, 250);
+}
+
+/* ---------- 建構整張藍圖 ---------- */
+function build(){
+  svg.innerHTML = '';
+  items = []; T = 0;
+  const root = el('g', {});
+
+  // 圖框
+  draw(el('rect', {x:20, y:20, width:1160, height:760, class:'l thin'}, root), 1400, 250);
+  draw(el('rect', {x:40, y:40, width:1120, height:720, class:'l'}, root), 1800, 700);
+
+  // 分區刻度
+  for (let i = 1; i < 6; i++){
+    const x = 40 + i * 1120 / 6;
+    fade(el('line', {x1:x, y1:20, x2:x, y2:40, class:'l thin'}, root), 300, 25);
+    fade(el('line', {x1:x, y1:760, x2:x, y2:780, class:'l thin'}, root), 300, 25);
+  }
+  for (let j = 1; j < 4; j++){
+    const y = 40 + j * 180;
+    fade(el('line', {x1:20, y1:y, x2:40, y2:y, class:'l thin'}, root), 300, 25);
+    fade(el('line', {x1:1160, y1:y, x2:1180, y2:y, class:'l thin'}, root), 300, 25);
+  }
+  for (let i = 0; i < 6; i++){
+    const x = 40 + (i + .5) * 1120 / 6;
+    fade(txt(x, 34, String(i + 1), 's', root, {'text-anchor':'middle'}), 300, 20);
+    fade(txt(x, 774, String(i + 1), 's', root, {'text-anchor':'middle'}), 300, 20);
+  }
+  'ABCD'.split('').forEach((c, j) => {
+    const y = 40 + (j + .5) * 180 + 4;
+    fade(txt(30, y, c, 's', root, {'text-anchor':'middle'}), 300, 20);
+    fade(txt(1170, y, c, 's', root, {'text-anchor':'middle'}), 300, 20);
+  });
+
+  // 標題
+  fade(txt(62, 82, 'BLUEPRINT · 藍圖', 'h', root), 800, 120);
+  fade(txt(64, 104, 'SHEET 01 / 01 — MECHANICAL DRIVE STUDY', 's', root), 800, 400);
+
+  // 中心線
+  const cl = (x1, y1, x2, y2) =>
+    fade(el('line', {x1, y1, x2, y2, class:'l thin center'}, root), 600, 150);
+  cl(230, 400, 900, 400);
+  cl(470, 170, 470, 630);
+  cl(740, 270, 740, 530);
+
+  // ---- 大齒輪 A ----
+  g1 = el('g', {transform:`translate(${C1})`}, root);
+  draw(el('path', {d:gearPath(30, M), class:'l'}, g1), 3200, 1400);
+  fade(el('circle', {r:180, class:'l thin center'}, g1), 600, 120);
+  draw(el('circle', {r:150, class:'l'}, g1), 1100, 350);
+  draw(el('circle', {r:42, class:'l'}, g1), 600, 200);
+  draw(el('path', {d:'M -5 -19.36 A 20 20 0 1 0 5 -19.36 L 5 -27 L -5 -27 Z', class:'l'}, g1), 700, 300);
+  fade(el('circle', {r:100, class:'l thin center'}, g1), 500, 100);
+  for (let i = 0; i < 6; i++){
+    const a = i * Math.PI / 3 + Math.PI / 6;
+    draw(el('circle', {cx:100*Math.cos(a), cy:100*Math.sin(a), r:24, class:'l'}, g1), 450, 150);
+  }
+
+  // ---- 小齒輪 B ----
+  g2 = el('g', {transform:`translate(${C2})`}, root);
+  draw(el('path', {d:gearPath(15, M), class:'l'}, g2), 2200, 1000);
+  fade(el('circle', {r:90, class:'l thin center'}, g2), 600, 120);
+  draw(el('circle', {r:65, class:'l'}, g2), 800, 250);
+  draw(el('circle', {r:30, class:'l'}, g2), 500, 180);
+  draw(el('path', {d:'M -3 -11.62 A 12 12 0 1 0 3 -11.62 L 3 -16 L -3 -16 Z', class:'l'}, g2), 500, 250);
+  for (let i = 0; i < 4; i++){
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    draw(el('circle', {cx:48*Math.cos(a), cy:48*Math.sin(a), r:9, class:'l'}, g2), 350, 120);
+  }
+
+  // ---- 尺寸標註 ----
+  const dims = el('g', {}, root);
+  dimV(250, 208, 592, 455, 455, 'Ø384', dims, -1);
+  dimV(880, 298, 502, 755, 755, 'Ø204', dims, 1);
+  dimH(470, 740, 665, 610, 520, 'C = 270.00', dims);
+
+  // ---- 引出線說明 ----
+  const notes = el('g', {}, root);
+  draw(el('polyline', {points:'364,294 310,152 80,152', class:'l thin'}, notes), 800, 400);
+  fade(el('circle', {cx:364, cy:294, r:3, class:'fill'}, notes), 300, 0);
+  fade(txt(84, 144, 'A · SPUR GEAR  z30  m12', '', notes), 500, 120);
+  fade(txt(84, 172, 'RIM Ø300 / 6×Ø48 PCD Ø200', 's', notes), 500, 300);
+
+  draw(el('polyline', {points:'786,354 860,232 1100,232', class:'l thin'}, notes), 800, 400);
+  fade(el('circle', {cx:786, cy:354, r:3, class:'fill'}, notes), 300, 0);
+  fade(txt(866, 224, 'B · PINION  z15  m12', '', notes), 500, 120);
+  fade(txt(866, 252, 'RATIO 1 : 2', 's', notes), 500, 400);
+
+  // ---- 標題欄 ----
+  const tb = el('g', {}, root);
+  draw(el('rect', {x:840, y:620, width:300, height:120, class:'l'}, tb), 1000, 500);
+  [650, 680, 710].forEach(y =>
+    draw(el('line', {x1:840, y1:y, x2:1140, y2:y, class:'l thin'}, tb), 400, 150));
+  draw(el('line', {x1:950, y1:650, x2:950, y2:740, class:'l thin'}, tb), 300, 200);
+  fade(txt(852, 641, 'GEAR TRAIN ASSEMBLY', 'b', tb), 500, 150);
+  [['DWG NO.', 'BP-1224-A', 670], ['SCALE', '1 : 2', 700], ['DATE', '2026.12.24', 730]]
+    .forEach(([k, v, y]) => {
+      fade(txt(852, y, k, 's', tb), 400, 60);
+      fade(txt(962, y, v, '', tb), 400, 120);
+    });
+
+  endT = Math.max(...items.map(it => it.start + it.dur));
+  t0 = performance.now();
+}
+
+/* ---------- 動畫主迴圈 ---------- */
+const ease = p => p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2;
+
+function frame(now){
+  const t = now - t0;
+  let active = null;
+
+  for (const it of items){
+    if (it.done) continue;
+    let p = (t - it.start) / it.dur;
+    if (p < 0) continue;
+    if (p >= 1){ p = 1; it.done = true; }
+    const q = ease(p);
+    if (it.type === 'd'){
+      it.e.style.strokeDashoffset = it.L * (1 - q);
+      if (p < 1 && (!active || it.start >= active.it.start)) active = {it, q};
+    } else {
+      it.e.style.opacity = q;
+    }
+  }
+
+  // 筆頭跟隨目前正在繪製的線條
+  if (active){
+    const {it, q} = active;
+    const pt = it.e.getPointAtLength(it.L * q);
+    const sp = new DOMPoint(pt.x, pt.y).matrixTransform(it.e.getScreenCTM());
+    pen.style.transform = `translate(${sp.x}px,${sp.y}px)`;
+    pen.style.opacity = 1;
+  } else {
+    pen.style.opacity = 0;
+  }
+
+  // 完成後齒輪開始轉動（平滑加速）
+  const dt = t - endT;
+  if (dt > 0){
+    const a = 0.018 * (dt - 1500 * (1 - Math.exp(-dt / 1500)));
+    g1.setAttribute('transform', `translate(${C1}) rotate(${a})`);
+    g2.setAttribute('transform', `translate(${C2}) rotate(${-2 * a})`);
+    const rpm = (3 * (1 - Math.exp(-dt / 1500))).toFixed(2);
+    statusEl.textContent = `COMPLETE · A ${rpm} RPM · B ${(rpm * 2).toFixed(2)} RPM`;
+  } else {
+    statusEl.textContent = `DRAFTING… ${Math.floor(Math.min(1, t / endT) * 100)}%`;
+  }
+
+  requestAnimationFrame(frame);
+}
+
+/* ---------- 互動 ---------- */
+const cx = document.getElementById('cx'), cy = document.getElementById('cy');
+const coord = document.getElementById('coord');
+addEventListener('mousemove', e => {
+  cx.style.left = e.clientX + 'px';
+  cy.style.top = e.clientY + 'px';
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+  coord.innerHTML = `X ${p.x.toFixed(1).padStart(6, '0')} &nbsp; Y ${p.y.toFixed(1).padStart(6, '0')}`;
+});
+document.getElementById('replay').onclick = build;
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'r') build(); });
+
+build();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

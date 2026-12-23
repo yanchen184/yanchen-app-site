@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper-cut 剪紙動畫 · 雪夜</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#081429;font-family:"Noto Serif TC","Songti TC",serif;}
+  #scene{
+    position:fixed;inset:0;overflow:hidden;cursor:pointer;
+    background:radial-gradient(ellipse at 72% 22%,#4a6ea6 0%,#28487a 30%,#11264a 70%,#081429 100%);
+  }
+  /* 每一層紙 */
+  .layer{position:absolute;inset:-6%;transform:translateY(115%);}
+  .layer.fade{transform:none;opacity:0;}
+  .layer > .t{position:absolute;inset:0;will-change:transform;}
+  .layer svg.t{width:100%;height:100%;overflow:visible;}
+  /* 進場：像立體書一樣一層層彈起 */
+  #scene.play .layer{animation:rise 1.7s cubic-bezier(.3,1.35,.45,1) forwards;animation-delay:var(--d);}
+  #scene.play .layer.fade{animation:fadein 2s ease forwards;animation-delay:var(--d);}
+  @keyframes rise{from{transform:translateY(115%)}to{transform:translateY(0)}}
+  @keyframes fadein{to{opacity:1}}
+
+  /* 星星閃爍 */
+  .tw{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite;}
+  @keyframes tw{50%{opacity:.25;transform:scale(.55) rotate(20deg)}}
+  /* 煙 */
+  .smoke{transform-box:fill-box;transform-origin:center;opacity:0;animation:smoke 6s linear infinite;}
+  @keyframes smoke{
+    0%{transform:translate(0,0) scale(.35);opacity:0}
+    12%{opacity:.85}
+    100%{transform:translate(70px,-190px) scale(1.7);opacity:0}
+  }
+  /* 窗光 */
+  .glow{animation:flicker 2.6s ease-in-out infinite;}
+  @keyframes flicker{0%,100%{opacity:.9}40%{opacity:.65}55%{opacity:1}70%{opacity:.75}}
+  /* 鳥翅 */
+  .wing{transform-box:fill-box;transform-origin:center;animation:flap .55s ease-in-out infinite alternate;}
+  @keyframes flap{to{transform:scaleY(-.55)}}
+
+  /* 紙張紋理 + 暗角 */
+  .grain,.vignette,#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .grain{mix-blend-mode:overlay;opacity:.38;}
+  .vignette{background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.55) 100%);}
+  .hint{
+    position:absolute;right:18px;bottom:14px;color:#cfdcf0;font-size:13px;letter-spacing:.2em;
+    opacity:0;transition:opacity 1s;pointer-events:none;text-shadow:0 2px 4px rgba(0,0,0,.6);
+  }
+  #scene.play .hint{opacity:.55;transition-delay:3s;}
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="snow"></canvas>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="grainF"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <filter id="fiberF"><feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#grainF)"/>
+    <rect width="100%" height="100%" filter="url(#fiberF)" opacity=".5"/>
+  </svg>
+  <div class="vignette"></div>
+  <div class="hint">點擊畫面重播</div>
+</div>
+
+<script>
+const W = 1600, H = 900, NS = 'http://www.w3.org/2000/svg';
+const scene = document.getElementById('scene');
+const firstOverlay = document.getElementById('snow');
+
+let seed = 20261224;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+const layers = [];
+/* 建立一層紙：外層 div 負責進場動畫，內層 .t 負責視差與搖晃 */
+function addLayer(depth, delay, o = {}) {
+  const div = document.createElement('div');
+  div.className = 'layer' + (o.fade ? ' fade' : '');
+  div.style.setProperty('--d', delay + 's');
+  let target;
+  if (o.html) {
+    target = document.createElement('div');
+  } else {
+    target = el('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMax slice' });
+  }
+  target.classList.add('t');
+  if (o.filter !== undefined) target.style.filter = o.filter;
+  else target.style.filter = `drop-shadow(0 ${o.sh ?? 9}px ${o.blur ?? 10}px rgba(0,0,0,.55))`;
+  div.appendChild(target);
+  scene.insertBefore(div, firstOverlay);
+  layers.push({ target, depth, phase: o.phase ?? rnd() * 6.28, sway: o.sway ?? 1 });
+  return target;
+}
+
+/* ---------- 形狀工具 ---------- */
+const hill = (base, amps) => x => base + amps.reduce((s, [a, f, p]) => s + a * Math.sin(x * f + p), 0);
+function hillPath(f, dy = 0) {
+  let d = `M-260 ${H + 60} L-260 ${(f(-260) + dy).toFixed(1)}`;
+  for (let x = -240; x <= W + 260; x += 18) d += ` L${x} ${(f(x) + dy).toFixed(1)}`;
+  return d + ` L${W + 260} ${H + 60}Z`;
+}
+function pineD(x, y, h, dy = 0) {
+  y += dy;
+  const w = h * 0.5;
+  let d = '';
+  for (let i = 0; i < 3; i++) {
+    const by = y - h * 0.14 - h * 0.25 * i;
+    const tw = w * (1 - i * 0.24);
+    const th = h * (0.46 - i * 0.04);
+    // 微微內凹的紙剪邊
+    d += `M${x - tw / 2} ${by} Q${x - tw * 0.18} ${by - th * 0.45} ${x} ${by - th} Q${x + tw * 0.18} ${by - th * 0.45} ${x + tw / 2} ${by} Q${x} ${by - th * 0.12} ${x - tw / 2} ${by}Z `;
+  }
+  d += `M${x - h * 0.045} ${y} h${h * 0.09} v${-h * 0.18} h${-h * 0.09}Z`;
+  return d;
+}
+/* 一座帶雪邊的山丘 + 樹 */
+function snowyHill(svg, f, color, trees, snow = '#e6eef9') {
+  let white = '', dark = '';
+  for (const [x, h, sink] of trees) {
+    const y = f(x) + 8 + sink;
+    white += pineD(x, y, h, -5);
+    dark += pineD(x, y, h);
+  }
+  el('path', { d: hillPath(f), fill: snow }, svg);
+  el('path', { d: white, fill: snow }, svg);
+  el('path', { d: dark, fill: color }, svg);
+  el('path', { d: hillPath(f, 9), fill: color }, svg);
+}
+function makeTrees(xs, hMin, hMax, sinkMax = 18, avoid = null) {
+  const out = [];
+  for (let x = xs[0]; x < xs[1]; x += xs[2] + rnd() * xs[3]) {
+    if (avoid && x > avoid[0] && x < avoid[1]) continue;
+    out.push([x, hMin + rnd() * (hMax - hMin), rnd() * sinkMax]);
+    if (rnd() < 0.35) out.push([x + 18 + rnd() * 14, (hMin + rnd() * (hMax - hMin)) * 0.7, rnd() * sinkMax]);
+  }
+  return out.sort((a, b) => a[2] - b[2]);
+}
+/* 山峰 */
+function peaks(base, hMin, hMax, sMin, sMax) {
+  const pts = []; let x = -280, up = rnd() > 0.5;
+  while (x < W + 300) {
+    pts.push([x, up ? base - hMin - rnd() * (hMax - hMin) : base - rnd() * 50]);
+    up = !up; x += sMin + rnd() * (sMax - sMin);
+  }
+  return pts;
+}
+function mountain(svg, pts, color, capColor) {
+  let d = `M${pts[0][0]} ${H + 60}`;
+  pts.forEach(([x, y]) => d += ` L${x} ${y.toFixed(1)}`);
+  d += ` L${pts[pts.length - 1][0]} ${H + 60}Z`;
+  el('path', { d, fill: color }, svg);
+  // 山頂積雪（鋸齒剪邊）
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [px, py] = pts[i], [lx, ly] = pts[i - 1], [rx, ry] = pts[i + 1];
+    if (py > ly || py > ry) continue;
+    const k = 0.28 + rnd() * 0.1;
+    const a = [lerp(px, lx, k), lerp(py, ly, k)], b = [lerp(px, rx, k), lerp(py, ry, k)];
+    let c = `M${px} ${py} L${a[0]} ${a[1]}`;
+    const n = 4;
+    for (let j = 1; j < n; j++) {
+      const t = j / n;
+      const zx = lerp(a[0], b[0], t), zy = lerp(a[1], b[1], t) + (j % 2 ? -14 : 8);
+      c += ` L${zx.toFixed(1)} ${zy.toFixed(1)}`;
+    }
+    c += ` L${b[0]} ${b[1]}Z`;
+    el('path', { d: c, fill: capColor }, svg);
+  }
+}
+
+/* ---------- 1. 星星 ---------- */
+{
+  const svg = addLayer(0.06, 0, { fade: true, filter: 'drop-shadow(0 0 4px rgba(255,240,200,.6))' });
+  for (let i = 0; i < 90; i++) {
+    const x = rnd() * W, y = rnd() * 460, r = 2 + rnd() * rnd() * 9;
+    const d = `M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r}Z`;
+    const p = el('path', { d, fill: '#fff4d6', class: 'tw' }, svg);
+    p.style.animationDelay = (-rnd() * 4).toFixed(2) + 's';
+    p.style.animationDuration = (2.4 + rnd() * 3).toFixed(2) + 's';
+  }
+}
+
+/* ---------- 2. 月亮 ---------- */
+{
+  const svg = addLayer(0.12, 0.15, { filter: 'drop-shadow(0 0 30px rgba(255,228,160,.55)) drop-shadow(0 8px 8px rgba(0,0,0,.35))' });
+  const mx = 1180, my = 210;
+  [200, 160, 128].forEach((r, i) => el('circle', { cx: mx, cy: my, r, fill: `rgba(255,236,190,${0.05 + i * 0.03})` }, svg));
+  el('circle', { cx: mx, cy: my, r: 92, fill: '#f8ebc6' }, svg);
+  [[-28, -18, 16], [22, 14, 22], [-10, 36, 10], [34, -30, 9], [-42, 22, 7]].forEach(([dx, dy, r]) =>
+    el('circle', { cx: mx + dx, cy: my + dy, r, fill: '#ecd9a6' }, svg));
+}
+
+/* ---------- 3. 雲（各自漂移） ---------- */
+const clouds = [];
+{
+  const box = addLayer(0.2, 0.35, { html: true, fade: true, filter: '' });
+  for (let i = 0; i < 6; i++) {
+    const w = 180 + rnd() * 220;
+    const s = el('svg', { viewBox: '0 0 300 130', width: w });
+    s.style.cssText = `position:absolute;left:0;top:${4 + rnd() * 34}%;filter:drop-shadow(0 7px 7px rgba(0,0,0,.4));will-change:transform`;
+    const g1 = el('g', { fill: '#5b7aad' }, s), g2 = el('g', { fill: '#7894c3' }, s);
+    const bumps = [[60, 85, 38], [110, 62, 50], [170, 58, 44], [220, 80, 36], [140, 90, 40]];
+    bumps.forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r }, g1));
+    el('rect', { x: 40, y: 85, width: 200, height: 30, rx: 15 }, g1);
+    bumps.slice(1, 4).forEach(([x, y, r]) => el('circle', { cx: x - 6, cy: y - 6, r: r * 0.72 }, g2));
+    box.appendChild(s);
+    clouds.push({ el: s, w, x: rnd() * innerWidth * 1.2 - w, v: 6 + rnd() * 14 });
+  }
+}
+
+/* ---------- 4. 遠山 ---------- */
+mountain(addLayer(0.24, 0.45, { sh: 6 }), peaks(500, 130, 260, 150, 250), '#45679b', '#cfdcee');
+mountain(addLayer(0.32, 0.6, { sh: 7 }), peaks(560, 100, 220, 130, 220), '#365888', '#dbe5f3');
+
+/* ---------- 5. 飛鳥 ---------- */
+const birds = [];
+let birdLayer;
+{
+  birdLayer = addLayer(0.38, 1.2, { fade: true, filter: 'drop-shadow(0 4px 3px rgba(0,0,0,.4))' });
+  for (let i = 0; i < 6; i++) {
+    const g = el('g', {}, birdLayer);
+    const s = 0.7 + rnd() * 0.5;
+    const p = el('path', { d: 'M-16 0 Q-8 -11 0 -1 Q8 -11 16 0 Q8 -4 0 3 Q-8 -4 -16 0Z', fill: '#0f2244', class: 'wing' }, g);
+    p.style.animationDelay = (-rnd()).toFixed(2) + 's';
+    birds.push({ g, s, ox: -i * 46 - rnd() * 30, oy: (i % 2 ? 1 : -1) * i * 14 + rnd() * 10, ph: rnd() * 6 });
+  }
+}
+
+/* ---------- 6. 山丘 A ---------- */
+const fA = hill(600, [[26, .004, 1], [12, .011, 2]]);
+snowyHill(addLayer(0.45, 0.75), fA, '#2a4877', makeTrees([-150, 1750, 40, 70], 40, 75));
+
+/* ---------- 7. 山丘 B + 小屋 ---------- */
+const fB = hill(680, [[34, .003, .5], [14, .009, 3]]);
+const houseX = 560, phaseB = rnd() * 6.28;
+{
+  const svg = addLayer(0.62, 0.95, { phase: phaseB });
+  snowyHill(svg, fB, '#1e3863', makeTrees([-150, 1750, 55, 90], 60, 110, 18, [houseX - 140, houseX + 150]));
+  const y = fB(houseX) + 16;
+  const g = el('g', {}, svg);
+  // 煙囪
+  el('rect', { x: houseX + 22, y: y - 150, width: 22, height: 50, fill: '#142a4f' }, g);
+  el('rect', { x: houseX + 18, y: y - 156, width: 30, height: 9, fill: '#e6eef9' }, g);
+  // 牆
+  el('rect', { x: houseX - 62, y: y - 88, width: 124, height: 88, fill: '#30507f' }, g);
+  // 屋頂（雪 + 瓦）
+  el('path', { d: `M${houseX - 86} ${y - 80} L${houseX} ${y - 150} L${houseX + 86} ${y - 80}Z`, fill: '#e6eef9' }, g);
+  el('path', { d: `M${houseX - 80} ${y - 74} L${houseX} ${y - 140} L${houseX + 80} ${y - 74} Q${houseX} ${y - 84} ${houseX - 80} ${y - 74}Z`, fill: '#152b52' }, g);
+  // 窗
+  el('rect', { x: houseX - 44, y: y - 66, width: 34, height: 34, fill: '#ffd27a' }, g);
+  el('path', { d: `M${houseX - 27} ${y - 66} v34 M${houseX - 44} ${y - 49} h34`, stroke: '#30507f', 'stroke-width': 4 }, g);
+  // 門
+  el('path', { d: `M${houseX + 12} ${y} v-46 q18 -16 36 0 v46Z`, fill: '#142a4f' }, g);
+  el('circle', { cx: houseX + 42, cy: y - 22, r: 2.5, fill: '#ffd27a' }, g);
+  // 屋前雪堆
+  el('path', { d: `M${houseX - 110} ${y + 6} Q${houseX - 60} ${y - 14} ${houseX} ${y + 2} Q${houseX + 70} ${y - 16} ${houseX + 120} ${y + 6}Z`, fill: '#e6eef9' }, g);
+}
+/* 煙與窗光（同深度、獨立一層） */
+{
+  const svg = addLayer(0.62, 0.95, { phase: phaseB, filter: '' });
+  const y = fB(houseX) + 16;
+  const defs = el('defs', {}, svg);
+  const rg = el('radialGradient', { id: 'winGlow' }, defs);
+  el('stop', { offset: '0', 'stop-color': '#ffd27a', 'stop-opacity': '.65' }, rg);
+  el('stop', { offset: '1', 'stop-color': '#ffd27a', 'stop-opacity': '0' }, rg);
+  el('circle', { cx: houseX - 27, cy: y - 49, r: 75, fill: 'url(#winGlow)', class: 'glow' }, svg);
+  for (let i = 0; i < 6; i++) {
+    const c = el('circle', { cx: houseX + 33, cy: y - 162, r: 14, fill: '#8ea6cb', class: 'smoke' }, svg);
+    c.style.animationDelay = (-i).toFixed(1) + 's';
+  }
+}
+
+/* ---------- 8. 山丘 C ---------- */
+const fC = hill(775, [[30, .0035, 2.2], [12, .012, 1]]);
+snowyHill(addLayer(0.82, 1.15), fC, '#142b52', makeTrees([-150, 1750, 80, 130], 90, 160, 22));
+
+/* ---------- 9. 前景 ---------- */
+const fF = hill(870, [[18, .005, 0], [8, .02, 1]]);
+snowyHill(addLayer(1.15, 1.35, { sh: 12, blur: 14 }), fF, '#0a1a36',
+  [[40, 470, 10], [170, 360, 20], [260, 230, 25], [1360, 250, 25], [1460, 390, 18], [1580, 500, 10]]);
+
+/* ---------- 雪花 canvas ---------- */
+const cv = document.getElementById('snow'), ctx = cv.getContext('2d');
+let cw, ch, dpr;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  cw = innerWidth; ch = innerHeight;
+  cv.width = cw * dpr; cv.height = ch * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resize(); addEventListener('resize', resize);
+const flakes = Array.from({ length: 150 }, () => ({
+  x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+  r: 1.5 + Math.random() * Math.random() * 6, v: 20 + Math.random() * 45,
+  a: 10 + Math.random() * 25, w: .5 + Math.random(), p: Math.random() * 6,
+  rot: Math.random() * 6, vr: (Math.random() - .5) * 1.5, star: Math.random() < .3
+}));
+function flakePath(r, star) {
+  ctx.beginPath();
+  if (!star) { ctx.arc(0, 0, r, 0, Math.PI * 2); return; }
+  for (let i = 0; i < 12; i++) {
+    const rr = i % 2 ? r * .45 : r * 1.6, a = i * Math.PI / 6;
+    i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(rr, 0);
+  }
+  ctx.closePath();
+}
+
+/* ---------- 互動：視差 ---------- */
+let tx = 0, ty = 0, mx = 0, my = 0, lastMove = -1e9;
+function setPointer(x, y) { tx = x / innerWidth * 2 - 1; ty = y / innerHeight * 2 - 1; lastMove = performance.now(); }
+addEventListener('mousemove', e => setPointer(e.clientX, e.clientY));
+addEventListener('touchmove', e => setPointer(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+
+/* ---------- 重播 ---------- */
+function play() { scene.classList.remove('play'); void scene.offsetWidth; scene.classList.add('play'); }
+scene.addEventListener('click', play);
+requestAnimationFrame(play);
+
+/* ---------- 主迴圈 ---------- */
+let prev = performance.now();
+function frame(now) {
+  const dt = Math.min((now - prev) / 1000, .05); prev = now;
+  const t = now / 1000;
+  if (now - lastMove > 3000) { tx = Math.sin(t * .15) * .35; ty = Math.sin(t * .11) * .2; }
+  mx += (tx - mx) * .04; my += (ty - my) * .04;
+
+  for (const L of layers) {
+    const x = -mx * L.depth * 42;
+    const y = -my * L.depth * 24 + Math.sin(t * .7 + L.phase) * L.sway * L.depth * 4;
+    L.target.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+  }
+
+  for (const c of clouds) {
+    c.x += c.v * dt;
+    if (c.x > innerWidth * 1.1) c.x = -c.w - 40;
+    c.el.style.transform = `translate3d(${c.x.toFixed(1)}px,0,0)`;
+  }
+
+  const period = 22, cross = 15, p = (t % period) / cross;
+  for (const b of birds) {
+    const x = -150 + (W + 400) * p + b.ox;
+    const y = 330 + Math.sin(p * 7 + b.ph) * 16 + b.oy - p * 60;
+    b.g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${b.s})`);
+  }
+
+  ctx.clearRect(0, 0, cw, ch);
+  const wind = Math.sin(t * .2) * 12 - mx * 10;
+  for (const f of flakes) {
+    f.y += f.v * dt;
+    f.x += (Math.sin(t * f.w + f.p) * f.a + wind) * dt;
+    f.rot += f.vr * dt;
+    if (f.y > ch + 10) { f.y = -10; f.x = Math.random() * cw; }
+    if (f.x > cw + 10) f.x = -10; else if (f.x < -10) f.x = cw + 10;
+    ctx.save();
+    ctx.translate(f.x + 1.5, f.y + 2.5); ctx.rotate(f.rot);
+    flakePath(f.r, f.star); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+    flakePath(f.r, f.star); ctx.fillStyle = '#f4f8ff'; ctx.fill();
+    ctx.restore();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
