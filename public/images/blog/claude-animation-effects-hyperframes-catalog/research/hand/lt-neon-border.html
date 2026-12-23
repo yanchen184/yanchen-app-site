@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-Hant" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #05060d;
+        --ink: #f4f7ff;
+        --cyan: #5ef2ff;
+        --pink: #ff6fd8;
+        --font-display: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+        --font-role: "Inter", "Segoe UI", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #scene {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 70% 60% at 30% 80%, rgba(40, 70, 140, 0.35), transparent 70%),
+          radial-gradient(ellipse 60% 50% at 85% 15%, rgba(120, 40, 120, 0.22), transparent 70%),
+          var(--ground);
+      }
+      #panel {
+        position: absolute;
+        left: 140px;
+        top: 780px;
+        width: 880px;
+        height: 180px;
+        border-radius: 30px;
+        background: linear-gradient(135deg, rgba(22, 28, 52, 0.92), rgba(10, 12, 26, 0.92));
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      #border {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: visible;
+      }
+      .text {
+        position: absolute;
+        left: 200px;
+        width: 760px;
+        overflow: hidden;
+      }
+      .text span {
+        display: block;
+      }
+      #name-wrap {
+        top: 812px;
+        height: 84px;
+      }
+      #name {
+        color: var(--ink);
+        font-size: 64px;
+        font-weight: 700;
+        line-height: 84px;
+        letter-spacing: 0.02em;
+      }
+      #role-wrap {
+        top: 898px;
+        height: 44px;
+      }
+      #role {
+        color: var(--cyan);
+        font-family: var(--font-role);
+        font-size: 30px;
+        font-weight: 500;
+        line-height: 44px;
+        letter-spacing: 0.12em;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="4.8"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene" class="clip" data-start="0" data-duration="4.8" data-track-index="0">
+        <div id="panel"></div>
+        <svg id="border" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="bloom-near" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+              <feGaussianBlur stdDeviation="3" />
+            </filter>
+            <filter id="bloom-mid" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+              <feGaussianBlur stdDeviation="9" />
+            </filter>
+            <filter id="bloom-far" filterUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+              <feGaussianBlur stdDeviation="22" />
+            </filter>
+          </defs>
+          <path id="base" class="edge" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2" />
+          <g id="arcA" style="color: var(--cyan)">
+            <path class="edge layer far" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" opacity="0.45" filter="url(#bloom-far)" />
+            <path class="edge layer mid" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity="0.7" filter="url(#bloom-mid)" />
+            <path class="edge layer near" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" filter="url(#bloom-near)" />
+            <path class="edge layer core" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+          <g id="arcB" style="color: var(--pink)">
+            <path class="edge layer far" fill="none" stroke="currentColor" stroke-width="22" stroke-linecap="round" opacity="0.45" filter="url(#bloom-far)" />
+            <path class="edge layer mid" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity="0.7" filter="url(#bloom-mid)" />
+            <path class="edge layer near" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" filter="url(#bloom-near)" />
+            <path class="edge layer core" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </svg>
+        <div id="name-wrap" class="text"><span id="name">Claude 動畫實測</span></div>
+        <div id="role-wrap" class="text"><span id="role">yanchen.app</span></div>
+      </div>
+    </div>
+    <script>
+      const X = 140, Y = 780, W = 880, H = 180, R = 30;
+      const Q = (Math.PI * R) / 2;
+      const P = 2 * (W - 2 * R) + 2 * (H - 2 * R) + 4 * Q;
+
+      const d = [
+        `M ${X + R} ${Y}`,
+        `H ${X + W - R}`,
+        `A ${R} ${R} 0 0 1 ${X + W} ${Y + R}`,
+        `V ${Y + H - R}`,
+        `A ${R} ${R} 0 0 1 ${X + W - R} ${Y + H}`,
+        `H ${X + R}`,
+        `A ${R} ${R} 0 0 1 ${X} ${Y + H - R}`,
+        `V ${Y + R}`,
+        `A ${R} ${R} 0 0 1 ${X + R} ${Y}`,
+        "Z",
+      ].join(" ");
+      document.querySelectorAll(".edge").forEach((el) => {
+        el.setAttribute("d", d);
+        el.setAttribute("pathLength", P.toFixed(3));
+      });
+
+      // Path positions of each corner's midpoint, clockwise from the top-left start point.
+      const TR = W - 2 * R + Q / 2;
+      const BR = TR + Q + (H - 2 * R);
+      const BL = BR + Q + (W - 2 * R);
+      const TL = BL + Q + (H - 2 * R);
+      const corners = [TR, BR, BL, TL];
+
+      // Unwrapped clockwise route: each stop is the next corner, always moving forward.
+      function route(startIndex, hops) {
+        const out = [];
+        let prev = corners[startIndex] - (startIndex === 3 ? P : 0);
+        out.push(prev);
+        for (let i = 1; i <= hops; i++) {
+          let next = corners[(startIndex + i) % 4];
+          while (next <= prev) next += P;
+          out.push(next);
+          prev = next;
+        }
+        return out;
+      }
+
+      const BASE_LEN = 150, STRETCH_LEN = 420;
+      const HOPS = 5, HOP_START = 0.55, HOP_PERIOD = 0.7, HOP_DUR = 0.5;
+
+      function makeArc(groupSel, startIndex) {
+        const layers = document.querySelectorAll(`${groupSel} .layer`);
+        const state = { s: 0, len: BASE_LEN };
+        const stops = route(startIndex, HOPS);
+        state.s = stops[0];
+        const apply = () => {
+          const len = Math.max(0.001, state.len);
+          const dash = `${len.toFixed(2)} ${(P - len).toFixed(2)}`;
+          const off = (len / 2 - state.s).toFixed(2);
+          layers.forEach((el) => {
+            el.setAttribute("stroke-dasharray", dash);
+            el.setAttribute("stroke-dashoffset", off);
+          });
+        };
+        apply();
+        return { state, stops, apply };
+      }
+
+      const arcs = [makeArc("#arcA", 3), makeArc("#arcB", 1)];
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // Intro: panel rises, base edge fades up, arcs grow from zero at their start corners.
+      tl.fromTo("#panel", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0);
+      tl.fromTo("#base", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0.1);
+      arcs.forEach((arc) => {
+        arc.state.len = 0;
+        arc.apply();
+        tl.to(arc.state, { len: BASE_LEN, duration: 0.35, ease: "power3.out", onUpdate: arc.apply }, 0.2);
+      });
+      tl.fromTo(["#arcA", "#arcB"], { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "none" }, 0.2);
+
+      // Snaps: fast travel to the next corner, stretching mid-flight and flaring on arrival.
+      arcs.forEach((arc, ai) => {
+        const group = ai === 0 ? "#arcA" : "#arcB";
+        for (let i = 1; i <= HOPS; i++) {
+          const t = HOP_START + (i - 1) * HOP_PERIOD;
+          tl.to(arc.state, { s: arc.stops[i], duration: HOP_DUR, ease: "expo.inOut", onUpdate: arc.apply }, t);
+          tl.to(arc.state, { len: STRETCH_LEN, duration: HOP_DUR / 2, ease: "power2.in", onUpdate: arc.apply }, t);
+          tl.to(arc.state, { len: BASE_LEN, duration: HOP_DUR / 2, ease: "power2.out", onUpdate: arc.apply }, t + HOP_DUR / 2);
+          tl.fromTo(
+            `${group} .far`,
+            { opacity: 0.45 },
+            { opacity: 0.9, duration: 0.08, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false },
+            t + HOP_DUR - 0.06
+          );
+        }
+      });
+
+      // Text reveal.
+      tl.fromTo("#name", { yPercent: 105 }, { yPercent: 0, duration: 0.6, ease: "expo.out" }, 0.7);
+      tl.fromTo("#role", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.55, ease: "expo.out" }, 0.9);
+
+      // Outro: arcs collapse, then the whole lower third leaves.
+      arcs.forEach((arc) => {
+        tl.to(arc.state, { len: 0, duration: 0.3, ease: "power2.in", onUpdate: arc.apply }, 4.2);
+      });
+      tl.to(["#name", "#role"], { yPercent: -105, duration: 0.35, ease: "power3.in", stagger: 0.05 }, 4.3);
+      tl.to(["#panel", "#base"], { opacity: 0, y: 12, duration: 0.3, ease: "power2.in" }, 4.45);
+      tl.set({}, {}, 4.8);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

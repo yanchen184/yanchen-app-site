@@ -6182,30 +6182,31 @@ const posts = [
   },
   {
     slug: 'claude-animation-effects-hyperframes-catalog',
-    title: 'Claude 動畫特效包是什麼？HyperFrames 448 個現成積木實測，手寫 4 種與套用 1 種的差別',
+    title: '「幾百種 Claude 動畫特效」是真的嗎？清點 HyperFrames 452 個積木，8 種特效套用 vs 手寫實測',
     metaDescription:
-      'IG 上「600 種 Claude 動畫特效」的做法：Claude 寫 HTML 與 GSAP，再逐格渲染成 MP4。實測 HyperFrames 448 個開源積木，hyperframes add 1.6 秒裝好霓虹字卡，對照手寫光刃片頭、金屬徽章、霓虹章節。',
+      '清點 HyperFrames 0.10.65 官方積木庫（2026-12-24 共 452 個），8 種特效各走套積木與 Claude 手寫兩條路：套積木中位數 35 秒、0 元、5/8 過 check，但 3 支換不成自己的字；手寫每支約 US$0.35、字都對，check 錯誤共 65 個。',
     excerpt:
-      'IG 上「30 種 Claude 動畫特效、整套 600 多種」的特效包，原理是 Claude 寫 HTML 加 GSAP 動畫、再逐格截圖編成 MP4，HeyGen 開源的 HyperFrames 就內建 448 個這類積木。我手寫 4 種特效第一輪被 check 擋下 3 個錯誤，套用現成霓虹字卡 1.6 秒裝好、0 錯誤——通用字卡先查積木庫，頻道片頭再叫 Claude 寫。',
+      '我們把 HyperFrames 官方積木庫整份匯出來數，2026-12-24 共 452 個，再挑 8 種片頭、字卡、數字卡，各用套積木和叫 Claude 手寫兩種方式做。套積木中位數 35 秒、不花錢，但有 3 支畫面上不是我們的字，例如 3D 字把中文畫成問號；手寫 8 支字都對，每支約 US$0.35，check 卻報了 65 個錯誤。',
     category: 'AI 工具',
     tags: ['HyperFrames', 'Claude Code', '動畫特效', 'GSAP', '程式化影片', '下三分之一字卡', 'HeyGen'],
     publishDate: '2026-11-10',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'HyperFrames 的積木要錢嗎？',
-        a: '我這次用 hyperframes add 裝的 lt-neon-border 和 count-up 都來自官方 registry，本機渲染不用付費，框架本體是 Apache-2.0。部分 webgpu 著色器積木（例如 liquid-metal、chrome-orb）的描述寫明來自 shaders.com 的 Shaders library（MIT），用之前看一下各自的描述。',
+        a: '這次用的 8 個積木都來自官方 registry，本機渲染不用付費，框架本體是 Apache-2.0。部分 webgpu 著色器積木的描述寫明來自其他函式庫，用之前看一下各自的描述。',
       },
       {
-        q: 'HyperFrames 積木可以用在直式 Shorts 嗎？',
-        a: '可以，但大部分積木是 1920×1080 設計的。catalog --tag vertical 只回傳 13 個直式積木，多數是對話框、通知這類介面模擬。我的直式片頭是叫 Claude 自己寫的。',
+        q: '套積木和叫 Claude 手寫，哪個快？',
+        a: '套積木快。8 種特效端到端中位數 35 秒、不花錢；手寫中位數 112 秒、每支約 US$0.35。但套積木有 3 支換不成我們的字，手寫 8 支都對。',
       },
       {
-        q: '為什麼不直接叫 Claude 寫，還要查積木庫？',
-        a: '通用元件寫過的人已經處理好細節，例如 lt-neon-border 的三層光暈和轉角銜接。叫 Claude 從零寫也做得出來，但要多來回幾次，我手寫 4 種特效時第一輪 check 就有 3 個 error。',
+        q: '套積木可以放中文嗎？',
+        a: '要看積木。用 HTML 文字的積木填中文沒問題；3D 擠出字 extruded-logo 的字型只有英文字母，中文會變成問號；手寫筆跡 hw-write-title 的字是寫死的，換不了。',
       },
       {
-        q: '用 hyperframes add 裝進來的積木可以改嗎？',
-        a: '可以。積木是整份 HTML 複製到 compositions/ 底下，直接改就好。之後再對同一個積木執行 add，CLI 預設會保留你改過的檔案，要加 --force 才會用 registry 的版本覆蓋。',
+        q: 'hyperframes check 報錯就代表壞掉嗎？',
+        a: '不一定。官方積木 glass-shard-title 的 non_deterministic_code 是誤報，來自打包進來的 three.js；反過來，check 0 錯誤也不代表內容對，extruded-logo 把中文畫成問號照樣通過。',
       },
     ],
     featured: false,

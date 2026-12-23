@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="zh-Hant" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/900.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/400.css" />
+    <style>
+      :root {
+        --ground: #070b12;
+        --ink: #f4f8ff;
+        --ice: #a9c8e8;
+        --font-display: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        font-family: var(--font-display);
+        background: radial-gradient(120% 90% at 50% 45%, #142033 0%, #0b121d 55%, var(--ground) 100%);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      #stage {
+        transform-origin: 50% 48%;
+      }
+      .fog {
+        position: absolute;
+        width: 1500px;
+        height: 760px;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(190, 210, 232, 0.32), rgba(190, 210, 232, 0) 100%);
+        filter: blur(40px);
+        will-change: transform, opacity;
+      }
+      #headline-wrap {
+        position: absolute;
+        left: 180px;
+        top: 360px;
+        width: 1560px;
+        height: 280px;
+        perspective: 1400px;
+      }
+      #headline {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+      }
+      .shard,
+      .whole,
+      .sheen {
+        position: absolute;
+        inset: 0;
+      }
+      .shard {
+        will-change: transform, opacity, filter;
+      }
+      .tint {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(150, 190, 235, 0.06) 55%, rgba(255, 255, 255, 0.14));
+      }
+      .txt {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 170px;
+        font-weight: 900;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        line-height: 1;
+        color: var(--ink);
+        background: linear-gradient(180deg, #ffffff 0%, #dbe9f8 55%, #9fbfe0 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .sheen .txt {
+        background: linear-gradient(105deg, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.95) 50%, rgba(255, 255, 255, 0) 60%);
+        background-size: 300% 100%;
+        background-position: 100% 0;
+        -webkit-background-clip: text;
+        background-clip: text;
+      }
+      #edges {
+        position: absolute;
+        inset: 0;
+        overflow: visible;
+      }
+      #edges path {
+        fill: none;
+        stroke: rgba(225, 240, 255, 0.9);
+        stroke-width: 1.5;
+      }
+      #sub {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 690px;
+        text-align: center;
+        font-size: 42px;
+        font-weight: 400;
+        letter-spacing: 0.42em;
+        padding-left: 0.42em;
+        color: var(--ice);
+      }
+      #vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(85% 75% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.65) 100%);
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12.16"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="scene" class="clip" data-start="0" data-duration="12.16" data-track-index="0">
+        <div id="stage" class="clip">
+          <div id="fog-back"></div>
+          <div id="headline-wrap">
+            <div id="headline">
+              <div class="whole"><span class="txt">Claude 動畫實測</span></div>
+              <svg id="edges" viewBox="0 0 1560 280" width="1560" height="280"></svg>
+              <div class="sheen"><span class="txt">Claude 動畫實測</span></div>
+            </div>
+          </div>
+          <div id="sub">yanchen.app</div>
+          <div id="fog-front"></div>
+        </div>
+        <div id="vignette"></div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const DUR = 12.16;
+
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const rng = mulberry32(20261224);
+      const rand = (a, b) => a + (b - a) * rng();
+
+      // Fog blobs
+      function makeFog(parentId, specs) {
+        const parent = document.getElementById(parentId);
+        return specs.map((s) => {
+          const el = document.createElement("div");
+          el.className = "fog";
+          el.style.left = s.x + "px";
+          el.style.top = s.y + "px";
+          el.style.transform = `scale(${s.s})`;
+          parent.appendChild(el);
+          return { el, ...s };
+        });
+      }
+      const fogBack = makeFog("fog-back", [
+        { x: -500, y: -150, s: 1.1, dx: 260 },
+        { x: 700, y: 80, s: 1.3, dx: -300 },
+        { x: -200, y: 520, s: 1.2, dx: 340 },
+        { x: 900, y: 560, s: 1.0, dx: -240 },
+        { x: 200, y: 250, s: 0.9, dx: 200 },
+      ]);
+      const fogFront = makeFog("fog-front", [
+        { x: -300, y: 200, s: 1.2, dx: 420 },
+        { x: 800, y: 300, s: 1.1, dx: -460 },
+        { x: 250, y: 600, s: 1.0, dx: 300 },
+      ]);
+
+      // Shard mesh: jittered grid, each cell split into two triangles
+      const W = 1560, H = 280, C = 8, R = 3;
+      const cw = W / C, ch = H / R;
+      const pts = [];
+      for (let r = 0; r <= R; r++) {
+        pts.push([]);
+        for (let c = 0; c <= C; c++) {
+          const jx = c === 0 || c === C ? 0 : rand(-0.32, 0.32) * cw;
+          const jy = r === 0 || r === R ? 0 : rand(-0.32, 0.32) * ch;
+          pts[r].push({ x: c * cw + jx, y: r * ch + jy });
+        }
+      }
+      const tris = [];
+      for (let r = 0; r < R; r++) {
+        for (let c = 0; c < C; c++) {
+          const a = pts[r][c], b = pts[r][c + 1], d = pts[r + 1][c + 1], e = pts[r + 1][c];
+          if (rng() < 0.5) tris.push([a, b, d], [a, d, e]);
+          else tris.push([a, b, e], [b, d, e]);
+        }
+      }
+
+      const headline = document.getElementById("headline");
+      const edges = document.getElementById("edges");
+      const whole = headline.querySelector(".whole");
+      const shards = tris.map((t) => {
+        const el = document.createElement("div");
+        el.className = "shard";
+        el.style.clipPath = `polygon(${t.map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(",")})`;
+        const cx = (t[0].x + t[1].x + t[2].x) / 3;
+        const cy = (t[0].y + t[1].y + t[2].y) / 3;
+        el.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+        el.innerHTML = '<div class="tint"></div><span class="txt">Claude 動畫實測</span>';
+        headline.insertBefore(el, edges);
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M${t.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L")} Z`);
+        edges.appendChild(path);
+        return { el, cx, cy };
+      });
+
+      // Initial states
+      gsap.set(whole, { opacity: 0 });
+      gsap.set(edges, { opacity: 0 });
+      gsap.set("#sub", { opacity: 0, y: 30, filter: "blur(10px)" });
+      gsap.set("#fog-back", { opacity: 0 });
+      gsap.set("#fog-front", { opacity: 0.9 });
+      gsap.set("#stage", { scale: 1.06 });
+
+      // Camera and fog drift across the whole duration
+      tl.to("#stage", { scale: 1, duration: 7, ease: "power2.out" }, 0);
+      tl.to("#stage", { scale: 1.025, duration: DUR - 7, ease: "none" }, 7);
+      tl.to("#fog-back", { opacity: 1, duration: 1.6, ease: "power1.out" }, 0);
+      fogBack.forEach((f) => tl.to(f.el, { x: f.dx, duration: DUR, ease: "none" }, 0));
+      fogFront.forEach((f) => tl.to(f.el, { x: f.dx, duration: DUR, ease: "none" }, 0));
+      tl.to("#fog-front", { opacity: 0.18, duration: 5.4, ease: "power1.inOut" }, 0.6);
+
+      // Shards fly in through the fog and tile into place
+      const order = shards.map((s, i) => ({ s, k: rng() })).sort((a, b) => a.k - b.k).map((o) => o.s);
+      const FLY = 1.8, FIRST = 0.9, LAST = 4.6;
+      order.forEach((s, i) => {
+        const t0 = FIRST + (LAST - FIRST) * (i / (order.length - 1));
+        let dx = s.cx - W / 2, dy = s.cy - H / 2;
+        const len = Math.hypot(dx, dy) || 1;
+        dx /= len; dy /= len;
+        const dist = rand(900, 1500);
+        tl.fromTo(
+          s.el,
+          {
+            x: dx * dist + rand(-300, 300),
+            y: dy * dist * 0.6 + rand(-450, 450),
+            z: rand(-1600, 500),
+            rotationX: rand(-160, 160),
+            rotationY: rand(-160, 160),
+            rotationZ: rand(-120, 120),
+            filter: "blur(14px)",
+          },
+          { x: 0, y: 0, z: 0, rotationX: 0, rotationY: 0, rotationZ: 0, filter: "blur(0px)", duration: FLY, ease: "expo.out" },
+          t0
+        );
+        tl.fromTo(s.el, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.out" }, t0);
+      });
+
+      // Lock: seams flash, glass settles, sheen sweeps
+      const LOCK = LAST + FLY - 0.2;
+      tl.to(edges, { opacity: 0.85, duration: 0.18, ease: "power2.out" }, LOCK);
+      tl.to(edges, { opacity: 0.14, duration: 1.2, ease: "power2.inOut" }, LOCK + 0.18);
+      tl.to(whole, { opacity: 1, duration: 0.8, ease: "power1.out" }, LOCK + 0.1);
+      tl.to(headline.querySelectorAll(".tint"), { opacity: 0.35, duration: 1.2, ease: "power1.inOut" }, LOCK + 0.2);
+      tl.fromTo(
+        headline.querySelector(".sheen .txt"),
+        { backgroundPosition: "100% 0" },
+        { backgroundPosition: "0% 0", duration: 1.3, ease: "power2.inOut" },
+        LOCK + 0.25
+      );
+
+      // Secondary line
+      tl.to("#sub", { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.1, ease: "power3.out" }, LOCK + 0.7);
+
+      // Second sheen in the hold
+      tl.fromTo(
+        headline.querySelector(".sheen .txt"),
+        { backgroundPosition: "100% 0" },
+        { backgroundPosition: "0% 0", duration: 1.4, ease: "power2.inOut", immediateRender: false },
+        9.4
+      );
+
+      // Out: fog swallows the title
+      tl.to("#fog-front", { opacity: 0.85, duration: 1.2, ease: "power1.in" }, DUR - 1.3);
+      tl.to(["#headline-wrap", "#sub"], { opacity: 0, filter: "blur(8px)", duration: 1.0, ease: "power2.in" }, DUR - 1.1);
+      tl.set({}, {}, DUR);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

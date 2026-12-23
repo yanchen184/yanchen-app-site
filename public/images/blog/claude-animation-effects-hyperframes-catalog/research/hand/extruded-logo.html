@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-Hant" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/900.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/500.css" />
+    <style>
+      :root {
+        --ground: #0d0a07;
+        --ink: #e9d3a0;
+        --font-display: "Noto Sans TC", sans-serif;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        font-family: var(--font-display);
+      }
+      #bg {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse 60% 50% at 50% 46%, #3a2a16 0%, #1a130b 55%, #0d0a07 100%);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 56px;
+        perspective: 1600px;
+      }
+      #word {
+        display: flex;
+        align-items: flex-end;
+        transform-style: preserve-3d;
+        filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.6));
+      }
+      .L {
+        position: relative;
+        display: inline-block;
+        font-size: 176px;
+        font-weight: 900;
+        line-height: 1.1;
+        transform-origin: 50% 100%;
+        --sx: 100%;
+      }
+      .L.gap {
+        width: 0.32em;
+      }
+      .L .ext,
+      .L .face {
+        display: block;
+      }
+      .L .ext {
+        position: absolute;
+        inset: 0;
+        color: #4a2e0c;
+        text-shadow:
+          1px 1px 0 #6b4514,
+          2px 2px 0 #63400f,
+          3px 3px 0 #5b3a0e,
+          4px 4px 0 #53350d,
+          5px 5px 0 #4b2f0b,
+          6px 6px 0 #432a0a,
+          7px 7px 0 #3b2509,
+          8px 8px 0 #332008,
+          9px 9px 0 #2b1b06,
+          10px 10px 0 #241605,
+          11px 11px 0 #1d1204;
+      }
+      .L .face {
+        position: relative;
+        color: transparent;
+        background-image:
+          linear-gradient(
+            105deg,
+            rgba(255, 250, 230, 0) 42%,
+            rgba(255, 250, 230, 0.95) 50%,
+            rgba(255, 250, 230, 0) 58%
+          ),
+          linear-gradient(
+            180deg,
+            #fff3c4 0%,
+            #f4cf6e 22%,
+            #c8922c 46%,
+            #8a5a16 52%,
+            #d9a640 66%,
+            #ffe39a 84%,
+            #b07a22 100%
+          );
+        background-size: 300% 100%, 100% 100%;
+        background-position: var(--sx) 0, 0 0;
+        background-repeat: no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-stroke: 1.5px rgba(255, 236, 180, 0.55);
+      }
+      #sub {
+        color: var(--ink);
+        font-size: 44px;
+        font-weight: 500;
+        letter-spacing: 0.32em;
+        padding-left: 0.32em;
+        opacity: 0.9;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="5"
+      data-width="1920"
+      data-height="1080"
+    >
+      <div id="bg" class="clip" data-start="0" data-duration="5" data-track-index="0"></div>
+      <div id="stage" class="clip" data-start="0" data-duration="5" data-track-index="1">
+        <div id="word">
+          <span class="L"><span class="ext">C</span><span class="face">C</span></span>
+          <span class="L"><span class="ext">l</span><span class="face">l</span></span>
+          <span class="L"><span class="ext">a</span><span class="face">a</span></span>
+          <span class="L"><span class="ext">u</span><span class="face">u</span></span>
+          <span class="L"><span class="ext">d</span><span class="face">d</span></span>
+          <span class="L"><span class="ext">e</span><span class="face">e</span></span>
+          <span class="L gap"></span>
+          <span class="L"><span class="ext">動</span><span class="face">動</span></span>
+          <span class="L"><span class="ext">畫</span><span class="face">畫</span></span>
+          <span class="L"><span class="ext">實</span><span class="face">實</span></span>
+          <span class="L"><span class="ext">測</span><span class="face">測</span></span>
+        </div>
+        <div id="sub">yanchen.app</div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const letters = gsap.utils.toArray("#word .L:not(.gap)");
+
+      tl.fromTo("#bg", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.out" }, 0);
+
+      tl.fromTo(
+        letters,
+        { rotationX: -100, y: 70, opacity: 0 },
+        {
+          rotationX: 0,
+          y: 0,
+          opacity: 1,
+          duration: 0.6,
+          ease: "back.out(1.7)",
+          stagger: 0.08,
+        },
+        0.2
+      );
+
+      tl.fromTo(
+        "#word",
+        { rotationY: -24, rotationX: 8 },
+        { rotationY: 14, rotationX: -4, duration: 2.0, ease: "sine.inOut" },
+        0.3
+      ).to("#word", { rotationY: 0, rotationX: 0, duration: 0.9, ease: "power2.out" }, 2.3);
+
+      tl.fromTo(
+        letters,
+        { "--sx": "100%" },
+        { "--sx": "0%", duration: 0.9, ease: "power1.inOut", stagger: 0.06 },
+        1.4
+      );
+
+      tl.fromTo(
+        "#sub",
+        { opacity: 0, y: 20, letterSpacing: "0.6em" },
+        { opacity: 0.9, y: 0, letterSpacing: "0.32em", duration: 0.8, ease: "power3.out" },
+        1.8
+      );
+
+      tl.to({}, { duration: 0 }, 5);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

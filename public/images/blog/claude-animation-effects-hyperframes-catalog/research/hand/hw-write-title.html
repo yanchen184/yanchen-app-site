@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="zh-Hant" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lxgw-wenkai-tc@5/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/lxgw-wenkai-tc@5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5/500.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --ground: #f3ede2;
+        --ink: #221c17;
+        --accent: #c4613a;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: var(--ground);
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at 50% 46%, #f8f3ea 0%, #f3ede2 55%, #e6dccb 100%);
+      }
+      #stage {
+        position: absolute;
+        inset: 0;
+        width: 1920px;
+        height: 1080px;
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="6"
+      data-width="1920"
+      data-height="1080"
+    >
+      <svg
+        id="stage"
+        class="clip"
+        data-start="0"
+        data-duration="6"
+        data-track-index="0"
+        viewBox="0 0 1920 1080"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <filter id="grain" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="3" />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+          <filter id="boil" x="-5%" y="-10%" width="110%" height="120%">
+            <feTurbulence id="boil-noise" type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="1" result="n" />
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+          <g id="masks"></g>
+        </defs>
+        <rect width="1920" height="1080" filter="url(#grain)" opacity="0.06" style="mix-blend-mode: multiply" />
+        <g id="ink" filter="url(#boil)"></g>
+        <circle id="nib" r="5.5" fill="#221c17" opacity="0" />
+      </svg>
+    </div>
+    <script>
+      (() => {
+        const W = 1920;
+        const H = 1080;
+        const NS = "http://www.w3.org/2000/svg";
+        const FONT = {
+          latin: '"Caveat", cursive',
+          cjk: '"LXGW WenKai TC", "Noto Sans TC", sans-serif',
+        };
+        const INK = "#221c17";
+        const ACCENT = "#c4613a";
+
+        // Centerline strokes in stroke order, normalized 0..100 to each glyph's ink box.
+        // a = nominal width/height of the ink box, h = nominal ink height in em (timing only).
+        const Lg = (a, h, s) => ({ font: "latin", a, h, s, lin: false });
+        const Kg = (s) => ({ font: "cjk", a: 1, h: 0.9, s, lin: true });
+        const G = {
+          C: Lg(0.75, 0.64, [[[86, 16], [68, 3], [44, 2], [20, 14], [7, 42], [9, 72], [28, 94], [56, 99], [86, 86]]]),
+          l: Lg(0.32, 0.74, [[[62, 2], [54, 40], [46, 80], [52, 97], [84, 94]]]),
+          a: Lg(0.95, 0.44, [[[80, 22], [58, 4], [30, 9], [9, 46], [15, 86], [40, 97], [68, 78], [84, 40], [88, 6], [86, 55], [94, 96]]]),
+          u: Lg(0.95, 0.42, [[[10, 4], [7, 50], [18, 88], [44, 98], [72, 80], [86, 42], [89, 4], [87, 58], [94, 97]]]),
+          d: Lg(0.85, 0.72, [
+            [[78, 52], [54, 42], [24, 48], [7, 72], [16, 95], [44, 98], [72, 80], [82, 54]],
+            [[88, 1], [85, 55], [90, 99]],
+          ]),
+          e: Lg(0.9, 0.44, [[[12, 60], [48, 56], [84, 44], [80, 14], [54, 2], [24, 12], [8, 48], [16, 82], [46, 98], [82, 88]]]),
+          y: Lg(0.8, 0.62, [[[8, 2], [8, 28], [24, 46], [52, 40], [70, 2], [67, 58], [52, 90], [26, 100], [8, 86]]]),
+          n: Lg(0.85, 0.42, [[[10, 4], [10, 98], [12, 48], [36, 10], [68, 6], [88, 36], [90, 98]]]),
+          c: Lg(0.85, 0.42, [[[84, 18], [56, 3], [24, 14], [7, 50], [18, 87], [50, 98], [86, 84]]]),
+          h: Lg(0.7, 0.72, [[[16, 0], [12, 98], [14, 66], [40, 44], [70, 42], [88, 62], [90, 98]]]),
+          ".": Lg(1, 0.1, [[[40, 40], [60, 60]]]),
+          p: Lg(0.8, 0.62, [
+            [[14, 2], [10, 100]],
+            [[13, 18], [44, 1], [82, 12], [88, 40], [60, 60], [16, 52]],
+          ]),
+          動: Kg([
+            [[45, 3], [15, 10]],
+            [[5, 18], [55, 16]],
+            [[12, 28], [12, 52]],
+            [[12, 28], [50, 28], [50, 52]],
+            [[12, 40], [50, 40]],
+            [[31, 10], [31, 80]],
+            [[12, 52], [50, 52]],
+            [[10, 66], [52, 64]],
+            [[2, 86], [56, 78]],
+            [[60, 30], [96, 30], [94, 75], [88, 98], [78, 90]],
+            [[80, 5], [78, 50], [68, 80], [56, 98]],
+          ]),
+          畫: Kg([
+            [[22, 4], [76, 4], [76, 22]],
+            [[16, 13], [84, 13]],
+            [[22, 22], [76, 22]],
+            [[4, 31], [96, 31]],
+            [[50, 0], [50, 31]],
+            [[20, 42], [20, 82]],
+            [[20, 42], [80, 42], [80, 82]],
+            [[20, 62], [80, 62]],
+            [[50, 42], [50, 82]],
+            [[20, 82], [80, 82]],
+            [[4, 97], [96, 97]],
+          ]),
+          實: Kg([
+            [[48, 0], [53, 8]],
+            [[8, 12], [6, 24]],
+            [[8, 12], [92, 12], [86, 24]],
+            [[22, 28], [22, 48]],
+            [[22, 28], [78, 28], [78, 48]],
+            [[8, 38], [92, 38]],
+            [[22, 48], [78, 48]],
+            [[50, 24], [50, 52]],
+            [[26, 56], [26, 84]],
+            [[26, 56], [74, 56], [74, 84]],
+            [[26, 66], [74, 66]],
+            [[26, 75], [74, 75]],
+            [[26, 84], [74, 84]],
+            [[40, 86], [12, 100]],
+            [[62, 88], [88, 100]],
+          ]),
+          測: Kg([
+            [[6, 6], [14, 14]],
+            [[2, 32], [10, 40]],
+            [[2, 88], [16, 60]],
+            [[28, 8], [28, 70]],
+            [[28, 8], [64, 8], [64, 70]],
+            [[28, 26], [64, 26]],
+            [[28, 44], [64, 44]],
+            [[28, 70], [64, 70]],
+            [[40, 74], [22, 96]],
+            [[52, 76], [68, 94]],
+            [[80, 14], [80, 70]],
+            [[96, 2], [96, 90], [88, 98]],
+          ]),
+        };
+
+        const LINES = [
+          {
+            text: ["C", "l", "a", "u", "d", "e", " ", "動", "畫", "實", "測"],
+            baseline: 520,
+            color: INK,
+            size: { latin: 210, cjk: 180 },
+            weight: { latin: 700, cjk: 700 },
+            maskW: { latin: 0.17, cjk: 0.14 },
+            track: { latin: -2, cjk: 10 },
+            space: 60,
+            t0: 0.25,
+            t1: 4.15,
+            lift: { latin: 0.05, cjk: 0.022 },
+            inter: 0.07,
+            spaceLift: 0.12,
+          },
+          {
+            text: "yanchen.app".split(""),
+            baseline: 722,
+            color: ACCENT,
+            size: { latin: 104 },
+            weight: { latin: 700 },
+            maskW: { latin: 0.2 },
+            track: { latin: 1 },
+            space: 30,
+            t0: 4.62,
+            t1: 5.42,
+            lift: { latin: 0.04 },
+            inter: 0.035,
+            spaceLift: 0.06,
+          },
+        ];
+        const UNDERLINE = { t0: 4.2, t1: 4.58, dy: 60, amp: 9, cycles: 7.5, width: 8 };
+
+        // ---------- geometry ----------
+        function crSample(P, n) {
+          if (P.length === 1) P = [P[0], [P[0][0] + 0.5, P[0][1] + 0.5]];
+          const out = [[P[0][0], P[0][1]]];
+          for (let i = 0; i < P.length - 1; i++) {
+            const p0 = P[i - 1] || P[i];
+            const p1 = P[i];
+            const p2 = P[i + 1];
+            const p3 = P[i + 2] || P[i + 1];
+            for (let k = 1; k <= n; k++) {
+              const t = k / n;
+              const t2 = t * t;
+              const t3 = t2 * t;
+              const f = (j) =>
+                0.5 *
+                (2 * p1[j] +
+                  (-p0[j] + p2[j]) * t +
+                  (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 +
+                  (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+              out.push([f(0), f(1)]);
+            }
+          }
+          return out;
+        }
+        function linSample(P, n) {
+          const out = [[P[0][0], P[0][1]]];
+          for (let i = 0; i < P.length - 1; i++) {
+            for (let k = 1; k <= n; k++) {
+              const t = k / n;
+              out.push([P[i][0] + (P[i + 1][0] - P[i][0]) * t, P[i][1] + (P[i + 1][1] - P[i][1]) * t]);
+            }
+          }
+          return out;
+        }
+        const sampleStroke = (P, lin) => (lin ? linSample(P, 12) : crSample(P, 14));
+
+        function cumLengths(pts) {
+          const c = [0];
+          for (let i = 1; i < pts.length; i++) {
+            c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+          }
+          return c;
+        }
+
+        // Pen-velocity profile: speed falls with curvature, ramps up from rest and settles at the end.
+        function velocityTable(pts) {
+          const n = pts.length;
+          const ds = [];
+          const ang = [];
+          for (let i = 0; i < n - 1; i++) {
+            const dx = pts[i + 1][0] - pts[i][0];
+            const dy = pts[i + 1][1] - pts[i][1];
+            ds.push(Math.hypot(dx, dy));
+            ang.push(Math.atan2(dy, dx));
+          }
+          const total = ds.reduce((a, b) => a + b, 0) || 1;
+          const kap = new Array(n).fill(0);
+          for (let i = 1; i < n - 1; i++) {
+            let d = ang[i] - ang[i - 1];
+            while (d > Math.PI) d -= 2 * Math.PI;
+            while (d < -Math.PI) d += 2 * Math.PI;
+            const len = 0.5 * (ds[i - 1] + ds[i]);
+            kap[i] = len > 1e-6 ? Math.abs(d) / len : 0;
+          }
+          const sm = kap.map((_, i) => {
+            let s = 0;
+            let w = 0;
+            for (let j = -3; j <= 3; j++) {
+              const k = i + j;
+              if (k < 0 || k >= n) continue;
+              const wt = 4 - Math.abs(j);
+              s += kap[k] * wt;
+              w += wt;
+            }
+            return s / w;
+          });
+          const VMAX = 1400;
+          const KC = 55;
+          const RAMP = 28;
+          const smooth = (x) => {
+            const c = Math.min(1, Math.max(0, x));
+            return c * c * (3 - 2 * c);
+          };
+          const T = [0];
+          let s = 0;
+          for (let i = 0; i < n - 1; i++) {
+            const mid = s + ds[i] / 2;
+            const ramp = 0.3 + 0.7 * smooth(mid / RAMP) * (0.45 + 0.55 * smooth((total - mid) / RAMP));
+            const v = (VMAX / (1 + KC * Math.max(sm[i], sm[i + 1]))) * ramp;
+            T.push(T[i] + ds[i] / v);
+            s += ds[i];
+          }
+          const raw = T[n - 1] || 0.001;
+          return { T: T.map((x) => x / raw), raw };
+        }
+
+        function lookup(T, f) {
+          const n = T.length - 1;
+          if (f <= 0) return 0;
+          if (f >= 1) return n;
+          let lo = 0;
+          let hi = n;
+          while (hi - lo > 1) {
+            const m = (lo + hi) >> 1;
+            if (T[m] <= f) lo = m;
+            else hi = m;
+          }
+          const d = T[hi] - T[lo];
+          return lo + (d > 0 ? (f - T[lo]) / d : 0);
+        }
+        function interp(arr, idx) {
+          const i = Math.floor(idx);
+          if (i >= arr.length - 1) return arr[arr.length - 1];
+          const fr = idx - i;
+          return arr[i] + (arr[i + 1] - arr[i]) * fr;
+        }
+        function interpPt(pts, idx) {
+          const i = Math.floor(idx);
+          if (i >= pts.length - 1) return pts[pts.length - 1];
+          const fr = idx - i;
+          return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * fr, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * fr];
+        }
+
+        // ---------- glyph measurement (ink box from rendered pixels) ----------
+        const CV = 640;
+        const cv = document.createElement("canvas");
+        cv.width = CV;
+        cv.height = CV;
+        const cx = cv.getContext("2d", { willReadFrequently: true });
+        function measure(ch, family, size, weight) {
+          const ox = 160;
+          const oy = 440;
+          cx.clearRect(0, 0, CV, CV);
+          cx.font = `${weight} ${size}px ${family}`;
+          cx.textBaseline = "alphabetic";
+          cx.textAlign = "left";
+          cx.fillStyle = "#000";
+          cx.fillText(ch, ox, oy);
+          const adv = cx.measureText(ch).width;
+          const d = cx.getImageData(0, 0, CV, CV).data;
+          let x0 = CV;
+          let y0 = CV;
+          let x1 = -1;
+          let y1 = -1;
+          for (let y = 0; y < CV; y++) {
+            for (let x = 0; x < CV; x++) {
+              if (d[(y * CV + x) * 4 + 3] > 40) {
+                if (x < x0) x0 = x;
+                if (x > x1) x1 = x;
+                if (y < y0) y0 = y;
+                if (y > y1) y1 = y;
+              }
+            }
+          }
+          if (x1 < 0) return { adv, l: 0, t: -size * 0.5, r: adv, b: 0 };
+          return { adv, l: x0 - ox, t: y0 - oy, r: x1 + 1 - ox, b: y1 + 1 - oy };
+        }
+
+        // ---------- build DOM + schedule ----------
+        const masksEl = document.getElementById("masks");
+        const inkEl = document.getElementById("ink");
+        const nib = document.getElementById("nib");
+        const el = (tag, attrs, parent) => {
+          const e = document.createElementNS(NS, tag);
+          for (const k in attrs) e.setAttribute(k, attrs[k]);
+          if (parent) parent.appendChild(e);
+          return e;
+        };
+
+        const allStrokes = [];
+        const allGlyphs = [];
+        let maskId = 0;
+
+        LINES.forEach((line) => {
+          line.items = line.text.map((ch) => {
+            if (ch === " ") return { space: true };
+            const def = G[ch];
+            const font = def.font;
+            const size = line.size[font];
+            const id = `m${maskId++}`;
+            const mask = el("mask", { id, maskUnits: "userSpaceOnUse", x: 0, y: 0, width: W, height: H }, masksEl);
+            const settle = el("rect", { x: 0, y: 0, width: W, height: H, fill: "#fff", opacity: 0 }, mask);
+            const text = el(
+              "text",
+              {
+                "font-size": size,
+                "font-weight": line.weight[font],
+                fill: line.color,
+                mask: `url(#${id})`,
+              },
+              inkEl
+            );
+            text.style.fontFamily = FONT[font];
+            text.textContent = ch;
+            const nomScale = (def.h * size) / 100;
+            const strokes = def.s.map((P) => {
+              const nomPts = sampleStroke(
+                P.map(([x, y]) => [x * def.a * nomScale, y * nomScale]),
+                def.lin
+              );
+              const vt = velocityTable(nomPts);
+              const poly = el(
+                "polyline",
+                {
+                  fill: "none",
+                  stroke: "#fff",
+                  "stroke-width": size * line.maskW[font],
+                  "stroke-linecap": "round",
+                  "stroke-linejoin": "round",
+                },
+                mask
+              );
+              const st = { P, def, T: vt.T, raw: vt.raw, poly, color: line.color, pts: [], cum: [0], len: 0 };
+              allStrokes.push(st);
+              return st;
+            });
+            const g = { ch, def, font, size, weight: line.weight[font], text, settle, strokes, end: 0 };
+            allGlyphs.push(g);
+            return g;
+          });
+
+          // schedule: fixed pen lifts, stroke time scaled to fill the line's window
+          let lifts = 0;
+          let raw = 0;
+          let prev = null;
+          line.items.forEach((it) => {
+            if (it.space) {
+              lifts += line.spaceLift;
+              prev = null;
+              return;
+            }
+            if (prev) lifts += line.inter;
+            lifts += (it.strokes.length - 1) * line.lift[it.font];
+            it.strokes.forEach((s) => (raw += s.raw));
+            prev = it;
+          });
+          const k = Math.max(0.05, line.t1 - line.t0 - lifts) / raw;
+          let t = line.t0;
+          prev = null;
+          line.items.forEach((it) => {
+            if (it.space) {
+              t += line.spaceLift;
+              prev = null;
+              return;
+            }
+            if (prev) t += line.inter;
+            it.strokes.forEach((s, i) => {
+              if (i > 0) t += line.lift[it.font];
+              s.t0 = t;
+              s.dur = s.raw * k;
+              t += s.dur;
+            });
+            it.end = t;
+            prev = it;
+          });
+        });
+
+        // underline squiggle
+        const squiggle = (x0, x1, y0, n) => {
+          const out = [];
+          for (let i = 0; i <= n; i++) {
+            const u = i / n;
+            out.push([
+              x0 + (x1 - x0) * u,
+              y0 + UNDERLINE.amp * Math.sin(u * UNDERLINE.cycles * 2 * Math.PI) * (1 - 0.35 * u) - 6 * u,
+            ]);
+          }
+          return out;
+        };
+        const ulPoly = el(
+          "polyline",
+          {
+            fill: "none",
+            stroke: ACCENT,
+            "stroke-width": UNDERLINE.width,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+          },
+          inkEl
+        );
+        const ul = {
+          poly: ulPoly,
+          t0: UNDERLINE.t0,
+          dur: UNDERLINE.t1 - UNDERLINE.t0,
+          color: ACCENT,
+          T: velocityTable(squiggle(0, 1200, 0, 260)).T,
+          pts: [],
+          cum: [0],
+          len: 0,
+        };
+
+        // ---------- layout (re-run once fonts are loaded) ----------
+        function setPoly(st) {
+          st.poly.setAttribute("points", st.pts.map((p) => `${p[0].toFixed(2)},${p[1].toFixed(2)}`).join(" "));
+          st.cum = cumLengths(st.pts);
+          st.len = st.cum[st.cum.length - 1];
+          st.poly.setAttribute("stroke-dasharray", `${st.len + 1} ${st.len + 60}`);
+        }
+        let mainLeft = 0;
+        let mainRight = 0;
+        function layout() {
+          LINES.forEach((line, li) => {
+            let total = 0;
+            const ms = line.items.map((it) => {
+              if (it.space) {
+                total += line.space;
+                return null;
+              }
+              const m = measure(it.ch, FONT[it.font], it.size, it.weight);
+              total += m.adv + line.track[it.font];
+              return m;
+            });
+            let pen = (W - total) / 2;
+            if (li === 0) {
+              mainLeft = pen;
+              mainRight = pen + total;
+            }
+            line.items.forEach((it, i) => {
+              if (it.space) {
+                pen += line.space;
+                return;
+              }
+              const m = ms[i];
+              it.text.setAttribute("x", pen.toFixed(2));
+              it.text.setAttribute("y", line.baseline);
+              const bx = pen + m.l;
+              const by = line.baseline + m.t;
+              const bw = m.r - m.l;
+              const bh = m.b - m.t;
+              it.strokes.forEach((st) => {
+                st.pts = sampleStroke(
+                  st.P.map(([x, y]) => [bx + (x / 100) * bw, by + (y / 100) * bh]),
+                  it.def.lin
+                );
+                setPoly(st);
+              });
+              pen += m.adv + line.track[it.font];
+            });
+          });
+          ul.pts = squiggle(mainLeft - 12, mainRight + 12, LINES[0].baseline + UNDERLINE.dy, 260);
+          setPoly(ul);
+        }
+
+        // ---------- render(t) — pure function of time ----------
+        const noise = document.getElementById("boil-noise");
+        function drawStroke(st, t) {
+          const f = (t - st.t0) / st.dur;
+          if (f <= 0 || st.len === 0) {
+            st.poly.setAttribute("visibility", "hidden");
+            return null;
+          }
+          st.poly.setAttribute("visibility", "visible");
+          const idx = lookup(st.T, Math.min(1, f));
+          const d = interp(st.cum, idx);
+          st.poly.setAttribute("stroke-dashoffset", (st.len + 1 - Math.max(d, 0.01)).toFixed(2));
+          return f < 1 ? interpPt(st.pts, idx) : null;
+        }
+        function render(t) {
+          noise.setAttribute("seed", String(1 + (Math.floor(t * 10) % 9)));
+          let tip = null;
+          let tipColor = INK;
+          for (const st of allStrokes) {
+            const p = drawStroke(st, t);
+            if (p) {
+              tip = p;
+              tipColor = st.color;
+            }
+          }
+          for (const g of allGlyphs) {
+            const s = Math.min(1, Math.max(0, (t - g.end) / 0.25));
+            g.settle.setAttribute("opacity", (s * s * (3 - 2 * s)).toFixed(3));
+          }
+          const up = drawStroke(ul, t);
+          if (up) {
+            tip = up;
+            tipColor = ul.color;
+          }
+          if (tip) {
+            nib.setAttribute("cx", tip[0].toFixed(2));
+            nib.setAttribute("cy", tip[1].toFixed(2));
+            nib.setAttribute("fill", tipColor);
+            nib.setAttribute("opacity", "0.85");
+          } else {
+            nib.setAttribute("opacity", "0");
+          }
+        }
+
+        layout();
+
+        const state = { t: 0 };
+        const tl = gsap.timeline({ paused: true });
+        tl.to(state, { t: 6, duration: 6, ease: "none", onUpdate: () => render(state.t) }, 0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+        render(0);
+
+        Promise.all([
+          document.fonts.load('700 210px "Caveat"', "Claude yanchen.app"),
+          document.fonts.load('700 180px "LXGW WenKai TC"', "動畫實測"),
+          document.fonts.load('500 180px "Noto Sans TC"', "動畫實測"),
+        ])
+          .catch(() => null)
+          .then(() => document.fonts.ready)
+          .then(() => {
+            layout();
+            render(state.t);
+          });
+      })();
+    </script>
+  </body>
+</html>
