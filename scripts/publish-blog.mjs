@@ -4632,14 +4632,15 @@ const posts = [
   },
   {
     slug: 'pseudo-3d-road-coastal-skateboard-game',
-    title: '偽 3D 賽車道路怎麼做？把 AI 海岸滑板 Reel 做成 13 KB 的網頁小遊戲',
+    title: '偽 3D 道路遊戲在便宜手機跑得動嗎？我們模擬 4 倍 CPU 降速量 36 組，快取顏色後每幀從 19 ms 降到 9 ms',
     metaDescription:
-      '用 OutRun 式偽 3D 道路把 AI 海岸下坡滑板 Reel 做成單檔網頁遊戲：投影公式、彎道累加、離心力物理，附 Playwright 自動駕駛實測與原始碼。',
+      '我們把 13 KB 的偽 3D 滑板遊戲 Coastal Bomb 放進無頭 Chromium，改路段數、DPR 與 CPU 降速量 36 組：4 倍降速下原版 19 ms 掉到約 30 fps，快取 mix() 顏色後 9 ms、回到 60 fps，附腳本與原理。',
     excerpt:
-      '我把一支 AI 生成的海岸下坡滑板 Reel 做成能玩的網頁遊戲 Coastal Bomb，用的是 OutRun 那一代的偽 3D 道路：路切成 4,360 段，每段記彎度和高度再投影成梯形，單一 HTML 226 行、零依賴。Playwright 實測放手約 500 m 會被彎道甩出、自動駕駛 25 秒滑了 5,579 m——要做第一人稱往前衝的小遊戲，這個技術比 three.js 輕得多。',
+      '我們用 Playwright 量 13 KB 偽 3D 道路遊戲的每幀耗時，改路段數、DPR 和 CPU 降速共 36 組。4 倍降速下原版畫 220 段要 19 ms，一半的幀掉格；DPR 3 像素多 9 倍卻幾乎不變，瓶頸在顏色計算。快取後降到 9 ms，掉格從 51% 變 1%。',
     category: '工程實作',
-    tags: ['偽 3D', 'Canvas', 'JavaScript', '網頁遊戲', 'OutRun', 'Playwright', 'AI 短影音'],
+    tags: ['偽 3D', 'Canvas', 'JavaScript', '網頁遊戲', 'OutRun', 'Playwright', '效能量測', 'CPU 降速'],
     publishDate: '2026-10-27',
+    updateDate: '2026-12-23',
     faqItems: [
       {
         q: '偽 3D 道路跟 three.js 差在哪？',
@@ -4652,6 +4653,14 @@ const posts = [
       {
         q: '要怎麼確認小遊戲真的能玩？',
         a: '在頁面留一個唯讀狀態物件，用 Playwright 讀速度、距離和橫向位置。我跑兩支測試：放手不操作約 503 m 會被甩出，簡單的自動駕駛 25 秒滑了 5,579 m、沒有 JS 錯誤。不操作會輸、會操作能贏，兩件事都成立才算能玩。',
+      },
+      {
+        q: '偽 3D 道路遊戲在便宜手機上會卡嗎？',
+        a: '我們用 Chrome DevTools Protocol 把 CPU 降速 4 倍模擬。原版畫 220 段路每幀 JS 要 19 ms，超過 60 fps 的 16.7 ms 預算，一半的幀要等 33 ms。降到 120 段或快取顏色計算都能回到穩定 60 fps。這是桌機模擬，沒有在實體手機上量過。',
+      },
+      {
+        q: '為什麼提高 DPR 沒有變慢？',
+        a: 'DPR 從 1 到 3，canvas 寬從 390 變 1,170 px，像素多 9 倍，但各組耗時最多只差 2.1 ms。成本跟路段數成正比，花在每段路的 JS 運算，主要是每段重算 5 到 8 次的 mix() 顏色字串。把霧量化成 32 階查表後，JS 耗時減半。',
       },
     ],
     featured: false,
