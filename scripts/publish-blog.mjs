@@ -2127,9 +2127,9 @@ const posts = [
     publishDate: '2026-05-20',
     updateDate: '2026-12-24',
     title:
-      'LLM Wiki 真的比 RAG 省 token 嗎？24 篇文章、120 次回答實測：答得一樣準，但每題貴 38%',
+      'LLM Wiki 真的比 RAG 省 token 嗎？24 篇、120 次回答實測：比 RAG 準，但每題成本是 RAG 的 3.6 倍',
     excerpt:
-      '我們照 Karpathy 的 LLM Wiki 做法，讓 Claude Opus 5.5 把 24 篇文章編成 67 頁 wiki，再用 10 題、120 次回答跟 BM25 RAG、全文塞 prompt、agent 直接搜原文比。讀 wiki 和搜原文同為 0.983 分，但每題 $0.139 對 $0.101；RAG 最便宜，綜合題只拿 0.648。建 wiki 另花 $15.37，每篇越來越貴。附腳本、題目、逐筆結果與 wiki 快照。',
+      '我們照 Karpathy 的 LLM Wiki 做法，讓 Claude Opus 5.5 把 24 篇文章編成 67 頁 wiki，再用 10 題、120 次回答跟 BM25 RAG、全文塞 prompt、agent 直接搜原文比。讀 wiki 比 RAG 準（0.983 對 0.824），但每題 $0.139，是 RAG $0.0385 的 3.6 倍；跟直接搜原文比，答對率相同，每題貴 38%。建 wiki 另花 $15.37，每篇越來越貴。附腳本、題目、逐筆結果與 wiki 快照。',
     category: 'AI 工具',
     tags: [
       'LLM Wiki',
@@ -2144,7 +2144,7 @@ const posts = [
     faqItems: [
       {
         q: 'LLM Wiki 真的比 RAG 省 token 嗎？',
-        a: '在我們 24 篇文件的實測裡沒有。讀 wiki 每題平均 $0.139，BM25 RAG 只要 $0.0385，直接讓 agent 搜原文是 $0.101。wiki 只比把全文塞進 prompt 便宜，而且要先花 $15.37 建置。',
+        a: '在我們 24 篇文件的實測裡沒有。讀 wiki 每題平均 $0.139，是 BM25 RAG（$0.0385）的 3.6 倍，也比直接讓 agent 搜原文（$0.101）貴 38%。wiki 只比把全文塞進 prompt 便宜，而且要先花 $15.37 建置。',
       },
       {
         q: 'LLM Wiki 的綜合題答得比較好嗎？',
