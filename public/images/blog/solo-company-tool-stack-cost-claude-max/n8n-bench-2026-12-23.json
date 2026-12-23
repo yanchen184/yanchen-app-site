@@ -1,0 +1,77 @@
+{
+ "date": "2026-12-23",
+ "n8n": "2.50.19",
+ "env": "Windows 11, Node v24.22.3, SQLite default DB",
+ "install": {
+  "cmd": "npm install n8n@2.50.19",
+  "packages": 2144,
+  "seconds": 440,
+  "node_modules": "2.4GB"
+ },
+ "startup_seconds_to_editor": 26,
+ "idle_working_set_mb": {
+  "main": 395,
+  "task_runner": 117,
+  "main_startup_peak": 804
+ },
+ "workflow": "n8n-bench-workflow.json (Webhook -> Code loop 20000 -> JSON)",
+ "load_cmd": [
+  "python n8n_load.py 1500 10",
+  "python n8n_load.py 1500 1"
+ ],
+ "runs": [
+  {
+   "heap_cap": null,
+   "concurrency": 10,
+   "ok": 1500,
+   "seconds": 25.7,
+   "rps": 58.4,
+   "p50_ms": 167,
+   "p95_ms": 208,
+   "max_ms": 339
+  },
+  {
+   "heap_cap": null,
+   "concurrency": 1,
+   "ok": 1500,
+   "seconds": 30.2,
+   "rps": 49.7,
+   "p50_ms": 18,
+   "p95_ms": 38,
+   "max_ms": 67
+  },
+  {
+   "heap_cap": "--max-old-space-size=384",
+   "concurrency": 10,
+   "ok": 1500,
+   "seconds": 25.4,
+   "rps": 58.9,
+   "p50_ms": 166,
+   "p95_ms": 232,
+   "max_ms": 380
+  },
+  {
+   "heap_cap": "--max-old-space-size=384",
+   "concurrency": 1,
+   "ok": 1500,
+   "seconds": 32.0,
+   "rps": 46.9,
+   "p50_ms": 20,
+   "p95_ms": 40,
+   "max_ms": 64
+  }
+ ],
+ "working_set_main_plus_runner_mb": {
+  "no_cap": {
+   "start": 600,
+   "peak": 905
+  },
+  "cap_384": {
+   "start": 496,
+   "peak": 702,
+   "oom_in_log": false
+  }
+ },
+ "sqlite_after_3001_executions_mb": 17,
+ "not_verified": "Not run on a real 1GiB Linux VPS; Windows working set is not equal to Linux RSS"
+}
