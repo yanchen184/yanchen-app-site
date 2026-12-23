@@ -6084,11 +6084,12 @@ const posts = [
   },
   {
     slug: 'ai-3d-game-sumiro-video2game',
-    title: 'AI 做 3D 遊戲怎麼做？拆解 Sumiro 24 小時流程，我照做一款水墨跳台',
+    title: 'AI 影片當設計稿做 3D 遊戲要花多少？我們重算 Video2Game 31 款成本：中位數 6.13 美元、影片費另計，畫面色差 ΔE 14.4',
     metaDescription:
-      'Sumiro 先生 AI 參考影片、再讓 Claude 照影片做 3D 遊戲。我用 RTX 4070 跑 Wan2.2 生影片 110 秒、寫單檔 Three.js 遊戲，11 項測試全過，附流程、程式與差距分析。',
+      '逐款解析 Video2Game 31 款範例 README：202.01 美元、1,013 次呼叫完全重現，中位數 6.13 美元，但不含參考影片與 agent token。再用它自己的 study_video.py 量出我們遊戲與參考影片色差 ΔE 14.4。',
     excerpt:
-      'Sumiro 是作者自稱 24 小時、主要靠 Claude Opus 5.5 寫成的水墨 3D 跳台遊戲，做法來自開源的 Video2Game skill：先生一支 AI 影片當設計稿，再讓 agent 照著做。我用本機 RTX 4070 照做一款《燈靈渡海》，參考影片 110 秒、正式站 11 項測試全過——配色和元素對了，角色與質感要靠圖轉 3D 才補得上。',
+      '我們把 Video2Game 31 款範例的 fal 成本逐款重算，對照 2026-12-24 的 fal 價目，再用它自己的 study_video.py 在純 CPU 上比對參考影片和我們做的水墨跳台遊戲。202.01 美元、1,013 次呼叫和官方一致，中位數 6.13 美元，生圖加圖轉 3D 佔 8 成；參考影片每款另要 0.80 到 2.40 美元沒算進去。畫面色差 ΔE 14.4，深墨色只剩影片的 3%。',
+    updateDate: '2026-12-24',
     category: '工程實作',
     tags: ['AI 做遊戲', 'Three.js', 'Claude Code', 'Video2Game', 'Sumiro', 'Wan2.2', 'ComfyUI', 'Verlet 布料'],
     publishDate: '2026-11-10',
@@ -6108,6 +6109,14 @@ const posts = [
       {
         q: '可以拿 Sumiro 的素材或程式碼來改嗎？',
         a: '不行。Sumiro 的 GitHub repo 沒有授權條款，只能玩和閱讀。要參考做法可以用 Video2Game，它是 MIT 授權，範例遊戲的程式碼也公開。',
+      },
+      {
+        q: 'Video2Game 範例的 202 美元包含哪些費用？',
+        a: '只包含 fal 上的素材呼叫：生圖、改圖、去背、圖轉 3D、綁骨架和音效。2026-12-24 照 fal 價目回推，Nano Banana Pro 461 次約 69 美元、Meshy 圖轉 3D 81 次約 97 美元。每款開頭那支 MiniMax H3 Max 參考影片（768p 每秒 0.08 美元，10 到 15 秒約 0.80 到 1.20 美元）和 Claude 寫程式的 token 都沒算進去。',
+      },
+      {
+        q: '怎麼量 AI 做的遊戲和參考影片像不像？',
+        a: '我們用 Video2Game 自己的 study_video.py 取兩邊的前 8 個主色，再算 CIE76 加權最近色差。燈靈渡海和參考影片差 ΔE 14.4，影片深墨色像素 4.5%、遊戲只有 0.15%，紅圍巾 2.6% 對 0.21%。這個數字適合拿來比較修改前後有沒有變近。',
       },
       {
         q: 'Sumiro 玩久了會不會崩？',
