@@ -6410,9 +6410,9 @@ const posts = [
     slug: 'blender-mcp-claude-dusk-station',
     title: 'AI 能直接操作 Blender 建場景嗎？Blender MCP 實測 3 個場景：17 個錯，8 個看圖看不出來',
     metaDescription:
-      '我們讓 Claude 用 Blender MCP 蓋咖啡組、書房、黃昏車站，30 項需求初稿過 28 項，再找到 17 個錯並全部修掉。附錯誤分類、量測程式、場景檔、安全模式測試與 GPL-3.0 授權說明。',
+      '我們讓 Claude 用 Blender MCP 蓋咖啡組、書房、黃昏車站，30 項需求初稿過 28 項，總共找到 17 個錯並全部修掉。附錯誤分類、量測程式、場景檔、安全模式測試與 GPL-3.0 授權說明。',
     excerpt:
-      'Blender MCP 是讓 Claude 直接在 Blender 裡執行 Python 的開源工具，2.4.0 版起改為 GPL-3.0。我們用它蓋了 3 個場景，30 項需求初稿就過 28 項，但另外找到 17 個錯，其中 8 個只有寫程式量測才抓得到。它適合做場景草稿，驗收時看圖和量測都要做。',
+      'Blender MCP 是讓 Claude 直接在 Blender 裡執行 Python 的開源工具，2.4.0 版起改為 GPL-3.0。我們用它蓋了 3 個場景，30 項需求初稿就過 28 項，但總共找到 17 個錯，其中 8 個只有寫程式量測才抓得到。它適合做場景草稿，驗收時看圖和量測都要做。',
     category: 'AI 工具',
     tags: ['Blender MCP', 'Blender', 'Claude Code', 'MCP', '3D 建模', 'Blender Python', 'GPL-3.0'],
     publishDate: '2026-11-11',
@@ -7249,30 +7249,35 @@ const posts = [
   },
   {
     slug: 'rgbmocap-video-to-mocap-mediapipe-bvh',
-    title: 'RGBMoCap 是什麼？影片轉 3D 動捕可串 Blender、Unreal，附 MediaPipe 轉 BVH 的 CPU 輕量做法',
+    title: '影片轉 3D 動捕有多準？MediaPipe 和 GEM-X 實測 5 段影片，誤差 12.8 比 7.5 公分',
     metaDescription:
-      'Threads 爆紅的 toyxyz RGBMoCap：Windows 影片轉 SMPL-X 動作，匯出 FBX／BVH、即時串 Blender 與 MetaHuman。逐元件讀授權原文、整理官方商用設定與 Mac 支援度，並實測 MediaPipe 轉 BVH 的 CPU 版：10 秒影片單執行緒 29 秒、記憶體 781 MiB。',
+      '我們用 Blender 渲染 5 段有標準答案的動作影片，實測 MediaPipe 和 GEM-X 影片轉 BVH 的誤差：平均 12.8 與 7.5 公分。附互動對照頁、轉檔程式、硬體需求、安裝步驟與商用授權整理。',
     excerpt:
-      'RGBMoCap 是 toyxyz 2026-10 開源的 Windows 程式，一段普通影片就能轉成 SMPL-X 動作、匯出 FBX／BVH，還能即時串到 Blender 和 Unreal MetaHuman。基本模型 41.23 GiB、要 NVIDIA 顯卡，逐元件讀完授權只有 FlowHMR 產出與 GEM-X 可商用——我改用 MediaPipe 做 CPU 輕量版，10 秒影片單執行緒 29 秒、記憶體 781 MiB，代價是沒有位移、手指和腳底修正。',
+      '影片轉動作捕捉到底準不準？我們用 Blender 渲染 5 段影片當考題，跟真正的關節位置比對。GEM-X 平均差 7.5 公分，但要 NVIDIA 顯卡；MediaPipe 差 12.8 公分，只用 CPU 就能跑。兩個都會腳底打滑，適合當動作草稿，不能直接當成品。',
     category: 'AI 工具',
-    tags: ['RGBMoCap', '動作捕捉', 'MoCap', 'MediaPipe', 'BVH', 'three.js', 'Blender', 'Unreal Engine'],
+    tags: ['動作捕捉', 'MediaPipe', 'GEM-X', 'RGBMoCap', 'BVH', 'Blender', '3D 動畫'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
+        q: '影片轉動捕一定要有顯示卡嗎？',
+        a: '不一定。MediaPipe 只用 CPU，我們在 i9-13900KF 上處理 10 秒影片花 22 到 37 秒。GEM-X 需要 Windows 和 NVIDIA 顯卡，在 RTX 4070 上約 3 分鐘。',
+      },
+      {
+        q: 'MediaPipe 和 GEM-X 哪個比較準？',
+        a: 'GEM-X。5 段影片平均關節誤差是 7.5 公分，MediaPipe 是 12.8 公分。正面跳舞只差約 3 公分，人背對鏡頭或離得遠時差距更大。',
+      },
+      {
+        q: '轉出來的 BVH 可以放進 Blender 嗎？',
+        a: '可以。兩種 BVH 都匯入過 Blender 4.5.15，300 幀都讀得到。腳底會打滑，匯入後還要修腳步和手肘。',
+      },
+      {
         q: 'RGBMoCap 可以商用嗎？',
-        a: 'App 程式碼是 MIT，但 GVHMR、ExMR、FootMR、PromptHMR、MAMMA 與 SMPL-X 人體模型都限非商用。FlowHMR 權重也限非商用，但模型卡允許產出的動作商用；README 給了一組 FlowHMR＋SOMA-X＋Static Camera 或 VGGT-1B-Commercial、關閉 HaMeR 的商用設定。接案代跑或付費服務要另外向 FlowHMR 作者確認。',
+        a: '看選哪個模型。程式是 MIT，GEM-X 的模型卡寫明可商用；GVHMR、ExMR、PromptHMR、MAMMA 和用到 SMPL、SMPL-X 的流程限非商用。正式商用前請找法務確認。',
       },
       {
-        q: 'RGBMoCap 需要什麼電腦？',
-        a: '64-bit Windows、NVIDIA 顯卡與驅動、OpenGL 4.3，沒偵測到 CUDA 會直接報錯。官方沒給最低規格，只公開 RTX 5090 測試機的紀錄：7 秒影片跑 GVHMR 用到 5.08 GiB VRAM、12.47 GiB RAM。三個基本模型安裝後約 41.23 GiB。',
-      },
-      {
-        q: 'RGBMoCap 有 Mac 版嗎？',
-        a: '有 Apple Silicon 的實驗分支 macos_support，用 PyTorch MPS 跑，只在一台 M5 Max 上測過。GVHMR 處理 10 秒 1080p 影片花 124 秒；MAMMA、PromptHMR、GEM-X 與 Unreal Live Link 傳送端不能用，Intel Mac 不支援。',
-      },
-      {
-        q: '沒有 NVIDIA 顯卡能做影片轉動捕嗎？',
-        a: '可以做簡化版。用 MediaPipe PoseLandmarker 在 CPU 上抓 33 個 3D 關節再轉成 BVH，我實測 10 秒 1080p 影片只給 1 個執行緒 29.3 秒、記憶體峰值 781 MiB，但沒有全身位移、手指與腳底接觸修正。',
+        q: '裝 RGBMoCap 要多少硬碟空間？',
+        a: 'README 列的基本安裝是 41.23 GiB，加裝 GEM-X 多 9.24 GiB，六種模型全裝是 72.46 GiB。',
       },
     ],
     featured: false,

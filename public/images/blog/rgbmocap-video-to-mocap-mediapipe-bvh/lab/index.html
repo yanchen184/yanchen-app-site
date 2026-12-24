@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影片轉動捕：跟標準答案比誤差</title><style>:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#1f6fc9;--bad:#b3261e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#a6a6a6;--grid:#303030;--axis:#4c4c4c;--s1:#5aa5f2;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:68rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;margin:0 0 .75rem}p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.92rem;max-width:46rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.seg button{background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .85rem;min-height:2.75rem;font-size:.92rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}button:active{transform:scale(.98)}
+.bad{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--grid);text-align:left}th{color:var(--sub);font-weight:500;white-space:nowrap}
+.m{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem;align-items:center;min-width:9rem}.m i{display:block;height:.7rem;border-radius:3px;background:var(--grid);overflow:hidden}.m i:before{content:"";display:block;height:100%;width:var(--w);background:var(--s1)}
+.scroll{overflow-x:auto}a{color:var(--s1)}li{margin:.2rem 0}
+
+:root{--g:#8a8a8a;--m:#c2410c;--x:#1f6fc9}@media(prefers-color-scheme:dark){:root{--g:#9a9a9a;--m:#fb923c;--x:#5aa5f2}}
+.v{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.v video,.v canvas{width:100%;aspect-ratio:16/10;border-radius:10px;background:var(--page);display:block;object-fit:cover}canvas{touch-action:pan-y;cursor:grab}
+.k{display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;margin:.75rem 0}.k i{display:inline-block;width:1.4rem;height:.28rem;border-radius:2px;vertical-align:middle;margin-right:.4rem}
+#t{width:100%;min-height:2.75rem;accent-color:var(--s1)}#c{aspect-ratio:auto!important;height:9rem}.b{display:flex;gap:1rem;align-items:center}#pp{background:var(--ink);color:var(--surf);border:0;border-radius:9px;min-width:5rem;min-height:2.75rem}
+@media(max-width:46rem){.v{grid-template-columns:1fr}}
+</style></head><body><main><h1>影片轉動捕，誤差有多大？</h1>
+<p class="sub">影片由 Blender 渲染，每一幀的真實關節位置都知道。灰色是標準答案，另外兩個顏色是兩種方法從影片猜出來的結果。拖動骨架可以換角度。</p>
+<section><div class="seg" id="s"></div><div class="v"><video id="v" muted playsinline loop preload="auto"></video><canvas id="a" role="img" aria-label="三組 3D 骨架疊在一起比較，可左右拖動換角度"></canvas></div>
+<div class="k"><span><i style="background:var(--g)"></i>標準答案</span><span><i style="background:var(--m)"></i>MediaPipe <b id="em"></b></span><span><i style="background:var(--x)"></i>GEM-X <b id="ex"></b></span></div>
+<div class="b"><button id="pp">播放</button><input type="range" id="t" min="0" value="0" aria-label="時間軸"></div></section>
+<section><h2>每一幀的平均關節誤差（公分）</h2><canvas id="c" style="width:100%" role="img" aria-label="兩種方法的逐幀誤差折線"></canvas></section>
+<section><h2>這段影片的數字</h2><div class="scroll"><table id="tb"></table></div></section>
+<section><h2>下載</h2><ul id="dl"></ul><p class="sub"><a href="https://yanchen.app/blog/rgbmocap-video-to-mocap-mediapipe-bvh/">回到文章</a></p></section></main>
+<script>
+const $=i=>document.getElementById(i),B=[[0,1],[1,2],[3,4],[4,5],[6,7],[7,8],[9,10],[10,11],[0,3],[6,9],[0,6],[3,9]];let D,k='dance-front',yaw=.35,f=0
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim()
+function fit(c){const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)||c.height!==Math.round(h*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function draw(){const d=D[k];f=Math.min(f,d.g.length-1);let[x,w,h]=fit($('a'));const s=h/205,cy=Math.cos(yaw),sy=Math.sin(yaw)
+for(const[n,c,lw]of[['g','--g',7],['m','--m',3],['x','--x',3]]){if(!d[n])continue;const p=d[n][f],P=i=>[w/2+(p[3*i]*cy-p[3*i+1]*sy)*s,h*.5-p[3*i+2]*s];x.strokeStyle=x.fillStyle=css(c);x.globalAlpha=n==='g'?.55:1;x.lineWidth=lw;x.lineCap='round';x.beginPath();for(const[a,b]of B){x.moveTo(...P(a));x.lineTo(...P(b))}x.stroke();if(n!=='g')for(let i=0;i<12;i++){x.beginPath();x.arc(...P(i),3.5,0,7);x.fill()}}x.globalAlpha=1
+$('em').textContent=d.me[f].toFixed(1)+' cm';$('ex').textContent=d.xe?d.xe[f].toFixed(1)+' cm':'';
+[x,w,h]=fit($('c'));const M=Math.max(...d.me,...(d.xe||[0])),X=i=>34+i/(d.g.length-1)*(w-40),Y=v=>h-18-v/M*(h-30);x.font='12px system-ui';x.fillStyle=css('--sub');x.strokeStyle=css('--grid');x.lineWidth=1;for(let v=0;v<=M;v+=M>40?20:10){x.beginPath();x.moveTo(34,Y(v));x.lineTo(w-6,Y(v));x.stroke();x.fillText(v,8,Y(v)+4)}
+for(const[n,c]of[['me','--m'],['xe','--x']]){if(!d[n])continue;x.strokeStyle=css(c);x.lineWidth=2;x.beginPath();d[n].forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));x.stroke()}x.strokeStyle=css('--ink');x.lineWidth=1;x.beginPath();x.moveTo(X(f),6);x.lineTo(X(f),h-18);x.stroke();$('t').value=f}
+const R=[['mpjpe','平均關節誤差','cm'],['pa','只看姿勢的誤差','cm'],['elbow','手肘角度誤差','度'],['knee','膝蓋角度誤差','度'],['acc','抖動（加速度）','m/s²'],['travel_err','走位誤差','cm']]
+function load(n){k=n;f=0;const d=D[k];fetch('clip-'+k+'.mp4').then(r=>r.blob()).then(b=>{if(k===n){URL.revokeObjectURL($('v').src);$('v').src=URL.createObjectURL(b);$('v').onloadeddata=()=>{$('v').onloadeddata=null;$('v').currentTime=(f+.5)/30}}});$('t').max=d.g.length-1;for(const b of $('s').children)b.setAttribute('aria-pressed',b.dataset.k===k)
+$('tb').innerHTML='<tr><th>項目</th><th>MediaPipe</th><th>GEM-X</th></tr>'+R.map(([a,t,u])=>`<tr><td>${t}</td><td>${d.ms[a].toFixed(1)} ${u}</td><td>${d.xs?d.xs[a].toFixed(1)+' '+u:''}</td></tr>`).join('')
+$('dl').innerHTML=`<li><a href="clip-${k}.mp4">測試影片</a></li><li><a href="${k}-mpt.bvh">MediaPipe 的 BVH</a></li><li><a href="${k}-gemx.bvh">GEM-X 的 BVH</a></li><li><a href="gt-${k}.json">標準答案（關節座標，公尺）</a></li><li><a href="../files/video-to-bvh.zip">轉檔與評分程式</a></li>`;$('pp').textContent='播放';draw()}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const n in D){const b=document.createElement('button');b.textContent=D[n].t;b.dataset.k=n;b.onclick=()=>load(n);$('s').append(b)}load(k)})
+const v=$('v');$('pp').onclick=()=>{if(v.paused){v.play();$('pp').textContent='暫停'}else{v.pause();$('pp').textContent='播放'}}
+$('t').oninput=e=>{v.pause();$('pp').textContent='播放';f=+e.target.value;v.currentTime=(f+.5)/30;draw()}
+;(function l(){if(D&&!v.paused){f=Math.min(D[k].g.length-1,Math.floor(v.currentTime*30));draw()}requestAnimationFrame(l)})()
+let q=null;const a=$('a');a.onpointerdown=e=>{a.setPointerCapture(e.pointerId);q=[e.clientX,yaw]};a.onpointermove=e=>{if(q){yaw=q[1]+(e.clientX-q[0])*.01;draw()}};a.onpointerup=a.onpointercancel=()=>q=null;addEventListener('resize',()=>D&&draw())
+</script></body></html>
