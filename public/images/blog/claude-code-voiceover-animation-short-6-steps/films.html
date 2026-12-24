@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3 支 Claude 配音動畫：成片與每步工時</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#1f6fc9;--bad:#b3261e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#a6a6a6;--grid:#303030;--axis:#4c4c4c;--s1:#5aa5f2;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:68rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;margin:0 0 .75rem}p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.92rem;max-width:46rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.seg button{background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .85rem;min-height:2.75rem;font-size:.92rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}button:active{transform:scale(.98)}
+.bad{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--grid);text-align:left}th{color:var(--sub);font-weight:500;white-space:nowrap}
+.m{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem;align-items:center;min-width:9rem}.m i{display:block;height:.7rem;border-radius:3px;background:var(--grid);overflow:hidden}.m i:before{content:"";display:block;height:100%;width:var(--w);background:var(--s1)}
+.scroll{overflow-x:auto}a{color:var(--s1)}li{margin:.2rem 0}
+
+.v{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}.v video{width:100%;aspect-ratio:9/16;border-radius:10px;background:#000;display:block}.v h3{margin:.75rem 0 0;font-size:1rem}
+:root{--a:#1f6fc9;--b:#0b3d78;--c:#c9820a;--d:#7a7a7a;--e:#a8431b}@media(prefers-color-scheme:dark){:root{--a:#5aa5f2;--b:#b9d7f7;--c:#e8b04a;--d:#9a9a9a;--e:#ef8a5f}}
+.k{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;font-size:.9rem;margin-bottom:1rem}.k i{display:inline-block;width:.8rem;height:.8rem;border-radius:3px;margin-right:.4rem;vertical-align:-1px}
+.r{display:grid;grid-template-columns:7rem 1fr 4.5rem;gap:1rem;align-items:center;margin:.75rem 0;font-variant-numeric:tabular-nums}.t{display:flex;gap:2px;height:2.4rem}.t span{display:grid;place-items:center;color:var(--surf);font-size:.85rem;font-weight:600;border-radius:4px;overflow:hidden}
+@media(max-width:46rem){.v{grid-template-columns:1fr}.r{grid-template-columns:1fr auto;gap:.3rem}.r .t{grid-column:1/-1;order:3}}
+</style></head><body><main>
+<h1>3 支 Claude 配音動畫，時間花在哪？</h1>
+<p class="sub">每支都只給一句主題，其餘由 Claude 照同一支 skill 完成。1080×1920，中文配音，請開聲音看。</p>
+<section><div class="v" id="v"></div></section>
+<section id="time"><h2>從給主題到成片，每一步幾秒</h2><div class="k" id="k"></div><div id="r"></div><p class="sub" style="margin:1rem 0 0">已扣掉 3 支片同時跑、互相等待的時間。每支都做了兩輪，數字是兩輪加總。</p></section>
+<section><h2>第一輪之後改了什麼</h2><div class="scroll"><table style="min-width:44rem"><thead><tr><th>影片</th><th>鏡頭</th><th>誰發現</th><th>問題</th><th>改法</th></tr></thead><tbody id="f"></tbody></table></div></section>
+</main><script>
+const N={fps:'fps 怎麼選',coffee:'第一次手沖咖啡',chase:'第一封催款信'},K=[['write','構思、寫稿、畫圖','a'],['fix','看畫面、修改','b'],['tts','配音','c'],['check','自動檢查','d'],['render','渲染','e']],$=i=>document.getElementById(i);
+$('k').innerHTML=K.map(k=>`<span><i style="background:var(--${k[2]})"></i>${k[1]}</span>`).join('');
+fetch('film-times.json').then(r=>r.json()).then(D=>{const M=Math.max(...D.map(d=>d.total));
+$('v').innerHTML=D.map(d=>`<div><video controls playsinline preload="none" poster="${d.film}-poster.jpg" src="${d.film}.mp4"></video><h3>${N[d.film]}</h3><p class="sub">${d.dur.toFixed(1)} 秒，${d.cost} 美元</p></div>`).join('');
+$('r').innerHTML=D.map(d=>`<div class="r"><span>${N[d.film]}</span><div class="t" style="width:${d.total/M*100}%">${K.map(k=>`<span title="${k[1]} ${d[k[0]]} 秒" style="flex:${d[k[0]]} 0 0;background:var(--${k[2]})">${d[k[0]]>=11?Math.round(d[k[0]]):''}</span>`).join('')}</div><b>${Math.round(d.total)} 秒</b></div>`).join('');
+$('f').innerHTML=D.flatMap(d=>d.fixes.map(f=>`<tr><td>${N[d.film]}</td><td>${f.scene}</td><td>${f.found_by=='look'?'看畫面':'自動檢查'}</td><td>${f.problem}</td><td>${f.fix}</td></tr>`)).join('')});
+</script></body></html>
