@@ -119,7 +119,7 @@ export interface RenderedMarkdown {
  */
 export function stripManualTableOfContents(content: string): string {
   return content.replace(
-    /^##\s+(?:本文)?目錄[^\n]*\n([\s\S]*?)(?=^##\s+|\s*$)/gim,
+    /^##\s+(?:本文)?目錄[ \t]*\r?\n[\s\S]*?(?=^##\s|(?![\s\S]))/gm,
     '',
   );
 }
