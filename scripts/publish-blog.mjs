@@ -5541,30 +5541,35 @@ const posts = [
   },
   {
     slug: 'claude-code-auto-sound-effects-openverse-earshot',
-    title: '讓 Claude 自己配音效：Openverse 找素材、earshot 聽檢，實測從錯位 823 毫秒修到 3 毫秒內',
+    title: 'AI 自動配音效準不準？5 支影片、4 種音效來源實測：誤差修到 0 毫秒，聲音卻常配錯',
     metaDescription:
-      'Claude 自動配音效實測：Openverse API 找 CC0／CC BY 素材、Python 對位混音、earshot 讓 AI 聽檢。直接疊最多錯位 823 毫秒，自動修一輪偏差 0 到 3 毫秒；MMAudio 三個撞擊點只對到一個。',
+      '我們用 5 支撞擊時間已知的影片，比較 Openverse、卡斯伯音效站、earshot、MMAudio 四種音效來源：直接疊 15 支全不合格，自動修正後 14 支過關、誤差 0 毫秒。附試聽頁與檢查程式。',
     excerpt:
-      'IG 上流傳用 Openverse、MMAudio、earshot 三個工具讓 Claude 自己找音效、配上、再自己聽檢，我做了一支撞擊點已知的測試片把三個都跑了一遍。素材直接疊會錯位最多 823 毫秒還爆音，加上量得出來的合格條件讓它自動修一輪，偏差降到 3 毫秒內——關鍵是檢查迴圈，不是工具本身。',
+      '我們用 5 支撞擊時間已知的影片測 4 種音效來源，直接疊上去的 15 支全部不合格，最多晚 765 毫秒；程式自己檢查再修以後，14 支過關、誤差 0 毫秒。文章附 40 支可以試聽的成品、自動修正程式，以及抓出「時間對了但聲音配錯」的方法。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Openverse', 'earshot', 'MMAudio', '音效', 'AI 剪片', 'MCP'],
+    tags: ['Claude Code', 'Openverse', 'earshot', 'MMAudio', '音效', 'AI 剪片', 'CLAP'],
     publishDate: '2026-11-03',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Openverse 的音效可以商用嗎？',
-        a: '看每個素材自己的授權。CC0 和 Public Domain Mark 可以直接用；CC BY 可以商用但要署名作者；有 NC 的不能商用。API 每筆結果都有 license 和 license_url，在程式裡篩掉不要的授權最穩。',
+        a: '看每個檔自己的授權。CC0 和公有領域可以直接用，CC BY 可以商用但要寫作者，有 NC 的不能商用。我們的程式只收前三種，下載時會把作者與網址存成 credits.json。',
       },
       {
-        q: 'earshot 需要 GPU 嗎？',
-        a: '不需要，README 寫明只用 CPU。代價是速度：我實測每次 CLI 呼叫 20 到 40 秒，多次呼叫建議用 MCP server 讓模型保持載入。',
+        q: 'MMAudio 生成的聲音可以放進商用影片嗎？',
+        a: '官方寫明程式是 MIT 授權，但模型權重是 CC BY-NC 4.0，也就是限非商用。商用影片建議用 Openverse 的 CC0、CC BY 素材，或卡斯伯音效站。',
       },
       {
-        q: '為什麼不全部交給 MMAudio 生成？',
-        a: '我測的那次三個撞擊點只對到一個，還多生了畫面上沒有的聲音。生成的聲音一樣需要檢查和修正，而生成結果比下載的素材更難局部修改。',
+        q: 'AI 自動配的音效會對準畫面嗎？',
+        a: '直接疊上去不會，我們 15 支成品全部不合格，最多晚 765 毫秒。切掉檔頭空白、只留第一下、再調整響度之後，14 支過關，撞擊點誤差是 0 毫秒。',
       },
       {
-        q: 'PyPI 上的 earshot 跟這個是同一個嗎？',
-        a: '不是。PyPI 的 earshot 是語音活動偵測套件，我 2026-11-03 查到的版本是 1.2.2。讓 agent 聽音檔的 earshot 要從 GitHub clone 後安裝，裝起來版本是 0.4.0。',
+        q: '為什麼對位檢查過了，聲音還是怪怪的？',
+        a: '對位檢查只看那個時間點有沒有聲音，不管是什麼聲音。我們有一支走路影片配到不相干的聲音，4 項檢查照樣全過，所以要另外檢查聽起來像不像，最後再自己聽一次。',
+      },
+      {
+        q: '跑這套檢查需要顯示卡嗎？',
+        a: '找素材、對位、響度檢查和自動修正都不用，只要 Python、numpy 和 ffmpeg。只有 MMAudio 生成聲音要顯示卡，我們量到 small 用 3.98 GB、large 用 5.85 GB。',
       },
     ],
     featured: false,

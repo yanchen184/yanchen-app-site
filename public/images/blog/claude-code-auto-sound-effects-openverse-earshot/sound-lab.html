@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自動配音效試聽：5 支影片 × 8 種做法</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#1f6fc9;--bad:#b3261e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#a6a6a6;--grid:#303030;--axis:#4c4c4c;--s1:#5aa5f2;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:68rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;margin:0 0 .75rem}p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.92rem;max-width:46rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.seg button{background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .85rem;min-height:2.75rem;font-size:.92rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}button:active{transform:scale(.98)}
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.5rem}
+video{width:100%;aspect-ratio:16/9;border-radius:10px;background:#000;display:block}canvas{width:100%;height:7.5rem;display:block;margin-top:.6rem;cursor:pointer}
+#tr button{display:grid;grid-template-columns:1fr auto;gap:.1rem .75rem;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:.55rem .7rem;min-height:2.75rem;font-size:.94rem}
+#tr button:hover{background:var(--page)}#tr button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+#tr b{font-weight:600}#tr small{grid-column:1/-1;opacity:.75;font-size:.82rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:1rem 0 0;font-size:.92rem;font-variant-numeric:tabular-nums}dt{color:var(--sub)}dd{margin:0}
+.bad{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--grid);text-align:left}th{color:var(--sub);font-weight:500;white-space:nowrap}
+.m{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem;align-items:center;min-width:9rem}.m i{display:block;height:.7rem;border-radius:3px;background:var(--grid);overflow:hidden}.m i:before{content:"";display:block;height:100%;width:var(--w);background:var(--s1)}
+.scroll{overflow-x:auto}a{color:var(--s1)}li{margin:.2rem 0}
+@media(max-width:52rem){.lab{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>時間對了，聲音對不對？自己聽</h1>
+<p class="sub">5 支 6 秒測試影片，撞擊時間由程式決定。同一支影片換 8 種配音做法，畫面不變。直線是畫面撞擊的時間，波形是配上去的聲音。</p>
+<section><div class="seg" id="cl" role="group" aria-label="影片"></div>
+<div class="lab"><div><video id="v" controls playsinline preload="metadata"></video><canvas id="w" tabindex="0" role="img" aria-label="波形與撞擊點"></canvas><dl id="d"></dl></div><div id="tr" role="group" aria-label="配音做法"></div></div></section>
+<section id="sum"><h2>全部跑完的成績</h2><div class="scroll"><table><thead><tr><th>聲音來源</th><th>直接疊上，過關</th><th>修正後過關</th><th>聽起來是那個聲音</th></tr></thead><tbody id="t"></tbody></table></div>
+<p class="sub" style="margin-top:1rem">過關：每個撞擊點 ±45 毫秒內有聲音、沒有多餘撞擊、-24 到 -12 LUFS、true peak 不高於 -1 dBTP。「聽起來是」由 CLAP 模型從 100 種聲音裡挑，正解排進前 5 名才算；不是真人評分。MMAudio 每支影片各生成 5 次。</p></section>
+<section><h2>素材出處</h2><ul class="sub" id="c"></ul></section>
+</main><script>
+const N={'door-ball':'關門＋彈球','hammer':'敲釘子','glass-metal':'玻璃＋金屬','footsteps':'腳步','ball-3d':'3D 彈球'},K={door:'關門',ball:'球',hammer:'槌子',glass:'玻璃',metal:'金屬',step:'腳步'};
+const T={'ov-naive':['Openverse 直接疊','檔頭對準撞擊點就放'],'ov-loop':['Openverse 修正後','對位、裁尾、調響度'],'cas-loop':['卡斯伯音效站，搜尋第一筆','修正後'],'pick-loop':['卡斯伯音效站，看名稱挑過','修正後'],'ear-loop':['earshot 內建設計','修正後'],'small-raw':['MMAudio small 原始輸出','看畫面直接生成'],'large-raw':['MMAudio large 原始輸出','看畫面直接生成'],'large-cut':['MMAudio large 裁切重排','取一下，重新擺到撞擊點']};
+const S=[['Openverse',0,5,5,5,5,6],['卡斯伯音效站，搜尋第一筆',0,5,5,5,3,6],['卡斯伯音效站，看名稱挑過',0,5,4,5,5,6],['earshot 內建設計',4,5,5,5,3,6],['MMAudio small',0,25,22,25,5,30],['MMAudio large',0,25,25,25,20,35]];
+const $=i=>document.getElementById(i),m=(a,b)=>`<span class="m"><span>${a} / ${b}</span><i style="--w:${a/b*100}%"></i></span>`;
+$('t').innerHTML=S.map(r=>`<tr><td>${r[0]}</td><td>${m(r[1],r[2])}</td><td>${m(r[3],r[4])}</td><td>${m(r[5],r[6])}</td></tr>`).join('');
+$('c').innerHTML=[['關門','Door slam 1.wav','bennstir','CC BY 4.0','https://freesound.org/people/bennstir/sounds/80928'],['槌子','Hammering Nails, Close, A.wav','InspectorJ','CC BY 4.0','https://freesound.org/people/InspectorJ/sounds/406048'],['玻璃','Glass breaking','Ruben_Uitenweerde','CC BY 3.0','https://freesound.org/people/Ruben_Uitenweerde/sounds/486166'],['腳步','Footsteps on hard floor indoors.wav','Jake Williams','CC BY 3.0','https://freesound.org/people/Jake%20Williams/sounds/18169']].map(x=>`<li>${x[0]}：<a href="${x[4]}">${x[1]}</a>，${x[2]}，${x[3]}，經過裁切與音量調整</li>`).join('')+'<li>球與金屬：CC0 素材</li><li>卡斯伯音效站：<a href="https://www.casper.tw/sound-effects/">casper.tw</a>，僅以配進影片的形式使用</li><li>MMAudio：模型權重 CC BY-NC 4.0，這裡只做研究展示</li>';
+let D,c='door-ball',t='ov-naive';const v=$('v'),w=$('w');
+const row=(a=c,b=t)=>D.rows.find(r=>r.clip==a&&r.track==b);
+function draw(){const r=row(),q=devicePixelRatio||1,W=w.clientWidth,H=w.clientHeight;w.width=W*q;w.height=H*q;const g=w.getContext('2d'),s=getComputedStyle(document.documentElement),C=k=>s.getPropertyValue(k);g.scale(q,q);
+ const y=(H-22)/2;g.fillStyle=C('--axis');r.pk.forEach((p,i)=>{const h=Math.max(1,p/99*(y-2));g.fillRect(i/360*W,y-h,Math.max(1,W/360-.6),h*2)});
+ g.font='12px system-ui';g.textAlign='center';D.cues[c].forEach(([u,k],i)=>{const o=r.off[i],bad=o==null||Math.abs(o)>45,x=u/6*W;g.fillStyle=C(bad?'--bad':'--s1');g.fillRect(x-1,0,2,H-20);g.fillText((W<480?'':K[k]+' ')+(o==null?'沒聲音':(o>0?'+':'')+o),x,H-5)});
+ g.fillStyle=C('--ink');g.fillRect(v.currentTime/6*W-1,0,2,H-20)}
+function show(play){const r=row(),p=v.currentTime||0;$('cl').innerHTML=Object.keys(N).map(k=>`<button data-c="${k}" aria-pressed="${k==c}">${N[k]}</button>`).join('');
+ $('tr').innerHTML=Object.entries(T).map(([k,x])=>`<button data-t="${k}" aria-pressed="${k==t}"><b>${x[0]}</b><span>${row(c,k).ok?'過關':'沒過'}</span><small>${x[1]}</small></button>`).join('');
+ const f=`v/${c}.${t}.mp4`;if(v.getAttribute('src')!=f){v.src=f;if(play){v.currentTime=p<5.8?p:0;v.play().catch(()=>{})}}
+ const e=Object.entries(r.sem).map(([k,x])=>`${K[k]}：正解排第 ${x[0]}`).join('；');
+ $('d').innerHTML=`<dt>檢查結果</dt><dd class="${r.ok?'':'bad'}">${r.ok?'過關':[...r.problems.filter(x=>!x.startsWith('多餘')),...(r.extra.length?[`多餘的聲音 ${r.extra.length} 處`]:[])].join('；')}</dd><dt>響度</dt><dd>${r.lufs} LUFS，峰值 ${r.tp} dBTP</dd><dt>像不像</dt><dd>${e||'整段生成，沒有逐聲判讀'}</dd>`;draw()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const pl=!v.paused||b.dataset.t;if(b.dataset.c){c=b.dataset.c;v.currentTime=0}if(b.dataset.t)t=b.dataset.t;const k=b.dataset.c?`[data-c="${c}"]`:`[data-t="${t}"]`;show(pl);document.querySelector(k).focus()});
+w.addEventListener('pointerdown',e=>{const b=w.getBoundingClientRect();v.currentTime=(e.clientX-b.left)/b.width*6});
+w.addEventListener('keydown',e=>{const d={ArrowLeft:-.1,ArrowRight:.1}[e.key];if(d){e.preventDefault();v.currentTime+=d}});
+(function f(){if(D&&!v.paused)draw();requestAnimationFrame(f)})();v.addEventListener('seeked',()=>D&&draw());addEventListener('resize',()=>D&&draw());matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>D&&draw());
+fetch('lab-data.json').then(r=>r.json()).then(d=>{D=d;show()});
+</script></body></html>
