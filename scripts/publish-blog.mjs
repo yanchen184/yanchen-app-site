@@ -4594,30 +4594,30 @@ const posts = [
   },
   {
     slug: 'ai-cyberpunk-reel-seedance-keyframe-workflow',
-    title: 'AI 賽博龐克 Reel 怎麼做？拆解 4.3 萬讚短片：一張關鍵幀、Seedance 2.5 圖生影片、再放大',
+    title: '一張關鍵幀變成賽博龐克短片要多少錢？我們比較 Seedance 2.5 與本機 Wan2.2 的成本和盲測名次',
     metaDescription:
-      '拆解 IG 4.3 萬讚賽博龐克 Reel：GPT-Image 關鍵幀、Seedance 2.5 圖生影片、Topaz 放大。我用 Codex 加 ffmpeg 本機重現，附 API 價格與 prompt 產生器。',
+      '同一張首幀、同一段提示詞，比較 Seedance 2.5 官方範例與 RTX 4070 上的 Wan2.2：每秒成本、等待時間、6 輪盲測、4 種放大方法，附成本計算機。',
     excerpt:
-      'soft_respawn 這支 4.3 萬讚的賽博龐克溜冰 Reel，貼文寫明流程是 GPT-Image 生關鍵幀、Seedance 2.5 圖生影片、Topaz 放大，三步在 SYNTX 上跑，是業配。我用 Codex 加 ffmpeg 在本機 5.8 秒重現一次——關鍵幀決定八成畫面，但 ffmpeg 只能動鏡頭，角色要動還是得接每秒約 0.13–0.47 美元的圖生影片 API。',
+      '我們用同一張首幀和提示詞，比較 Seedance 2.5 官方範例和本機 Wan2.2。5 秒 720p 雲端要 1.16 到 2.31 美元，本機電費約 0.22 元台幣但要等 10.6 分鐘；6 輪盲測兩邊各贏一個場景，雲端贏在運鏡，本機贏在主體穩定，附成本計算機可以填自己的用量。',
     category: 'AI 工具',
-    tags: ['AI 影片', 'AI 短影音', 'Seedance 2.5', '圖生影片', '賽博龐克', 'ffmpeg', 'Prompt'],
+    tags: ['AI 影片', 'AI 短影音', 'Seedance 2.5', 'Wan2.2', '圖生影片', '賽博龐克', 'Real-ESRGAN', '成本比較'],
     publishDate: '2026-10-27',
     faqItems: [
       {
-        q: 'GPT-Image 生的圖可以直接丟進 Seedance 嗎？',
-        a: '可以。圖生影片端點吃一般圖片檔，fal.ai 的頁面寫支援 jpg、png、webp 等格式，上傳後當成首幀。生圖時就做成 9:16，跟影片輸出比例一致，避免被裁切。',
+        q: 'Seedance 2.5 一支 5 秒影片多少錢？',
+        a: '2026-12-24 查到 720p 的價格：BytePlus 官方約 1.16 美元，WaveSpeed 約 1.62 美元，fal.ai 約 2.31 美元。',
       },
       {
-        q: '沒有預算，只用 ffmpeg 能做出這種 Reel 嗎？',
-        a: '做得出會動的畫面，做不出角色在動的影片。ffmpeg 只能推鏡頭、閃光、疊雨絲，角色會像一張貼紙，適合當封面動態或片頭，要當主片還是得接圖生影片模型。',
+        q: '12GB 顯卡能做 720p 的圖生影片嗎？',
+        a: '可以。Wan2.2 5B 在 RTX 4070 上生 5 秒、1280×704 要 628 到 641 秒，用電約 31.7 Wh。',
       },
       {
-        q: 'Seedance 2.5 圖生影片一支要多少錢？',
-        a: '依 2026-10-27 查到的第三方 API：Atlas Cloud 每秒 0.134 美元，fal.ai 以 token 計價，720p 約每秒 0.46 美元。一支 6 秒 9:16 片段大約 0.8 到 2.8 美元，實際以當天價格頁為準。',
+        q: '本機和雲端哪個畫質好？',
+        a: '看題材。需要切鏡頭時 Seedance 2.5 較好；一鏡到底時本機 Wan2.2 14B 較穩，在雪橇場景三輪都拿第一。本機兩個模型之間，我們的溜冰場景 14B 三支都排在 5B 前面。',
       },
       {
-        q: '用動畫裡的角色做同人短片可以嗎？',
-        a: '原片 hashtag 掛的是 Cyberpunk: Edgerunners，我重現時刻意用原創角色。要公開或接業配的作品，用自己設計的角色比較單純。',
+        q: '最後要用 AI 放大嗎？',
+        a: '細節多、線條銳利的圖值得，Real-ESRGAN x4plus 的 LPIPS 比 lanczos 低一半。影片格本來就偏軟時，lanczos 反而更接近原圖。',
       },
     ],
     featured: false,
