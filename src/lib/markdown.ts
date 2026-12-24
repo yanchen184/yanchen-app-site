@@ -191,7 +191,7 @@ function extractToc(content: string): TocItem[] {
       n += 1;
     }
     used.add(unique);
-    items.push({ id: unique, text });
+    items.push({ id: unique, text: text.replace(/`|\*\*/g, '') });
   }
   return items;
 }
@@ -388,6 +388,8 @@ export function renderMarkdown(source: string): RenderedMarkdown {
     s.replace(/\u0000INLINECODE(\d+)\u0000/g, (_m, n: string) => inlineRaw[Number(n)]);
 
   html = html
+    .replace(/^-{3,}[ \t]*$/gm, '\n\n<hr />\n\n')
+    .replace(/^#### (.+)$/gm, '<h4>$1</h4>')
     .replace(/^## (.+)$/gm, (_m, raw: string) => {
       const { text: title, id: explicitId } = splitHeadingId(raw.trim());
       const id = resolveId(rawText(title.trim()), explicitId);
@@ -441,7 +443,7 @@ export function renderMarkdown(source: string): RenderedMarkdown {
   // Paragraphs: split by blank line, skip lines that already look like block elements
   const isBlock = (line: string): boolean =>
     /^\u0000CODEBLOCK\d+\u0000$/.test(line.trim()) ||
-    /^<(h2|h3|pre|ul|ol|blockquote|img|picture|figure|div|table|svg)\b/.test(
+    /^<(h2|h3|h4|hr|pre|ul|ol|blockquote|img|picture|figure|div|table|svg)\b/.test(
       line.trim()
     );
 

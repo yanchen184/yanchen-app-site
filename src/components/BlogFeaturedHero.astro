@@ -74,7 +74,7 @@ const formatViews = (n: number): string => {
         <span class="eyebrow">{label}</span>
         {views && views > 0 && (
           <span class="font-mono text-[11px] font-black uppercase tracking-widest opacity-70 whitespace-nowrap">
-            {formatViews(views)} reads
+            {formatViews(views)} {views === 1 ? 'read' : 'reads'}
           </span>
         )}
       </div>

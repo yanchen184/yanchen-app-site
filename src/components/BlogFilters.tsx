@@ -210,7 +210,7 @@ export default function BlogFilters({
     ].join(' ');
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="relative flex flex-wrap items-center gap-2">
       {/* 搜尋：縮小,只佔一點點 */}
       <div className="relative">
         <label htmlFor="blog-search" className="sr-only">
@@ -249,7 +249,7 @@ export default function BlogFilters({
       {tags.length > 0 && (
         <>
           <span aria-hidden="true" className="text-black/20">|</span>
-          <details className="relative">
+          <details>
             <summary className="cursor-pointer list-none flex items-center gap-1 text-[11px] uppercase tracking-widest font-mono font-black border-2 border-black bg-white hover:bg-[var(--color-neub-yellow)] px-2 py-0.5 select-none">
               <span>標籤</span>
               {tag !== ALL ? (
@@ -258,7 +258,7 @@ export default function BlogFilters({
                 <span aria-hidden="true">▾</span>
               )}
             </summary>
-            <div className="absolute left-0 top-full mt-1 z-20 w-[min(20rem,80vw)] max-h-64 overflow-y-auto border-2 border-black bg-white shadow-hard p-2 flex flex-wrap gap-1.5">
+            <div className="absolute inset-x-0 top-full mt-1 z-20 max-h-64 overflow-y-auto border-2 border-black bg-white shadow-hard p-2 flex flex-wrap gap-1.5">
               <button onClick={() => onTag(ALL)} className={tagChipClass(tag === ALL)}>
                 all
               </button>
