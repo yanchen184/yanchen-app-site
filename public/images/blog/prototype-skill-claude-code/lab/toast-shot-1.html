@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>原型：文章已儲存通知</title>
+<style>
+/* ── 專案 tokens（抄自 site.css） ── */
+:root { --paper: #fffdf5; --ink: #111; --accent: #ffe14d; --pink: #ff5ea8; --blue: #2f5bea; --line: 3px solid var(--ink); --shadow: 6px 6px 0 var(--ink); --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Noto Sans TC", system-ui, sans-serif; }
+.top { display: flex; gap: 24px; padding: 16px 32px; border-bottom: var(--line); }
+.card { padding: 24px; background: #fff; border: var(--line); box-shadow: var(--shadow); }
+.tag { padding: 2px 8px; background: var(--accent); border: 2px solid var(--ink); font-weight: 700; font-size: 13px; }
+h3 { margin: 12px 0 4px; }
+
+/* ── 情境頁面 ── */
+.page { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; padding: 32px; align-items: start; }
+.page h1 { margin: 12px 0 8px; font-size: 26px; }
+.side { display: grid; gap: 24px; }
+.actions { display: flex; align-items: center; gap: 16px; margin-top: 32px; }
+.anchor { position: relative; }
+.save { font: inherit; font-weight: 800; padding: 10px 24px; background: var(--accent); color: var(--ink); border: var(--line); box-shadow: 4px 4px 0 var(--ink); cursor: pointer; transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+.save:active { transform: translate(3px, 3px) scale(0.97); box-shadow: 1px 1px 0 var(--ink); }
+.save:focus-visible, .toast button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.note { font-size: 14px; color: #555; }
+
+/* ── 通知共用：外層只管位置，內層只管外觀與進出場 ── */
+.toasts { position: fixed; z-index: 1000; margin: 0; padding: 0; list-style: none; width: 340px; max-width: calc(100vw - 32px); }
+.toast { position: absolute; left: 0; right: 0; transform: translateY(var(--y, 0px)) scale(var(--s, 1)); opacity: var(--o, 1); z-index: var(--z, 1); transition: transform 280ms var(--ease-out), opacity 200ms ease-out; }
+.toast::after { content: ""; position: absolute; left: 0; right: 0; height: 14px; top: 100%; } /* 填補間隙，hover 不會斷 */
+.body { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border: var(--line); box-shadow: var(--shadow); transition: transform 260ms var(--ease-out), opacity 200ms ease-out; }
+.toast strong { display: block; line-height: 1.4; }
+.toast small { display: block; font-size: 13px; line-height: 1.5; opacity: .75; }
+.text { flex: 1; min-width: 0; }
+.text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.check { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: var(--accent); border: 2px solid var(--ink); font-weight: 900; }
+.toast[data-leaving] { pointer-events: none; }
+.toast[data-leaving] .body { opacity: 0; transition-duration: 160ms; }
+
+/* 1 堆疊：右下角，舊的縮到後面，hover 展開 */
+.v-stack { right: 32px; bottom: 32px; }
+.v-stack .toast { bottom: 0; transform-origin: 50% 0; }
+.v-stack .body { height: 76px; }
+.v-stack .text { transition: opacity 200ms ease-out; }
+.v-stack .toast[data-behind] .text, .v-stack .toast[data-behind] .check { opacity: 0; }
+.v-stack .check { transition: opacity 200ms ease-out; }
+.v-stack [data-enter] .body { transform: translateY(calc(100% + 32px)); opacity: 0; }
+.v-stack [data-leaving] .body { transform: translateY(24px); }
+
+/* 2 倒數：右上角清單，看得見剩餘時間 */
+.v-timer { right: 32px; top: 80px; }
+.v-timer .toast { top: 0; }
+.v-timer .body { overflow: hidden; padding-bottom: 18px; }
+.bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: var(--blue); border-top: 2px solid var(--ink); transform-origin: 0 50%; animation: drain var(--life) linear forwards; }
+.toasts[data-paused] .bar { animation-play-state: paused; }
+@keyframes drain { to { transform: scaleX(0); } }
+.v-timer [data-enter] .body, .v-timer [data-leaving] .body { transform: translateX(calc(100% + 40px)); opacity: 0; }
+
+/* 3 貼身：從按鈕冒出的小標籤 */
+.v-anchor { position: absolute; left: 0; bottom: calc(100% + 12px); width: 240px; height: 0; }
+.v-anchor .toast { bottom: 0; right: auto; transform-origin: 0 100%; white-space: nowrap; }
+.v-anchor .body { gap: 8px; padding: 4px 12px; background: var(--ink); color: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--accent); font-size: 14px; }
+.v-anchor .body b { color: var(--accent); }
+.v-anchor .body span { font-variant-numeric: tabular-nums; opacity: .7; font-size: 12px; }
+.v-anchor [data-enter] .body { transform: translateY(12px) scale(.95); opacity: 0; }
+.v-anchor [data-leaving] .body { transform: translateY(-8px); }
+
+/* 4 蓋章：左下角，歪斜的貼紙一張張拍上去 */
+.v-stamp { left: 40px; bottom: 40px; width: 260px; }
+.v-stamp .toast { bottom: 0; }
+.v-stamp .body { display: block; text-align: center; padding: 14px 16px; transform: rotate(var(--r)); background: var(--c); }
+.v-stamp strong { font-size: 22px; font-weight: 900; letter-spacing: .08em; }
+.v-stamp small { opacity: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.v-stamp [data-enter] .body { transform: rotate(calc(var(--r) * 2.5)) scale(1.18); opacity: 0; }
+.v-stamp [data-leaving] .body { transform: rotate(var(--r)) scale(.92); }
+
+/* 5 可操作：頂部置中深色橫條，可查看、關閉、左右滑掉 */
+.v-action { left: 50%; top: 16px; width: 460px; transform: translateX(-50%); }
+.v-action .toast { top: 0; }
+.v-action .body { background: var(--ink); color: #fff; box-shadow: 6px 6px 0 var(--pink); padding: 8px 8px 8px 16px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.v-action .check { color: var(--ink); }
+.v-action button { flex: none; font: inherit; font-size: 14px; font-weight: 800; height: 34px; padding: 0 12px; border: 2px solid #fff; background: transparent; color: #fff; cursor: pointer; transition: transform 140ms var(--ease-out); }
+.v-action button.view { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.v-action button.close { width: 34px; padding: 0; border-color: transparent; font-size: 20px; }
+.v-action button:active { transform: scale(.97); }
+.v-action [data-enter] .body, .v-action [data-leaving] .body { transform: translateY(-24px); opacity: 0; }
+.v-action [data-dragging] .body { transition: none; cursor: grabbing; }
+
+@media (max-width: 720px) {
+  .page { grid-template-columns: 1fr; padding: 16px; }
+  .v-action { width: calc(100vw - 32px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { transition: opacity 200ms ease-out; }
+  .body { transition: opacity 200ms ease-out !important; }
+  .toasts:not(.v-stamp) .toast .body { transform: none !important; }
+  .v-stamp .toast .body { transform: rotate(var(--r)) !important; }
+  .save { transition: none; }
+}
+
+/* ── Picker（照 PICKER.md） ── */
+.proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+.proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+.proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+.proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">堆疊</button>
+  <button class="proto-picker-item">倒數</button>
+  <button class="proto-picker-item">貼身</button>
+  <button class="proto-picker-item">蓋章</button>
+  <button class="proto-picker-item">可操作</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+
+<script>
+const TITLE = '用 200 份錄音測語音辨識';
+const clock = () => new Date().toLocaleTimeString('zh-TW', { hour12: false });
+const check = '<span class="check" aria-hidden="true">✓</span>';
+
+/* 每版：存活時間、同時上限、內容、排版（items 由新到舊） */
+const specs = [
+  { cls: 'v-stack', life: 4000, max: 6,
+    html: () => `<div class="body">${check}<div class="text"><strong>文章已儲存</strong><small>${TITLE} · ${clock()}</small></div></div>`,
+    layout(items, open) {
+      items.forEach((el, i) => {
+        set(el, open ? -i * 90 : -i * 14, open ? 1 : 1 - i * 0.05, open || i < 3 ? 1 : 0, 100 - i);
+        el.toggleAttribute('data-behind', !open && i > 0);
+      });
+    } },
+  { cls: 'v-timer', life: 4000, max: 5,
+    html: () => `<div class="body">${check}<div class="text"><strong>文章已儲存</strong><small>${TITLE} · ${clock()}</small></div><i class="bar"></i></div>`,
+    layout(items) { column(items, 1, 14); } },
+  { cls: 'v-anchor', life: 2400, max: 3,
+    html: () => `<div class="body"><b aria-hidden="true">✓</b>文章已儲存<span>${clock()}</span></div>`,
+    layout(items) { items.forEach((el, i) => set(el, -i * 36, 1 - i * 0.06, 1, 100 - i)); } },
+  { cls: 'v-stamp', life: 3500, max: 3,
+    html: n => `<div class="body" style="--r:${[-4, 3, -2, 5][n % 4]}deg; --c:${['var(--accent)', 'var(--pink)', '#fff'][n % 3]}"><strong>文章已儲存</strong><small>第 ${n + 1} 次 · ${clock()}</small></div>`,
+    layout(items) { items.forEach((el, i) => set(el, -i * 82, 1, 1, 100 - i)); } },
+  { cls: 'v-action', life: 6000, max: 3, swipe: true,
+    html: () => `<div class="body">${check}<div class="text"><strong>文章已儲存</strong><small>${TITLE}</small></div><button class="view">查看</button><button class="close" aria-label="關閉通知">×</button></div>`,
+    layout(items) { column(items, 1, 12); } },
+];
+
+function set(el, y, s, o, z) {
+  el.style.setProperty('--y', y + 'px');
+  el.style.setProperty('--s', s);
+  el.style.setProperty('--o', o);
+  el.style.setProperty('--z', z);
+}
+function column(items, dir, gap) {
+  let y = 0;
+  items.forEach((el, i) => { set(el, y * dir, 1, 1, 100 - i); y += el.offsetHeight + gap; });
+}
+
+let toaster = null;
+
+function createToaster(spec, list) {
+  const items = []; // 由新到舊
+  let count = 0, hover = false, dragging = false, paused = false;
+
+  const layout = () => spec.layout(items.map(t => t.el), hover);
+  const run = t => { t.since = performance.now(); t.timer = setTimeout(() => dismiss(t), t.left); };
+  const hold = t => { clearTimeout(t.timer); t.left -= performance.now() - t.since; };
+
+  function sync() {
+    const next = hover || dragging || document.hidden;
+    if (next !== paused) {
+      paused = next;
+      list.toggleAttribute('data-paused', paused);
+      items.forEach(paused ? hold : run);
+    }
+    layout();
+  }
+
+  function dismiss(t) {
+    const i = items.indexOf(t);
+    if (i < 0) return;
+    clearTimeout(t.timer);
+    items.splice(i, 1);
+    t.el.setAttribute('data-leaving', '');
+    setTimeout(() => t.el.remove(), 180);
+    if (!items.length) { hover = dragging = false; }
+    sync();
+  }
+
+  function push() {
+    const el = document.createElement('li');
+    el.className = 'toast';
+    el.dataset.test = 'toast';
+    el.style.setProperty('--life', spec.life + 'ms');
+    el.innerHTML = spec.html(count++);
+    el.setAttribute('data-enter', '');
+    list.append(el);
+    const t = { el, left: spec.life };
+    items.unshift(t);
+    if (!paused) run(t);
+    layout();
+    el.offsetHeight; // 先套用起始狀態，transition 才會觸發
+    el.removeAttribute('data-enter');
+    el.querySelector('.close')?.addEventListener('click', () => dismiss(t));
+    el.querySelector('.view')?.addEventListener('click', () => {
+      dismiss(t);
+      document.querySelector('.page h1').scrollIntoView({ block: 'center' });
+    });
+    if (spec.swipe) swipe(t);
+    while (items.length > spec.max) dismiss(items[items.length - 1]);
+  }
+
+  function swipe(t) {
+    const body = t.el.querySelector('.body');
+    let id = null, x0 = 0, t0 = 0, dx = 0;
+    body.addEventListener('pointerdown', e => {
+      if (id !== null || e.button !== 0 || e.target.closest('button')) return;
+      id = e.pointerId; x0 = e.clientX; t0 = performance.now(); dx = 0;
+      body.setPointerCapture(id);
+      t.el.setAttribute('data-dragging', '');
+      dragging = true; sync();
+    });
+    body.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return;
+      dx = e.clientX - x0;
+      body.style.transform = `translateX(${dx}px)`;
+      body.style.opacity = Math.max(0.3, 1 - Math.abs(dx) / 400);
+    });
+    const end = e => {
+      if (e.pointerId !== id) return;
+      id = null; dragging = false;
+      t.el.removeAttribute('data-dragging');
+      const fast = Math.abs(dx) / (performance.now() - t0) > 0.11 && Math.abs(dx) > 20;
+      if (e.type === 'pointerup' && (Math.abs(dx) > 100 || fast)) {
+        body.style.transform = `translateX(${Math.sign(dx) * 520}px)`;
+        body.style.opacity = 0;
+        dismiss(t);
+      } else {
+        body.style.transform = body.style.opacity = '';
+        sync();
+      }
+    };
+    body.addEventListener('pointerup', end);
+    body.addEventListener('pointercancel', end);
+  }
+
+  return {
+    push,
+    setHover(v) { if (v !== hover && (items.length || !v)) { hover = v; sync(); } },
+    sync,
+    destroy() { items.forEach(t => clearTimeout(t.timer)); items.length = 0; },
+  };
+}
+
+function view(i) {
+  const list = `<ol class="toasts ${specs[i].cls}" role="status" aria-live="polite"></ol>`;
+  const inline = specs[i].cls === 'v-anchor';
+  return `<header class="top"><b>實驗筆記</b><a>文章</a><a>工具</a></header>
+  <main class="page">
+    <article class="card"><span class="tag">AI 工具</span><h1>${TITLE}</h1>
+      <p>三個模型、同一批錄音，錯字率差了兩倍。這批錄音來自會議、訪談與手機語音備忘，長度從十秒到四十分鐘不等。</p>
+      <p>我們先把逐字稿人工校對一遍，再比較各模型在專有名詞、中英夾雜與背景噪音下的表現。</p>
+      <div class="actions"><div class="anchor"><button class="save" data-test="target">儲存文章</button>${inline ? list : ''}</div><span class="note">可以連按，看多則通知怎麼排。</span></div>
+    </article>
+    <aside class="side">
+      <article class="card"><span class="tag">後端</span><h3>把排程搬出單機</h3><p>一次斷電教會我們的事。</p></article>
+      <article class="card"><span class="tag">前端</span><h3>列表 5,000 筆不卡</h3><p>虛擬捲動前後的量測。</p></article>
+    </aside>
+  </main>${inline ? '' : list}`;
+}
+
+const variants = specs.map((_, i) => () => view(i));
+
+/* ── Picker 接線（照 PICKER.md，mount 多了通知引擎的清理與建立） ── */
+const stage = document.getElementById('stage');
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0;
+let frame = 0;
+
+function moveHighlight() {
+  const el = items[current];
+  highlight.style.width = el.offsetWidth + 'px';
+  highlight.style.transform = `translateX(${el.offsetLeft}px)`;
+}
+
+function mount(i, demo) {
+  toaster?.destroy();
+  toaster = null;
+  stage.innerHTML = '';
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    stage.innerHTML = variants[i]();
+    toaster = createToaster(specs[i], stage.querySelector('.toasts'));
+    if (demo) toaster.push();
+  });
+}
+
+function setActive(i) {
+  if (i < 0 || i >= variants.length) return;
+  current = i;
+  items.forEach((el, j) => {
+    el.toggleAttribute('data-active', j === i);
+    if (j === i) el.setAttribute('aria-current', 'true');
+    else el.removeAttribute('aria-current');
+  });
+  moveHighlight();
+  const url = new URL(location);
+  url.searchParams.set('v', i + 1);
+  history.replaceState(null, '', url);
+  mount(i);
+}
+
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay.addEventListener('click', () => mount(current, true));
+window.addEventListener('resize', moveHighlight);
+stage.addEventListener('click', e => { if (e.target.closest('[data-test=target]')) toaster.push(); });
+document.addEventListener('pointerover', e => toaster?.setHover(!!e.target.closest('.toasts')));
+document.documentElement.addEventListener('pointerleave', () => toaster?.setHover(false));
+document.addEventListener('visibilitychange', () => toaster?.sync());
+
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= variants.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current, true);
+});
+
+const requested = parseInt(new URLSearchParams(location.search).get('v'), 10);
+setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script></body>
+</html>

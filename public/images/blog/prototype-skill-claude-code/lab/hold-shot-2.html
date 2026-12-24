@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>長按刪除 · 原型</title>
+<style>
+/* tokens copied from site.css */
+:root { --paper:#fffdf5; --ink:#111; --accent:#ffe14d; --pink:#ff5ea8; --blue:#2f5bea; --line:3px solid var(--ink); --shadow:6px 6px 0 var(--ink); --ease-out:cubic-bezier(0.23,1,0.32,1); }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.6 "Noto Sans TC",system-ui,sans-serif; }
+.top { display:flex; gap:24px; padding:16px 32px; border-bottom:var(--line); }
+#stage { max-width:640px; margin:0 auto; padding:56px 24px 120px; }
+.card { padding:24px; background:#fff; border:var(--line); box-shadow:var(--shadow); }
+.tag { padding:2px 8px; background:var(--accent); border:2px solid var(--ink); font-weight:700; font-size:13px; }
+h3 { margin:12px 0 4px; } p { margin:0; }
+.actions { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:24px; }
+
+/* shared hold-button base; --p is hold progress 0..1 */
+.hold { --p:0; font:inherit; font-weight:700; color:var(--ink); cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; -webkit-tap-highlight-color:transparent; }
+.hold:focus-visible { outline:3px solid var(--blue); outline-offset:4px; }
+.btn { font:inherit; font-weight:700; padding:10px 20px; background:var(--accent); border:var(--line); }
+.hint { font-size:14px; min-height:22px; margin-top:12px; text-align:right; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+
+/* deletion */
+.doomed { transition:opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.doomed.gone { opacity:0; transform:scale(0.96); }
+.done { padding:24px; border:3px dashed var(--ink); text-align:center; font-weight:700; animation:in 200ms var(--ease-out); }
+.done small { display:block; font-weight:400; }
+@keyframes in { from { opacity:0; transform:translateY(6px); } }
+
+/* 1 灌滿 */
+.fill { position:relative; overflow:hidden; width:176px; height:52px; background:#fff; border:var(--line); box-shadow:4px 4px 0 var(--ink); transition:transform 160ms var(--ease-out); }
+.fill::before { content:""; position:absolute; inset:0; background:var(--pink); transform-origin:left; transform:scaleX(var(--p)); }
+.fill span { position:relative; }
+.fill.holding { transform:scale(0.97); }
+
+/* 2 重鍵：hit area stays put, only the cap travels into its base */
+.key { width:200px; height:224px; padding:0; border:0; background:none; position:relative; display:block; margin:28px auto 0; border-radius:50%; }
+.key .base, .key .cap { position:absolute; left:0; width:200px; height:200px; border-radius:50%; border:var(--line); }
+.key .base { top:24px; background:var(--ink); }
+.key .cap { top:0; display:grid; place-content:center; background:var(--pink); font-size:22px; line-height:1.4; transform:translateY(calc(var(--p) * 24px)); }
+.key .cap small { font-size:13px; }
+
+/* 3 圓環 */
+.list { padding:0; }
+.row { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:14px 20px; min-height:92px; }
+.row small { display:block; }
+.list > * + * { border-top:var(--line); }
+.list .done { border-width:0; padding:16px; min-height:92px; }
+.list > * + .done { border-top:var(--line); }
+.ring { position:relative; flex:none; width:60px; height:60px; padding:0; border:0; border-radius:50%; background:none; }
+.ring svg { position:absolute; inset:0; width:60px; height:60px; fill:none; }
+.ring .track { stroke:#ddd; stroke-width:6; }
+.ring .arc { stroke:var(--pink); stroke-width:6; stroke-dasharray:100; stroke-dashoffset:calc(100 - var(--p) * 100); transform:rotate(-90deg); transform-origin:center; opacity:0; }
+.ring.moving .arc { opacity:1; }
+.ring .trash { stroke:var(--ink); stroke-width:4; stroke-linejoin:round; transition:opacity 120ms ease-out; }
+.ring .num { position:absolute; inset:0; display:grid; place-items:center; font-variant-numeric:tabular-nums; opacity:0; transition:opacity 120ms ease-out; }
+.ring.holding .trash { opacity:0; } .ring.holding .num { opacity:1; }
+
+/* 4 劃掉：progress is drawn on the thing being deleted */
+.victim { position:relative; }
+.victim::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(-45deg, rgb(255 94 168 / .38) 0 14px, transparent 14px 28px); clip-path:inset(0 calc((1 - var(--p, 0)) * 100%) 0 0); }
+.strike { position:relative; display:inline-block; }
+.strike::after { content:""; position:absolute; left:0; right:0; top:52%; height:4px; background:var(--ink); transform-origin:left; transform:scaleX(var(--p, 0)); }
+.plain { display:block; margin:24px 0 0 auto; width:176px; height:48px; background:#fff; border:var(--line); }
+.plain.holding { background:var(--ink); color:#fff; }
+
+/* 5 三段 */
+.steps { display:block; width:100%; margin-top:20px; padding:0; background:#fff; border:var(--line); box-shadow:4px 4px 0 var(--ink); transition:transform 160ms var(--ease-out); }
+.steps .label { display:block; padding:12px; }
+.steps .cells { display:grid; grid-template-columns:repeat(3,1fr); gap:3px; background:var(--ink); border-top:var(--line); }
+.steps i { position:relative; height:14px; background:#fff; }
+.steps i::before { content:""; position:absolute; inset:0; background:var(--pink); transform-origin:left; transform:scaleX(clamp(0, var(--p) * 3 - var(--i), 1)); }
+.steps[data-step="1"] { background:#fff6b8; } .steps[data-step="2"], .steps[data-step="3"] { background:var(--accent); }
+.steps.holding { transform:scale(0.98); }
+
+@media (hover:hover) and (pointer:fine) {
+  .fill:not(.holding):hover, .steps:not(.holding):hover { transform:translate(-1px,-1px); box-shadow:6px 6px 0 var(--ink); }
+  .key:not(.holding):hover .cap { filter:brightness(1.12); }
+  .ring:hover .track { stroke:var(--accent); }
+  .plain:not(.holding):hover { background:var(--accent); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fill, .steps, .doomed { transition-property:opacity; }
+  .fill.holding, .steps.holding, .doomed.gone, .fill:hover, .steps:hover { transform:none !important; }
+  .done { animation:none; }
+}
+
+/* picker (verbatim spec) */
+.proto-picker { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); z-index:2147483647; display:flex; align-items:center; gap:2px; padding:4px; border-radius:999px; background:rgba(10,10,10,0.82); -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4); box-shadow:0 0 0 1px rgba(255,255,255,0.08) inset, 0 8px 24px rgba(0,0,0,0.24), 0 2px 6px rgba(0,0,0,0.12); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:13px; line-height:1; -webkit-font-smoothing:antialiased; user-select:none; -webkit-user-select:none; white-space:nowrap; }
+.proto-picker-highlight { position:absolute; top:4px; left:0; height:28px; border-radius:999px; background:rgba(255,255,255,0.12); }
+.proto-picker[data-ready] .proto-picker-highlight { transition:transform 250ms cubic-bezier(0.23,1,0.32,1), width 250ms cubic-bezier(0.23,1,0.32,1); }
+@media (prefers-reduced-motion:reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition:none; } }
+.proto-picker-item { position:relative; display:flex; align-items:center; height:28px; padding:0 12px; border:0; border-radius:999px; background:transparent; color:rgba(255,255,255,0.55); font:inherit; cursor:pointer; transition:color 150ms ease-out, transform 160ms cubic-bezier(0.23,1,0.32,1); }
+@media (hover:hover) and (pointer:fine) { .proto-picker-item:hover { color:rgba(255,255,255,0.85); } }
+.proto-picker-item:active { transform:scale(0.97); }
+.proto-picker-item:focus-visible { outline:2px solid rgba(255,255,255,0.4); outline-offset:2px; }
+.proto-picker-item[data-active] { color:#fff; }
+.proto-picker-divider { width:1px; height:16px; margin:0 4px; background:rgba(255,255,255,0.12); }
+.proto-picker-replay { padding:0 10px; font-size:14px; }
+</style>
+</head>
+<body data-deleted="0">
+<header class="top"><b>實驗筆記</b><a>文章</a><a>工具</a></header>
+<main id="stage"></main>
+<div class="sr" id="live" role="status"></div>
+
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item">灌滿</button>
+  <button class="proto-picker-item">重鍵</button>
+  <button class="proto-picker-item">圓環</button>
+  <button class="proto-picker-item">劃掉</button>
+  <button class="proto-picker-item">三段</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+
+<script>
+const HOLD_MS = 1500;
+const live = document.getElementById('live');
+let cleanups = [];
+
+/* One hold behaviour shared by all five variants. */
+function hold(btn, { paint = () => {}, start = () => {}, cancel = () => {}, tap = () => {}, done }) {
+  let source = null, t0 = 0, p = 0, raf = 0, timer = 0, finished = false;
+  const set = v => { p = v; btn.style.setProperty('--p', v); paint(v); };
+  const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); };
+
+  function begin(src) {
+    if (source || finished) return;
+    stop(); source = src; t0 = performance.now();
+    btn.classList.add('holding', 'moving'); start(); set(0);
+    const tick = now => { set(Math.min(1, Math.max(0, (now - t0) / HOLD_MS))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    timer = setTimeout(() => {
+      stop(); set(1); finished = true; source = null;
+      btn.classList.remove('holding');
+      document.body.dataset.deleted = Number(document.body.dataset.deleted) + 1;
+      done();
+    }, HOLD_MS);
+  }
+  function release() {
+    if (!source) return;
+    const short = performance.now() - t0 < 300;
+    stop(); source = null; btn.classList.remove('holding'); cancel();
+    const from = p, r0 = performance.now();
+    const back = now => {
+      const k = Math.min(1, Math.max(0, (now - r0) / 200));
+      set(from * Math.pow(1 - k, 3));
+      if (k < 1) raf = requestAnimationFrame(back); else btn.classList.remove('moving');
+    };
+    raf = requestAnimationFrame(back);
+    if (short) tap();
+  }
+  const outside = e => { const r = btn.getBoundingClientRect(); return e.clientX < r.left - 8 || e.clientX > r.right + 8 || e.clientY < r.top - 8 || e.clientY > r.bottom + 8; };
+
+  btn.addEventListener('pointerdown', e => { if (e.button === 0 && e.isPrimary) { btn.setPointerCapture(e.pointerId); begin('pointer'); } });
+  btn.addEventListener('pointermove', e => { if (source === 'pointer' && outside(e)) release(); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
+    btn.addEventListener(type, () => { if (source === 'pointer') release(); });
+  btn.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) begin(e.key);
+  });
+  btn.addEventListener('keyup', e => {
+    if (e.key === ' ') e.preventDefault();
+    if (e.key === source) release();
+  });
+  btn.addEventListener('blur', release);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  window.addEventListener('blur', release);
+  cleanups.push(() => { stop(); source = null; finished = true; window.removeEventListener('blur', release); });
+}
+
+/* Swap the deleted object for a notice. Focus goes to the notice, never to another button, so a still-held key can't trigger anything. */
+function remove(el, name) {
+  const hadFocus = el.contains(document.activeElement);
+  el.classList.add('doomed'); void el.offsetWidth; el.classList.add('gone');
+  live.textContent = `已刪除「${name}」`;
+  const id = setTimeout(() => {
+    const note = document.createElement('div');
+    note.className = 'done'; note.tabIndex = -1;
+    note.innerHTML = `已刪除「${name}」<small>按 R 重來</small>`;
+    el.replaceWith(note);
+    if (hadFocus && document.activeElement === document.body) note.focus({ preventScroll: true });
+  }, 200);
+  cleanups.push(() => clearTimeout(id));
+}
+
+/* A quick tap explains the gesture. */
+function hinter(el, rest = '') {
+  let id;
+  cleanups.push(() => clearTimeout(id));
+  return () => {
+    el.textContent = '要按住 1.5 秒才會刪除';
+    live.textContent = el.textContent;
+    clearTimeout(id); id = setTimeout(() => el.textContent = rest, 1800);
+  };
+}
+
+const variants = [
+  { // 1 灌滿
+    html: () => `<article class="card doomed"><span class="tag">AI 工具</span><h3>用 200 份錄音測語音辨識</h3><p>三個模型、同一批錄音，錯字率差了兩倍。</p>
+      <div class="actions"><button class="btn">編輯文章</button><button class="hold fill" data-test="target"><span>按住刪除</span></button></div><p class="hint"></p></article>`,
+    wire(root) {
+      const btn = root.querySelector('.hold'), label = btn.firstElementChild;
+      hold(btn, {
+        start: () => label.textContent = '繼續按住…', cancel: () => label.textContent = '按住刪除',
+        tap: hinter(root.querySelector('.hint')),
+        done: () => remove(root.querySelector('article'), '用 200 份錄音測語音辨識'),
+      });
+    },
+  },
+  { // 2 重鍵
+    html: () => `<section class="card doomed" style="text-align:center"><h3>清空回收桶</h3><p>12 篇草稿、48 張圖片，清掉就救不回來。</p>
+      <button class="hold key" data-test="target"><span class="base"></span><span class="cap"><b>壓到底</b><small>刪除全部</small></span></button>
+      <p class="hint" style="text-align:center">按住，直到按鍵沉到底</p></section>`,
+    wire(root) {
+      const btn = root.querySelector('.hold');
+      hold(btn, { tap: hinter(root.querySelector('.hint'), '按住，直到按鍵沉到底'), done: () => remove(root.querySelector('section'), '回收桶內容') });
+    },
+  },
+  { // 3 圓環
+    html: () => `<h3>草稿</h3><div class="card list">${[['把排程搬出單機', '昨天 22:14'], ['列表 5,000 筆不卡', '12 月 19 日'], ['用本機模型寫週報', '12 月 2 日']].map(([t, d]) => `
+      <div class="row doomed"><div><b>${t}</b><small>${d}</small></div>
+      <button class="hold ring" data-test="target" aria-label="按住刪除「${t}」" title="按住 1.5 秒刪除">
+        <svg viewBox="0 0 60 60" aria-hidden="true"><circle class="track" cx="30" cy="30" r="27"/><circle class="arc" cx="30" cy="30" r="27" pathLength="100"/><path class="trash" d="M19 22h22M26 22v-4h8v4M22 22l2 20h12l2-20"/></svg>
+        <span class="num" aria-hidden="true">1.5</span></button></div>`).join('')}</div><p class="hint"></p>`,
+    wire(root) {
+      const tap = hinter(root.querySelector('.hint'));
+      root.querySelectorAll('.row').forEach(row => {
+        const btn = row.querySelector('.hold'), num = btn.querySelector('.num');
+        hold(btn, {
+          paint: p => { if (btn.classList.contains('holding')) num.textContent = (HOLD_MS * (1 - p) / 1000).toFixed(1); },
+          tap, done: () => remove(row, row.querySelector('b').textContent),
+        });
+      });
+    },
+  },
+  { // 4 劃掉
+    html: () => `<div class="doomed"><article class="card victim"><span class="tag">後端</span><h3><span class="strike">把排程搬出單機</span></h3><p>一次斷電教會我們的事。</p><p style="margin-top:12px">1,840 字 · 6 張圖 · 23 則留言</p></article>
+      <button class="hold plain" data-test="target">按住刪除</button><p class="hint"></p></div>`,
+    wire(root) {
+      const btn = root.querySelector('.hold'), card = root.querySelector('.victim'), strike = root.querySelector('.strike');
+      hold(btn, {
+        paint: p => { card.style.setProperty('--p', p); strike.style.setProperty('--p', p); },
+        start: () => btn.textContent = '放開可保留', cancel: () => btn.textContent = '按住刪除',
+        tap: hinter(root.querySelector('.hint')),
+        done: () => remove(root.firstElementChild, '把排程搬出單機'),
+      });
+    },
+  },
+  { // 5 三段
+    html: () => `<section class="card doomed"><span class="tag">危險區域</span><h3>刪除專欄「前端筆記」</h3><p>底下 34 篇文章和 1,207 位訂閱者會一起移除。</p>
+      <button class="hold steps" data-test="target" data-step="0"><span class="label">按住刪除專欄</span><span class="cells" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></button><p class="hint"></p></section>`,
+    wire(root) {
+      const btn = root.querySelector('.hold'), label = btn.querySelector('.label');
+      const text = ['按住刪除專欄', '移除 34 篇文章…', '移除 1,207 位訂閱者…', '最後一格，放開可取消'];
+      let step = 0;
+      const show = s => { step = s; btn.dataset.step = s; label.textContent = text[s]; };
+      hold(btn, {
+        paint: p => { if (!btn.classList.contains('holding')) return; const s = Math.min(3, Math.floor(p * 3) + 1); if (s !== step) show(s); },
+        cancel: () => show(0), tap: hinter(root.querySelector('.hint')),
+        done: () => remove(root.querySelector('section'), '前端筆記'),
+      });
+    },
+  },
+];
+
+/* picker wiring */
+const stage = document.getElementById('stage');
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0, pending = 0;
+
+function moveHighlight() {
+  const el = items[current];
+  highlight.style.width = el.offsetWidth + 'px';
+  highlight.style.transform = `translateX(${el.offsetLeft}px)`;
+}
+
+function mount(i) {
+  cleanups.forEach(f => f()); cleanups = [];
+  stage.innerHTML = ''; live.textContent = '';
+  document.body.dataset.deleted = 0;
+  cancelAnimationFrame(pending);
+  // Clear first, render next frame, so entrance animations re-run.
+  pending = requestAnimationFrame(() => { stage.innerHTML = variants[i].html(); variants[i].wire(stage); });
+}
+
+function setActive(i) {
+  if (i < 0 || i >= variants.length) return;
+  current = i;
+  items.forEach((el, j) => {
+    el.toggleAttribute('data-active', j === i);
+    if (j === i) el.setAttribute('aria-current', 'true');
+    else el.removeAttribute('aria-current');
+  });
+  moveHighlight();
+  const url = new URL(location);
+  url.searchParams.set('v', i + 1);
+  history.replaceState(null, '', url);
+  mount(i);
+}
+
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay?.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= variants.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current);
+});
+
+const requested = parseInt(new URLSearchParams(location.search).get('v'), 10);
+setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0);
+// Enable the slide only after first paint, so load doesn't animate.
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

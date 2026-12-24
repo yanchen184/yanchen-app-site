@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>長按刪除原型</title>
+<style>
+:root { --paper:#fffdf5; --ink:#111; --accent:#ffe14d; --pink:#ff5ea8; --blue:#2f5bea; --line:3px solid var(--ink); --shadow:6px 6px 0 var(--ink); --ease-out:cubic-bezier(0.23,1,0.32,1); }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; display:grid; grid-template-rows:auto 1fr; background:var(--paper); color:var(--ink); font:16px/1.6 "Noto Sans TC",system-ui,sans-serif; }
+header { padding:16px 32px; border-bottom:var(--line); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+kbd { border:2px solid var(--ink); padding:0 6px; font:700 13px/1.6 ui-monospace,monospace; background:#fff; }
+main { display:grid; place-content:center; justify-items:center; gap:20px; padding:32px 16px; text-align:center; }
+h1 { margin:0; font-size:20px; }
+p { margin:0; }
+.card { width:min(360px,calc(100vw - 32px)); padding:24px; background:#fff; border:var(--line); box-shadow:var(--shadow); display:grid; justify-items:center; gap:16px; }
+.status { min-height:1.6em; font-weight:700; }
+
+/* 共用：--p 是 0→1 的長按進度，由 JS 寫入 */
+.hold { --p:0; position:relative; min-width:220px; height:60px; padding:0 24px; border:var(--line); background:#fff; color:var(--ink); font-family:inherit; font-size:17px; font-weight:700; line-height:1; cursor:pointer; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:none; -webkit-tap-highlight-color:transparent; box-shadow:4px 4px 0 var(--ink); transition:transform 140ms var(--ease-out); }
+.hold:focus-visible { outline:3px solid var(--blue); outline-offset:5px; }
+.hold.holding { transform:scale(.97); }
+.hold[aria-disabled="true"] { cursor:default; }
+.label { position:relative; display:flex; align-items:center; justify-content:center; gap:10px; pointer-events:none; }
+
+/* 1 填滿 */
+.v1 .fill { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:var(--pink); clip-path:inset(0 calc((1 - var(--p)) * 100%) 0 0); pointer-events:none; }
+
+/* 2 圓環 */
+.v2 { width:132px; min-width:0; height:132px; padding:0; border-radius:50%; }
+.v2 > svg {position:absolute; inset:4px; width:calc(100% - 8px); height:calc(100% - 8px); transform:rotate(-90deg); pointer-events:none; }
+.v2 circle { fill:none; stroke-width:9; }
+.v2 .track { stroke:#eee8d5; }
+.v2 .arc { stroke:var(--pink); stroke-dasharray:100; stroke-dashoffset:calc(100 - var(--p) * 100); opacity:min(1, var(--p) * 100); }
+
+/* 3 壓到底：按鈕沉進陰影裡 */
+.v3 { background:var(--accent); transition:none; }
+.v3, .v3.holding { transform:translate(calc(var(--p) * 10px), calc(var(--p) * 10px)); box-shadow:calc((1 - var(--p)) * 10px) calc((1 - var(--p)) * 10px) 0 var(--ink); }
+.v3 .gauge { position:absolute; left:0; right:0; bottom:0; height:8px; background:var(--ink); transform:scaleX(var(--p)); transform-origin:left; pointer-events:none; }
+
+/* 4 分格倒數 */
+.v4 { width:260px; height:76px; }
+.v4 .label { font-variant-numeric:tabular-nums; margin-bottom:12px; }
+.v4 .cells { position:absolute; left:10px; right:10px; bottom:9px; display:grid; grid-template-columns:repeat(5,1fr); gap:5px; pointer-events:none; }
+.v4 .cells i { height:12px; border:2px solid var(--ink); }
+.v4 .cells i.on { background:var(--pink); }
+
+/* 5 描邊：外框沿著按鈕畫一圈 */
+.v5 { border-color:#d9d3c0; box-shadow:none; }
+.v5 > svg {position:absolute; left:-3px; top:-3px; width:calc(100% + 6px); height:calc(100% + 6px); overflow:visible; pointer-events:none; }
+.v5 rect { fill:none; stroke:var(--pink); stroke-width:6; stroke-dasharray:100; stroke-dashoffset:calc(100 - var(--p) * 100); opacity:min(1, var(--p) * 100); }
+
+.hold.done, .hold.done.holding { background:var(--ink); border-color:var(--ink); color:#fff; transform:none; box-shadow:none; }
+.done .fill, .done > svg,.done .gauge, .done .cells { display:none; }
+.done .label { margin:0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hold, .hold.holding { transition:none; transform:none; }
+  .v3, .v3.holding { transform:none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <b>長按刪除原型</b>
+  <span>按 <kbd>1</kbd>–<kbd>5</kbd> 切換版本（按目前的數字可重置）</span>
+</header>
+<main>
+  <h1 id="title"></h1>
+  <div class="card">
+    <p><b>草稿：用 200 份錄音測語音辨識</b></p>
+    <div id="stage"></div>
+    <p id="hint">按住 1.5 秒刪除，放開取消。<br>鍵盤：按住 <kbd>Enter</kbd> 或 <kbd>空白鍵</kbd></p>
+    <p class="status" id="status" role="status"></p>
+  </div>
+</main>
+<script>
+(() => {
+  const DURATION = 1500;
+  const TRASH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+  const label = (text) => `<span class="label">${TRASH}<span class="text">${text}</span></span>`;
+
+  const versions = [
+    { name: '填滿', html: label('按住刪除') + `<span class="fill" aria-hidden="true">${label('按住刪除')}</span>` },
+    { name: '圓環', html: '<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45"/><circle class="arc" cx="50" cy="50" r="45" pathLength="100"/></svg>' + label('刪除') },
+    { name: '壓到底', html: label('按住刪除') + '<span class="gauge" aria-hidden="true"></span>' },
+    { name: '分格倒數', html: label('按住刪除') + '<span class="cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>',
+      paint(btn, p, holding) {
+        btn.querySelectorAll('.cells i').forEach((cell, i) => cell.classList.toggle('on', p >= (i + 1) / 5));
+        btn.querySelector('.text').textContent = holding ? `再 ${(DURATION * (1 - p) / 1000).toFixed(1)} 秒` : '按住刪除';
+      } },
+    { name: '描邊', html: '<svg aria-hidden="true"><rect x="3" y="3" style="width:calc(100% - 6px);height:calc(100% - 6px)" pathLength="100"/></svg>' + label('按住刪除') },
+  ];
+
+  const stage = document.getElementById('stage');
+  const status = document.getElementById('status');
+  document.body.dataset.deleted = '0';
+
+  let version, button, index = 0;
+  let source = null;   // 目前是誰在按：'pointer:<id>'、'Enter'、' '，沒有則為 null
+  let timer = 0, frame = 0, progress = 0, done = false;
+
+  function paint(p) {
+    progress = p;
+    button.style.setProperty('--p', p);
+    version.paint?.(button, p, source !== null);
+  }
+
+  function stopClocks() {
+    clearTimeout(timer);
+    cancelAnimationFrame(frame);
+  }
+
+  function start(who) {
+    if (done || source !== null) return;
+    stopClocks();
+    source = who;
+    button.classList.add('holding');
+    status.textContent = '';
+    const began = performance.now();
+    const tick = () => {
+      paint(Math.min((performance.now() - began) / DURATION, 1));
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+    timer = setTimeout(commit, DURATION);
+  }
+
+  function cancel() {
+    if (source === null) return;
+    stopClocks();
+    source = null;
+    button.classList.remove('holding');
+    status.textContent = '已取消，沒有刪除';
+    // 放開後快速退回，不沿用 1.5 秒的節奏
+    const from = progress, began = performance.now();
+    const back = () => {
+      const t = Math.min((performance.now() - began) / 200, 1);
+      paint(from * (1 - t) ** 3);
+      if (t < 1) frame = requestAnimationFrame(back);
+    };
+    back();
+  }
+
+  function commit() {
+    stopClocks();
+    source = null;
+    done = true;
+    paint(1);
+    button.classList.remove('holding');
+    button.classList.add('done');
+    button.setAttribute('aria-disabled', 'true');
+    button.querySelectorAll('.text').forEach((el) => { el.textContent = '已刪除'; });
+    document.body.dataset.deleted = String(Number(document.body.dataset.deleted) + 1);
+    status.textContent = '已刪除';
+  }
+
+  function show(i) {
+    stopClocks();
+    source = null;
+    done = false;
+    const hadFocus = button && document.activeElement === button;
+    index = i;
+    version = versions[i];
+    button = document.createElement('button');
+    button.type = 'button';
+    button.className = `hold v${i + 1}`;
+    button.dataset.test = 'target';
+    button.setAttribute('aria-describedby', 'hint');
+    button.innerHTML = version.html;
+
+    button.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && e.isPrimary) start(`pointer:${e.pointerId}`);
+    });
+    button.addEventListener('pointerup', (e) => { if (source === `pointer:${e.pointerId}`) cancel(); });
+    button.addEventListener('pointercancel', (e) => { if (source === `pointer:${e.pointerId}`) cancel(); });
+    // 手指或滑鼠滑出按鈕也算取消（觸控不會觸發 pointerleave，所以比座標）
+    button.addEventListener('pointermove', (e) => {
+      if (source !== `pointer:${e.pointerId}`) return;
+      const r = e.currentTarget.getBoundingClientRect();
+      const slack = 12;
+      if (e.clientX < r.left - slack || e.clientX > r.right + slack || e.clientY < r.top - slack || e.clientY > r.bottom + slack) cancel();
+    });
+    button.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (!e.repeat) start(e.key);
+    });
+    button.addEventListener('keyup', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      if (source === e.key) cancel();
+    });
+    button.addEventListener('blur', cancel);
+    button.addEventListener('contextmenu', (e) => e.preventDefault());
+
+    stage.replaceChildren(button);
+    document.getElementById('title').textContent = `${i + 1} / 5　${version.name}`;
+    status.textContent = '';
+    paint(0);
+    if (hadFocus) button.focus();
+  }
+
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    if (e.key === 'Escape') cancel();
+    else if (/^[1-5]$/.test(e.key)) show(Number(e.key) - 1);
+  });
+  addEventListener('blur', cancel);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
