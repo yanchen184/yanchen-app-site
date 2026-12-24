@@ -5484,34 +5484,36 @@ const posts = [
   },
   {
     slug: 'kinetograph-ai-agent-video-engine',
-    title: 'Kinetograph 實測：不開 Chrome 的 Rust 影片引擎，AI 代理 10 秒算出直式短片',
+    title:
+      '不開 Chrome 的影片引擎有多快？Kinetograph 對照 Remotion 與 HyperFrames',
     metaDescription:
-      'Kinetograph 用 Rust 和 GPU 把 Remotion 寫法的 TSX 算成影片，全程不開 Chrome。我在 Windows 加 RTX 4070 實測 150 格直式短片約 10 秒，附 MCP 接法與 0.2.5 的坑。',
+      '我們把同一份原始碼交給 Kinetograph、Remotion 和 HyperFrames，在沒有顯示卡的環境各跑 3 次。30 秒影片 Kinetograph 慢 15% 到 33%，CPU 用量是 5 到 6 倍，畫面幾乎相同；附四支成品、原始碼和 24 筆計時。',
     excerpt:
-      'Kinetograph 是 2026-10-23 才開的 Rust 影片引擎，沿用 Remotion 的 TSX 寫法或純 HTML，由 GPU 算每一格，不開 Chrome，還內建 14 個 MCP 工具讓 AI 代理直接出片。我在 Windows 加 RTX 4070 算 150 格直式短片約 10 秒——拿來批次產短片很順，但 0.2.5 還是 beta，中文字型和 Windows 路徑有坑。',
+      '我們把同一份原始碼交給 Kinetograph、Remotion 和 HyperFrames，在沒有顯示卡的環境各跑 3 次。30 秒影片 Kinetograph 慢 15% 到 33%，CPU 用量是 5 到 6 倍，畫面幾乎相同；附四支成品、原始碼和 24 筆計時。',
+    updateDate: '2026-12-24',
     category: 'AI 工具',
-    tags: ['Kinetograph', 'Remotion', 'HyperFrames', 'MCP', 'AI Agent', '程式化影片', 'Rust'],
+    tags: ['Kinetograph', 'Remotion', 'HyperFrames', '程式化影片', 'AI Agent', 'MCP', '影音自動化'],
     publishDate: '2026-11-03',
     faqItems: [
       {
-        q: 'Kinetograph 跟 Remotion 差在哪？',
-        a: '寫法相同，都是 TSX 加 useCurrentFrame、spring 這套 API，README 說既有 Remotion 專案可以直接渲染。差別在渲染：Remotion 開無頭 Chrome 逐格截圖，Kinetograph 由 Rust 擴充模組在 GPU 上畫每一格，不需要瀏覽器。',
+        q: 'Kinetograph 比 Remotion 快嗎？',
+        a: '沒有顯示卡時不會。我們測 30 秒的直式影片，Kinetograph 中位數 29.1 秒，Remotion 25.3 秒，而且 Kinetograph 的 CPU 用量是 5.2 倍。有顯示卡的情況這次沒有一起比較。',
       },
       {
-        q: 'Kinetograph 要錢嗎？',
-        a: '授權是 PolyForm Small Business 1.0.0。個人、非營利組織，以及員工少於 100 人且年營收低於 100 萬美元（2019 年幣值）的公司免費，超過的要另購商用授權。它是 source-available，不是 OSI 開源授權。',
+        q: 'Kinetograph 可以商用嗎？',
+        a: '可以。從 0.4.0 開始改用 Apache-2.0。0.3.0 以前是 PolyForm Small Business 授權，有公司人數和營收限制，請確認你裝的版本。',
       },
       {
-        q: 'Windows 能跑 Kinetograph 嗎？',
-        a: '可以。官方有 Windows x64 預編譯套件，我在 Windows 11、Node 24、RTX 4070 上 doctor 顯示 Skia GPU (Vulkan)。要用 NVENC 硬體編碼得自己裝 ffmpeg，再用 KINETOGRAPH_FFMPEG 指過去並加 --encoder h264_nvenc。',
+        q: 'Remotion 的專案可以直接給 Kinetograph 用嗎？',
+        a: '我們這支短片可以，同一份 React 原始碼不用改就能在兩套引擎算出幾乎相同的畫面。用到第三方套件或影片素材的專案，請先執行 kinetograph doctor 加上你的檔案檢查。',
       },
       {
-        q: '怎麼讓 Claude Code 用 Kinetograph 做影片？',
-        a: '官方文件的接法是 claude mcp add kinetograph -- npx -y kinetograph mcp，會開出 compositions、still、render、lint 等 14 個工具。另外可以用 npx skills add 0xS4N4TG/kinetograph 安裝官方的 kinetograph 與 kinetograph-migrate 兩個 skill。',
+        q: '為什麼 Remotion 第一次算特別慢？',
+        a: '因為要先打包程式。我們量到第一次約 20 秒，同一份原始碼再算一次約 6 秒。',
       },
       {
-        q: 'Kinetograph 的中文字要怎麼處理？',
-        a: '引擎沒有內建 CJK 字型，要用 registerFont 註冊字型檔。我實測 Noto Sans TC 可變字型的字重沒有套上，改用分開字重的字型檔才有粗體。',
+        q: '怎麼知道 Kinetograph 有沒有用到顯示卡？',
+        a: '執行 npx kinetograph doctor。如果看到 llvmpipe 或 software, on the CPU，就代表它正在用 CPU 模擬。',
       },
     ],
     featured: false,

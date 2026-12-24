@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>bars</title>
+<style>@font-face{font-family:TC;src:url(./tc.ttf)}*{box-sizing:border-box}body{margin:0;background:#07131d}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:linear-gradient(180deg,#07131d,#1d4257);font-family:TC;color:#fff;padding:90px}
+h1{font-size:84px;line-height:1.25;font-weight:400;margin:0}.clip{position:absolute}#h{left:90px;top:250px}#rows{left:90px;top:530px}.r{margin-bottom:70px;opacity:0}.n{font-size:46px}.l{display:flex;align-items:center;margin-top:16px}.b{height:84px;width:0;border-radius:12px;background:#5b8aa3}.r:first-of-type .b{background:#ffd27a}.v{font-size:52px;margin-left:20px}</style>
+<script src="./gsap.min.js"></script></head><body>
+<div id="root" data-composition-id="bars" data-start="0" data-duration="5" data-width="1080" data-height="1920" data-fps="30">
+<h1 id="h" class="clip" data-start="0" data-duration="5" data-track-index="0">同樣 10 個任務<br>誰最省 token？</h1>
+<div id="rows" class="clip" data-start="0" data-duration="5" data-track-index="1">
+<div class="r"><div class="n">agent-browser</div><div class="l"><div class="b" data-w="259"></div><div class="v" data-v="24655">0</div></div></div>
+<div class="r"><div class="n">Playwright CLI</div><div class="l"><div class="b" data-w="366"></div><div class="v" data-v="34804">0</div></div></div>
+<div class="r"><div class="n">Playwright MCP</div><div class="l"><div class="b" data-w="640"></div><div class="v" data-v="60880">0</div></div></div>
+</div></div>
+<script>
+const tl=gsap.timeline({paused:true});tl.from('#h',{y:80,opacity:0,duration:.8,ease:'power3.out'},0)
+document.querySelectorAll('.r').forEach((r,i)=>{const at=.67+i*.4,b=r.querySelector('.b'),v=r.querySelector('.v'),o={n:0};tl.to(r,{opacity:1,duration:.3},at);tl.to(b,{width:+b.dataset.w,duration:.9,ease:'power3.out'},at);tl.to(o,{n:+v.dataset.v,duration:.9,ease:'power3.out',onUpdate:()=>{v.textContent=Math.round(o.n).toLocaleString('en-US')}},at)})
+tl.to({}, {duration:.01}, 4.99)
+window.__timelines=window.__timelines||{};window.__timelines['bars']=tl
+</script></body></html>
