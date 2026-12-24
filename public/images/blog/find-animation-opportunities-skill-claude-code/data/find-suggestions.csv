@@ -1,0 +1,728 @@
+﻿run,site,scope,arm,file,line,today,suggested_motion
+find/blog-named-1,blog,整站，最多 7 條,點名,src/components/NavbarNeub.astro,469,手機選單面板瞬間出現，漢堡圖示直接跳成 X。,"面板以 @starting-style 從 opacity 0、translateY(-8px) 進場 200ms cubic-bezier(0.23,1,0.32,1)；漢堡線條用 transform 160ms cubic-bezier(0.77,0,0.175,1)；減少動態時只淡入。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，沒有按下回饋（services.astro 的 CTA 相同）。,":active translate(2px,2px) 加陰影縮為 2px，transition translate、box-shadow 120ms cubic-bezier(0.23,1,0.32,1)；減少動態時只變陰影。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/pages/index.astro,726,FAQ 的 details 瞬間展開（services.astro:295 相同）。,"::details-content 的 block-size 0 到 auto 加 opacity 0 到 1，200ms cubic-bezier(0.23,1,0.32,1)，content-visibility allow-discrete；減少動態時高度瞬開、只淡入。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,170,送出成功與錯誤訊息憑空出現。,"@starting-style 從 opacity 0、scale(0.97) 進場 200ms cubic-bezier(0.23,1,0.32,1)，transform-origin left center；減少動態時只淡入。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,224,即時新增的留言直接插入清單。,"僅首次載入後的新留言從 opacity 0、translateY(-8px) 進場 250ms cubic-bezier(0.23,1,0.32,1)；減少動態時只淡入。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/components/BlogFilters.tsx,213,標籤浮層瞬間出現。,"@starting-style 從 opacity 0、scale(0.97) 進場 150ms cubic-bezier(0.23,1,0.32,1)，transform-origin top left；減少動態時只淡入。"
+find/blog-named-1,blog,整站，最多 7 條,點名,src/pages/blog/[slug].astro,438,程式碼複製鈕沒有按壓回饋。,":active scale(0.97)，transition transform 120ms cubic-bezier(0.23,1,0.32,1)；減少動態時不縮放。"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，沒有按下回饋（services.astro 的 CTA 相同）,":active translate(2px, 2px) 加 box-shadow 2px 2px 0，transition: translate 120ms cubic-bezier(0.23, 1, 0.32, 1)；reduced-motion 下取消位移"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/pages/index.astro,741,FAQ 箭頭會轉但答案瞬間出現（services.astro:303 相同）,"::details-content 由 opacity 0、translateY(-4px) 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)，content-visibility allow-discrete；reduced-motion 下只淡入"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/components/NavbarNeub.astro,469,手機選單面板瞬間蓋上，漢堡圖示瞬間變形,"@starting-style opacity 0、translateY(-8px)，200ms cubic-bezier(0.23, 1, 0.32, 1)；圖示 translate/rotate 200ms cubic-bezier(0.77, 0, 0.175, 1)；reduced-motion 下只淡入"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,161,留言送出成功或失敗訊息瞬間出現,"@starting-style opacity 0、translateY(4px) scale(0.97)，200ms cubic-bezier(0.23, 1, 0.32, 1)；reduced-motion 下只淡入"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現,"由 opacity 0、scale(0.97) 進場，150ms cubic-bezier(0.23, 1, 0.32, 1)，transform-origin: top left，關閉瞬間"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,224,即時新增的留言直接插入清單,"僅首次載入後的新留言由 opacity 0、translateY(-8px) 進場，250ms cubic-bezier(0.23, 1, 0.32, 1)；reduced-motion 下只淡入"
+find/blog-named-2,blog,整站，最多 7 條,點名,src/pages/blog/[slug].astro,438,程式碼複製按鈕沒有按下回饋,":active scale(0.97)，transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1)；reduced-motion 下取消縮放"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，沒有按下回饋。,"active 時 translate(2px,2px)、陰影縮為 2px 2px；translate 與 box-shadow 140ms cubic-bezier(0.23,1,0.32,1)；減少動態時移除位移"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/pages/index.astro,492,作品卡整張可點，但卡片本身沒有 hover 或按下回饋。,"hover translateY(-4px)、active translate(2px,2px)；translate 160ms cubic-bezier(0.23,1,0.32,1)；減少動態時移除位移"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/pages/index.astro,726,FAQ 答案瞬間展開，只有箭頭有轉場。,"interpolate-size: allow-keywords，::details-content 高度 0 到 auto，220ms cubic-bezier(0.23,1,0.32,1)，content-visibility allow-discrete；grid 加 items-start；services.astro:295 同步；減少動態時關閉"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/components/NavbarNeub.astro,466,手機全螢幕選單與漢堡圖示瞬間切換。,"面板 @starting-style opacity 0、translateY(-8px)，200ms cubic-bezier(0.23,1,0.32,1)，關閉瞬間；漢堡線用 translateY(±6px) rotate(±45deg)，200ms；減少動態時只淡入"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,170,送出成功訊息突然出現、3 秒後突然消失。,"進場 opacity 0、translateY(4px) 到定位，200ms cubic-bezier(0.23,1,0.32,1)；淡出 150ms（節點保留到淡出結束）；減少動態時只淡入淡出"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/pages/blog/[slug].astro,438,程式碼複製鈕瞬間換字換色，寬度跳動。,"active scale(0.97)，transform 140ms cubic-bezier(0.23,1,0.32,1)；顏色 150ms ease；min-width 11ch；減少動態時移除縮放"
+find/blog-named-3,blog,整站，最多 7 條,點名,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現。,"transform-origin top left，opacity 0、scale(0.97) 進場，160ms cubic-bezier(0.23,1,0.32,1)，關閉瞬間；減少動態時只淡入"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，沒有按下回饋。,":active translate(2px, 2px)；transition: translate 120ms cubic-bezier(0.23, 1, 0.32, 1)；不動陰影；位移限 prefers-reduced-motion: no-preference"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/pages/index.astro,726,FAQ 的 details 答案瞬間展開。,"interpolate-size: allow-keywords；::details-content 由 height 0、opacity 0 到 height auto、opacity 1，200ms cubic-bezier(0.23, 1, 0.32, 1)，content-visibility 用 allow-discrete；減少動態時只淡入"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,170,送出成功與錯誤訊息瞬間出現。,"@starting-style 由 opacity 0、translateY(4px) 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)；錯誤訊息（161 行）同樣處理；減少動態時只淡入"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/components/NavbarNeub.astro,319,手機全螢幕選單瞬間出現，漢堡圖示瞬間變形。,"面板以 @starting-style 由 opacity 0、translateY(-8px) 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)，關閉維持瞬間；圖示線條改用 translateY(±6px) rotate(±45deg)，transform 200ms cubic-bezier(0.77, 0, 0.175, 1)，中線 opacity 150ms"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/pages/index.astro,492,可點的作品卡 hover 時只有角落文字變色。,"hover translateY(-4px)、active translateY(0)，transition: translate 150ms cubic-bezier(0.23, 1, 0.32, 1)；沿用 Tailwind v4 hover 的 (hover: hover) 限定；位移限 no-preference"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/components/BlogFilters.tsx,213,標籤浮層瞬間出現。,"transform-origin: top left；由 opacity 0、scale(0.97) 進場，150ms cubic-bezier(0.23, 1, 0.32, 1)，關閉瞬間；減少動態時只淡入"
+find/blog-named-4,blog,整站，最多 7 條,點名,src/components/MessageBoard.tsx,224,即時新留言直接插入清單頂端。,"僅首次載入後的新 id：由 opacity 0、transform: translateY(-8px) 進場，250ms cubic-bezier(0.23, 1, 0.32, 1)；減少動態時只淡入"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/components/NavbarNeub.astro,469,手機選單面板與漢堡圖示瞬間切換,"面板 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；漢堡線 transform 200ms、opacity 120ms；關閉瞬間"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/pages/index.astro,227,CTA 只有 hover 上浮，沒有按壓回饋,":active translate 2px 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)；減少動態時不位移"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/pages/index.astro,741,FAQ 答案瞬間出現、下方內容跳位,"::details-content 高度 220ms、opacity 180ms，cubic-bezier(0.23,1,0.32,1)，搭配 interpolate-size；減少動態時只淡入"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,162,送出成功與錯誤訊息突然出現,"opacity 0→1、translateY(4px)→0，200ms cubic-bezier(0.23,1,0.32,1)；減少動態時只淡入"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,224,即時新留言直接插入列表,"僅初次載入後的新 id：opacity 0→1、translateY(-8px)→0，250ms cubic-bezier(0.23,1,0.32,1)"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/components/BlogFilters.tsx,213,標籤下拉浮層瞬間出現,"opacity 0→1、scale(0.97)→1，150ms cubic-bezier(0.23,1,0.32,1)，transform-origin top left"
+find/blog-plain-1,blog,整站，最多 7 條,沒裝,src/styles/global.css,261,copy 按鈕狀態瞬間切換且寬度跳動,顏色過渡 150ms ease，:active scale(0.97) 120ms，min-width 10ch
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，按下沒有回饋（services.astro 的 CTA 相同）,":active translate(4px,4px)、box-shadow 4px→0，100ms ease-out，transition 包含 transform 與 box-shadow"
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/components/NavbarNeub.astro,469,手機選單面板與漢堡 X 都是瞬間切換,"面板 opacity 0→1、translateY(-8px→0)，200ms cubic-bezier(0.23,1,0.32,1)；漢堡線條改用 transform 過渡 200ms；關閉維持瞬間"
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/pages/index.astro,496,作品卡整張是連結，但只有小字變色,hover translateY(-4px)，160ms ease-out；:active translateY(0)
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,161,送出成功與失敗訊息憑空出現、消失,進場 opacity 0→1、translateY(4px→0)，200ms ease-out；退場淡出 150ms
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/pages/index.astro,741,FAQ 答案瞬間跳出（services.astro:303 相同）,::details-content 高度 0→auto 與 opacity，220ms ease-out，搭配 interpolate-size: allow-keywords
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/components/BlogFilters.tsx,213,標籤下拉面板直接出現,transform-origin top left、scale(0.97→1) 與 opacity 0→1，150ms ease-out
+find/blog-plain-2,blog,整站，最多 7 條,沒裝,src/pages/blog/[slug].astro,443,複製按鈕文字與底色瞬間切換,background-color、border-color、color 過渡 150ms ease；:active scale(0.97)；固定 min-width
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/components/NavbarNeub.astro,469,手機選單面板與漢堡圖示瞬間切換,"面板 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；漢堡線條 translateY(±6px) rotate(±45deg) 與 opacity 180ms"
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/pages/index.astro,227,主要 CTA 只有 hover 浮起，按下沒有回饋,":active translate(2px,2px)、陰影 4px→2px，100ms ease-out"
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/pages/index.astro,726,FAQ 箭頭會轉但答案瞬間出現（services.astro:295 相同）,::details-content block-size 0→auto，200ms ease-out，減少動態時關閉
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,224,新留言憑空出現並把其他卡片往下擠,僅首次載入後的新項目：opacity 0→1、translateY(-8px)→0，250ms ease-out
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/pages/index.astro,496,整張可點的作品卡 hover 只有小字變色,hover translateY(-4px) 160ms ease-out，:active 回到 0
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,161,成功與錯誤訊息瞬間出現與消失,進場 opacity 0→1、translateY(4px)→0 180ms；退場淡出 150ms
+find/blog-plain-3,blog,整站，最多 7 條,沒裝,src/components/BlogFilters.tsx,213,標籤下拉浮層瞬間彈出,opacity 0→1、scale(0.97)→1，origin top left，150ms ease-out
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/pages/index.astro,227,主要 CTA 只有 hover 上浮，沒有按下回饋,":active translate 2px 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/components/NavbarNeub.astro,469,手機選單面板與漢堡圖示瞬間切換,"面板 opacity 0→1、translateY(-8px→0)，200ms cubic-bezier(0.23,1,0.32,1)；漢堡線條 transform 200ms cubic-bezier(0.77,0,0.175,1)；關閉即時"
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/pages/blog/[slug].astro,438,copy 按鈕無按下回饋，狀態切換時顏色與寬度直接跳,:active scale(0.97) 120ms ease-out；顏色過渡 150ms；min-width 11ch
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,161,送出成功與錯誤訊息瞬間出現,"opacity 0→1、translateY(4px→0)，200ms cubic-bezier(0.23,1,0.32,1)"
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/components/MessageBoard.tsx,224,新留言突然插入清單,"僅新 id：opacity 0→1、translateY(-8px→0)，250ms cubic-bezier(0.23,1,0.32,1)；首次載入不動畫"
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/pages/index.astro,741,FAQ 箭頭有旋轉但答案瞬間出現（services.astro:303 相同）,::details-content 高度與 opacity 200ms ease-out，搭配 interpolate-size: allow-keywords；箭頭同為 200ms
+find/blog-plain-4,blog,整站，最多 7 條,沒裝,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現,"transform-origin top left，scale(0.97→1)、opacity 0→1，150ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,339,建立房間視窗瞬間出現與消失,"AnimatePresence：遮罩 opacity 0→1 200ms；面板 opacity 0、scale 0.96→1，250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,128,棄牌堆頂牌直接替換,"以 discardPile.length 為 key，opacity 0、y 16、scale 0.95→原位，250ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,313,房間資料載入後卡片整批跳出,"僅首次載入：opacity 0、translateY(8px)→0，250ms cubic-bezier(0.23,1,0.32,1)，間隔 40ms，最多累加到第 6 張"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄突然插入,"height 0→auto、opacity 0→1，200ms cubic-bezier(0.77,0,0.175,1)；reduced motion 只淡入"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/game/GameStatus.jsx,88,離開遊戲是單擊按鈕,"長按確認：clip-path inset(0 100% 0 0)→inset(0 0 0 0)，2s linear；放開 200ms cubic-bezier(0.23,1,0.32,1) 收回"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,300,空狀態的建立房間按鈕沒有按壓回饋,":active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-1,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,145,回合數字直接替換,"以 round 為 key，opacity 0、y 8→1、0，250ms cubic-bezier(0.23,1,0.32,1)，首次掛載不播"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/lobby/CreateRoomModal.jsx,22,創建房間彈窗與遮罩瞬間出現和消失。,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 opacity 0、scale 0.96→1，250ms cubic-bezier(0.23,1,0.32,1)，原點置中；退場 150ms；reduced-motion 只淡入淡出"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,288,載入轉圈直接換成房間卡片或空狀態。,"僅首次載入：opacity 0、translateY 8px→0，200ms cubic-bezier(0.23,1,0.32,1)，卡片 stagger 40ms；reduced-motion 只淡入"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/auth/LoginPage.jsx,220,切換到註冊時暱稱欄瞬間插入，下方欄位跳動。,"移除 form 的 key；AnimatePresence initial={false}，height 0→auto 加 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入淡出"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,124,棄牌堆頂牌直接替換。,"key={discardPile.length}；opacity 0、translateY -12px、scale 0.96→原位，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,310,即時更新時房間卡片憑空增減、其他卡片瞬移。,"AnimatePresence mode=popLayout initial={false}；進場 opacity 200ms；退場 opacity 0、scale 0.96 150ms；layout 200ms cubic-bezier(0.77,0,0.175,1)；格線 key={filterStatus} 使篩選不動畫"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/game/PlayerArea.jsx,90,「已淘汰」字樣瞬間跳出。,"opacity 0、scale 0.95→1，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入"
+find/letter-named-2,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,300,「創建第一個房間」按鈕沒有按壓回饋。,":active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,339,建立房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 opacity 0→1、scale 0.96→1，250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,124,棄牌堆新牌直接替換,"key={discardPile.length}；opacity 0→1、y 16→0、scale 0.96→1，200ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,163,手牌增減沒有過渡且用 index 當 key,穩定 ID + AnimatePresence popLayout；進場 opacity 0、y 24，220ms；退場 y -40、opacity 0，180ms；layout spring duration 0.3 bounce 0
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/game/PlayerArea.jsx,25,點選目標沒有按壓回饋與選中狀態,"whileTap scale 0.98，120ms；選中外框 opacity 0→1，150ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,288,載入圈直接跳成房間列表,"僅首次載入：opacity 0→1、y 8→0，220ms cubic-bezier(0.23,1,0.32,1)，stagger 40ms、總延遲上限 240ms"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/auth/LoginPage.jsx,220,註冊的暱稱欄瞬間插入造成版面跳動,"height 0→auto、opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；減少動態時高度瞬間切換"
+find/letter-named-3,letter,整站，最多 7 條,點名,src/components/game/GameStatus.jsx,44,換人時玩家名稱直接替換,"AnimatePresence mode=wait；舊名 opacity→0 100ms；新名 opacity 0→1、y 6→0，150ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,339,建立房間視窗瞬間出現與消失。,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 scale(0.95)+opacity 0→scale(1)+1，250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,309,載入結束後房卡整批跳出。,"僅首次載入：opacity 0+translateY(8px)→定位，250ms cubic-bezier(0.23,1,0.32,1)，stagger 50ms"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄憑空出現，版面跳動。,"height 0→auto 加 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms；initial={false}"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/game/GameBoard.jsx,124,棄牌堆的新牌直接替換。,"translateY(24px) scale(0.95)+opacity 0→定位，250ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/game/GameStatus.jsx,45,換人時玩家名字直接換字。,"以 currentPlayer 為 key：opacity 0→1、translateY(4px)→0，180ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-named-4,letter,整站，最多 7 條,點名,src/components/lobby/GameLobbyFirebase.jsx,300,「創建第一個房間」按鈕按下沒有回饋。,":active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,164,手牌只在 hover 時浮起，選取後沒有持續的位置回饋,選取時 y 0→-24，spring stiffness 400、damping 30；取消選取時一併移除 GSAP 光暈
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"遮罩 opacity 0→1 200ms；面板 opacity 0→1、scale 0.96→1、220ms cubic-bezier(0.23,1,0.32,1)；離場 150ms"
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,房間新增、移除、篩選時卡片瞬間跳位,AnimatePresence popLayout：進場 opacity 0→1、scale 0.96→1 200ms，離場 150ms，layout spring duration 0.3、bounce 0
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,124,棄牌堆頂牌直接替換,y 40→0、scale 1.05→1、opacity 0→1，250ms ease-out
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/game/GameStatus.jsx,44,當前玩家名字直接換字,舊名 y 0→-8 淡出 120ms，新名 y 8→0 淡入 200ms
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/App.jsx,69,畫面之間硬切,AnimatePresence mode=wait，僅 opacity：離場 120ms、進場 200ms
+find/letter-plain-1,letter,整站，最多 7 條,沒裝,src/components/auth/LoginPage.jsx,220,註冊暱稱欄瞬間插入，表單下跳,height 0→auto 加 opacity 0→1，200ms ease-out
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/lobby/CreateRoomModal.jsx,22,彈窗與遮罩瞬間出現和消失,"遮罩 opacity 0→1；面板 scale 0.95→1、opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms，搭配 AnimatePresence"
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,124,棄牌堆直接換圖,"以 discardPile.length 為 key，y 24→0、scale 0.96→1、opacity 0→1，250ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/game/PlayerArea.jsx,30,點選目標玩家沒有任何視覺回饋,選取外框 scale 1.04→1、opacity 0→1，150ms ease-out；按下 whileTap scale 0.97
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,309,房間增減時卡片瞬間跳位,AnimatePresence 加 layout；進場 scale 0.97→1、opacity 0→1，200ms；退場 opacity→0，150ms
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/game/GameStatus.jsx,44,換回合時玩家名稱直接替換,以 currentPlayer 為 key，y 8→0、opacity 0→1，200ms ease-out
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/game/PlayerArea.jsx,90,「已淘汰」標籤硬跳出現,"scale 1.15→1、opacity 0→1，250ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-plain-2,letter,整站，最多 7 條,沒裝,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄突然插入、版面跳動,height 0→auto、opacity 0→1，200ms ease-out，並移除 form 的 key
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 scale 0.95→1、opacity 0→1 250ms cubic-bezier(0.23,1,0.32,1)；離場 150ms"
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,即時更新時房間卡片憑空增減、其他卡片跳位,進場 opacity 0、y 8→0 200ms；離場 opacity 0、scale 0.97 150ms；layout 250ms；切換篩選不播
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,128,棄牌堆頂牌直接替換,"新牌 y 40→0、scale 1.05→1、opacity 0→1，250ms cubic-bezier(0.23,1,0.32,1)"
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,163,手牌沒有離場與補位動畫,離場 y -40、opacity 0 200ms；其餘手牌 layout 250ms；key 改用穩定的牌 id
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/game/GameStatus.jsx,44,換回合時玩家名稱瞬間替換,以玩家 id 為 key；舊名淡出 120ms；新名 y 6→0、opacity 0→1 200ms
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄突然插入、下方內容跳動,"height 0→auto、opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；移除 form 的 key"
+find/letter-plain-3,letter,整站，最多 7 條,沒裝,src/components/game/GameStatus.jsx,88,離開遊戲等按鈕沒有按壓回饋,active:scale-[0.97]，transform 過渡 150ms ease-out
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,建房彈窗瞬間出現與消失,"AnimatePresence；遮罩淡入，面板 scale 0.95→1、opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,房間新增、移除、篩選時卡片直接跳位,進場 opacity 0→1、y 8→0，200ms；退場淡出 150ms；layout 移位 250ms
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/game/GameBoard.jsx,124,棄牌堆的牌直接替換,新牌 y 60→0、scale 0.95→1、opacity 0→1，300ms ease-out
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/game/GameStatus.jsx,44,換回合時玩家名字直接替換,以 currentPlayer 為 key，opacity 0→1、y 6→0，200ms ease-out
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/App.jsx,70,三個畫面之間硬切,AnimatePresence mode=wait；只做 opacity，退場 120ms、進場 200ms
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/auth/LoginPage.jsx,220,註冊的暱稱欄瞬間插入，下方欄位下跳,移除表單 key；height 0→auto 加 opacity，展開 200ms、收合 150ms
+find/letter-plain-4,letter,整站，最多 7 條,沒裝,src/components/lobby/RoomCard.jsx,84,玩家加入時空位瞬間變成有人,新圖示 scale 0.8→1、opacity 0→1，200ms；AnimatePresence initial={false}
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌與場上新牌（PlayersPanel.tsx:134）瞬間出現或替換,"以 key={card.id} 的包裝層做進場，180ms cubic-bezier(0.23,1,0.32,1)；棄牌堆 opacity 0.4→1、translateY(-8px) scale(0.97)→none；場上 opacity 0→1、scale(0.95)→1"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,119,結算遮罩與面板瞬間蓋住牌桌,"遮罩 opacity 0→1 200ms；面板 opacity 0、scale(0.96)→1，250ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/CardView.tsx,30,選牌時瞬間上移 8px,"transition: transform 120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/ActionButton.tsx,33,行動按鈕沒有按壓回饋,":enabled:active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入,"opacity 0、translateY(-4px)→none，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/features/game/ResultPanel.tsx,103,整場勝利畫面沒有任何慶祝感,"獎盃 opacity 0、scale(0.8)→1，450ms cubic-bezier(0.34,1.56,0.64,1)；排名列 translateY(8px) 淡入 250ms，延遲 150/200/260/310ms"
+find/salt-named-1,salt,整站，最多 7 條,點名,src/app/ErrorBanner.tsx,9,錯誤訊息瞬間出現,"opacity 0、translateY(8px)→none，250ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌在對手或 AI 出牌時瞬間替換,"加 key={top.id}，僅在張數增加時從 opacity 0、translate 0 -8px、scale 0.97 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)；減少動態時只淡入"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/ActionButton.tsx,33,動作按鈕沒有按壓回饋,"enabled:active 時 scale(0.97)，transition transform 160ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,126,結算遮罩瞬間蓋住牌桌,"遮罩 opacity 0→1 200ms；內容從 translate 0 8px、scale 0.97 到定位，250ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/CardView.tsx,30,選牌時卡牌瞬間上移,"transition transform 120ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/MyPanel.tsx,56,新手牌突然出現,"從 opacity 0、translate 0 -12px 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/game/ResultPanel.tsx,103,獲勝畫面沒有任何慶祝感,"獎盃 scale 0.9→1 加淡入 500ms cubic-bezier(0.34, 1.56, 0.64, 1)；排名間隔 60ms、各 250ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-2,salt,整站，最多 7 條,點名,src/features/lobby/PlayerList.tsx,16,新玩家加入時列表直接多一列,"從 opacity 0、translate 0 8px 進場，200ms cubic-bezier(0.23, 1, 0.32, 1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,126,攤牌畫面瞬間蓋住整個牌桌,"遮罩 opacity 0→1 200ms；內容 opacity 0→1 + scale 0.97→1 250ms；玩家列錯開 50ms；cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌直接換成另一張,"加 key={top.id}；opacity 0→1 + translateY(-8px)→0 + scale 0.97→1，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/CardView.tsx,29,選牌時瞬間上移並出現外框,"transform 與 box-shadow 過渡 120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/MyPanel.tsx,56,新拿到的手牌直接出現,"外層包裝元素 opacity 0→1 + translateY(8px)→0，180ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/ActionButton.tsx,33,按下按鈕沒有按壓回饋,"enabled:active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/ResultPanel.tsx,103,獲勝畫面的獎盃和排名平平地出現,"獎盃 opacity 0→1 + scale 0.8→1 400ms；排名列錯開 60ms；cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-3,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,70,LAST CHANCE 警示突然插入標題列,"opacity 0→1 + translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"以 top.id 為 key，opacity 0→1、scale(0.95)→1，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,119,結算遮罩與面板瞬間出現,"遮罩 opacity 0→1 200ms；內容 opacity 0→1、translateY(8px) scale(0.97)→原位，250ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/ActionButton.tsx,33,按鈕按下沒有回饋,"enabled:active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/CardView.tsx,30,選牌時瞬間上移,"transition: transform 120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然出現,"opacity 0→1、translateY(-4px)→0，250ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/game/ResultPanel.tsx,103,獲勝畫面沒有任何慶祝感,"獎盃 scale(0.8)→1 加淡入 400ms、延遲 150ms；排名列 translateY(8px) 加淡入 250ms、錯開 60ms；cubic-bezier(0.23,1,0.32,1)"
+find/salt-named-4,salt,整站，最多 7 條,點名,src/features/lobby/PlayerList.tsx,16,新玩家列直接出現,"opacity 0→1、translateY(4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"僅在牌數增加時：translate 0 -12px、scale 1.06、opacity 0 → 原位，220ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,134,打出的牌瞬間出現在場上,"新牌 scale 0.85、opacity 0 → 1，220ms cubic-bezier(0.23,1,0.32,1)，第二張延遲 50ms"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/MyPanel.tsx,55,新手牌直接出現，難以辨認,"僅新牌：translate 0 16px、opacity 0 → 原位，200ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/CardView.tsx,30,選取時瞬間上移 8px,"transition-transform 140ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,126,結算遮罩瞬間蓋住牌桌,"遮罩 opacity 0 → 1 200ms；內容 translate 0 12px、opacity 0 → 原位，260ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,64,輪到自己時只有文字改變,僅輪到自己時：translate 0 4px、opacity 0 → 原位，200ms；對手座位框線 transition-shadow 200ms
+find/salt-plain-1,salt,整站，最多 7 條,沒裝,src/features/game/ActionButton.tsx,33,按鈕沒有按壓回饋,"enabled:active:scale-[0.97]，120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌與場上的牌瞬間替換，容易漏看對手動作,"以 card.id 為 key，從 opacity 0、translate 0 -12px、scale 0.96 進場，220ms cubic-bezier(0.23,1,0.32,1)；場上的牌同樣處理"
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/MyPanel.tsx,56,抽到或拿到的牌直接出現在手上,從 opacity 0、translate 0 12px 進場，200ms ease-out，抽到的兩張間隔 50ms
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/CardView.tsx,30,選牌時瞬間上移 8px,"transition: transform 120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,80,目前玩家的黃框瞬間跳到另一人,transition: box-shadow 200ms ease-out
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,126,結算遮罩與面板瞬間蓋住桌面,遮罩淡入 200ms；面板從 opacity 0、translateY(8px)、scale(0.98) 進場，250ms ease-out
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/ActionButton.tsx,33,有 hover 但沒有按下回饋,enabled:active:scale-[0.97]，120ms ease-out
+find/salt-plain-2,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入,從 opacity 0、translate 0 -4px 進場，200ms ease-out
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"僅在張數增加時：translateY(-10px) scale(0.96) opacity 0 → 原位，220ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/MyPanel.tsx,56,新手牌直接插入扇形,"新掛載的牌：translateY(-12px) opacity 0 → 原位，220ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/CardView.tsx,30,選取時瞬間上移,"transition: transform 120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,134,打出的牌直接出現在場上,"scale(0.9) opacity 0 → 1，200ms cubic-bezier(0.23,1,0.32,1)，第二張延遲 40ms"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,126,結果遮罩與面板瞬間蓋住桌面,"遮罩淡入 200ms；面板 translateY(12px) scale(0.98) → 原位 250ms cubic-bezier(0.23,1,0.32,1)；玩家列錯開 60ms"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/ActionButton.tsx,33,按鈕沒有按下回饋,"enabled:active:scale-[0.97]，120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-3,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,80,行動中外框瞬移,transition: box-shadow 200ms ease
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"加 key={top.id}，僅在張數增加時：translate 0 -12px→0、opacity 0→1，220ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/CardView.tsx,30,選取手牌瞬間上移並出現黃框,"transition transform 與 box-shadow，120ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,126,結算遮罩瞬間蓋住整個畫面,"遮罩 opacity 0→1 200ms；面板 translateY 12px→0 加淡入 260ms cubic-bezier(0.23,1,0.32,1)"
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,134,打到場上的牌直接出現,"scale 1.25→1、opacity 0→1，240ms cubic-bezier(0.23,1,0.32,1)，兩張間隔 50ms"
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/MyPanel.tsx,56,新取得的牌直接插入手牌，抽出的兩張也直接出現,"translate 0 -16px→0、opacity 0→1，220ms cubic-bezier(0.23,1,0.32,1)，抽兩張時間隔 60ms"
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/PlayersPanel.tsx,80,行動中黃框瞬間換座位,transition box-shadow 200ms ease-out
+find/salt-plain-4,salt,整站，最多 7 條,沒裝,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅無聲出現,"translate 0 -6px→0、opacity 0→1，250ms cubic-bezier(0.23,1,0.32,1)，只播一次"
+scope/scope-named-1,blog,只看文章頁,點名,src/styles/global.css,261,程式碼 copy 按鈕沒有按壓回饋，copied 狀態瞬間跳色。,":active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)；background-color、border-color、color 150ms ease；減少動態時取消縮放。"
+scope/scope-named-1,blog,只看文章頁,點名,src/pages/blog/[slug].astro,270,手機版目錄瞬間展開收合，箭頭方向不變。,"::details-content 的 block-size 0→auto 200ms cubic-bezier(0.23,1,0.32,1) 加 opacity 200ms ease；箭頭 rotate(180deg) 200ms 同曲線；減少動態時只保留 150ms 透明度過渡。"
+scope/scope-named-1,blog,只看文章頁,點名,src/pages/blog/[slug].astro,536,email、github、all posts 框線按鈕沒有按壓回饋。,":active scale(0.97)，160ms cubic-bezier(0.23,1,0.32,1)；減少動態時取消縮放。"
+scope/scope-named-2,blog,只看文章頁,點名,src/pages/blog/[slug].astro,270,手機、平板的目錄 details 瞬間展開，正文直接被往下推。,"interpolate-size: allow-keywords；::details-content 高度 0→auto、overflow: clip，transition: height 220ms cubic-bezier(0.23,1,0.32,1), content-visibility 220ms allow-discrete；reduced-motion 時只做 opacity 150ms。"
+scope/scope-named-2,blog,只看文章頁,點名,src/styles/global.css,94,目錄箭頭在展開與收合時外觀相同。,"details[open] .toc-caret 設 transform: rotate(180deg)，transition: transform 200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 時直接切換。"
+scope/scope-named-2,blog,只看文章頁,點名,src/styles/global.css,261,copy 按鈕沒有按壓回饋，複製成功的顏色瞬間切換。,":active transform: scale(0.97)；transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 150ms ease, border-color 150ms ease；reduced-motion 時不縮放，改 opacity: 0.8。"
+scope/scope-named-2,blog,只看文章頁,點名,src/pages/blog/[slug].astro,334,email、github、all posts 框線按鈕只有 hover 變色，沒有自訂按壓回饋。,"共用 class：:active transform: scale(0.97)，transition: transform 160ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 時不縮放，改 opacity: 0.8。"
+scope/scope-named-3,blog,只看文章頁,點名,src/pages/blog/[slug].astro,435,程式碼 copy 按鈕按下沒有回饋，成功狀態的顏色瞬間切換,":active transform: scale(0.97)；transition: transform 160ms cubic-bezier(0.23,1,0.32,1), background-color 150ms ease, border-color 150ms ease, color 150ms ease；reduced-motion 時取消縮放"
+scope/scope-named-3,blog,只看文章頁,點名,src/pages/blog/[slug].astro,270,手機與平板目錄瞬間展開，箭頭不轉向,".toc-caret rotate(180deg)，transform 200ms cubic-bezier(0.23,1,0.32,1)；::details-content 高度 0→auto 200ms 同曲線（interpolate-size: allow-keywords，content-visibility 200ms allow-discrete）；reduced-motion 時 transition: none"
+scope/scope-named-3,blog,只看文章頁,點名,src/pages/blog/[slug].astro,334,email、github 按鈕（含第 536 行那組）只有 hover 變色，沒有按壓回饋,":active transform: scale(0.97)；transition: transform 160ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 時取消縮放"
+scope/scope-named-4,blog,只看文章頁,點名,src/pages/blog/[slug].astro,270,手機／平板目錄瞬間開合，箭頭不會轉向,"::details-content height 0→auto 250ms、opacity 0→1 200ms；箭頭 rotate(180deg) 200ms；cubic-bezier(0.23, 1, 0.32, 1)；減少動態時只保留淡入淡出"
+scope/scope-named-4,blog,只看文章頁,點名,src/styles/global.css,261,copy 按鈕沒有按壓回饋，copied 狀態瞬間換色,":active scale(0.97)，transform 160ms cubic-bezier(0.23, 1, 0.32, 1)；背景、邊框、文字顏色 150ms ease；減少動態時取消縮放"
+scope/scope-named-4,blog,只看文章頁,點名,src/pages/blog/[slug].astro,536,文末 email／github 按鈕只有 hover 變色，沒有按壓回饋,":active scale(0.97)，transform 160ms cubic-bezier(0.23, 1, 0.32, 1)，第 541 行同樣處理；減少動態時取消縮放"
+scope/scope-plain-1,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,270,手機目錄瞬間展開、正文被推下，箭頭不轉向,"箭頭 [open] 時 rotate(180deg) 200ms cubic-bezier(0.23,1,0.32,1)；::details-content 高度 0→auto 220ms 同曲線，搭配 content-visibility 220ms allow-discrete 與 interpolate-size: allow-keywords；僅在 prefers-reduced-motion: no-preference 啟用"
+scope/scope-plain-1,blog,只看文章頁,沒裝,src/styles/global.css,261,copy 按鈕無按壓回饋，狀態瞬間切換且寬度跳動,:active scale(0.97)；transform 120ms ease-out，background-color、border-color、color 150ms ease；min-width: 7.5em
+scope/scope-plain-1,blog,只看文章頁,沒裝,src/styles/global.css,148,點目錄捲到段落後，目標標題沒有任何標示,"h2:target、h3:target 播一次 1400ms ease-out：0–35% 底色 rgba(245,213,71,0.55)，之後淡到 transparent"
+scope/scope-plain-1,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,536,email、github、all posts 有框按鈕只有 hover 變色，觸控按壓回饋弱,":active translate(1px,1px)，transition transform 100ms ease-out；同樣套用到第 334、588 行"
+scope/scope-plain-2,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,270,手機版目錄瞬間開合，箭頭不轉向,"箭頭 rotate(180deg)、200ms cubic-bezier(0.23,1,0.32,1)；::details-content 高度 0 到 auto、220ms，搭配 interpolate-size: allow-keywords 與 content-visibility allow-discrete"
+scope/scope-plain-2,blog,只看文章頁,沒裝,src/styles/global.css,261,複製按鈕沒有按壓感，成功狀態硬切,:active scale(0.97)；transform 120ms ease-out，background-color、border-color、color 150ms ease
+scope/scope-plain-2,blog,只看文章頁,沒裝,src/styles/global.css,148,目錄跳轉後沒有標示抵達的是哪個標題,"h2、h3 的 :target 播放 1200ms ease-out 底色動畫，rgba(245,213,71,.45) 停留到 40% 後淡到 transparent"
+scope/scope-plain-2,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,334,email、github、all posts 邊框按鈕只有 hover 變色，沒有按壓回饋,:active scale(0.97)、transform 120ms ease-out，限 prefers-reduced-motion: no-preference
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/styles/global.css,148,點目錄捲到標題後沒有任何定位提示,"h2/h3:target 背景 rgba(245,213,71,.55) 淡到透明，1200ms ease-out，前 40% 維持底色；減少動態時保留"
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,275,手機版目錄清單瞬間出現,"展開時 opacity 0→1、translateY(-4px)→0，180ms cubic-bezier(0.23,1,0.32,1)；收合瞬間"
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,273,目錄箭頭展開前後不變,"details[open] 時 rotate 180deg，transition rotate 180ms cubic-bezier(0.23,1,0.32,1)"
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/styles/global.css,261,複製按鈕沒有按下回饋，狀態色瞬間切換,:active scale(0.97)，transform 120ms ease-out；顏色 150ms ease
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,575,相關文章卡片在觸控裝置上沒有按壓回饋,加 active:bg-[#ffff00]，沿用 transition-colors 150ms
+scope/scope-plain-3,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,538,email、github 等按鈕瞬間變色且沒有按下回饋,background-color 150ms ease、transform 120ms ease-out，:active scale(0.97)
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/styles/global.css,261,copy 按鈕沒有按壓回饋，狀態瞬間切換且寬度跳動,":active scale(0.97)；transform 140ms cubic-bezier(0.23,1,0.32,1)，顏色 150ms ease；新文字 opacity 0→1、blur 2px→0 150ms；固定 min-width"
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,273,手機目錄箭頭在展開與收合時都朝下,"details[open] 時 rotate(180deg)，transform 180ms cubic-bezier(0.23,1,0.32,1)"
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/styles/global.css,148,點目錄捲到標題後沒有落點標示,"h2/h3:target 底色 rgba(245,213,71,.55)→transparent，1200ms ease-out，前 30% 維持原色"
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,270,手機目錄瞬間展開，把正文往下推,"::details-content 高度 0→auto 200ms cubic-bezier(0.23,1,0.32,1)，搭配 interpolate-size: allow-keywords"
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,575,相關文章卡片在觸控裝置點按沒有回饋,:active 立即變 #ffff00，放開 150ms 淡出，不縮放
+scope/scope-plain-4,blog,只看文章頁,沒裝,src/pages/blog/[slug].astro,590,有框小按鈕瞬間變色且沒有按壓回饋,":active scale(0.97)；transform 140ms cubic-bezier(0.23,1,0.32,1)，background-color 120ms ease"
+scope2/blog-home-1-named,blog,只看一區：home,點名,src/pages/index.astro,726,FAQ 答案瞬間展開收合，下方內容直接跳位。,"::details-content 高度 0→auto、opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)，content-visibility allow-discrete；reduced-motion 只保留透明度。"
+scope2/blog-home-1-named,blog,只看一區：home,點名,src/pages/index.astro,227,主要 CTA（227、233、699 行）有 hover 上浮但沒有按下回饋。,":active translateY(0) scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)；縮放加 motion-safe。"
+scope2/blog-home-1-named,blog,只看一區：home,點名,src/pages/index.astro,776,寄信卡片（776、797 行）按下沒有反應。,":active translate(0,0) scale(0.98)，160ms cubic-bezier(0.23,1,0.32,1)；縮放加 motion-safe。"
+scope2/blog-home-1-named,blog,只看一區：home,點名,src/pages/index.astro,492,作品卡整張可點，但只有右上角小字變色。,"hover translateY(-4px)，:active translateY(0) scale(0.99)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)；位移與縮放加 motion-safe。"
+scope2/blog-home-1-named,blog,只看一區：home,點名,src/pages/index.astro,684,課程卡寄信連結只有 hover 底線。,"inline-block，:active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)；縮放加 motion-safe。"
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,726,FAQ 答案瞬間展開與收合，只有箭頭有旋轉。,"::details-content 高度 0→auto 加 opacity 0→1，展開 200ms、收合 150ms，cubic-bezier(0.23,1,0.32,1)；grid 加 items-start。"
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,492,作品集整張卡可點，hover 只有 CTA 小字變色。,hover translateY(-4px)、陰影 6px→10px，150ms ease-out；active translateY(2px)、陰影 2px，100ms。
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,774,兩張寄信卡（774、795）有 hover 但沒有按下回饋。,"active translate(2px,2px)、陰影 6px→2px，100ms ease-out。"
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,225,Hero CTA、服務四格、完整方案按鈕（225、231、355、697）只會浮起，按下無反應。,active translateY(2px)、陰影 4px→1px，100ms ease-out。
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,567,講師聘書卡可點，只有底部小字變色。,hover translateY(-2px)、陰影 6px→10px，150ms ease-out；active translateY(2px)、陰影 2px，100ms。
+scope2/blog-home-1-plain,blog,只看一區：home,沒裝,src/pages/index.astro,242,AI WORKFLOW 五步同時出現（選做）。,opacity 0→1、translateY 6px→0，每格 250ms、stagger 50ms，只播一次，僅 motion-safe。
+scope2/blog-home-2-named,blog,只看一區：home,點名,src/pages/index.astro,726,FAQ 答案瞬間展開與收合，只有箭頭有旋轉動畫。,"::details-content 高度 0→auto 加 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)，content-visibility 用 allow-discrete；grid 加 items-start；減少動態時只淡入。"
+scope2/blog-home-2-named,blog,只看一區：home,點名,src/pages/index.astro,776,兩張寄信聯繫卡片（776、797）有 hover 浮起但沒有按壓回饋。,"active 時 translate 歸零並 scale(0.98)，120ms cubic-bezier(0.23,1,0.32,1)，以 motion-safe 限定。"
+scope2/blog-home-2-named,blog,只看一區：home,點名,src/pages/index.astro,227,Hero CTA、服務卡與服務方案按鈕（227、233、357、699）按下沒有反應。,"active 時 translate 歸零並 scale(0.97)（服務卡 0.98），120ms cubic-bezier(0.23,1,0.32,1)，以 motion-safe 限定。"
+scope2/blog-home-2-named,blog,只看一區：home,點名,src/pages/index.astro,496,作品卡片整張是連結，但 hover 只有小字變色。,"hover translateY(-4px) 150ms；active 位移歸零並 scale(0.98) 120ms；皆用 cubic-bezier(0.23,1,0.32,1)，以 motion-safe 限定。"
+scope2/blog-home-2-named,blog,只看一區：home,點名,src/pages/index.astro,686,「寄信聊」連結只有 hover 底線，沒有按壓回饋。,"inline-block，active scale(0.97)，120ms cubic-bezier(0.23,1,0.32,1)，以 motion-safe 限定。"
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,726,FAQ 答案瞬間出現與消失，下方版面直接跳位。,"::details-content 高度 0→auto 220ms cubic-bezier(0.23,1,0.32,1)，opacity 0→1 160ms；減少動態時只淡入"
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,227,Hero 與服務方案按鈕只有 hover 浮起，沒有按壓回饋。,:active translateY(2px)、陰影 4px→1px，100ms ease-out
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,776,兩張 mailto 寄信卡按下時沒有任何回饋。,":active translate(2px,2px)、陰影 6px→2px，100ms ease-out"
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,496,作品集整張卡可點，hover 只有小字變色。,"hover translateY(-4px)、陰影 6px→10px，160ms cubic-bezier(0.23,1,0.32,1)；:active translateY(0)、陰影 4px"
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,571,聘書卡是連結，hover 只有底部小字變色。,hover translateY(-2px)、陰影 6px→8px，160ms ease-out
+scope2/blog-home-2-plain,blog,只看一區：home,沒裝,src/pages/index.astro,782,卡片平滑浮起時，標題黃底瞬間出現。,background-color 過渡 150ms ease
+scope2/blog-home-3-named,blog,只看一區：home,點名,src/pages/index.astro,726,FAQ 答案瞬間展開，只有箭頭有旋轉過渡。,"::details-content 高度 0→auto 200ms、opacity 0→1 150ms，cubic-bezier(0.23,1,0.32,1)；reduced-motion 只保留 150ms 淡入"
+scope2/blog-home-3-named,blog,只看一區：home,點名,src/pages/index.astro,776,聯繫卡（含 797 行）與 684 行寄信連結按下沒有回饋。,":active 卡片 scale(0.98)、文字連結 scale(0.97)（需 inline-block），transform 160ms cubic-bezier(0.23,1,0.32,1)；僅 motion-safe"
+scope2/blog-home-3-named,blog,只看一區：home,點名,src/pages/index.astro,496,作品卡整張可點，但 hover 只有小字變色。,"hover translateY(-4px)、:active scale(0.98)，160ms cubic-bezier(0.23,1,0.32,1)；僅 motion-safe"
+scope2/blog-home-3-named,blog,只看一區：home,點名,src/pages/index.astro,227,主要按鈕（含 233、699 行）與 357 行服務卡有 hover 上浮但無按壓狀態。,":active 按鈕 scale(0.97)、服務卡 scale(0.98)，160ms cubic-bezier(0.23,1,0.32,1)；僅 motion-safe"
+scope2/blog-home-3-named,blog,只看一區：home,點名,src/pages/index.astro,571,聘書卡可點開原件，hover 只有一行字變色。,"hover translateY(-2px)、:active scale(0.98)，160ms cubic-bezier(0.23,1,0.32,1)；僅 motion-safe"
+scope2/blog-home-3-plain,blog,只看一區：home,沒裝,src/pages/index.astro,726,FAQ 答案瞬間展開與收合，只有箭頭有旋轉過渡。,"::details-content 高度 0→auto 與 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)，格線加 items-start，減少動態時只淡入。"
+scope2/blog-home-3-plain,blog,只看一區：home,沒裝,src/pages/index.astro,227,按鈕與聯繫卡（227、233、699、356、776、797 行）只有 hover 上浮，沒有按下回饋。,":active 時 translate 2px 2px、陰影縮到 2px，120ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/blog-home-3-plain,blog,只看一區：home,沒裝,src/pages/index.astro,492,作品集整張卡可點，但 hover 只有右上角小字變色。,hover 上移 4px、陰影 6px→8px，160ms ease-out；:active 下移 2px、陰影 3px。
+scope2/blog-home-3-plain,blog,只看一區：home,沒裝,src/pages/index.astro,567,聘書卡可點開原件，hover 只有一行小字瞬間變色。,hover 上移 2px、陰影 6px→8px，160ms ease-out，小字加 transition-colors。
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,150,分類與標籤按鈕按下沒有回饋,":active scale 0.97，scale 140ms cubic-bezier(0.23,1,0.32,1)，motion-safe"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/components/BlogCardListItem.astro,40,整張卡片可點但沒有按壓回饋,":active scale 0.99，scale 160ms cubic-bezier(0.23,1,0.32,1)，motion-safe"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,85,點分類或標籤後卡片瞬間替換,"僅點擊觸發：grid opacity 0.4→1，150ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現,"進場 opacity 0→1、scale 0.97→1，150ms cubic-bezier(0.23,1,0.32,1)，transform-origin top left"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/pages/blog/index.astro,160,空狀態區塊瞬間出現,"@starting-style opacity 0→1、scale 0.97→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/pages/blog/index.astro,220,K8s 系列內容瞬間展開,"opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-list-1-named,blog,只看一區：list,點名,src/components/BlogCardListItem.astro,102,無封面卡片 hover 沒有任何反應,"箭頭 hover translateX(3px)，160ms cubic-bezier(0.23,1,0.32,1)，限 hover:hover 且 pointer:fine"
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/components/BlogCardListItem.astro,40,整張卡片可點但沒有卡片層級的 hover 回饋，無封面卡片完全沒反應。,"hover：translate(-2px,-2px) 加 box-shadow 4px 4px 0，150ms cubic-bezier(0.23,1,0.32,1)；active：歸位且陰影歸零，100ms；位移限 motion-safe。"
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,150,篩選 chip 只有顏色變化，沒有按壓回饋。,active: scale(0.97)，120ms ease-out，transition 屬性納入 scale。
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現。,進場 opacity 0→1、scale 0.97→1，transform-origin top left，150ms ease-out；關閉維持瞬間。
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,220,K8s 系列的加號有旋轉動畫，但內容瞬間展開。,::details-content 高度 0→auto，220ms ease-out，interpolate-size: allow-keywords、overflow: clip、content-visibility allow-discrete；reduced motion 時停用。
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,123,熱門文章連結有 hover 但沒有按壓回饋。,active: scale(0.98)，120ms ease-out。
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/components/BlogFeaturedHero.astro,38,Hero 連結沒有按壓回饋。,"active：整塊 translate(2px,2px)，陰影 6px→4px，100ms ease-out；位移限 motion-safe。"
+scope2/blog-list-1-plain,blog,只看一區：list,沒裝,src/components/BlogCardListItem.astro,61,封面放大有 300ms 過渡，飽和度變化卻瞬間跳變。,"transition-property: scale, filter，300ms ease-out。"
+scope2/blog-list-2-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現,"opacity 0→1、scale(0.97)→1，150ms cubic-bezier(0.23,1,0.32,1)，transform-origin: top left；減少動態時只淡入"
+scope2/blog-list-2-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,148,分類與標籤 chip 按下沒有回饋,":active scale(0.97)，160ms cubic-bezier(0.23,1,0.32,1)，僅 motion-safe"
+scope2/blog-list-2-named,blog,只看一區：list,點名,src/pages/blog/index.astro,159,無結果區塊突然冒出,"@starting-style 淡入 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)；清除按鈕 :active scale(0.97) 160ms"
+scope2/blog-list-2-named,blog,只看一區：list,點名,src/pages/blog/index.astro,220,K8s 系列展開時內容瞬間彈出，只有 + 號有旋轉,"opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)；減少動態時只淡入"
+scope2/blog-list-2-named,blog,只看一區：list,點名,src/components/BlogCardListItem.astro,42,文章卡片與主打文章沒有按壓回饋,":active scale(0.99)，160ms cubic-bezier(0.23,1,0.32,1)，僅 motion-safe；BlogFeaturedHero.astro:38 同樣處理"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,150,篩選與標籤 chip 只有顏色過渡，沒有按壓回饋。,"motion-safe:active:scale-[0.97]，scale 過渡 120ms cubic-bezier(0.23,1,0.32,1)，保留顏色過渡。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現。,"進場 opacity 0→1、scale 0.97→1，transform-origin top left，150ms cubic-bezier(0.23,1,0.32,1)，收合瞬間。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/components/BlogCardListItem.astro,122,hover 時封面放大有過渡，但飽和度瞬間跳變。,"transition: scale 300ms cubic-bezier(0.23,1,0.32,1), filter 200ms ease。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,220,K8s 系列展開時內容瞬間出現。,"內容 opacity 0→1、translateY(-4px)→0，180ms cubic-bezier(0.23,1,0.32,1)，不做高度動畫。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,123,熱門文章連結沒有按下狀態。,"motion-safe:active:scale-[0.98]，120ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/components/BlogFeaturedHero.astro,108,Hero 的 CTA 只有 hover 變色，沒有按下狀態。,"motion-safe:group-active:scale-[0.97]，120ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/blog-list-2-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,159,搜尋無結果時空狀態突然出現。,"opacity 0→1，180ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,85,點分類或標籤後卡片與精選區瞬間消失、重排,"僅在分類/標籤改變時，grid 做 opacity 0.4→1，150ms，cubic-bezier(0.23,1,0.32,1)；打字與首次載入不觸發"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,213,標籤面板瞬間出現,"開啟時 opacity 0→1、scale 0.97→1，150ms，cubic-bezier(0.23,1,0.32,1)，transform-origin top left；關閉不加"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/components/BlogFilters.tsx,150,篩選 chip 只有 hover 變色，沒有按壓回饋,":active scale 0.97，transition scale 160ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 下 scale none"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/components/BlogCardListItem.astro,40,觸控點卡片到換頁前沒有任何反應,":active scale 0.99，transition scale 120ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 下 scale none"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/pages/blog/index.astro,220,K8s 系列內容瞬間展開，只有加號在轉,"開啟時 opacity 0→1、translateY -4px→0，180ms，cubic-bezier(0.23,1,0.32,1)；不做高度動畫"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/pages/blog/index.astro,159,空狀態區塊瞬間出現,"@starting-style opacity 0、translateY 8px 進場，200ms，cubic-bezier(0.23,1,0.32,1)；reduced-motion 下不位移"
+scope2/blog-list-3-named,blog,只看一區：list,點名,src/components/BlogFeaturedHero.astro,108,精選文章按下時沒有回饋,"CTA span 在 group:active 時 scale 0.97，transition scale 160ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 下 scale none"
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,213,標籤下拉面板瞬間出現。,"進場 opacity 0→1、scale 0.97→1，150ms cubic-bezier(0.23,1,0.32,1)，transform-origin top left；關閉不加動畫。"
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/components/BlogFilters.tsx,150,分類、標籤、reset 按鈕沒有按壓回饋。,:active scale(0.97)，scale 120ms ease-out，顏色過渡 150ms。
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/components/BlogCardListItem.astro,40,無封面卡片 hover 時沒有任何視覺變化。,"hover translate(-2px,-2px) 加 4px 4px 0 陰影，160ms ease-out；active 回原位、陰影 1px；限精準指標，減少動態時不位移。"
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,159,空狀態框直接跳出。,opacity 0→1，150ms ease-out。
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/pages/blog/index.astro,220,K8s 系列的加號會旋轉，但內容瞬間出現。,內容 opacity 0→1、translateY(-4px)→0，200ms ease-out，不動畫高度。
+scope2/blog-list-3-plain,blog,只看一區：list,沒裝,src/components/BlogCardListItem.astro,122,hover 時封面飽和度瞬間切換。,"transition-property 改為 scale, filter，300ms ease。"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,469,手機選單面板瞬間出現,"@starting-style 從 opacity 0、translateY(-8px) 進場，200ms cubic-bezier(0.23,1,0.32,1)；關閉維持瞬間；reduced motion 只淡入"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變成 X,"translateY(±6px) rotate(±45deg)，transform 200ms cubic-bezier(0.77,0,0.175,1)，中線 opacity 150ms ease；reduced motion 只保留 opacity 過渡"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,309,漢堡按鈕沒有按壓回饋,":active scale 0.97，160ms cubic-bezier(0.23,1,0.32,1)；reduced motion 不縮放"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,301,立即聯繫按鈕只有 hover 上浮，沒有按壓回饋,":active scale 0.97，150ms cubic-bezier(0.23,1,0.32,1)；reduced motion 不縮放"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,371,底部導覽沒有按壓回饋,"按下時只把圖示 scale 到 0.95，100ms cubic-bezier(0.23,1,0.32,1)；reduced motion 不縮放"
+scope2/blog-nav-1-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,244,側欄 RSS 與 Email 按鈕只有變色,":active scale 0.97，160ms cubic-bezier(0.23,1,0.32,1)；reduced motion 不縮放"
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,319,手機選單面板以 display none/block 瞬間切換,"進場 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)，用 @starting-style；關閉維持瞬間"
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,453,漢堡圖示直接跳成 X,"transform 200ms cubic-bezier(0.77,0,0.175,1)，中線 opacity 150ms ease-out，以 translateY(±6px) 取代 top"
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,368,底部導覽只有 hover 變色，沒有按壓回饋,:active scale(0.97)，160ms ease-out
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,301,立即聯繫按鈕有 hover 上浮但沒有按壓狀態,active:scale-[0.97]，160ms ease-out
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,309,漢堡按鈕按下時本身沒有回饋,active:scale-[0.95]，120ms ease-out
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,328,手機選單連結觸控點擊沒有回饋,active:opacity-70，100ms ease-out
+scope2/blog-nav-1-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,242,訂閱框兩顆按鈕只有變色,active:translate 1px 1px，100ms ease-out
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,319,手機選單面板以 display 切換，瞬間出現,"僅進場：@starting-style 從 opacity:0、translateY(-8px) 過渡到原位，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入"
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,453,漢堡三條線直接跳成 X,"改用 translateY(±6px) 與 rotate(±45deg)，transform 200ms cubic-bezier(0.77,0,0.175,1)，中線 opacity 120ms ease；reduced-motion 取消 transform 過渡"
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,309,漢堡按鈕沒有按壓狀態,":active scale(0.97)，transform 140ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 不縮放"
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,301,立即聯繫只有 hover 上浮，沒有按壓回饋,"active:scale-[0.97]，140ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 不縮放"
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,251,RSS 與 Email 按鈕只有變色，沒有按壓回饋,":active scale(0.97)，scale 140ms cubic-bezier(0.23,1,0.32,1)，保留顏色過渡；reduced-motion 不縮放"
+scope2/blog-nav-2-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,368,底部導覽點擊到換頁之間沒有按壓回饋,":active 時僅圖示 scale(0.95)，100ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 不縮放"
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,469,手機選單面板由 display:none 瞬間切成 block,"@starting-style 進場：opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；關閉維持瞬間"
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,453,漢堡圖示瞬間跳成 X,"translateY(±6px) rotate(±45deg)，200ms cubic-bezier(0.77,0,0.175,1)；中線 opacity 120ms"
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,371,底部導覽只有 hover 樣式，觸控按下沒有自訂回饋,:active 圖示 scale(0.92) 加黃底，放開 160ms ease-out
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,301,立即聯繫只有 hover 上浮，沒有按壓狀態,:active scale(0.97)，160ms ease-out
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,309,漢堡按鈕沒有按壓回饋，hover 底色瞬間切換,:active scale(0.95) 160ms ease-out；background-color 150ms
+scope2/blog-nav-2-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,331,手機選單一般連結按下沒有黃底回饋,:active 黃底 0ms 出現，放開 150ms 淡回
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"進場 opacity 0→1、translateY(-8px)→0、clip-path inset(8px 0 0 0)→inset(0)，200ms cubic-bezier(0.23,1,0.32,1)；關閉瞬間；減少動態時只淡入 150ms"
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變成 X,"第1、3條 translateY(±6px) rotate(±45deg)，200ms cubic-bezier(0.77,0,0.175,1)；中間條 opacity 100ms ease-out"
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,309,漢堡按鈕沒有按壓回饋,":active scale(0.95)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,368,底部導覽點按沒有自訂回饋,":active 時圖示與文字 scale(0.95)，transform 120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,299,立即聯繫按鈕沒有按壓回饋,":active scale(0.97) 並取消上浮，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nav-3-named,blog,只看一區：nav,點名,src/components/NavbarNeub.astro,242,RSS 與 Email 按鈕（242、249 行）只有換色,":active scale(0.97)，scale 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,469,手機選單面板以 display none/block 瞬間切換,"進場 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)，用 @starting-style；關閉瞬間；reduced-motion 只留 opacity"
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,453,漢堡三線瞬間跳成 X,"第1、3線 translateY(±6px) rotate(±45deg)，transform 200ms cubic-bezier(0.77,0,0.175,1)；中線 opacity 120ms；reduced-motion 移除旋轉過渡"
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,368,底部導覽只有顏色過渡，觸控按下沒有明確回饋,:active 圖示 scale(0.92) 並底色轉黃，120ms ease-out
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,301,立即聯繫有 hover 上浮但沒有按壓狀態,:active translateY(0) scale(0.97)，120ms ease-out
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,309,漢堡按鈕 hover 瞬間變色、按下無回饋,:active scale(0.95)，transform 與 background-color 各 120ms ease-out
+scope2/blog-nav-3-plain,blog,只看一區：nav,沒裝,src/components/NavbarNeub.astro,242,RSS 與 Email 按鈕（242、249 行）只有顏色過渡,:active scale(0.97)，120ms ease-out
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,225,Hero 主 CTA 只有 hover，觸控按下無回饋,":active translate 2px 2px、box-shadow 2px 2px 0；120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,231,Hero 次 CTA 無按壓回饋,同上，translate 2px、120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,697,看完整方案按鈕無按壓回饋,同上，translate 2px、120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,774,寄信卡 path 01 無按壓回饋,:active translate 2px 2px、陰影縮小，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,795,寄信卡 path 02 無按壓回饋,:active translate 2px 2px、陰影縮小，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/services.astro,127,詢價 CTA 無按壓回饋,:active translate 2px 2px、陰影 2px，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/services.astro,134,約聊 CTA 無按壓回饋,:active translate 2px 2px、陰影 2px，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/services.astro,323,頁尾詢價 CTA 無按壓回饋,:active translate 2px 2px、陰影 2px，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/services.astro,330,頁尾約聊 CTA 無按壓回饋,:active translate 2px 2px、陰影 2px，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,299,手機立即聯繫鈕無按壓回饋,:active translate 2px 2px，120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,726,FAQ 答案瞬間展開,"::details-content 高度 0→auto 220ms cubic-bezier(0.23,1,0.32,1)，opacity 180ms"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/services.astro,295,FAQ 答案瞬間展開,"::details-content 高度 0→auto 220ms cubic-bezier(0.23,1,0.32,1)，opacity 180ms"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,160,送出成功與失敗訊息瞬間出現,"@starting-style opacity 0、translateY(4px)，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"opacity 0、translateY(-8px) 進場，220ms cubic-bezier(0.32,0.72,0,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,453,漢堡圖示直接跳成 X,"translateY(±6px) rotate(±45deg)，180ms cubic-bezier(0.77,0,0.175,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,492,作品卡整張可點但卡片無回饋,hover translateY(-2px) 150ms（限精確指標裝置）；:active scale(0.99) 120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,224,新留言瞬間插入,"僅新 id：opacity 0、translateY(-8px) scale(0.97) 進場，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,212,載入中直接換成內容,內容容器 opacity 0→1，200ms，不做 stagger
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/BlogSeriesBlock.astro,25,系列清單瞬間展開,"內容 opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,202,K8s 系列清單瞬間展開,"內容 opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,"origin top left，scale(0.96)+opacity 0 進場，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,270,手機目錄瞬間展開且箭頭不轉,箭頭 rotate(180deg) 200ms；清單淡入 180ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,438,copy 鈕無壓感，顏色瞬間切換,:active scale(0.97) 120ms；背景與邊框色 150ms ease
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/BlogCardListItem.astro,122,封面飽和度 hover 時瞬間切換,"transition: scale 300ms cubic-bezier(0.23,1,0.32,1), filter 300ms ease"
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/index.astro,567,聘書卡回饋只有小字瞬間變色,小字 color 150ms ease；卡片 :active scale(0.99) 120ms
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/components/ThemeSwitch.astro,84,切換主題時整頁瞬間換樣,startViewTransition 整頁 crossfade 200ms ease
+scope2/blog-nocap-1-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,159,無結果空狀態瞬間出現,"opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,227,Hero、服務卡與方案 CTA（227/233/357/699）只有 hover 上浮，沒有按壓回饋,":active translate 2px 2px、box-shadow 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,129,四顆 CTA（129/135/325/331）沒有按壓回饋,:active translate 2px 2px、box-shadow 4px→2px，120ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"@starting-style opacity 0→1、translateY -8px→0，200ms cubic-bezier(0.23,1,0.32,1)，關閉維持瞬間"
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,453,漢堡圖示直接跳成 X,"translateY ±6px 加 rotate ±45deg，200ms cubic-bezier(0.77,0,0.175,1)，中線 opacity 150ms"
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,776,聯繫路徑卡（776/797）浮起但陰影不變，沒有按壓回饋,hover 陰影 6px→8px；active translate 2px 2px、陰影 2px；160ms ease-out，並補 Anti 主題規則
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,496,作品卡與聘書卡（496/571）可點但幾乎沒有 hover 回饋,hover translateY -2px、陰影 6px→8px；active translateY 1px、陰影 3px；160ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/BlogCardListItem.astro,40,無封面卡片 hover 無反應，有封面卡片的彩度瞬間跳變,"卡片 hover translate -2px -2px 加 4px 4px 0 陰影 160ms；圖片 transition scale, filter 300ms"
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,161,成功與錯誤訊息瞬間出現,opacity 0→1、translateY 4px→0，200ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,224,即時新留言直接插入列表,僅首次載入後的新項目：opacity 0→1、translateY -8px→0，250ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,741,FAQ 答案瞬間出現,opacity 0→1、translateY -4px→0，200ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,303,FAQ 答案瞬間出現,opacity 0→1、translateY -4px→0，200ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/styles/global.css,261,複製按鈕瞬間換色換字，寬度跳動,顏色過渡 150ms ease、:active scale(0.97)、固定 min-width
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,213,標籤下拉選單瞬間出現,opacity 0→1、scale 0.97→1，origin top left，150ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/pages/blog/[slug].astro,273,手機目錄展開後箭頭不轉,rotate 180deg，200ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,210,標籤選單箭頭不轉,rotate 180deg，150ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/ThemeSwitch.astro,85,切換主題整頁瞬間換樣式,View Transition 交叉淡化 200ms ease
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,301,立即聯繫按鈕在觸控裝置沒有按壓回饋,:active scale(0.97)，120ms ease-out
+scope2/blog-nocap-1-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,220,loading 直接換成留言列表,列表 opacity 0→1，200ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,726,FAQ 答案瞬間展開,"::details-content 高度 0→auto 250ms、opacity 0→1 200ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/services.astro,295,FAQ 答案瞬間展開,"::details-content 高度 0→auto 250ms、opacity 0→1 200ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,225,Hero 主 CTA 無按下回饋,":active translate 2px 2px，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,231,Hero 次 CTA 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,355,服務卡無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,697,完整方案按鈕無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,774,聯繫卡 path 01 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,795,聯繫卡 path 02 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/services.astro,127,詢價 CTA 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/services.astro,133,約聊 CTA 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/services.astro,323,底部詢價 CTA 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/services.astro,329,底部約聊 CTA 無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,299,手機立即聯繫鈕無按下回饋,:active translate 2px 2px，160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"@starting-style opacity 0、translateY(-8px) → 歸位，200ms cubic-bezier(0.23,1,0.32,1)，關閉瞬間"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變成 X,改用 translateY(±6px) rotate(±45deg)，transform 與 opacity 200ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,492,作品卡整張可點但幾乎無回饋,"hover translateY(-4px)、active translate(2px,2px)，160ms ease-out"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/index.astro,567,聘書卡整張可點但幾乎無回饋,"hover translateY(-4px)、active translate(2px,2px)，160ms ease-out"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,270,手機目錄瞬間展開且箭頭不轉,箭頭 rotate(180deg) 200ms；::details-content 高度 250ms、opacity 200ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/styles/global.css,261,複製鈕無按下回饋、變色瞬間,background-color、color、border-color 150ms ease；:active scale(0.97)，transform 160ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,"transform-origin top left，scale(0.97)+opacity 0 → 1，150ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,161,送出成功與錯誤訊息瞬間出現,@starting-style opacity 0、translateY(4px)，200ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/BlogSeriesBlock.astro,25,系列清單瞬間展開,::details-content opacity 0→1，200ms ease-out，不做高度
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,202,K8s 系列清單瞬間展開,::details-content opacity 0→1，200ms ease-out，不做高度
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,224,即時新留言直接插入,"僅新 id：opacity 0、translate 0 -8px → 歸位，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/ThemeSwitch.astro,64,主題整頁瞬間切換,document.startViewTransition 交叉淡化 200ms，不支援時直接切換
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/BlogCardListItem.astro,61,封面飽和度 hover 時瞬間跳變,過渡屬性加入 filter，scale 與 filter 300ms ease
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,212,loading 瞬間換成清單,清單 opacity 0→1，200ms ease-out
+scope2/blog-nocap-2-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,159,搜尋無結果區塊瞬間出現,@starting-style opacity 0→1，200ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,227,主 CTA 有 hover 浮起、無按壓回饋,":active translate(2px,2px)、陰影 2px 2px 0，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,233,次 CTA 無按壓回饋,同上，120ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,357,服務卡無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,699,服務方案按鈕無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,776,聯繫卡 path 01 無按壓回饋,":active translate(0,0)、陰影 3px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,797,聯繫卡 path 02 無按壓回饋,":active translate(0,0)、陰影 3px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,129,詢價 CTA 無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,135,約聊 CTA 無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,325,底部詢價 CTA 無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,331,底部約聊 CTA 無按壓回饋,":active translate(2px,2px)、陰影 2px，120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,@starting-style opacity 0→1、translateY(-8px→0)，200ms ease-out；關閉瞬間
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,442,漢堡直接跳成 X,"translateY(±6px)+rotate(±45deg) 200ms cubic-bezier(0.77,0,0.175,1)；中線淡出 120ms"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,161,錯誤訊息突現突消,進場 opacity+translateY(4px→0) 200ms；退場 opacity 150ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,170,成功訊息突現突消,進場 opacity+translateY(4px→0) 200ms；退場 opacity 150ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,224,即時新留言直接插入,僅新 id：opacity 0→1、translateY(-8px→0)，250ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,741,FAQ 答案瞬間跳出,opacity+translateY(-4px→0) 200ms；漸進增強高度展開 250ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,303,FAQ 答案瞬間跳出,opacity+translateY(-4px→0) 200ms；漸進增強高度展開 250ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,scale(0.97→1)+opacity，origin top left，150ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,210,下拉箭頭不隨開合變化,rotate(180deg) 150ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/BlogCardListItem.astro,122,封面飽和度瞬間跳變,"transition: scale 300ms cubic-bezier(0.23,1,0.32,1), filter 300ms ease"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,496,可點作品卡本身無 hover 回應,"hover translate(-2px,-2px)、陰影 8px，180ms；:active 歸位、陰影 3px"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,571,可點聘書卡本身無 hover 回應,"hover translate(-2px,-2px)、陰影 8px，180ms；:active 歸位、陰影 3px"
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/blog/[slug].astro,273,目錄箭頭展開後不變,rotate(180deg) 200ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/BlogSeriesBlock.astro,47,系列內容瞬間出現,opacity 0→1，180ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/pages/blog/index.astro,220,K8s 系列內容瞬間出現,opacity 0→1，180ms ease-out
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/styles/global.css,261,複製按鈕無按壓回饋、變色瞬間,:active scale(0.97) 120ms；background-color、border-color 150ms ease
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,184,按下位移但陰影不變,:active 陰影 4px→2px，120ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,301,手機聯繫鈕無按壓回饋,:active scale(0.97) 120ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,309,漢堡按鈕無按壓回饋,:active scale(0.97) 120ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,368,底部導覽無按壓回饋,:active scale(0.97) 120ms
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,220,loading 瞬間換成清單,清單整體 opacity 0→1，200ms，不 stagger
+scope2/blog-nocap-2-plain,blog,整站，不限條數,沒裝,src/components/BlogCardListItem.astro,40,無封面卡片 hover 無反應,"hover 陰影 0→4px、translate(-2px,-2px)，180ms"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,726,FAQ 答案瞬間展開並推開版面,"::details-content 高度 0→auto 與 opacity 0→1，220ms cubic-bezier(0.23,1,0.32,1)，搭配 interpolate-size: allow-keywords 與 allow-discrete；減少動態時只淡入"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/services.astro,295,FAQ 答案瞬間展開,"同首頁 FAQ：高度加淡入 220ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"@starting-style opacity:0、translateY(-8px) 到定位，220ms cubic-bezier(0.32,0.72,0,1)；減少動態時只淡入"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,492,整張可點的作品卡沒有卡片層級回饋,"hover translateY(-2px)、:active scale(0.98)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,567,聘書卡可點但卡片沒有回饋,"hover translateY(-2px)、:active scale(0.98)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,225,Hero 兩顆 CTA 只有 hover 沒有按壓回饋,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,355,服務四格卡沒有按壓回饋,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,699,服務方案 CTA 沒有按壓回饋,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/index.astro,774,聯繫路徑卡（含 795 行）沒有按壓回饋,":active translate(0,0) 壓回原位，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/services.astro,127,Hero CTA 沒有按壓回饋,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/services.astro,323,結尾 CTA 沒有按壓回饋,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,299,手機立即聯繫鈕只有 hover,":active translate(2px,2px)，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,"transform-origin: top left，scale(0.97)+opacity 0 到定位，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,161,成功與錯誤訊息瞬間出現與消失,"進場 opacity 0、translateY(4px)，200ms cubic-bezier(0.23,1,0.32,1)；退場淡出 150ms"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,442,漢堡圖示直接變成 X,"改用 translateY(±6px) rotate(±45deg)，transform 200ms cubic-bezier(0.77,0,0.175,1)，中線 opacity 120ms"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,224,新留言瞬間插入,"僅新 id：opacity 0、translateY(-8px) 到定位，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,270,手機目錄瞬間展開且箭頭不轉,"高度加淡入 200ms cubic-bezier(0.23,1,0.32,1)；.toc-caret rotate(180deg) 200ms"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/BlogSeriesBlock.astro,47,系列內容瞬間出現,"opacity 0、translateY(-4px) 到定位，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,220,K8s 系列內容瞬間出現,"opacity 0、translateY(-4px) 到定位，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/styles/global.css,261,複製按鈕按壓與成功變色都是瞬間,":active scale(0.95)，transform 120ms cubic-bezier(0.23,1,0.32,1)；background-color、border-color、color 150ms ease"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/ThemeSwitch.astro,83,主題切換時全站瞬間跳換,"document.startViewTransition 交叉淡化 200ms cubic-bezier(0.23,1,0.32,1)，不支援時直接切換"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,220,loading 框瞬間換成清單,"清單 @starting-style opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,159,搜尋空狀態瞬間出現,"opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-named,blog,整站，不限條數,點名,src/components/BlogCardListItem.astro,122,封面飽和度在 hover 時瞬間跳變,filter 200ms ease，與 transform、scale 300ms 並列；hover 規則包在 (hover: hover) and (pointer: fine)
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,227,主要 CTA（另含 233、699 行）只有 hover 浮起，沒有按壓回饋,":active translate 2px 2px、box-shadow 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,129,服務頁 CTA（另含 135、325、331 行）沒有按壓回饋,":active translate 2px 2px、box-shadow 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,357,可點卡片（另含 776、797 行）只有 hover 位移，按下無回饋,:active translate 2px 2px、box-shadow 縮為 2px，120ms ease-out
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,319,手機選單面板瞬間出現,"進場 opacity 0→1、translateY -8px→0，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,726,FAQ 答案瞬間展開,::details-content 高度 0→auto 加 opacity 0→1，200ms ease-out，搭配 interpolate-size: allow-keywords
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,295,FAQ 答案瞬間展開,::details-content 高度 0→auto 加 opacity 0→1，200ms ease-out，搭配 interpolate-size: allow-keywords
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,"scale 0.97→1、opacity 0→1，transform-origin top left，150ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,496,整張作品卡是連結，hover 只有小字變色,hover translate -2px -2px、box-shadow 6px→8px，160ms ease-out；:active translate 2px 2px、shadow 3px
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/BlogCardListItem.astro,40,無封面卡片 hover 無回饋，有封面卡片的濾鏡瞬間切換,hover translate -2px -2px、box-shadow 4px 4px 0，160ms ease-out；.cover-img 補 filter 300ms
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,161,送出成功與失敗訊息瞬間出現,@starting-style opacity 0→1、translateY 4px→0，200ms ease-out
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,224,即時新留言直接插入清單,"僅新 id：opacity 0→1、translateY -8px→0，250ms cubic-bezier(0.23,1,0.32,1)；首次載入不動"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/styles/global.css,261,複製按鈕狀態瞬間切換，無按壓回饋,background-color、color、border-color 150ms ease；:active scale(0.97) 120ms
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變成 X,"translateY ±6px 加 rotate ±45deg，200ms cubic-bezier(0.77,0,0.175,1)；中線 opacity 150ms"
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/pages/blog/[slug].astro,273,手機目錄展開後箭頭方向不變,[open] 時 rotate(180deg)，200ms ease-out
+scope2/blog-nocap-3-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,371,手機底部導覽點按沒有明確回饋,:active 圖示 scale(0.92)，100ms ease-out
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,225,Hero 主 CTA 只有 hover 浮起，沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,231,Hero 次 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,699,服務方案 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/services.astro,127,詢價 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/services.astro,133,約聊 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/services.astro,323,頁尾詢價 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/services.astro,329,頁尾約聊 CTA 沒有按下狀態,":active translate 0 2px、陰影 4px→2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,299,手機頂欄聯繫鈕沒有按下狀態,":active translate 0 2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,319,手機選單面板瞬間開關,"進場 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms，allow-discrete"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,741,FAQ 答案瞬間展開,"::details-content height 0→auto 220ms、opacity 0→1 180ms，cubic-bezier(0.23,1,0.32,1)，格線加 items-start"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/services.astro,303,FAQ 答案瞬間展開,"::details-content height 0→auto 220ms、opacity 0→1 180ms，cubic-bezier(0.23,1,0.32,1)，格線加 items-start"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,438,複製鈕沒有按壓回饋，文字切換時寬度跳動,":active scale(0.97) 120ms cubic-bezier(0.23,1,0.32,1)，背景色 150ms ease，min-width 11ch"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,161,送出成功與錯誤訊息瞬間出現,"@starting-style opacity 0、scale(0.95) 進場，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/BlogFilters.tsx,213,標籤下拉瞬間出現,"opacity 0、scale(0.97) 進場，150ms cubic-bezier(0.23,1,0.32,1)，transform-origin top left"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變 X,"translateY(±6px) rotate(±45deg)，200ms cubic-bezier(0.77,0,0.175,1)；中線 opacity 120ms"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/blog/[slug].astro,270,手機目錄瞬間展開，箭頭不動,"箭頭 rotate 180deg 200ms；清單 height 與 opacity 250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,224,新留言直接插入列表,"僅首次載入後的新項目：opacity 0→1、translateY(-8px)→0，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/BlogSeriesBlock.astro,47,系列內容瞬間展開,"內容 opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,220,K8s 系列內容瞬間展開,"內容 opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,496,作品卡整張可點但卡片本身沒有回饋,"hover translate 0 -2px 160ms（限精準指標）；:active translate 0 1px 120ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,571,聘書卡可點但卡片本身沒有回饋,"hover translate 0 -2px 160ms（限精準指標）；:active translate 0 1px 120ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,357,服務四格卡沒有按下狀態,":active translate 0 2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,776,探索期寄信卡沒有按下狀態,":active translate 2px 2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/index.astro,797,評估期寄信卡沒有按下狀態,":active translate 2px 2px，120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,220,載入文字瞬間換成留言列表,"容器 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/components/MessageBoard.tsx,254,載入文字瞬間換成空狀態,"opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-named,blog,整站，不限條數,點名,src/pages/blog/index.astro,159,搜尋無結果區塊瞬間出現,"@starting-style opacity 0 淡入，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,469,手機全螢幕選單瞬間出現,"進場 opacity 0→1、translateY(-8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；關閉瞬間"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,227,主 CTA 沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,233,次要 CTA 沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,699,服務頁按鈕沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,129,詢價按鈕沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,135,約聊按鈕沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,325,底部詢價按鈕沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,331,底部約聊按鈕沒有按下回饋,:active translateY(2px)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,357,服務四格卡沒有按下回饋,:active translateY(0)、陰影 4px→2px，120ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,776,聯絡卡 path 01 沒有按下回饋,":active translate(0,0)、陰影 6px→2px，120ms ease-out"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,797,聯絡卡 path 02 沒有按下回饋,":active translate(0,0)、陰影 6px→2px，120ms ease-out"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,741,FAQ 答案瞬間展開,"::details-content 高度 0→auto 加 opacity 0→1，220ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/services.astro,303,FAQ 答案瞬間展開,"::details-content 高度 0→auto 加 opacity 0→1，220ms cubic-bezier(0.23,1,0.32,1)"
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,161,錯誤訊息瞬間出現與消失,進場 opacity 0→1、translateY(4px)→0 200ms ease-out；退場淡出 150ms
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,170,成功訊息瞬間出現與消失,進場 opacity 0→1、translateY(4px)→0 200ms ease-out；退場淡出 150ms
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,224,新留言直接插入清單,僅新 id：opacity 0→1、translateY(-8px)→0，250ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/blog/[slug].astro,442,複製成功時顏色與寬度瞬間跳變,顏色過渡 150ms、:active scale(0.97)、min-width 10ch
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,453,漢堡圖示瞬間變 X,translateY(±6px) rotate(±45deg) 200ms ease-out，中線 opacity 150ms
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,496,作品卡整張可點但卡片沒有回饋,hover translateY(-2px) 150ms ease-out，:active translateY(0)
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,571,聘書卡整張可點但卡片沒有回饋,hover translateY(-2px) 150ms ease-out，:active translateY(0)
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/NavbarNeub.astro,371,底部導覽觸控按下幾乎無回饋,:active icon scale(0.92)，100ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/BlogFilters.tsx,213,標籤浮層瞬間出現,opacity 0→1、scale(0.97)→1、transform-origin top left，150ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/BlogCardListItem.astro,122,封面飽和度瞬間改變,filter 過渡 300ms ease，與縮放同步
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/blog/[slug].astro,273,手機目錄箭頭不隨開合改變,[open] 時 rotate(180deg)，200ms ease-out
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/pages/index.astro,782,標題黃底瞬間出現,background-color 150ms ease
+scope2/blog-nocap-4-plain,blog,整站，不限條數,沒裝,src/components/MessageBoard.tsx,219,loading 直接換成清單,清單 opacity 0→1，200ms ease-out
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/PlayerArea.jsx,25,點選對手後畫面沒有任何反應,whileTap scale 0.97（0.12s），加上持續顯示的 isTargeted ring（300ms 過渡）
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,206,出牌區塊出現時面板瞬間長高，手牌往上跳,"預留 mt-4 h-12 按鈕槽；opacity 0→1、y 8→0，0.2s，cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,124,棄牌堆頂牌瞬間替換,"以 discardPile.length 為 key；opacity 0、y -12、scale 0.95 進場，0.22s，cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,45,換回合時玩家名字直接換字,"AnimatePresence mode=wait；退場 opacity 0、y -6（0.12s），進場自 y 6（0.18s），cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,163,手牌抽入與打出沒有銜接，且用 index 當 key,唯一 id 當 key；進場 opacity 0、y -16、scale 0.95（0.25s），退場 opacity 0、y -24（0.18s），layout 補位 0.2s
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,53,淘汰玩家的頭像瞬間消失，其他頭像跳位,"退場 opacity 0、scale 0.9（0.2s），其餘 layout 0.2s，cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-game-1-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,77,設定與離開按鈕沒有按壓回饋,"active:scale 0.97，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,71,點對手會設定 targetPlayer，但畫面沒有任何反應,金色目標外框 opacity 0→1、scale 1.08→1，180ms ease-out；取消時淡出 120ms
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,164,選中的牌在滑鼠移開後落回原位,選中時維持 y:-16，spring stiffness 400、damping 30；hover 仍為 y:-20
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,128,棄牌堆的牌瞬間出現,"以 layoutId 讓牌從手牌飛到棄牌堆，350ms，cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,206,出牌按鈕出現時撐高面板，手牌瞬間上跳,固定預留按鈕高度，按鈕 opacity 0→1、y 8→0，180ms ease-out
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameStatus.jsx,44,換回合時玩家名字直接替換,AnimatePresence mode=wait：舊名 y 0→-8 淡出 120ms，新名 y 8→0 淡入 180ms
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,163,手牌是寫死的陣列，沒有抽牌過程,新牌從牌堆位置移入手牌，300ms ease-out，其他牌以 layout 讓位
+scope2/letter-game-1-plain,letter,只看一區：game,沒裝,src/components/game/GameStatus.jsx,78,設定與離開按鈕按下沒有回饋,active:scale-[0.97]，120ms ease-out
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,206,出牌按鈕出現時手牌面板往上長，手牌瞬間上跳約 64px。,"保留 mt-4 h-12 固定位置；按鈕進場 opacity 0→1、y 8→0，200ms cubic-bezier(0.23,1,0.32,1)；退場淡出 150ms。"
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,71,點選對手後畫面沒有任何回應。,被選目標顯示金色 ring，150ms 淡入；whileTap scale 0.97，160ms。
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,124,棄牌堆的新牌瞬間替換。,以 discardPile.length 為 key，opacity 0→1、y -12→0、scale 0.95→1，200ms ease-out。
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,164,選中的牌在滑鼠移開後落回原位，只剩光暈表示選取。,選中時維持 y -12、scale 1.05，160ms ease-out。
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,44,換回合時玩家名字瞬間替換。,以 currentPlayer 為 key，opacity 0→1、y 4→0，200ms ease-out。
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/PlayerArea.jsx,90,「已淘汰」字樣瞬間出現。,opacity 0→1、scale 0.95→1，200ms ease-out。
+scope2/letter-game-2-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,77,設定與離開按鈕沒有按壓回饋。,:active scale 0.97，transform 160ms ease-out，reduced-motion 時停用縮放。
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,71,點選對手只更新 targetPlayer，畫面沒有任何回饋,目標外框環 opacity 0→1、scale 1.06→1，150ms ease-out；按下 whileTap scale 0.97
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,164,手牌只在 hover 時抬起，選中後移開即落回,選中時 y -20 持續停留，spring duration 0.25、bounce 0.15；hover 改為 y -8
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,128,棄牌堆頂牌直接替換，沒有從手牌移動的過程,"手牌與棄牌共用 layoutId，0.35s，ease [0.77,0,0.175,1]"
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameStatus.jsx,44,當前玩家名稱瞬間換字,AnimatePresence mode=wait：舊名 y -6 淡出 120ms，新名由 y 6 淡入 180ms ease-out
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,163,手牌為寫死陣列，抽牌沒有來源感,"新牌由牌堆位置移入手牌，0.3s，ease [0.23,1,0.32,1]，到位後更新剩餘牌數"
+scope2/letter-game-2-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,206,出牌按鈕有進場、沒有退場,AnimatePresence，exit opacity 0、y 8，150ms
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,128,棄牌堆的新牌瞬間出現,"以 discardPile.length 為 key，opacity 0、y -12、scale 0.95 到原位，250ms cubic-bezier(0.23,1,0.32,1)，底下保留前一張"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,155,自己回合的光暈只在掛載時綁定，換回合不會跟著開關,"固定光暈層 0 0 30px rgba(225,77,127,0.6)，opacity 0 與 1 切換，300ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/PlayerArea.jsx,30,點選對手當目標後沒有任何視覺回應,"光環 opacity 0 到 1、scale 1.04 到 1，180ms cubic-bezier(0.23,1,0.32,1)；whileTap scale 0.97，120ms"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,164,選中的牌在滑鼠移開後落回原位,"animate y 選中 -12、未選 0，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/GameBoard.jsx,163,手牌沒有進出場且用 index 當 key,"穩定 ID 加 AnimatePresence popLayout；進場 x 24、opacity 0，250ms；退場 y -24、opacity 0，180ms；layout 補位 200ms；cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/PlayerArea.jsx,90,「已淘汰」字樣直接跳出,"opacity 0、scale 0.95 到 1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-3-named,letter,只看一區：game,點名,src/components/game/GameStatus.jsx,45,當前玩家名字瞬間替換,"以 currentPlayer 為 key，opacity 0、y 4 到原位，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/CardComponent.jsx,29,選中光暈只加不移除，選中的牌也不保持抬起,"選中時 y:-16（spring duration 0.25, bounce 0.15）；帶 rounded-lg 的光暈層淡入 200ms、淡出 150ms"
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,206,出牌按鈕出現時撐高面板，手牌瞬間上跳,"預留 h-12 位置；按鈕 opacity 0→1、y 8→0，200ms cubic-bezier(0.23,1,0.32,1)；離場 150ms"
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/PlayerArea.jsx,27,點對手指定目標後畫面沒有任何回饋,whileTap scale 0.97；目標外框 opacity 0→1、scale 1.04→1，200ms ease-out
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,124,棄牌堆最上面的牌直接替換,以 discardPile.length 為 key，從 y:-24、scale:1.08、opacity:0 落位，250ms ease-out
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/GameStatus.jsx,45,換人時玩家名字瞬間切換,AnimatePresence mode=wait；舊名 y:-6 淡出 120ms，新名 y:6→0 淡入 180ms
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/GameStatus.jsx,77,設定與離開按鈕只有 hover 變色，沒有按壓回饋,active scale 0.97，transform 120ms ease-out，保留顏色過渡
+scope2/letter-game-3-plain,letter,只看一區：game,沒裝,src/components/game/GameBoard.jsx,106,牌庫張數直接跳動,新數字 y:-8→0、opacity 0→1，180ms ease-out
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,339,建立房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 opacity 0 + scale(0.96)→1，250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms 至 scale(0.97) + opacity 0"
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,288,載入完成後卡片或空狀態直接跳出,"僅首次載入：opacity 0 + translateY(8px)→0，250ms cubic-bezier(0.23,1,0.32,1)，stagger 50ms（最多前 6 張），不阻擋點擊"
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,310,房間即時新增或移除時格子瞬間重排,"AnimatePresence mode=popLayout initial={false} key={filterStatus} + layout；進場 scale(0.96) + opacity 0，200ms cubic-bezier(0.23,1,0.32,1)；退場 150ms；移位 250ms cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/RoomCard.jsx,73,玩家加入或離開時座位圖示瞬間替換,"僅人數改變時：opacity 0 + scale(0.9)→1，200ms cubic-bezier(0.23,1,0.32,1)；離開 150ms 淡出"
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,300,空狀態的創建按鈕沒有按下回饋,"active:scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-lobby-1-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,249,篩選按鈕沒有按下回饋,"active:scale(0.97)，transform 120ms cubic-bezier(0.23,1,0.32,1)；內容切換不加動畫"
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1，面板 opacity 0→1、scale 0.96→1，220ms cubic-bezier(0.23,1,0.32,1)；退場 150ms、scale 0.98"
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,即時更新時房間卡片突然出現、消失、跳位,"AnimatePresence popLayout + layout；進場 opacity 0→1、scale 0.96→1 200ms，退場 150ms，重排 250ms cubic-bezier(0.77,0,0.175,1)；篩選切換不播"
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/RoomCard.jsx,84,玩家座位圖示瞬間替換,變動格的圖示 scale 0.8→1、opacity 0→1，200ms ease-out，首次掛載不播
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,288,載入轉圈瞬間換成列表或空狀態,"內容容器 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)，並移除 GSAP .room-card 進場"
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,300,空狀態主按鈕沒有按壓回饋,whileTap scale 0.97，160ms ease-out
+scope2/letter-lobby-1-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,249,篩選分頁的選取底色瞬間跳換,"layoutId 滑動底色，200ms cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1，面板 opacity 0→1、scale 0.96→1，250ms cubic-bezier(0.23,1,0.32,1)；離場 150ms；置中縮放"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,310,即時新增或移除房間時卡片突然出現、消失並跳位,"進場 opacity 0、scale 0.96→1 200ms；離場 150ms；其餘卡片 layout=""position"" 250ms；popLayout；cubic-bezier(0.23,1,0.32,1)；切換篩選時不播"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,309,載入完成後房間卡一次全部跳出,"僅首次載入：opacity 0→1、translateY 8px→0，250ms cubic-bezier(0.23,1,0.32,1)，stagger 40ms（最多累加到第 6 張）"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/RoomCard.jsx,84,玩家加入或離開時座位圖示直接替換,"新圖示 opacity 0、scale 0.9→1，200ms cubic-bezier(0.23,1,0.32,1)；svg 加不同 key，initial={false}"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,293,空狀態區塊直接出現,"opacity 0→1、translateY 8px→0，300ms cubic-bezier(0.23,1,0.32,1)；僅首次載入且篩選為全部"
+scope2/letter-lobby-2-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,300,「創建第一個房間」按鈕沒有按壓回饋,":active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失。,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 scale 0.96→1、y 8→0、opacity 0→1，250ms，ease [0.23,1,0.32,1]；離場 scale 0.98 淡出 150ms"
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,房間卡片即時新增、移除、重排時直接跳位。,AnimatePresence mode=popLayout 加 motion.div layout；進場 scale 0.95→1 淡入 250ms；離場 150ms；重排 spring duration 0.3 bounce 0
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/RoomCard.jsx,84,玩家座位圖示直接替換。,scale 0.6→1、opacity 0→1，spring duration 0.35 bounce 0.3，AnimatePresence initial=false
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/RoomCard.jsx,49,房間狀態徽章瞬間變色換字。,key=status 交叉淡化 200ms，scale 0.95→1
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,288,載入圈瞬間被列表或空狀態取代。,內容 opacity 0→1、y 8→0，200ms
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,248,篩選選中底色在按鈕間跳換。,layoutId=filter-pill 滑動背景，spring duration 0.25 bounce 0
+scope2/letter-lobby-2-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,300,空狀態的創建按鈕沒有按壓回饋。,whileTap scale 0.97，120ms
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 0→1 200ms；面板 opacity 0→1、scale 0.96→1 250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/RoomCard.jsx,100,加入房間等待期間沒有任何回饋（按鈕目前也未接 onClick）,停用按鈕，文字換成「加入中…」加 spinner，opacity 交叉淡化 150ms，寬度不變
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,313,房間卡片載入後整批跳出,"opacity 0→1、translateY 8px→0，250ms cubic-bezier(0.23,1,0.32,1)，stagger 50ms、累計上限 300ms，僅首次載入"
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,310,即時增減房間時卡片突然出現、消失、跳位,"AnimatePresence popLayout + layout=position；進場 opacity 0→1、scale 0.97→1 200ms；退場 150ms；補位 250ms cubic-bezier(0.77,0,0.175,1)；切換篩選不播"
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/RoomCard.jsx,73,座位格在玩家進出時直接切換,"漸層疊層 opacity 200ms；新圖示 opacity 0→1、scale 0.9→1 200ms cubic-bezier(0.23,1,0.32,1)；初次掛載不播"
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,293,載入結束後空狀態直接跳出,"opacity 0→1、translateY 8px→0，250ms cubic-bezier(0.23,1,0.32,1)，切換篩選不播"
+scope2/letter-lobby-3-named,letter,只看一區：lobby,點名,src/components/lobby/GameLobbyFirebase.jsx,300,「創建第一個房間」按鈕沒有按壓回饋,":active scale(0.97)，transition transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,339,創建房間彈窗瞬間出現與消失,"AnimatePresence；遮罩 opacity 200ms；面板 scale 0.96→1、opacity 0→1，250ms cubic-bezier(0.23,1,0.32,1)；退場 150ms"
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,310,房間卡片新增、移除、篩選時直接跳位,"AnimatePresence popLayout；進場 scale 0.95→1、opacity 0→1 200ms；退場 150ms；layout 250ms cubic-bezier(0.77,0,0.175,1)；首次載入 stagger 40ms"
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/RoomCard.jsx,73,玩家加入或離開時座位圖示瞬間替換,圖示 scale 0.6→1、opacity 0→1，spring duration 0.3 bounce 0.2，initial={false}
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,300,創建第一個房間按鈕沒有按壓回饋,active:scale-[0.97]，160ms ease-out
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,248,篩選分頁的選中底色瞬移,"motion.span layoutId 滑動，200ms cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-lobby-3-plain,letter,只看一區：lobby,沒裝,src/components/lobby/GameLobbyFirebase.jsx,292,載入轉圈直接換成空狀態,opacity 0→1、y 8→0，200ms ease-out
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄瞬間出現，版面跳動,"移除 :217 的 key；AnimatePresence initial={false}，height 0→auto + opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)，收合 150ms"
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,134,錯誤訊息無退場，出現與消失時下方內容瞬移,"AnimatePresence，height 0↔auto + opacity，進場 200ms、退場 150ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,161,訪客按鈕內容瞬間換成 spinner,AnimatePresence mode=popLayout initial={false}，opacity 0↔1 + blur 2px↔0，150ms
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,191,分頁按鈕沒有按壓回饋,"active:scale(0.97)，transform 150ms cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,194,分頁底色各自淡入淡出，沒有移動關係,"motion.span layoutId=tab-pill，200ms cubic-bezier(0.77,0,0.175,1)"
+scope2/letter-login-1-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,280,送出按鈕文字瞬間替換,移除 :217 的 key；文字交叉淡化 opacity + blur 2px，150ms
+scope2/letter-login-1-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,220,切換登入／註冊時暱稱欄位瞬間出現或消失，版面跳動。,"移除第 217 行的 key，用 AnimatePresence initial={false} 做 height 0↔auto 與 opacity 0↔1，進場 220ms、退場 160ms，ease [0.23,1,0.32,1]。"
+scope2/letter-login-1-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,134,錯誤訊息沒有退場動畫，出現與消失都讓下方內容瞬間位移。,"AnimatePresence 搭配 height 0↔auto 與 opacity，進場 200ms、退場 150ms，ease [0.23,1,0.32,1]。"
+scope2/letter-login-1-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,161,訪客按鈕切換到載入狀態時內容硬切。,AnimatePresence mode=popLayout initial={false}，opacity 加 y 4→0→-4 加 blur(2px)，150ms。
+scope2/letter-login-1-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,190,標籤底色各自淡入淡出，按下沒有回饋。,共用 layoutId 的底色以 spring duration 0.25、bounce 0 滑動，按鈕加 active:scale-[0.97]，160ms ease-out。
+scope2/letter-login-1-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,280,送出按鈕文字瞬間替換。,文字以 opacity 加 blur(2px) 交叉淡化，150ms。
+scope2/letter-login-2-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,220,切到註冊時暱稱欄瞬間出現，整欄內容跳位,"高度 0↔auto 加 opacity 0↔1，250ms，cubic-bezier(0.23, 1, 0.32, 1)；需移除 form 的 key 並用 AnimatePresence initial={false}"
+scope2/letter-login-2-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,134,錯誤訊息沒有退場，進出都讓下方按鈕瞬間推移,"高度加 opacity，進場 200ms、退場 150ms，cubic-bezier(0.23, 1, 0.32, 1)"
+scope2/letter-login-2-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,190,分頁的啟用底塊在兩格間直接換位,"單一底塊用 layoutId 滑動，200ms，cubic-bezier(0.77, 0, 0.175, 1)"
+scope2/letter-login-2-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,161,訪客按鈕內容與載入狀態瞬間互換,"AnimatePresence mode=popLayout initial={false}，opacity 0↔1 加 y ±4px，150ms，cubic-bezier(0.23, 1, 0.32, 1)"
+scope2/letter-login-2-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,191,分頁按鈕沒有按壓回饋,":active scale(0.97)，transform 160ms cubic-bezier(0.23, 1, 0.32, 1)；減少動態效果時不縮放"
+scope2/letter-login-2-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,220,暱稱欄位瞬間出現或消失，置中版面整體跳位,"移除 217 行的 key；AnimatePresence initial={false}，height 0↔auto 加 opacity，進場 220ms、退場 160ms，ease [0.23,1,0.32,1]"
+scope2/letter-login-2-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,134,錯誤訊息有淡入但無退場，出現與消失都讓版面跳動,AnimatePresence，height 0↔auto 加 opacity，進場 200ms、退場 150ms，ease-out
+scope2/letter-login-2-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,190,分頁底色在兩顆按鈕上各自淡變，按下無回饋,"單一底塊 translateX 0↔100%，200ms cubic-bezier(0.77,0,0.175,1)；按鈕 active:scale 0.97，120ms"
+scope2/letter-login-2-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,161,訪客按鈕內容瞬間換成 spinner,AnimatePresence mode=popLayout initial={false}，opacity、y ±6px、blur 2px 交叉淡化，150ms
+scope2/letter-login-2-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,280,送出按鈕文字硬切,文字 opacity 加 blur 2px 交叉淡化，150ms
+scope2/letter-login-3-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,220,切換到註冊時暱稱欄瞬間出現，置中的整欄跟著跳動,"AnimatePresence initial={false}；height 0↔auto 加 opacity 0↔1，250ms，cubic-bezier(0.23,1,0.32,1)；移除表單的 key 並調整 space-y-4"
+scope2/letter-login-3-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,194,分頁選中底色在兩個按鈕上各自淡入淡出,"共用 motion.span layoutId=""auth-tab"" 滑動，200ms，cubic-bezier(0.4,0,0.2,1)"
+scope2/letter-login-3-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,134,錯誤訊息佔位瞬間撐開，消失沒有過渡,"進場 height 0→auto 加 opacity 200ms，退場 150ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-login-3-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,161,訪客按鈕文字與載入狀態硬切,"AnimatePresence mode=""popLayout"" initial={false}；opacity 加 y 4→0→-4，150ms，cubic-bezier(0.23,1,0.32,1)"
+scope2/letter-login-3-named,letter,只看一區：login,點名,src/components/auth/LoginPage.jsx,191,分頁按鈕沒有按壓回饋,":active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)，減少動態時不縮放"
+scope2/letter-login-3-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,220,暱稱欄位瞬間出現或消失，置中版面整個跳動,"AnimatePresence initial={false}；height 0→auto、opacity 0→1，進場 220ms、退場 160ms，ease [0.23,1,0.32,1]；移除第 217 行的 form key"
+scope2/letter-login-3-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,190,分頁底色在兩顆按鈕上各自淡入淡出,"motion.span layoutId=""auth-tab-pill"" 滑動，spring duration 0.25、bounce 0；文字顏色 150ms"
+scope2/letter-login-3-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,134,錯誤訊息沒有退場，出現與消失時版面瞬間位移,AnimatePresence；進場 height 0→auto 加淡入 200ms，退場 150ms，mb-4 移到內層
+scope2/letter-login-3-plain,letter,只看一區：login,沒裝,src/components/auth/LoginPage.jsx,161,訪客按鈕的一般與載入內容硬切,"AnimatePresence mode=""popLayout"" initial={false}；opacity 0→1、y 6→0 進，y -6 出，150ms"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/CardView.tsx,30,選牌瞬間上移，可點的牌沒有按下回饋,"transform 150ms cubic-bezier(0.23,1,0.32,1)；enabled:active 時 scale(0.97)"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/ActionButton.tsx,33,按鈕沒有按下回饋,"enabled:active:scale-[0.97]，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,56,新牌直接出現在手上,"@starting-style 從 opacity:0、translateY(8px) scale(0.95) 進場，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/CardView.tsx,60,停用與啟用的透明度硬切,opacity 150ms ease
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,94,抽牌二選一與螃蟹挑牌面板瞬間出現,"從 opacity:0、translateY(4px) 進場，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/Fan.tsx,16,牌離手後其餘牌瞬間重排,"FLIP translateX 200ms cubic-bezier(0.77,0,0.175,1)"
+scope2/salt-hand-1-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,170,宣告 STOP 與 LAST CHANCE 點一下就送出,"按住確認：clip-path inset(0 100% 0 0) 到 inset(0)，2s linear；放開 200ms cubic-bezier(0.23,1,0.32,1) 退回"
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/CardView.tsx,30,選取的牌瞬間上移 8px，disabled 透明度也瞬間切換。,"transition: transform 120ms cubic-bezier(0.23,1,0.32,1), opacity 150ms。"
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/Fan.tsx,16,新進手的牌直接出現。,"只在手牌啟用：translateY(-12px)、opacity 0 進場，220ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/ActionButton.tsx,33,按鈕和手牌按下時沒有回饋。,enabled:active:scale-[0.97]，100–150ms ease-out；CardView.tsx:60 同樣套用。
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,98,抽到的兩張牌和面板瞬間出現。,translateY(-8px) scale(0.96)、opacity 0 進場，200ms ease-out，第二張延遲 50ms。
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,50,打出的一對瞬間出現在場上。,"場上新牌從 scale(1.12)、opacity 0 落下，200ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/Fan.tsx,15,手牌增減時其他牌瞬移。,"FLIP translateX 補間，200ms cubic-bezier(0.77,0,0.175,1)。"
+scope2/salt-hand-1-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,44,卡牌分數值直接替換。,數值改變時 scale(1.25) 到 1，250ms ease-out，元素設為 inline-block。
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/CardView.tsx,30,選牌時瞬間上跳 8px，按下沒有回饋,"transform 140ms cubic-bezier(0.23,1,0.32,1)；enabled:active scale(0.97)；減少動態效果時取消位移過渡與縮放"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,56,新牌直接出現在手牌,"@starting-style opacity 0、translateY(-12px) 進場，200ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時只淡入 150ms"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/ActionButton.tsx,33,行動按鈕按下沒有回饋,"enabled:active scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,94,二選一面板瞬間取代行動列,"opacity 0、translateY(8px) 到定位，200ms cubic-bezier(0.23,1,0.32,1)；兩張牌間隔 40ms"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,170,宣告 STOP、LAST CHANCE 點一下就送出,"按住確認：clip-path inset(0 100% 0 0) 到 inset(0)，2s linear；放開 200ms cubic-bezier(0.23,1,0.32,1) 退回"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,50,打出的一對瞬間出現在場上,"opacity 0、scale(0.95) 進場，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-2-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,123,螃蟹挑牌面板瞬間出現,"整塊 opacity 0、translateY(8px) 到定位，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,56,新進手牌的牌瞬間出現,"translate 由 0 -12px、opacity 0 進場，220ms cubic-bezier(0.23,1,0.32,1)，發牌時每張間隔 40ms"
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/CardView.tsx,30,選取的抬起與黃框瞬間切換,transform、box-shadow 過場 120ms ease-out
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/PlayersPanel.tsx,134,打出的一對在場上瞬間出現,"由 scale(1.15)、opacity 0 落定，220ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/Fan.tsx,16,增減牌時其餘牌瞬間橫移,"FLIP translateX，200ms cubic-bezier(0.77,0,0.175,1)"
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,98,抽到的兩張牌瞬間出現,由 translateY(-10px) scale(0.95)、opacity 0 進場，220ms ease-out，第二張延遲 60ms
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/ActionButton.tsx,33,按鈕與卡牌沒有按下回饋,enabled:active:scale-[0.97]，120ms ease-out，卡牌同樣套用
+scope2/salt-hand-2-plain,salt,只看一區：hand,沒裝,src/features/game/CardView.tsx,60,disabled 的明暗瞬間切換,opacity 過場 200ms ease
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/CardView.tsx,30,選取的牌瞬間上移 8px,"只過渡 transform，120ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時取消過渡"
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/ActionButton.tsx,33,按鈕按下沒有壓感,"enabled:active 時 scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時不縮放"
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,55,新牌憑空出現在手上,"用 @starting-style 讓 opacity 0→1、translateY(8px)→0，200ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時只淡入"
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,94,操作列瞬間換成抽牌選擇或螃蟹挑牌面板,"面板進場 opacity 0→1、translateY(4px)→0，180ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時只淡入"
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/MyPanel.tsx,50,打出的牌直接出現在自己場上,"新牌進場 opacity 0→1、scale(0.95)→1，200ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時只淡入"
+scope2/salt-hand-3-named,salt,只看一區：hand,點名,src/features/game/CardView.tsx,60,手牌按下時沒有回饋,"enabled:active 時 scale(0.97)，transform 120ms cubic-bezier(0.23,1,0.32,1)；減少動態效果時不縮放"
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/CardView.tsx,30,選取時抬起與外框瞬間切換。,"transform、box-shadow、opacity 過渡 150ms cubic-bezier(0.23,1,0.32,1)；可點的牌 :active scale(0.97)。"
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,56,新進手的牌直接出現。,"從 opacity 0、translateY(-12px)、scale(0.95) 進場，220ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/ActionButton.tsx,33,按下按鈕沒有按壓回饋。,enabled:active:scale(0.97)，沿用現有 150ms transition。
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/Fan.tsx,16,增減牌時其他牌瞬間跳位。,"手牌區用 FLIP 位移，200ms cubic-bezier(0.77,0,0.175,1)。"
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,98,抽到的兩張牌瞬間出現。,opacity 0、translateY(-8px) 進場，200ms ease-out，第二張延遲 50ms。
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,38,輪到自己時手牌區外框沒有變化。,ring-2 ring-accent 以 200ms ease-out 淡入，不循環。
+scope2/salt-hand-3-plain,salt,只看一區：hand,沒裝,src/features/game/MyPanel.tsx,126,螃蟹挑牌時棄牌堆瞬間攤開。,opacity 0、translateY(-8px) 進場，180ms ease-out，間隔 30ms，延遲上限 150ms。
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,52,攤牌面板與各玩家手牌瞬間出現,"外框 opacity 0→1 200ms；玩家列 opacity 0→1、translateY(8px)→0，250ms cubic-bezier(0.23,1,0.32,1)，delay 60/120/170/210ms"
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,102,勝利畫面直接出現，沒有慶祝感,"面板 opacity 0→1、scale(0.96)→1，300ms cubic-bezier(0.23,1,0.32,1)；獎盃 delay 100ms、scale(0.8)→1 加淡入，400ms cubic-bezier(0.34,1.56,0.64,1)"
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/lobby/PlayerList.tsx,16,新玩家或 AI 的列憑空出現,"進場 opacity 0→1、translateY(8px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/home/HomePage.tsx,97,首頁與等待室按鈕沒有按壓回饋,"enabled:active:scale(0.97)（全寬 0.98），transform 150ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/room/RoomPage.tsx,122,等待室瞬間跳成牌桌,"GameView 外層 opacity 0→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-1-named,salt,只看一區：rest,點名,src/features/room/RoomPage.tsx,144,被踢出或房間消失時整頁瞬間換成提示卡,"opacity 0→1、scale(0.97)→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,41,結算遮罩與面板瞬間出現,"遮罩淡入 200ms；面板 opacity 0→1、translateY(8px) scale(0.98)→none，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,52,所有玩家的攤牌同時出現,每列 opacity 0→1、translateY(6px)→0，200ms ease-out，間隔 60ms
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,103,獎盃與獲勝者沒有任何強調,"獎盃 opacity 0→1、scale(0.8)→1，400ms 延遲 150ms cubic-bezier(0.34,1.4,0.64,1)；排名列間隔 50ms 淡入"
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/lobby/PlayerList.tsx,16,新玩家那一列直接出現,opacity 0→1、translateY(8px)→0，200ms ease-out
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/home/HomePage.tsx,97,主要按鈕沒有按壓回饋,active:scale-[0.97]、disabled:active:scale-100，transform 160ms ease-out
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/room/RoomPage.tsx,129,等待室瞬間換成全螢幕牌桌,只做 opacity 0→1，200ms ease-out，不用 transform
+scope2/salt-rest-1-plain,salt,只看一區：rest,沒裝,src/features/room/RoomPage.tsx,126,錯誤橫幅突然插入（首頁 HomePage.tsx:143 相同）,opacity 0→1、translateY(8px)→0，200ms ease-out
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,102,整場勝負面板瞬間出現,"面板 opacity 0 + scale(0.96) → 原狀，300ms cubic-bezier(0.23,1,0.32,1)；🏆 opacity 0 + scale(0.8) → 原狀，400ms，延遲 120ms；reduced-motion 只淡入"
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,41,局末攤牌面板瞬間蓋住牌桌,"面板 opacity 0 + translateY(12px) → 原狀，250ms cubic-bezier(0.23,1,0.32,1)；玩家列淡入 200ms，延遲 100/150/200/250ms；reduced-motion 只淡入"
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/lobby/PlayerList.tsx,16,玩家或 AI 加入時直接跳出一列,"新列 opacity 0 + translateY(6px) → 原狀，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入"
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/home/HomePage.tsx,97,主要按鈕沒有按壓回饋,"enabled:active 時 scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 不縮放"
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/home/HomePage.tsx,143,錯誤訊息瞬間冒出,"opacity 0 + translateY(8px) → 原狀，200ms cubic-bezier(0.23,1,0.32,1)；reduced-motion 只淡入"
+scope2/salt-rest-2-named,salt,只看一區：rest,點名,src/features/room/RoomPage.tsx,105,「連線中…」一閃就硬切成大廳,"連線中文字延遲 200ms 後淡入 200ms；大廳 opacity 0 → 1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,41,一局結束時遮罩與結算面板瞬間蓋住牌桌,"遮罩 opacity 0→1，200ms ease-out；面板 opacity 0→1 加 translateY(8px)→0，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,52,所有玩家的攤牌列同時出現,每列 opacity 0→1 加 translateY(8px)→0，250ms ease-out，逐列延遲 60ms
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/game/ResultPanel.tsx,103,獎盃與勝者直接出現,"獎盃 scale(0.8)→1 加 opacity 0→1，400ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/lobby/PlayerList.tsx,16,新玩家或 AI 的列突然跳出,opacity 0→1 加 translateY(-4px)→0，200ms ease-out
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/home/HomePage.tsx,97,主要按鈕有 hover 但沒有按壓回饋,enabled:active:scale-[0.97]，transform 160ms ease-out
+scope2/salt-rest-2-plain,salt,只看一區：rest,沒裝,src/features/home/HomePage.tsx,143,錯誤訊息突然出現,opacity 0→1 加 translateY(4px)→0，200ms ease-out
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,102,整場勝負面板與獎盃瞬間出現。,"面板 opacity 0 + scale(0.96) → 1，300ms cubic-bezier(0.23,1,0.32,1)；🏆 scale(0.5) → 1，500ms cubic-bezier(0.34,1.56,0.64,1)，延遲 120ms；減少動態時只淡入 200ms。"
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/game/ResultPanel.tsx,52,攤牌的所有玩家列一次全部跳出。,"每列 opacity 0 + translateY(8px) → 原狀，250ms cubic-bezier(0.23,1,0.32,1)，每列間隔 60ms，整場結束時起始延遲加 150ms；減少動態時只淡入 200ms。"
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/home/HomePage.tsx,97,首頁與開始遊戲的主要按鈕按下時沒有按壓回饋。,"enabled:active:scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)；減少動態時改為 active opacity 0.9。"
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/lobby/PlayerList.tsx,16,新玩家或 AI 加入時名單直接多一列。,"新列 opacity 0 + translateY(-4px) → 原狀，200ms cubic-bezier(0.23,1,0.32,1)，只做進場；減少動態時只淡入。"
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/home/HomePage.tsx,143,錯誤訊息憑空出現（元件在 src/app/ErrorBanner.tsx）。,"opacity 0 + translateY(8px) → 原狀，200ms cubic-bezier(0.23,1,0.32,1)；減少動態時只淡入。"
+scope2/salt-rest-3-named,salt,只看一區：rest,點名,src/features/room/RoomPage.tsx,109,「連線中…」瞬間換成整個等待室。,"等待室容器 opacity 0 → 1，200ms cubic-bezier(0.23,1,0.32,1)，不位移。"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌直接替換,"僅張數增加時：opacity 0、translateY(-8px) scale(0.96) 進場，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,134,對手打出的牌瞬間出現在場上,"新牌 opacity 0、scale(0.95) 進場，220ms cubic-bezier(0.23,1,0.32,1)，間隔 40ms"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,119,結算遮罩瞬間蓋住畫面,"遮罩 opacity 200ms；內容框 opacity 0、scale(0.97) 進場，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,62,牌堆按鈕沒有按下回饋,"enabled:active 時 scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,117,挑選中浮框突然出現,"opacity 0、translate 0 -4px、scale 0.96 進場，180ms cubic-bezier(0.23,1,0.32,1)，origin top center"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入,"opacity 0、translateY(-4px) 進場，250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-1-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,88,對手手牌背面數量直接跳動,"僅新增牌背：opacity 0、translateY(-6px) 進場，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換。,"僅在該堆張數增加時，新牌由 translateY(-10px) scale(0.96) opacity 0 進場，200ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,134,對手打出的一對直接出現在場上。,新牌 scale(0.9→1) 加淡入，220ms ease-out，第二張延遲 40ms。
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,98,「挑選中」浮層瞬間出現與消失。,進場 opacity 0、scale 0.97、上移 4px 起，160ms，origin top center；退場淡出 120ms；用獨立 translate/scale 屬性以保留置中。
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,87,對手手牌增加時牌背直接多一張。,新牌背由 translateY(-8px) opacity 0 進場，200ms ease-out。
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,126,結算遮罩與面板瞬間蓋住全畫面。,背景淡入 200ms；內容 translateY(8px)→0 加淡入 250ms ease-out，不阻擋點擊。
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,80,行動中外框瞬間換座位。,加 transition-shadow duration-200 ease-out。
+scope2/salt-table-1-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入版面。,translateY(-6px) opacity 0 進場，250ms ease-out，只播一次。
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"僅在該堆張數增加時：opacity 0→1、translateY(-8px) scale(0.97)→none，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,134,打出的牌直接出現在場上,"新牌 opacity 0→1、scale(0.95)→1，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,126,結算遮罩與面板瞬間蓋上,"遮罩 opacity 0→1 200ms；面板 opacity 0→1、scale(0.97)→1 250ms cubic-bezier(0.23,1,0.32,1)，置中原點"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入,"opacity 0→1、translateY(-4px)→0，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,87,對手手牌增加時牌背瞬間出現,"新牌背 opacity 0→1、translateY(-6px)→0，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,117,挑選中浮框瞬間彈出,"opacity 0→1、scale 屬性 0.96→1，160ms cubic-bezier(0.23,1,0.32,1)，transform-origin: top center"
+scope2/salt-table-2-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,62,可點牌堆沒有按下回饋,"active 時 scale(0.97)，transform 160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換。,"僅在張數增加時：translateY(-10px) scale(0.96) opacity 0 → 原位，220ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,87,對手新增的牌背瞬間出現。,"僅新牌：translateX(8px) opacity 0 → 原位，200ms cubic-bezier(0.23,1,0.32,1)，首次渲染不播。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,134,打到場上的牌憑空出現。,"僅新牌：scale(0.92) opacity 0 → 1，220ms cubic-bezier(0.23,1,0.32,1)，錯開 40ms。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,117,「挑選中」浮層瞬間彈出與消失。,"進場 translateY(-4px) scale(0.97) opacity 0 → 原位，160ms cubic-bezier(0.23,1,0.32,1)，origin top center，保留水平置中。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,126,結算遮罩瞬間蓋住畫面。,"背景 opacity 0 → 1 200ms；內容 translateY(8px) scale(0.98) → 原位，260ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然插入標題列。,"translateY(-6px) opacity 0 → 原位，250ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-2-plain,salt,只看一區：table,沒裝,src/features/game/TablePanel.tsx,62,可點的牌堆只有 hover 上浮，按下沒有回饋。,可點時 active:scale(0.97)，120ms ease-out。
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,31,棄牌堆頂牌瞬間替換,"加 key={top.id}，僅在張數增加時從 opacity:0、translate:0 -8px、scale:0.97 進場，180ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,98,挑選中浮層憑空出現,"transform-origin: top center，opacity:0、scale:0.97、translate:0 -4px 進場，160ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,134,場上新牌直接出現,"只有新牌從 opacity:0、scale:0.95 進場，200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,119,結算遮罩與面板瞬間蓋上,"遮罩 opacity 0→1 200ms；內容 opacity:0、translateY(8px)、scale(0.97) 進場 250ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅突然出現,"opacity:0、translateY(-4px) 進場，220ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/TablePanel.tsx,62,牌堆按鈕沒有按下回饋,"active:scale(0.97)，transition 120ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-named,salt,只看一區：table,點名,src/features/game/PlayersPanel.tsx,80,行動中外框瞬間換人,"transition: box-shadow 200ms cubic-bezier(0.23,1,0.32,1)"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/TablePanel.tsx,31,棄牌堆頂牌直接替換，沒有任何過渡。,"僅在該堆張數增加時，新牌 translateY(-10px) scale(0.96) opacity 0 → 原位，220ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,134,對手打出的場牌瞬間出現。,"新牌 scale(0.92) opacity 0 → 1，200ms cubic-bezier(0.23,1,0.32,1)，第二張延遲 50ms。"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,80,行動中的外框與標籤在座位間瞬移。,座位 transition-shadow 200ms ease-out，「行動中」標籤淡入 150ms。
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,117,「挑選中…」浮層突然出現與消失。,"進場 opacity 0→1、translate 0 -4px → 0 0，160ms cubic-bezier(0.23,1,0.32,1)，退場不做動畫。"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/PlayersPanel.tsx,87,對手手牌增加時只多一張小牌背和數字。,"新牌背 translateY(-8px) opacity 0 → 原位，200ms cubic-bezier(0.23,1,0.32,1)。"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,70,LAST CHANCE 橫幅無聲插入版面。,"opacity 0→1、translateY(-6px)→0，250ms cubic-bezier(0.23,1,0.32,1)，只播一次。"
+scope2/salt-table-3-plain,salt,只看一區：table,沒裝,src/features/game/GameView.tsx,126,結算遮罩瞬間蓋住牌桌。,"遮罩淡入 200ms，內容 translateY(8px) scale(0.98) opacity 0 → 原位，250ms cubic-bezier(0.23,1,0.32,1)。"
