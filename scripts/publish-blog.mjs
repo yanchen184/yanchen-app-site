@@ -4003,37 +4003,36 @@ const posts = [
   },
   {
     slug: 'omniroute-claude-code-free-test',
-    title: 'OmniRoute 能讓 Claude Code 免費用嗎？v3.8.52 接本機 Ollama 實測：閘道全通、8B 模型做不了事',
-    metaDescription:
-      'OmniRoute 讓 Claude Code 改接其他模型。實測 v3.8.52 接本機 Ollama：協定與工具呼叫全通，8B 模型卻建不出檔案，附安裝步驟與風險。',
-    excerpt:
-      'OmniRoute 是 2026 年 2 月開源、MIT 授權的本機 AI 閘道，8 萬多星，提供 OpenAI 與 Anthropic 相容 API，把 Claude Code 的請求轉給你自己接上的供應商。我在 Windows 接本機 Ollama 實測：協定和工具呼叫轉換都正確，但 8B 模型撐不住 Claude Code 一萬多 token 的請求——免費額度要自己註冊各家帳號，接上去跑的也不是 Claude。',
+    title: 'Claude Code 能免費跑本機模型嗎？OmniRoute 實測 4B 到 30B：只有 20B 全部做完',
+    metaDescription: '用 OmniRoute 3.8.55 把 Claude Code 接到 4B、8B、20B、30B 本機模型，純 CPU 跑 28 次：gpt-oss:20b 7/7，30B 只有 4/7。附安裝步驟、免費額度算法與區網開放風險。',
+    excerpt: '我們用 OmniRoute 把 Claude Code 接到四個本機模型，建檔、修 bug、寫報表共跑 28 次，只有 gpt-oss:20b 全部通過，30B 反而建不出一個檔案。全程免費但很慢，20B 修一行 bug 要兩分多鐘；npm 版預設還會對區網開放，啟動前要先改設定。',
     category: 'AI 工具',
-    tags: ['OmniRoute', 'Claude Code', 'AI Gateway', 'Ollama', 'LLM 路由', '本地 LLM'],
+    tags: ['OmniRoute', 'Claude Code', 'AI Gateway', 'Ollama', 'gpt-oss', '本地 LLM'],
     publishDate: '2026-10-24',
     faqItems: [
       {
         q: 'OmniRoute 裝好就能免費用 Claude 嗎？',
-        a: '不行。README 寫明「~1.62B free tokens/mo」是各家第三方免費層加總的估算，不是 OmniRoute 送的 token，帳號要自己註冊。Claude Code 接上 OmniRoute 後，背後跑的是你接的模型，不是 Claude。',
+        a: '不行。它是轉接器，背後跑的是你接上的模型。README 寫的約 117 億免費 token 是各家第三方免費層的目錄加總，共用額度只算一次約 1.11 億，帳號要自己註冊。',
       },
       {
-        q: 'Claude Code 怎麼接 OmniRoute？',
-        a: '設定 ANTHROPIC_BASE_URL=http://127.0.0.1:20128（不加 /v1），ANTHROPIC_AUTH_TOKEN 放 OmniRoute 的 API key，ANTHROPIC_MODEL 填 OmniRoute 的模型名，例如 ollama/hermes3:8b。OmniRoute 文件也提供 omniroute launch 一鍵啟動。',
+        q: '哪個本機模型可以拿來跑 Claude Code？',
+        a: '我們測的四個裡，只有 gpt-oss:20b 全部做完，7/7。qwen3:4b 和 qwen3-coder:30b 是 4/7，hermes3:8b 是 2/7。任務都是一兩個檔案的小工作，大型專案沒有測。',
       },
       {
-        q: '本機 Ollama 小模型可以拿來跑 Claude Code 嗎？',
-        a: '我的實測不行。Ollama 預設 4,096 context 會把請求截斷；用 Modelfile 開到 32K 後，hermes3:8b 完整收到 12,273 token，卻只用文字描述工具呼叫，沒有建出檔案。',
+        q: '為什麼 30B 模型反而建不出檔案？',
+        a: '它把工具呼叫寫成一般文字，而且少了開頭的 <tool_call> 標籤，Claude Code 沒有收到可執行的呼叫。繞過 OmniRoute 直接連 Ollama 也一樣，所以不是閘道的問題。',
       },
       {
-        q: '用 OmniRoute 會不會被 Anthropic 停權？',
-        a: '自己的電腦接自己的 API key 是正常的 gateway 用法，但 Anthropic 官方不支援透過 gateway 讓 Claude Code 跑非 Claude 模型。把 Claude 訂閱帳號接上去給別人用，違反消費者條款「不得分享帳號憑證」的規定。',
+        q: '沒有顯示卡，用 CPU 跑得動嗎？',
+        a: '跑得動但慢。i9-13900KF 上，gpt-oss:20b 修一個小 bug 要 139 到 145 秒，帶 Claude Code 完整工具建一個檔案要 303 秒。',
       },
       {
-        q: 'OmniRoute 回應怎麼看實際走了哪個供應商？',
-        a: '看回應 header：x-omniroute-provider、x-omniroute-model、x-omniroute-decision 會寫出供應商、模型和路由策略，x-omniroute-response-cost 是成本。Dashboard 的請求日誌也逐筆列出。',
+        q: 'OmniRoute 預設安全嗎？',
+        a: '用 npm 裝好直接啟動時，它監聽 0.0.0.0 而且不要求 API key，同網段的人都能使用。啟動前設 OMNIROUTE_SERVER_HOST=127.0.0.1，或設 REQUIRE_API_KEY=true。',
       },
     ],
     featured: false,
+    updateDate: '2026-12-24',
   },
   {
     slug: 'claude-p5js-animation-claudeanimationbase',

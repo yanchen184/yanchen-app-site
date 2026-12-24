@@ -169,6 +169,5 @@ python bench.py 4
 - [obra/superpowers](https://github.com/obra/superpowers)（2026-12-24 查）
 - [Claude Code 官方 Skills 文件](https://code.claude.com/docs/en/skills)
 - [Ponytail 實測：讓 AI 少寫程式的外掛](https://yanchen.app/blog/ponytail-ai-agent-less-code-plugin/)
-- [Context Mode 實測：省 context 外掛](https://yanchen.app/blog/context-mode-claude-code-token-test/)
 
 想知道你的團隊適合哪一套 AI 開發流程，我們可以用你們自己的 repo 和 ticket 做同樣的對照評估，合作方式見 [服務頁](https://yanchen.app/services/)。
