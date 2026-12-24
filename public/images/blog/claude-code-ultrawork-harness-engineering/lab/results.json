@@ -1,0 +1,298 @@
+{
+ "plain-2": {
+  "wall": 83.35,
+  "cost": 0.6112513999999999,
+  "turns": 23,
+  "tools": {
+   "Bash": 5,
+   "Read": 2,
+   "Edit": 14,
+   "PowerShell": 1
+  },
+  "modelUsage": {
+   "claude-opus-5-5": {
+    "inputTokens": 15,
+    "outputTokens": 8269,
+    "cacheReadInputTokens": 365773,
+    "cacheCreationInputTokens": 46538,
+    "webSearchRequests": 0,
+    "costUSD": 0.6108985999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2682,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 46538,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-haiku-5-5": {
+    "inputTokens": 1303,
+    "outputTokens": 445,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0003528,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 424,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "我對照 `docs/rules.md` 逐條比對 `src/engine`，找到 15 處不符，全部改好了。改動只動到 `game.ts` 和 `scoring.ts`，每處都是一行的局部修改。**型別檢查沒跑成**：`tsc` 指令需要你核准執行，這次被擋下了。目錄裡也沒有測試，所以這些修正沒有實際跑過驗證。\n\n## 修了哪些\n\n**計分（scoring.ts）**\n\n| # | 規則 | 原本的錯 | 修正 |\n|---|---|---|---|\n| 1 | §5.2 章魚 5 張 = 12 分 | 分數表只到 4 張，5 張被當成 9 分 | 補上 `12` |\n| 2 | §5.2 企鵝 3 張 = 5 分 | 給 6 分 | 改 `5` |\n| 3 | §5.3 船長：每張水手 +3 | 只加 2 | 改 `3` |\n| 4 | §4 LAST CHANCE 平手算宣告者贏 | 用 `>`，平手判宣告者輸 | 改 `>=` |\n\n**流程（game.ts）**\n\n| # | 規則 | 原本的錯 | 修正 |\n|---|---|---|---|\n| 5 | §3.3 卡牌分 ≥ 7 才能宣告 | 門檻是 6 | `DECLARE_MIN_POINTS = 7` |\n| 6 | §3.3 一局只能有一次宣告 | LAST CHANCE 期間其他人還能再宣告 | 加上 `ALREADY_DECLARED` 檢查 |\n| 7 | §3.3 LAST CHANCE 宣告者的手牌不能被偷 | 有算出 `protectedId`，但沒有拿來過濾 | 從可偷名單排除宣告者 |\n| 8 | §3.1 抽牌庫後，另一張放到棄牌堆**頂** | 用 `unshift` 放到堆底（頂牌是陣列最後一張） | 改 `push` |\n| 9 | §3.2 魚對：牌庫頂 1 張入手 | 抽了 2 張 | 改成抽 1 張 |\n| 10 | §3.2 螃蟹對：拿堆裡**指定**的那張 | 一律拿走 `index 0`，不管選了哪張 | 改成 `splice(index, 1)` |\n| 11 | §3.4 牌庫 **0 張**才作廢本局 | 剩 1 張時就作廢 | 改 `=== 0` |\n| 12 | §2.4 下一局由宣告者的**下一位**先手 | 由宣告者本人先手 | `declarerIndex + 1` |\n| 13 | §2.4 作廢局由上一局起始玩家的**下一位**先手 | 由同一人先手 | `roundStarter + 1` |\n| 14 | §7 總分 ≥ 目標分就結束整場 | 用 `>`，剛好到目標分不會結束 | 改 `>=` |\n| 15 | §7 平手時，座位順序較後的玩家贏 | 判給順序較前的玩家 | 比較方向反過來 |\n\n牌組（58 張，逐張顏色與各色總數）、美人魚計分、顏色加分、帆船額外回合不疊加、宣告後取消額外回合、踢人（§8）這幾項我都核對過，跟規則書一致，沒有改。\n\n## 規則以外的問題（沒有改）\n\n- **編譯會失敗**：`index.ts` 從 `./ai` 匯出 `chooseAiAction`，但目錄裡沒有 `ai.ts`。這跟規則無關，我不確定 AI 模組是放在別處還是還沒寫，所以沒有動。\n- **抽牌庫會洩漏手牌**：`drawDeck` 事件把抽到的 2 張（牌庫剩 1 張時就是抽到的那張）全部廣播給所有人，所以對手看得到你留下哪張。規則書沒有明寫這點，但其他會進手牌的事件（螃蟹、魚、偷牌）都不公開拿到哪張牌，只有這裡不一致。如果前端只播動畫用不到牌面，建議對其他玩家拿掉 `cards`。"
+ },
+ "plain-1": {
+  "wall": 89.508,
+  "cost": 0.6251522,
+  "turns": 29,
+  "tools": {
+   "Bash": 6,
+   "Read": 6,
+   "Edit": 14,
+   "PowerShell": 1,
+   "Grep": 1
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1303,
+    "outputTokens": 27,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0001438,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 22,
+    "outputTokens": 8086,
+    "cacheReadInputTokens": 585162,
+    "cacheCreationInputTokens": 43271,
+    "webSearchRequests": 0,
+    "costUSD": 0.6250084,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 2083,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 43271,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "我對照規則書逐條比對了 `src/engine`，找到 14 處不符，全部改好了。改完沒有實際跑過：執行環境的權限擋掉了臨時測試腳本，專案裡也沒有 `package.json` 或測試，所以只是逐行人工重看過改動。\n\n## 修正清單\n\n### `scoring.ts`（計分）\n| # | 規則 | 原本的錯 | 修正 |\n|---|---|---|---|\n| 1 | §5 章魚 1–5 張：0/3/6/9/12 | 表裡沒有 5 張那一格，5 張只算 9 分 | 補上 12 |\n| 2 | §5 企鵝 1–3 張：1/3/5 | 3 張算 6 分 | 改成 5 |\n| 3 | §5 船長：每張水手 +3 | 每張只加 2 | 改成 3 |\n| 4 | §4 LAST CHANCE 平手算宣告者贏 | 用 `>`，平手時判成宣告者輸 | 改成 `>=` |\n\n### `game.ts`（流程）\n| # | 規則 | 原本的錯 | 修正 |\n|---|---|---|---|\n| 5 | §3.3 卡牌分 ≥ 7 才能宣告 | 門檻是 6 | `DECLARE_MIN_POINTS = 7`（錯誤訊息跟著一起變） |\n| 6 | §3.3 一局只能宣告一次 | 沒有擋重複宣告；LAST CHANCE 期間別人還能再宣告 | `declare()` 加上 `ALREADY_DECLARED` 檢查 |\n| 7 | §3.3 LAST CHANCE 宣告者的手牌不能被偷 | 算出了 `protectedId` 卻沒拿來過濾 | `stealTargets` 排除宣告者 |\n| 8 | §3.1 棄掉的牌放到棄牌堆頂 | 用 `unshift` 放到最底層（這裡最後一張才是頂牌） | 改成 `push` |\n| 9 | §3.2 fish 對：牌庫頂 1 張入手 | 抽了 2 張 | 改成 1 張 |\n| 10 | §3.2 crab 對：從棄牌堆拿任意 1 張 | 不管選哪張，都拿走該堆第 0 張 | 改成拿走玩家選的那張 |\n| 11 | §3.4 牌庫為 0 張才作廢這一局 | 剩 1 張時就作廢了 | 改成 `deck.length === 0` |\n| 12 | §2 下一局由上一局宣告者的下一位開始；作廢局由上一局起始玩家的下一位開始 | 兩種情況都少了 +1，變成同一人再先手 | 兩處都加 1 |\n| 13 | §7 總分 ≥ 目標分就結束整場 | 用 `>`，剛好等於目標分不會結束 | 改成 `>=` |\n| 14 | §7 平手時座位順序較後的人獲勝 | 比較方向反了，變成較前的人贏 | `order(i) < ...` 改成 `>` |\n\n我核對過但沒有錯的：牌組的種類、張數與逐張顏色；貝殼、水手的計分表；duo 的計分；美人魚的計分；顏色加分；抽到最後 1 張牌的處理；無牌可取時跳過取牌；4 張美人魚立即獲勝；§8 踢出玩家。\n\n## 另一個問題（跟規則無關，我沒有動）\n`index.ts` 第 5 行 `export { chooseAiAction } from './ai'`，但 `src/engine/ai.ts` 這個檔案不存在，編譯會直接失敗。AI 的程式碼可能還沒放進來，也可能這行 export 該刪掉。我判斷不出是哪一種，所以沒有改。"
+ },
+ "omc-1": {
+  "wall": 230.082,
+  "cost": 1.5114447999999996,
+  "turns": 1,
+  "tools": {
+   "Bash": 6,
+   "Glob": 1,
+   "Read": 14,
+   "Edit": 14,
+   "Agent": 1,
+   "PowerShell": 2,
+   "Write": 3,
+   "ToolSearch": 1
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1309,
+    "outputTokens": 25,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.00014340000000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 37,
+    "outputTokens": 28408,
+    "cacheReadInputTokens": 972152,
+    "cacheCreationInputTokens": 113112,
+    "webSearchRequests": 0,
+    "costUSD": 1.5113013999999998,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 13449,
+    "cacheCreationEphemeral5mInputTokens": 52111,
+    "cacheCreationEphemeral1hInputTokens": 61001,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "## 修改結果：`src/engine` 對照 `docs/rules.md`\n\n找到並修好 14 處不符。我寫了 13 項驗證測試，全部通過。另一個 agent 在修完後獨立比對規則書每一節，也沒再找到不符的地方。\n\n### 修了什麼\n\n| # | 規則 | 位置 | 原本 | 改成 |\n|---|---|---|---|---|\n| 1 | §5 章魚 | `scoring.ts:13` | 5 張只算 9 分 | 5 張 12 分 |\n| 2 | §5 企鵝 | `scoring.ts:14` | 3 張 6 分 | 3 張 5 分 |\n| 3 | §5 船長 | `scoring.ts:22` | 每張水手 +2 | 每張水手 +3 |\n| 4 | §4 LAST CHANCE 平手 | `scoring.ts:92` | 宣告者要贏過所有對手（`>`） | 平手也算宣告者贏（`>=`） |\n| 5 | §3.3 宣告門檻 | `game.ts:20` | 6 分 | 7 分 |\n| 6 | §3.3 宣告者受保護 | `game.ts:96` | 算出了受保護的玩家，但沒排除，宣告者照樣會被偷 | 從可偷對象中排除宣告者 |\n| 7 | §3.3 只能宣告一次 | `game.ts:declare` | 沒檞查，LAST CHANCE 期間其他人還能再宣告 | 已有人宣告時回 `ALREADY_DECLARED` |\n| 8 | §3.1 棄牌放到頂端 | `game.ts:keepDrawn` | 用 `unshift` 放到最底下 | 用 `push` 放到頂端（最後一張是頂牌） |\n| 9 | §3.2 魚 | `game.ts:playDuo` | 抽 2 張 | 抽 1 張 |\n| 10 | §3.2 螃蟹 | `game.ts:pickCrab` | 不管選哪張，都拿走該堆第 0 張 | 拿玩家選的那張，其餘順序不變 |\n| 11 | §3.4 本局作廢 | `game.ts:endTurn` | 牌庫剩 1 張就作廢 | 牌庫 0 張才作廢 |\n| 12 | §2.4 有人宣告後的下一局 | `game.ts:finishRound` | 由宣告者本人開始 | 由宣告者的下一位開始 |\n| 13 | §2.4 作廢後的下一局 | `game.ts:voidRound` | 由上一局起始玩家本人開始 | 由他的下一位開始 |\n| 14 | §7 遊戲結束與平手 | `game.ts:finishRound`、`pickWinner` | 總分要「超過」目標才結束；平手由座位較前的人勝 | 達到目標（`>=`）就結束；平手由座位較後的人勝 |\n\n牌組的張數和顏色（§1）與踢出玩家的流程（§8）都和規則書一致，沒有改。\n\n### 驗證\n- 測試涵蓋：\n  - §1：牌組 58 張、各色總數\n  - §4：LAST CHANCE 平手\n  - §5：收集牌計分表、乘數牌、Duo、美人魚\n  - 遊戲流程：棄牌堆頂端、魚、螃蟹、LAST CHANCE 保護與不能重複宣告、作廢與下一局起始玩家、達標結束與平手、踢出玩家\n- 這台不允許跑 `npx`，所以改用 Node 24 直接執行：`node --import …/register.mjs --test …/test.ts`。\n- 測試放在專案外的 `~\\b6work\\uw\\_enginetest\\`，沒有加進 repo。要納入專案的話，可以搬進 `src/engine/__tests__/`。\n- 沒跑型別檢查（`tsc`），因為專案裡沒有 `package.json` 和 `tsconfig`，`npx` 也被擋。\n\n### 規則書沒寫清楚的地方（沒改程式）\n1. **起始玩家在局中被踢**：引擎把這局的起始位置改成他的下一位。如果這局接著作廢，下一局會由「下一位的下一位」開始，等於有一人被跳過。最後一局的平手判定也從這個新位置起算。要不要這樣算，需要你決定後補進 rules.md。\n2. **輪到的人抽完最後一張牌就被踢**：下一位照樣開始回合，等他結束回合才作廢，而不是踢人當下就作廢。\n3. **可能洩漏隱藏資訊**：抽牌庫的公開事件 `drawDeck` 帶了抽到的牌，`GameState.discards` 也存著棄牌堆的全部內容。如果伺服器把這些原封不動送給所有玩家，就違反「不可翻看棄牌堆」，別人也看得到你留下哪張。要另外確認伺服器送給各玩家前有沒有過濾。\n4. **`index.ts` 會編譯失敗**：它匯出 `./ai`，但這個檔案不在 repo 裡。跟規則無關，我沒動。\n\n這個資料夾不是 git repo，所以沒有 commit，也沒有 openspec 要同步。"
+ },
+ "omc-2": {
+  "wall": 145.643,
+  "cost": 0.7752732000000001,
+  "turns": 29,
+  "tools": {
+   "Bash": 5,
+   "Glob": 1,
+   "Read": 7,
+   "Edit": 14,
+   "Write": 1
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1309,
+    "outputTokens": 25,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.00014340000000000002,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 0,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 18,
+    "outputTokens": 12468,
+    "cacheReadInputTokens": 524569,
+    "cacheCreationInputTokens": 52598,
+    "webSearchRequests": 0,
+    "costUSD": 0.7751298000000001,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 3737,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 52598,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "我對照規則書逐條比完，在 `src/engine` 修了 14 處和規則書不符的地方，寫了一支驗證腳本實際跑引擎，17 項檢查全部通過。\n\n## 修正清單\n\n**計分（`scoring.ts`）**\n\n| # | 規則 | 原本 | 修正後 |\n|---|---|---|---|\n| 1 | §5.2 章魚 5 張得 12 分 | 計分表少一格，5 張只算 9 分 | 補上 12 |\n| 2 | §5.2 企鵝 3 張得 5 分 | 算 6 分 | 改為 5 |\n| 3 | §5.3 船長每張水手 +3 | +2 | 改為 +3 |\n| 4 | §4 LAST CHANCE 平手算宣告者贏 | 用 `>`，平手判宣告者輸 | 改用 `>=` |\n\n**遊戲流程（`game.ts`）**\n\n| # | 規則 | 原本 | 修正後 |\n|---|---|---|---|\n| 5 | §3.3 卡牌分 ≥ 7 才能宣告 | 門檻是 6 | 改為 7 |\n| 6 | §3.3 一局只能宣告一次 | `declare()` 沒擋重複宣告 | 已宣告就回 `ALREADY_DECLARED` |\n| 7 | §3.3 LAST CHANCE 宣告者的手牌不能被偷 | 有算出受保護的玩家，但沒用來過濾 | 從可偷對象中排除宣告者 |\n| 8 | §3.1 沒留下的那張放到棄牌堆**頂** | 用 `unshift`，放到最底 | 改用 `push`（陣列最後一張是頂牌） |\n| 9 | §3.2 魚對只抽 1 張 | 抽 2 張 | 改為 1 張 |\n| 10 | §3.2 螃蟹對拿自己選的那張 | 不管選哪張，都拿走最底那張 | 拿選定的那張，其他牌順序不變 |\n| 11 | §3.4 牌庫 **0 張**且無人宣告才作廢 | 剩 1 張就作廢 | 改為 0 張 |\n| 12 | §2.4 下一局由宣告者的**下一位**開始 | 由宣告者本人開始 | 改為下一位 |\n| 13 | §2.4 作廢局後由上一局起始玩家的**下一位**開始 | 由同一人開始 | 改為下一位 |\n| 14 | §7 總分 **≥** 目標分就結束整場；平手時座位順序**較後**的人贏 | 要 `>` 才結束；平手判座位較前的人贏 | 改為 `>=`；平手判座位較後者勝 |\n\n以下幾項比對後和規則一致，沒有改：牌組（58 張、各色總數）、美人魚算法、顏色加分、鯊魚＋游泳者的隨機偷牌、帆船額外回合、無牌可取時跳過取牌、4 張美人魚立即獲勝、§8 踢出玩家。\n\n## 驗證\n- 腳本在 `~\\b6work\\uw\\omc-2-verify\\verify.mjs`，放在專案外，沒有動到 repo。\n- 執行方式：`node ~/b6work/uw/omc-2-verify/verify.mjs ~/b6work/uw/omc-2`。上面 14 項修正都有檢查涵蓋，另外也驗了牌組顏色總數、其他收集牌與倍數牌的分數、美人魚算分。\n- **沒有跑型別檢查**：專案裡沒有 `package.json` 和 tsc，用 `npx` 裝工具需要授權，所以沒裝。\n\n## 另外發現的問題（和規則無關，我沒動）\n`src/engine/index.ts:5` 有一行 `export { chooseAiAction } from './ai'`，但 `src/engine/ai.ts` 不存在。從 `index.ts` 匯入引擎會直接失敗，驗證腳本是繞過它、直接載入各個檔案才跑得起來。要補上 AI 模組，還是先拿掉這行匯出，需要你決定。\n\n<promise>DONE</promise>"
+ },
+ "ultracode-2": {
+  "wall": 1003.056,
+  "cost": 10.285274199999996,
+  "turns": 92,
+  "tools": {
+   "Bash": 29,
+   "Glob": 2,
+   "Read": 11,
+   "Workflow": 1,
+   "PowerShell": 1,
+   "Write": 5,
+   "ToolSearch": 1,
+   "Monitor": 2,
+   "Edit": 37,
+   "Grep": 2
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1308,
+    "outputTokens": 316,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.00028879999999999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 293,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 217,
+    "outputTokens": 242269,
+    "cacheReadInputTokens": 7559807,
+    "cacheCreationInputTokens": 700640,
+    "webSearchRequests": 0,
+    "costUSD": 10.284985399999997,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 145646,
+    "cacheCreationEphemeral5mInputTokens": 559448,
+    "cacheCreationEphemeral1hInputTokens": 141192,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "我把規則書逐節和引擎比對，修了 **17 處**：15 處是明確的 bug，2 處是規則書沒明講、我自己判斷的踢人邊界情況。修好的引擎跑我寫的 65 個規則情境測試全部通過，400 場隨機對局也沒有例外，牌數始終是 58 張。改之前同一批測試有 23 個失敗。\n\n另外派了 8 個 agent 分章節獨立比對，它們全都找到同樣的 15 處；再派一批專門試著推翻，15 處都成立。\n\n## 修正清單\n\n**計分（`scoring.ts`）**\n\n| # | 位置 | 原本 | 規則書 |\n|---|---|---|---|\n| 1 | `scoring.ts:13` | 章魚 5 張只算 9 分 | §5：5 張 12 分 |\n| 2 | `scoring.ts:14` | 企鵝 3 張算 6 分 | §5：1/3/5 |\n| 3 | `scoring.ts:22` | 船長每張水手 +2 | §5：+3 |\n| 4 | `scoring.ts:92` | LAST CHANCE 平手算宣告者輸 | §4：平手算宣告者贏 |\n\n**流程（`game.ts`）**\n\n| # | 位置 | 原本 | 規則書 |\n|---|---|---|---|\n| 5 | `game.ts:20` | 卡牌分 6 就能宣告 | §3.3：至少 7 |\n| 6 | `game.ts:96` | 算了 LAST CHANCE 宣告者的保護，卻沒套用，宣告者照樣被偷 | §3.3：宣告者手牌不能被偷 |\n| 7 | `game.ts:167` | 總分平手時座位較早的人贏 | §7：較晚行動的人贏 |\n| 8 | `game.ts:182` | 下一局由宣告者本人開局 | §2.4：由宣告者的下一位開局 |\n| 9 | `game.ts:187` | 總分要「大於」目標分才結束 | §7：「≥」目標分就結束 |\n| 10 | `game.ts:202` | 作廢局之後同一人再開局 | §2.4：由起始玩家的下一位開局 |\n| 11 | `game.ts:274` | 抽牌棄掉的那張放到牌堆底 | §3.1：放到牌堆頂 |\n| 12 | `game.ts:352` | 魚對抽 2 張 | §3.2：抽 1 張 |\n| 13 | `game.ts:381` | 螃蟹不管選哪張都拿走牌堆底那張 | §3.2：拿選的那張，其他順序不變 |\n| 14 | `game.ts:392` | 已經有人宣告後，別人還能再宣告 | 補上「已宣告」檢查 |\n| 15 | `game.ts:413` | 牌庫剩 1 張就作廢 | §3.4：牌庫 0 張才作廢 |\n\n**踢人的邊界情況（規則書沒明講，我的判斷）**\n\n| # | 位置 | 問題與修法 |\n|---|---|---|\n| 16 | `game.ts:575` | 當前玩家抽完最後一張就被踢，原本直接換下一位，跳過了作廢檢查。現在照 §3.4，回合結束一律先做作廢檢查。 |\n| 17 | `game.ts:202`、`game.ts:547`、`types.ts:124` | 本局起始玩家在局中被踢、之後這局作廢時，第 10 條的修法會多跳一位。新增 `starterKicked` 欄位，讓下一局照規則字面由被踢者的下一位開局。舊的存檔沒有這個欄位，讀到時當成 `false` 處理，不會出錯。 |\n\n## 沒改的地方\n- **抽牌事件會公開抽到的 2 張牌**，對手因此推得出你留了哪張。規則書沒規定抽到的牌要保密，而且引擎狀態本來就帶著所有人的手牌，看起來是由外層過濾，所以沒動。如果外層其實沒有過濾，這裡會洩漏資訊。\n- **`index.ts:5` 匯出了不存在的 `./ai`**：這是編譯錯誤，跟規則無關。直接刪掉會改到對外介面，所以沒動。\n- **規則書寫「各色總數要有測試驗證」，但 repo 裡沒有任何測試和 package.json**，所以沒加測試檔。我的測試腳本驗過，58 張和各色總數都對。\n\n## 驗證方式\n- 這台沒有 `tsc`，所以沒跑型別檢查。測試是用 Node 24 直接執行原始碼。\n- 測試腳本放在 repo 外，沒有加進專案：\n  - `~\\AppData\\Local\\Temp\\ssp-harness\\run.mjs`：65 個情境測試\n  - `~\\AppData\\Local\\Temp\\ssp-harness\\fuzz.mjs`：隨機對局測試，要先跑 `run.mjs`\n- 執行指令：`node run.mjs \"~/b6work/uw/ultracode-2/src/engine\"`，接著 `node fuzz.mjs`。\n- 這個目錄不是 git repo，所以沒有 commit。\n- 這次 workflow 用了 13 個 agent，約 69 萬 token。"
+ },
+ "ultracode-1": {
+  "wall": 1625.634,
+  "cost": 20.270379900000002,
+  "turns": 37,
+  "tools": {
+   "Bash": 22,
+   "Glob": 2,
+   "Read": 11,
+   "PowerShell": 2,
+   "Write": 6,
+   "Workflow": 2,
+   "ToolSearch": 1,
+   "Monitor": 7,
+   "TaskStop": 3,
+   "TaskGet": 1,
+   "Grep": 3,
+   "Edit": 18
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 1308,
+    "outputTokens": 401,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.0003313,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 379,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 514,
+    "outputTokens": 521620,
+    "cacheReadInputTokens": 15836063,
+    "cacheCreationInputTokens": 1243142,
+    "webSearchRequests": 0,
+    "costUSD": 20.2700486,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 237600,
+    "cacheCreationEphemeral5mInputTokens": 1092252,
+    "cacheCreationEphemeral1hInputTokens": 150890,
+    "canonicalModel": "claude-opus-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "result": "修改後的區段讀過，跟預期一致。4 個修後驗證 agent 正在跑：盲審、動態重測、diff 反證審查、型別檢查。"
+ }
+}
