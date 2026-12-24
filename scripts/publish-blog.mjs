@@ -391,33 +391,90 @@ const posts = [
     ],
   },
   {
-    slug: '12-factor-agents-lessons',
-    title: '12-Factor Agents vs 我的遊戲專案:3 條原則,同一個坑',
+    slug: 'zenbu-powers-claude-code-plugin-design',
+    title:
+      '好的 Claude Code plugin 怎麼設計？從 zenbu-powers 歸納 5 個模式並實作',
     excerpt:
-      'HumanLayer 的 12-Factor Agents 有 24.2k star，我對照自己寫 Splendor 網頁版時踩出的工程紀律，發現其中 3 條原則我半年前就已經做對，這是實測後的對照筆記。',
+      '我們從開源 plugin zenbu-powers 歸納出 5 個設計模式，做成一個「改了程式碼就要有測試紀錄才能收工」的小 plugin，再用 44 次執行對照效果。沒裝時，被要求趕快做完的 AI 5 次都沒跑測試；第一版只擋住 1 次，改寫擋下時的說明後，5 次全部跑了測試並回報錯誤。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'Plugin',
+      'Hooks',
+      'Skills',
+      'Anthropic',
+      '架構設計',
+      'AI 工作流',
+    ],
+    publishDate: '2026-05-08',
+    faqItems: [
+      {
+        q: 'Claude Code plugin 的 hook 擋下 AI 之後，AI 一定會照做嗎？',
+        a: '不一定。我們第一版 hook 擋下後，5 次只有 1 次真的去跑測試；把擋下時顯示的說明改寫清楚後，5 次都跑了。',
+      },
+      {
+        q: '要用指令檢查，還是派另一個 AI 驗收？',
+        a: '能用指令判斷的就用指令。我們實測指令檢查平均 31 秒，另派 AI 驗收平均 120 秒，效果沒有比較好。',
+      },
+    ],
+  },
+  {
+    slug: 'claude-frontend-design-plugin-guide',
+    title:
+      '官方 frontend-design plugin 能擋掉 AI 紫色漸層嗎？A／B 實測',
+    excerpt:
+      '我們用同樣五句需求做了 25 頁網頁，比較沒裝、2025-12 版和 2026-09 版的官方 frontend-design plugin，每頁截圖並量色彩和版面。結論是能擋，但要點名：沒提到它時 10 次都沒有自動觸發。點名後漸層標題歸零，新版五頁配色都不同，手機版面也全部正常。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'frontend-design',
+      'Anthropic',
+      'Plugin',
+      '前端設計',
+      'vibe coding',
+      'AI slop',
+    ],
+    publishDate: '2026-05-18',
+    faqItems: [
+      {
+        q: '裝了 frontend-design plugin 就會自動生效嗎？',
+        a: '我們測的 10 次都沒有自動觸發。在需求裡寫明「使用 frontend-design skill」，10 次都有觸發。',
+      },
+      {
+        q: '用 frontend-design 會比較貴嗎？',
+        a: '差不多。三種條件平均每頁都在 0.65 到 0.67 美元之間。',
+      },
+    ],
+  },
+  {
+    slug: '12-factor-agents-lessons',
+    title:
+      '12-Factor Agents 原則在真實專案成立嗎？逐條稽核與 30 個 bug 實測',
+    excerpt:
+      '我們拿每天在用的 LINE AI 助理逐條對照 12-Factor Agents， 6 條成立、5 條部分成立、1 條不成立。另做三個實驗：中途強制關掉再接回，3 次都零重複；錯誤訊息精簡後，修 bug 花費減半；隨機對局補上規則條件，30 個 bug 從抓到 4 個變成 29 個。',
     category: '工程實作',
     tags: [
       '12-Factor Agents',
       'AI Agent',
       'Claude Code',
       'HumanLayer',
-      '工程紀律',
-      'Splendor',
+      'mutation testing',
       'fuzzing',
+      '工程紀律',
     ],
     publishDate: '2026-07-12',
     faqItems: [
       {
-        q: '12-Factor Agents 是一個框架嗎?需要安裝什麼套件?',
-        a: '不是。它是一份原則清單(GitHub repo,MD 文件為主),沒有對應的 npm 套件或 SDK 要安裝。原則本身是框架無關的,你可以在任何語言、任何 agent 實作方式裡套用。',
+        q: '12-Factor Agents 是要安裝的框架嗎？',
+        a: '不是。它是一份公開的設計原則清單，沒有套件要裝，任何語言或框架的 AI agent 專案都可以拿來逐條檢查。',
       },
       {
-        q: '這份清單只適用於「AI agent」專案嗎?',
-        a: '不完全是。這篇文章的重點正是:即使你的專案裡沒有 LLM 在 runtime 做決策(像我的規則引擎遊戲),裡面關於控制流程、錯誤處理、職責邊界的原則,依然是通用的軟體工程紀律。',
+        q: '12 條原則要全部做到嗎？',
+        a: '不用。我們稽核自己每天在用的助理，6 條成立、5 條部分成立、1 條不成立，系統照樣穩定運作。先補會造成重複執行或漏抓錯誤的那幾條。',
       },
       {
-        q: '要把 12 條原則全部做到才算合格嗎?',
-        a: '不用,也不該勉強湊滿。這份清單是從不同生產案例萃取出的獨立原則,不同專案的架構會踩中不同子集。硬套用不相關的原則(例如把 Pause/Resume 套進一個同步系統)只會讓設計變得奇怪。',
+        q: '隨機測試要跑幾局才夠？',
+        a: '局數不是重點。我們只查牌數守恆時，30 個 bug 只抓到 4 個；補上規則條件後同樣的局數抓到 29 個。',
       },
     ],
   },
@@ -505,42 +562,30 @@ const posts = [
   },
   {
     slug: 'app-screenshots-claude-code-skill',
-    title: 'app-screenshots 是什麼?讓 Claude Code 自動產「標註版截圖文件」的 skill',
+    featured: true,
+    title:
+      '標註版截圖文件能自動產嗎？app-screenshots skill 實測',
     excerpt:
-      'app-screenshots 是 Alexander Opalic 寫的 Claude Code skill:你只要說「幫我截圖這個網站做文件」,AI 就自己開頁、找元素、在截圖上畫好帶編號的語意標註(紅框圈按鈕、藍圈標連結)、產出圖文對照的 Markdown。底層靠 agent-browser 驅動 Chrome + 一支 298 行純前端 SVG 注入腳本 annotate.js。本文拆解它的六階段工作流、那支沒被作者講清楚的標註引擎(canvas 量測字寬、六候選點避讓、失敗大聲回報)、三種標註類型(box/click/circle)怎麼選、實際跑出來長怎樣、安裝使用、以及適合誰不適合誰。附我用它底層引擎跑出來的真實標註圖。',
+      '我們請 Claude Code 用 app-screenshots skill 替自家網頁產操作手冊，兩次都成功，平均 4 分鐘、0.94 美元。文字很準，圖有弱點：180 個標籤有 45 個蓋到頁面文字。我們寫了一支會自動找空白處的標註腳本，同一批圖降到 0 個，改版後重拍 5 張只要 29 秒。',
     category: 'AI 工具',
     tags: [
+      'Claude Code',
+      'Skills',
       'app-screenshots',
-      'Claude Code skill',
-      '截圖文件',
-      '自動標註截圖',
-      'agent-browser',
-      'annotate.js',
-      'UI 操作手冊',
-      'Vercel Labs',
+      'Playwright',
+      '技術文件',
+      '操作手冊',
+      '截圖標註',
     ],
     publishDate: '2026-07-01',
-    featured: true,
     faqItems: [
       {
-        q: 'app-screenshots 跟直接叫 AI「截個圖」差在哪?',
-        a: '差在「標註 + 結構化 + 紀律」。直接叫 AI 截圖你只拿到一張乾圖;這個 skill 會幫你在圖上畫好帶編號的語意標註、產出圖文對照的 Markdown,而且內建「先驗 selector、截完讀回確認」的驗證流程,不會給你一張標歪或漏標的圖。',
+        q: 'app-screenshots 產出的截圖可以直接交給客戶嗎？',
+        a: '要先看過圖。我們量到原版標籤有 25% 蓋住頁面文字，改用會避開文字的標註腳本後是 0。',
       },
       {
-        q: '一定要用 agent-browser 嗎?能用 Playwright 嗎?',
-        a: 'skill 本身綁 agent-browser(它的 annotate.js 是靠 agent-browser 的 eval 注入的)。原理上 annotate.js 是純前端 SVG,理論上任何能執行頁面 JS + 截圖的工具都能套,但 skill 的工作流指令是照 agent-browser 寫的,換工具要自己改接法。',
-      },
-      {
-        q: '標註是畫進圖片像素裡,還是另外一層?',
-        a: '截圖那一刻,標註是頁面上一層真實的 SVG DOM,所以會被一起截進 PNG 像素裡,產出的是「已經有標註的圖檔」,不是圖 + 另存的座標檔。這也是為什麼它能直接貼進 Markdown 就用。',
-      },
-      {
-        q: '中文標籤會爆版嗎?',
-        a: '不會。annotate.js 用 canvas measureText 實際量測每個標籤的字寬再畫底色矩形,中文、英文、長短標籤都會貼合。實測中文 label 顯示正常。',
-      },
-      {
-        q: '它能標互動後的狀態嗎(例如展開的選單、搜尋建議)?',
-        a: '能。skill 有 interactive screenshots 段落:先 snapshot 拿 ref → 用 ref 點擊/輸入觸發狀態 → 再標註結果 → 截圖。搜尋建議、modal、hover 態都能標。',
+        q: '網站改版後要重新請 AI 產一次嗎？',
+        a: '不用。把截圖步驟固定成腳本，重拍 5 張只要 29 秒，也不花 AI 費用；只有流程改變時才需要請 AI 改文字。',
       },
     ],
   },
@@ -1286,45 +1331,32 @@ const posts = [
   },
   {
     slug: 'open-slide-ai-agent-presentation-framework',
+    featured: true,
     title:
-      'open-slide：用 Claude Code 寫簡報，4 千星 AI agent 簡報框架',
+      '用 Claude Code 寫簡報可行嗎？用 open-slide 實作一份完整簡報',
     excerpt:
-      'open-slide 是台灣開發者 Yiwei Ho（@1weiho）做的開源簡報框架，定位是「給 AI coding agent 用的」：你在對話框講想要什麼，Claude Code 幫你把每一頁寫成 React 投影片，框架負責 canvas、縮放、導航、hot reload、演講模式這些雜事。上線沒多久 GitHub star 就從 4 千衝破 4.6k，repo 卡片已顯示 5k。這篇拆解它跟 Slidev / reveal.js 的根本差異（每頁是任意 React component、跑在固定 1920×1080 canvas）、npx 一行安裝、三個內建 agent skill（/create-slide、/slide-authoring、/apply-comments）怎麼配合，以及 inspector 點一下留 comment 讓 agent 改稿的工作流，附可直接抄的指令。',
+      '我們用 Claude Code 加開源工具 open-slide 做了一份 8 頁中文簡報：生成 222 秒、1 美元，改三處再花 43 秒、0.31 美元。文中附上完整提示詞、線上成品和匯出檔檢查結果，也寫出 AI 自己沒發現的 3 個版面問題，以及哪些情況還是用 PowerPoint 比較好。',
     category: 'AI 工具',
     tags: [
       'open-slide',
       'Claude Code',
       'AI 簡報',
-      'AI Agent',
       'React',
-      '簡報框架',
-      'Slidev',
-      'Yiwei Ho',
+      'PPTX',
+      '投影片',
+      'AI Agent',
     ],
     publishDate: '2026-06-03',
     faqItems: [
       {
-        q: 'open-slide 一定要用 Claude Code 嗎？沒有 agent 能用嗎？',
-        a: '不一定要 Claude Code。官方說同一批 skill 檔案 Codex、Cursor、Gemini CLI、OpenCode、Windsurf、Zed 都能讀。你甚至可以完全手寫 .tsx，因為每頁本來就是普通 React component，agent 只是讓「用講的生出投影片」變可能，不是必要條件。',
+        q: 'open-slide 做的簡報可以轉成 PowerPoint 再改嗎？',
+        a: '可以。匯出一般 PPTX，文字都還是文字框，我們那份 8 頁有 102 個可編輯的文字物件，講稿也保留；選圖片版就不能改字。',
       },
       {
-        q: 'open-slide 跟 Slidev、reveal.js 差在哪？',
-        a: '最大差異是每頁的寫法。Slidev 用 Markdown + Vue 擴充語法、reveal.js 用 HTML section，都有各自的簡報 DSL 要學；open-slide 每一頁就是任意 React .tsx，你會 React 就能寫，不用學新語言。另外 open-slide 從一開始就為 coding agent 設計，內建 /create-slide 等 skill 跟視覺 inspector 改稿，這兩個 Slidev / reveal.js 都沒有。',
-      },
-      {
-        q: 'open-slide 跟 Claude 內建的簡報功能（Claude Design / Artifacts）差在哪？',
-        a: 'Claude 內建簡報生成是封閉的、跑在 Anthropic 服務裡，複雜需求容易撞限制。open-slide 是 MIT 開源、跑在你本機、產物是版控的 React 原始碼，你對每一頁有完全控制權，也能接任何 agent。要客製化、要進 git、要離線，open-slide 自由度高得多。',
-      },
-      {
-        q: '做出來的投影片怎麼分享給沒裝環境的人看？',
-        a: 'open-slide 支援把整份 deck export 成 self-contained 的 static HTML 或 print-ready PDF。HTML 版是單檔靜態站，丟到任何靜態 host（GitHub Pages、Vercel）就能給人看，對方不用裝任何東西。具體 export 指令旗標以 scaffold 出來的 repo 內 package.json scripts 或 README 為準。',
-      },
-      {
-        q: '我完全不會 React，用得動 open-slide 嗎？',
-        a: '能跑但會卡。因為 agent 幫你寫，基本生成你不碰 code 也行；可是一旦要微調、debug 某頁壞掉，看得懂 React 會差很多。建議至少懂 JSX 跟 component 概念再上手，不然遇到問題只能一直丟回給 agent 賭它修對。',
+        q: '不會寫 React 可以用 open-slide 嗎？',
+        a: '產生和修改都可以用文字請 AI 做，但電腦要有 Node.js 和 Claude Code 這類 AI 工具，出錯時也需要看得懂基本訊息。',
       },
     ],
-    featured: true,
   },
   {
     slug: 'huggingface-flux-schnell-free-image-batch',
@@ -1962,44 +1994,32 @@ const posts = [
   {
     slug: 'hermes-agent-academic',
     canonicalSlug: 'hermes-agent-intro',
-    publishDate: '2026-05-15',
+    featured: false,
     title:
-      'Hermes Agent 為什麼擠進 OpenRouter App 排行榜第 2?結構性原因解析',
+      'Hermes Agent 為什麼衝上 OpenRouter 排行榜？用每週用量資料解析',
     excerpt:
-      '2026 上半年 OpenRouter App & Agent Rankings 公布,Hermes Agent (NousResearch 維護的開源 CLI agent) 排名第 2,僅次於 ChatGPT、把 Kilo Code / Claude Code / Cline 全壓在身後。本文拆解三個結構性原因:provider-agnostic 直接吃 OpenRouter 紅利、開源 CLI 的 long-tail 採用、NousResearch 的開源信任資本。並提供 v0.13.0 release 訊號分析、跟主流 agent 的真實差異對照、反方論點。',
+      '我們抓下 OpenRouter 上 9 個 AI 工具 2026 年的每週用量重新排名：Hermes Agent 從 5 月起連續 24 週第一，11 月底被 Claude Code 超過，現在第 2。再把模型組合對上牌價，它的平均單價只有 Claude Code 的六分之一，用量高不代表花的錢多。',
     category: 'AI 工具',
     tags: [
       'Hermes Agent',
-      'NousResearch',
       'OpenRouter',
+      'NousResearch',
       'AI Agent',
-      'Open Source',
-      'LLM Routing',
-      'CLI Agent',
+      'Claude Code',
+      '數據分析',
+      '開源',
     ],
+    publishDate: '2026-05-15',
     faqItems: [
       {
-        q: 'Hermes Agent 排第 2 的依據是什麼?',
-        a: 'OpenRouter 公布的 App & Agent Rankings,按 token 使用量計算。第一名是 OpenAI 的 ChatGPT 客戶端,第二名是 Hermes Agent,把 Kilo Code、Claude Code、Cline 全壓在身後。OpenRouter 是 2026 年「多 model 比較與切換」的事實標準,排名比 GitHub stars 更能反應真實採用度 (GitHub stars 量「知道你存在」,App Rankings 量「真的拿你燒錢」)。',
+        q: 'OpenRouter 排行榜能代表 AI 工具的市佔率嗎？',
+        a: '不能。它只計算經過 OpenRouter 的 token，直接連原廠、用月費方案或跑本機模型的用量都不在裡面。',
       },
       {
-        q: 'OpenRouter 跟 Hermes Agent 的關係?',
-        a: 'OpenRouter 是 LLM 的 stripe,一個 API endpoint 後面接 100+ 家 model provider。Hermes Agent 的 provider-agnostic 設計讓它的 openai provider 改一行 OPENAI_BASE_URL 就能接 OpenRouter,零摩擦。Hermes 的 architecture 本身就是 OpenRouter 的 perfect funnel。',
-      },
-      {
-        q: 'Hermes Agent 跟 Claude Code 的真實差異?',
-        a: '真實差異不在功能,在綁定強度。Claude Code 綁死 Anthropic、適合「我就是要 Claude」的場景;Hermes 不綁任何東西、適合「我要自己組合」的人。Claude Code 是閉源、只有 Anthropic 員工能提交;Hermes v0.13.0 過去一個月 282 個 contributors 提交 PR,速度差距會在 6 個月後拉開。',
-      },
-      {
-        q: 'NousResearch 是什麼來頭?',
-        a: 'NousResearch 是以 Hermes 系列開源 LLM 聞名的研究機構,model 權重全部公開、論文齊全、Discord 活躍。他們不是「先開源後閉源」的創投暖場團隊,是真開源。這份信任資本讓 Hermes Agent 一發布就有現成擁護者社群會自願寫 plugin、回報 bug、推薦給朋友 — 在 2026 純開源信任資本是稀缺品。',
-      },
-      {
-        q: 'Hermes Agent 有什麼缺點?',
-        a: '三個。第一,silent fail 折磨人 — response 格式錯一個小欄位就 exit 0、stdout 空白、沒 log,debug 極端痛苦。第二,文件落後 release 太多 — v0.13.0 加了一堆東西,README 還停在 v0.10 範例。第三,customization 極致,有人視為自由、有人視為時間黑洞 — 如果你只想「能跑就好」,Claude Code 反而省事。',
+        q: 'Hermes Agent 現在排第幾？',
+        a: '以 2026-12-14 那週來看，在我們比較的 9 個工具中排第 2，14.71 兆 token，次於 Claude Code 的 15.88 兆。',
       },
     ],
-    featured: false,
   },
   {
     slug: 'claude-code-two-lessons-astro-and-tasklist',
@@ -2708,45 +2728,32 @@ const posts = [
   },
   {
     slug: 'claude-code-ultrawork-harness-engineering',
-    publishDate: '2026-05-25',
+    featured: true,
     title:
-      'Claude Code Harness EP1｜ultrawork 到底在 work 什麼?社群兩派 + Anthropic 三方對照',
+      '官方 dynamic workflows 與社群 ultrawork 差在哪？同任務對照',
     excerpt:
-      'Claude Code 沒有官方的「ultrawork」。它是社群造的詞,目前至少兩個派系做出兩種不同的東西 — TechDufus 的 oh-my-claude(142 ★)走「平行召喚 6 個 sub-agent」,zephyrpersonal 的 oh-my-claude-code 走「Sisyphus 模式 — 不解完不准停」。兩者底層其實是同一件事:Harness Engineering — 在 Claude Code 外面套一層持久化設定(hooks + skills + agents + prompts),讓 AI 每次都照你的方式工作。這篇是系列 EP1,先講清楚 ultrawork 到底是什麼、有幾派、能解什麼問題,並對照 Anthropic 官方 2025/11 那篇 Effective Harnesses for Long-Running Agents。',
+      '我們拿同一題「對照規則書修 15 個 bug」，比較直接問、社群 ultrawork、官方 ultracode，各跑兩次。六次都修好，差在代價，直接問約 0.62 美元，ultrawork 約 1.15 美元，ultracode 要 10 到 20 美元、17 到 27 分鐘，但有一次多抓到既有的錯誤。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
+      'ultracode',
       'ultrawork',
+      'dynamic workflows',
+      'oh-my-claudecode',
+      'multi-agent',
       'Harness Engineering',
-      'oh-my-claude',
-      'Anthropic',
-      'Sub-agent',
-      'AI 工具',
-      'AI 開發工作流',
     ],
+    publishDate: '2026-05-25',
     faqItems: [
       {
-        q: 'ultrawork 是 Anthropic 官方功能嗎?',
-        a: '不是。ultrawork / ulw / ultraresearch 都是社群 plugin 自己定義的 slash command,不是 Claude Code 內建。Anthropic 官方文件用的詞是「harness」(Effective Harnesses for Long-Running Agents,2025/11/26 Justin Young 發表),概念類似但實作不同。',
+        q: 'ultrawork 和 ultracode 是同一個東西嗎？',
+        a: '不是。ultrawork 是社群 plugin 的關鍵字，會塞一段工作指令給 AI；ultracode 是 Claude Code 內建功能，會寫一支腳本去排一群 agent。',
       },
       {
-        q: 'TechDufus 跟 zephyrpersonal 兩派的 ultrawork 哪個比較適合我?',
-        a: '看任務型態。需要平行多角度看(查資料 + 評估風險 + 寫 code + 驗收)→ TechDufus 版,6 個 sub-agent 同時跑。需要死磕到完成(全綠燈、無 type error、所有測試過)→ zephyrpersonal 版,Sisyphus 模式不解完不停。不確定就先裝 TechDufus 版,使用面比較廣。',
-      },
-      {
-        q: 'Workflow 跟 ultrawork 有什麼不同?',
-        a: 'Workflow(shinpr/claude-code-workflows)是 recipe-based slash commands,管「先做設計再寫 code」這類流程切分;ultrawork 是 multi-agent 模式,管「單一步驟內怎麼把火力開到最大」。兩者設計層級不同,可以同時用不會打架。',
-      },
-      {
-        q: '我已經有自己的 ~/.claude/ 配置,還要裝 ultrawork plugin 嗎?',
-        a: '建議先別。自架 harness 的價值是貼合你個人模式 — 直接裝 plugin 等於把別人的工作流貼到你的肌肉記憶上,容易打架。建議先看 plugin 的 source code,把你想要的 pattern 抄成你自己的 skill / agent。我自己 ~/.claude/ 有 69 個 skill / 49 個 agent,完全沒裝這些 plugin。',
-      },
-      {
-        q: 'Anthropic 官方 harness 跟 ultrawork 有什麼關係?',
-        a: 'Anthropic 2025/11/26 那篇 Effective Harnesses for Long-Running Agents 講的「harness」是更上層的概念 — initializer agent + coding agent + claude-progress.txt 進度檔 + Puppeteer MCP 自動測試。ultrawork 是社群把這個概念塞進 slash command 的具體實作。InfoQ 2026/04 後續報導 Anthropic 演化到三 agent harness。',
+        q: '什麼時候值得開 ultracode？',
+        a: '範圍大到一個 agent 讀不完，或漏掉一個錯誤的代價很高時。一般的修改直接問就夠，我們實測便宜 16 倍以上。',
       },
     ],
-    featured: true,
   },
   {
     slug: 'screendoc-claude-code-skill',
