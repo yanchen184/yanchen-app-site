@@ -1,0 +1,178 @@
+[
+ {
+  "case": "原圖（對照）",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 9190,
+  "raw": null
+ },
+ {
+  "case": "來源檔案不存在",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "fail",
+   "deliver": "not-run",
+   "check": "not-run",
+   "browser-check": "not-run"
+  },
+  "codes": [
+   "repository-evidence/file-missing"
+  ],
+  "ms": 1358,
+  "raw": null
+ },
+ {
+  "case": "行號超過檔尾",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "fail",
+   "deliver": "not-run",
+   "check": "not-run",
+   "browser-check": "not-run"
+  },
+  "codes": [
+   "repository-evidence/line-out-of-range"
+  ],
+  "ms": 1306,
+  "raw": null
+ },
+ {
+  "case": "行號改指到檔頭 3 行",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 9229,
+  "raw": null
+ },
+ {
+  "case": "兩個元件的來源對調",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 8966,
+  "raw": null
+ },
+ {
+  "case": "元件改叫不存在的 GraphQL",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 9194,
+  "raw": null
+ },
+ {
+  "case": "拿掉元件的來源",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 9169,
+  "raw": null
+ },
+ {
+  "case": "箭頭方向反轉",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "pass",
+   "deliver": "pass",
+   "check": "pass",
+   "browser-check": "fail"
+  },
+  "codes": [
+   "viewer/browser-check-runtime"
+  ],
+  "ms": 9466,
+  "raw": null
+ },
+ {
+  "case": "連到不存在的元件",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "fail",
+   "deliver": "not-run",
+   "check": "not-run",
+   "browser-check": "not-run"
+  },
+  "codes": [
+   "architecture/unknown-endpoint"
+  ],
+  "ms": 96513,
+  "raw": null
+ },
+ {
+  "case": "commit 改成假的",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "fail",
+   "deliver": "not-run",
+   "check": "not-run",
+   "browser-check": "not-run"
+  },
+  "codes": [
+   "repository-evidence/revision-unavailable"
+  ],
+  "ms": 1017,
+  "raw": null
+ },
+ {
+  "case": "repo 網址改成別的",
+  "exit": 1,
+  "status": "fail",
+  "gates": {
+   "validate": "fail",
+   "deliver": "not-run",
+   "check": "not-run",
+   "browser-check": "not-run"
+  },
+  "codes": [
+   "repository-evidence/origin-mismatch"
+  ],
+  "ms": 958,
+  "raw": null
+ }
+]

@@ -1,0 +1,265 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Full Stack FastAPI Template architecture",
+    "locale": "en",
+    "output": "out.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/fastapi/full-stack-fastapi-template.git",
+      "provider": "github",
+      "revision": "7578e890e346fad139e34ce8900fd6b72ef7ccb1"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "spa",
+      "type": "frontend",
+      "label": "React SPA",
+      "sublabel": "TanStack Router + Query",
+      "detail": "main.tsx configures the API client with the access_token from localStorage and clears it on any 401/403, redirecting to /login. useAuth stores the token after login.",
+      "sources": [
+        { "path": "frontend/src/main.tsx", "line": 17, "end_line": 38 },
+        { "path": "frontend/src/hooks/useAuth.ts", "line": 41, "end_line": 46 }
+      ]
+    },
+    {
+      "id": "sdk",
+      "type": "frontend",
+      "label": "Generated API client",
+      "sublabel": "hey-api axios SDK",
+      "detail": "LoginService, UsersService, ItemsService and UtilsService are generated from the backend OpenAPI schema.",
+      "sources": [
+        { "path": "frontend/src/client/sdk.gen.ts", "line": 21, "end_line": 38 },
+        { "path": "frontend/openapi-ts.config.ts", "line": 3, "end_line": 21 }
+      ]
+    },
+    {
+      "id": "proxy",
+      "type": "cloud",
+      "label": "Traefik proxy",
+      "sublabel": "Docker labels, :80",
+      "sources": [
+        { "path": "compose.yml", "line": 3, "end_line": 18 }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "FastAPI app",
+      "sublabel": "CORS, OpenAPI, SPA files",
+      "detail": "Mounts api_router under /api/v1 and serves the Vite build copied into backend/app/frontend.",
+      "sources": [
+        { "path": "backend/app/main.py", "line": 21, "end_line": 36 },
+        { "path": "backend/Dockerfile", "line": 54 }
+      ]
+    },
+    {
+      "id": "routers",
+      "type": "backend",
+      "label": "API routers",
+      "sublabel": "login, users, items, utils",
+      "detail": "The private router is only included when FASTAPI_ENV is development.",
+      "sources": [
+        { "path": "backend/app/api/main.py", "line": 6, "end_line": 14 },
+        { "path": "backend/app/api/routes/items.py", "line": 10, "end_line": 45 }
+      ]
+    },
+    {
+      "id": "deps",
+      "type": "security",
+      "label": "Auth dependencies",
+      "sublabel": "CurrentUser, superuser guard",
+      "detail": "get_current_user returns 403 for an invalid token, 404 for a missing user and 400 for an inactive user; get_current_active_superuser returns 403 without privileges.",
+      "sources": [
+        { "path": "backend/app/api/deps.py", "line": 30, "end_line": 57 }
+      ]
+    },
+    {
+      "id": "security",
+      "type": "security",
+      "label": "JWT and password hashing",
+      "sublabel": "HS256, Argon2/bcrypt",
+      "sources": [
+        { "path": "backend/app/core/security.py", "line": 11, "end_line": 36 }
+      ]
+    },
+    {
+      "id": "crud",
+      "type": "backend",
+      "label": "CRUD helpers",
+      "sublabel": "Users, authenticate, items",
+      "detail": "authenticate verifies against a dummy hash when the email is unknown to keep timing constant, and rehashes outdated password hashes.",
+      "sources": [
+        { "path": "backend/app/crud.py", "line": 10, "end_line": 68 }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "SQLModel session",
+      "sublabel": "Engine, pool_pre_ping",
+      "sources": [
+        { "path": "backend/app/core/db.py", "line": 7 },
+        { "path": "backend/app/api/deps.py", "line": 21, "end_line": 26 }
+      ]
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "user and item tables",
+      "sources": [
+        { "path": "compose.yml", "line": 20, "end_line": 32 },
+        { "path": "backend/app/models.py", "line": 51 },
+        { "path": "backend/app/models.py", "line": 87 }
+      ]
+    },
+    {
+      "id": "prestart",
+      "type": "backend",
+      "label": "Prestart job",
+      "sublabel": "Alembic + first superuser",
+      "detail": "Run before deploys as a one-off backend container: alembic upgrade head, then initial_data.py seeds FIRST_SUPERUSER if absent.",
+      "sources": [
+        { "path": "backend/scripts/prestart.sh", "line": 6, "end_line": 10 },
+        { "path": "backend/app/initial_data.py", "line": 11, "end_line": 13 },
+        { "path": ".github/workflows/deploy-docker-compose.yml", "line": 39 }
+      ]
+    },
+    {
+      "id": "email",
+      "type": "backend",
+      "label": "Email utils",
+      "sublabel": "Jinja templates, reset JWT",
+      "sources": [
+        { "path": "backend/app/utils.py", "line": 25, "end_line": 57 },
+        { "path": "backend/app/utils.py", "line": 105, "end_line": 125 }
+      ]
+    },
+    {
+      "id": "smtp",
+      "type": "external",
+      "label": "SMTP server",
+      "sublabel": "SMTP_HOST, TLS or SSL",
+      "sources": [
+        { "path": "backend/app/core/config.py", "line": 42, "end_line": 62 }
+      ]
+    },
+    {
+      "id": "sentry",
+      "type": "external",
+      "label": "Sentry",
+      "sublabel": "Only with SENTRY_DSN, non-dev",
+      "sources": [
+        { "path": "backend/app/main.py", "line": 18, "end_line": 19 }
+      ]
+    }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Browser", "wraps": ["spa", "sdk"] },
+    { "kind": "region", "label": "Backend container", "wraps": ["app", "routers", "deps", "security", "crud", "engine", "email"] }
+  ],
+  "connections": [
+    {
+      "id": "c-spa-sdk", "from": "spa", "to": "sdk", "label": "Service calls", "variant": "emphasis",
+      "citations": [ { "path": "frontend/src/hooks/useAuth.ts", "line": 42, "end_line": 44 } ]
+    },
+    {
+      "id": "c-sdk-proxy", "from": "sdk", "to": "proxy", "label": "/api/v1 + Bearer", "variant": "emphasis",
+      "citations": [ { "path": "frontend/src/main.tsx", "line": 17, "end_line": 20 }, { "path": "frontend/src/client/sdk.gen.ts", "line": 31 } ]
+    },
+    {
+      "id": "c-proxy-app", "from": "proxy", "to": "app", "label": "Host rule to :8000", "variant": "emphasis",
+      "citations": [ { "path": "compose.yml", "line": 83, "end_line": 87 } ]
+    },
+    {
+      "id": "c-app-spa", "from": "app", "to": "spa", "label": "Static SPA build",
+      "citations": [ { "path": "backend/app/main.py", "line": 36 }, { "path": "frontend/vite.config.ts", "line": 10 } ]
+    },
+    {
+      "id": "c-app-sdk", "from": "app", "to": "sdk", "label": "OpenAPI codegen", "variant": "dashed",
+      "citations": [ { "path": "scripts/generate-client.sh", "line": 7, "end_line": 10 } ]
+    },
+    {
+      "id": "c-app-routers", "from": "app", "to": "routers", "label": "Mount /api/v1", "variant": "emphasis",
+      "citations": [ { "path": "backend/app/main.py", "line": 35 } ]
+    },
+    {
+      "id": "c-routers-deps", "from": "routers", "to": "deps", "label": "Depends CurrentUser", "variant": "security",
+      "citations": [ { "path": "backend/app/api/routes/items.py", "line": 7 }, { "path": "backend/app/api/routes/users.py", "line": 34 } ]
+    },
+    {
+      "id": "c-deps-security", "from": "deps", "to": "security", "label": "Decode JWT",
+      "citations": [ { "path": "backend/app/api/deps.py", "line": 32, "end_line": 40 } ]
+    },
+    {
+      "id": "c-routers-security", "from": "routers", "to": "security", "label": "Issue access token",
+      "citations": [ { "path": "backend/app/api/routes/login.py", "line": 37, "end_line": 42 } ]
+    },
+    {
+      "id": "c-routers-crud", "from": "routers", "to": "crud", "label": "authenticate, user writes", "variant": "emphasis",
+      "citations": [ { "path": "backend/app/api/routes/login.py", "line": 30, "end_line": 32 }, { "path": "backend/app/api/routes/users.py", "line": 68 } ]
+    },
+    {
+      "id": "c-crud-security", "from": "crud", "to": "security", "label": "Hash / verify password",
+      "citations": [ { "path": "backend/app/crud.py", "line": 6 }, { "path": "backend/app/crud.py", "line": 52 } ]
+    },
+    {
+      "id": "c-deps-engine", "from": "deps", "to": "engine", "label": "Session per request",
+      "citations": [ { "path": "backend/app/api/deps.py", "line": 21, "end_line": 23 } ]
+    },
+    {
+      "id": "c-routers-engine", "from": "routers", "to": "engine", "label": "Item queries",
+      "citations": [ { "path": "backend/app/api/routes/items.py", "line": 21, "end_line": 27 }, { "path": "backend/app/api/routes/items.py", "line": 68, "end_line": 71 } ]
+    },
+    {
+      "id": "c-crud-engine", "from": "crud", "to": "engine", "label": "add / commit",
+      "citations": [ { "path": "backend/app/crud.py", "line": 14, "end_line": 16 } ]
+    },
+    {
+      "id": "c-engine-postgres", "from": "engine", "to": "postgres", "label": "psycopg SQL", "variant": "emphasis",
+      "citations": [ { "path": "backend/app/core/db.py", "line": 7 }, { "path": "backend/app/core/config.py", "line": 33, "end_line": 40 } ]
+    },
+    {
+      "id": "c-routers-email", "from": "routers", "to": "email", "label": "Reset / welcome mail",
+      "citations": [ { "path": "backend/app/api/routes/login.py", "line": 62, "end_line": 71 }, { "path": "backend/app/api/routes/users.py", "line": 69, "end_line": 77 } ]
+    },
+    {
+      "id": "c-email-smtp", "from": "email", "to": "smtp", "label": "Send message",
+      "citations": [ { "path": "backend/app/utils.py", "line": 40 }, { "path": "backend/app/utils.py", "line": 56 } ]
+    },
+    {
+      "id": "c-prestart-postgres", "from": "prestart", "to": "postgres", "label": "alembic upgrade head",
+      "citations": [ { "path": "backend/scripts/prestart.sh", "line": 7 }, { "path": "backend/app/alembic/env.py", "line": 65, "end_line": 80 } ]
+    },
+    {
+      "id": "c-prestart-crud", "from": "prestart", "to": "crud", "label": "Seed superuser",
+      "citations": [ { "path": "backend/app/core/db.py", "line": 24, "end_line": 33 } ]
+    },
+    {
+      "id": "c-app-sentry", "from": "app", "to": "sentry", "label": "Traces", "variant": "dashed",
+      "citations": [ { "path": "backend/app/main.py", "line": 18, "end_line": 19 } ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Auth failure path",
+      "items": [
+        "An invalid or expired JWT makes get_current_user return 403.",
+        "The SPA clears access_token on 401/403 and redirects to /login."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Password recovery",
+      "items": [
+        "Recovery always returns the same message; mail is sent only if the user exists.",
+        "send_email asserts SMTP_HOST and EMAILS_FROM_EMAIL are set."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,648 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Express 5 request pipeline",
+    "locale": "en",
+    "output": "out.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/expressjs/express.git",
+      "provider": "github",
+      "revision": "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+    }
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "entry",
+      "type": "frontend",
+      "icon": "doc",
+      "label": "express package",
+      "sublabel": "index.js entry",
+      "sources": [
+        {
+          "path": "index.js",
+          "line": 11,
+          "end_line": 11
+        }
+      ]
+    },
+    {
+      "id": "factory",
+      "type": "backend",
+      "label": "createApplication()",
+      "sublabel": "Builds the app function",
+      "detail": "Mixes EventEmitter and the application prototype into a request handler function, creates per-app request/response prototypes and calls app.init().",
+      "sources": [
+        {
+          "path": "lib/express.js",
+          "line": 36,
+          "end_line": 56
+        }
+      ]
+    },
+    {
+      "id": "middleware",
+      "type": "external",
+      "label": "Bundled middleware",
+      "sublabel": "body-parser, serve-static",
+      "detail": "express.json/raw/text/urlencoded re-export body-parser; express.static re-exports serve-static.",
+      "sources": [
+        {
+          "path": "lib/express.js",
+          "line": 77,
+          "end_line": 81
+        }
+      ]
+    },
+    {
+      "id": "server",
+      "type": "external",
+      "icon": "server",
+      "label": "node:http Server",
+      "sublabel": "app.listen() creates it",
+      "detail": "app.listen() calls http.createServer(this), so each incoming request invokes the app function.",
+      "sources": [
+        {
+          "path": "lib/application.js",
+          "line": 598,
+          "end_line": 606
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "type": "backend",
+      "label": "Application",
+      "sublabel": "app.handle dispatch",
+      "emphasis": true,
+      "detail": "app.handle sets X-Powered-By, links req/res, swaps their prototypes and hands the pair to the lazily created base router.",
+      "sources": [
+        {
+          "path": "lib/application.js",
+          "line": 152,
+          "end_line": 178
+        },
+        {
+          "path": "lib/application.js",
+          "line": 190,
+          "end_line": 244,
+          "label": "app.use mounting"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "database",
+      "icon": "filter",
+      "label": "App settings",
+      "sublabel": "In-memory settings, engines",
+      "detail": "this.settings, this.engines and this.cache are plain objects created in init(); defaults come from defaultConfiguration().",
+      "sources": [
+        {
+          "path": "lib/application.js",
+          "line": 59,
+          "end_line": 66
+        },
+        {
+          "path": "lib/application.js",
+          "line": 90,
+          "end_line": 141,
+          "label": "defaults"
+        },
+        {
+          "path": "lib/application.js",
+          "line": 351,
+          "end_line": 383,
+          "label": "app.set"
+        }
+      ]
+    },
+    {
+      "id": "utils",
+      "type": "backend",
+      "icon": "tool",
+      "label": "utils compilers",
+      "sublabel": "etag, query parser, trust",
+      "sources": [
+        {
+          "path": "lib/utils.js",
+          "line": 130,
+          "end_line": 214
+        },
+        {
+          "path": "lib/utils.js",
+          "line": 225,
+          "end_line": 238,
+          "label": "setCharset"
+        }
+      ]
+    },
+    {
+      "id": "router",
+      "type": "external",
+      "icon": "gateway",
+      "label": "router package",
+      "sublabel": "Middleware and route stack",
+      "detail": "Created lazily on first access of app.router with case-sensitive and strict routing settings.",
+      "sources": [
+        {
+          "path": "lib/application.js",
+          "line": 68,
+          "end_line": 82
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "type": "external",
+      "icon": "failure",
+      "label": "finalhandler",
+      "sublabel": "Default 404 / error reply",
+      "detail": "Used as done when app.handle gets no callback; logs errors via logerror unless env is test.",
+      "sources": [
+        {
+          "path": "lib/application.js",
+          "line": 153,
+          "end_line": 157
+        },
+        {
+          "path": "lib/application.js",
+          "line": 615,
+          "end_line": 618,
+          "label": "logerror"
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "type": "backend",
+      "label": "Request prototype",
+      "sublabel": "req.query, req.ip, req.fresh",
+      "sources": [
+        {
+          "path": "lib/request.js",
+          "line": 230,
+          "end_line": 241,
+          "label": "req.query"
+        },
+        {
+          "path": "lib/request.js",
+          "line": 340,
+          "end_line": 343,
+          "label": "req.ip"
+        },
+        {
+          "path": "lib/request.js",
+          "line": 469,
+          "end_line": 486,
+          "label": "req.fresh"
+        }
+      ]
+    },
+    {
+      "id": "response",
+      "type": "backend",
+      "label": "Response prototype",
+      "sublabel": "send, json, sendFile, render",
+      "emphasis": true,
+      "sources": [
+        {
+          "path": "lib/response.js",
+          "line": 126,
+          "end_line": 222,
+          "label": "res.send"
+        },
+        {
+          "path": "lib/response.js",
+          "line": 375,
+          "end_line": 417,
+          "label": "res.sendFile"
+        },
+        {
+          "path": "lib/response.js",
+          "line": 897,
+          "end_line": 921,
+          "label": "res.render"
+        }
+      ]
+    },
+    {
+      "id": "send",
+      "type": "external",
+      "icon": "download",
+      "label": "send package",
+      "sublabel": "File stream for sendFile",
+      "sources": [
+        {
+          "path": "lib/response.js",
+          "line": 400,
+          "end_line": 416
+        },
+        {
+          "path": "lib/response.js",
+          "line": 924,
+          "end_line": 996,
+          "label": "sendfile pipe"
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "type": "backend",
+      "icon": "doc",
+      "label": "View",
+      "sublabel": "Template lookup and render",
+      "detail": "Resolves the engine from the extension or default engine, looks up <name>.<ext> or <name>/index.<ext> in each views root and forces render callbacks async.",
+      "sources": [
+        {
+          "path": "lib/view.js",
+          "line": 52,
+          "end_line": 95
+        },
+        {
+          "path": "lib/view.js",
+          "line": 133,
+          "end_line": 159,
+          "label": "render"
+        },
+        {
+          "path": "lib/view.js",
+          "line": 169,
+          "end_line": 187,
+          "label": "resolve"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "external",
+      "icon": "edit",
+      "label": "Template engine",
+      "sublabel": "require(ext).__express",
+      "sources": [
+        {
+          "path": "lib/view.js",
+          "line": 75,
+          "end_line": 91
+        }
+      ]
+    },
+    {
+      "id": "fs",
+      "type": "external",
+      "icon": "bucket",
+      "label": "node:fs views",
+      "sublabel": "statSync view files",
+      "sources": [
+        {
+          "path": "lib/view.js",
+          "line": 197,
+          "end_line": 205
+        }
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "c_entry",
+      "from": "entry",
+      "to": "factory",
+      "label": "require(\"./lib/express\")",
+      "citations": [
+        {
+          "path": "index.js",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "c_mix",
+      "from": "factory",
+      "to": "app",
+      "label": "mixin proto, init()",
+      "citations": [
+        {
+          "path": "lib/express.js",
+          "line": 42
+        },
+        {
+          "path": "lib/express.js",
+          "line": 54
+        }
+      ]
+    },
+    {
+      "id": "c_mw",
+      "from": "factory",
+      "to": "middleware",
+      "label": "Re-export json, static",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "lib/express.js",
+          "line": 77,
+          "end_line": 81
+        }
+      ]
+    },
+    {
+      "id": "c_listen",
+      "from": "app",
+      "to": "server",
+      "label": "listen(): createServer",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 599
+        },
+        {
+          "path": "lib/application.js",
+          "line": 605
+        }
+      ]
+    },
+    {
+      "id": "c_req",
+      "from": "server",
+      "to": "app",
+      "label": "Request (req, res)",
+      "variant": "emphasis",
+      "detail": "The app function forwards every server request to app.handle.",
+      "citations": [
+        {
+          "path": "lib/express.js",
+          "line": 37,
+          "end_line": 39
+        },
+        {
+          "path": "lib/application.js",
+          "line": 599
+        }
+      ]
+    },
+    {
+      "id": "c_router",
+      "from": "app",
+      "to": "router",
+      "label": "router.handle(req, res, done)",
+      "variant": "emphasis",
+      "detail": "app.use, app.route, app.param and app.VERB register on the same router.",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 177
+        },
+        {
+          "path": "lib/application.js",
+          "line": 217,
+          "end_line": 222
+        }
+      ]
+    },
+    {
+      "id": "c_final",
+      "from": "app",
+      "to": "final",
+      "label": "Default done",
+      "detail": "Only when app.handle receives no callback (top-level app).",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 154,
+          "end_line": 157
+        }
+      ]
+    },
+    {
+      "id": "c_proto_req",
+      "from": "app",
+      "to": "request",
+      "label": "setPrototypeOf(req)",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 169
+        }
+      ]
+    },
+    {
+      "id": "c_proto_res",
+      "from": "app",
+      "to": "response",
+      "label": "setPrototypeOf(res)",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 170
+        }
+      ]
+    },
+    {
+      "id": "c_set",
+      "from": "app",
+      "to": "settings",
+      "label": "set() / get()",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 360
+        },
+        {
+          "path": "lib/application.js",
+          "line": 354
+        }
+      ]
+    },
+    {
+      "id": "c_compile",
+      "from": "app",
+      "to": "utils",
+      "label": "Compile setting fns",
+      "detail": "Setting etag, query parser or trust proxy stores the compiled function as \"<name> fn\".",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 365
+        },
+        {
+          "path": "lib/application.js",
+          "line": 368
+        },
+        {
+          "path": "lib/application.js",
+          "line": 371
+        }
+      ]
+    },
+    {
+      "id": "c_req_set",
+      "from": "request",
+      "to": "settings",
+      "label": "Read parser / trust fns",
+      "citations": [
+        {
+          "path": "lib/request.js",
+          "line": 231
+        },
+        {
+          "path": "lib/request.js",
+          "line": 341
+        }
+      ]
+    },
+    {
+      "id": "c_res_set",
+      "from": "response",
+      "to": "settings",
+      "label": "Read etag fn",
+      "citations": [
+        {
+          "path": "lib/response.js",
+          "line": 162
+        }
+      ]
+    },
+    {
+      "id": "c_res_utils",
+      "from": "response",
+      "to": "utils",
+      "label": "setCharset()",
+      "citations": [
+        {
+          "path": "lib/response.js",
+          "line": 141
+        }
+      ]
+    },
+    {
+      "id": "c_fresh",
+      "from": "response",
+      "to": "request",
+      "label": "req.fresh → 304",
+      "detail": "res.send sets 304 and strips the body when the conditional GET/HEAD is fresh.",
+      "citations": [
+        {
+          "path": "lib/response.js",
+          "line": 196
+        },
+        {
+          "path": "lib/request.js",
+          "line": 469,
+          "end_line": 486
+        }
+      ]
+    },
+    {
+      "id": "c_send",
+      "from": "response",
+      "to": "send",
+      "label": "sendFile: send(req, path)",
+      "detail": "EISDIR calls next(); other non-write errors go to next(err).",
+      "citations": [
+        {
+          "path": "lib/response.js",
+          "line": 405
+        },
+        {
+          "path": "lib/response.js",
+          "line": 408,
+          "end_line": 416
+        }
+      ]
+    },
+    {
+      "id": "c_render",
+      "from": "response",
+      "to": "app",
+      "label": "res.render → app.render",
+      "detail": "Default callback sends the HTML or calls req.next(err).",
+      "citations": [
+        {
+          "path": "lib/response.js",
+          "line": 920
+        },
+        {
+          "path": "lib/response.js",
+          "line": 914,
+          "end_line": 917
+        }
+      ]
+    },
+    {
+      "id": "c_view",
+      "from": "app",
+      "to": "view",
+      "label": "new View(), cache",
+      "detail": "Missing view path returns \"Failed to lookup view\" to the callback.",
+      "citations": [
+        {
+          "path": "lib/application.js",
+          "line": 552,
+          "end_line": 556
+        },
+        {
+          "path": "lib/application.js",
+          "line": 558,
+          "end_line": 565
+        },
+        {
+          "path": "lib/application.js",
+          "line": 627
+        }
+      ]
+    },
+    {
+      "id": "c_engine",
+      "from": "view",
+      "to": "engine",
+      "label": "Load and call engine",
+      "citations": [
+        {
+          "path": "lib/view.js",
+          "line": 81
+        },
+        {
+          "path": "lib/view.js",
+          "line": 139
+        }
+      ]
+    },
+    {
+      "id": "c_fs",
+      "from": "view",
+      "to": "fs",
+      "label": "statSync lookup",
+      "citations": [
+        {
+          "path": "lib/view.js",
+          "line": 201
+        },
+        {
+          "path": "lib/view.js",
+          "line": 174
+        }
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Failure path",
+      "items": [
+        "Without a callback, app.handle uses finalhandler for 404s and errors.",
+        "res.render and res.sendFile forward errors with req.next(err)."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Mounted sub-apps",
+      "items": [
+        "app.use(subApp) emits \"mount\"; the child inherits request, response, engines and settings prototypes."
+      ]
+    }
+  ]
+}

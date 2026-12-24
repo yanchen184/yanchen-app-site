@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "HTTPX request pipeline",
+    "locale": "en",
+    "output": "out.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/encode/httpx.git",
+      "provider": "github",
+      "revision": "e347fb5e93b91f7cf63a575f595f33db8d90fe20"
+    }
+  },
+  "layout": {"mode": "auto"},
+  "components": [
+    {"id": "cli", "type": "frontend", "icon": "terminal", "label": "httpx CLI", "sublabel": "click command main()",
+     "detail": "Builds a Client and streams one request; RequestError prints and exits 1.",
+     "sources": [{"path": "httpx/_main.py", "line": 452, "end_line": 506}]},
+    {"id": "api", "type": "frontend", "label": "Top-level API", "sublabel": "httpx.get / post / request",
+     "detail": "Each call opens a short-lived Client and delegates to client.request().",
+     "sources": [{"path": "httpx/_api.py", "line": 39, "end_line": 121}]},
+    {"id": "client", "type": "backend", "label": "Client / AsyncClient", "sublabel": "Merge config, auth, redirects",
+     "detail": "send() resolves auth, loops over auth flow and redirects, then dispatches each request to the transport chosen by URL mounts.",
+     "sources": [{"path": "httpx/_client.py", "line": 879, "end_line": 928}, {"path": "httpx/_client.py", "line": 964, "end_line": 999}, {"path": "httpx/_client.py", "line": 1001, "end_line": 1034}]},
+    {"id": "auth", "type": "security", "label": "Auth flows", "sublabel": "Basic, Digest, NetRC, Function",
+     "detail": "Generator-based flow: yields a request, receives the response, may yield a retried request (e.g. Digest challenge).",
+     "sources": [{"path": "httpx/_auth.py", "line": 62, "end_line": 85}, {"path": "httpx/_auth.py", "line": 175, "end_line": 222}]},
+    {"id": "models", "type": "backend", "label": "Request / Response", "sublabel": "Headers, body streams, status",
+     "sources": [{"path": "httpx/_models.py", "line": 382, "end_line": 439}, {"path": "httpx/_models.py", "line": 515, "end_line": 570}]},
+    {"id": "urls", "type": "backend", "label": "URL parsing", "sublabel": "URL, QueryParams, urlparse",
+     "sources": [{"path": "httpx/_urls.py", "line": 15, "end_line": 125}, {"path": "httpx/_urlparse.py", "line": 213, "end_line": 346}]},
+    {"id": "content", "type": "backend", "label": "Body encoders", "sublabel": "JSON, form, multipart streams",
+     "sources": [{"path": "httpx/_content.py", "line": 186, "end_line": 218}, {"path": "httpx/_multipart.py", "line": 224, "end_line": 300}]},
+    {"id": "decoders", "type": "backend", "label": "Content decoders", "sublabel": "gzip, deflate, br, zstd, text",
+     "sources": [{"path": "httpx/_decoders.py", "line": 36, "end_line": 226}, {"path": "httpx/_models.py", "line": 699, "end_line": 722}]},
+    {"id": "cookies", "type": "database", "icon": "cache", "label": "Cookie jar", "sublabel": "In-memory http.cookiejar",
+     "sources": [{"path": "httpx/_models.py", "line": 1079, "end_line": 1115}]},
+    {"id": "transport", "type": "backend", "label": "HTTPTransport", "sublabel": "Default sync / async transport",
+     "detail": "Wraps an httpcore ConnectionPool, HTTPProxy or SOCKSProxy and maps httpcore exceptions.",
+     "sources": [{"path": "httpx/_transports/default.py", "line": 135, "end_line": 262}, {"path": "httpx/_transports/default.py", "line": 279, "end_line": 406}]},
+    {"id": "inproc", "type": "backend", "label": "In-process transports", "sublabel": "ASGI, WSGI, Mock",
+     "detail": "Passed via transport= or mounts=; call an application directly instead of the network.",
+     "sources": [{"path": "httpx/_transports/asgi.py", "line": 63, "end_line": 187}, {"path": "httpx/_transports/wsgi.py", "line": 44, "end_line": 149}, {"path": "httpx/_transports/mock.py", "line": 15, "end_line": 43}]},
+    {"id": "config", "type": "security", "icon": "key", "label": "TLS and limits config", "sublabel": "SSL context, Proxy, Limits",
+     "sources": [{"path": "httpx/_config.py", "line": 23, "end_line": 69}, {"path": "httpx/_config.py", "line": 159, "end_line": 230}]},
+    {"id": "httpcore", "type": "external", "label": "httpcore", "sublabel": "Connection pool, HTTP/1.1 & HTTP/2",
+     "sources": [{"path": "httpx/_transports/default.py", "line": 155, "end_line": 168}]},
+    {"id": "app", "type": "external", "label": "Python app / handler", "sublabel": "ASGI or WSGI app, mock function",
+     "sources": [{"path": "httpx/_transports/asgi.py", "line": 170}, {"path": "httpx/_transports/wsgi.py", "line": 134}, {"path": "httpx/_transports/mock.py", "line": 24}]},
+    {"id": "errors", "type": "backend", "icon": "failure", "label": "Exception hierarchy", "sublabel": "HTTPError, TransportError, status",
+     "sources": [{"path": "httpx/_exceptions.py", "line": 74, "end_line": 130}, {"path": "httpx/_exceptions.py", "line": 249, "end_line": 270}]}
+  ],
+  "boundaries": [
+    {"kind": "region", "label": "Transports", "wraps": ["transport", "inproc", "config"]}
+  ],
+  "connections": [
+    {"id": "e-cli", "from": "cli", "to": "client", "label": "client.stream()", "citations": [{"path": "httpx/_main.py", "line": 479, "end_line": 492}]},
+    {"id": "e-api", "from": "api", "to": "client", "label": "client.request()", "variant": "emphasis", "citations": [{"path": "httpx/_api.py", "line": 102, "end_line": 121}]},
+    {"id": "e-build", "from": "client", "to": "models", "label": "build_request()", "variant": "emphasis", "citations": [{"path": "httpx/_client.py", "line": 368, "end_line": 389}]},
+    {"id": "e-encode", "from": "models", "to": "content", "label": "encode_request()", "citations": [{"path": "httpx/_models.py", "line": 406, "end_line": 421}]},
+    {"id": "e-url", "from": "models", "to": "urls", "label": "URL(url, params)", "citations": [{"path": "httpx/_models.py", "line": 399}, {"path": "httpx/_urls.py", "line": 117}]},
+    {"id": "e-auth", "from": "client", "to": "auth", "label": "sync_auth_flow()", "citations": [{"path": "httpx/_client.py", "line": 937, "end_line": 960}]},
+    {"id": "e-authback", "from": "auth", "to": "client", "label": "Yield next request", "variant": "dashed", "citations": [{"path": "httpx/_auth.py", "line": 76, "end_line": 85}]},
+    {"id": "e-send", "from": "client", "to": "transport", "label": "handle_request()", "variant": "emphasis", "citations": [{"path": "httpx/_client.py", "line": 1005, "end_line": 1014}]},
+    {"id": "e-mount", "from": "client", "to": "inproc", "label": "Mounted transport", "citations": [{"path": "httpx/_client.py", "line": 760, "end_line": 769}, {"path": "httpx/_client.py", "line": 728, "end_line": 729}]},
+    {"id": "e-pool", "from": "transport", "to": "httpcore", "label": "pool.handle_request()", "variant": "emphasis", "citations": [{"path": "httpx/_transports/default.py", "line": 236, "end_line": 250}]},
+    {"id": "e-ssl", "from": "transport", "to": "config", "label": "create_ssl_context()", "citations": [{"path": "httpx/_transports/default.py", "line": 153}]},
+    {"id": "e-map", "from": "transport", "to": "errors", "label": "Map httpcore errors", "variant": "dashed", "citations": [{"path": "httpx/_transports/default.py", "line": 96, "end_line": 118}]},
+    {"id": "e-resp", "from": "transport", "to": "models", "label": "Response(stream)", "citations": [{"path": "httpx/_transports/default.py", "line": 254, "end_line": 259}]},
+    {"id": "e-app", "from": "inproc", "to": "app", "label": "Call app / handler", "citations": [{"path": "httpx/_transports/asgi.py", "line": 170}, {"path": "httpx/_transports/wsgi.py", "line": 134}, {"path": "httpx/_transports/mock.py", "line": 24}]},
+    {"id": "e-jar", "from": "client", "to": "cookies", "label": "extract_cookies()", "citations": [{"path": "httpx/_client.py", "line": 1022}, {"path": "httpx/_models.py", "line": 1101, "end_line": 1108}]},
+    {"id": "e-cookiehdr", "from": "models", "to": "cookies", "label": "Cookie header", "citations": [{"path": "httpx/_models.py", "line": 403, "end_line": 404}]},
+    {"id": "e-decode", "from": "models", "to": "decoders", "label": "Decode body", "citations": [{"path": "httpx/_models.py", "line": 884, "end_line": 905}]},
+    {"id": "e-redirects", "from": "client", "to": "errors", "label": "TooManyRedirects", "variant": "dashed", "citations": [{"path": "httpx/_client.py", "line": 971, "end_line": 974}]}
+  ],
+  "cards": [
+    {"dot": "cyan", "title": "One send() call", "items": ["Auth flow wraps the redirect loop; each hop goes to the transport chosen by URL mounts.", "Response bodies are read eagerly unless stream=True."]},
+    {"dot": "rose", "title": "Failure path", "items": ["httpcore exceptions are re-raised as httpx TransportError subclasses.", "Redirects beyond max_redirects raise TooManyRedirects."]}
+  ]
+}

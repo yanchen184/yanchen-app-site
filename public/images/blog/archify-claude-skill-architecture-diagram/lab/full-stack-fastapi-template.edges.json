@@ -1,0 +1,292 @@
+[
+  {
+    "from": "spa",
+    "to": "sdk",
+    "label": "Service calls",
+    "evidence": [
+      {
+        "path": "frontend/src/hooks/useAuth.ts",
+        "line": 42,
+        "why": "useAuth login calls LoginService.loginAccessToken from the generated SDK"
+      }
+    ]
+  },
+  {
+    "from": "sdk",
+    "to": "proxy",
+    "label": "/api/v1 + Bearer",
+    "evidence": [
+      {
+        "path": "frontend/src/main.tsx",
+        "line": 17,
+        "why": "client baseURL is same-origin with Bearer token from localStorage; SDK targets /api/v1 paths"
+      },
+      {
+        "path": "frontend/src/client/sdk.gen.ts",
+        "line": 31,
+        "why": "client baseURL is same-origin with Bearer token from localStorage; SDK targets /api/v1 paths"
+      }
+    ]
+  },
+  {
+    "from": "proxy",
+    "to": "app",
+    "label": "Host rule to :8000",
+    "evidence": [
+      {
+        "path": "compose.yml",
+        "line": 83,
+        "why": "Traefik labels route Host(DOMAIN) traffic to the backend service port 8000"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "spa",
+    "label": "Static SPA build",
+    "evidence": [
+      {
+        "path": "backend/app/main.py",
+        "line": 36,
+        "why": "FastAPI serves the Vite build output directory (backend/app/frontend) at /"
+      },
+      {
+        "path": "frontend/vite.config.ts",
+        "line": 10,
+        "why": "FastAPI serves the Vite build output directory (backend/app/frontend) at /"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "sdk",
+    "label": "OpenAPI codegen",
+    "evidence": [
+      {
+        "path": "scripts/generate-client.sh",
+        "line": 7,
+        "why": "generate-client.sh dumps app.openapi() and runs openapi-ts to regenerate frontend/src/client"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "routers",
+    "label": "Mount /api/v1",
+    "evidence": [
+      {
+        "path": "backend/app/main.py",
+        "line": 35,
+        "why": "api_router is included under settings.API_V1_STR"
+      }
+    ]
+  },
+  {
+    "from": "routers",
+    "to": "deps",
+    "label": "Depends CurrentUser",
+    "evidence": [
+      {
+        "path": "backend/app/api/routes/items.py",
+        "line": 7,
+        "why": "routes declare CurrentUser / get_current_active_superuser dependencies"
+      },
+      {
+        "path": "backend/app/api/routes/users.py",
+        "line": 34,
+        "why": "routes declare CurrentUser / get_current_active_superuser dependencies"
+      }
+    ]
+  },
+  {
+    "from": "deps",
+    "to": "security",
+    "label": "Decode JWT",
+    "evidence": [
+      {
+        "path": "backend/app/api/deps.py",
+        "line": 32,
+        "why": "get_current_user decodes the JWT with SECRET_KEY and security.ALGORITHM, 403 on failure"
+      }
+    ]
+  },
+  {
+    "from": "routers",
+    "to": "security",
+    "label": "Issue access token",
+    "evidence": [
+      {
+        "path": "backend/app/api/routes/login.py",
+        "line": 37,
+        "why": "login_access_token returns security.create_access_token(user.id)"
+      }
+    ]
+  },
+  {
+    "from": "routers",
+    "to": "crud",
+    "label": "authenticate, user writes",
+    "evidence": [
+      {
+        "path": "backend/app/api/routes/login.py",
+        "line": 30,
+        "why": "login calls crud.authenticate; users route calls crud.create_user"
+      },
+      {
+        "path": "backend/app/api/routes/users.py",
+        "line": 68,
+        "why": "login calls crud.authenticate; users route calls crud.create_user"
+      }
+    ]
+  },
+  {
+    "from": "crud",
+    "to": "security",
+    "label": "Hash / verify password",
+    "evidence": [
+      {
+        "path": "backend/app/crud.py",
+        "line": 6,
+        "why": "crud imports get_password_hash/verify_password and verifies hashes"
+      },
+      {
+        "path": "backend/app/crud.py",
+        "line": 52,
+        "why": "crud imports get_password_hash/verify_password and verifies hashes"
+      }
+    ]
+  },
+  {
+    "from": "deps",
+    "to": "engine",
+    "label": "Session per request",
+    "evidence": [
+      {
+        "path": "backend/app/api/deps.py",
+        "line": 21,
+        "why": "get_db yields a Session bound to the shared engine"
+      }
+    ]
+  },
+  {
+    "from": "routers",
+    "to": "engine",
+    "label": "Item queries",
+    "evidence": [
+      {
+        "path": "backend/app/api/routes/items.py",
+        "line": 21,
+        "why": "items routes query and commit Item rows through the injected session"
+      },
+      {
+        "path": "backend/app/api/routes/items.py",
+        "line": 68,
+        "why": "items routes query and commit Item rows through the injected session"
+      }
+    ]
+  },
+  {
+    "from": "crud",
+    "to": "engine",
+    "label": "add / commit",
+    "evidence": [
+      {
+        "path": "backend/app/crud.py",
+        "line": 14,
+        "why": "create_user adds, commits and refreshes through the session"
+      }
+    ]
+  },
+  {
+    "from": "engine",
+    "to": "postgres",
+    "label": "psycopg SQL",
+    "evidence": [
+      {
+        "path": "backend/app/core/db.py",
+        "line": 7,
+        "why": "create_engine uses DATABASE_URL rewritten to postgresql+psycopg"
+      },
+      {
+        "path": "backend/app/core/config.py",
+        "line": 33,
+        "why": "create_engine uses DATABASE_URL rewritten to postgresql+psycopg"
+      }
+    ]
+  },
+  {
+    "from": "routers",
+    "to": "email",
+    "label": "Reset / welcome mail",
+    "evidence": [
+      {
+        "path": "backend/app/api/routes/login.py",
+        "line": 62,
+        "why": "password recovery and admin user creation build and send emails"
+      },
+      {
+        "path": "backend/app/api/routes/users.py",
+        "line": 69,
+        "why": "password recovery and admin user creation build and send emails"
+      }
+    ]
+  },
+  {
+    "from": "email",
+    "to": "smtp",
+    "label": "Send message",
+    "evidence": [
+      {
+        "path": "backend/app/utils.py",
+        "line": 40,
+        "why": "send_email asserts emails_enabled and sends via SMTP options"
+      },
+      {
+        "path": "backend/app/utils.py",
+        "line": 56,
+        "why": "send_email asserts emails_enabled and sends via SMTP options"
+      }
+    ]
+  },
+  {
+    "from": "prestart",
+    "to": "postgres",
+    "label": "alembic upgrade head",
+    "evidence": [
+      {
+        "path": "backend/scripts/prestart.sh",
+        "line": 7,
+        "why": "prestart runs alembic upgrade head; env.py connects to DATABASE_URL"
+      },
+      {
+        "path": "backend/app/alembic/env.py",
+        "line": 65,
+        "why": "prestart runs alembic upgrade head; env.py connects to DATABASE_URL"
+      }
+    ]
+  },
+  {
+    "from": "prestart",
+    "to": "crud",
+    "label": "Seed superuser",
+    "evidence": [
+      {
+        "path": "backend/app/core/db.py",
+        "line": 24,
+        "why": "initial_data -> init_db creates FIRST_SUPERUSER via crud.create_user"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "sentry",
+    "label": "Traces",
+    "evidence": [
+      {
+        "path": "backend/app/main.py",
+        "line": 18,
+        "why": "sentry_sdk.init when SENTRY_DSN is set and not in development"
+      }
+    ]
+  }
+]

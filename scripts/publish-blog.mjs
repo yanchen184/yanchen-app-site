@@ -4413,30 +4413,36 @@ const posts = [
   },
   {
     slug: 'archify-claude-skill-architecture-diagram',
-    title: 'Archify 是什麼？Claude Skill 讀程式碼畫互動架構圖，實測每個方塊都對回原始碼行號',
+    title:
+      'AI 畫的架構圖對得上程式碼嗎？3 個專案、58 條連線逐條核對',
     metaDescription:
-      'Archify 是讓 Claude Code 讀程式碼、自動畫互動架構圖的開源 skill。我拿自己的 LINE 服務實測：14 元件 4 分鐘出圖，四道檢查擋錯，附安裝與私有 repo 去敏做法。',
+      '我們用 Archify 讓 AI 讀 3 個開源專案畫架構圖，再逐條核對：58 條連線、80 個行號全部屬實，但檔案引用關係只畫出 42%。故意塞 10 種錯誤，內建檢查抓到 5 種，加上我們的腳本是 9 種；附三張可點的圖和檢查腳本。',
     excerpt:
-      'Archify 是 tt-a1i 開源的 agent skill（Apache-2.0、約 9 萬星）：AI 讀程式碼寫成 JSON，它驗過後輸出可點擊、可匯出 PNG／SVG／WebM 的單檔架構圖。我拿 14 個元件的 line-talk 實測，4 分鐘出圖、每個方塊都對回 commit 與行號——但它是快照，私有 repo 公開前要另外去敏。',
+      '我們用 Archify 讓 AI 讀 3 個開源專案畫架構圖，再逐條核對：58 條連線、80 個行號全部屬實，但檔案引用關係只畫出 42%。故意塞 10 種錯誤，內建檢查抓到 5 種，加上我們的腳本是 9 種；附三張可點的圖和檢查腳本。',
+    updateDate: '2026-12-24',
     category: 'AI 工具',
-    tags: ['Archify', 'Claude Code', 'Claude Skill', '系統架構圖', 'AI 工具', '架構圖'],
+    tags: ['Archify', '架構圖', 'Claude Code', 'Agent Skill', '系統分析', '程式碼理解', '軟體架構'],
     publishDate: '2026-10-27',
     faqItems: [
       {
-        q: 'Archify 要付費嗎？',
-        a: '不用。Archify 是 GitHub 上 tt-a1i/archify 的開源專案，Apache-2.0 授權。README 另外寫明第三方線上服務與付費方案由各自業者經營，不代表 Archify。',
+        q: 'AI 畫的架構圖準確嗎？',
+        a: '我們核對 3 個開源專案的 58 條連線，全部都有對應的程式碼。但它會漏畫，同一批檔案之間的 62 條引用只畫出 26 條，所以圖上沒有線不代表沒有關係。',
       },
       {
-        q: 'Archify 畫出來的圖會不會是 AI 亂畫的？',
-        a: '元件之間怎麼分、連線怎麼接，還是寫 spec 的 agent 決定。但只要元件附上原始碼行號，spec 就必須釘住 repo 與 40 碼 commit，finalize 會拿 --repo-root 那份 repo 實際比對，對不上就失敗；排版放錯邊界也會被擋下。',
+        q: 'Archify 畫一張圖要多久、多少錢？',
+        a: '我們用 Claude Opus 5.5 畫三個專案，每張 176 到 203 秒，花費 0.86 到 1.08 美元。',
       },
       {
-        q: '沒有程式碼也能用 Archify 嗎？',
-        a: '可以。README 寫不需要 repository，也能直接用文字描述讓它畫，例如一個請求經過 API、Redis、PostgreSQL 的流程。只是這樣就沒有原始碼行號可以核對。',
+        q: '通過 Archify 的檢查，圖就是對的嗎？',
+        a: '不一定。它會檢查檔案、行號和 commit 存不存在，但不檢查內容。我們把箭頭畫反、把兩個方塊的來源對調，它都放行。',
       },
       {
-        q: 'Archify 跟 CodeGraph、Graphify 差在哪？',
-        a: 'CodeGraph 和 Graphify 把整個專案自動建成知識圖，主要給 AI 查程式碼、省 token。Archify 產的是給人看的架構圖，由 agent 做語意分層，再經過版面與來源檢查。',
+        q: 'browser-check 失敗怎麼辦？',
+        a: '我們遇到 viewer/browser-check-runtime，原因是終端機用系統管理員身分執行，Chrome 自動降權重啟後連線中斷。改用一般身分的終端機執行。',
+      },
+      {
+        q: '私有專案可以用嗎？',
+        a: '可以在本機執行，但產出的 HTML 會寫進 repo 網址、commit 和檔案路徑，給外人看之前要先檢查。',
       },
     ],
     featured: false,

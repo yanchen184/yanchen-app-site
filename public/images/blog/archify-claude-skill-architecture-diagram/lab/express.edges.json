@@ -1,0 +1,317 @@
+[
+  {
+    "from": "entry",
+    "to": "factory",
+    "label": "require(\"./lib/express\")",
+    "evidence": [
+      {
+        "path": "index.js",
+        "line": 11,
+        "why": "module.exports = require(\"./lib/express\") exposes createApplication"
+      }
+    ]
+  },
+  {
+    "from": "factory",
+    "to": "app",
+    "label": "mixin proto, init()",
+    "evidence": [
+      {
+        "path": "lib/express.js",
+        "line": 42,
+        "why": "mixin(app, proto, false) copies the application prototype"
+      },
+      {
+        "path": "lib/express.js",
+        "line": 54,
+        "why": "app.init() initialises settings and router getter"
+      }
+    ]
+  },
+  {
+    "from": "factory",
+    "to": "middleware",
+    "label": "Re-export json, static",
+    "evidence": [
+      {
+        "path": "lib/express.js",
+        "line": 77,
+        "why": "exports.json/raw/static/text/urlencoded point at body-parser and serve-static"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "server",
+    "label": "listen(): createServer",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 599,
+        "why": "http.createServer(this) registers the app as request listener"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 605,
+        "why": "server.listen.apply(server, args)"
+      }
+    ]
+  },
+  {
+    "from": "server",
+    "to": "app",
+    "label": "Request (req, res)",
+    "evidence": [
+      {
+        "path": "lib/express.js",
+        "line": 37,
+        "why": "app function calls app.handle(req, res, next)"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 599,
+        "why": "server callback is the app function"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "router",
+    "label": "router.handle(req, res, done)",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 177,
+        "why": "this.router.handle(req, res, done)"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 217,
+        "why": "app.use registers middleware via router.use"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "final",
+    "label": "Default done",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 154,
+        "why": "done = callback || finalhandler(req, res, {...})"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "request",
+    "label": "setPrototypeOf(req)",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 169,
+        "why": "Object.setPrototypeOf(req, this.request)"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "response",
+    "label": "setPrototypeOf(res)",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 170,
+        "why": "Object.setPrototypeOf(res, this.response)"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "settings",
+    "label": "set() / get()",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 360,
+        "why": "this.settings[setting] = val"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 354,
+        "why": "app.get(setting) reads this.settings"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "utils",
+    "label": "Compile setting fns",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 365,
+        "why": "compileETag(val)"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 368,
+        "why": "compileQueryParser(val)"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 371,
+        "why": "compileTrust(val)"
+      }
+    ]
+  },
+  {
+    "from": "request",
+    "to": "settings",
+    "label": "Read parser / trust fns",
+    "evidence": [
+      {
+        "path": "lib/request.js",
+        "line": 231,
+        "why": "this.app.get('query parser fn')"
+      },
+      {
+        "path": "lib/request.js",
+        "line": 341,
+        "why": "this.app.get('trust proxy fn')"
+      }
+    ]
+  },
+  {
+    "from": "response",
+    "to": "settings",
+    "label": "Read etag fn",
+    "evidence": [
+      {
+        "path": "lib/response.js",
+        "line": 162,
+        "why": "app.get('etag fn')"
+      }
+    ]
+  },
+  {
+    "from": "response",
+    "to": "utils",
+    "label": "setCharset()",
+    "evidence": [
+      {
+        "path": "lib/response.js",
+        "line": 141,
+        "why": "setCharset(type, 'utf-8')"
+      }
+    ]
+  },
+  {
+    "from": "response",
+    "to": "request",
+    "label": "req.fresh → 304",
+    "evidence": [
+      {
+        "path": "lib/response.js",
+        "line": 196,
+        "why": "if (req.fresh) this.status(304)"
+      },
+      {
+        "path": "lib/request.js",
+        "line": 469,
+        "why": "fresh getter compares ETag / Last-Modified"
+      }
+    ]
+  },
+  {
+    "from": "response",
+    "to": "send",
+    "label": "sendFile: send(req, path)",
+    "evidence": [
+      {
+        "path": "lib/response.js",
+        "line": 405,
+        "why": "var file = send(req, pathname, opts)"
+      },
+      {
+        "path": "lib/response.js",
+        "line": 408,
+        "why": "sendfile(res, file, ...) pipes and routes errors"
+      }
+    ]
+  },
+  {
+    "from": "response",
+    "to": "app",
+    "label": "res.render → app.render",
+    "evidence": [
+      {
+        "path": "lib/response.js",
+        "line": 920,
+        "why": "app.render(view, opts, done)"
+      },
+      {
+        "path": "lib/response.js",
+        "line": 914,
+        "why": "default done: req.next(err) or self.send(str)"
+      }
+    ]
+  },
+  {
+    "from": "app",
+    "to": "view",
+    "label": "new View(), cache",
+    "evidence": [
+      {
+        "path": "lib/application.js",
+        "line": 552,
+        "why": "new View(name, {defaultEngine, root, engines})"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 558,
+        "why": "lookup failure error"
+      },
+      {
+        "path": "lib/application.js",
+        "line": 627,
+        "why": "tryRender calls view.render"
+      }
+    ]
+  },
+  {
+    "from": "view",
+    "to": "engine",
+    "label": "Load and call engine",
+    "evidence": [
+      {
+        "path": "lib/view.js",
+        "line": 81,
+        "why": "require(mod).__express"
+      },
+      {
+        "path": "lib/view.js",
+        "line": 139,
+        "why": "this.engine(this.path, options, onRender)"
+      }
+    ]
+  },
+  {
+    "from": "view",
+    "to": "fs",
+    "label": "statSync lookup",
+    "evidence": [
+      {
+        "path": "lib/view.js",
+        "line": 201,
+        "why": "fs.statSync(path)"
+      },
+      {
+        "path": "lib/view.js",
+        "line": 174,
+        "why": "tryStat for <path>.<ext>"
+      }
+    ]
+  }
+]

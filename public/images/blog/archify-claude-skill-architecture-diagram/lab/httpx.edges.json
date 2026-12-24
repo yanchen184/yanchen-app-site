@@ -1,0 +1,243 @@
+[
+  {
+    "from": "cli",
+    "to": "client",
+    "label": "client.stream()",
+    "evidence": [
+      {
+        "path": "httpx/_main.py",
+        "line": 479,
+        "why": "CLI main() opens a Client and calls client.stream()"
+      }
+    ]
+  },
+  {
+    "from": "api",
+    "to": "client",
+    "label": "client.request()",
+    "evidence": [
+      {
+        "path": "httpx/_api.py",
+        "line": 102,
+        "why": "httpx.request() opens a Client and returns client.request()"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "models",
+    "label": "build_request()",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 368,
+        "why": "build_request() constructs the Request model"
+      }
+    ]
+  },
+  {
+    "from": "models",
+    "to": "content",
+    "label": "encode_request()",
+    "evidence": [
+      {
+        "path": "httpx/_models.py",
+        "line": 406,
+        "why": "Request.__init__ calls encode_request() for the body stream"
+      }
+    ]
+  },
+  {
+    "from": "models",
+    "to": "urls",
+    "label": "URL(url, params)",
+    "evidence": [
+      {
+        "path": "httpx/_models.py",
+        "line": 399,
+        "why": "Request wraps url in URL(), which parses via urlparse()"
+      },
+      {
+        "path": "httpx/_urls.py",
+        "line": 117,
+        "why": "Request wraps url in URL(), which parses via urlparse()"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "auth",
+    "label": "sync_auth_flow()",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 937,
+        "why": "_send_handling_auth drives auth.sync_auth_flow()"
+      }
+    ]
+  },
+  {
+    "from": "auth",
+    "to": "client",
+    "label": "Yield next request",
+    "evidence": [
+      {
+        "path": "httpx/_auth.py",
+        "line": 76,
+        "why": "auth flow yields the (next) request back to the client loop"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "transport",
+    "label": "handle_request()",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 1005,
+        "why": "_send_single_request picks a transport and calls handle_request()"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "inproc",
+    "label": "Mounted transport",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 760,
+        "why": "_transport_for_url returns a mounted transport or the transport= argument"
+      },
+      {
+        "path": "httpx/_client.py",
+        "line": 728,
+        "why": "_transport_for_url returns a mounted transport or the transport= argument"
+      }
+    ]
+  },
+  {
+    "from": "transport",
+    "to": "httpcore",
+    "label": "pool.handle_request()",
+    "evidence": [
+      {
+        "path": "httpx/_transports/default.py",
+        "line": 236,
+        "why": "HTTPTransport.handle_request forwards to the httpcore pool"
+      }
+    ]
+  },
+  {
+    "from": "transport",
+    "to": "config",
+    "label": "create_ssl_context()",
+    "evidence": [
+      {
+        "path": "httpx/_transports/default.py",
+        "line": 153,
+        "why": "HTTPTransport builds its SSL context via create_ssl_context()"
+      }
+    ]
+  },
+  {
+    "from": "transport",
+    "to": "errors",
+    "label": "Map httpcore errors",
+    "evidence": [
+      {
+        "path": "httpx/_transports/default.py",
+        "line": 96,
+        "why": "map_httpcore_exceptions re-raises httpcore errors as httpx exceptions"
+      }
+    ]
+  },
+  {
+    "from": "transport",
+    "to": "models",
+    "label": "Response(stream)",
+    "evidence": [
+      {
+        "path": "httpx/_transports/default.py",
+        "line": 254,
+        "why": "Transport wraps the httpcore result in an httpx Response"
+      }
+    ]
+  },
+  {
+    "from": "inproc",
+    "to": "app",
+    "label": "Call app / handler",
+    "evidence": [
+      {
+        "path": "httpx/_transports/asgi.py",
+        "line": 170,
+        "why": "ASGI/WSGI/Mock transports invoke the app or handler directly"
+      },
+      {
+        "path": "httpx/_transports/wsgi.py",
+        "line": 134,
+        "why": "ASGI/WSGI/Mock transports invoke the app or handler directly"
+      },
+      {
+        "path": "httpx/_transports/mock.py",
+        "line": 24,
+        "why": "ASGI/WSGI/Mock transports invoke the app or handler directly"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "cookies",
+    "label": "extract_cookies()",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 1022,
+        "why": "Client stores Set-Cookie values via Cookies.extract_cookies()"
+      },
+      {
+        "path": "httpx/_models.py",
+        "line": 1101,
+        "why": "Client stores Set-Cookie values via Cookies.extract_cookies()"
+      }
+    ]
+  },
+  {
+    "from": "models",
+    "to": "cookies",
+    "label": "Cookie header",
+    "evidence": [
+      {
+        "path": "httpx/_models.py",
+        "line": 403,
+        "why": "Request sets the Cookie header from Cookies.set_cookie_header()"
+      }
+    ]
+  },
+  {
+    "from": "models",
+    "to": "decoders",
+    "label": "Decode body",
+    "evidence": [
+      {
+        "path": "httpx/_models.py",
+        "line": 884,
+        "why": "Response.iter_bytes decodes via the content decoder"
+      }
+    ]
+  },
+  {
+    "from": "client",
+    "to": "errors",
+    "label": "TooManyRedirects",
+    "evidence": [
+      {
+        "path": "httpx/_client.py",
+        "line": 971,
+        "why": "Redirect loop raises TooManyRedirects past max_redirects"
+      }
+    ]
+  }
+]
