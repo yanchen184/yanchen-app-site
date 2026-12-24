@@ -49,7 +49,7 @@ def one(model, setup, task, rep):
                 if c["type"] == "tool_use": tools.append(c["name"])
                 if c["type"] == "text": text = c["text"]
         if e.get("type") == "result": res = e
-    row = dict(model=model, setup=setup, task=task, rep=rep, ok=check(d), timeout=late, wall=round(time.time()-t, 1), tools=tools, turns=res.get("num_turns"), first_input=first,
+    row = dict(started=time.strftime("%Y-%m-%dT%H:%M:%S%z", time.localtime(t)), model=model, setup=setup, task=task, rep=rep, ok=check(d), timeout=late, wall=round(time.time()-t, 1), tools=tools, turns=res.get("num_turns"), first_input=first,
         input_total=(res.get("usage") or {}).get("input_tokens"), output=(res.get("usage") or {}).get("output_tokens"), error=res.get("is_error"), last_text=text[:400].replace(str(d), "<dir>"))
     shutil.rmtree(d, ignore_errors=True); shutil.rmtree(cfg, ignore_errors=True); return row
 def ensure(model):
