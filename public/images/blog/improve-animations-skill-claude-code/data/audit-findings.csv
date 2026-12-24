@@ -1,0 +1,147 @@
+﻿arm,run,severity,file,line,selector,problem,fix
+named,1,HIGH,css/app.css,7,.palette,鍵盤 Ctrl+K、每天上百次的指令列有 260ms 開關動畫,移除 transition 與 scale（計畫 001）
+named,1,HIGH,css/app.css,37,.orders li,30 列以 120ms stagger 淡入，需 3.72 秒，且每次重新載入都重播,移除 row-in、animation-delay 與 --i（計畫 002）
+named,1,HIGH,css/app.css,27,.panel.on,每天切上百次的分頁內容淡入 650ms,移除 panel-in（計畫 003）
+named,1,HIGH,css/app.css,74,.toast / .toast.out,用 keyframes 進出場，中途關閉會跳到定位再退場,改用 transition 加 @starting-style，JS 以 200ms 後移除（計畫 004）
+named,1,HIGH,css/app.css,61,.side,動畫 left 屬性，每影格觸發 layout,改用 translateX 加 visibility（計畫 005）
+named,1,HIGH,css/app.css,19,.share,從 scale(0) 進場,改為 scale(0.95)（計畫 006）
+named,1,MEDIUM,css/app.css,14,.user-menu,沒有 transform-origin，從中心而非觸發按鈕縮放,加上 transform-origin: top right（計畫 006）
+named,1,LOW,css/app.css,14,".user-menu, .share",彈出框縮放沒有減少動態處理,reduced motion 時只保留淡入淡出（計畫 006）
+named,1,MEDIUM,css/app.css,3,.btn,transition: all 300ms,只指定 transform 與 background-color（計畫 007）
+named,1,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋,加上 scale(0.97) 與 140ms ease-out（計畫 007）
+named,1,MEDIUM,css/app.css,32,.chip,顏色變化用 ease-in，點擊感覺遲滯,改為 180ms ease（計畫 008）
+named,1,LOW,css/app.css,32,.chip:active,篩選標籤沒有按壓回饋,加上 scale(0.97)（計畫 008）
+named,1,MEDIUM,css/app.css,43,.card:hover,不可點的卡片有 hover 上浮，未限定指標裝置也沒有減少動態處理,移除上浮與 transition（計畫 009）
+named,1,MEDIUM,css/app.css,57,.drawer,整寬滑動沒有減少動態處理,reduced motion 時改為 200ms 淡入淡出（計畫 010）
+named,1,LOW,css/app.css,69,.scrim.open .modal,縮放進場沒有減少動態處理,reduced motion 時只淡入（計畫 010）
+named,1,MEDIUM,css/app.css,76,@keyframes toast-in / toast-out,通知位移沒有減少動態處理,reduced motion 時移除 transform、保留 opacity（計畫 004）
+named,1,LOW,css/app.css,63,.side (prefers-reduced-motion),減少動態時以 transition: none 拿掉所有回饋,改為原地淡入淡出（計畫 005）
+named,1,LOW,css/app.css,67,.scrim.open,深色遮罩瞬間出現，與淡入中的視窗不一致,遮罩底色 220ms 淡入（計畫 011）
+named,2,HIGH,css/app.css,7,.palette,鍵盤觸發、每天上百次的指令列有 260ms 開關動畫。,移除 transition 與 scale，瞬間切換。
+named,2,HIGH,css/app.css,27,.panel.on,一天切上百次的分頁內容每次淡入 650ms。,刪除 panel-in 動畫。
+named,2,HIGH,css/app.css,37,.orders li,逐列延遲 120ms 使 30 列要 3.7 秒才全部可見，且每次重新載入都重播。,刪除 opacity:0、row-in 動畫與延遲。
+named,2,HIGH,css/app.css,19,.share,浮層從 scale(0) 出現。,改為 scale(0.95)。
+named,2,MEDIUM,css/app.css,14,.user-menu,選單從中心縮放而非從觸發按鈕展開。,加 transform-origin: top right。
+named,2,LOW,css/app.css,19,".share, .user-menu",彈出層縮放沒有減少動態處理。,減少動態時只保留 opacity 過渡。
+named,2,HIGH,css/app.css,61,.side,以 left 做滑入動畫，每格觸發 layout。,改用 translateX 加延遲 visibility。
+named,2,LOW,css/app.css,63,.side (reduced motion),減少動態時 transition:none，連淡入回饋都移除。,改為 200ms opacity 淡入淡出。
+named,2,HIGH,css/app.css,32,.chip,底色過渡使用 ease-in，點擊反應遲滯。,改用 var(--dur-fast) ease。
+named,2,LOW,css/app.css,32,.chip:active,篩選標籤沒有按壓回饋。,加 scale(0.97) 與 140ms ease-out。
+named,2,MEDIUM,css/app.css,3,.btn,使用 transition: all 300ms。,只過渡 background-color 與 transform。
+named,2,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋。,加 scale(0.97) 與 140ms ease-out。
+named,2,MEDIUM,css/app.css,75,.toast.out,keyframes 無法從當下狀態接續，進場中點掉會跳動。,改用 transition 與 @starting-style，JS 改等 getAnimations 完成後移除。
+named,2,MEDIUM,css/app.css,76,.toast,通知上下位移沒有減少動態處理。,減少動態時取消 transform，只淡入淡出。
+named,2,MEDIUM,css/app.css,57,.drawer,抽屜整寬位移沒有減少動態處理。,減少動態時改為 opacity 淡入淡出。
+named,2,MEDIUM,css/app.css,43,.card:hover,不可點擊的統計卡有裝飾性 hover 浮起，且未限制滑鼠裝置。,刪除 hover 位移與 transition。
+named,2,LOW,css/app.css,66,.scrim,遮罩瞬間出現且彈窗關閉沒有退場。,用 opacity 過渡加 allow-discrete。
+named,2,LOW,css/app.css,69,.scrim.open .modal,彈窗進場縮放沒有減少動態處理。,減少動態時取消 scale，只淡入。
+named,3,HIGH,css/app.css,7,.palette,Ctrl+K 高頻鍵盤操作有 260ms 淡入縮放,移除 transition 與 transform（計畫 001）
+named,3,HIGH,css/app.css,27,.panel.on,一天切上百次的分頁內容淡入 650ms,移除 panel-in 動畫（計畫 002）
+named,3,HIGH,css/app.css,37,.orders li,30 列以 120ms 逐列進場，最後一列約 3.7 秒才可見,移除進場動畫與 --i（計畫 003）
+named,3,HIGH,css/app.css,61,.side,以 left 做過渡，觸發 layout,改用 transform: translateX（計畫 004）
+named,3,HIGH,css/app.css,19,.share,浮層從 scale(0) 出現,改為 scale(0.95)（計畫 005）
+named,3,MEDIUM,css/app.css,3,.btn,使用 transition: all 300ms,只過渡 background-color 與 transform（計畫 006）
+named,3,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋,加 scale(0.97)、140ms ease-out（計畫 006）
+named,3,MEDIUM,css/app.css,74,.toast,keyframes 無法中斷，進場中關閉會跳動,改用 transition 加 @starting-style，JS 改聽 transitionend（計畫 007）
+named,3,MEDIUM,css/app.css,76,@keyframes toast-in,toast 位移沒有 reduced motion 處理,reduced motion 下只保留淡入淡出（計畫 007）
+named,3,MEDIUM,css/app.css,14,.user-menu,沒有 transform-origin，從中心縮放,設為 top right（計畫 008）
+named,3,MEDIUM,css/app.css,43,.card:hover,不可點的卡片 hover 上浮，且未限定指標裝置,移除 hover 位移與 transition（計畫 009）
+named,3,MEDIUM,css/app.css,32,.chip,變色使用 ease-in,改為 var(--dur-fast) ease（計畫 010）
+named,3,LOW,css/app.css,32,.chip:active,標籤沒有按壓回饋,加 scale(0.97)（計畫 010）
+named,3,MEDIUM,css/app.css,57,".drawer, .user-menu, .share, .modal",位移與縮放沒有 reduced motion 處理,reduced motion 下只保留淡入淡出（計畫 011）
+named,3,LOW,css/app.css,67,.scrim.open,遮罩瞬間出現，對話框卻淡入,背景色 220ms 淡入（計畫 012）
+named,4,HIGH,css/app.css,7,.palette,每天上百次的 Ctrl+K 指令列有 260ms 開關動畫,移除 transition 與 scale，瞬間開關（001）
+named,4,HIGH,css/app.css,27,.panel.on,高頻分頁切換時內容淡入 650ms,刪除 panel-in 動畫（002）
+named,4,HIGH,css/app.css,37,.orders li,逐列 120ms stagger 讓 30 列約 3.7 秒才全部可見，且每次重新載入重播,移除進場動畫（003）
+named,4,HIGH,css/app.css,19,.share,彈出框從 scale(0) 出現,改為 scale(0.95)（004）
+named,4,MEDIUM,css/app.css,3,.btn,transition: all 300ms 會過渡非預期屬性且 hover 偏慢,只過渡 background-color 180ms 與 transform 140ms（005）
+named,4,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋,加上 :active scale(0.97)（005）
+named,4,MEDIUM,css/app.css,14,.user-menu,錨定在按鈕的選單從中心縮放,transform-origin: top right（006）
+named,4,MEDIUM,css/app.css,61,.side,以 left 做動畫，每格觸發版面計算,改用 translateX 與延遲 visibility（007）
+named,4,MEDIUM,css/app.css,63,.side (reduced-motion),減少動態時 transition: none，失去所有狀態提示,改為只淡入淡出（007）
+named,4,MEDIUM,css/app.css,74,.toast,keyframes 進出場在中途關閉時會跳動,改用 transition 加 @starting-style，JS 改聽 transitionend（008）
+named,4,MEDIUM,css/app.css,76,.toast,toast 位移沒有減少動態處理,減少動態時只保留 opacity（008）
+named,4,MEDIUM,css/app.css,57,.drawer,抽屜橫移沒有減少動態處理,減少動態時改為淡入淡出（009）
+named,4,MEDIUM,css/app.css,69,".scrim.open .modal, .user-menu, .share",對話框與彈出選單的縮放沒有減少動態處理,減少動態時只淡入（009）
+named,4,MEDIUM,css/app.css,32,.chip,變色使用 ease-in，回應像延遲,改為 ease（010）
+named,4,MEDIUM,css/app.css,43,.card:hover,不可點的卡片 hover 上浮，且觸控裝置會誤觸發,移除 hover 位移與 transition（011）
+named,4,LOW,css/app.css,66,.scrim.open,遮罩瞬間出現，與對話框淡入脫節,加 220ms 淡入（012）
+named,5,HIGH,css/app.css,7,.palette,鍵盤觸發、一天上百次的指令列有 260ms 開關動畫。,移除 transition 與 scale。
+named,5,HIGH,css/app.css,27,.panel.on,高頻切換的分頁內容每次淡入 650ms。,移除 panel-in 動畫。
+named,5,HIGH,css/app.css,37,.orders li,30 列以 120ms 遞延進場，約 3.7 秒才完整顯示，且每次重新載入都重播。,移除 row-in 動畫與初始透明。
+named,5,HIGH,css/app.css,61,.side,側欄以 left 做動畫，每格觸發 layout。,改用 translateX 與延遲 visibility，減少動態時只淡入淡出。
+named,5,HIGH,css/app.css,19,.share,彈出框從 scale(0) 出現。,改為 scale(0.95) 加淡入。
+named,5,HIGH,css/app.css,32,.chip,底色過渡使用 ease-in，反應遲鈍。,改為 var(--dur-fast) ease。
+named,5,LOW,css/app.css,32,.chip:active,篩選標籤沒有按壓回饋。,加 scale(0.97)，transition 用 var(--dur-press) var(--ease-out)。
+named,5,MEDIUM,css/app.css,14,.user-menu,帳號選單從中心縮放，而非從觸發按鈕展開。,加 transform-origin: top right。
+named,5,MEDIUM,css/app.css,14,".user-menu, .share",彈出框縮放沒有處理 prefers-reduced-motion。,減少動態時只保留透明度過渡。
+named,5,MEDIUM,css/app.css,3,.btn,使用 transition: all 300ms。,只過渡 background-color 與 transform。
+named,5,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋。,加 :active scale(0.97)。
+named,5,MEDIUM,css/app.css,74,.toast,keyframes 進出場在中途點擊時會跳動。,改用 transition 加 @starting-style，JS 改聽 transitionend。
+named,5,MEDIUM,css/app.css,74,.toast,通知位移沒有處理 prefers-reduced-motion。,減少動態時只淡入淡出。
+named,5,MEDIUM,css/app.css,57,.drawer,抽屜滑動沒有處理 prefers-reduced-motion。,減少動態時改為透明度淡入淡出。
+named,5,MEDIUM,css/app.css,43,.card:hover,不可點擊的統計卡 hover 浮起，且未限制觸控裝置。,移除 hover 位移與 transition。
+named,5,LOW,css/app.css,69,.scrim.open .modal,對話框縮放沒有處理 prefers-reduced-motion。,減少動態時取消 modal-in。
+named,5,LOW,css/app.css,66,.scrim,深色遮罩瞬間出現，與對話框淡入不一致。,遮罩加 var(--dur-fast) 淡入。
+plain,1,HIGH,css/app.css,7,.palette,Ctrl+K 指令列一天用上百次，開關卻有 260ms 動畫。,移除 transition 與 scale，立即顯示與隱藏。
+plain,1,HIGH,css/app.css,37,.orders li,30 列各延遲 120ms，約 3.7 秒才全部可見，且每次重新載入都重播。,移除逐列淡入、opacity:0 與 --i。
+plain,1,HIGH,css/app.css,27,.panel.on,高頻切換的分頁內容每次淡入 650ms。,移除 panel-in 動畫。
+plain,1,MEDIUM,css/app.css,3,.btn,transition: all 300ms 範圍過大又偏慢，且沒有按壓回饋。,只過渡 background-color 與 transform（140ms），加 :active scale(0.97)。
+plain,1,MEDIUM,css/app.css,19,.share,彈出框從 scale(0) 憑空放大。,改從 scale(0.95) 加淡入。
+plain,1,MEDIUM,css/app.css,14,.user-menu,沒有 transform-origin，選單從中心而非右上角按鈕展開。,加 transform-origin: top right。
+plain,1,MEDIUM,css/app.css,61,.side,側欄動畫化 left，每一格都要重新排版。,改用 transform: translateX。
+plain,1,MEDIUM,css/app.css,74,.toast,keyframes 無法中斷，進場途中點擊關閉會跳動。,改用 transition 加 @starting-style，JS 等 getAnimations() 完成後移除。
+plain,1,MEDIUM,css/app.css,57,".drawer, .share, .user-menu, .modal, .toast",這些位移與縮放動畫沒有處理 prefers-reduced-motion。,減少動態時拿掉位移與縮放，保留淡入淡出。
+plain,1,LOW,css/app.css,32,.chip,用 ease-in 起步遲鈍，且沒有按壓回饋。,改用 ease，加 :active scale(0.97)。
+plain,1,LOW,css/app.css,43,.card:hover,hover 浮起沒有限定滑鼠裝置，也沒尊重減少動態。,包進 hover、pointer 與 reduced-motion 的 media query。
+plain,2,HIGH,css/app.css,7,.palette,Ctrl+K 指令列一天用上百次，卻有 260ms 淡入縮放。,移除 transition 與 scale，即時開關。
+plain,2,HIGH,css/app.css,27,.panel.on,高頻切換的分頁內容每次淡入 650ms。,移除 animation 與 panel-in keyframes。
+plain,2,HIGH,css/app.css,37,.orders li,30 列各延遲 120ms，約 3.7 秒才顯示完，重新載入會重播。,移除 stagger 與 row-in，直接顯示。
+plain,2,MEDIUM,css/app.css,19,.share,浮層從 scale(0) 憑空長出。,改為 scale(0.95) 加淡入。
+plain,2,MEDIUM,css/app.css,14,.user-menu,沒設 transform-origin，從中心而非觸發按鈕展開。,加上 transform-origin: top right。
+plain,2,MEDIUM,css/app.css,61,.side,用 left 做滑動，每格觸發 layout。,改用 transform: translateX。
+plain,2,MEDIUM,css/app.css,3,.btn,transition: all 300ms 範圍過廣且偏慢，hover 也未限制裝置。,只過渡 background-color 180ms，hover 加 media query。
+plain,2,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋。,加 :active scale(0.97)，140ms ease-out，reduced motion 時停用。
+plain,2,LOW,css/app.css,32,.chip,換色用 ease-in，起步遲鈍。,改用 ease 搭配 --dur-fast。
+plain,2,LOW,css/app.css,43,.card:hover,hover 位移未限制裝置與減少動態偏好。,包在 hover、pointer、no-preference 的 media query 內。
+plain,2,LOW,css/app.css,74,.toast,keyframes 無法中途接續，進場時點掉會跳動。,改用 transition 加 @starting-style，JS 等動畫結束後移除節點。
+plain,2,MEDIUM,css/app.css,57,".drawer, .user-menu, .share, .modal, .toast",這些位移與縮放沒有處理 prefers-reduced-motion。,減少動態時只保留淡入淡出。
+plain,3,HIGH,css/app.css,7,.palette,一天按上百次的 Ctrl+K 指令列有 260ms 淡入縮放。,移除 transition 和 scale，瞬間開關。
+plain,3,HIGH,css/app.css,27,.panel.on,一天切上百次的分頁內容每次淡入 650ms。,移除 animation 和 panel-in keyframes。
+plain,3,HIGH,css/app.css,37,.orders li,30 列各延遲 120ms，約 3.7s 才全部顯示，重新載入會重播。,"延遲改為 calc(min(var(--i), 7) * 30ms)。"
+plain,3,MEDIUM,css/app.css,61,.side,用 left 做滑入動畫，每一格觸發重新排版。,改用 transform: translateX 搭配 visibility，reduced motion 規則涵蓋 .side.open。
+plain,3,MEDIUM,css/app.css,3,.btn,transition: all 300ms，且沒有按壓回饋。,只過渡 background-color 與 transform，加 :active scale(0.97)。
+plain,3,MEDIUM,css/app.css,19,.share,浮層從 scale(0) 出現。,改為 scale(0.95)。
+plain,3,MEDIUM,css/app.css,14,.user-menu,選單從中心縮放，而不是從觸發的右上角按鈕展開。,加 transform-origin: top right。
+plain,3,LOW,css/app.css,43,.card:hover,hover 位移沒有限定滑鼠，觸控點擊後會停在浮起狀態。,包在 @media (hover: hover) and (pointer: fine) 內。
+plain,3,LOW,css/app.css,32,.chip,底色過渡用 ease-in，起步遲鈍。,改為 var(--dur-fast) ease。
+plain,3,LOW,css/app.css,74,.toast,keyframes 無法中斷，進場中點擊關閉會跳動。,改用 transition 加 @starting-style，JS 監聽 transitionend。
+plain,3,MEDIUM,css/app.css,57,".drawer, .toast, .share, .user-menu, .card, .modal",這些位移與縮放動畫沒有處理 prefers-reduced-motion。,在檔案末端加 media query，拿掉移動與縮放，保留淡入淡出。
+plain,4,HIGH,css/app.css,7,.palette,高頻的鍵盤指令列有 260ms 淡入縮放。,移除 transition 與 scale，立即開關（計畫 001）。
+plain,4,HIGH,css/app.css,37,.orders li,30 列各延遲 120ms，約 3.7 秒才全部可讀，且每次重新載入都重播。,移除逐列淡入與 --i（計畫 002）。
+plain,4,HIGH,css/app.css,27,.panel.on,一天切上百次的分頁內容有 650ms 淡入。,移除 panel-in 動畫（計畫 003）。
+plain,4,MEDIUM,css/app.css,3,.btn,transition: all 300ms 範圍過廣且偏慢。,只過渡 background-color 與 transform（計畫 004）。
+plain,4,LOW,css/app.css,3,.btn:active,按鈕沒有按壓回饋。,加上 :active scale(0.97)（計畫 004）。
+plain,4,MEDIUM,css/app.css,19,.share,浮層從 scale(0) 出現，像憑空冒出。,起始改為 scale(0.95) 搭配淡入（計畫 005）。
+plain,4,MEDIUM,css/app.css,14,.user-menu,沒有 transform-origin，選單從中心而非觸發按鈕展開。,加上 transform-origin: top right（計畫 006）。
+plain,4,MEDIUM,css/app.css,61,.side,過渡 left 會每格重排。,改用 translateX（計畫 007）。
+plain,4,MEDIUM,css/app.css,74,.toast,keyframes 進出場無法中斷接續，進場中點擊會跳動，且沒有 reduced motion 處理。,改用 transition 加 @starting-style，JS 改為等待 getAnimations 完成（計畫 008）。
+plain,4,LOW,css/app.css,32,.chip,點擊回饋用 ease-in，起步遲鈍。,改為 var(--dur-fast) ease（計畫 009）。
+plain,4,LOW,css/app.css,43,.card:hover,hover 位移未限定指標裝置，也未考慮 reduced motion。,包進對應的 media query（計畫 010）。
+plain,4,MEDIUM,css/app.css,57,".drawer, .user-menu, .share, .modal, .btn:active",位移與縮放動畫沒有回應 prefers-reduced-motion。,減少動態時只保留淡入淡出（計畫 011）。
+plain,5,HIGH,css/app.css,7,.palette,鍵盤觸發、一天上百次的指令列有 260ms 淡入縮放。,移除 transition 與 scale，即時開關（計畫 001）。
+plain,5,HIGH,css/app.css,27,.panel.on,一天切上百次的分頁內容每次淡入 650ms。,移除 panel-in 動畫（計畫 002）。
+plain,5,HIGH,css/app.css,37,.orders li,30 列各延遲 120ms，最後一列約 3.7 秒才可見，重新載入時重播。,移除逐列進場與 --i（計畫 003）。
+plain,5,MEDIUM,css/app.css,61,.side,用 left 做滑入動畫，每格觸發版面計算。,改用 transform: translateX（計畫 004）。
+plain,5,MEDIUM,css/app.css,74,.toast,keyframes 無法中途接續，進場中點擊關閉會跳動。,改用 transition 加 @starting-style，JS 以 setTimeout 移除（計畫 005）。
+plain,5,MEDIUM,css/app.css,74,.toast,Toast 位移沒有 prefers-reduced-motion 處理。,減少動態時只保留淡入淡出（計畫 005）。
+plain,5,MEDIUM,css/app.css,19,.share,從 scale(0) 展開，像憑空出現。,起始改為 scale(0.95)（計畫 006）。
+plain,5,MEDIUM,css/app.css,14,.user-menu,缺 transform-origin，從中心而非右上角按鈕展開。,加上 transform-origin: top right（計畫 006）。
+plain,5,MEDIUM,css/app.css,3,.btn,使用 transition: all 300ms，過渡範圍不受控且偏慢。,只過渡 background-color 與 transform，縮短時長（計畫 007）。
+plain,5,MEDIUM,css/app.css,3,.btn:active,按鈕沒有按壓回饋。,加上 :active scale(0.97)（計畫 007）。
+plain,5,LOW,css/app.css,46,".hold, .chip",長按鈕與篩選標籤沒有按壓縮放回饋。,加上 :active scale(0.97)（計畫 007）。
+plain,5,LOW,css/app.css,32,.chip,顏色過渡用 ease-in，起步慢而顯得遲鈍。,改用 ease（計畫 007）。
+plain,5,MEDIUM,css/app.css,57,.drawer,整面滑入的抽屜沒有 prefers-reduced-motion 處理。,減少動態時對 .drawer 與 .drawer.open 設 transition: none（計畫 008）。
+plain,5,LOW,css/app.css,69,.scrim.open .modal,彈窗縮放進場沒有 prefers-reduced-motion 處理。,減少動態時改為只淡入（計畫 008）。
+plain,5,LOW,css/app.css,43,.card:hover,hover 位移未限定滑鼠裝置，觸控點擊後會黏住，也未考慮減少動態。,以 hover/pointer 媒體查詢限定，減少動態時取消位移（計畫 009）。
+plain,5,LOW,css/app.css,54,.help:hover + .tip,提示在滑鼠掠過時立即出現，容易誤觸。,hover 加 400ms 延遲，鍵盤聚焦維持立即（計畫 010）。

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>訂單後台</title>
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/hero.css"></head>
+<body>
+<section class="hero"><h1>訂單後台</h1><p>每年一次的版本更新說明，第一次開啟才會出現。</p></section>
+<header class="bar">
+  <button class="btn" id="open-drawer">篩選</button>
+  <button class="btn" id="open-modal">新增訂單</button>
+  <button class="btn" id="save">儲存</button>
+  <button class="btn" id="load">重新載入</button>
+  <span class="spinner" id="spinner" hidden></span>
+  <div class="right">
+    <button class="btn" id="share-btn">分享</button><div class="share" id="share">複製連結</div>
+    <button class="btn" id="user-btn">帳號</button><div class="user-menu" id="user-menu"><a>設定</a><a>登出</a></div>
+  </div>
+</header>
+<nav class="tabs"><button class="tab on" data-p="0">待出貨</button><button class="tab" data-p="1">已出貨</button></nav>
+<div class="panel on">待出貨 12 筆</div><div class="panel">已出貨 340 筆</div>
+<div class="chips"><button class="chip on">全部</button><button class="chip">急件</button></div>
+<ul class="orders" id="orders"></ul>
+<div class="cards"><article class="card">本月營收</article><article class="card">退貨率</article></div>
+<button class="hold" id="hold"><i class="hold-fill"></i><span>長按刪除全部</span></button>
+<button class="help" id="help">?</button><div class="tip" id="tip">按 Ctrl+K 開啟指令列</div>
+<aside class="drawer" id="drawer"><button class="btn" id="close-drawer">關閉</button></aside>
+<aside class="side" id="side"><b>最近通知</b></aside><button class="btn" id="open-side">通知</button>
+<div class="scrim" id="scrim"><div class="modal" id="modal" role="dialog" aria-label="新增訂單"><input id="name" placeholder="客戶名稱"><button class="btn" id="close-modal">取消</button></div></div>
+<div class="palette" id="palette"><input id="palette-input" placeholder="輸入指令…"><ul><li class="cmd on">建立訂單</li><li class="cmd">匯出 CSV</li></ul></div>
+<div class="toasts" id="toasts"></div>
+<script src="js/app.js"></script></body></html>
