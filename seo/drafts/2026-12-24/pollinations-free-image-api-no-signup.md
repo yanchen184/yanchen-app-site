@@ -2,7 +2,7 @@
 
 - 來源頁：https://yanchen.app/blog/pollinations-free-image-api-no-signup/
 - 目標頁：/blog/huggingface-flux-schnell-free-image-batch/
-- 狀態：草稿，尚未寫入 Firestore、尚未上線
+- 狀態：2026-12-24 已寫入 Firestore
 - 「改前」取自 2026-12-24 線上 HTML 的文字
 
 這篇已經有連結，但網址帶舊前綴 `/ai-lecturer-bob`，線上是 404。只換網址，錨文字不動。

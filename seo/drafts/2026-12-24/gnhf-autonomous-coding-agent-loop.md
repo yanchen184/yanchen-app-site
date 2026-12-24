@@ -2,7 +2,7 @@
 
 - 來源頁：https://yanchen.app/blog/gnhf-autonomous-coding-agent-loop/
 - 目標頁：/blog/openai-codex-plugin-claude-code/
-- 狀態：草稿，尚未寫入 Firestore、尚未上線
+- 狀態：2026-12-24 已寫入 Firestore
 - 「改前」取自 2026-12-24 線上 HTML 的文字
 
 ## 改動 1：「--agent claude 或 --agent codex」那段的段末加一句

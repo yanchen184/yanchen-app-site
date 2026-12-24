@@ -1536,7 +1536,7 @@
   {
     "date": "2026-12-24",
     "type": "a_indexing",
-    "status": "尚未上線：發布凍結中，連結只有本機草稿，未寫 Firestore、未 push、未部署",
+    "status": "4 篇來源頁於 2026-12-24 17:15–17:16（台北）寫入 Firestore，當日隨本筆 push 部署上線",
     "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 302 個 /blog/ 網址重查，182 已提交並建立索引、59 Google 無法辨識的網址、55 已找到-目前尚未建立索引、6 已檢索-目前尚未建立索引",
     "targets": [
       {
@@ -1620,7 +1620,7 @@
         "topicPage": "沒有生圖類主題頁；首頁觀察期到 12-26 不動，所以這篇沒有首頁或主題頁連結"
       }
     ],
-    "publishMethod": "未發布。第二階段：重新確認來源頁內容後，單 slug 寫 Firestore，再 push",
+    "publishMethod": "scripts/publish-blog.mjs <slug> 一次一篇（原文先從 Firestore 取回再套草稿）；Firestore 寫入後 push 觸發 deploy",
     "skipped": "claude-code-editable-pptx-skill：12-20 才併入 claude-pptx-skill，內容 14 天內改過，不選",
     "reviewDate": "2027-01-07",
     "indexingRequestedDate": null,
