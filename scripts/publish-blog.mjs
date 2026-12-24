@@ -7764,34 +7764,35 @@ const posts = [
   },
   {
     slug: 'watch-video-skill-claude-frames-transcript',
-    title: 'watch-video skill 實測：10 秒把 3 分鐘影片拆成 60 幀加字幕',
+    title: 'AI 真的看得懂影片嗎？107 次作答實測：抽 30 張截圖就滿分，成本少 43%',
     metaDescription:
-      'watch-video skill 實測：用 yt-dlp 下載、ffmpeg 抽幀、字幕或 Whisper 轉逐字稿，讓 Claude 看影片。附安裝步驟、幀數預算表、token 估算與 4 個踩坑。',
+      'Claude 靠截圖加逐字稿看影片。我們用 5 支影片、50 題、107 次作答實測：只有逐字稿答不出畫面題，抽 30 張截圖就跟 60–80 張一樣滿分。附對照組、題庫、腳本與中文影片的本機字幕做法。',
     excerpt:
-      'watch-video 是 Newuxtreme 在 2026-04 用 MIT 授權開源的 Claude skill，包裝 claude-video 的流程，打 /watch-video 就把影片拆成截圖加逐字稿交給 Claude 看。實測 TED 2 分 53 秒的影片 10 秒拆出 60 幀與 64 段字幕；YouTube 被機器人檢查擋下、字幕只抓英文——能用，但來源要挑。',
+      'Claude 不能直接讀影片，要先拆成截圖和逐字稿。我們用 5 支影片、50 題、107 次作答量它看懂多少，抽 30 張截圖就跟 60–80 張一樣滿分，成本少 43%——但別拿知名演講來測，不給素材它也答得出來。',
     category: 'AI 工具',
-    tags: ['watch-video', 'Claude Code', 'Claude Skills', 'yt-dlp', 'ffmpeg', 'Whisper', '影片分析'],
+    tags: ['Claude Code', '影片理解', '截圖', '逐字稿', 'whisper.cpp', '實測', 'skill'],
     publishDate: '2026-12-02',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'watch-video skill 怎麼讓 Claude 看影片？',
-        a: '它不是把影片直接丟給模型，而是用 yt-dlp 下載影片、ffmpeg 依影片長度抽出最多 100 張 512 寬的截圖，再抓字幕或用 Whisper 轉逐字稿，把截圖路徑與帶時間碼的文字整理成報告讓 Claude 逐張讀。',
+        q: 'Claude 可以直接看影片檔嗎？',
+        a: '不行。要先把影片拆成截圖和逐字稿，Claude 再讀圖和文字。watch-video skill 或兩行 ffmpeg 都能做到。',
       },
       {
-        q: '看一支影片大概花多少 token？',
-        a: '截圖預設 512×288，依 Anthropic 圖片公式約 197 tokens 一張。3 分鐘內的影片抽 60 張約 12k tokens，10 分鐘內抽 80 張約 16k tokens，另外加上逐字稿文字。',
+        q: '一支影片要抽幾張截圖？',
+        a: '我們的 68–188 秒影片，30 張就全部答對，跟 60–80 張一樣；20 張開始漏掉一閃而過的畫面，10 張漏更多。快剪影片沒有測。',
       },
       {
-        q: 'YouTube 影片下載失敗怎麼辦？',
-        a: '實測 YouTube 先回 429，再要求機器人驗證，帶瀏覽器 cookies 也沒過。可以先換成 TED 這類來源，或把影片下載到本機後直接把檔案路徑傳給 watch.py。',
+        q: '看一支影片要花多少錢？',
+        a: '以 Sonnet 5.6 回答 10 題計算，30 張截圖約 $0.143，60–80 張約 $0.252，只給逐字稿約 $0.062。這是 Claude Code 回報的 API 等值價格。',
       },
       {
-        q: '沒有字幕的影片可以用嗎？',
-        a: '可以，沒有字幕時會改用 Whisper，需要 Groq 或 OpenAI 的 API key。它會把整支影片的音訊上傳轉寫，再裁成指定的時間範圍；key 無效時報告只會寫沒有設定 key，要看錯誤輸出才知道是 401。',
+        q: '只給逐字稿夠嗎？',
+        a: '只問講了什麼就夠，口說題全對。問畫面上有什麼就完全答不出來，自家影片的畫面題是 0／45。',
       },
       {
-        q: '中文影片的字幕抓得到嗎？',
-        a: '目前抓不到。腳本的字幕語言寫死為 en、en-US、en-GB、en-orig，中文影片會落到 Whisper 轉寫，沒有 key 就只有畫面沒有文字。',
+        q: '中文影片沒有字幕怎麼辦？',
+        a: '用本機 whisper.cpp 產生 VTT 字幕，不需要 API key 也不用上傳。專有名詞可能聽錯，結尾靜音處可能多出假字幕，要先檢查。',
       },
     ],
     featured: false,
