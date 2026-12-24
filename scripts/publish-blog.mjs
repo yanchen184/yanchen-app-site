@@ -3576,6 +3576,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'apple-design', 'Emil Kowalski', '動效設計', 'WWDC'],
     publishDate: '2026-10-20',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: 'dialog 打開後面板為什麼會被往上推？', a: '瀏覽器把焦點移進面板時，會捲動設了 overflow: hidden 的 dialog。改成 overflow: clip 就不能被捲動，我們的 25 份在三個引擎都恢復正常。' },
@@ -3594,6 +3595,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'emil-design-eng', 'Emil Kowalski', '動效設計', 'easing'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: '為什麼 130ms 的動畫看起來比 120ms 快？', a: '因為曲線不同。cubic-bezier(0.23, 1, 0.32, 1) 一開始就走掉大半，46ms 時透明度剩 0.11；內建 ease-out 同一刻還有 0.45。' },
@@ -3612,6 +3614,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animation-vocabulary', 'Emil Kowalski', '動效設計', '動畫術語'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: '「彈一下」的動畫英文叫什麼？', a: 'Pop in：元素從小放大並稍微超過原尺寸再回來。速查頁可以用中文直接搜尋並看示範。' },
@@ -3630,6 +3633,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animate', 'Emil Kowalski', '動效設計', 'CSS 動畫'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: 'Ctrl+K 命令面板該不該有動畫？', a: '不該。它由鍵盤觸發，而且一天會用很多次，150ms 的動畫每次都要等。直接顯示就好。' },
@@ -3648,6 +3652,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animate-expo', 'Emil Kowalski', 'Expo', 'React Native'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: 'Reanimated 開啟減少動態後，淡入為什麼不會播？', a: '動畫預設是 ReduceMotion.System，系統開啟減少動態時會停用，包含透明度動畫。保留的淡入要加上 reduceMotion: ReduceMotion.Never。' },
@@ -3766,6 +3771,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animation-performance', 'Emil Kowalski', '動畫效能', '前端效能'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: '骨架屏動畫怎麼寫才不卡？', a: '數量多時，讓整個列表共用一個 opacity 呼吸動畫。240 份各自用 transform 流光，圖層從 9 增加到 73，閒置只剩 17 FPS。' },
@@ -3878,6 +3884,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'ask-sonner', 'Sonner', 'Emil Kowalski', 'React', 'Toast'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     featured: false,
     faqItems: [
       { q: 'toast.getActiveToasts() 存在嗎？', a: 'sonner 2.0.8 沒有這個方法，使用會出現 TS2339 錯誤。這是舊版 ask-sonner 文件的錯誤，新版已修正。' },
