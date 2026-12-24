@@ -1,0 +1,181 @@
+[
+ {
+  "case": "改 class",
+  "field": "quote",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "改 class",
+  "field": "author",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "改 class",
+  "field": "next",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "＋換標籤",
+  "field": "quote",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "miss",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋換標籤",
+  "field": "author",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋換標籤",
+  "field": "next",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "＋拿掉 itemprop",
+  "field": "quote",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "miss",
+  "p70": "miss",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋拿掉 itemprop",
+  "field": "author",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋拿掉 itemprop",
+  "field": "next",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "＋外層多兩層",
+  "field": "quote",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "miss",
+  "p70": "miss",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋外層多兩層",
+  "field": "author",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "miss",
+  "p80": "miss",
+  "guard": "ok"
+ },
+ {
+  "case": "＋外層多兩層",
+  "field": "next",
+  "present": true,
+  "p40": "ok",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "ok"
+ },
+ {
+  "case": "元素被刪掉",
+  "field": "quote",
+  "present": false,
+  "p40": "WRONG:love",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "alert",
+  "why": ".quote > .text: candidate rejected: 'love'"
+ },
+ {
+  "case": "元素被刪掉",
+  "field": "author",
+  "present": false,
+  "p40": "WRONG:(about)",
+  "p50": "ok",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "alert",
+  "why": "small.author: candidate rejected: '(about)'"
+ },
+ {
+  "case": "元素被刪掉",
+  "field": "next",
+  "present": false,
+  "p40": "WRONG:life",
+  "p50": "WRONG:life",
+  "p60": "ok",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "alert",
+  "why": "li.next > a: candidate rejected: 'life'"
+ },
+ {
+  "case": "只刪第一則",
+  "field": "quote",
+  "present": false,
+  "p40": "WRONG:“The world as we have create",
+  "p50": "WRONG:“The world as we have create",
+  "p60": "WRONG:“The world as we have create",
+  "p70": "ok",
+  "p80": "ok",
+  "guard": "WRONG:“The world as we have create"
+ }
+]

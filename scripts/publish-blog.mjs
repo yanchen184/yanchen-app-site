@@ -1204,42 +1204,34 @@ const posts = [
   {
     slug: 'agent-browser-ai-chrome-automation',
     title:
-      'agent-browser 是什麼？AI agent 專用瀏覽器自動化 CLI 實戰（含 Claude Code 接法）',
+      'AI 專用瀏覽器 CLI 比 Playwright 好用嗎？同 10 個任務跑 90 次對照',
     excerpt:
-      'agent-browser 是 Vercel Labs 出的 AI agent 專用瀏覽器自動化 CLI，用 Chrome 跑、不依賴 Playwright。它最大的差別是「snapshot + refs」——回傳精簡的可訪問性元素清單（每頁約 200-400 tokens），而不是整坨 HTML。我今天把它裝到 Mac、跑通一個登入流程、再裝成 Claude Code skill，全程實測。這篇是覆盤：安裝怎麼裝、登入流程怎麼跑（snapshot→fill→click→截圖 round-trip）、踩了哪些坑（Hacker News 被反爬擋、ref 會過期、nvm 路徑可攜性），以及怎麼用「薄存根 + CLI 動態供給」把它接進 Claude Code 對話直接調用。',
+      '我們讓同一個 AI agent 用三種工具各做 10 個網頁任務、每題 3 輪，共 90 次全部成功。agent-browser 每題輸入 token 比 Playwright MCP 少 59.5%，但時間約是兩倍；附測試站、腳本和 90 筆原始紀錄。',
+    updateDate: '2026-12-24',
     category: 'AI 工具',
-    tags: [
-      'agent-browser',
-      'AI Agent',
-      'Claude Code',
-      'Playwright MCP',
-      '瀏覽器自動化',
-      'Browser Automation',
-      'Vercel Labs',
-      'AI 應用開發',
-    ],
+    tags: ['agent-browser', 'Playwright MCP', 'Playwright CLI', 'AI Agent', 'Claude Code', '瀏覽器自動化', '自動化測試'],
     publishDate: '2026-06-09',
     featured: true,
     faqItems: [
       {
+        q: 'agent-browser 比 Playwright MCP 省多少 token？',
+        a: '我們的 10 個任務各跑 3 輪，agent-browser 每題平均輸入 24,655 tokens，Playwright MCP 是 60,880，少 59.5%。數字含快取讀取，模型是 Claude Opus 5.5，2026-12-24 測試。',
+      },
+      {
+        q: 'agent-browser 比較快嗎？',
+        a: '這次沒有。它每題平均 30.9 秒，Playwright CLI 25.5 秒，Playwright MCP 15.6 秒。任務短、在意等待時間時，Playwright MCP 比較合適。',
+      },
+      {
         q: 'agent-browser 需要先裝 Playwright 嗎？',
-        a: '不用。它透過 CDP（Chrome DevTools Protocol）直接驅動 Chrome，自己用 `agent-browser install` 抓一份 Chrome for Testing，跟 Playwright / Puppeteer 完全無關。',
+        a: '不用。用 npm 安裝 agent-browser 後，執行 agent-browser install 下載 Chrome 就能用。',
       },
       {
-        q: '它會動到我日常用的 Chrome 嗎？',
-        a: '不會。install 抓的是獨立的 Chrome for Testing，裝在 ~/.agent-browser/browsers/，跟你平常用的 Chrome 分開，不互相干擾。',
+        q: '出現 Ref is from a document that is no longer loaded 怎麼辦？',
+        a: '代表頁面已經換了，舊的元素編號失效。重新執行 agent-browser snapshot -i，改用新的編號。',
       },
       {
-        q: '預設看得到瀏覽器視窗嗎？',
-        a: '預設 headless（背景跑、看不到）。要看到視窗加 --headed，例如 agent-browser open --headed <url>。有些會擋自動化的站，用有頭模式也比較不容易被擋。',
-      },
-      {
-        q: 'ref（@e1、@e2）為什麼有時候點不到東西？',
-        a: '最常見是 ref 過期了。ref 每次 snapshot 重新編號、頁面一變（導航 / 表單送出 / 動態 re-render / 開 dialog）就失效，下次 ref 操作前要先重新 snapshot -i 拿新的編號。',
-      },
-      {
-        q: '跟 Playwright MCP 比，真的省很多 token 嗎？',
-        a: '真的。我用 tiktoken 實測過：同一個 GitHub repo 頁，渲染後完整 HTML 是 433,903 token，agent-browser 的 snapshot 只要 35,219（省 91.9%）、snapshot -i 只要 12,778（省 97.1%）。原文作者測的是 ~82%，我這台機器測下來更高，同一個量級。注意這是單頁單樣本，HTML 越肥的頁省越多。',
+        q: '三種工具的成功率有差嗎？',
+        a: '這 10 題沒有差，90 次全部成功。這代表題目對目前的模型不夠難，不能推論到有登入牆或防爬機制的網站。',
       },
     ],
   },
@@ -6733,34 +6725,36 @@ const posts = [
   },
   {
     slug: 'scrapling-python-web-scraping-test',
-    title: 'Scrapling 怎麼用？10 萬星 Python 爬蟲實測：過 Cloudflare、轉 Markdown、MCP 都行，改版追蹤會靜默抓錯',
+    title:
+      '10 萬星爬蟲 Scrapling 真能過 Cloudflare？10 站實測與改版靜默抓錯',
     metaDescription:
-      'Scrapling 0.5.1 實測：Cloudflare 示範頁約 35 秒解開、Wikipedia 轉 Markdown 保留表格、MCP 17 個工具可用；adaptive 改版追蹤在元素被刪時會靜默抓錯，附門檻掃描。',
+      '我們用 Scrapling 0.5.4 抓 10 個公開網頁，一般請求抓到 6 個，隱身瀏覽器 10 個全抓到，Cloudflare 示範頁連測 5 次都通過。改版追蹤的預設值在 16 個案例裡靜默抓錯 4 個，加上我們的驗證函式後剩 1 個；附可重跑的腳本。',
     excerpt:
-      'Scrapling 是 D4Vinci 開源的 Python 爬蟲框架（BSD-3、10 萬星），把 HTTP、隱身瀏覽器、解析、Spider、MCP 收進同一個套件。我實測 0.5.1：過 Cloudflare、轉 Markdown、MCP 都成立，但「改版不會壞」在元素被刪掉時會悄悄抓回一個像的——下一頁按鈕不見，它改抓標籤連結，沒有任何錯誤。',
+      '我們用 Scrapling 0.5.4 抓 10 個公開網頁，一般請求抓到 6 個，隱身瀏覽器 10 個全抓到，Cloudflare 示範頁連測 5 次都通過。改版追蹤的預設值在 16 個案例裡靜默抓錯 4 個，加上我們的驗證函式後剩 1 個；附可重跑的腳本。',
+    updateDate: '2026-12-24',
     category: 'AI 工具',
-    tags: ['Scrapling', 'Python 爬蟲', 'Web Scraping', 'Cloudflare', 'MCP', 'RAG', 'Markdown', 'Claude Code'],
+    tags: ['Scrapling', 'Python 爬蟲', 'Web Scraping', 'Cloudflare', '資料蒐集', 'MCP', 'Claude Code'],
     publishDate: '2026-11-15',
     faqItems: [
       {
-        q: 'Scrapling 跟 Scrapy 差在哪？',
-        a: 'Scrapy 專注在排程與大量爬取。Scrapling 也有 Spider，另外把模擬瀏覽器指紋的 HTTP 請求、隱身瀏覽器、Cloudflare 解法、Markdown 輸出和 MCP Server 放在同一個套件。PyPI 近 30 天下載量 Scrapy 約 500 萬、Scrapling 約 141 萬，成熟度還是 Scrapy 高。',
+        q: 'Scrapling 可以過 Cloudflare 嗎？',
+        a: 'nopecha 的公開示範頁可以。一般 Fetcher 回 403，StealthyFetcher 加上 solve_cloudflare=True，我們測 5 次都通過，每次約 100 秒。這不代表所有受保護的網站都能過，抓取前也要看對方的服務條款。',
       },
       {
-        q: 'adaptive 抓錯要怎麼防？',
-        a: '調高 percentage（我在 quotes.toscrape.com 掃到 60 時誤抓歸零、正向 6 個找回 5 個），並對結果加格式驗證，例如下一頁連結必須符合分頁網址格式。門檻要用你自己的網站重掃。',
+        q: '為什麼 Scrapling 回傳 200 卻沒有資料？',
+        a: '因為資料是 JavaScript 後來才填進頁面的，Fetcher 只拿到第一份 HTML。我們測的 10 頁裡有 3 頁是這樣，換成 StealthyFetcher 就抓到了。',
       },
       {
-        q: '過 Cloudflare 要多久？',
-        a: '我在 nopecha 的 Turnstile 示範頁實測，從偵測到 interactive 驗證到解開約 35 秒。大量抓取時要把這段時間算進去，也要確認目標網站的條款允許抓取。',
+        q: 'adaptive 模式能放心用在每天自動跑的爬蟲嗎？',
+        a: '不能只靠預設值。目標元素被刪掉時，它會回傳另一個長得像的元素，而且不報錯。請替每個欄位加上驗證條件，再檢查數量。',
       },
       {
-        q: '轉出來的 Markdown 可以直接餵給 AI 嗎？',
-        a: 'display:none、visibility:hidden、font-size:0 和 script 都會清掉，但 HTML 的 hidden 屬性段落會留在輸出裡。餵給 agent 前要自己補這條過濾。',
+        q: 'percentage 要設多少？',
+        a: '我們的 16 個案例裡，40 找回 12 個但錯 4 個，70 完全沒抓錯但只找回 8 個。與其只調門檻，不如保留 40 再加驗證，一樣找回 12 個，抓錯剩 1 個。',
       },
       {
-        q: 'Scrapling 能讀 Threads 和 IG 的留言嗎？',
-        a: '我在 2026-12-20 用 0.5.4、未登入實測：IG Reel 用 HTTP 請求約 1 秒就拿到說明文字和 12 則留言。Threads 的 Markdown 裡沒有留言，要解析頁面內嵌的 JSON，6 次都拿到約 20 則，只有第一批；要看更多得登入。',
+        q: 'DynamicFetcher 匯入失敗怎麼辦？',
+        a: '0.5.4 版已經不能匯入 DynamicFetcher，請改用 StealthyFetcher。',
       },
     ],
     featured: false,
