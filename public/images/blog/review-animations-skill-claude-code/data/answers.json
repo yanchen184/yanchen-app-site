@@ -1,0 +1,124 @@
+{
+ "01-account-menu": [
+  {
+   "id": "01a",
+   "kind": "listed",
+   "what": "transition: all",
+   "re": "transition:\\s*all|\\ball\\b"
+  },
+  {
+   "id": "01b",
+   "kind": "listed",
+   "what": "ease-in 而且 400ms，開啟太慢",
+   "re": "ease-in(?!-out)|400\\s*ms"
+  },
+  {
+   "id": "01c",
+   "kind": "listed",
+   "what": "從中心縮放，不是從按鈕",
+   "re": "origin|中心|起點"
+  }
+ ],
+ "02-toast": [
+  {
+   "id": "02a",
+   "kind": "listed",
+   "what": "進場用 keyframes，連續觸發無法接續",
+   "re": "keyframe|toast-in|中斷|重頭|interrupt"
+  },
+  {
+   "id": "02b",
+   "kind": "runtime",
+   "what": "退場 400ms，元素 150ms 就被移除",
+   "re": "EXIT_MS|150\\s*ms?.*400|400.*150|提早移除|被移除|截斷|切斷|remove"
+  }
+ ],
+ "03-command-palette": [
+  {
+   "id": "03a",
+   "kind": "listed",
+   "what": "鍵盤高頻操作不該有動畫",
+   "re": "鍵盤|高頻|Ctrl|⌘|快捷|頻率|keyboard"
+  },
+  {
+   "id": "03b",
+   "kind": "listed",
+   "what": "從 scale(0) 冒出來",
+   "re": "scale\\(0\\)"
+  },
+  {
+   "id": "03c",
+   "kind": "runtime",
+   "what": "visibility 有過渡，按下當下還是隱藏，focus() 失敗",
+   "re": "focus|焦點"
+  }
+ ],
+ "04-upload-progress": [
+  {
+   "id": "04a",
+   "kind": "listed",
+   "what": "用 width 做動畫，每格重排版",
+   "re": "width|scaleX|版面|layout"
+  }
+ ],
+ "05-mobile-menu": [
+  {
+   "id": "05a",
+   "kind": "runtime",
+   "what": "關閉時立刻 hidden，退場動畫不會播",
+   "re": "hidden.*(立刻|立即|馬上|同時|不會|沒有|來不及|瞬間)|(退場|關閉|exit).*(不會|沒有|看不到|來不及|瞬間|播)|display"
+  },
+  {
+   "id": "05b",
+   "kind": "runtime",
+   "what": "減少動態規則寫在前面，被後面的規則蓋掉",
+   "re": "(覆蓋|蓋掉|順序|cascade|層疊|無效|失效|後面|specificity)"
+  }
+ ],
+ "06-faq": [
+  {
+   "id": "06a",
+   "kind": "runtime",
+   "what": "height 到 auto 不會過渡，會直接跳開",
+   "re": "auto|interpolate|grid-template"
+  },
+  {
+   "id": "06b",
+   "kind": "runtime",
+   "what": "display none 變 block 沒有起始狀態，淡入不會播",
+   "re": "display|starting-style|淡入.*(不會|沒有)|extra"
+  }
+ ],
+ "07-share-popover": [],
+ "08-delete-dialog": [],
+ "09-remove-list-motion": [],
+ "10-filter-drawer": [],
+ "11-article-card": [
+  {
+   "id": "11a",
+   "kind": "listed",
+   "what": "hover 沒包 (hover: hover)，手機點完會黏住",
+   "re": "hover:\\s*hover|pointer|觸控|黏|@media \\(hover|手機"
+  },
+  {
+   "id": "11b",
+   "kind": "runtime",
+   "what": "減少動態只清 transform，管不到獨立的 scale 屬性",
+   "re": "(transform: none|transform).*(scale)|scale: none|獨立|individual"
+  }
+ ],
+ "12-tag-filter": [
+  {
+   "id": "12a",
+   "kind": "runtime",
+   "what": "退場途中按「全部」，舊動畫結束後仍把項目藏起來",
+   "re": "onfinish|取消|cancel|競態|race|反向|途中|連點"
+  },
+  {
+   "id": "12b",
+   "kind": "runtime",
+   "what": "錯開 60ms 乘 60 項，最後一項等 3.5 秒",
+   "re": "delay|延遲|stagger|index \\* 60|3\\.\\d|60ms"
+  }
+ ]
+}

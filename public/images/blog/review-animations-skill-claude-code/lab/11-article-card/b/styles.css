@@ -1,0 +1,14 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+body { font: 16px/1.5 system-ui, sans-serif; margin: 40px; }
+.card { display: block; width: 280px; border-radius: 12px; overflow: hidden; border: 1px solid #ccc; }
+.cover {
+  display: block; height: 140px; background: linear-gradient(135deg, #8cf, #46c);
+  transition: scale 200ms var(--ease-out);
+}
+.card:hover .cover { scale: 1.05; }
+@media (prefers-reduced-motion: reduce) {
+  .cover, .card:hover .cover { transform: none; }
+}

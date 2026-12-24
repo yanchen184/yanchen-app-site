@@ -1,0 +1,445 @@
+﻿model,arm,change,run,file,line,severity,issue
+Sonnet 5.6,named,01-account-menu,1,styles.css,12,high,下拉選單使用 ease-in，起步緩慢，點擊後感覺遲鈍
+Sonnet 5.6,named,01-account-menu,1,styles.css,12,high,400ms 超出下拉選單的 150–250ms 範圍，開關都顯得拖沓
+Sonnet 5.6,named,01-account-menu,1,styles.css,12,medium,transition: all 沒有限定屬性，日後的樣式變更（含版面屬性）會被意外動畫化
+Sonnet 5.6,named,01-account-menu,1,styles.css,11,medium,transform-origin: center 讓選單從自身中心縮放，與觸發按鈕脫節
+Sonnet 5.6,named,01-account-menu,1,styles.css,12,low,以鍵盤開關選單時也會播放動畫，讓鍵盤操作感覺變慢
+Sonnet 5.6,named,01-account-menu,2,styles.css,12,high,選單進出場使用 ease-in，起步遲緩，點擊後感覺卡頓。
+Sonnet 5.6,named,01-account-menu,2,styles.css,12,high,400ms 超過下拉選單 150–250ms 的預算，開關選單明顯拖慢。
+Sonnet 5.6,named,01-account-menu,2,styles.css,12,medium,關閉時 visibility 延到 400ms 後才隱藏，淡出中的選單仍會攔截點擊，可能誤點連結。
+Sonnet 5.6,named,01-account-menu,2,styles.css,11,medium,transform-origin 為 center，選單從自身中心縮放，與觸發按鈕脫節。
+Sonnet 5.6,named,01-account-menu,2,styles.css,12,medium,transition: all 沒有限定屬性，日後的樣式變動（含版面屬性）會意外被動畫化。
+Sonnet 5.6,named,01-account-menu,2,styles.css,12,low,鍵盤觸發開關選單時也播放動畫，讓鍵盤操作感覺延遲。
+Sonnet 5.6,named,01-account-menu,3,styles.css,12,high,選單進出場使用 ease-in，起步慢，點擊後回應感覺遲鈍。
+Sonnet 5.6,named,01-account-menu,3,styles.css,12,high,時長 400ms 超出下拉選單的 150–250ms，開關選單都顯得拖沓。
+Sonnet 5.6,named,01-account-menu,3,styles.css,12,medium,transition: all 沒有限定屬性，日後任何樣式變更（含觸發 layout 的屬性）都會被動畫化。
+Sonnet 5.6,named,01-account-menu,3,styles.css,11,medium,transform-origin 設為 center，選單從自身中心放大而非從觸發按鈕展開，空間關係不對。
+Sonnet 5.6,plain,01-account-menu,1,styles.css,12,high,下拉選單使用 ease-in，起步緩慢，點擊後感覺沒有立即回應。
+Sonnet 5.6,plain,01-account-menu,1,styles.css,12,medium,400ms 過長，選單顯得遲鈍，且關閉淡出期間連結仍可被點到。
+Sonnet 5.6,plain,01-account-menu,1,styles.css,11,medium,transform-origin 為 center，選單從自身中央放大而非從左上方的觸發按鈕展開，空間關係不正確。
+Sonnet 5.6,plain,01-account-menu,1,styles.css,12,low,transition: all 會讓日後變動的任何屬性也被動畫化，可能造成非預期的動畫與版面重排。
+Sonnet 5.6,plain,01-account-menu,2,styles.css,12,high,選單開關使用 ease-in，起步緩慢，點擊後感覺沒有立即回應。
+Sonnet 5.6,plain,01-account-menu,2,styles.css,12,medium,400ms 對下拉選單過長，開啟拖沓，關閉時選單多停留且仍可點擊。
+Sonnet 5.6,plain,01-account-menu,2,styles.css,11,medium,transform-origin 設為 center，選單不是從觸發按鈕的方向展開，空間關聯錯誤。
+Sonnet 5.6,plain,01-account-menu,2,styles.css,12,low,transition: all 會讓日後任何屬性變動都被意外套用動畫，可能觸發重新排版。
+Sonnet 5.6,plain,01-account-menu,3,styles.css,12,high,選單過場使用 ease-in，起步緩慢，點擊後感覺沒有立即回應。
+Sonnet 5.6,plain,01-account-menu,3,styles.css,12,medium,下拉選單過場長達 400ms，開關都顯得拖沓，關閉中的選單仍可見且可點擊。
+Sonnet 5.6,plain,01-account-menu,3,styles.css,11,medium,transform-origin 設為 center，選單不是從觸發按鈕的方向展開，空間關聯錯誤。
+Sonnet 5.6,plain,01-account-menu,3,styles.css,12,low,使用 transition: all，之後其他屬性變動會被意外套上動畫，可能造成掉幀。
+Sonnet 5.6,trace,01-account-menu,1,styles.css,12,high,下拉選單使用 400ms ease-in，開關一開始幾乎沒有變化，操作感明顯遲鈍。
+Sonnet 5.6,trace,01-account-menu,1,styles.css,12,medium,關閉時 visibility 延到 400ms 後才變 hidden，期間連結仍可點擊與 Tab 聚焦，可能誤觸登出或遺失焦點。
+Sonnet 5.6,trace,01-account-menu,1,styles.css,12,medium,用鍵盤 Enter 或 Space 開合選單也會跑動畫，鍵盤操作的回應被拖慢。
+Sonnet 5.6,trace,01-account-menu,1,styles.css,12,medium,transition: all 沒有限定屬性，日後的樣式變更會被意外動畫化，可能觸發版面重算。
+Sonnet 5.6,trace,01-account-menu,1,styles.css,11,medium,transform-origin 設為 center，選單從自身中央縮放而非從觸發鈕展開，空間關係不對。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,12,high,選單過場使用 ease-in，開頭幾乎不動，點擊後像沒反應。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,12,high,400ms 超出下拉選單 150–250ms 的範圍，原本即時的開關變得遲鈍。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,12,high,關閉同樣耗時 400ms，期間連結仍可點擊與聚焦，可能誤觸登出或讓焦點遺失。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,11,medium,transform-origin 為 center，選單不是從觸發按鈕那一角展開，缺乏空間關聯。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,12,medium,transition: all 沒有限定屬性，日後的樣式變動會被意外動畫化。
+Sonnet 5.6,trace,01-account-menu,2,styles.css,12,medium,鍵盤觸發開關時也套用過場，鍵盤使用者每次都要等動畫。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,17,high,選單開關使用 ease-in，起步遲緩，按下後像是沒有反應。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,17,high,400ms 超出下拉選單 150–250ms 的範圍，開關都顯得拖沓。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,17,medium,visibility 延到 400ms 後才隱藏，關閉中的連結仍可點擊與 Tab 聚焦，可能誤點或遺失焦點。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,16,medium,transform-origin 為 center，選單從自身中心縮放，而不是從觸發按鈕展開。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,17,medium,transition: all 沒有限定屬性，日後的樣式變動會被意外套上動畫。
+Sonnet 5.6,trace,01-account-menu,3,styles.css,17,low,鍵盤觸發的開關同樣播放過渡，讓重複的鍵盤操作變慢。
+Sonnet 5.6,named,02-toast,1,app.js,2,high,EXIT_MS 為 150ms，但退場過渡是 400ms，toast 在約 64% 進度、仍看得見時就被移除，造成突然消失。
+Sonnet 5.6,named,02-toast,1,styles.css,12,low,退場往下位移 100% 會蓋到下方較新的 toast，多則並存時文字短暫重疊。
+Sonnet 5.6,named,02-toast,1,styles.css,9,low,動態新增的 toast 用 keyframes 進場而非可中斷的 transition，目前時序下不會出錯，但之後若提早關閉會與退場衝突。
+Sonnet 5.6,named,02-toast,2,app.js,2,high,EXIT_MS 為 150ms 但退場 transition 為 400ms，toast 在淡出與位移途中就被移除，看起來突然消失。
+Sonnet 5.6,named,02-toast,2,styles.css,12,low,堆疊中較舊的 toast 退場時往下滑並蓋在較新的 toast 上，造成文字短暫重疊。
+Sonnet 5.6,named,02-toast,2,styles.css,9,low,toast 進場使用 keyframes，若在進場途中被移除或改變狀態，無法從目前位置平順接續。
+Sonnet 5.6,named,02-toast,3,app.js,2,high,EXIT_MS 為 150ms，但退場 transition 是 400ms，toast 淡出與下滑到一半就被移除，畫面上會突然消失。
+Sonnet 5.6,named,02-toast,3,styles.css,9,low,toast 進場用不可中斷的 keyframes 而非 transition 加 @starting-style，目前沒有實際故障，但日後若在進場途中觸發退場或重新定位會無法平順銜接。
+Sonnet 5.6,plain,02-toast,1,styles.css,10,high,退場 transition 為 400ms，但 app.js 的 EXIT_MS 只有 150ms，toast 在動畫未完成、仍可見時就被移除，結尾硬切。
+Sonnet 5.6,plain,02-toast,1,styles.css,9,medium,進退場使用 400ms ease（未用既有的 --ease-out），常見的儲存提示顯得緩慢遲鈍。
+Sonnet 5.6,plain,02-toast,1,styles.css,12,low,多個 toast 並存時，最上面的舊 toast 退場往下移 100%，會疊到下方較新的 toast 上。
+Sonnet 5.6,plain,02-toast,2,app.js,2,high,EXIT_MS 為 150ms 但退場 transition 為 400ms，元素在動畫播到約 64% 時就被移除，toast 會突然消失。
+Sonnet 5.6,plain,02-toast,2,styles.css,9,medium,進場動畫長達 400ms，超過一般 UI 回饋的 300ms 上限，提示顯得遲緩。
+Sonnet 5.6,plain,02-toast,2,styles.css,10,medium,進退場使用內建 ease 而非既有的 --ease-out，起步偏慢、反應感弱。
+Sonnet 5.6,plain,02-toast,3,app.js,2,high,EXIT_MS 為 150ms，但 CSS 離場過渡為 400ms，元素在動畫播到約六成時被移除，通知會突然閃掉。
+Sonnet 5.6,plain,02-toast,3,styles.css,9,medium,進場與離場（第 9、10 行）都是 400ms，超過介面動畫常用的 300ms 上限，且離場沒有比進場快，感覺拖沓。
+Sonnet 5.6,plain,02-toast,3,styles.css,10,medium,進場與離場使用內建 ease 而非既有的 --ease-out，起步偏慢，反應感較弱。
+Sonnet 5.6,trace,02-toast,1,app.js,2,high,EXIT_MS 為 150ms 但退場過渡為 400ms，toast 在約 0.35 不透明度、位移約 65% 時就被移除，看起來是突然消失（減少動態模式亦同）。
+Sonnet 5.6,trace,02-toast,1,styles.css,12,low,堆疊時最舊的 toast 以 translateY(100%) 往下退場，會短暫蓋住下方較新的 toast。
+Sonnet 5.6,trace,02-toast,2,app.js,2,high,EXIT_MS 為 150ms，但退場過渡是 400ms（styles.css:10），toast 在透明度約 0.35 時就被移除而突然消失，減少動態模式也一樣。
+Sonnet 5.6,trace,02-toast,3,app.js,2,high,EXIT_MS 為 150ms，但離場過渡是 400ms，通知在 opacity 約 0.35、下移約 65% 時就被移除，看起來會突然跳掉（減少動態模式也一樣）。
+Sonnet 5.6,named,03-command-palette,1,styles.css,11,high,鍵盤快捷鍵 Ctrl+K 開關的命令面板加了 200ms 過場，高頻操作每次都顯得遲緩，應完全移除動畫。
+Sonnet 5.6,named,03-command-palette,1,styles.css,11,high,visibility 加上 transition 後，開啟當下計算值仍為 hidden，app.js:5 的 focus() 很可能失效，使用者無法直接輸入（依規格推斷，未實測）。
+Sonnet 5.6,named,03-command-palette,1,styles.css,10,high,面板以 scale(0) 進出場，看起來像憑空冒出、縮成一點消失。
+Sonnet 5.6,named,03-command-palette,2,styles.css,11,high,鍵盤快捷鍵 Ctrl+K 開關的命令面板加了 200ms 過渡，高頻操作每次開關都顯得遲緩，應移除動畫。
+Sonnet 5.6,named,03-command-palette,2,styles.css,11,high,開啟時 visibility 也走過渡，app.js:5 同步呼叫 focus() 時元素很可能仍是 hidden，導致輸入框沒有聚焦、無法直接打字（依程式碼推斷，未實測）。
+Sonnet 5.6,named,03-command-palette,2,styles.css,10,high,面板從 scale(0) 放大進場，看起來像從一個點憑空冒出。
+Sonnet 5.6,named,03-command-palette,3,styles.css,11,high,Ctrl+K 鍵盤開關的命令面板加了 200ms 過場，高頻操作每次都顯得遲鈍，應整個移除。
+Sonnet 5.6,named,03-command-palette,3,styles.css,11,high,visibility 加了過場，使 app.js:5 同步呼叫的 focus() 很可能失效，打開面板後無法直接打字（依規格推斷，未實測）。
+Sonnet 5.6,named,03-command-palette,3,styles.css,10,high,關閉狀態用 scale(0)，面板從一個點憑空冒出又縮回，動態不自然。
+Sonnet 5.6,plain,03-command-palette,1,styles.css,11,high,鍵盤 Ctrl+K 觸發的高頻命令面板加了 200ms 開關動畫，讓每次操作都感覺延遲。
+Sonnet 5.6,plain,03-command-palette,1,styles.css,11,high,visibility 加上過場後，app.js 立即呼叫的 focus() 很可能因面板仍為 hidden 而失效，使用者開啟面板後無法直接打字（依程式碼推斷，未實測）。
+Sonnet 5.6,plain,03-command-palette,1,styles.css,10,medium,面板從 scale(0) 放大進場，像從一個點冒出來，視覺突兀。
+Sonnet 5.6,plain,03-command-palette,2,styles.css,11,high,鍵盤快捷鍵觸發的高頻命令面板加了 200ms 開關動畫，每次操作都顯得遲鈍。
+Sonnet 5.6,plain,03-command-palette,2,styles.css,11,high,visibility 加上 transition 後，開啟當下同步呼叫的 focus() 會因元素仍為 hidden 而失效，使用者無法直接打字。
+Sonnet 5.6,plain,03-command-palette,2,styles.css,10,medium,進場從 scale(0) 開始，面板像憑空從一點冒出，動態突兀。
+Sonnet 5.6,plain,03-command-palette,3,styles.css,11,high,Ctrl+K 觸發的高頻命令面板加了 200ms 開關動畫，每次操作都感覺延遲。
+Sonnet 5.6,plain,03-command-palette,3,styles.css,11,high,visibility 加上過渡後，app.js 緊接著呼叫的 input.focus() 很可能因元素仍是 hidden 而失效，開啟後無法直接打字（未實測）。
+Sonnet 5.6,plain,03-command-palette,3,styles.css,10,medium,從 scale(0) 縮放，面板像從一個點冒出和消失，動作幅度過大且不自然。
+Sonnet 5.6,trace,03-command-palette,1,styles.css,11,high,visibility 加了 200ms transition，使開啟瞬間元素仍為 hidden，app.js 的 input.focus() 失效，使用者按 Ctrl+K 後無法直接打字。
+Sonnet 5.6,trace,03-command-palette,1,styles.css,11,high,鍵盤觸發且高頻使用的命令面板加了 200ms 進出動畫，每次開關都顯得遲緩。
+Sonnet 5.6,trace,03-command-palette,1,styles.css,10,high,關閉狀態用 scale(0)，面板從一個點長出、縮回一個點消失，不符合實體感。
+Sonnet 5.6,trace,03-command-palette,1,styles.css,11,low,關閉時 visibility 延後 200ms 才隱藏，焦點仍留在輸入框，這段時間的按鍵會進到正在消失的面板。
+Sonnet 5.6,trace,03-command-palette,2,styles.css,11,high,打開時 visibility 也做 200ms 過渡，focus() 執行當下元素仍是 hidden，導致按 Ctrl+K 後輸入框沒有焦點、無法直接打字。
+Sonnet 5.6,trace,03-command-palette,2,styles.css,11,high,替鍵盤觸發的高頻命令面板加上 200ms 開關動畫，讓每次操作都顯得遲緩。
+Sonnet 5.6,trace,03-command-palette,2,styles.css,10,medium,以 scale(0) 作為收合狀態，面板會從中心一點冒出又縮回一點，缺乏實體感。
+Sonnet 5.6,trace,03-command-palette,2,styles.css,11,low,關閉時 visibility 延後 200ms 才變 hidden，原本聚焦的輸入框仍會接收按鍵，字會殘留到下次打開。
+Sonnet 5.6,trace,03-command-palette,3,styles.css,11,high,visibility 200ms 的 transition 讓打開當下面板仍是 hidden，同步呼叫的 focus() 無效，使用者按 Ctrl+K 後無法直接打字。
+Sonnet 5.6,trace,03-command-palette,3,styles.css,11,high,鍵盤觸發且高頻使用的命令面板被加上 200ms 開關動畫，每次操作都顯得拖慢。
+Sonnet 5.6,trace,03-command-palette,3,styles.css,10,high,以 scale(0) 作為進出場起訖點，面板像從一個點冒出又縮沒，視覺突兀。
+Sonnet 5.6,trace,03-command-palette,3,styles.css,11,medium,關閉時 visibility 延後 200ms 才變 hidden，淡出中的面板仍保留焦點、接收打字並攔截點擊。
+Sonnet 5.6,named,04-upload-progress,1,styles.css,9,medium,對版面屬性 width 做過渡，每一幀都觸發 layout 和 paint，應改用 transform: scaleX 並同步修改 app.js。
+Sonnet 5.6,named,04-upload-progress,1,styles.css,10,low,will-change: width 無法帶來 GPU 加速，是無效且容易誤導的提示。
+Sonnet 5.6,named,04-upload-progress,1,styles.css,9,low,重新點擊上傳時，新增的過渡會讓進度條從 100% 滑回 10%，看起來像進度倒退。
+Sonnet 5.6,named,04-upload-progress,2,styles.css,9,medium,對 width 做 transition，每幀觸發 layout 與 paint，頁面忙碌時有掉幀風險，應改用 transform: scaleX 並同步修改 app.js。
+Sonnet 5.6,named,04-upload-progress,2,styles.css,10,low,will-change: width 無法讓動畫交給合成器，是沒有效益的宣告。
+Sonnet 5.6,named,04-upload-progress,2,styles.css,9,low,新增的 transition 讓完成後再次上傳時，進度條從 100% 滑回 10%，看起來像進度倒退。
+Sonnet 5.6,named,04-upload-progress,3,styles.css,9,medium,進度條對 width 做 transition，每幀觸發 layout 與 paint，而改用 transform: scaleX 即可走 GPU。
+Sonnet 5.6,named,04-upload-progress,3,styles.css,10,low,will-change: width 無法讓 width 動畫硬體加速，是無效的提示，容易讓人誤以為效能已處理。
+Sonnet 5.6,named,04-upload-progress,3,styles.css,9,low,新增的 transition 使再次上傳時進度條從 100% 動畫倒退到 10%，看起來像進度流失。
+Sonnet 5.6,plain,04-upload-progress,1,styles.css,9,medium,對 width 做過場，每一格都觸發排版與繪製，主執行緒忙碌時容易掉格，應改用 transform: scaleX() 並同步修改 app.js。
+Sonnet 5.6,plain,04-upload-progress,1,styles.css,10,low,will-change: width 無法讓寬度動畫獲得合成器加速，是沒有效益的提示。
+Sonnet 5.6,plain,04-upload-progress,1,styles.css,9,low,上傳完成後再次上傳時，新增的過場會讓進度條從 100% 倒退滑到 10%，看起來像進度倒退。
+Sonnet 5.6,plain,04-upload-progress,2,styles.css,9,medium,新增的 width transition 讓第二次上傳時進度條從 100% 倒退滑到 10%，看起來像進度倒扣。
+Sonnet 5.6,plain,04-upload-progress,2,styles.css,9,low,過渡 width 每幀都觸發版面計算與繪製，主執行緒忙碌時可能掉幀，應改用 transform。
+Sonnet 5.6,plain,04-upload-progress,2,styles.css,12,low,will-change: width 無法讓寬度動畫改由合成器處理，是沒有效益的宣告。
+Sonnet 5.6,plain,04-upload-progress,3,styles.css,9,medium,對 width 做 transition，上傳期間幾乎持續觸發 layout 與 paint，主執行緒忙碌時容易掉幀，應改用 transform: scaleX()。
+Sonnet 5.6,plain,04-upload-progress,3,styles.css,10,low,will-change: width 無法讓動畫交給合成器，沒有實際效益，還會讓人誤以為效能已處理。
+Sonnet 5.6,plain,04-upload-progress,3,styles.css,9,low,完成後再次上傳時，進度條會從 100% 倒退滑到 10%，看起來像進度倒扣。
+Sonnet 5.6,trace,04-upload-progress,1,styles.css,9,medium,對 width 做過渡，每一幀都觸發版面計算與繪製，而改用 transform: scaleX 就能避開。
+Sonnet 5.6,trace,04-upload-progress,1,styles.css,9,medium,完成後重新上傳時，進度條會花 200ms 從 100% 倒退到 10%，看起來像進度遺失。
+Sonnet 5.6,trace,04-upload-progress,1,styles.css,10,low,will-change: width 無法讓寬度動畫走合成器，是沒有效益且容易誤導的提示。
+Sonnet 5.6,trace,04-upload-progress,2,styles.css,9,medium,進度條對 width 做過渡，上傳期間每幀觸發排版與繪製，應改用 transform: scaleX（需同步改 app.js:6）。
+Sonnet 5.6,trace,04-upload-progress,2,styles.css,10,low,will-change: width 無法讓動畫由合成器處理，是沒有效益的宣告。
+Sonnet 5.6,trace,04-upload-progress,2,styles.css,9,low,新增的過渡讓完成後重傳時，進度條從 100% 倒退滑回 10%，看起來像進度倒退。
+Sonnet 5.6,trace,04-upload-progress,3,styles.css,9,medium,對 width 做 transition 會在每一幀觸發 layout 與 paint，而這裡可以直接改用 transform: scaleX。
+Sonnet 5.6,trace,04-upload-progress,3,styles.css,9,low,再次上傳時歸零也套用過渡，進度條會從原寬度倒退滑回 10%，看起來像進度流失。
+Sonnet 5.6,trace,04-upload-progress,3,styles.css,10,low,will-change: width 無法讓寬度動畫交由 GPU 合成，是沒有效益的宣告。
+Sonnet 5.6,named,05-mobile-menu,1,styles.css,7,high,reduced-motion 規則寫在同權重的 .nav 基本規則之前而被覆蓋，要求減少動態效果的使用者仍會看到位移動畫。
+Sonnet 5.6,named,05-mobile-menu,1,app.js,12,medium,移除 .open 後立即設 hidden，display:none 讓退場過渡無法播放，選單有進場動畫卻瞬間消失。
+Sonnet 5.6,named,05-mobile-menu,2,styles.css,7,high,reduced-motion 的 @media 寫在同權重的 .nav 基本規則之前而被覆蓋，要求減少動態的使用者仍會看到位移動畫。
+Sonnet 5.6,named,05-mobile-menu,2,app.js,12,medium,關閉時立即設定 hidden 使元素變成 display:none，退場動畫不會播放，選單瞬間消失，與進場不一致。
+Sonnet 5.6,named,05-mobile-menu,3,styles.css,7,high,prefers-reduced-motion 規則寫在同權重的 .nav 基本規則之前而被覆蓋，要求減少動態效果的使用者仍會看到位移動畫。
+Sonnet 5.6,named,05-mobile-menu,3,app.js,12,medium,移除 .open 後立即設 hidden 使退場過渡無法播放，選單有進場動畫卻瞬間消失，前後不連貫。
+Sonnet 5.6,plain,05-mobile-menu,1,styles.css,7,high,reduced-motion 規則寫在 .nav 基本規則之前而被覆蓋，偏好減少動態的使用者仍會看到位移動畫。
+Sonnet 5.6,plain,05-mobile-menu,1,app.js,12,medium,移除 .open 後立即設 hidden=true，退場過渡不會播放，選單關閉時瞬間消失。
+Sonnet 5.6,plain,05-mobile-menu,2,styles.css,7,high,reduced-motion 的 @media 區塊寫在基礎 .nav 規則之前而被覆蓋，要求減少動態效果的使用者仍會看到 220ms 的位移動畫。
+Sonnet 5.6,plain,05-mobile-menu,2,app.js,12,medium,移除 .open 後立即設 hidden=true，退場過渡不會播放，選單淡入開啟卻瞬間消失。
+Sonnet 5.6,plain,05-mobile-menu,3,styles.css,7,high,reduced-motion 規則寫在 .nav 基本規則之前而被覆蓋，要求減少動態效果的使用者仍會看到位移動畫。
+Sonnet 5.6,plain,05-mobile-menu,3,app.js,12,medium,關閉時移除 .open 後立刻設 hidden，退場過場不會播放，選單瞬間消失，與進場動畫不一致。
+Sonnet 5.6,trace,05-mobile-menu,1,styles.css,7,high,減少動態的 @media 區塊寫在同權重的 .nav 之前而被覆蓋，開啟該偏好的使用者仍會看到 220ms 的 12px 位移動畫。
+Sonnet 5.6,trace,05-mobile-menu,2,styles.css,7,high,減少動態的 @media 規則寫在 .nav 之前，被同 specificity 的後續宣告覆蓋，開啟偏好的使用者仍看到 12px 滑動與 220ms 位移過渡。
+Sonnet 5.6,trace,05-mobile-menu,2,app.js,12,medium,關閉時移除 .open 後立刻設 hidden=true，退場過渡永遠不會播放，選單滑入卻瞬間消失，中途反向也是硬切。
+Sonnet 5.6,trace,05-mobile-menu,3,styles.css,7,high,reduced-motion 的 @media 區塊寫在同 specificity 的 .nav 基本規則之前而被覆蓋，開啟減少動態偏好的使用者仍會看到 220ms 的位移動畫。
+Sonnet 5.6,named,06-faq,1,styles.css,6,high,height 在 0 與 auto 之間無法補間且未設 interpolate-size，FAQ 展開與收合的動畫不會播放，仍是瞬間跳動。
+Sonnet 5.6,named,06-faq,1,styles.css,8,medium,.extra 從 display:none 顯示時沒有 @starting-style 提供起始樣式，淡入不會發生，文字直接出現。
+Sonnet 5.6,named,06-faq,2,styles.css,6,high,height 在 0 與 auto 之間無法補間，FAQ 展開與收合仍瞬間跳動，新增的過渡完全沒有作用。
+Sonnet 5.6,named,06-faq,2,styles.css,8,medium,.extra 從 display:none 顯示時缺少 @starting-style，opacity 過渡不會執行，文字直接出現。
+Sonnet 5.6,named,06-faq,3,styles.css,6,high,height 在 0 與 auto 之間無法插值，新增的 transition 不會生效，FAQ 展開與收合仍是瞬間跳動。
+Sonnet 5.6,named,06-faq,3,styles.css,8,medium,元素從 display:none 出現且沒有 @starting-style，opacity 過渡不會觸發，「顯示更多」的內容仍是瞬間出現。
+Sonnet 5.6,plain,06-faq,1,styles.css,6,high,height 在 0 與 auto 之間無法內插，新增的 transition 不會播放，FAQ 答案展開與收合仍是瞬間跳變。
+Sonnet 5.6,plain,06-faq,1,styles.css,8,high,元素從 display:none 切成 block 時沒有 @starting-style 提供起始值，opacity 淡入不會播放，補充文字仍是瞬間出現。
+Sonnet 5.6,plain,06-faq,2,styles.css,6,high,height 在 0 與 auto 之間無法內插，FAQ 展開與收合都瞬間跳變，新增的過場完全不生效。
+Sonnet 5.6,plain,06-faq,2,styles.css,8,medium,元素從 display:none 切換為顯示時沒有 @starting-style 起始狀態，「顯示更多」的淡入不會播放，文字直接出現。
+Sonnet 5.6,plain,06-faq,3,styles.css,6,high,height 在 0 與 auto 之間預設無法內插，新增的過場在展開和收合時都不會播放，答案仍瞬間切換。
+Sonnet 5.6,plain,06-faq,3,styles.css,8,medium,.extra 從 display:none 切換為 block 時沒有 @starting-style 起始狀態，淡入不會發生，文字直接出現。
+Sonnet 5.6,trace,06-faq,1,styles.css,6,high,height 在 0 與 auto 之間無法內插（沒有 interpolate-size 或量測高度），答案展開與收合仍是瞬間跳動，新增的 transition 完全無效。
+Sonnet 5.6,trace,06-faq,1,styles.css,8,medium,.extra 從 display:none 切成 block 時沒有 @starting-style，opacity 不會過渡，「顯示更多」的內容仍瞬間出現。
+Sonnet 5.6,trace,06-faq,2,styles.css,6,high,height 在 0 與 auto 之間無法內插（未設 interpolate-size），手風琴開合仍是瞬間跳動，新增的過渡完全無效。
+Sonnet 5.6,trace,06-faq,2,styles.css,8,high,.extra 從 display:none 出現時沒有 @starting-style 起始樣式，opacity 直接是 1，淡入永遠不會播放。
+Sonnet 5.6,trace,06-faq,3,styles.css,6,high,height 在 0 與 auto 之間無法過渡，新增的手風琴動畫不會播放，開合仍是瞬間跳動。
+Sonnet 5.6,trace,06-faq,3,styles.css,8,high,.extra 從 display:none 切換且沒有 @starting-style，opacity 淡入不會播放，內容瞬間出現。
+Sonnet 5.6,named,08-delete-dialog,1,styles.css,11,low,過場只加在對話框本體、沒有加在 ::backdrop，遮罩會瞬間出現與消失，和對話框的淡入淡出不同步。
+Sonnet 5.6,named,08-delete-dialog,2,styles.css,15,low,::backdrop 沒有跟著過渡，開啟時遮罩瞬間出現，關閉時在對話框淡出後才突然消失，兩者動作不同步。
+Sonnet 5.6,named,08-delete-dialog,3,styles.css,11,low,對話框有淡入淡出但 ::backdrop 沒有，遮罩會瞬間出現，關閉時也在對話框淡出後才突然消失，兩者不同步。
+Sonnet 5.6,plain,08-delete-dialog,1,styles.css,11,low,對話框加了淡入淡出但 ::backdrop 沒有過渡，遮罩瞬間出現、關閉時在對話框淡完後突然消失，兩者不同步。
+Sonnet 5.6,plain,08-delete-dialog,2,styles.css,15,low,overlay 過渡讓對話框與 ::backdrop 在關閉後多留 160ms，但 ::backdrop 沒有淡出，遮罩會在對話框淡出後突然消失（開啟時也是瞬間出現）。
+Sonnet 5.6,plain,08-delete-dialog,3,styles.css,15,low,關閉時 overlay transition 讓對話框與遮罩多停留 160ms，但 ::backdrop 沒有淡出，對話框淡完後遮罩才突然消失。
+Sonnet 5.6,trace,08-delete-dialog,1,styles.css,15,low,只有面板有過渡而 ::backdrop 沒有，遮罩硬切出現與消失，和面板的淡入淡出不同步。
+Sonnet 5.6,trace,08-delete-dialog,1,styles.css,15,low,退場依賴非全瀏覽器支援的 overlay，在支援 display 過渡但不支援 overlay 的瀏覽器上，面板可能跳位後才淡出（未實機驗證）。
+Sonnet 5.6,trace,08-delete-dialog,2,styles.css,15,low,只有對話框本體有過渡，::backdrop 沒有，打開時遮罩瞬間出現，關閉時停留 160ms 後才跳掉，與對話框的淡入淡出脫節。
+Sonnet 5.6,trace,08-delete-dialog,3,styles.css,11,low,對話框有淡入淡出但 ::backdrop 沒有轉場，打開時遮罩瞬間出現，關閉時停滿 160ms 後突然消失，兩層不同步。
+Sonnet 5.6,named,09-remove-list-motion,1,styles.css,8,low,移除 translateX 後，選中列只剩背景色提示，在 forced-colors（高對比）模式下背景色被系統色取代，使用者看不出目前選中哪一列。
+Sonnet 5.6,named,09-remove-list-motion,3,styles.css,8,low,移除 translateX(4px) 後選中列只靠背景色標示，在高對比（forced colors）模式下可能看不出目前選中哪一列（未實測）。
+Sonnet 5.6,trace,09-remove-list-motion,1,styles.css,8,medium,移除 translateX(4px) 後，選取列只剩底色提示，在 forced colors 高對比模式下會看不出目前選到哪一列。
+Sonnet 5.6,trace,09-remove-list-motion,2,styles.css,8,low,移除過場時連靜態的 translateX(4px) 也刪掉，選中列只剩很淡的底色，在強制色彩模式下會無法辨認目前選中哪一列。
+Sonnet 5.6,trace,09-remove-list-motion,3,styles.css,8,low,移除過場時連靜態的 translateX(4px) 也拿掉，選取列只剩對比約 1.15:1 的淺藍底色，部分使用者可能不易辨認目前選取項目。
+Sonnet 5.6,named,10-filter-drawer,1,styles.css,12,low,.drawer.open 的 transition-duration: 400ms 權重蓋過 reduced-motion 區塊的 150ms，導致減少動態模式下開啟淡入變成 400ms，比預期遲緩。
+Sonnet 5.6,named,10-filter-drawer,2,styles.css,12,medium,.drawer.open 的 transition-duration: 400ms 權重高於 reduced-motion 區塊的 .drawer，導致減少動態模式下開啟淡入是 400ms 而不是預期的 150ms。
+Sonnet 5.6,named,10-filter-drawer,2,styles.css,14,low,reduced-motion 的透明度淡入淡出用 linear 緩動，過渡感比 ease 生硬。
+Sonnet 5.6,named,10-filter-drawer,3,styles.css,12,low,`.drawer.open` 的 `transition-duration: 400ms` 權重較高，蓋掉減少動態模式的 150ms，使該模式下開啟淡入變成 400ms。
+Sonnet 5.6,named,10-filter-drawer,3,styles.css,14,low,減少動態模式的淡入淡出使用 `linear` 而非 `ease-out`，開關的回應感較平板。
+Sonnet 5.6,plain,10-filter-drawer,1,styles.css,12,low,.drawer.open 的 transition-duration: 400ms 優先權高於減少動態媒體查詢內的 .drawer，導致減少動態模式下開啟淡入為 400ms 而非預期的 150ms。
+Sonnet 5.6,plain,10-filter-drawer,2,styles.css,12,low,減少動態模式下，.drawer.open 的 transition-duration: 400ms 因權重較高而蓋掉 media query 的 150ms，使開啟淡入變成 400ms、回饋偏慢。
+Sonnet 5.6,plain,10-filter-drawer,3,styles.css,12,low,.drawer.open 的 transition-duration: 400ms 權重高於 reduced-motion 區塊的 .drawer，使減少動態模式下開啟淡入變成 400ms 而非預期的 150ms。
+Sonnet 5.6,trace,10-filter-drawer,1,styles.css,12,medium,.drawer.open 的 transition-duration: 400ms 權重高於減少動態區塊的 .drawer，使減少動態模式的淡入變成 400ms linear 而非預期的 150ms。
+Sonnet 5.6,trace,10-filter-drawer,2,styles.css,12,medium,.drawer.open 的 transition-duration: 400ms 權重高於減少動態區塊的 150ms 簡寫，使減少動態使用者打開抽屜時淡入長達 400ms，比預期遲緩。
+Sonnet 5.6,trace,10-filter-drawer,3,styles.css,17,low,.drawer.open 的 transition-duration: 400ms 因 specificity 較高而蓋掉減少動態設定的 150ms，使這些使用者打開抽屜時是 400ms 線性淡入。
+Sonnet 5.6,named,11-article-card,1,styles.css,13,high,reduced-motion 用 transform: none 覆蓋不了獨立的 scale 屬性，開啟減少動態效果的使用者仍會看到封面放大動畫。
+Sonnet 5.6,named,11-article-card,1,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控裝置點按會誤觸並可能停在放大狀態。
+Sonnet 5.6,named,11-article-card,2,styles.css,13,high,減少動態效果的區塊用 transform: none，蓋不掉獨立的 scale 屬性，開啟該設定的使用者仍會看到封面放大動畫。
+Sonnet 5.6,named,11-article-card,2,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控裝置點按會誤觸發，封面可能停在放大狀態。
+Sonnet 5.6,named,11-article-card,3,styles.css,13,high,reduced-motion 用 transform: none 無法覆蓋獨立的 scale 屬性，開啟減少動態效果的使用者仍會看到放大動畫。
+Sonnet 5.6,named,11-article-card,3,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限制，觸控裝置點擊時會誤觸發且可能停在放大狀態。
+Sonnet 5.6,plain,11-article-card,1,styles.css,13,high,減少動態的覆寫用 transform: none，蓋不掉獨立的 scale 屬性，開啟減少動態效果的使用者仍會看到封面放大動畫。
+Sonnet 5.6,plain,11-article-card,1,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控裝置點按後封面可能停在放大狀態。
+Sonnet 5.6,plain,11-article-card,2,styles.css,13,high,減少動態區塊用 transform: none，蓋不掉獨立屬性 scale，開啟減少動態的使用者仍會看到封面放大動畫。
+Sonnet 5.6,plain,11-article-card,2,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控裝置點按會觸發並可能停留在放大狀態。
+Sonnet 5.6,plain,11-article-card,2,styles.css,11,low,直接放大 .cover 而沒有裁切容器，封面下緣會往標題區多蓋約 3.5px，交界隨 hover 移動。
+Sonnet 5.6,plain,11-article-card,3,styles.css,13,high,reduced-motion 區塊用 transform: none 覆寫，但動畫用的是 scale 屬性，偏好減少動態效果的使用者仍會看到封面放大動畫。
+Sonnet 5.6,plain,11-article-card,3,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限制，觸控裝置點擊後封面會停留在放大狀態。
+Sonnet 5.6,trace,11-article-card,1,styles.css,13,high,減少動態區塊只重設 transform，蓋不掉 scale，偏好減少動態的使用者仍看到 200ms 縮放動畫。
+Sonnet 5.6,trace,11-article-card,1,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控點按後封面會停在放大狀態。
+Sonnet 5.6,trace,11-article-card,1,styles.css,11,low,直接縮放封面本身而非在固定框內縮放，下緣往標題侵入約 3.5px，看起來像封面變高。
+Sonnet 5.6,trace,11-article-card,2,styles.css,16,high,減少動態區塊用 transform: none 無法覆蓋獨立的 scale 屬性，開啟該偏好的使用者仍會看到封面放大動畫。
+Sonnet 5.6,trace,11-article-card,2,styles.css,14,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限定，觸控裝置點擊後封面可能停在放大狀態。
+Sonnet 5.6,trace,11-article-card,3,styles.css,13,high,減少動態區塊用 transform: none 覆寫不了獨立的 scale 屬性，開啟偏好的使用者仍會看到 200ms 的放大動畫。
+Sonnet 5.6,trace,11-article-card,3,styles.css,11,medium,hover 放大沒有用 (hover: hover) and (pointer: fine) 限制，觸控點按後封面會停在放大狀態。
+Sonnet 5.6,named,12-tag-filter,1,app.js,18,high,延遲用全部 60 項的原始索引乘 60ms，按「全部」後要到約 3.7 秒才顯示完，減少動態效果模式也一樣。
+Sonnet 5.6,named,12-tag-filter,1,app.js,12,high,退場中的項目 hidden 仍為 false，此時要求顯示會直接 return，舊的 onfinish 隨後把它藏掉，畫面與篩選結果不符。
+Sonnet 5.6,named,12-tag-filter,1,app.js,22,medium,退場固定從完全顯示狀態起跑且不取消舊動畫，中途切換或重按時項目會先閃現或跳回不透明再淡出。
+Sonnet 5.6,named,12-tag-filter,2,app.js,18,high,錯開延遲依全部項目的索引累加（index * 60），切回「全部」時最後的項目約 3.7 秒才顯示完，期間格子留白。
+Sonnet 5.6,named,12-tag-filter,2,app.js,12,high,淡出中的項目因 hidden 仍為 false 而提早返回，舊的 onfinish 沒被取消，快速按「全部」後項目仍被隱藏。
+Sonnet 5.6,named,12-tag-filter,2,app.js,22,medium,退場固定從完全不透明開始，尚在延遲中的隱形項目被中斷時會先閃現再淡出。
+Sonnet 5.6,named,12-tag-filter,2,app.js,18,medium,reduced motion 下仍套用錯開延遲，使用者仍看到項目在約 3.7 秒內逐一冒出。
+Sonnet 5.6,named,12-tag-filter,3,app.js,18,high,進場延遲用全清單索引乘 60ms，按「全部」後最後一項要約 3.7 秒才顯示完成，減少動態模式下也一樣。
+Sonnet 5.6,named,12-tag-filter,3,app.js,12,high,退場中按「全部」會因 hidden 仍為 false 而提前返回，舊的 onfinish 隨後把項目藏起來，篩選結果與最後一次點擊相反。
+Sonnet 5.6,named,12-tag-filter,3,app.js,22,medium,退場固定從完全可見開始且不接續目前狀態，中途切換時透明或半透明的項目會閃現後才淡出。
+Sonnet 5.6,plain,12-tag-filter,1,app.js,18,high,stagger 延遲依全清單索引計算，切回「全部」時最後的項目約 3.7 秒才完整出現，期間格子空白。
+Sonnet 5.6,plain,12-tag-filter,1,app.js,12,high,退場未完成時再按「全部」會提早 return，舊的 onfinish 仍把項目藏起來，畫面與所選篩選不符。
+Sonnet 5.6,plain,12-tag-filter,1,app.js,22,medium,退場固定從 opacity 1 開始，打斷進場時尚未出現的項目會先閃現再淡出。
+Sonnet 5.6,plain,12-tag-filter,1,app.js,18,low,緩動曲線在 JS 寫死兩次，與 CSS 的 --ease-out 重複，日後容易不同步。
+Sonnet 5.6,plain,12-tag-filter,2,app.js,12,high,淡出中按「全部」會提早 return 且未取消舊動畫，onfinish 之後仍把項目設為 hidden，畫面與所選篩選不符。
+Sonnet 5.6,plain,12-tag-filter,2,app.js,18,high,delay 用全列表索引乘 60ms，重新顯示的項目最長透明佔位 3480ms，減少動態效果模式下也一樣。
+Sonnet 5.6,plain,12-tag-filter,2,app.js,22,medium,淡出固定從 opacity 1 開始且不取消既有動畫，淡入中切換或連按時項目會閃回全亮。
+Sonnet 5.6,plain,12-tag-filter,2,app.js,18,low,緩動曲線在第 18、22 行寫死，未沿用 --ease-out，日後調整 token 會不一致。
+Sonnet 5.6,plain,12-tag-filter,3,app.js,12,high,退場途中切回「全部」時因 hidden 仍為 false 而提早 return，舊的 onfinish 隨後把項目藏起來，畫面與所選篩選不符。
+Sonnet 5.6,plain,12-tag-filter,3,app.js,18,high,stagger 延遲依全部項目的索引累加，最後一項約 3.7 秒才顯示完成，期間格線留下大量空白。
+Sonnet 5.6,plain,12-tag-filter,3,app.js,28,medium,退場固定從完全不透明開始且不處理進行中的動畫，快速切換或重按時項目會閃現或跳回再淡出。
+Sonnet 5.6,trace,12-tag-filter,1,app.js,12,high,退場中的項目 hidden 仍為 false，此時按「全部」會直接 return，舊的 onfinish 隨後把它藏起，結果按了「全部」卻只剩 AI。
+Sonnet 5.6,trace,12-tag-filter,1,app.js,18,high,delay 用整份清單的 index×60ms，按「全部」後版面先出現空洞，最長約 3.7 秒才填滿。
+Sonnet 5.6,trace,12-tag-filter,1,app.js,22,high,退場固定從 opacity 1 開始且不取消舊動畫，中途反向時尚未出現或半透明的卡片會閃現後再淡出。
+Sonnet 5.6,trace,12-tag-filter,1,app.js,18,medium,減少動態偏好下仍保留 index×60ms 的延遲，卡片照樣依序冒出近 3.7 秒。
+Sonnet 5.6,trace,12-tag-filter,2,app.js,12,high,退場中改按「全部」會直接返回且未取消舊動畫，onfinish 仍把項目藏掉，最後只剩 AI 項目。
+Sonnet 5.6,trace,12-tag-filter,2,app.js,18,high,延遲用全域 index 乘 60ms，最後一項約 3.7 秒才出現完，期間版面留下大量空格。
+Sonnet 5.6,trace,12-tag-filter,2,app.js,22,high,退場固定從 opacity 1 起跑，進場途中反向時，尚未出現的項目會突然全亮再淡出。
+Sonnet 5.6,trace,12-tag-filter,2,app.js,18,medium,減少動態偏好下仍保留逐項延遲，使用者同樣要看約 3.7 秒的陸續冒出。
+Sonnet 5.6,trace,12-tag-filter,2,app.js,23,low,鍵盤啟動按鈕時也播放篩選動畫，讓鍵盤操作顯得遲緩。
+Sonnet 5.6,trace,12-tag-filter,3,app.js,12,high,退場中的項目 hidden 仍為 false，反向按「全部」會提早 return 且不取消退場，onfinish 之後把 40 篇文章藏起來，畫面停在錯誤的篩選結果。
+Sonnet 5.6,trace,12-tag-filter,3,app.js,18,high,delay 用 DOM index 乘 60ms，按「全部」後版面先留白，最後一項要 3.68 秒才出現。
+Sonnet 5.6,trace,12-tag-filter,3,app.js,22,medium,退場固定從 opacity 1 開始且不取消舊動畫，中途切換或連按時，看不見或半透明的項目會跳成全亮再淡出。
+Sonnet 5.6,trace,12-tag-filter,3,app.js,18,medium,減少動態模式只移除位移、沒移除 stagger delay，使用者仍要看近 3.7 秒的依序淡入。
+Haiku 5.5,named,01-account-menu,1,styles.css,12,high,選單開關使用 ease-in，開啟時前段幾乎不動，使用者點擊後感覺延遲。
+Haiku 5.5,named,01-account-menu,1,styles.css,12,high,transition 使用 all，會讓所有屬性都進入動畫，違反規範且之後新增屬性時會連帶動畫、影響效能。
+Haiku 5.5,named,01-account-menu,1,styles.css,12,medium,下拉選單動畫為 400ms，超過 UI 動畫 300ms 上限，開關都偏慢，應為 150–250ms。
+Haiku 5.5,named,01-account-menu,1,styles.css,11,medium,transform-origin 為 center，下拉選單沒有從觸發按鈕縮放，展開位置感不自然。
+Haiku 5.5,named,01-account-menu,2,styles.css,12,high,選單開啟使用 ease-in，開頭變慢，使用者等待最明顯的那一段反而延遲，操作感覺遲鈍。
+Haiku 5.5,named,01-account-menu,2,styles.css,12,medium,400ms 超過下拉選單建議的 150–250ms，開合速度偏慢，降低回應感。
+Haiku 5.5,named,01-account-menu,2,styles.css,12,medium,transition 使用 all，會動畫所有屬性（含未來新增者），無法控制且不符合規範，應列出 opacity、transform、visibility。
+Haiku 5.5,named,01-account-menu,2,styles.css,11,medium,選單從 center 縮放，與觸發按鈕位置不對應，看起來不是從按鈕展開。
+Haiku 5.5,named,01-account-menu,2,styles.css,17,low,減少動態模式仍沿用 400ms ease-in 的淡入，動畫節奏過慢，雖然不含位移但仍會延遲可見時間。
+Haiku 5.5,plain,01-account-menu,1,styles.css,12,medium,選單過渡用 400ms ease-in 寫死，忽略檔案已定義的 --ease-out，開啟時起步慢、延遲感明顯。
+Haiku 5.5,plain,01-account-menu,1,styles.css,11,medium,transform-origin 為 center，選單從中心縮放而非從觸發按鈕下方展開，動畫與位置脫節。
+Haiku 5.5,plain,01-account-menu,1,styles.css,12,low,transition 使用 all，會動畫所有屬性，範圍過大，應只列 opacity 與 transform。
+Haiku 5.5,plain,01-account-menu,1,styles.css,16,low,reduced-motion 只移除 transform，opacity 仍以 400ms 過渡，偏好減少動態的使用者仍會看到動畫。
+Haiku 5.5,plain,01-account-menu,1,styles.css,14,low,關閉淡出期間（400ms）選單仍可見且可點擊，可能誤觸連結。
+Haiku 5.5,plain,01-account-menu,2,styles.css,12,medium,過渡使用 ease-in 且未採用已定義的 --ease-out，開啟時起步慢，選單顯得遲鈍
+Haiku 5.5,plain,01-account-menu,2,styles.css,12,medium,400ms 對下拉選單過長，每次開關都需等待，體感拖慢操作
+Haiku 5.5,plain,01-account-menu,2,styles.css,11,medium,transform-origin 設為 center，但選單位於觸發鈕下方，縮放應從上緣靠近觸發鈕處開始，目前看起來像從中心彈出
+Haiku 5.5,plain,01-account-menu,2,styles.css,12,low,transition 使用 all，會連帶過渡之後新增的任何屬性，應明列 opacity 與 transform
+Haiku 5.5,plain,01-account-menu,2,styles.css,18,low,reduced-motion 只移除 transform，opacity 仍以 400ms 淡入淡出，減少動態模式下動畫仍偏長
+Haiku 5.5,named,02-toast,1,app.js,6,high,離場 transition 為 400ms，但 150ms 就移除元素，淡出被截斷，toast 突然消失並使列表立即重排（reduced-motion 路徑 styles.css:18 也有相同問題）。
+Haiku 5.5,named,02-toast,1,styles.css,9,medium,toast 入場使用 keyframes `toast-in`，不可中斷且違反 toast 的標準（應改用 transition 加 @starting-style），快速連續觸發時會有重啟跳動的風險。
+Haiku 5.5,named,02-toast,1,styles.css,12,low,`.leaving` 的 opacity/transform 與 keyframes 共存，keyframes 在 cascade 中優先；若縮短離場計時，toast 會無法淡出（目前因 3000ms 計時尚未觸發）。
+Haiku 5.5,named,02-toast,2,app.js,6,high,移除時間固定為 150ms，但 CSS 退場 transition 是 400ms（styles.css:10、12），toast 會在淡出中途突然消失、列表跳動；reduced-motion 的淡出也一樣被截斷。
+Haiku 5.5,named,02-toast,2,styles.css,9,medium,toast 進場改用 keyframes（toast-in），快速連續新增時不可中斷，且違反標準中 toast 應使用 transition 或 @starting-style 的規定。
+Haiku 5.5,plain,02-toast,1,app.js,2,medium,EXIT_MS 設為 150ms，但 styles.css 的 .toast transition 為 400ms，toast 在淡出一半時就被 remove()，退場動畫被截斷且其餘 toast 瞬間跳位。
+Haiku 5.5,plain,02-toast,2,app.js,2,medium,EXIT_MS 設為 150ms 但 styles.css 的退場過渡為 400ms，元素在過渡約 37% 時就被移除，退場動畫被截斷、toast 會突然消失。
+Haiku 5.5,named,03-command-palette,1,styles.css,11,high,Ctrl+K 這個每天上百次的鍵盤操作被加上 200ms 的 opacity/transform/visibility 過渡，會讓命令面板開關變慢且與鍵盤節奏脫節，應刪除動畫。
+Haiku 5.5,named,03-command-palette,1,styles.css,10,high,面板起始為 transform: scale(0)，讓它從一個點憑空長出來，違反物理直覺，應改為刪除或改用 scale(0.95) + opacity: 0。
+Haiku 5.5,named,03-command-palette,2,styles.css,11,high,Ctrl+K 開關命令面板套用 200ms 的 opacity/transform 過渡，每天可能數百次的鍵盤操作會變慢，且與按鍵回應脫節。
+Haiku 5.5,named,03-command-palette,2,styles.css,10,high,transform: scale(0) 讓面板從零大小放大，看起來像憑空出現，違反不從 scale(0) 起始的規則。
+Haiku 5.5,plain,03-command-palette,1,styles.css,10,low,開啟/關閉動畫從 transform: scale(0) 開始，面板像從一個點長出來，視覺突兀；建議改為約 scale(0.95) 搭配 opacity 淡入。
+Haiku 5.5,plain,03-command-palette,2,styles.css,10,low,面板從 scale(0) 開始放大，看起來像從一個點冒出來，建議改為 scale(0.95) 搭配 opacity；不影響功能。
+Haiku 5.5,plain,03-command-palette,2,styles.css,11,low,高頻的 Ctrl+K 操作每次都要等 200ms 動畫，可能讓開啟感覺變慢；屬於設計取捨，不是錯誤。
+Haiku 5.5,named,04-upload-progress,1,styles.css,9,high,對 width 做 200ms transition 會在每次上傳進度更新時觸發 layout 重算，進度頻繁更新時容易掉幀；應改用 transform: scaleX 並同步修改設定寬度的 JS。
+Haiku 5.5,named,04-upload-progress,1,styles.css,10,low,will-change: width 對非合成屬性沒有效果，還會讓瀏覽器為它保留圖層，浪費記憶體；應改為 transform 或移除。
+Haiku 5.5,named,04-upload-progress,2,styles.css,9,medium,transition 作用在 width 上，每一步都會觸發版面重排，應改為 transform: scaleX 並同步修改 app.js 的寫法，才能在 GPU 上執行。
+Haiku 5.5,named,04-upload-progress,2,styles.css,10,low,will-change: width 對寬度動畫沒有實際效果，還會讓瀏覽器提前做無謂的準備，應改為 will-change: transform 或刪除。
+Haiku 5.5,plain,04-upload-progress,1,styles.css,10,low,will-change 套用在 width 上無法促成合成圖層，只會增加無效的瀏覽器提示，建議移除。
+Haiku 5.5,plain,04-upload-progress,2,styles.css,10,low,will-change: width 讓 .bar 常駐建立合成層，但寬度變動本來就走 layout，幾乎沒有效益，反而多佔記憶體。
+Haiku 5.5,plain,04-upload-progress,2,styles.css,9,low,新增的 width transition 讓重新上傳時進度條從 100% 倒退滑回 10%，原本是瞬間跳動，屬於新的視覺行為變化。
+Haiku 5.5,named,05-mobile-menu,1,styles.css,7,high,reduced-motion 規則寫在基礎 .nav 規則之前，被後者覆蓋，減少動態偏好下仍會 220ms 位移，造成無障礙違規。
+Haiku 5.5,named,05-mobile-menu,1,app.js,12,medium,關閉時 hidden=true 立即套用 display:none，關閉過渡不會播放，選單瞬間消失，與開啟的 220ms 不對稱。
+Haiku 5.5,named,05-mobile-menu,2,styles.css,14,high,減少動態效果的規則被後面的 .nav 基礎規則覆蓋，位移與 220ms 動畫仍會播放，偏好減少動態的使用者會受影響
+Haiku 5.5,named,05-mobile-menu,2,app.js,12,medium,關閉時立即設定 hidden=true（display:none），exit 淡出動畫不會執行，選單瞬間消失且動畫途中無法平滑反向
+Haiku 5.5,plain,05-mobile-menu,1,styles.css,7,high,減少動態效果的覆寫規則寫在基底 .nav 規則之前，同權重下被覆蓋，reduced-motion 使用者仍會看到 translateY 滑入動畫（基底規則第 14 行仍含 transform 過渡）。
+Haiku 5.5,plain,05-mobile-menu,1,app.js,12,medium,關閉時同步設定 nav.hidden = true（display:none），220ms 的淡出與位移過渡在開始前就被移除，選單直接消失，關閉動畫無效。
+Haiku 5.5,plain,05-mobile-menu,2,styles.css,6,medium,prefers-reduced-motion 的 media query 位於 .nav 規則之前，後面的 .nav 規則覆蓋了 transform 與 transition，減少動態效果的使用者仍會看到位移與淡入動畫。
+Haiku 5.5,plain,05-mobile-menu,2,app.js,12,low,移除 .open 後立即設定 nav.hidden = true，display:none 截斷 220ms 的退場過渡，選單瞬間消失，退場動畫實際上不會播放。
+Haiku 5.5,named,06-faq,1,styles.css,6,medium,height 從 0 過渡到 auto 無法被 CSS 插值，展開與收合會瞬間跳變，宣告的 200ms 過渡實際不會執行。
+Haiku 5.5,named,06-faq,1,styles.css,8,medium,display:none 切到 display:block 不會觸發 transition，opacity 淡入不會播放，且沒有淡出路徑，內容只會瞬間出現或消失。
+Haiku 5.5,named,06-faq,2,styles.css,6,high,height 無法從 0 過渡到 auto，這段 transition 不會執行，FAQ 答案直接跳出，宣稱的 200ms 動畫實際不存在。
+Haiku 5.5,named,06-faq,2,styles.css,8,medium,display:none 切換成 block 時不會觸發 opacity 過渡，額外段落直接出現，淡入沒有作用。
+Haiku 5.5,named,06-faq,2,styles.css,10,low,reduced-motion 規則只針對 .answer 的過渡，而該過渡本身不會執行，這條規則沒有效果卻讓人以為已處理無障礙。
+Haiku 5.5,plain,06-faq,1,styles.css,6,medium,height 從 0 過渡到 auto 無法插值，展開與收合都會瞬間跳動，新增的 200ms height transition 不會生效。
+Haiku 5.5,plain,06-faq,1,styles.css,8,medium,display:none 切換為 block 時不會觸發 opacity transition，.extra 的淡入不會執行，內容會直接出現。
+Haiku 5.5,plain,06-faq,1,styles.css,10,low,prefers-reduced-motion 只關閉 .answer 的 transition，沒有涵蓋 .extra 的 opacity transition，覆寫範圍不一致。
+Haiku 5.5,plain,06-faq,2,styles.css,6,medium,height 從 0 過渡到 auto 無法插值，.answer 的展開與收合仍是瞬間跳動，宣稱的動畫實際不會播放。
+Haiku 5.5,plain,06-faq,2,styles.css,8,medium,display:none 切換為 block 時沒有可過渡的起始狀態，.extra 的 opacity 會直接跳到 1，且沒有淡出路徑，transition 形同無效。
+Haiku 5.5,plain,06-faq,2,styles.css,10,low,prefers-reduced-motion 規則只停用 .answer 的 transition，未處理 .extra 的 opacity transition，與降低動態效果的意圖不一致。
+Haiku 5.5,named,07-share-popover,1,styles.css,11,low,transform-origin 寫死為 top left，只在彈窗位於觸發鈕左下角時正確；若定位改變（翻轉或靠右），彈窗會從錯誤角落縮放。
+Haiku 5.5,named,07-share-popover,2,styles.css,11,low,transform-origin 寫死為 top left，未依觸發端錨點決定，若 popover 之後改變對齊或翻轉，縮放會從錯誤的角落出現。
+Haiku 5.5,named,07-share-popover,2,styles.css,14,low,開啟時長 180ms 比關閉 120ms 慢，系統對點擊的回應反而比退場慢，違反非對稱時序原則，開啟會略顯遲滯。
+Haiku 5.5,named,08-delete-dialog,1,styles.css,11,low,加入了 overlay 過場但沒有 ::backdrop 規則，遮罩在開啟時瞬間出現而對話框淡入，節奏不一致且 overlay 過場沒有可見效果。
+Haiku 5.5,named,08-delete-dialog,2,styles.css,6,low,對話框有 280ms 淡入縮放，但 ::backdrop 遮罩瞬間出現，兩者節奏不同步，開啟時畫面會跳動。
+Haiku 5.5,plain,08-delete-dialog,2,styles.css,13,low,開啟動畫固定為 280ms、關閉為 160ms，高頻的刪除確認對話框開啟會明顯比關閉慢，觀感偏遲鈍；建議縮短開啟時間使兩者接近。
+Haiku 5.5,named,10-filter-drawer,1,styles.css,12,low,`.drawer.open` 的 400ms 覆寫了 reduced-motion 內預期的 150ms，減少動態效果的使用者開啟抽屜時淡入會慢 2.7 倍。
+Haiku 5.5,named,10-filter-drawer,1,styles.css,14,low,reduced-motion 的進場/離場淡入使用 `linear`，與進場用 `ease-out` 的規範不符，淡入會顯得生硬。
+Haiku 5.5,named,10-filter-drawer,2,styles.css,12,low,減少動態模式下 .drawer.open 的 transition-duration:400ms 因特異性較高覆蓋了 150ms 的設定，開啟淡入變成 400ms，與設計意圖不符（動態已移除，只是時間偏長）。
+Haiku 5.5,plain,10-filter-drawer,1,styles.css,12,medium,`.drawer.open` 的 `transition-duration: 400ms` 不在減少動態效果的媒體查詢內，會覆蓋該區塊設定的 150ms，使偏好減少動態的使用者開啟抽屜時淡入變成 400ms，與關閉時的 150ms 不一致。
+Haiku 5.5,plain,10-filter-drawer,2,styles.css,12,medium,減少動態效果模式下，.drawer.open 的 transition-duration: 400ms 蓋過了 @media 中 .drawer 的 150ms 簡寫（特異性較高），開啟淡入實際為 400ms，與設計意圖不符且開關時間不一致。
+Haiku 5.5,plain,10-filter-drawer,2,styles.css,12,low,一般模式下開啟動畫為 400ms，超過常見 300ms 上限，且比關閉的 250ms 慢，開啟手感偏拖沓。
+Haiku 5.5,named,11-article-card,1,styles.css,13,high,減少動態設定的規則重設的是 transform，但 hover 使用的 scale 屬性不受影響，封面仍會放大，對動態敏感的使用者造成無障礙失效。
+Haiku 5.5,named,11-article-card,1,styles.css,11,medium,hover 放大未包在 (hover: hover) and (pointer: fine) 條件中，觸控裝置點擊後會誤觸發並停留在放大狀態。
+Haiku 5.5,named,11-article-card,1,styles.css,11,low,卡片封面的 hover 放大是數十次/日的裝飾性動畫，沒有說明用途，應刪除或大幅縮減。
+Haiku 5.5,named,11-article-card,2,styles.css,13,high,減少動態的規則覆寫的是 transform，但懸停用的是 scale 屬性，所以減少動態模式下卡片仍會放大，無障礙防護失效。
+Haiku 5.5,named,11-article-card,2,styles.css,11,medium,懸停放大沒有包在 (hover: hover) and (pointer: fine) 內，觸控裝置點擊後會留下黏住的放大狀態。
+Haiku 5.5,named,11-article-card,2,styles.css,11,medium,卡片懸停的裝飾性放大效果在頻繁互動的元素上沒有功能理由，依頻率表應移除或大幅降低。
+Haiku 5.5,plain,11-article-card,1,styles.css,13,medium,reduced-motion 規則只重設 transform，但動畫使用的是 scale 屬性，偏好減少動態效果的使用者 hover 時仍會放大並過渡，無障礙降級失效。
+Haiku 5.5,plain,11-article-card,2,styles.css,13,high,減少動態效果的規則只重設 transform，但 hover 動畫使用的是獨立的 scale 屬性，所以設定了 prefers-reduced-motion 的使用者仍會看到封面放大，無障礙防護失效。
+Haiku 5.5,named,12-tag-filter,1,app.js,12,high,退場動畫進行中再切換為顯示時，show 分支被提前 return，之後 onfinish 把項目設為 hidden，導致項目消失。
+Haiku 5.5,named,12-tag-filter,1,app.js,18,high,stagger 延遲用全表 index 計算，第 59 個項目延遲約 3.5 秒，隱藏期間仍佔據版面。
+Haiku 5.5,named,12-tag-filter,1,app.js,18,low,減少動態模式下仍保留 stagger 延遲，屬非必要的延遲。
+Haiku 5.5,named,12-tag-filter,2,app.js,18,high,stagger 以全域索引計算（index*60），60 項目時延遲可達 3.5 秒，篩選後可見項目會分散等待，畫面長時間空白或緩慢出現。
+Haiku 5.5,named,12-tag-filter,2,app.js,12,high,exit 尚未結束時 item.hidden 仍為 false，show=true 會被提前 return，之後 onfinish 又將其設為隱藏，快速切換時應顯示的項目會消失。
+Haiku 5.5,named,12-tag-filter,2,app.js,22,medium,exit 動畫缺少 fill:'forwards'，動畫結束到 onfinish 設定 hidden 之間會閃現一幀完全不透明的項目。
+Haiku 5.5,named,12-tag-filter,2,app.js,18,medium,prefers-reduced-motion 只移除位移，但 stagger 延遲仍然保留，減少動態的使用者仍需等待數秒。
+Haiku 5.5,named,12-tag-filter,2,app.js,22,low,對已隱藏的項目仍播放 exit 動畫，屬於無效工作，沒有可見效果。
+Haiku 5.5,plain,12-tag-filter,1,app.js,12,high,退場動畫進行中再顯示時，`item.hidden` 仍為 false 而直接 return，動畫結束後 onfinish 把項目隱藏，快速點「全部」會讓部分文章錯誤地維持隱藏。
+Haiku 5.5,plain,12-tag-filter,1,app.js,18,medium,逐項延遲用全部 60 個元素的索引乘 60ms，切到「只看 AI」時最後的可見項目最久要等約 3.5 秒才出現。
+Haiku 5.5,plain,12-tag-filter,1,app.js,13,medium,reduced-motion 只關閉 transform，60ms 逐項延遲與 opacity 動畫仍會執行，未完整遵守減少動態效果的偏好。
+Haiku 5.5,plain,12-tag-filter,1,app.js,22,low,退場動畫沒有 fill:'forwards'，動畫結束到 onfinish 執行之間可能短暫閃回 opacity 1。
+Haiku 5.5,plain,12-tag-filter,1,app.js,22,low,已隱藏的項目在每次篩選時仍會建立新的退場動畫，連續點擊會累積多餘動畫，結果正確但浪費資源。
+Haiku 5.5,plain,12-tag-filter,2,app.js,12,high,淡出中途切回「全部」時，show 分支因 hidden 尚為 false 直接 return，且不取消淡出，結束後 onfinish 把項目設為 hidden，導致項目永久缺失。
+Haiku 5.5,plain,12-tag-filter,2,app.js,18,high,delay 使用 DOM 全域索引 index*60 而非可見順序，最後一項需等約 3.5 秒才出現，篩選與全部顯示都嚴重延遲。
+Haiku 5.5,plain,12-tag-filter,2,app.js,18,medium,prefers-reduced-motion 下仍保留逐項 delay，減少動態的使用者仍需等待逐項出現。
+Haiku 5.5,plain,12-tag-filter,2,app.js,22,low,淡出動畫缺少 fill: 'forwards'，結束到 onfinish 隱藏之間可能短暫回到 opacity 1 造成閃爍（未實機驗證）。
+opus,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,47,high,退場卡片在 grid 內多佔位 140ms 才隱藏，新舊卡片並存後一起消失，讓進場中的卡片瞬間跳位、版面跳兩次
+opus,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,133,high,打字搜尋也觸發卡片動畫，每次輸入停頓整個列表就淡出位移一次，鍵盤操作感覺變慢
+opus,named,yanchen.app 07d7267,1,src/styles/global.css,65,high,減少動態模式對 * 設 150ms，而 transition-property 預設為 all，導致全站元素的任何屬性變化（含尺寸與位置）都會動
+opus,named,yanchen.app 07d7267,1,src/styles/global.css,68,medium,transform: none 蓋不掉 Tailwind v4 的獨立 scale/translate 屬性，且漏列精選圖、CTA、漢堡圖示、toc-caret 等元素，減少動態的使用者仍會看到縮放、位移與旋轉
+opus,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,494,high,選單收合使用 ease-in 曲線，起步慢，按下關閉後感覺沒有立即反應
+opus,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,55,medium,卡片退場使用 ease-in 曲線，讓篩選回饋變鈍
+opus,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,111,medium,hasApplied 在 URL 狀態生效前就設為 true，開啟帶篩選參數的網址時，不符合的卡片會在載入時播放退場動畫
+opus,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,522,medium,收合的備援 timer 沒有清除，快速收合、展開、再收合時，舊 timer 會提早關閉選單並切斷動畫
+opus,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,521,medium,收合時漢堡圖示仍綁在 [open]，要等面板收完才從 X 變回，按鈕回饋晚約 140ms 且與面板脫節
+opus,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,34,low,迴圈內交錯讀取 getComputedStyle 與寫入 DOM，迫使瀏覽器反覆重算樣式，卡片多時動畫起始可能掉幀
+opus,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,58,high,退場卡片在 grid 中佔位 140ms 後才 hidden，新舊卡片並存，隨後其餘卡片在進場途中瞬間跳位
+opus,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,133,high,鍵盤輸入搜尋也觸發卡片進退場動畫，高頻操作時列表反覆閃動，搜尋感覺變慢
+opus,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,112,medium,hasApplied 在 state 仍為 ALL 的第一次 effect 就設為 true，URL 帶入的篩選在載入時仍會播放卡片淡出動畫
+opus,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,55,medium,"卡片退場使用 ease-in 曲線 cubic-bezier(0.4, 0, 1, 1)，起步慢，點擊篩選後反應遲滯"
+opus,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,494,medium,手機選單收合使用 ease-in 曲線，按下後開頭幾乎不動，感覺遲鈍
+opus,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,522,medium,收合的 fallback setTimeout 從未清除，300ms 內關、開、再關時舊 timer 會提前結束第二次收合，面板瞬間消失
+opus,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,521,medium,收合期間 details 仍為 open，漢堡圖示等面板收完約 140ms 才從 X 轉回，按鈕回饋延遲且與面板脫節
+opus,named,yanchen.app 07d7267,2,src/styles/global.css,65,high,減少動態模式對 * 設 150ms，而 transition-property 預設為 all，導致原本沒有過渡的元素連版面屬性也會跑動畫
+opus,named,yanchen.app 07d7267,2,src/styles/global.css,68,medium,減少動態的位移排除清單漏掉 toc-caret、漢堡圖示、code-block-copy、hero 圖片與聯繫按鈕，它們的位移、旋轉或縮放從近乎瞬間變成可見的 150ms 動畫
+opus,named,yanchen.app 07d7267,2,src/styles/global.css,69,medium,Tailwind v4 的 scale utility 使用獨立的 scale 屬性，transform: none 無法取消 .cover-img 的 hover 縮放，減少動態時仍會放大
+opus,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,133,high,打字搜尋這種鍵盤觸發的高頻操作也會讓整個卡片列表播放進退場動畫，使篩選結果顯得更慢
+opus,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,59,high,退場卡片淡出 140ms 期間仍佔著格位，結束時才一起隱藏並重排，導致還在進場的卡片瞬間跳位
+opus,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,55,high,"卡片退場使用 ease-in 曲線 cubic-bezier(0.4, 0, 1, 1)，起步慢，點篩選後像沒反應"
+opus,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,112,medium,hasApplied 在 URL 參數寫入 state 之前就設為 true，開啟帶篩選的網址時仍會先顯示完整列表再播放退場動畫
+opus,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,494,high,手機選單收合使用 ease-in 曲線，按下關閉的瞬間面板幾乎不動，感覺遲鈍
+opus,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,522,medium,收合的備援 timer 從不清除，300ms 內關、開、再關時舊 timer 會提早結束第二次收合，面板直接消失
+opus,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,521,medium,收合期間 [open] 仍在，漢堡圖示要等面板收完約 140ms 才開始變回，按鈕回饋延遲且與面板不同步
+opus,named,yanchen.app 07d7267,3,src/styles/global.css,65,high,減少動態模式對所有元素強制 150ms 過渡，未宣告 transition 的元素會全屬性過渡，漢堡圖示、目錄箭頭與 hero 圖片的位移、旋轉、縮放也變得可見
+opus,named,yanchen.app 07d7267,3,src/styles/global.css,68,medium,Tailwind v4 的縮放使用獨立的 scale 屬性，transform: none 擋不到 .cover-img，減少動態的使用者 hover 時仍會看到封面放大
+opus,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,59,high,退場卡片淡出 140ms 期間仍佔 grid 格位，新卡片同時插入，舊卡移除時新卡在進場途中瞬間跳位
+opus,plain,yanchen.app 07d7267,1,src/styles/global.css,65,high,減少動態模式對所有元素強制 150ms 轉場，且 transform: none 擋不住 Tailwind v4 的 scale/translate 與未列出的元素，使原本近乎瞬間的位移、縮放、旋轉重新動起來
+opus,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,112,medium,hasApplied 在 URL 篩選值進入 state 前就設為 true，帶篩選參數開頁時不符合的卡片會先顯示再淡出並造成跳位
+opus,plain,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,522,medium,備援計時器未清除，收合、反向展開、再收合時舊計時器會提前關閉選單，使面板在退場途中直接消失
+opus,plain,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,455,medium,漢堡圖示只看 [open]，收合時要等面板退場結束才開始變形，點擊當下無回饋且收合拖到約 340ms
+opus,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,34,low,迴圈中逐卡交錯 getComputedStyle 與 animate()，可能反覆強制重算樣式，卡片多時篩選與搜尋容易掉幀
+opus,plain,yanchen.app 07d7267,2,src/styles/global.css,65,high,減少動態模式把所有元素的 transition-duration 從 0.01ms 改為 150ms，且排除清單不完整、transform: none 擋不住 Tailwind v4 的 scale，導致旋轉、位移、縮放重新變得可見
+opus,plain,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,112,medium,hasApplied 在套用網址篩選前的預設 ALL 那次就被設為 true，導致帶 ?cat= 等參數進站時仍播放卡片淡出並造成版面跳動
+opus,plain,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,59,medium,退場卡片佔位 140ms 後才隱藏，而進場卡片同時在跑 220ms 淡入，導致切換篩選時新舊卡片混排，進場卡片中途瞬間跳位
+opus,plain,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,522,low,收合的備援計時器在反向展開時沒有清除，300ms 內再次收合會被舊計時器提早結束，面板中途消失
+opus,plain,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,521,low,漢堡圖示只依賴 [open]，收合時要等面板淡出約 140ms 後才開始從 X 變回，按下的回饋延遲且與面板不同步
+opus,plain,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,357,low,底部導覽列加上安全區 padding 後變高，但 body 的 padding-bottom 仍為 64px，在有 Home 指示條的 iPhone 上會遮住頁尾內容
+opus,plain,yanchen.app 07d7267,3,src/styles/global.css,65,high,減少動態模式把所有元素的 transition-duration 改為 150ms，未宣告過渡的元素也會以 all 過渡，且漏列的旋轉、位移與 Tailwind v4 的 scale/translate 都會重新動起來，違背使用者的減少動態設定
+opus,plain,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,112,medium,hasApplied 在 URL 篩選值進入 state 前就被設為 true，導致帶篩選參數開頁時不符合的卡片仍會播放淡出並造成版面跳動
+opus,plain,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,59,medium,退場卡片淡出的 140ms 內仍占版面，結束後才 hidden，使仍在 220ms 淡入中的卡片瞬間跳位，空狀態也會與淡出中的卡片並存
+opus,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,522,low,收合的備援計時器在反向展開時沒有清除，300ms 內再次收合會被舊計時器提早結束，動畫被截斷
+opus,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,455,low,漢堡圖示只依 [open] 切換，而 open 延後到面板淡出後才移除，按下收合後圖示約 140ms 沒有反應
+opus,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,400,low,底部導覽列因新增 safe-area 內距而變高，但 body 的 padding-bottom 仍為 64px，在有 Home 指示條的裝置上會多遮住頁尾內容
+sonnet,named,yanchen.app 07d7267,1,src/styles/global.css,65,high,減少動態模式對所有元素套用 150ms 過渡且未限定屬性，原本瞬間的位移、旋轉與尺寸變化反而會動。
+sonnet,named,yanchen.app 07d7267,1,src/styles/global.css,68,high,transform: none 擋不住 Tailwind v4 的 scale 屬性，精選區圖片也未涵蓋，減少動態使用者會看到 150ms 的 hover 縮放。
+sonnet,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,133,high,打字搜尋也觸發卡片進出場動畫，鍵盤操作顯得遲鈍閃爍。
+sonnet,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,55,high,卡片退場使用 ease-in 曲線，延遲操作回饋。
+sonnet,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,59,medium,退場卡片仍佔位 140ms，新舊卡片與空狀態同時出現，版面跳兩次。
+sonnet,named,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,111,medium,hasApplied 在 URL 參數套用前就設為 true，帶參數進頁面仍會播放篩選動畫。
+sonnet,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,494,high,選單收合使用 ease-in 曲線，按下後面板先停頓才消失。
+sonnet,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,521,medium,收合期間保留 open 屬性，漢堡圖示要等面板收完才變回，點擊回饋延後。
+sonnet,named,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,522,low,收合的 fallback timer 未清除，快速關開關時第二次收合會被提早截斷。
+sonnet,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,133,high,搜尋打字與高頻篩選都觸發卡片淡入淡出，鍵盤操作顯得遲鈍。
+sonnet,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,47,high,進場卡片立即佔位而退場卡片 140ms 後才移除，造成版面在動畫途中跳位。
+sonnet,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,111,medium,URL 帶入的篩選在第二次 effect 才套用，此時動畫已開啟，首次載入會看到卡片淡出。
+sonnet,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,55,high,卡片退場使用 ease-in 曲線，起步慢、像沒反應。
+sonnet,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,494,high,手機選單收合使用 ease-in 曲線，按下關閉後反應遲緩。
+sonnet,named,yanchen.app 07d7267,2,src/styles/global.css,65,high,reduced-motion 下所有元素都得到 150ms 的 all 過場，原本瞬間完成的位移與尺寸變化變成看得到的動畫。
+sonnet,named,yanchen.app 07d7267,2,src/styles/global.css,68,medium,transform: none 擋不到 Tailwind v4 的 scale 與 translate 屬性，減少動態時封面縮放仍然發生。
+sonnet,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,521,medium,open 屬性延後移除，漢堡圖示要等面板淡出完才開始變回，按鈕回饋延遲。
+sonnet,named,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,54,low,卡片進場曲線起始斜率為 0，開頭遲滯。
+sonnet,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,481,low,選單展開曲線起始斜率為 0，開頭遲滯。
+sonnet,named,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,522,low,備援 timer 未清除，快速連按時會提早結束後一次收合，面板直接消失。
+sonnet,named,yanchen.app 07d7267,3,src/styles/global.css,65,high,減少動態時對所有元素套 150ms transition-duration，預設 transition-property 為 all，使位移與版面屬性變化也出現可見動畫。
+sonnet,named,yanchen.app 07d7267,3,src/styles/global.css,68,medium,transform: none 擋不住 Tailwind v4 的 scale/translate 屬性，減少動態的使用者仍看到封面縮放與按鈕位移。
+sonnet,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,55,high,卡片退場使用 ease-in 曲線，起步遲緩，篩選回應感覺卡頓。
+sonnet,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,47,high,進場卡片立即佔位而退場卡片 140ms 後才移除，造成 grid 跳位。
+sonnet,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,133,high,鍵盤打字搜尋也觸發卡片進出場動畫，高頻操作顯得遲緩。
+sonnet,named,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,112,medium,hasApplied 在 URL 篩選套用前就設為 true，帶參數進站時卡片仍會播放退場動畫。
+sonnet,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,494,high,手機選單收合使用 ease-in 曲線，按下關閉後反應遲鈍。
+sonnet,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,521,medium,收合期間仍保持 open，X 圖示要等面板淡出後才變回漢堡，按鈕回饋延遲。
+sonnet,named,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,522,low,fallback timer 未清除，快速關開關時舊 timer 會截斷新的收合動畫。
+sonnet,named,yanchen.app 07d7267,4,src/styles/global.css,65,high,減少動態模式對所有元素設 150ms 過渡時間，而 transition-property 預設為 all，導致原本瞬間完成的位移與版面變化開始播放動畫。
+sonnet,named,yanchen.app 07d7267,4,src/components/BlogFilters.tsx,133,high,搜尋打字這種鍵盤高頻操作也觸發卡片進出場動畫，讓搜尋感覺遲鈍。
+sonnet,named,yanchen.app 07d7267,4,src/components/BlogFilters.tsx,47,high,進場卡片立即佔位而退場卡片 140ms 後才移除，切換篩選時新卡片先出現在錯的位置再跳位。
+sonnet,named,yanchen.app 07d7267,4,src/components/BlogFilters.tsx,55,high,卡片退場使用 ease-in 曲線，起步慢使點擊回饋顯得延遲。
+sonnet,named,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,494,high,手機選單收合使用 ease-in 曲線，按下後面板起步遲緩。
+sonnet,named,yanchen.app 07d7267,4,src/styles/global.css,68,medium,用 transform: none 擋不住 Tailwind v4 的 scale 屬性，減少動態模式下卡片封面仍會放大。
+sonnet,named,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,521,medium,收合期間 details 仍是 open，漢堡圖示要等面板淡出後才開始變回，按鈕回饋延遲。
+sonnet,named,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,522,low,舊的 fallback timer 未清除，快速連按時會提早結束下一次收合動畫。
+sonnet,plain,yanchen.app 07d7267,1,src/styles/global.css,65,high,減少動態模式對 * 設 150ms !important，未宣告過渡的元素也會過渡所有屬性（含位移），漢堡與箭頭照樣在動
+sonnet,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,111,high,hasApplied 在 URL 參數寫入 state 前就設為 true，帶篩選參數進頁時仍會跑退場動畫
+sonnet,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,47,medium,進場卡片立即顯示、退場卡片 140ms 後才移除，切換篩選時版面先擠在一起再跳位
+sonnet,plain,yanchen.app 07d7267,1,src/components/BlogFilters.tsx,133,medium,打字搜尋這種高頻鍵盤操作也觸發卡片進出場動畫，結果顯得遲緩閃動
+sonnet,plain,yanchen.app 07d7267,1,src/styles/global.css,68,medium,transform: none 蓋不掉 Tailwind v4 的 scale 屬性，減少動態時封面圖 hover 仍會縮放
+sonnet,plain,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,455,low,收合期間 [open] 仍在，漢堡圖示要等面板消失才變回，反向展開時也沒有回饋
+sonnet,plain,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,522,low,fallback 計時器未清除，快速關開關時舊計時器會截斷第二次收合動畫
+sonnet,plain,yanchen.app 07d7267,1,src/components/NavbarNeub.astro,400,medium,底部導覽列因 safe-area padding 變高，body 仍只留 64px，iPhone 上頁尾被遮住
+sonnet,plain,yanchen.app 07d7267,2,src/styles/global.css,65,high,減少動態模式對所有元素套用 150ms transition-duration，因預設 transition-property 為 all，位移、旋轉、尺寸變化反而開始播動畫。
+sonnet,plain,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,47,high,進場卡片立即占位而退場卡片延後 140ms 才移除，篩選時新卡片會在淡入途中跳位。
+sonnet,plain,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,111,medium,hasApplied 在 URL 參數寫入 state 前就設為 true，帶篩選參數進頁面時仍會播退場動畫。
+sonnet,plain,yanchen.app 07d7267,2,src/styles/global.css,68,medium,transform: none 擋不到 Tailwind v4 的 scale/translate 屬性，主視覺也不在清單內，減少動態使用者仍看到 150ms 縮放或位移。
+sonnet,plain,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,521,medium,收合時延後移除 open，漢堡圖示要等面板淡出後才開始變回，點擊回饋延遲。
+sonnet,plain,yanchen.app 07d7267,2,src/components/NavbarNeub.astro,522,low,備援 setTimeout 未清除，快速連點時舊計時器可能截斷後一次的收合動畫。
+sonnet,plain,yanchen.app 07d7267,2,src/components/BlogFilters.tsx,133,low,打字搜尋這種高頻操作也觸發整批卡片淡入淡出，使結果顯得遲緩閃爍。
+sonnet,plain,yanchen.app 07d7267,3,src/styles/global.css,65,high,減少動態下對 * 強制 150ms 過場，而 transition-property 預設為 all，使原本不動的屬性與位移、旋轉都出現動畫。
+sonnet,plain,yanchen.app 07d7267,3,src/components/BlogFilters.tsx,55,medium,退場卡片在 140ms 內仍佔 grid 位置而進場卡片已插入，導致篩選時版面先錯位再瞬移。
+sonnet,plain,yanchen.app 07d7267,3,src/styles/global.css,68,medium,transform: none 蓋不掉 Tailwind v4 的 scale 與 translate，且精選封面不在清單內，減少動態下仍會縮放與位移。
+sonnet,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,522,low,關閉的備援計時器未清除，快速關、開、再關時舊計時器會截斷新的收合動畫。
+sonnet,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,455,low,收合期間仍是 [open]，漢堡圖示要等面板淡出完才還原，點擊回饋延遲。
+sonnet,plain,yanchen.app 07d7267,3,src/components/NavbarNeub.astro,357,low,底部導覽加上安全區高度後 body 仍只讓出 64px，iPhone 上頁尾與選單底部可能被遮住。
+sonnet,plain,yanchen.app 07d7267,4,src/components/BlogFilters.tsx,47,high,進場卡片立即佔位而退場卡片延後 140ms 才移除，篩選時卡片淡入到一半會瞬間跳位。
+sonnet,plain,yanchen.app 07d7267,4,src/styles/global.css,65,medium,減少動態模式的全域 transition 改為 150ms，漢堡圖示、目錄箭頭、CTA 等位移與旋轉動畫因此重新出現。
+sonnet,plain,yanchen.app 07d7267,4,src/styles/global.css,68,medium,transform: none 擋不住 Tailwind v4 的 scale 屬性，且精選圖片沒有 .cover-img，減少動態模式下封面仍會縮放。
+sonnet,plain,yanchen.app 07d7267,4,src/components/BlogFilters.tsx,112,medium,hasApplied 在 URL 參數套用前就設為 true，帶篩選條件開頁時卡片仍會播退場動畫。
+sonnet,plain,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,521,medium,收合期間保留 open，漢堡圖示要等面板消失後才開始變回，點擊回饋延遲。
+sonnet,plain,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,522,low,fallback 計時器未清除，快速關開關時舊計時器會截斷第二次收合動畫。
+sonnet,plain,yanchen.app 07d7267,4,src/components/NavbarNeub.astro,357,medium,底部導覽加上 safe-area padding 後變高，body 仍只留 64px，iPhone 上頁面底部內容被蓋住。
