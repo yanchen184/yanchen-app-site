@@ -3498,32 +3498,41 @@ const posts = [
   },
   {
     slug: 'personal-knowledge-base-obsidian-claude-code',
-    title: '個人知識庫怎麼讓 AI 真的用上？Obsidian + Claude Code hook 讀寫兩條路實作',
+    title: '個人知識庫怎麼讓 AI 真的用上？1,112 張筆記實測命中率，調 2 個參數從 55% 到 67%',
+    metaDescription:
+      'Obsidian 筆記加 Claude Code hook 的個人知識庫實測：206 題量命中率，講不出名詞時只有 55.3%，調整標題加權與門檻後 67.0%，向量檢索沒有比較好。附可自測的 recall.py。',
     excerpt:
-      '我的個人知識庫是一個 258 張卡片的 Obsidian vault，由 Claude Code 的 Stop hook 排隊、每晚用 claude -p 整理成卡片，再由 UserPromptSubmit hook 用 BM25 在每次提問時撈出相關卡片注入 context。六週 51 封日報共寫入 142 張卡，檢索每次約 0.5 到 0.9 秒——字面比對撈得準，換個說法就撈不到，是目前最大的缺口。',
+      '我們研究怎麼讓 AI 回答前先翻到對的筆記：從 1,112 張 Obsidian 筆記抽樣出 206 題，加 30 題無關問題，量 Claude Code hook 的命中率。記得名詞時 98.1% 撈得到，只記得現象時僅 55.3%；調兩個參數後升到 67.0%，誤注入也少一半以上。',
     category: 'AI 工具',
-    tags: ['個人知識庫', 'Obsidian', 'Claude Code', 'hooks', 'BM25', 'LLM Wiki', 'RAG'],
+    tags: ['個人知識庫', 'Obsidian', 'Claude Code', 'hooks', 'BM25', '知識管理', 'RAG'],
     publishDate: '2026-10-20',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: '一定要用 Obsidian 嗎？',
-        a: '不用。卡片就是一般的 markdown 檔，hook 只讀檔案系統。Obsidian 的用處是讓我自己翻卡片、看連結關係比較方便。',
+        a: '不用。hook 讀的是資料夾裡的 markdown 檔，任何編輯器都可以。Obsidian 的用處是讓人自己翻筆記、看連結關係比較方便。',
       },
       {
         q: '為什麼不直接用向量資料庫？',
-        a: '向量檢索需要 embedding 模型和索引維護。我裝的 mempalace 就遇過索引跟資料筆數對不上、需要重建的狀況。BM25 每次直接讀 markdown 計算，沒有額外的狀態要維護，卡片數在幾百張的規模時速度也夠。',
+        a: '在 897 張不重複檔名的筆記上實測，CPU 可跑的 multilingual-e5-small 在只記得現象的題目上前 5 張命中 38.8%，低於同條件 BM25 的 68.9%；兩者混合最高 69.9%，只多 1 個百分點，維護成本卻加倍。更大的模型沒有測。',
       },
       {
-        q: 'UserPromptSubmit hook 會不會拖慢每次提問？',
-        a: '我的實測是每次 0.5 到 0.9 秒，當時 372 張卡。hook 有設 10 秒逾時。卡片數再多一個數量級時，就需要把斷詞結果快取起來，不要每次重算。',
+        q: '怎麼知道自己的知識庫撈得準不準？',
+        a: '抽 20 張以上筆記，每張寫一題記得名詞、一題只記得現象的問題，再加幾題完全無關的，跑文中的 recall.py --eval，就能看到命中率和誤注入率。',
       },
       {
-        q: '夜間整理會不會把錯的東西寫進卡片？',
-        a: '會有這個風險，因為判斷寫什麼的是 LLM。我的做法是每晚寄日報列出寫了哪幾張卡，自己看標題抽查；寫卡規則要求先找同主題的卡補充，不要一直開新卡。',
+        q: 'hook 會不會拖慢每次提問？',
+        a: '每次會重新讀取全部筆記計算，文中的筆記庫一次約 2 秒，hook 設 10 秒逾時。筆記再多一個數量級時，要把斷詞結果存成快取。',
+      },
+      {
+        q: '夜間整理會不會把錯的東西寫進筆記？',
+        a: '有這個風險，因為判斷要寫什麼的是 AI。做法是每晚寄出寫入清單供抽查，並規定先找同主題的筆記補充，不要一直開新卡。',
       },
     ],
     featured: false,
   },
+
+
   {
     slug: 'claude-code-flagship-skills',
     title: '8 支 Claude Code 旗艦 skill：從開案到發文一條龍',
