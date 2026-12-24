@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 種運鏡 3D 示範：點術語，看鏡頭怎麼動</title>
+<style>
+:root{--ink:#17181c;--paper:#f6f3ea;--y:#ffd23f;--line:#17181c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:clamp(26px,4vw,40px);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}p{margin:6px 0}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin:18px 0}.view{position:relative;border:3px solid var(--line);background:#000;aspect-ratio:832/480;overflow:hidden}.view canvas{display:block;width:100%!important;height:100%!important}
+.tag{position:absolute;left:10px;top:10px;background:var(--y);padding:2px 10px;font-weight:700;border:2px solid var(--line);font-size:14px}
+.info{display:flex;flex-direction:column;gap:10px}.box{border:3px solid var(--line);background:#fff;padding:14px}.box h2{margin:0;font-size:22px;line-height:1.3}code{display:block;background:#17181c;color:#fff;padding:10px 12px;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;padding:7px 11px;min-height:42px;text-align:left}button:hover{background:#fff5cf}button[aria-pressed=true]{background:var(--y);font-weight:700}button:focus-visible{outline:3px solid #2463eb;outline-offset:2px}
+.grp{margin-top:16px}.grp h3{margin:0 0 6px;font-size:16px}.list{display:flex;flex-wrap:wrap;gap:8px}.cmp{display:flex;gap:8px;flex-wrap:wrap}small{color:#555}
+@media(max-width:820px){.stage{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>24 種運鏡，點一個看一個</h1>
+<p>左邊是攝影機看到的畫面，右下是俯視圖：黃色三角形是攝影機，紅點是主角。</p>
+<div class="stage"><div class="view" id="v"><span class="tag" id="tag"></span></div>
+<div class="info"><div class="box"><h2 id="n"></h2><p id="d"></p><code id="p"></code><div class="cmp" style="margin-top:10px"><button id="copy">複製 prompt 片段</button><button id="pause">暫停</button></div></div>
+<div class="view" id="top" style="aspect-ratio:16/10"></div></div></div>
+<div id="btns"></div>
+<p><small>場景是程式畫的 3D 街道，不是 AI 影片。同一組鏡頭軌跡也用來校準文章裡的運鏡自動判定程式。</small></p>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const Q=new URLSearchParams(location.search), SEED=+(Q.get('seed')||1);
+let rs=SEED*9301+49297;const R=()=>((rs=(rs*9301+49297)%233280)/233280);
+const scene=new T.Scene();scene.background=new T.Color(0x141a2e);scene.fog=new T.Fog(0x141a2e,18,70);
+scene.add(new T.HemisphereLight(0xb8c8ff,0x554433,1.6));const sun=new T.DirectionalLight(0xffddaa,1.6);sun.position.set(6,12,8);scene.add(sun);
+function tex(w,h,base,cells,pal=['#ffd27a','#ff5f7e','#5fd6ff','#8dffb0','#2a2f45','#f2f2f2','#c98bff']){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,w,h);
+ for(let i=0;i<cells;i++){g.fillStyle=pal[R()*pal.length|0];g.globalAlpha=.35+.6*R();g.fillRect(R()*w,R()*h,4+R()*w/6,4+R()*h/9)}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
+const ground=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshStandardMaterial({map:(()=>{const t=tex(512,512,'#30343f',260,['#3a3f4c','#262a35','#4a4f5e','#555b6b','#1f222b','#6b5f55']);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,6);return t})()}));ground.rotation.x=-Math.PI/2;scene.add(ground);
+for(const s of[-1,1])for(let i=0;i<14;i++){const h=5+R()*9,w=3+R()*2,m=new T.Mesh(new T.BoxGeometry(w,h,4.4),new T.MeshStandardMaterial({map:tex(256,256,['#3c3550','#4a3a35','#2d4450','#54402f'][R()*4|0],70)}));m.position.set(s*(6.5+w/2+R()),h/2,14-i*5);scene.add(m)}
+for(let i=0;i<7;i++){const m=new T.Mesh(new T.BoxGeometry(9,6+R()*9,2),new T.MeshStandardMaterial({map:tex(256,256,'#3a3f58',80)}));m.position.set(-24+i*8,4,-58);scene.add(m)}
+for(let i=0;i<16;i++){const m=new T.Mesh(new T.BoxGeometry(.5+R(),.6+R()*1.2,.5+R()),new T.MeshStandardMaterial({map:tex(64,64,'#7a5b3a',14)}));const s=i%2?1:-1;m.position.set(s*(3+R()*2.6),.5,8-i*2.2);scene.add(m)}
+const hero=new T.Group();const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.7});
+const coat=new T.Mesh(new T.CylinderGeometry(.26,.46,1.15,18),mat(0xd3222a));coat.position.y=.95;const head=new T.Mesh(new T.SphereGeometry(.19,20,16),mat(0xf0c8a8));head.position.y=1.72;const hair=new T.Mesh(new T.SphereGeometry(.215,20,16,0,6.3,0,1.75),mat(0x1b1412));hair.position.set(0,1.75,-.03);
+for(const s of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.08,.08,.5,10),mat(0x22242c));l.position.set(s*.13,.25,0);hero.add(l);const a=new T.Mesh(new T.CylinderGeometry(.075,.075,.85,10),mat(0xb81a22));a.position.set(s*.4,1.08,0);a.rotation.z=s*.16;hero.add(a)}
+const nose=new T.Mesh(new T.SphereGeometry(.035,8,8),mat(0xd9a583));nose.position.set(0,1.71,.19);hero.add(coat,head,hair,nose);scene.add(hero);
+const cam=new T.PerspectiveCamera(40,832/480,.1,200);
+const E=t=>t*t*(3-2*t),L=(a,b,t)=>a+(b-a)*t,V=(x,y,z)=>new T.Vector3(x,y,z),AMP=+(Q.get('amp')||1);
+const HEAD=V(0,1.35,0);
+/* 每個運鏡：t 0→1 設定 cam 的位置、朝向、焦距；walk=主角往前走 */
+const base=()=>{cam.fov=40;cam.up.set(0,1,0);cam.position.set(0,1.6,7);hero.position.set(0,0,0);hero.rotation.y=0;look(HEAD)};const look=v=>cam.lookAt(v);
+const at=(x,y,z,l=HEAD)=>{cam.position.set(x,y,z);look(l)};
+const M=[
+['固定','static','固定鏡頭','Static','鏡頭完全不動，讓表演說話','static locked-off shot, camera does not move',t=>{}],
+['固定','handheld','手持','Handheld','小幅不規則晃動，紀錄片感','handheld camera, subtle natural shake',t=>{cam.position.x+=.07*Math.sin(t*19)+.04*Math.sin(t*41);cam.position.y+=.05*Math.sin(t*23+1)+.03*Math.sin(t*37);look(HEAD);cam.rotateZ(.012*Math.sin(t*17))}],
+['旋轉','pan','橫搖','Pan','機身不動，左右轉頭','camera pans slowly from left to right',t=>{cam.rotateY(L(.2,-.2,t)*AMP)}],
+['旋轉','tilt','直搖','Tilt','機身不動，抬頭低頭','camera tilts up from her feet to the night sky',t=>{cam.rotateX(L(-.08,.3,t)*AMP)}],
+['旋轉','roll','滾轉','Roll / Dutch','畫面傾斜，不安、失衡','camera rolls into a tilted dutch angle',t=>{cam.rotateZ(.35*t*AMP)}],
+['移動','dolly_in','推軌前進','Dolly in','攝影機往前移，情緒加強','slow dolly in toward the subject, from a wide shot to a medium close-up',t=>at(0,1.6,L(7,7-3.6*AMP,t))],
+['移動','dolly_out','推軌後退','Dolly out','拉開距離，揭露環境','camera pulls back to reveal the whole street',t=>at(0,1.6,L(3.6,3.6+4*AMP,t))],
+['移動','truck','橫移','Truck','機身平行側移，視角不轉','camera trucks left parallel to the subject',t=>{cam.position.x=L(1.1,-1.1,t)*AMP;look(V(cam.position.x,1.35,0))}],
+['移動','pedestal','升降','Pedestal','機身垂直升降，視角不轉','camera pedestals up vertically',t=>{cam.position.y=1.6+L(-.9,1,t)*AMP;look(V(0,cam.position.y-.25,0))}],
+['移動','tracking','跟拍','Tracking','跟在主角後面一起走','tracking shot following her from behind',t=>{const z=-6*t*AMP;hero.position.z=z;hero.rotation.y=Math.PI;at(0,1.7,z+4.2,V(0,1.35,z))}],
+['移動','leading','領拍','Leading','倒退走在主角前方','camera moves backward in front of her as she walks',t=>{const z=6*t*AMP-4;hero.position.z=z;at(0,1.6,z+4.2,V(0,1.35,z))}],
+['移動','orbit','環繞','Orbit / Arc','繞著主角轉','camera orbits 180 degrees around her',t=>{const a=L(-.8,.8,t)*AMP;at(Math.sin(a)*4.6,1.6,Math.cos(a)*4.6)}],
+['高度','crane_up','搖臂上升','Crane up','升高並往下看，收尾','crane up shot rising high above the street, tilting down',t=>at(0,L(1.6,1.6+6*AMP,t),L(6,8.5,t))],
+['高度','crane_down','搖臂下降','Crane down','從高處落到主角，開場','crane down from rooftops to eye level',t=>at(0,L(1.6+6*AMP,1.6,t),L(8.5,6,t))],
+['高度','drone','空拍飛越','Drone flyover','高空往前飛','aerial drone shot flying over the city',t=>{const z=L(20,20-14*AMP,t);cam.position.set(0,13,z);look(V(0,4,z-22))}],
+['高度','fpv','FPV 俯衝','FPV dive','高速俯衝穿越','FPV drone dives down between buildings',t=>{const z=L(24,6,t),y=L(15,1.8,E(t));cam.position.set(1.4*Math.sin(t*4),y,z);look(V(0,L(5,1.5,t),z-12));cam.rotateZ(.35*Math.sin(t*5))}],
+['鏡頭','zoom_in','變焦推近','Zoom in','機身不動，焦段變長','slow optical zoom in on her face',t=>{cam.fov=L(40,40-22*AMP,t)}],
+['鏡頭','crash_zoom','急推變焦','Crash zoom','瞬間拉近，喜劇或驚嚇','sudden crash zoom onto her face',t=>{cam.fov=L(44,15,E(Math.min(1,Math.max(0,(t-.45)/.12))));look(V(0,1.6,0))}],
+['鏡頭','dolly_zoom','滑動變焦','Dolly zoom','主角大小不變，背景伸縮','dolly zoom, background stretches while she stays the same size',t=>{const z=L(7,7-4.2*AMP,t);at(0,1.5,z);cam.fov=2*Math.atan(Math.tan(20*Math.PI/180)*7/z)*180/Math.PI}],
+['鏡頭','rack_focus','移焦','Rack focus','焦點從前景換到背景','rack focus from the neon sign to her face',t=>{},'rack'],
+['特殊','whip_pan','甩鏡','Whip pan','高速甩動帶動態模糊','fast whip pan with motion blur',t=>{cam.rotateY(-1.25*E(Math.min(1,Math.max(0,(t-.42)/.16))))}],
+['特殊','bullet','子彈時間','Bullet time','時間凍結，鏡頭繞行','bullet time, frozen raindrops, camera circles',t=>{const a=L(-1.2,1.2,t)*AMP;at(Math.sin(a)*3.6,1.5,Math.cos(a)*3.6)},'rain'],
+['特殊','pov','主觀鏡頭','POV','用角色的眼睛往前走','first-person POV walking down the street',t=>{hero.position.set(9,0,-90);const z=9-7*t*AMP;cam.position.set(.05*Math.sin(t*22),1.62+.045*Math.abs(Math.sin(t*22)),z);look(V(0,1.5,z-12))}],
+['特殊','oner','一鏡到底','Long take','不剪接，連續換好幾種運動','continuous long take, camera glides through the scene',t=>{const a=t<.4?0:(t-.4)/.6;const z=L(9,4.4,Math.min(1,t/.4));at(Math.sin(a*1.5)*z,1.6+a*1.6,Math.cos(a*1.5)*z)}],
+];
+const rain=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2400},(_,i)=>i%3==1?R()*5:(R()-.5)*9),3)),new T.PointsMaterial({color:0xcfe4ff,size:.045}));scene.add(rain);
+const sign=new T.Mesh(new T.BoxGeometry(.9,.5,.05),new T.MeshStandardMaterial({map:tex(128,64,'#ff3f7f',14),emissive:0x552233}));sign.position.set(-1.05,1.95,3.6);scene.add(sign);
+function pose(id,t){const m=M.find(x=>x[1]==id);base();rain.visible=m[7]=='rain';sign.visible=m[7]=='rack';m[6](t);cam.updateProjectionMatrix();return m}
+const ren=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});const view=document.getElementById('v');ren.setSize(832,480,false);view.append(ren.domElement);
+function blur(id,t){ren.domElement.style.filter='';if(id=='rack_focus'){ /* 前後景各畫一次，用 CSS 遮罩太重，改以整體模糊示意 */ ren.domElement.style.filter=`blur(${(Math.abs(t-.5)<.18?(.18-Math.abs(t-.5))*14:0).toFixed(2)}px)`}}
+window.shot=(id,t)=>{pose(id,t);ren.render(scene,cam);return ren.domElement.toDataURL('image/jpeg',.92)};window.MOVES=M.map(m=>m[1]);
+if(!Q.has('headless')){
+ const tr=new T.WebGLRenderer({antialias:true});const topV=document.getElementById('top');tr.setSize(640,400,false);topV.append(tr.domElement);const oc=new T.OrthographicCamera(-16,16,10,-10,.1,100);oc.position.set(0,60,0);oc.up.set(0,0,-1);oc.lookAt(0,0,0);
+ const mk=new T.Mesh(new T.ConeGeometry(.75,1.9,3),new T.MeshBasicMaterial({color:0xffd23f}));const dot=new T.Mesh(new T.CircleGeometry(.5,20),new T.MeshBasicMaterial({color:0xff3030}));dot.rotation.x=-Math.PI/2;
+ let cur=Q.get('move')||'dolly_in',t0=performance.now(),paused=false,frozen=0;const $=i=>document.getElementById(i);
+ const box=$('btns');[...new Set(M.map(m=>m[0]))].forEach(g=>{const d=document.createElement('div');d.className='grp';d.innerHTML=`<h3>${g}</h3><div class="list"></div>`;M.filter(m=>m[0]==g).forEach(m=>{const b=document.createElement('button');b.dataset.id=m[1];b.textContent=`${m[2]} ${m[3]}`;b.onclick=()=>set(m[1]);d.lastChild.append(b)});box.append(d)});
+ function set(id){cur=id;t0=performance.now();paused=false;$('pause').textContent='暫停';const m=M.find(x=>x[1]==id);$('tag').textContent=m[3];$('n').textContent=`${m[2]}（${m[3]}）`;$('d').textContent=m[4];$('p').textContent=m[5];document.querySelectorAll('[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==id))}
+ $('copy').onclick=async()=>{await navigator.clipboard.writeText($('p').textContent);$('copy').textContent='已複製';setTimeout(()=>$('copy').textContent='複製 prompt 片段',1500)};
+ $('pause').onclick=()=>{paused=!paused;if(paused)frozen=performance.now()-t0;else t0=performance.now()-frozen;$('pause').textContent=paused?'繼續':'暫停'};
+ set(cur);(function loop(){const e=paused?frozen:performance.now()-t0,t=Math.min(1,(e%4200)/3400);pose(cur,t);blur(cur,t);ren.render(scene,cam);
+  const f=new T.Vector3();cam.getWorldDirection(f);mk.position.set(cam.position.x,30,cam.position.z);mk.rotation.set(-Math.PI/2,0,Math.atan2(-f.x,-f.z)+0);dot.position.set(hero.position.x,30,hero.position.z);
+  const span=cur=='drone'||cur=='fpv'?26:11;oc.left=-span*1.6/1.6;oc.right=span;oc.top=span/1.6;oc.bottom=-span/1.6;oc.position.z=cur=='drone'||cur=='fpv'?8:1;oc.updateProjectionMatrix();const fg=scene.fog;scene.fog=null;scene.add(mk,dot);tr.render(scene,oc);scene.remove(mk,dot);scene.fog=fg;requestAnimationFrame(loop)})();
+}
+window.ready=true;
+</script></body></html>
