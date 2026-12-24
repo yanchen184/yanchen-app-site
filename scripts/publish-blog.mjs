@@ -3663,100 +3663,90 @@ const posts = [
   },
   {
     slug: 'find-animation-opportunities-skill-claude-code',
-    title: 'find-animation-opportunities 實測：抓到沒寫 CSS 的目錄箭頭',
+    title: 'AI 找得出哪裡該加動畫嗎？拆掉 15 段動畫實測 93 次',
     metaDescription:
-      'find-animation-opportunities 是 Emil Kowalski 的 Claude Code skill，用 4 題 Gate 找該加與不該加動畫的地方。我跑兩次並把建議修進正式站，附 diff。',
+      '我們拆掉三個專案的 15 段動畫，讓 Claude Code 去找回來，跑 93 次、核對 727 條建議。漏掉的常常是被「最多列 7 條」擠掉，一次只掃一個畫面最準。',
     excerpt:
-      'find-animation-opportunities 是 Emil Kowalski 收在 MIT 授權 emilkowalski/skills 裡的 Claude Code skill，用頻率、目的、速度、功能四題 Gate 篩出介面上該加與不該加動畫的地方，只出報告、不改程式碼。我拿部落格前端跑了兩次，點名那次抓到有 class 沒樣式的目錄箭頭，兩次對篩選動畫卻給出相反結論——箭頭與篩選動畫後來都修進正式站，附 diff 與 Playwright 實測。',
+      '我們把三個真實專案原有的 15 段動畫拆掉，讓 AI 找出哪裡該加動畫，再核對找不找得回來。93 次、727 條建議裡，有沒有裝 skill 找到的比例一樣是 44 次中 30 次。目錄箭頭在限列 7 條時 8 次全漏，不限條數時 8 次全中。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'find-animation-opportunities', 'Emil Kowalski', '動效設計', '前端審查'],
+    tags: ['Claude Code', 'Claude Code Skill', 'find-animation-opportunities', 'Emil Kowalski', '動效設計', '前端動畫', 'AI 實測'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'find-animation-opportunities 會直接改我的程式碼嗎？',
-        a: '不會。SKILL.md 的第一條 Hard Rule 就是不改原始碼，它只輸出建議表、否決清單和結論。要實作時，它會建議交給 improve-animations plan，或把建議表拿給任何 agent 去做。',
+        q: 'AI 找動畫機會時為什麼會漏？',
+        a: '常常是清單太短。我們拆掉的目錄箭頭，限列 7 條時 8 次都沒出現，不限條數時 8 次都有，名次在第 14 到 24。',
       },
       {
-        q: '48,160 stars 是這一支 skill 的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，emilkowalski/skills 裡有 15 支 skill，48,160（2026-10-21 查詢）是整套共用的數字。',
+        q: '怎麼問最準？',
+        a: '一次只給一個畫面。同一個目錄箭頭，只給單頁時 8 次都排進前 2 名，每次費用 US$0.16 到 0.19。',
       },
       {
-        q: '要點名才會用嗎？',
-        a: '不一定要。它的 frontmatter 沒有 disable-model-invocation，模型可以自己載入。但我實測兩種叫法結論不同，想要可重現的結果，就在需求前面打 /find-animation-opportunities。',
+        q: '裝了 skill 會找到比較多嗎？',
+        a: '這次沒有，兩邊都是 44 次裡找到 30 次。差別在建議的細節：點名 skill 的 83 條有 82 條附自訂曲線，沒裝是 84 條裡 41 條。',
       },
       {
-        q: '跟 improve-animations、review-animations 差在哪？',
-        a: 'find-animation-opportunities 找的是「還沒有動畫、但應該有」的地方；improve-animations 稽核既有動畫並產出修正計畫；review-animations 審查既有動畫的品質。三支分工不重疊。',
-      },
-      {
-        q: '同一份程式碼跑兩次，結果會一樣嗎？',
-        a: '不保證。我的兩次實測有三項建議重疊，但目錄箭頭只在點名那次被抓到，篩選動畫一次建議做進場、一次直接否決。重要的介面建議多跑一次再決定。',
+        q: '它會直接改程式碼嗎？',
+        a: '不會，它只列建議。要動手改，可以把選好的幾條再交給 Claude Code 實作。',
       },
     ],
     featured: false,
   },
   {
     slug: 'improve-animations-skill-claude-code',
-    title: 'improve-animations 實測：9 分鐘審完全站動畫，剛修的也被抓',
-    metaDescription: 'improve-animations 是 emilkowalski/skills 裡只寫計畫不改碼的動畫審計 skill。實測部落格前端 9 分鐘出 4 份計畫，線上驗證 3 條成立，含剛修出的 ease-in。',
-    excerpt: 'improve-animations 是 Emil Kowalski 開源的 Claude Code skill，掃整個 repo 的動畫程式碼，只把修法寫成 plans/ 底下的自足計畫、不動原始碼。我拿剛修完動畫的部落格前端跑一次，約 9 分鐘、US$2.04 產出 8 條發現與 4 份計畫，挑 3 條到正式站量測全部成立，其中一條就是當天新加的 ease-in。',
+    title: '貴的模型規劃、便宜的模型動手，動畫能修好幾個？',
+    metaDescription:
+      '我們做了一個埋 13 個動畫問題的後台，比較四種交接方式。Haiku 5.5 自己修平均修好 6.4 個，拿到一行一條的清單變 11.6 個，完整計畫 12.2 個。',
+    excerpt:
+      '我們做了一個埋著 13 個動畫問題、7 個誘餌的小後台，讓貴的模型稽核、便宜的 Haiku 5.5 動手修，再用瀏覽器逐項驗收。Haiku 自己找自己修平均只修好 6.4 個，給它一行一條的清單就到 11.6 個，完整計畫是 12.2 個。便宜模型缺的是看出問題，不是不會改。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'improve-animations', 'Emil Kowalski', '動效設計', '動畫審計'],
+    tags: ['Claude Code', 'Claude Code Skill', 'improve-animations', 'Emil Kowalski', '模型分工', '前端動畫', 'AI 實測'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'improve-animations 會直接修改我的程式碼嗎？',
-        a: '不會。它的硬規則是只能在 plans/（或 animation-plans/）底下建立計畫檔，也不跑 install、build、commit。要實作可以用 improve-animations execute <plan>，它會在隔離的 worktree 派執行者改，再用 review-animations 的標準審 diff。',
+        q: '便宜的模型修得好動畫嗎？',
+        a: '拿到問題清單就可以。Haiku 5.5 自己找自己修平均 6.4 個，給一行一條的清單後平均 11.6 個，滿分 13。',
       },
       {
-        q: 'improve-animations 和 review-animations 差在哪？',
-        a: 'improve-animations 掃整個 repo，產出排好優先度的發現表與自足計畫；review-animations 審一段既有的動畫或 diff，預設立場是挑毛病。前者沒有 disable-model-invocation，可以自動觸發；後者必須點名。',
+        q: '計畫要寫到多細？',
+        a: '這次一行一條就補回大部分差距，完整計畫只多修 0.6 個。',
       },
       {
-        q: '只輸入 /improve-animations 為什麼什麼都沒做？',
-        a: 'SKILL.md 規定不帶問題呼叫時只回一句「I\'m ready to audit your animations and plan the fixes…」就停。要在後面寫明範圍與深度，例如「審計 src/ 全部互動 UI 的動畫（standard effort）」。',
+        q: '小專案也要先稽核再派工嗎？',
+        a: '不划算。直接叫 Sonnet 5.6 修是 US$0.13、修好 11 個，先稽核再派工要 US$0.43。',
       },
       {
-        q: '跑一次 improve-animations 要多久、多少錢？',
-        a: '我用 Opus 5.5 對一個 Astro 6 加 React 19 的部落格前端跑 standard 深度，約 9.2 分鐘、28 turns、US$2.04，沒有派 subagent。deep 深度最多會派 8 個 subagent，我沒有實測。',
-      },
-      {
-        q: '怎麼安裝 improve-animations？',
-        a: '執行 npx skills@latest add emilkowalski/skills --skill improve-animations。我實測 skills CLI 1.7.4 會把檔案放進 .claude/skills/improve-animations/ 並產生 skills-lock.json。',
+        q: '哪種問題最容易漏？',
+        a: '缺少的東西。彈窗關閉沒有動畫這一題，10 次稽核只有 1 次寫到，因為程式碼裡沒有錯的那一行可以看。',
       },
     ],
     featured: false,
   },
   {
     slug: 'review-animations-skill-claude-code',
-    title: 'review-animations skill 實測：8 條意見零誤報，漏了 3 處',
+    title: 'AI 能審出動畫的錯嗎？17 個問題、170 次審查實測',
     metaDescription:
-      'review-animations 是 Emil Kowalski 開源的 Claude Code 動畫審查 skill，只能打斜線點名。我拿它審部落格剛上線的動畫，附 8 條意見真假判定與安裝指令。',
+      '我們寫了 12 份動畫改動、藏 17 個問題，讓 Claude Code 審查 170 次，每個問題都用瀏覽器量過。Haiku 5.5 點名 skill 後 16 次全擋，還抓到自家網站的錯。',
     excerpt:
-      'review-animations 是 Emil Kowalski 以 MIT 開源的動畫審查 skill，拿 10 條標準比對 diff、一定判 Block 或 Approve，只能打 /review-animations 點名。我拿它審部落格剛上線的動畫 commit，8 條意見 3 條在正式站重現、0 條誤報——但漏了 3 個量得到的問題，適合當第二雙眼睛。',
+      '我們寫了 12 份動畫改動，8 份藏著 17 個問題，讓 AI 審查 170 次，再到瀏覽器量每個問題是不是真的。Haiku 5.5 單獨審只擋下 16 次中的 10 次，點名 skill 後全部擋下，4 份沒問題的改動一次都沒誤擋。它也在我們已上線的改動裡抓到一個「減少動態」反而多出動畫的錯。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'review-animations', 'Emil Kowalski', '動效設計', 'Code Review'],
+    tags: ['Claude Code', 'Claude Code Skill', 'review-animations', 'Emil Kowalski', 'Code Review', '前端動畫', 'prefers-reduced-motion'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'review-animations 裝了之後會自動審查嗎？',
-        a: '不會。它的 frontmatter 設了 disable-model-invocation: true，模型不會自己載入它，要在需求前面打 /review-animations 才會跑。我拿掉斜線再跑一次，模型改去載入 apple-design。',
+        q: 'review-animations 會誤擋沒問題的改動嗎？',
+        a: '這次沒有。4 份沒問題的改動，在所有模型和條件下都沒有被退回。',
       },
       {
-        q: '它跟 improve-animations 差在哪？',
-        a: 'review-animations 審一份 diff，輸出修改前、修改後、原因的對照表並判 Block 或 Approve，不改程式；improve-animations 是掃整個專案、找出可以加強的動畫並動手改。',
+        q: '一定要用貴的模型審嗎？',
+        a: '不用。Haiku 5.5 點名 skill 後，17 個問題的兩輪共 34 次找到 31 次，該擋的 16 次全擋，每次約 US$0.007。',
       },
       {
-        q: '它的審查意見準嗎？',
-        a: '我拿部落格 commit 07d7267 實測，它提 8 條意見，3 條在正式站用 Playwright 實際重現，其餘是設計立場或未量測的建議，沒有一條是誤報；但它漏了 3 個量得到的問題，例如減少動態模式下封面圖仍會放大。',
+        q: '為什麼減少動態的設定會多出動畫？',
+        a: '對所有元素加 transition-duration 時，原本沒有過渡的屬性也會開始過渡，因為 transition-property 的預設值是 all。修法是同時限制 transition-property，文中有驗過三種瀏覽器的寫法。',
       },
       {
-        q: '48k stars 是 review-animations 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，2026-10-21 時 emilkowalski/skills 是 48,156 stars，由 repo 裡 15 支 skill 共用。',
-      },
-      {
-        q: '怎麼安裝？',
-        a: '在專案根目錄執行 npx skills@latest add emilkowalski/skills --skill review-animations，裝好後用 /review-animations 加上要審的範圍呼叫。',
+        q: '審查結果可以直接相信嗎？',
+        a: '把它當第一關。會動的問題要到瀏覽器量過才算數，文中附了量測程式。',
       },
     ],
     featured: false,
@@ -3782,94 +3772,90 @@ const posts = [
   },
   {
     slug: 'mobile-native-skill-claude-code',
-    title: 'mobile-native skill 實測：19 項審查抓出 14 個手機坑',
+    title: '手機網頁不像 App 的 10 個毛病，Android 逐項實測',
     metaDescription:
-      'mobile-native 是 Emil Kowalski 開源的 Claude Code skill，專抓手機網頁 11 種症狀。我拿它審自己的部落格，附 iOS 放大、100vh、安全區的修法 diff 與線上驗證。',
+      '我們做了手機網頁症狀自測頁，在 Android Chrome 用真的觸控事件量 10 種毛病。電腦模擬只重現 2 種，overscroll-behavior 只放 html 也擋不住下拉重新整理。',
     excerpt:
-      'mobile-native 是 Emil Kowalski 以 MIT 開源的 AI agent skill，專抓網頁在手機上露餡的 11 種症狀，例如 hover 黏住、100vh 與輸入框放大。我點名它審自己的部落格，19 列抓出 14 個問題、修完再審又找到一個新坑，但模擬器只能證明 CSS 上線，iOS 實機仍要拿手機驗。',
+      '我們把手機網頁不像 App 的 10 種毛病做成可以自己量的測試頁，在 Android 的 Chrome 上用真的觸控事件逐項驗證。電腦的手機模擬只重現 2 種，overscroll-behavior 只放 html 擋不住下拉重新整理，放到 body 才有效。Haiku 5.5 照著 skill 的範本寫，5 次有 3 次沒修好這一項。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'mobile-native', 'Emil Kowalski', '手機網頁', 'iOS Safari'],
+    tags: ['Claude Code', 'Claude Code Skill', 'mobile-native', 'Emil Kowalski', '行動網頁', 'CSS', 'Android'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: '為什麼 iOS 點輸入框整頁會放大？',
-        a: 'iOS Safari 在輸入框字級小於 16px 時，聚焦會自動放大頁面，而且離開輸入框也不會縮回。正解是把輸入框字級拉到 16px，不是在 viewport 加 maximum-scale 或 user-scalable=no 禁止縮放。',
+        q: '怎麼關掉 Android Chrome 的下拉重新整理？',
+        a: '把 overscroll-behavior: none 放到 body，或 html 和 body 都放。我們實測只放 html 時仍然會重新整理。',
       },
       {
-        q: '48,160 stars 是 mobile-native 一支的嗎？',
-        a: '不是。GitHub 只能對整個 repo 加星，emilkowalski/skills 裡有 15 支 skill，這是整套共用的數字（2026-10-21 查）。',
+        q: '用電腦的手機模擬測就夠嗎？',
+        a: '不夠。同一頁在模擬模式只重現 2 種毛病，畫面被網址列切掉、按下閃藍底、下拉重新整理都看不到。',
       },
       {
-        q: '100vh、100dvh、100svh 該用哪個？',
-        a: '依 mobile-native 的分法：選單、抽屜、App 外殼這類要貼著可視範圍的元素用 100dvh；首屏和行銷區塊用 100svh，捲動時不會跳版。舊瀏覽器需要時可在上一行留 100vh 當備援。',
+        q: '一定要裝 mobile-native skill 嗎？',
+        a: '看模型。Sonnet 5.6 不裝就修好全部 10 項；Haiku 5.5 點名後每次修好 8 到 9 項，比不裝穩定。',
       },
       {
-        q: '用 Playwright 或 Chrome 裝置模擬驗過就算修好了嗎？',
-        a: '不算。模擬器沒有網址列和瀏海，safe-area 量到 0px、vh 和 dvh 也一樣，只能證明 CSS 有上線。iOS 放大、安全區遮擋、網址列收合要用實機確認。',
+        q: 'iPhone 也驗證過嗎？',
+        a: '沒有。這次只在 Android 15 模擬器的 Chrome 上量，iOS 的行為在文中標為未驗證。',
       },
     ],
     featured: false,
   },
   {
     slug: 'pick-ui-library-skill-claude-code',
-    title: 'pick-ui-library 實測：20 個前端套件清單，6 情境抓到 2 個坑',
+    title: '20 種前端需求該選哪個套件？體積與下載量全實測',
     metaDescription:
-      'pick-ui-library 是 Emil Kowalski 的 Claude Code 選套件 skill，要手打 /pick-ui-library 才觸發。我跑 6 個情境，附 20 個套件的 npm 現況與安裝指令。',
+      '我們把 20 種前端需求的套件全部裝進 React 19，量只用一個功能要多下載多少 KB，再請 Claude 選 76 次。附版本、週下載量與兩個會裝錯的套件名稱。',
     excerpt:
-      'pick-ui-library 是 Emil Kowalski 收在 MIT 授權 emilkowalski/skills 裡的 Claude Code skill，用 85 行清單把 19 種前端任務對到 20 個函式庫，要手打 /pick-ui-library 才載入。我跑 6 個情境，它會先看 package.json、不亂換依賴，但一次給了已棄用的套件名——清單值得用，安裝前自己核對 npm。',
+      '我們把一份選型清單上的 20 種前端需求全部實際安裝、打包、操作，量出只用一個功能要多下載多少，從 clsx 的 0.3 KB 到 recharts 的 120.8 KB。再請 Claude 選套件 76 次，19 種需求裡有 15 種不管裝不裝 skill 首選都一樣。有 4 份程式型別檢查不過，其中兩份讓驗證碼輸入框從橫排變直排。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'pick-ui-library', 'Emil Kowalski', 'React', '前端套件選型'],
+    tags: ['Claude Code', 'Claude Code Skill', 'pick-ui-library', 'Emil Kowalski', 'React 19', '前端套件', 'Bundle Size'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'pick-ui-library 裝了之後會自動觸發嗎？',
-        a: '不會。它的 frontmatter 設了 disable-model-invocation: true，Claude 不能自己載入它，要在需求前面打 /pick-ui-library 才會生效。只打指令不帶問題時，它只回一句固定開場白。',
+        q: 'npm i cva 為什麼不能用？',
+        a: '那是空的佔位套件。正確名稱是 class-variance-authority。',
       },
       {
-        q: '為什麼我沒點名，Claude 還是照清單推薦？',
-        a: '我實測沒點名的兩個情境，模型都沒透過 Skill 工具載入它，但用 Bash 探索專案時讀到了 .claude/skills/ 底下的 SKILL.md。disable-model-invocation 只擋自動載入，不會把檔案藏起來。',
+        q: '抽屜元件用哪個比較小？',
+        a: '只用一個最小功能，gzip 後 vaul 是 25.7 KB、Base UI 是 38.4 KB，不含 React。',
       },
       {
-        q: '照它的推薦安裝套件要注意什麼？',
-        a: '清單只寫函式庫名稱和官網連結，沒寫 npm 套件名。base-ui 現在的套件名是 @base-ui/react，舊名 @base-ui-components/react 已棄用；cva 要裝 class-variance-authority，npm 上的 cva 是 0.0.0 的佔位版本。安裝前先到 npm 核對名稱與最新版。',
+        q: '裝了 skill 選的套件會不同嗎？',
+        a: '大多一樣。Sonnet 5.6 在 19 種需求裡有 15 種首選完全相同。',
       },
       {
-        q: '怎麼只裝 pick-ui-library 這一支？',
-        a: '執行 npx skills@latest add emilkowalski/skills --skill pick-ui-library。我用 skills CLI 1.7.4 實裝過，會在專案下產生 .claude/skills/pick-ui-library/SKILL.md 和一份 skills-lock.json。',
-      },
-      {
-        q: '不是 React 專案能用嗎？',
-        a: '用處有限。清單以 React 生態為主，base-ui、Sonner、cmdk、input-otp、Virtuoso 都是 React 元件，Vue、Svelte 或原生 App 大多對不上；shiki、Satori、clsx 這幾個則不綁框架。寫原生 iOS 可以看同 repo 的 write-swift 與 mobile-native。',
+        q: 'AI 選對套件就可以放心嗎？',
+        a: '還要跑型別檢查。76 份程式有 4 份 tsc 不過，其中兩份畫面排版已經錯了，瀏覽器卻沒有任何錯誤訊息。',
       },
     ],
     featured: false,
   },
   {
     slug: 'prototype-skill-claude-code',
-    title: 'prototype skill 實測：AI 一次做 4 版 UI，有 1 版是壞的',
+    title: '請 AI 一次做 5 版介面，135 個版本會壞幾個？',
     metaDescription:
-      'prototype 是 Emil Kowalski 的 Claude Code skill，一次做多版 UI 放進切換器挑。實測點名做出 4 版卡片 hover，附安裝指令、PICKER 規格與不自動觸發的坑。',
+      '我們請 Claude Code 每次做 5 版介面原型，跑 27 次拿到 135 版，用程式逐版滑過、長按、連點。只有 1 版真的壞掉，附成品、截圖工具與修法。',
     excerpt:
-      'prototype 是 Emil Kowalski 開源的 Claude Code skill，把一個 UI 元件做成幾版不同原型，放進切換器讓你挑。repo 有 48.2k stars（15 支共用）；我實測點名時做出 4 版卡片 hover、沒碰正式程式，但 1 版全黑沒自驗，不點名不載入。',
+      '我們請 AI 一次做 5 個版本的介面，三種元件跑 27 次，拿到 135 個版本，再用程式逐版操作檢查。只有 1 版真的壞了，原因是一行 CSS 的優先順序。多給它一支截圖工具，9 次都在看圖後回頭修改，代價是時間 2.7 倍、費用 2.3 倍。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'prototype', 'Emil Kowalski', 'UI 原型', '前端設計'],
+    tags: ['Claude Code', 'Claude Code Skill', 'prototype', 'Emil Kowalski', 'UI 原型', 'CSS', 'AI 實測'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'prototype skill 會自己觸發嗎？',
-        a: '不會。它在 frontmatter 設了 disable-model-invocation: true，要打 /prototype 加上需求才會跑。我用同一句需求不點名跑一次，Claude 完全沒讀這份 skill，直接改了 3 支正式程式檔。',
+        q: 'prototype skill 會動到正式程式碼嗎？',
+        a: '不會，原型放在另外的檔案。選好後用 keep 加上版本名稱，才會放進正式程式。',
       },
       {
-        q: 'PICKER.md 是什麼？是把幾個方案並排比較嗎？',
-        a: '不是並排。PICKER.md 是切換器的固定規格：畫面底部一顆深色膠囊，一次只顯示一個版本、全尺寸放在真實情境裡，用數字鍵或方向鍵切換，目前版本記在網址的 ?v= 參數。',
+        q: '和直接說「做 5 版」差在哪？',
+        a: '點名後每一版會標出方向和代價，18 次都附選擇表；沒裝的 9 次都沒有選擇表。',
       },
       {
-        q: '它會改到我的正式程式碼嗎？',
-        a: '探索期間不會。我實測點名那次，所有版本都放在獨立的 prototype.html 與 src/prototypes/，git status 顯示 App.tsx、ArticleCard.tsx 沒被動過。要等你回 keep <版本名> 才會整合進正式程式並刪掉原型區。',
+        q: '要不要讓 AI 自己截圖檢查？',
+        a: '選定方向後再開。截圖那組 9 次都修掉了 console 看不到的問題，但時間變 2.7 倍、費用變 2.3 倍。',
       },
       {
-        q: '做出來的版本可以直接相信嗎？',
-        a: '要自己逐版看過。我那次 4 版裡有 1 版內文區整片黑底、字看不見，tsc 和 lint 都抓不到。skill 要求 Claude 在瀏覽器逐版檢查，但沒有瀏覽器工具時這一步就會被跳過。',
+        q: '為什麼打需求它沒有自動啟動？',
+        a: '這支 skill 設了 disable-model-invocation: true，要自己打 /prototype。',
       },
     ],
     featured: false,
@@ -3895,34 +3881,30 @@ const posts = [
   },
   {
     slug: 'write-swift-skill-claude-code',
-    title: 'write-swift skill 實測：5 次對照補出取消檢查，版本表落後 6.4',
+    title: 'Swift 新語法從哪版能用？29 段程式編五個版本實測',
     metaDescription:
-      'write-swift 是 Emil Kowalski 開源的 Claude Code skill，教 AI 照 Swift 6.2 並行模型寫程式。我用 SwiftUI 列表做 5 次對照，附安裝、版本勘誤與坑。',
+      '我們把 29 段 Swift 程式用 6.0 到 6.4 五個版本各編一次，核對 write-swift skill 的版本表，抓到 2 處標錯。再請 AI 寫 24 份並行程式，23 份通過隱藏測試。',
     excerpt:
-      'write-swift 是 Emil Kowalski 收在 MIT 授權 emilkowalski/skills 裡的 AI agent skill，用 16 節規則教 AI 照 Swift 6.2 之後的並行模型寫 Swift。我讓 Claude Code 寫同一個 SwiftUI 列表做 5 次對照，沒裝 skill 也會用 @concurrent，裝了才 3 次都補上取消檢查與 Mutex——但它把 6.3 當目前版本，swift.org 已是 6.4.1。',
+      '我們把 29 段 Swift 小程式各用 6.0 到 6.4 五個版本編譯執行，核對 skill 寫的「從哪一版能用」。weak let 其實 6.2.4 就能用，mapKeyedValues 到 6.4.4 都還沒有，@concurrent 在 6.0 編得過意思卻不同。另外請 AI 寫 24 份並行程式，23 份通過全部 8 項隱藏測試。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'write-swift', 'Emil Kowalski', 'Swift', 'Swift 6.2', 'SwiftUI', 'Swift Concurrency'],
+    tags: ['Claude Code', 'Claude Code Skill', 'write-swift', 'Emil Kowalski', 'Swift', 'Swift 6.4', 'Swift Concurrency'],
     publishDate: '2026-10-21',
     faqItems: [
       {
-        q: 'write-swift skill 是 Apple 官方出的嗎？',
-        a: '不是。它是 Emil Kowalski 個人開源的 skill，2026-08-21 加進 emilkowalski/skills，授權是 MIT。版本敘述要自己對照 swift.org 與 swift-evolution 的提案狀態。',
+        q: 'weak let 要哪一版 Swift？',
+        a: '我們實測 6.2.4 就能編譯執行，6.1.3 不行。更早的 6.2.x 沒有測。',
       },
       {
-        q: '48,159 stars 是 write-swift 一支的嗎？',
-        a: '不是。這是 2026-10-21 查到的 emilkowalski/skills 整個 repo 的數字，repo 裡有 15 支 skill 共用。',
+        q: 'mapKeyedValues 現在能用嗎？',
+        a: '6.4.4 還沒有。提案 SE-0510 的狀態寫的是 Swift 6.5。',
       },
       {
-        q: '裝了之後會自動被用上嗎？',
-        a: 'frontmatter 沒有 disable-model-invocation，靠 description 自動觸發。我裝了不點名跑 2 次，2 次都由模型自己載入；想確定就在需求前面打 /write-swift。',
+        q: 'nonisolated 的 async 函式會在主執行緒跑嗎？',
+        a: '看設定。6.2.4 和 6.4.4 預設會離開主執行緒，開啟 NonisolatedNonsendingByDefault 後會留在呼叫者的主執行緒。要固定在背景跑就寫 @concurrent。',
       },
       {
-        q: '沒裝 skill 的 Claude Code 寫 Swift 差很多嗎？',
-        a: '這次實測差在細節。沒裝的版本已經會用 @concurrent、actor 去重和 Swift Testing；裝了之後 3 次都多了取消檢查與 Mutex，測試替身也不再用 nonisolated(unsafe) 和 .serialized。程式都沒有在 Xcode 上編譯。',
-      },
-      {
-        q: 'skill 裡的 Swift 版本可以照抄嗎？',
-        a: '要先核對。skill 以 6.3 為基準，但 Swift 6.4 已在 2026-09-15 釋出，標 ⚠ 未釋出的功能多數已能用；raw identifiers 實際是 6.2、weak let 實際是 6.3，skill 都標錯了。',
+        q: '沒裝 skill 的 AI 寫 Swift 會錯很多嗎？',
+        a: '這一題沒有。沒裝的 12 份全部通過 8 項隱藏測試；點名 skill 的 12 份過了 11 份，另一份編譯失敗。',
       },
     ],
     featured: false,
