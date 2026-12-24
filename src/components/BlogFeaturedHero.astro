@@ -6,7 +6,7 @@
  * - 有 cover：左圖(黑框面板)右文,右欄 mono eyebrow + 黃 chips + marker 標題
  * - 沒 cover：單欄全寬,靠大標題與 marker 撐視覺
  *
- * 必須保留 data-blog-featured 給 BlogFilters 用(搜尋時要隱藏)。
+ * 必須保留 data-blog-featured 與 data-category / tags / title / excerpt 給 BlogFilters 篩選用。
  */
 import type { BlogPost } from '../lib/firestore';
 import { withBase } from '../lib/url';
@@ -33,6 +33,10 @@ const formatViews = (n: number): string => {
 
 <section
   data-blog-featured
+  data-category={post.category}
+  data-tags={post.tags.join('|')}
+  data-title={post.title}
+  data-excerpt={post.excerpt}
   class="relative border-[3px] border-black bg-[var(--color-paper)] shadow-hard-lg mb-6 lift"
 >
   <a

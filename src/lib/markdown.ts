@@ -426,7 +426,7 @@ export function renderMarkdown(source: string): RenderedMarkdown {
     })
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/^- (.+)$/gm, '<li>$1</li>')
-    .replace(/^\d+\. (.+)$/gm, '<li class="ol">$1</li>');
+    .replace(/^(\d+)\. (.+)$/gm, '<li class="ol" data-n="$1">$2</li>');
 
   // Wrap consecutive <li> into <ul>
   html = html.replace(
@@ -435,8 +435,12 @@ export function renderMarkdown(source: string): RenderedMarkdown {
   );
   // Wrap consecutive ordered list items into <ol>（須在 <ul> 包裝之後，否則去掉 class 的 <li> 會被再包一層）
   html = html.replace(
-    /(?:<li class="ol">.*?<\/li>\s*)+/g,
-    (m) => `<ol>${m.replace(/ class="ol"/g, '').replace(/\s+/g, ' ')}</ol>`
+    /(?:<li class="ol" data-n="\d+">.*?<\/li>\s*)+/g,
+    (m) => {
+      const start = Number(/data-n="(\d+)"/.exec(m)?.[1] ?? 1);
+      const items = m.replace(/ class="ol" data-n="\d+"/g, '').replace(/\s+/g, ' ');
+      return `<ol${start === 1 ? '' : ` start="${start}"`}>${items}</ol>`;
+    }
   );
   html = html.replace(/\u0000(\/?)LI\u0000/g, '<$1li>');
 

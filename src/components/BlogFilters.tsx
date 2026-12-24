@@ -116,7 +116,7 @@ export default function BlogFilters({
     );
     let visible = 0;
 
-    articles.forEach((el) => {
+    const matches = (el: HTMLElement): boolean => {
       const elCat = el.dataset.category ?? '';
       const elTags = (el.dataset.tags ?? '').split('|').filter(Boolean);
       const elTitle = (el.dataset.title ?? '').toLowerCase();
@@ -129,25 +129,32 @@ export default function BlogFilters({
         elTitle.includes(normalizedQuery) ||
         elExcerpt.includes(normalizedQuery);
 
-      const show = matchCat && matchTag && matchQuery;
+      return matchCat && matchTag && matchQuery;
+    };
+
+    articles.forEach((el) => {
+      const show = matches(el);
       setCardVisible(el, show, animated);
       if (show) visible += 1;
     });
+
+    // 最新一篇只出現在首圖，不在列表裡，所以要用同一套條件判斷
+    const featuredSection = document.querySelector<HTMLElement>(
+      '[data-blog-featured]'
+    );
+    const hasFilter =
+      category !== ALL || tag !== ALL || normalizedQuery !== '';
+    if (featuredSection) {
+      const show = matches(featuredSection);
+      featuredSection.hidden = !show;
+      if (show && hasFilter) visible += 1;
+    }
 
     const countEl = document.querySelector<HTMLElement>('[data-blog-count]');
     if (countEl) countEl.textContent = visible.toString();
 
     const emptyEl = document.querySelector<HTMLElement>('[data-blog-empty]');
     if (emptyEl) emptyEl.hidden = visible !== 0;
-
-    const featuredSection = document.querySelector<HTMLElement>(
-      '[data-blog-featured]'
-    );
-    if (featuredSection) {
-      const hasFilter =
-        category !== ALL || tag !== ALL || normalizedQuery !== '';
-      featuredSection.hidden = hasFilter;
-    }
   }, [category, tag, debouncedQuery]);
 
   const hasFilter =
