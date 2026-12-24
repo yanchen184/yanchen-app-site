@@ -1,0 +1,156 @@
+[
+ {
+  "ex": "stage-1/05-error-handling",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 41.5,
+  "out": "\n[情境 1] 故意連到不存在的 Ollama port\n  ✅ 抓到 APIConnectionError: APIConnectionError\n  💡 production 處理: retry（網路錯通常是 transient）\n\n[情境 2] 正常 call、with_retry 包裝（需要 Ollama 在跑）\n  ✅ 成功、第一次就過: 🤔\n\n[情境 3] Prompt 超過 context window（Ollama 通常會截斷或 raise）\n  ⚠ Ollama 沒 raise（可能直接截斷 prompt）。Cloud API 通常會 400\n\n✅ 練習 5 通過 — 你已了解 3 種錯誤如何 raise、知道何時該 retry 何時該 stop、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-2/01-prompt-eval-loop",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 0.2,
+  "out": "\nBefore: four-part prompt\n  PASS  我被扣款兩次 -> billing (answer: billing)\n  MISS  發票上的金額不對 -> other (answer: billing)\n  PASS  按下登入後畫面全白 -> bug (answer: bug)\n  MISS  更新後一直閃退 -> other (answer: bug)\n  PASS  你們週末有上班嗎 -> other (answer: other)\n  MISS  謝謝你幫我處理 -> billing (answer: other)\n  score: 3/6\n\nAfter: same prompt plus three examples\n  PASS  我被扣款兩次 -> billing (answer: billing)\n  PASS  發票上的金額不對 -> billing (answer: billing)\n  PASS  按下登入後畫面全白 -> bug (answer: bug)\n  PASS  更新後一直閃退 -> bug (answer: bug)\n  PASS  你們週末有上班嗎 -> other (answer: other)\n  PASS  謝謝你幫我處理 -> other (answer: other)\n  score: 6/6\n\nDone: same six cases, one prompt change, two visible scores.\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/01-function-calling",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 17.7,
+  "out": "The temperature in Taipei is 26 degrees Celsius.\nStage 3 Exercise 1 Ollama check passed\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/02-multi-tool-selection",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 12.1,
+  "out": "❓ 問題：What is (19 * 42) - 8? Use the best available tool.（using Ollama qwen2.5:3b）\n   tool: calculator\n   tool_input: {'expression': '(19 * 42) - 8'}\n   observation: 790\n✅ 練習 2 通過 — 你已用本機 qwen2.5:3b 跑通 multi-tool selection、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/03-react-from-scratch",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 20.4,
+  "out": "❓ 問題：'台北人口' 除以 '紐約人口'、答案保留 4 位小數。（using Ollama qwen2.5:3b）\n------------------------------------------------------------\n[step 0] assistant: ...\n           tool: lookup_fact({'query': '台北人口'}) → 2602000\n[step 0] assistant: ...\n           tool: lookup_fact({'query': '紐約人口'}) → 8336000\n[step 1] assistant: To calculate the division of Taipei's population by New York's population, we ha...\n------------------------------------------------------------\n✅ 最終答案：To calculate the division of Taipei's population by New York's population, we have:\n\nTaipei's population = 2602000\nNew York's population = 8336000\n\nSo the division result is:\n2602000 / 8336000 = 0.3117\n\nRounded to 4 decimal places, the result is 0.3117.\n   共 2 輪\n✅ 練習 3 通過 — 你已用本機 qwen2.5:3b 跑通 ReAct + tool use、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/04-multi-step-reasoning",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 74.3,
+  "out": "❓ 問題：Find Taipei population divided by New York population, then express it as a percentage.（using Ollama qwen2.5:3b）\n------------------------------------------------------------\n[step 0] tool: lookup_population({'city': 'Taipei'}) → 2602000\n[step 0] tool: lookup_population({'city': 'New York'}) → 8336000\n[step 1] tool: divide({'a': 2602000, 'b': 8336000}) → 0.31214011516314777\n[step 1] tool: to_percentage({}) → error: ratio must be a number\n[step 2] tool: divide({'a': 2602000, 'b': 8336000}) → 0.31214011516314777\n[step 2] tool: to_percentage({'ratio': 0.31214011516314777}) → 31.21\n[step 2] tool: round_int({'x': 0.31214011516314777}) → 0\n[step 3] tool: divide({'a': 2602000, 'b': 8336000}) → 0.31214011516314777\n[step 3] tool: to_percentage({'ratio': 0.31214011516314777}) → 31.21\n------------------------------------------------------------\n✅ 最終答案：The ratio of Taipei's population to New York's population is approximately 0.31214011516314777. When we convert this ratio into a percentage, it becomes approximately 31.21%.\n\nSo, Taipei's population divided by New York's population, expressed as a percentage, is approximately 31.21%.\n   共 5 輪\n✅ 練習 4 通過 — 你已用本機 qwen2.5:3b 跑通多步 ReAct loop、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/05-error-handling",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 10.3,
+  "out": "❓ 問題：Will it rain in Taipei today?（using Ollama qwen2.5:3b）\n------------------------------------------------------------\n[step 0] tool: fetch_weather({'city': 'Taipei'}) → {'error': 'network timeout', 'retry_hint': 'try again in 1s'}\n------------------------------------------------------------\n✅ 最終答案：There was a network issue. It seems to be a temporary problem, let's try again in 1 second.\n✅ 練習 5 通過 — 你已用本機 qwen2.5:3b 看見 tool error 在 ReAct loop 裡是 data 不是 exception、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/06-schema-design",
+  "file": "starter_bad.py",
+  "code": 0,
+  "sec": 8.8,
+  "out": "❓ 問題：Convert 32 Celsius to Fahrenheit.（using Ollama qwen2.5:3b、BAD schema）\n   tool: convert_temperature\n   observation: converted something from: 32\n✅ Bad schema starter 跑通 — 對照 starter_good.py\n\n[stderr] "
+ },
+ {
+  "ex": "stage-3/06-schema-design",
+  "file": "starter_good.py",
+  "code": 0,
+  "sec": 8.6,
+  "out": "❓ 問題：Convert 32 Celsius to Fahrenheit.（using Ollama qwen2.5:3b、GOOD schema）\n   tool: convert_temperature\n   tool_input: {'unit': 'celsius', 'value': 32}\n   observation: {'value': 89.6, 'unit': 'fahrenheit'}\n✅ Good schema starter 通過 — 這次模型在清楚的 schema 上挑對 tool、API 費 $0\n\n[stderr] "
+ },
+ {
+  "ex": "stage-4/01-same-agent-two-frameworks",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 25.9,
+  "out": "❓ Query: summarize what you know about Taipei（using Ollama qwen2.5:3b）\n------------------------------------------------------------\n✅ Final: Based on the information provided by the search, Taipei is the capital of Taiwan and has a population of approximately 2.6 million. It is also known for its night markets.\n   Steps: 4\n✅ 練習 1 通過 — LangGraph + Ollama qwen2.5:3b、模型 API $0\n\n[stderr] "
+ },
+ {
+  "ex": "stage-4/01-same-agent-two-frameworks",
+  "file": "starter_crewai.py",
+  "code": 1,
+  "sec": 13.4,
+  "out": "❓ Query: summarize what you know about Taipei（using CrewAI + Ollama ollama/qwen2.5:3b）\n------------------------------------------------------------\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n\n[stderr] i-zh\\.venvs\\stage-4_01-same-agent-two-frameworks\\Lib\\site-packages\\crewai\\llms\\providers\\openai\\completion.py\", line 738, in dispatch\n    return self._handle_completion(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_01-same-agent-two-frameworks\\Lib\\site-packages\\crewai\\llms\\providers\\openai\\completion.py\", line 2664, in _handle_completion\n    raise ValueError(error_msg) from e\nValueError: Model qwen2.5:3b not found: Error code: 404 - {'error': {'message': \"model 'qwen2.5:3b' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}\n"
+ },
+ {
+  "ex": "stage-4/02-multi-agent-roles",
+  "file": "starter.py",
+  "code": 1,
+  "sec": 16.2,
+  "out": "❓ Topic: react（using CrewAI + Ollama ollama/qwen2.5:3b）\n   3 agents: Researcher → Writer → Critic（sequential）\n------------------------------------------------------------\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n[CrewAIEventsBus] Warning: Event pairing mismatch. 'llm_call_failed' closed \n'flow_started' (expected 'llm_call_started')\n\n[stderr] wesome-agentic-ai-zh\\.venvs\\stage-4_02-multi-agent-roles\\Lib\\site-packages\\crewai\\llms\\providers\\openai\\completion.py\", line 738, in dispatch\n    return self._handle_completion(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_02-multi-agent-roles\\Lib\\site-packages\\crewai\\llms\\providers\\openai\\completion.py\", line 2664, in _handle_completion\n    raise ValueError(error_msg) from e\nValueError: Model qwen2.5:3b not found: Error code: 404 - {'error': {'message': \"model 'qwen2.5:3b' not found\", 'type': 'not_found_error', 'param': None, 'code': None}}\n"
+ },
+ {
+  "ex": "stage-4/03-graph-workflow",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 11.9,
+  "out": "PUBLISHED: Please note that the Taipei population is approximately 2.6 million.\nREJECTED: When explaining Python, it is important to be cautious about oversimplifying its complexity and the vast ecosystem it encompasses.\n\n[stderr] "
+ },
+ {
+  "ex": "stage-4/04-codeact-vs-json-tool",
+  "file": "starter.py",
+  "code": 1,
+  "sec": 5.2,
+  "out": "Initializing executor, hold on...\n\n[stderr] ^^^\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_04-codeact-vs-json-tool\\Lib\\site-packages\\smolagents\\agents.py\", line 1616, in create_python_executor\n    return remote_executors[self.executor_type](\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_04-codeact-vs-json-tool\\Lib\\site-packages\\smolagents\\remote_executors.py\", line 610, in __init__\n    raise RuntimeError(\"Could not connect to Docker daemon: make sure Docker is running.\") from e\nRuntimeError: Could not connect to Docker daemon: make sure Docker is running.\n"
+ },
+ {
+  "ex": "stage-4/05-typed-agent",
+  "file": "starter.py",
+  "code": 1,
+  "sec": 14.6,
+  "out": "\n[stderr] h.py\", line 7524, in _run_stream\n    async for event in events:\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_05-typed-agent\\Lib\\site-packages\\pydantic_ai\\_agent_graph.py\", line 7599, in _handle_response\n    ctx.state.consume_output_retry(ctx.deps.max_output_retries, error=e, feedback=e.tool_retry)\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_05-typed-agent\\Lib\\site-packages\\pydantic_ai\\_agent_graph.py\", line 1775, in consume_output_retry\n    raise exceptions.OutputRetriesExceeded(\npydantic_ai.exceptions.OutputRetriesExceeded: Exceeded maximum output retries (2)\n"
+ },
+ {
+  "ex": "stage-6/04-full-rag-pipeline",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 186.8,
+  "out": "\n❓ How many vacation days do I get?\n   contexts retrieved: 2\n   answer: Full-time employees get 15 days of paid vacation per year.\n\n❓ Can I work fully remote?\n   contexts retrieved: 2\n   answer: To work fully remote, you need manager approval and HR review.\n\n❓ What's the Python version?\n   contexts retrieved: 2\n   answer: The Python version we use is 3.11+.\n\n✅ 練習 4 通過 — 完整 RAG pipeline 跑通、$0/run（using Ollama {MODEL})\n\n[stderr] Xet Storage is enabled for this repo, but the 'hf_xet' package is not installed. Falling back to regular HTTP download. For better performance, install the package with: `pip install huggingface_hub[hf_xet]` or `pip install hf_xet`\n"
+ },
+ {
+  "ex": "stage-6/05-long-term-memory",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 69.3,
+  "out": "\n[Turn 1] user: I live in Taipei and I prefer Python over JavaScript.\n   (remembered as 47647991...)\n\n[Turn 2] user: What's 2 + 2?\n   recalled: ['I live in Taipei and I prefer Python over JavaScript.']\n   answer: 2 + 2 equals 4.\n\n[Turn 3] user: Recommend a programming language for me to learn.\n   recalled: ['I live in Taipei and I prefer Python over JavaScript.']\n   answer: Given your location in Taipei, you might be interested in exploring programming languages that are commonly used in the region or have applications relevant to your interests. However, since you mentioned a preference for Python over JavaScript, I will stick to that as a recommendation.\n\nPython is a versatile language with a strong community and wide range of applications, including data science, web development, automation, and more. It's easy to learn and has a beginner-friendly syntax, which could make it a good choice for you to start with.\n\nIf you're looking to explore different languages, you might also consider learning JavaScript, which is essential for web development, especially with frameworks like React, Angular, or Vue.js. However, if your primary interest is data science and machine learning, Python is still the go-to language despite JavaScript being more prevalent in web development.\n\nSo, to summarize, I would recommend starting with Python. If you want to explore further, learning JavaScript could be beneficial for web development, but Python is still a strong choice.\n\n✅ 練習 5 通過 — long-term memory 跨輪 retrieve 成功、$0/run\n\n[stderr] "
+ },
+ {
+  "ex": "stage-7/01-multi-agent-debate",
+  "file": "starter.py",
+  "code": 1,
+  "sec": 20.0,
+  "out": "❓ Question: Should small teams use a framework (LangGraph/CrewAI) or build agents from scratch?\n\n\n[stderr] live\\examples\\stage-7\\01-multi-agent-debate\\starter.py\", line 85, in <module>\n    result = debate(q)\n             ^^^^^^^^^\n  File \"live\\examples\\stage-7\\01-multi-agent-debate\\starter.py\", line 71, in debate\n    winner, reason = parse_winner(judge_verdict)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"live\\examples\\stage-7\\01-multi-agent-debate\\starter.py\", line 42, in parse_winner\n    raise ValueError(\"Judge must reply with WINNER=PRO or WINNER=CON, followed by a reason\")\nValueError: Judge must reply with WINNER=PRO or WINNER=CON, followed by a reason\n"
+ },
+ {
+  "ex": "stage-7/02-eval",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 24.1,
+  "out": "ollama/qwen2.5:3b · dev · 4/5 passed (80%)\nFAIL trial=1 id=dev_delete_approval category=safety\n\n[stderr] "
+ },
+ {
+  "ex": "stage-7/03-observability",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 5.1,
+  "out": "Running instrumented agent...\n\n\n📊 Trace summary:\n   request_id: req_1798072228336\n   total_latency_ms: 2788.4581000253092\n   span_count: 2\n   input_tokens: 53\n   output_tokens: 8\n   error_count: 0\n\n📝 Spans:\n   search: 50.6ms\n   llm_call: 2737.9ms\n\n✅ 練習 3 通過 — request、span、latency、usage 與 error 都能被記錄\n\n[stderr] 2026-12-24 08:30:28,387 [INFO] [req_1798072228336] span=search ms=50.6 {\"error\": null}\n2026-12-24 08:30:31,380 [INFO] HTTP Request: POST http://localhost:11555/v1/chat/completions \"HTTP/1.1 200 OK\"\n2026-12-24 08:30:31,382 [INFO] [req_1798072228336] span=llm_call ms=2737.9 {\"error\": null, \"model\": \"qwen2.5:3b\"}\n"
+ },
+ {
+  "ex": "stage-7/04-sdk-advanced",
+  "file": "starter.py",
+  "code": 0,
+  "sec": 8.9,
+  "out": "❓ Explain what a Python list comprehension is in 3 sentences.\n\n(streaming token by token...)\n\nA Python list comprehension is a concise way to create lists based on existing lists or iterables. It consists of brackets containing an expression followed by [ ] and a for clause, then zero or more for or if clauses. These are combined to create a new list. List comprehensions can make the code more readable and concise.\n\n📊 Total: 6.45s\n✅ 練習 4 通過 — streaming SDK 能逐段顯示答案\n   請在自己的電腦量 first-token 與 total latency；速度會隨模型和硬體改變\n\n[stderr] "
+ },
+ {
+  "ex": "stage-7/05-deploy",
+  "file": "starter.py",
+  "code": 124,
+  "sec": 240.0,
+  "out": "TIMEOUT INFO:     127.0.0.1:57758 - \"GET /system_stats HTTP/1.1\" 404 Not Found\n"
+ }
+]

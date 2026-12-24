@@ -1,0 +1,452 @@
+[
+ {
+  "ex": "stage-1/04-cross-provider",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.5,
+  "install": 0,
+  "install_sec": 10.2,
+  "tail": "✅ test_skip_when_no_key\n⚠ skip call_claude（沒有對應 API key）\n⚠ skip call_openai（沒有對應 API key）\n⚠ skip call_gemini（沒有對應 API key）\n✅ test_compare_returns_only_valid_replies\n✅ test_reply_dataclass_shape\n⚠ skip call_openai（沒有對應 API key）\n⚠ skip call_gemini（沒有對應 API key）\n✅ test_compare_one_provider_set\n\n🎉 全部通過 — Cross-provider 邏輯正確（skip-on-missing-key 已驗）\n"
+ },
+ {
+  "ex": "stage-1/05-error-handling",
+  "test": "test.py",
+  "code": 0,
+  "sec": 19.4,
+  "install": 0,
+  "install_sec": 11.9,
+  "tail": "(APIConnectionError); retry in 1.1s\n  ⚠ attempt 2/4 fail (APIConnectionError); retry in 2.0s\n  ⚠ attempt 3/4 fail (APIConnectionError); retry in 4.0s\n✅ test_raise_after_max_attempts\n✅ test_no_retry_on_auth_error\n  ⚠ attempt 1/4 fail (APIConnectionError); retry in 1.2s\n  ⚠ attempt 2/4 fail (APIConnectionError); retry in 2.0s\n  ⚠ attempt 3/4 fail (APIConnectionError); retry in 4.3s\n✅ test_exponential_backoff_delays\n\n🎉 全部通過 — Ollama path retry wrapper 邏輯正確（RETRIABLE 才 retry、exponential backoff 有效）\n"
+ },
+ {
+  "ex": "stage-1/05-error-handling",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.5,
+  "install": 0,
+  "install_sec": 11.9,
+  "tail": "pt 1/4 fail (APIConnectionError); retry in 1.0s\n  ⚠ attempt 2/4 fail (APIConnectionError); retry in 2.3s\n  ⚠ attempt 3/4 fail (APIConnectionError); retry in 4.3s\n✅ test_raise_after_max_attempts\n✅ test_no_retry_on_auth_error\n  ⚠ attempt 1/4 fail (APIConnectionError); retry in 1.1s\n  ⚠ attempt 2/4 fail (APIConnectionError); retry in 2.3s\n  ⚠ attempt 3/4 fail (APIConnectionError); retry in 4.1s\n✅ test_exponential_backoff_delays\n\n🎉 全部通過 — retry wrapper 邏輯正確（RETRIABLE 才 retry、exponential backoff 有效）\n"
+ },
+ {
+  "ex": "stage-2/01-prompt-eval-loop",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.4,
+  "install": 0,
+  "install_sec": 10.8,
+  "tail": "PASS  prompt keeps the same data and adds examples\nPASS  only one legal label counts as correct\nPASS  fixture compares the same six cases: 3/6 -> 6/6\nPASS  Ollama/OpenAI-compatible response is read correctly\n\n4/4 passed — Path A prompt-eval loop is ready\n"
+ },
+ {
+  "ex": "stage-2/01-prompt-eval-loop",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 0.5,
+  "install": 0,
+  "install_sec": 10.8,
+  "tail": "PASS  Anthropic response is read correctly\nPASS  non-text blocks do not become the answer\n\n2/2 passed — Path B prompt-eval loop is ready\n"
+ },
+ {
+  "ex": "stage-3/01-function-calling",
+  "test": "test.py",
+  "code": 0,
+  "sec": 20.0,
+  "install": 0,
+  "install_sec": 11.4,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-3/01-function-calling",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.2,
+  "install": 0,
+  "install_sec": 11.4,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-3/02-multi-tool-selection",
+  "test": "test.py",
+  "code": 0,
+  "sec": 21.2,
+  "install": 0,
+  "install_sec": 10.1,
+  "tail": "✅ test_tool_spec_contains_three_tools\n✅ test_llm_selects_calculator\n✅ test_llm_selects_calendar\n✅ test_llm_uses_search_instead_of_calendar_for_news\n✅ test_no_tool_call_returns_none\n\n🎉 全部通過 — Ollama path tool selection 邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/02-multi-tool-selection",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.6,
+  "install": 0,
+  "install_sec": 10.1,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-3/03-react-from-scratch",
+  "test": "test.py",
+  "code": 0,
+  "sec": 21.1,
+  "install": 0,
+  "install_sec": 10.2,
+  "tail": "✅ test_calculator_basic\n✅ test_calculator_rejects_unsafe_expressions\n✅ test_lookup_fact\n✅ test_react_loop_single_tool_call\n✅ test_react_loop_multi_step\n✅ test_react_loop_respects_max_iter\n\n🎉 全部通過 — Ollama path ReAct loop 邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/03-react-from-scratch",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.6,
+  "install": 0,
+  "install_sec": 10.2,
+  "tail": "✅ test_calculator_basic\n✅ test_calculator_rejects_unsafe_expressions\n✅ test_lookup_fact\n✅ test_react_loop_single_tool_call\n✅ test_react_loop_multi_step\n✅ test_react_loop_respects_max_iter\n\n🎉 全部通過 — 你的 ReAct loop 邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/04-multi-step-reasoning",
+  "test": "test.py",
+  "code": 0,
+  "sec": 21.4,
+  "install": 0,
+  "install_sec": 9.9,
+  "tail": "✅ test_tools_handle_math_edges\n✅ test_population_ratio_uses_four_tool_steps\n✅ test_zero_population_path_returns_an_error\n✅ test_react_loop_respects_max_iter\n\n🎉 全部通過 — Ollama path 多步 ReAct loop 邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/04-multi-step-reasoning",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.5,
+  "install": 0,
+  "install_sec": 9.9,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-3/05-error-handling",
+  "test": "test.py",
+  "code": 0,
+  "sec": 20.6,
+  "install": 0,
+  "install_sec": 10.9,
+  "tail": "✅ test_fetch_weather_failure_plan\n✅ test_retry_then_success\n✅ test_repeated_errors_can_end_gracefully\n✅ test_unknown_tool_returns_structured_error\n\n🎉 全部通過 — Ollama path tool error handling 邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/05-error-handling",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.0,
+  "install": 0,
+  "install_sec": 10.9,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-3/06-schema-design",
+  "test": "test.py",
+  "code": 0,
+  "sec": 15.2,
+  "install": 0,
+  "install_sec": 5.5,
+  "tail": "✅ test_bad_schema_can_select_wrong_tool\n✅ test_good_schema_selects_temperature_tool\n✅ test_good_schema_has_required_fields_and_enum\n\n🎉 全部通過 — Ollama path bad / good schema 對照邏輯正確\n"
+ },
+ {
+  "ex": "stage-3/06-schema-design",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.4,
+  "install": 0,
+  "install_sec": 5.5,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/01-same-agent-two-frameworks",
+  "test": "test.py",
+  "code": 0,
+  "sec": 18.5,
+  "install": 0,
+  "install_sec": 167.8,
+  "tail": "✅ test_search_tool_basic\n✅ test_run_with_mock_llm\n✅ test_run_skip_tool_when_known\n✅ test_reject_unknown_tool_name\nall pass\n"
+ },
+ {
+  "ex": "stage-4/01-same-agent-two-frameworks",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 23.5,
+  "install": 0,
+  "install_sec": 167.8,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/01-same-agent-two-frameworks",
+  "test": "test_crewai.py",
+  "code": 0,
+  "sec": 14.5,
+  "install": 0,
+  "install_sec": 167.8,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/02-multi-agent-roles",
+  "test": "test.py",
+  "code": 0,
+  "sec": 20.7,
+  "install": 0,
+  "install_sec": 127.9,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/02-multi-agent-roles",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 5.6,
+  "install": 0,
+  "install_sec": 127.9,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/03-graph-workflow",
+  "test": "test.py",
+  "code": 0,
+  "sec": 11.0,
+  "install": 0,
+  "install_sec": 5.8,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/03-graph-workflow",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 17.7,
+  "install": 0,
+  "install_sec": 5.8,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/04-codeact-vs-json-tool",
+  "test": "test.py",
+  "code": 0,
+  "sec": 6.6,
+  "install": 0,
+  "install_sec": 56.0,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/04-codeact-vs-json-tool",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 29.1,
+  "install": 0,
+  "install_sec": 56.0,
+  "tail": "all pass\n"
+ },
+ {
+  "ex": "stage-4/04-codeact-vs-json-tool",
+  "test": "test_docker_smoke.py",
+  "code": 1,
+  "sec": 2.4,
+  "install": 0,
+  "install_sec": 56.0,
+  "tail": "xamples\\stage-4\\04-codeact-vs-json-tool\\test_docker_smoke.py\", line 25, in test_docker_control_channel\n    executor = DockerExecutor(\n               ^^^^^^^^^^^^^^^\n  File \"repos\\awesome-agentic-ai-zh\\.venvs\\stage-4_04-codeact-vs-json-tool\\Lib\\site-packages\\smolagents\\remote_executors.py\", line 610, in __init__\n    raise RuntimeError(\"Could not connect to Docker daemon: make sure Docker is running.\") from e\nRuntimeError: Could not connect to Docker daemon: make sure Docker is running.\n"
+ },
+ {
+  "ex": "stage-4/05-typed-agent",
+  "test": "test.py",
+  "code": 0,
+  "sec": 12.7,
+  "install": 0,
+  "install_sec": 44.6,
+  "tail": " capabilities: 0\n     /   \\\n   /___.___\\     observability: off — see every model and tool call live, with cost\n  /    |    \\      set it up free with Pydantic Logfire: uvx logfire-cli wizard --task pydantic-ai\n/      |      \\    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel\n`---.._|_..---'\n                 goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1\n                 checks for updates daily from the next run — or PYDANTIC_AI_NO_VERSION_CHECK=1\n"
+ },
+ {
+  "ex": "stage-4/05-typed-agent",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 19.7,
+  "install": 0,
+  "install_sec": 44.6,
+  "tail": ".84.0 • Python 3.11.9\n      / \\\n     /   \\       model: test:test • output: AnswerWithConfidence • tools: 0 • capabilities: 0\n   /___.___\\\n  /    |    \\    observability: off — see every model and tool call live, with cost\n/      |      \\    set it up free with Pydantic Logfire: uvx logfire-cli wizard --task pydantic-ai\n`---.._|_..---'    or use any OpenTelemetry backend: https://pydantic.dev/docs/ai/logfire/#otel\n\n                 goes away once observability is on — or PYDANTIC_AI_NO_BANNER=1\n"
+ },
+ {
+  "ex": "stage-6/01-embeddings",
+  "test": "test.py",
+  "code": 1,
+  "sec": 0.4,
+  "install": 1,
+  "install_sec": 165.5,
+  "tail": "-cp311-cp311-win_amd64.whl\n  ├─▶ I/O operation failed during extraction\n  ╰─▶ Failed to download distribution due to network timeout. Try increasing\n      UV_HTTP_TIMEOUT (current value: 30s).\n  help: `torch` (v2.16.0) was included because `sentence-transformers`\n        (v3.4.1) depends on `torch`\nTraceback (most recent call last):\n  File \"repos\\awesome-agentic-ai-zh\\examples\\stage-6\\01-embeddings\\test.py\", line 20, in <module>\n    import numpy as np\nModuleNotFoundError: No module named 'numpy'\n"
+ },
+ {
+  "ex": "stage-6/01-embeddings",
+  "test": "test_anthropic.py",
+  "code": 1,
+  "sec": 0.5,
+  "install": 1,
+  "install_sec": 165.5,
+  "tail": "-cp311-cp311-win_amd64.whl\n  ├─▶ I/O operation failed during extraction\n  ╰─▶ Failed to download distribution due to network timeout. Try increasing\n      UV_HTTP_TIMEOUT (current value: 30s).\n  help: `torch` (v2.16.0) was included because `sentence-transformers`\n        (v3.4.1) depends on `torch`\nTraceback (most recent call last):\n  File \"repos\\awesome-agentic-ai-zh\\examples\\stage-6\\01-embeddings\\test_anthropic.py\", line 16, in <module>\n    import numpy as np\nModuleNotFoundError: No module named 'numpy'\n"
+ },
+ {
+  "ex": "stage-6/02-vector-db",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.2,
+  "install": 0,
+  "install_sec": 262.4,
+  "tail": "✅ test_docs_corpus_shape\n✅ test_default_memory_collections_are_isolated\n✅ test_index_and_count\n✅ test_semantic_query_ranks_relevant_first\n✅ test_keyword_vs_semantic_difference\n✅ test_top_k_respected\n\n🎉 全部通過 — Chroma vector DB 邏輯正確\n"
+ },
+ {
+  "ex": "stage-6/02-vector-db",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 0.1,
+  "install": 0,
+  "install_sec": 262.4,
+  "tail": "✅ test_path_b_reuses_vector_db_code\n\n🎉 通過 — Path B concept demo 可載入\n"
+ },
+ {
+  "ex": "stage-6/03-chunking-comparison",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.8,
+  "install": 0,
+  "install_sec": 263.2,
+  "tail": "✅ test_fixed_length_chunks\n✅ test_fixed_length_rejects_unsafe_overlap\n✅ test_paragraphs_split_on_double_newline\n✅ test_headings_keep_section_together\n   fixed: 6, paragraphs: 9, headings: 4\n✅ test_chunk_count_difference\n\n🎉 全部通過 — 3 種 chunking strategy 邏輯正確\n"
+ },
+ {
+  "ex": "stage-6/03-chunking-comparison",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 0.4,
+  "install": 0,
+  "install_sec": 263.2,
+  "tail": "✅ test_loadable\n\n🎉 通過\n"
+ },
+ {
+  "ex": "stage-6/04-full-rag-pipeline",
+  "test": "test.py",
+  "code": 0,
+  "sec": 4.0,
+  "install": 0,
+  "install_sec": 228.3,
+  "tail": "✅ test_chunk_doc_produces_sections\n✅ test_build_kb_uses_fresh_collection_by_default\n✅ test_retrieve_finds_relevant_section\n✅ test_generate_uses_context\n✅ test_rag_full_pipeline_with_mock_llm\n✅ test_rag_top_k_retrieval\n\n🎉 全部通過 — RAG pipeline 完整邏輯正確\n"
+ },
+ {
+  "ex": "stage-6/04-full-rag-pipeline",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 13.3,
+  "install": 0,
+  "install_sec": 228.3,
+  "tail": "✅ test_generate_anthropic_uses_context\n\n🎉 Path B mock test 通過\n"
+ },
+ {
+  "ex": "stage-6/05-long-term-memory",
+  "test": "test.py",
+  "code": 0,
+  "sec": 17.1,
+  "install": 0,
+  "install_sec": 184.8,
+  "tail": "✅ test_memory_remember_and_recall\n✅ test_memory_empty_recall\n✅ test_reopening_same_store_keeps_memory\n✅ test_persistent_store_survives_new_process\n✅ test_remember_deduplicates_exact_fact\n✅ test_maybe_remember_fact_triggers_on_self_statements\n✅ test_maybe_remember_fact_skips_non_self_statements\n✅ test_chat_uses_memory_in_prompt\n\n🎉 全部通過 — long-term memory 邏輯正確\n"
+ },
+ {
+  "ex": "stage-6/05-long-term-memory",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 12.1,
+  "install": 0,
+  "install_sec": 184.8,
+  "tail": "✅ test_chat_anthropic_uses_memory_in_system_prompt\n\n🎉 Path B mock test 通過\n"
+ },
+ {
+  "ex": "stage-7/01-multi-agent-debate",
+  "test": "test.py",
+  "code": 0,
+  "sec": 4.3,
+  "install": 0,
+  "install_sec": 3.4,
+  "tail": "✅ test_llm_call_basic\n✅ test_llm_call_rejects_empty_text\n✅ test_parse_winner_requires_the_whole_contract\n✅ test_debate_3_calls\n✅ test_debate_independent_pro_con\n\n🎉 全部通過 — multi-agent debate 邏輯正確\n"
+ },
+ {
+  "ex": "stage-7/01-multi-agent-debate",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 10.0,
+  "install": 0,
+  "install_sec": 3.4,
+  "tail": "✅ test_debate_anthropic_3_calls\n✅ test_anthropic_rejects_empty_text_and_loose_judge_output\n\n🎉 通過\n"
+ },
+ {
+  "ex": "stage-7/02-eval",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.5,
+  "install": 0,
+  "install_sec": 2.7,
+  "tail": "line_reports_improved_same_and_regressed\nPASS test_baseline_mismatch_fails_closed\nPASS test_run_rejects_bad_baseline_before_agent_calls\nPASS test_malformed_dataset_stops_before_agent_calls\nPASS test_trial_limit_stops_before_agent_calls\nPASS test_cli_defaults_to_dev_one_trial_and_no_file_write\nEval stopped: baseline and save-report must use different files\nPASS test_cli_rejects_overwriting_its_own_baseline_before_calls\nPASS test_report_save_round_trip\n\n🎉 14/14 passed — no network or API key used\n"
+ },
+ {
+  "ex": "stage-7/02-eval",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 1.0,
+  "install": 0,
+  "install_sec": 2.7,
+  "tail": "PASS test_agent_answer_anthropic_mock\nPASS test_agent_answer_anthropic_rejects_empty_text\nPASS test_judge_answer_anthropic_mock\n\n🎉 3/3 passed — no network or API key used\n"
+ },
+ {
+  "ex": "stage-7/03-observability",
+  "test": "test.py",
+  "code": 0,
+  "sec": 4.1,
+  "install": 0,
+  "install_sec": 10.6,
+  "tail": "10.4 {\"error\": null}\n2026-12-24 08:07:18,100 [INFO] [req_4] span=llm_call ms=0.1 {\"error\": null, \"model\": \"qwen3.5:4b\"}\n2026-12-24 08:07:18,102 [ERROR] [req_empty] error=llm_call: ValueError\n2026-12-24 08:07:18,102 [INFO] [req_empty] span=llm_call ms=0.2 {\"error\": \"ValueError\", \"model\": \"qwen3.5:4b\"}\n2026-12-24 08:07:18,154 [INFO] [req_1798070838103] span=search ms=50.6 {\"error\": null}\n2026-12-24 08:07:18,154 [INFO] [req_1798070838103] span=llm_call ms=0.1 {\"error\": null, \"model\": \"qwen3.5:4b\"}\n"
+ },
+ {
+  "ex": "stage-7/03-observability",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 11.2,
+  "install": 0,
+  "install_sec": 10.6,
+  "tail": "✅ test_observable_anthropic_records_provider_tokens\n✅ test_observable_anthropic_records_empty_output_as_error\n\n🎉 通過\n2026-12-24 08:07:29,201 [INFO] [req_1] span=llm_call ms=0.1 {\"error\": null, \"model\": \"claude-haiku-4-5-20251001\"}\n2026-12-24 08:07:29,202 [ERROR] [req_empty] error=llm_call: ValueError\n2026-12-24 08:07:29,202 [INFO] [req_empty] span=llm_call ms=0.2 {\"error\": \"ValueError\", \"model\": \"claude-haiku-4-5-20251001\"}\n"
+ },
+ {
+  "ex": "stage-7/04-sdk-advanced",
+  "test": "test.py",
+  "code": 0,
+  "sec": 3.5,
+  "install": 0,
+  "install_sec": 3.0,
+  "tail": "✅ test_stream_response_yields_chunks\n✅ test_stream_to_string_aggregates\n✅ test_stream_to_string_skips_empty_deltas\n✅ test_stream_rejects_an_all_empty_response\n✅ test_stream_rejects_whitespace_only_chunks\n\n🎉 全部通過 — streaming 邏輯正確\n"
+ },
+ {
+  "ex": "stage-7/04-sdk-advanced",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 10.3,
+  "install": 0,
+  "install_sec": 3.0,
+  "tail": "✅ test_stream_anthropic_yields_text\n✅ test_stream_anthropic_rejects_whitespace_only_chunks\n✅ test_cached_query_passes_cache_control\n✅ test_cache_demo_is_deliberately_long\n✅ test_cached_query_rejects_empty_text\n\n🎉 通過 — streaming + caching API contract 正確\n"
+ },
+ {
+  "ex": "stage-7/05-deploy",
+  "test": "test.py",
+  "code": 0,
+  "sec": 6.2,
+  "install": 0,
+  "install_sec": 5.4,
+  "tail": "2026-12-24 08:07:52,576 [INFO] [97af3259-149b-4370-8b29-76bb83fecab1] chat request received\n2026-12-24 08:07:52,577 [WARNING] [97af3259-149b-4370-8b29-76bb83fecab1] upstream LLM returned empty text\n2026-12-24 08:07:52,577 [INFO] HTTP Request: POST http://testserver/chat \"HTTP/1.1 502 Bad Gateway\"\n2026-12-24 08:07:52,585 [INFO] [e3a56532-12a1-4799-8a68-d60d935dcc70] chat request received\n2026-12-24 08:07:52,587 [INFO] HTTP Request: POST http://testserver/chat \"HTTP/1.1 500 Internal Server Error\"\n"
+ },
+ {
+  "ex": "stage-7/05-deploy",
+  "test": "test_anthropic.py",
+  "code": 0,
+  "sec": 14.4,
+  "install": 0,
+  "install_sec": 5.4,
+  "tail": "cessable Content\"\n2026-12-24 08:08:06,905 [INFO] [35d0e4b8-f4a6-4d0e-998b-58293664af29] chat request\n2026-12-24 08:08:06,905 [WARNING] [35d0e4b8-f4a6-4d0e-998b-58293664af29] upstream LLM returned empty text\n2026-12-24 08:08:06,906 [INFO] HTTP Request: POST http://testserver/chat \"HTTP/1.1 502 Bad Gateway\"\n2026-12-24 08:08:06,914 [INFO] [8c5becb0-54b5-459a-bbe8-a8813d32c3d3] chat request\n2026-12-24 08:08:06,915 [INFO] HTTP Request: POST http://testserver/chat \"HTTP/1.1 500 Internal Server Error\"\n"
+ },
+ {
+  "ex": "stage-7/06-safe-execution",
+  "test": "test.py",
+  "code": 0,
+  "sec": 0.5,
+  "install": 0,
+  "install_sec": 0,
+  "tail": "✅ test_start_pauses_without_a_side_effect\n✅ test_rejection_cancels_without_a_side_effect\n✅ test_approval_executes_exactly_once\n✅ test_resume_after_ledger_write_does_not_repeat_the_side_effect\n✅ test_recorded_side_effect_wins_over_a_late_reject\n✅ test_completed_checkpoint_requires_a_matching_ledger_record\n✅ test_cancelled_checkpoint_rejects_an_existing_ledger_record\n✅ test_corrupt_or_mismatched_state_fails_closed\n\n🎉 8/8 passed — paused, approved/rejected, reconciled, and executed at most once\n"
+ }
+]
