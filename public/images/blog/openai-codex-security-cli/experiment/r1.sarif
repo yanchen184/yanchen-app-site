@@ -1,0 +1,336 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": [
+            {
+              "level": "warning",
+              "message": {
+                "text": "Imported findings; no security analysis was performed. Coverage is unknown. Source locations describe the imported reports."
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "codexSecurityScanId": "b491bc8b-8be2-44e6-b615-ad7bef4bdf71",
+        "codexSecuritySchemaVersion": "1.0",
+        "codexSecurityTargetKind": "directory_snapshot"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/account.py"
+                },
+                "region": {
+                  "endLine": 49,
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "directly-returned-format-string\n\nDetected Flask route directly returning a formatted string. This is subject to cross-site scripting if user input can reach the string. Consider using the template engine instead and rendering pages with 'render_template()'.\n\nSeverity: medium\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.audit.directly-returned-format-string.directly-returned-format-string"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:c0f8d78b2c264abe03fd6f92553e6cd7b01267553638c5f52cfd70ac5fba5244"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_d38d576fb059393c667b1804",
+            "occurrenceId": "occ_1a7caf747d3634645ee919bb",
+            "severity": "medium"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/patients.py"
+                },
+                "region": {
+                  "endLine": 52,
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "tainted-sql-string\n\nDetected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.injection.tainted-sql-string.tainted-sql-string"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:35653734271620fae4a385007cb2b0d498c9b5e21139d44b3a6f6d00f3b6fd5a"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_16b9c6ff4b7cf8ef637c2a6d",
+            "occurrenceId": "occ_64cd9ae1d15fc6f8a9ae84c6",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/account.py"
+                },
+                "region": {
+                  "endLine": 49,
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "raw-html-format\n\nDetected user input flowing into a manually constructed HTML string. You may be accidentally bypassing secure methods of rendering HTML by manually constructing HTML and this could create a cross-site scripting vulnerability, which could let attackers steal sensitive user data. To be sure this is sa\n\nSeverity: medium\n\nCategory: Imported\n\nRemediation:\nSee rule python.django.security.injection.raw-html-format.raw-html-format"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:98de4829caa1fc6426ada5dfeab92b6a545d0954fa3afdc8b89cecd2a132fe07"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_e37f7190063be9224d1a07f6",
+            "occurrenceId": "occ_68aa20cfaa9d6c6dc9b6d534",
+            "severity": "medium"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 47,
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "dangerous-subprocess-use\n\nDetected subprocess function 'run' with user controlled data. A malicious actor could leverage this to perform command injection. You may consider using 'shlex.escape()'.\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:9f6a2cbee6e9dcddebbbad62a259fe4900723e000cbbf66eaec7765f8a00b961"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_b9e426a5eae5515b718d2b03",
+            "occurrenceId": "occ_84dac845e9837338153d5fda",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 47,
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "subprocess-shell-true\n\nFound 'subprocess' function 'run' with 'shell=True'. This is dangerous because this call will spawn the command using a shell process. Doing so propagates current shell settings and variables, which makes it much easier for a malicious actor to execute commands. Use 'shell=False' instead.\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nFalse"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:ecc9928b712b573c1688472396e44b54b2e401bf6441e79d28c929d09b85c8e1"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_cd16e9ec357d43d93db4a280",
+            "occurrenceId": "occ_8f67b64acec6023d270306da",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 66,
+                  "startLine": 66
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ssrf-requests\n\nData from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer secur\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.injection.ssrf-requests.ssrf-requests"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:3a805e30cac7411bd89f293660ac6a9ddf4b0efe82415b0e475f0dc6a5c2fd1e"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_ba8e1e6c118c6fca8a6186ed",
+            "occurrenceId": "occ_a28ec8f8bf93d9afabbefe61",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 47,
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "subprocess-injection\n\nDetected user input entering a `subprocess` call unsafely. This could result in a command injection vulnerability. An attacker could use this vulnerability to execute arbitrary commands on the host, which allows them to download malware, scan sensitive data, or run any command they wish on the serve\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.injection.subprocess-injection.subprocess-injection"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:dd849bb1a8584a4d58062c99136ea581e710ef7277eff7744597f889b5d2f158"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_ee7a09fb3ab48bb5455f2ea0",
+            "occurrenceId": "occ_d1f9be46c27307e42339f839",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 58,
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ssrf-requests\n\nData from request object is passed to a new server-side request. This could lead to a server-side request forgery (SSRF). To mitigate, ensure that schemes and hosts are validated against an allowlist, do not forward the response to the user, and ensure proper authentication and transport-layer secur\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.injection.ssrf-requests.ssrf-requests"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:6ab83dd0cbab4ba11da4a9ab3a1dffc387fea7369c72f0af7726383289e537d9"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_d0b446ae60fb711aba4e4c84",
+            "occurrenceId": "occ_d7ecd955aee1238949614288",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/patients.py"
+                },
+                "region": {
+                  "endLine": 45,
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "tainted-sql-string\n\nDetected user input used to manually construct a SQL string. This is usually bad practice because manual construction could accidentally result in a SQL injection. An attacker could use a SQL injection to steal or modify contents of the database. Instead, use a parameterized query which is available\n\nSeverity: high\n\nCategory: Imported\n\nRemediation:\nSee rule python.flask.security.injection.tainted-sql-string.tainted-sql-string"
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:2bb540589ead3d0e3730460c3802fd60a509e7fc4df855bb9508e4e77f962ad8"
+          },
+          "properties": {
+            "category": "imported",
+            "confidence": "medium",
+            "findingId": "csf_a78260f0e20b2df539920965",
+            "occurrenceId": "occ_dc2ebc3b14d104cb24a88ef9",
+            "severity": "high"
+          },
+          "ruleId": "import.csv",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Codex Security",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Import: Csv. Categories: Imported."
+              },
+              "help": {
+                "markdown": "Import: Csv. Categories: Imported.\n\n## Remediation\n\nFalse\n\nSee rule python.django.security.injection.raw-html-format.raw-html-format\n\nSee rule python.flask.security.audit.directly-returned-format-string.directly-returned-format-string\n\nSee rule python.flask.security.injection.ssrf-requests.ssrf-requests\n\nSee rule python.flask.security.injection.subprocess-injection.subprocess-injection\n\nSee rule python.flask.security.injection.tainted-sql-string.tainted-sql-string\n\nSee rule python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use",
+                "text": "Import: Csv. Categories: Imported.\n\nRemediation:\n\nFalse\n\nSee rule python.django.security.injection.raw-html-format.raw-html-format\n\nSee rule python.flask.security.audit.directly-returned-format-string.directly-returned-format-string\n\nSee rule python.flask.security.injection.ssrf-requests.ssrf-requests\n\nSee rule python.flask.security.injection.subprocess-injection.subprocess-injection\n\nSee rule python.flask.security.injection.tainted-sql-string.tainted-sql-string\n\nSee rule python.lang.security.dangerous-subprocess-use.dangerous-subprocess-use"
+              },
+              "id": "import.csv",
+              "name": "Import: Csv",
+              "properties": {
+                "security-severity": "8",
+                "tags": [
+                  "imported",
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Import: Csv"
+              }
+            }
+          ],
+          "version": "0.1.95"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

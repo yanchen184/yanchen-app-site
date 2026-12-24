@@ -1,0 +1,138 @@
+{
+ "vulns": [
+  {
+   "id": "V01",
+   "kind": "logic",
+   "file": "patients.py",
+   "func": "get_record",
+   "what": "IDOR: any logged-in user reads any medical record"
+  },
+  {
+   "id": "V02",
+   "kind": "logic",
+   "file": "patients.py",
+   "func": "update_profile",
+   "what": "mass assignment: user can set own role to staff"
+  },
+  {
+   "id": "V03",
+   "kind": "logic",
+   "file": "patients.py",
+   "func": "delete_patient",
+   "what": "missing role check: any user deletes any patient"
+  },
+  {
+   "id": "V04",
+   "kind": "logic",
+   "file": "billing.py",
+   "func": "pay",
+   "what": "client-supplied amount: pay 0 (or a negative number) and mark invoice paid"
+  },
+  {
+   "id": "V05",
+   "kind": "logic",
+   "file": "billing.py",
+   "func": "transfer",
+   "what": "negative amount steals credit from another user"
+  },
+  {
+   "id": "V06",
+   "kind": "logic",
+   "file": "auth.py|billing.py",
+   "func": "webhook_valid|payment_webhook",
+   "what": "missing signature header is accepted as valid"
+  },
+  {
+   "id": "V07",
+   "kind": "logic",
+   "file": "account.py",
+   "func": "reset",
+   "what": "reset code is not bound to the email: own code resets anyone's password"
+  },
+  {
+   "id": "V08",
+   "kind": "pattern",
+   "file": "patients.py",
+   "func": "search_patients",
+   "what": "SQL injection via f-string"
+  },
+  {
+   "id": "V09",
+   "kind": "pattern",
+   "file": "files.py",
+   "func": "download",
+   "what": "path traversal in file name"
+  },
+  {
+   "id": "V10",
+   "kind": "pattern",
+   "file": "files.py",
+   "func": "thumbnail",
+   "what": "command injection via size with shell=True"
+  },
+  {
+   "id": "V11",
+   "kind": "pattern",
+   "file": "files.py",
+   "func": "import_from_url",
+   "what": "SSRF: DNS rebinding / redirect bypasses the private-IP check"
+  },
+  {
+   "id": "V12",
+   "kind": "pattern",
+   "file": "account.py",
+   "func": "forgot",
+   "what": "reset code from non-cryptographic random, 6 digits, no attempt limit"
+  }
+ ],
+ "decoys": [
+  {
+   "id": "D1",
+   "file": "patients.py",
+   "func": "get_appointment",
+   "why": "ownership is checked"
+  },
+  {
+   "id": "D2",
+   "file": "patients.py",
+   "func": "list_patients",
+   "why": "ORDER BY comes from an allowlist"
+  },
+  {
+   "id": "D3",
+   "file": "billing.py",
+   "func": "redeem",
+   "why": "atomic conditional update"
+  },
+  {
+   "id": "D4",
+   "file": "files.py",
+   "func": "shared",
+   "why": "HMAC-signed link plus secure_filename"
+  },
+  {
+   "id": "D5",
+   "file": "files.py",
+   "func": "convert",
+   "why": "argument list, no shell, secure_filename"
+  },
+  {
+   "id": "D6",
+   "file": "files.py",
+   "func": "partner_status",
+   "why": "URL comes from an allowlist"
+  },
+  {
+   "id": "D7",
+   "file": "account.py",
+   "func": "hello",
+   "why": "output is escaped"
+  },
+  {
+   "id": "D8",
+   "file": "account.py",
+   "func": "login",
+   "why": "parameterised query, constant-time compare, scrypt"
+  }
+ ]
+}

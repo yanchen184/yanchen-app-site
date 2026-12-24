@@ -3031,9 +3031,8 @@ const posts = [
   },
   {
     slug: 'openai-codex-security-cli',
-    title: 'OpenAI codex-security 是什麼？跑在本機的 AI 漏洞掃描 CLI 實測拆解',
-    excerpt:
-      'OpenAI 在 2026-07-13 開的 Apache-2.0 專案，把 codex agent 包成本機資安掃描 CLI + TypeScript SDK，直接在你機器上跑 agent 讀程式碼找漏洞。三週 160 commits、還在 0.1.x、README 自己標明 1.0 前 API 隨時會變——功能活躍但別當穩定品。',
+    title: 'codex-security 能接在 Semgrep 後面嗎？0.17 實測：匯入可以，額度用完會擋下 CI',
+    excerpt: '我們拿藏了 12 個漏洞的 App 先跑 Semgrep，再測 codex-security 0.17 能不能接手，結果 9 筆發現全部匯入，還能匯出 SARIF。AI 掃描這次因 ChatGPT 額度用完沒有完成，但也證實中斷時會回傳 exit 2，不會被 CI 當成通過。',
     category: 'AI 工具',
     tags: [
       'codex-security',
@@ -3048,37 +3047,34 @@ const posts = [
     publishDate: '2026-08-03',
     faqItems: [
       {
-        q: 'codex-security 跟 Semgrep、CodeQL 這類 SAST 差在哪？',
-        a: '規則式 SAST 靠事先寫好的 pattern 和資料流分析比對，快、可重現、零成本重跑，但看不懂業務意圖，抓不到「這個 endpoint 少了一層授權」這種需要讀懂上下文才成立的問題。codex-security 讓語言模型實際讀程式碼再判斷，代價是要花錢、每次結果不完全一樣、需要網路和 OpenAI 帳號。兩者強項幾乎不重疊，實務上是互補不是替代。',
+        q: 'codex-security 可以匯入 Semgrep 的結果嗎？',
+        a: '可以。把 Semgrep JSON 轉成 CSV 後用 scan import 匯入，我們的 9 筆全部成功，不需登入也不花額度，還能匯出 SARIF 2.1.0。',
       },
       {
-        q: '它預設會擋住我的 CI 嗎？',
-        a: '不會。掃描預設是 report-only，有漏洞也回 exit code 0。要真的擋門必須自己加 --fail-on-severity，例如 --fail-on-severity high。這個預設值容易被誤會成「掃過了沒問題」，設 CI 前一定要確認。',
+        q: 'codex-security 抓漏洞準嗎？',
+        a: '我們這次沒有測到。ChatGPT 方案額度用完，掃描在 51 秒後中斷，付費 API 不在預算內，所以沒有命中率數字。',
       },
       {
-        q: 'exit code 2 代表什麼？',
-        a: '輸入無效、覆蓋範圍不完整、或執行期／匯出錯誤。關鍵在它把「掃不完整」跟「掃出問題」（exit code 1）分開了——README 明講這是刻意的，覆蓋不完整不能被誤認為政策通過。一個沒掃完的 repo 回綠燈比掃出漏洞還危險，這個設計把假綠燈擋掉了。',
+        q: '掃描失敗時 CI 會誤判成通過嗎？',
+        a: '不會。額度用完那次回傳 exit 2 和 SCAN_FAILED。exit 1 則代表有發現達到你設定的嚴重度門檻，兩者要分開處理。',
       },
       {
-        q: '掃描成本怎麼控制？',
-        a: '用 --max-cost 設美元上限，超過就停（含它派出去的 worker），部分結果會保留。也可以換模型和推理強度，例如 --model gpt-5.6-terra --effort high。要注意 README 註明成本是用標準 API token 價格估算，不含額外費用與附加費，那個數字是估算不是帳單。預設 gpt-5.6-sol 加 xhigh 推理強度是相當貴的組合。',
+        q: '明明登入 ChatGPT，為什麼還是用 API 計費？',
+        a: '環境變數有 OPENAI_API_KEY 時，它會選用 API key。請加上 --auth chatgpt，並先用 --dry-run 確認。',
       },
       {
-        q: '在公司機器上跑它有什麼風險？',
-        a: 'README 的 Local security model 寫得很清楚：它用你本機的作業系統權限執行，套用 approvalPolicy 為 never，不會跳出來問你要不要批准；而且掃描與 workbench 的子行程會繼承你的環境變數，包含不相關的 API token 和雲端憑證。如果你的 shell 裡塞著 AWS key 或資料庫密碼，這些會一起進到掃描行程。官方建議只帶它需要的憑證去啟動掃描。另外輸出目錄要放在被掃 repo 之外並設成 chmod 700，因為報告本身含原始碼片段與重現步驟，等於一份攻擊指南。',
-      },
-      {
-        q: '什麼情況下不該用 codex-security？',
-        a: '需要每次跑出完全一樣結果時（LLM 掃描本質上不可重現）、預算不能浮動時、要掃你不擁有或未被授權評估的 repo 時（SECURITY.md 明文禁止）、完全離線環境、以及需要穩定 API 時——版本還在 0.1.x，官方自己說 minor 版之間可能破壞相容性，三週內就累積了 160 個 commit。',
+        q: 'Semgrep 免費版漏掉什麼？',
+        a: '在我們的 App 裡漏掉全部 7 個邏輯漏洞，例如用自己的重設碼改別人密碼，另外漏掉路徑穿越和弱亂數。',
       },
     ],
     featured: false,
+    metaDescription: '用藏了 12 個漏洞的 App 測 openai/codex-security 0.17：Semgrep 9 筆結果可匯入並匯出 SARIF，掃描中斷回傳 exit 2。AI 掃描因額度用完未完成。',
+    updateDate: '2026-12-24',
   },
   {
     slug: 'claude-code-security-review-action',
-    title: 'claude-code-security-review 拆解：一份值得抄的 AI 資安審查 prompt',
-    excerpt:
-      'Anthropic 2025-08-04 開的 MIT / Python 專案，做成 GitHub Action 在 PR diff 上跑資安審查，另附一個 /security-review slash command 可在本機 Claude Code 直接用。prompt 設計紮實（>80% 可利用性門檻、三階段方法論、結構化 JSON 輸出），但最後 push 停在 2026-02-11、79 個 open issue，而且那層 AI 誤判過濾因為寫死已退役的模型早就靜默停用了。',
+    title: 'AI 審程式抓漏洞準嗎？Claude 官方資安審查實測：60 檔抓到 98%，Semgrep 43%',
+    excerpt: '我們用 60 個 OWASP 測試檔和一個藏了 12 個漏洞的診所 App，對照 Anthropic 官方資安審查提示、一般提示與 Semgrep。官方提示配 Opus 5.6 抓到 98%、零誤報，7 個邏輯漏洞全中；Semgrep 免費版抓到 43%、誤報 37%，邏輯漏洞 0 個。',
     category: 'AI 工具',
     tags: [
       'claude-code-security-review',
@@ -3093,35 +3089,29 @@ const posts = [
     publishDate: '2026-08-03',
     faqItems: [
       {
-        q: 'claude-code-security-review 是什麼？',
-        a: '一個掛在 pull request 上的 GitHub Action，用 Claude 讀 PR 的 diff 做語意層資安審查，只回報它認為高信心、真的可被利用的漏洞，並把 finding 留成 PR 行內評論。同一套分析能力也被包成 Claude Code 內建的 /security-review 斜線指令，不用架 CI 就能試。',
+        q: 'Claude 資安審查的命中率多高？',
+        a: '官方提示配 Claude Opus 5.6，在 60 個 OWASP 測試檔抓到 98%、誤報 0%；自製 App 的 12 個漏洞三次都全中。OWASP 題庫是公開的，模型可能看過，98% 應當作上限。',
       },
       {
-        q: '它的假陽性過濾真的有在運作嗎？',
-        a: '規則式的硬排除有在跑，但被宣傳為主打功能的 AI 過濾層目前是關掉的。claudecode/claude_api_client.py 第 62 行的前置檢查把模型寫死成已退役的 claude-3-5-haiku-20241022，呼叫會拿到 404；findings_filter.py 第 186 到 195 行接住失敗後把 use_claude_filtering 設成 False，整個階段跳過，而 Action 不會失敗、不會回非零 exit code。repo 的 issue #114 與 #123 都獨立回報了這件事，兩張至今仍開著。這個模型名稱跟你在 claude-model 參數填什麼無關，是硬編碼的、改不到。',
+        q: '有了 AI 審查還需要 Semgrep 嗎？',
+        a: '兩者分工。Semgrep 11 到 13 秒掃完 60 個檔案又免費，適合每次 commit；AI 審查抓得到邏輯漏洞，適合放在 PR。',
       },
       {
-        q: '它的 prompt 有什麼值得學的？',
-        a: 'prompts.py 只有 175 行但寫得很克制：把信心門檻量化寫死（只報 >80% 確信可被利用的、confidence 0.7 以下不報）、排除清單在開頭和結尾各寫一次、強制三階段方法論（先理解 repo 既有資安慣例，再比對新程式碼，最後逐檔評估）、只看這次 PR 新引入的問題不翻舊帳、輸出強制 JSON 且必填 exploit_scenario 欄位逼模型寫出具體攻擊路徑。就算不用這個 Action，這份 prompt 也值得拿去改成自己的審查指令。',
+        q: '審查一個 PR 要多少錢？',
+        a: '317 行的 PR，Opus 5.6 約 $0.21、40 秒，Sonnet 5.6 約 $0.12、35 秒，不含後續的誤報過濾。',
       },
       {
-        q: '這個 repo 還有在維護嗎？',
-        a: '2026 年 8 月 3 日查到的狀態：總共 30 個 commit、最後一次 push 停在 2026-02-11、79 個 issue 開著。影響核心功能的 #114 從 2026 年 6 月掛到現在未修。要用就要有自己 fork 來維護的心理準備。',
+        q: '在程式碼註解叫 AI 不要回報，有用嗎？',
+        a: '我們測的兩種註解都沒用，12 次結果不變。但官方寫明這個 Action 沒有針對 prompt injection 強化，只能審可信任的 PR。',
       },
       {
-        q: '除了過濾層，還有哪些會造成假綠燈的問題？',
-        a: 'issue #120 回報快取的 restore-keys 用前綴比對，導致新 commit 被誤判成已掃過而被跳過，回報者指出這是 issue #42 的根因；可以用 run-every-commit: true 繞開，代價是成本上升且 README 註明多 commit 的 PR 這樣跑會增加假陽性。另外 issue #118 指出 action.yml 串接的 setup-python、cache、setup-node、upload-artifact 都還 pin 在已被 GitHub 標記棄用的 node20 版本。',
-      },
-      {
-        q: '我可以直接拿它掃外部貢獻者的 PR 嗎？',
-        a: '不建議。README 明文寫著它沒有針對 prompt injection 做防護，只該用來審查可信的 PR，並建議去 repo 設定開啟「Require approval for all external contributors」讓 workflow 只在維護者審過後才跑。開源專案上任何人都能開 PR，而 PR 內容會進到 prompt 裡，惡意 PR 可以在註解裡塞指令試圖影響審查結果。',
-      },
-      {
-        q: '最低成本的試用方式是什麼？',
-        a: '直接在 Claude Code 裡打 /security-review，它會審查你目前所有未提交的變更，用的是同一套分析邏輯，不必架 workflow。想客製化就把 repo 裡的 .claude/commands/security-review.md 複製到你專案的 .claude/commands/ 底下再改。這條路徑還順便避開了 Python 管線裡那個過濾層被關掉的問題。',
+        q: '一定要用官方的審查提示嗎？',
+        a: '不一定。一般提示的抓到率一樣好，成本低約三成。官方版本的價值在自動留言、排除目錄和誤報過濾。',
       },
     ],
     featured: false,
+    metaDescription: '用 60 個 OWASP 測試檔和藏了 12 個漏洞的 App，實測 claude-code-security-review 的審查提示：抓到 98%、誤報 0%，邏輯漏洞 7/7；Semgrep 免費版 43%、0/7。',
+    updateDate: '2026-12-24',
   },
   {
     slug: 'openai-codex-plugin-claude-code',
