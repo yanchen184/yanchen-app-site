@@ -1,0 +1,111 @@
+{
+ "runs": [
+  {
+   "id": "bench/fp16-r1",
+   "seconds": 58.5,
+   "vram_peak_mb": 11225.0,
+   "watt_avg": 150.4,
+   "wh": 2.424
+  },
+  {
+   "id": "bench/fp16-cast-fp8-r1",
+   "seconds": 58.1,
+   "vram_peak_mb": 8461.0,
+   "watt_avg": 146.7,
+   "wh": 2.346
+  },
+  {
+   "id": "bench/fp8-file-r1",
+   "seconds": 56.1,
+   "vram_peak_mb": 8803.0,
+   "watt_avg": 147.9,
+   "wh": 2.3
+  },
+  {
+   "id": "bench/fp16-r2",
+   "seconds": 61.7,
+   "vram_peak_mb": 10171.0,
+   "watt_avg": 144.3,
+   "wh": 2.469
+  },
+  {
+   "id": "bench/fp16-cast-fp8-r2",
+   "seconds": 60.1,
+   "vram_peak_mb": 8594.0,
+   "watt_avg": 145.5,
+   "wh": 2.407
+  },
+  {
+   "id": "bench/fp8-file-r2",
+   "seconds": 53.9,
+   "vram_peak_mb": 9032.0,
+   "watt_avg": 155.4,
+   "wh": 2.322
+  },
+  {
+   "id": "bench/fp16-r3",
+   "seconds": 122.9,
+   "vram_peak_mb": 8918.0,
+   "watt_avg": 94.1,
+   "wh": 3.199
+  },
+  {
+   "id": "bench/fp16-cast-fp8-r3",
+   "seconds": 93.0,
+   "vram_peak_mb": 6785.0,
+   "watt_avg": 113.8,
+   "wh": 2.919
+  },
+  {
+   "id": "bench/fp8-file-r3",
+   "seconds": 60.0,
+   "vram_peak_mb": 8737.0,
+   "watt_avg": 143.1,
+   "wh": 2.37
+  }
+ ],
+ "pairs": [
+  {
+   "a": "bench/fp16-r1",
+   "b": "bench/fp16-r2",
+   "ssim": 1.0,
+   "psnr": 99.0
+  },
+  {
+   "a": "bench/fp16-r1",
+   "b": "bench/fp16-r3",
+   "ssim": 0.9612,
+   "psnr": 37.6
+  },
+  {
+   "a": "bench/fp8-file-r1",
+   "b": "bench/fp8-file-r2",
+   "ssim": 1.0,
+   "psnr": 99.0
+  },
+  {
+   "a": "bench/fp8-file-r1",
+   "b": "bench/fp8-file-r3",
+   "ssim": 0.9978,
+   "psnr": 55.6
+  },
+  {
+   "a": "bench/fp16-r1",
+   "b": "bench/fp16-cast-fp8-r1",
+   "ssim": 0.7405,
+   "psnr": 23.9
+  },
+  {
+   "a": "bench/fp16-r1",
+   "b": "bench/fp8-file-r1",
+   "ssim": 0.7405,
+   "psnr": 23.9
+  },
+  {
+   "a": "bench/fp16-cast-fp8-r1",
+   "b": "bench/fp8-file-r1",
+   "ssim": 1.0,
+   "psnr": 99.0
+  }
+ ]
+}
