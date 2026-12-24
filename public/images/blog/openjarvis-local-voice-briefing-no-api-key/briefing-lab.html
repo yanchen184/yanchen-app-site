@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本機語音晨報：速度、記憶體與中文發音實測</title>
+<style>
+:root{--page:#f9f9f9;--surf:#fff;--ink:#191919;--sub:#5f5f5f;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#1f6fc9;--bad:#b3261e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--page:#0b0b0b;--surf:#191919;--ink:#efefef;--sub:#a6a6a6;--grid:#303030;--axis:#4c4c4c;--s1:#5aa5f2;--bad:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:68rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.15rem;line-height:1.35;margin:0 0 .75rem}p{margin:0 0 1rem}.sub{color:var(--sub);font-size:.92rem;max-width:46rem}
+section{background:var(--surf);border-radius:14px;padding:1.5rem;margin-top:1.25rem}
+.seg{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,canvas:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.seg button{background:var(--page);border:1px solid var(--axis);border-radius:9px;padding:.45rem .85rem;min-height:2.75rem;font-size:.92rem}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf);border-color:var(--ink)}button:active{transform:scale(.98)}
+.bad{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:.92rem;font-variant-numeric:tabular-nums}th,td{padding:.5rem .6rem;border-bottom:1px solid var(--grid);text-align:left}th{color:var(--sub);font-weight:500;white-space:nowrap}
+.m{display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem;align-items:center;min-width:9rem}.m i{display:block;height:.7rem;border-radius:3px;background:var(--grid);overflow:hidden}.m i:before{content:"";display:block;height:100%;width:var(--w);background:var(--s1)}
+.scroll{overflow-x:auto}a{color:var(--s1)}li{margin:.2rem 0}
+
+audio{width:100%;margin:.25rem 0 .25rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}h3{font-size:1rem;margin:0 0 .5rem}
+.p{background:var(--ink);color:var(--surf);border:0;border-radius:9px;min-width:4.2rem;min-height:2.75rem}.w{color:var(--bad)}td:first-child{white-space:nowrap}
+@media(max-width:46rem){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>本機語音晨報，自己聽</h1>
+<p class="sub">稿子和聲音都在一台電腦裡做完，沒有用任何 API 金鑰。顯示卡是 RTX 4070，處理器是 i9-13900KF。</p>
+<section class="two"><div><h3>中文晨報，76 秒</h3><audio controls preload="none" src="a/brief-zh.mp3"></audio><p class="sub">gemma3:4b 寫稿，Kokoro 念。</p></div><div><h3>OpenJarvis 原版英文晨報，52 秒</h3><audio controls preload="none" src="a/digest-en.mp3"></audio><p class="sub">由 jarvis digest 指令直接產生。</p></div></section>
+<section id="hw"><h2>寫一份 5 則新聞的中文稿要幾秒</h2><div class="scroll"><table><thead><tr><th>模型</th><th>跑在哪</th><th>寫完要幾秒</th><th>每秒字詞</th><th>記憶體</th></tr></thead><tbody id="t"></tbody></table></div><p class="sub" style="margin:1rem 0 0">第 2 到第 4 次的平均，不含第一次載入模型。</p></section>
+<section id="cer"><h2>中文念得準不準</h2><div class="scroll"><table><thead><tr><th>句子類型</th><th>錯字率</th><th>整句全對</th></tr></thead><tbody id="c"></tbody></table></div></section>
+<section><h2>30 句逐句聽</h2><div class="scroll"><table style="min-width:44rem"><thead><tr><th></th><th>原文</th><th>機器聽到的</th></tr></thead><tbody id="s"></tbody></table></div></section>
+</main><script>
+const $=i=>document.getElementById(i),L=[['gemma3:4b','顯示卡',2.7,128,'顯示卡 3.2 GB'],['gemma3:4b','處理器',21.1,16,'主記憶體 3.9 GB'],['gemma3:12b','顯示卡',6.3,50,'顯示卡 8.7 GB'],['gemma3:12b','處理器',53.1,6,'主記憶體 8.8 GB']],b=(t,p)=>`<span class="m"><span>${t}</span><i style="--w:${p}%"></i></span>`;
+$('t').innerHTML=L.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${b(r[2]+' 秒',r[2]/53.1*100)}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join('');
+$('c').innerHTML=[['純中文',1.8,8],['中英夾雜',32.2,0],['把英文改寫成中文',4.8,6]].map(r=>`<tr><td>${r[0]}</td><td>${b(r[1]+'%',r[1]/32.2*100)}</td><td>${r[2]} / 10</td></tr>`).join('');
+const A=new Audio();fetch('tts-results.json').then(r=>r.json()).then(d=>{$('s').innerHTML=d.rows.map(r=>`<tr><td><button class="p" data-i="${String(r.i).padStart(2,'0')}">播放</button></td><td>${r.text}</td><td class="${r.err?'w':''}">${r.err?r.heard:'全對'}</td></tr>`).join('')});
+document.addEventListener('click',e=>{const x=e.target.closest('[data-i]');if(x){A.src=`a/${x.dataset.i}.mp3`;A.play().catch(()=>{})}});
+</script></body></html>

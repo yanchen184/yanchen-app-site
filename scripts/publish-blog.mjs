@@ -7653,26 +7653,35 @@ const posts = [
   },
   {
     slug: 'openjarvis-local-voice-briefing-no-api-key',
-    title: 'OpenJarvis 實測：不用 API 金鑰，本機跑出會念新聞的語音晨報',
+    title: '不用 API 金鑰的本機 AI 助理能做什麼？語音晨報實測：沒顯示卡約 43 秒，中英夾雜錯字率 32%',
     metaDescription:
-      'OpenJarvis（Stanford 開源、18,657 星、Apache-2.0）在 Windows＋RTX 4070 實測：Hacker News → 本機 gemma3:4b 摘要 → Kokoro 本機語音，產出 57 秒晨報，全程零金鑰。附安裝指令、tts_backend 設定與中文語音限制。',
+      '我們用 OpenJarvis、Ollama、Kokoro 在本機做語音晨報：4B 模型寫稿用顯示卡 2.7 秒、處理器 21.1 秒。純中文錯字率 1.8%，夾英文 32.2%。附試聽、硬體對照表與測試程式。',
     excerpt:
-      'OpenJarvis 是 Stanford 團隊開源的本機 AI 助理框架（Apache-2.0、1.8 萬星），IG 說它能早上念信件給你聽、但語音要走雲端金鑰。我在 RTX 4070 上實測，把 tts_backend 改成本機 Kokoro 就跑出 57 秒新聞晨報、零金鑰——只是官方推薦模型要新版 Ollama，中英夾雜也會念歪。',
+      '我們在一台電腦上做完抓新聞、寫稿、念出來的語音晨報，沒有用任何 API 金鑰，只靠處理器也只要約 43 秒。文章量了 2 種硬體的速度與記憶體、30 句中文發音的錯字率，也整理出模型只看標題就編內容的問題和處理方法。',
     category: 'AI 工具',
-    tags: ['OpenJarvis', '本機 AI', 'Ollama', 'Kokoro TTS', 'gemma3', '語音助理', 'Claude Code', 'Instagram Reels'],
+    tags: ['OpenJarvis', 'Ollama', 'Kokoro', '本機 AI', '語音合成', '地端 AI', 'gemma3'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'OpenJarvis 一定要 API 金鑰嗎？',
-        a: '不用。模型走本機 Ollama，語音設成 tts_backend = "kokoro" 就在本機合成。只有選 Cartesia、OpenAI、ElevenLabs 這類 TTS，或接 Google 服務時才需要申請憑證。',
+        q: '本機 AI 助理一定要有顯示卡嗎？',
+        a: '不一定。我們用 gemma3:4b 寫一份 5 則新聞的中文稿，RTX 4070 要 2.7 秒，只用 i9-13900KF 處理器要 21.1 秒。晨報可以提前排程，處理器就夠用；較舊的電腦我們沒有測。',
       },
       {
-        q: '沒有 NVIDIA 顯卡能跑嗎？',
-        a: '我只在 RTX 4070 12GB 上測過。--profile 的能耗數字是讀 NVIDIA 的硬體計數器，其他硬體的表現我沒有實測資料。',
+        q: 'OpenJarvis 需要 API 金鑰嗎？',
+        a: '不用。模型走本機 Ollama，語音設成 kokoro 就在本機合成。晨報預設用雲端語音，要記得改這一行設定；接 Gmail 或行事曆才需要申請 Google 授權。',
       },
       {
-        q: '可以每天早上自動念嗎？',
-        a: 'preset 設定裡有 schedule = "0 7 * * *" 這類排程欄位。我這次是手動跑 jarvis digest --fresh，沒有測排程。',
+        q: 'Kokoro 念中文準嗎？',
+        a: '純中文很準，我們 10 句的錯字率是 1.8%。夾英文單字時錯字率跳到 32.2%，沒有一句全對。先把英文改寫成中文說法，可以降到 4.8%。',
+      },
+      {
+        q: '本機小模型寫的摘要可以相信嗎？',
+        a: '數字表現不錯，gemma3:4b 8 次都把 10 個數字寫對。但只給標題時，它會自己編內容介紹，同一則新聞甚至有互相矛盾的說法，所以要附上全文或限制只念標題與數字。',
+      },
+      {
+        q: '資料真的不會傳出去嗎？',
+        a: '寫稿和語音都在自己的電腦執行。我們的晨報只有抓 Hacker News 時需要連網，初始化時也用 --no-analytics 關閉了使用統計。我們沒有另外錄封包驗證。',
       },
     ],
     featured: false,
