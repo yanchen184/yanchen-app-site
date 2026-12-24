@@ -32,6 +32,16 @@ def draw(path,k,size=420,t=.3):
     for q,v in zip(p,k[:,2]):
         if v>=t: cv2.circle(im,tuple(map(int,q)),4,(0,0,255),-1)
     return im
+SWAPS=[[],[(7,8),(9,10),(5,6)],[(11,12),(13,14),(15,16)],[(1,2),(3,4)]]
 def compare(ref,k,t=.3):
+    """每組左右（手臂、腿、臉）各試一次標籤對調，取誤差小的：側身時偵測器常把左右標反，畫面上的位置其實是對的。"""
+    k=k.copy()
+    for pairs in SWAPS[1:]:
+        j=[i for p in pairs for i in p if ref[i,2]>=t]
+        if not j: continue
+        s=k.copy()
+        for a,b in pairs: s[[a,b]]=s[[b,a]]
+        d=lambda q:np.linalg.norm(ref[j,:2]-q[j,:2],axis=1).sum()
+        if d(s)<d(k): k=s
     m=ref[:,2]>=t; e=np.linalg.norm(ref[m,:2]-k[m,:2],axis=1)
     return dict(err=round(float(e.mean())*100,2),pck5=round(float((e<.05).mean()),3),pck10=round(float((e<.1).mean()),3),n=int(m.sum()))

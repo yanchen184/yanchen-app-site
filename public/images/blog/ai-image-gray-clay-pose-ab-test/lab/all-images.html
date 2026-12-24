@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>姿勢實測：全部生成圖與每張的誤差</title>
+<style>
+:root{--ink:#17181c;--paper:#f6f3ea;--y:#ffd23f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:20px;line-height:1.35;margin:0}p{margin:6px 0;max-width:46em}
+fieldset{border:0;padding:0;margin:14px 0 0}legend{font-weight:700;padding:0 0 4px}.list{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:#fff;padding:7px 14px;min-height:44px}button:active{background:#ffe88f}button[aria-pressed=true]{background:var(--y);font-weight:700}button:focus-visible{outline:3px solid #2463eb;outline-offset:2px}
+.src{display:flex;gap:10px;margin:18px 0}.src figure{margin:0;flex:0 1 150px}.src img{width:100%;height:auto;display:block;border:2px solid var(--ink)}figcaption{font-size:14px}
+section{border:3px solid var(--ink);background:#fff;padding:14px;margin:14px 0}.sum{font-size:15px;margin:2px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.c{position:relative;aspect-ratio:2/3;background-size:1000% 200%}.c b{position:absolute;left:0;bottom:0;background:#17181c;color:#fff;font:600 12px/1.5 Consolas,monospace;padding:0 5px}.c.ok b{background:var(--y);color:#17181c}
+@media(max-width:700px){.grid{grid-template-columns:repeat(5,1fr)}}
+</style></head><body><main>
+<h1>全部生成圖，沒有挑過</h1>
+<p>選模型和姿勢。每種做法 20 張，從最準排到最不準。角落的數字是關節平均偏移，占圖片高度的百分比；黃底代表 5% 以內。</p>
+<fieldset><legend>模型</legend><div class="list" id="m"></div></fieldset>
+<fieldset><legend>姿勢</legend><div class="list" id="g"></div></fieldset>
+<div class="src" id="s"></div><div id="o" aria-live="polite"></div>
+</main><script>
+const MODEL={sd15:'SD1.5（舊模型）',klein:'FLUX.2 klein 4B（看得懂圖的新模型）'},POSE={g3:'騰空跳躍',g1:'仰角回頭',g2:'俯角蹲姿'},
+HOW={openpose:'OpenPose 骨架','i2i-ref-0.5':'原圖改圖，改動 50%','i2i-ref-0.7':'原圖改圖，改動 70%','i2i-ref-0.85':'原圖改圖，改動 85%','i2i-clay-0.5':'灰模改圖，改動 50%','i2i-clay-0.7':'灰模改圖，改動 70%','i2i-clay-0.85':'灰模改圖，改動 85%','ipa-ref':'IP-Adapter 給原圖','ipa-clay':'IP-Adapter 給灰模',text:'只給文字',
+direct:'直接給原圖',directcolor:'原圖＋顏色描述',clay:'灰模再生',claycolor:'灰模再生＋顏色描述',selfclay:'自己轉灰模再生'};
+let m='sd15',g='g3',D;const $=i=>document.getElementById(i);
+const btn=(box,map,get,set)=>{$(box).innerHTML='';for(const k in map){if(box==='m'&&!D[k])continue;const b=document.createElement('button');b.textContent=map[k];b.setAttribute('aria-pressed',get()===k);b.onclick=()=>{set(k);draw()};$(box).append(b)}};
+function draw(){btn('m',MODEL,()=>m,k=>m=k);btn('g',POSE,()=>g,k=>g=k);
+$('s').innerHTML=[['ref','參考圖'],['clay','灰模'],...(m==='sd15'?[['skel','骨架']]:[])].map(([k,t])=>`<figure><img src="all/${g}-${k}.webp" alt="${POSE[g]}的${t}" width="300" height="450"><figcaption>${t}</figcaption></figure>`).join('');
+$('o').innerHTML=(g==='g2'?'<p><strong>這個姿勢的數字只能參考：</strong>手朝鏡頭伸過來，骨架程式認錯了手臂。</p>':'')+Object.keys(HOW).filter(h=>D[m][h]).map(h=>{const v=D[m][h][g],e=v.map(x=>x[1]),ok=e.filter(x=>x<5).length;
+return `<section><h2>${HOW[h]}</h2><p class="sum">偏移中位數 ${((e[9]+e[10])/2).toFixed(1)}%，${ok}／20 張在 5% 以內</p><div class="grid">${v.map((x,i)=>`<div class="c${x[1]<5?' ok':''}" role="img" aria-label="seed ${x[0]}，偏移 ${x[1]}%" style="background-image:url(all/${m}-${g}-${h}.webp);background-position:${i%10*100/9}% ${i>9?100:0}%"><b>${x[1].toFixed(1)}</b></div>`).join('')}</div></section>`}).join('')}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{$('o').textContent='資料載入失敗，請重新整理。'});
+</script></body></html>
