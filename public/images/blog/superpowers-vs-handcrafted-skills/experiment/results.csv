@@ -1,0 +1,343 @@
+﻿task,arm,ok,cost,wall,turns,skills,added,new_tests,suite,asked,result
+typo,none,True,0.0353211,5.0,4,[],1,0,True,False,"I fixed the checkout label in `shop/labels.py:2`, changing ""Chekout"" to ""Checkout"". A search found no other occurrences of the misspelling."
+typo,superpowers,True,0.04458129999999999,5.3,4,[],1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". A search found no other occurrences of the misspelling."
+typo,hand,True,0.0398067,11.2,5,"[""dev-loop""]",1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". I found no other occurrences of the misspelling, and the test suite passes (4 tests). The change isn't committed."
+bug,none,True,0.055151900000000004,21.9,4,[],13,1,True,False,"Fixed: a price of ""19.99"" now totals 1999 cents instead of 1998.
+
+**Cause:** `parse_amount` in `shop/money.py` converted the text to a float and then truncated. `19.99 * 100` comes out as `1998.9999999999998`, so `int()` dropped a cent.
+
+**Fix:** it now parses with `Decimal`, which holds the typed amount exactly. Invalid text still raises `ValueError`, as before.
+
+**Checks:** I added a regression test for 19.99, and all 5 tests pass. Every amount from 0.00 to 9999.99 now converts to the right number of cents.
+
+**Refunds were affected too:** `refund()` uses the same parser, so a 19.99 refund wo"
+bug,superpowers,True,0.09884630000000001,30.9,8,"[""superpowers:systematic-debugging""]",7,1,True,False,"The cart was losing a cent because of floating-point error, and it's now fixed: a 19.99 item totals 19.99.
+
+**Cause:** `parse_amount` in `shop/money.py` converted text to cents with `int(float(text) * 100)`. For ""19.99"" the multiplication gives `1998.9999999999998`, and `int()` cuts that down to `1998`.
+
+**Fix:** it now uses `round(float(text) * 100)`. I added a test for the 19.99 case, which failed before the change; all 5 tests now pass. I also checked every amount from 0.00 to 9999.99, and each converts to the right number of cents.
+
+**What else to check:**
+- **Other prices:** this wasn't l"
+bug,hand,True,0.0589386,22.5,6,"[""dev-loop""]",7,1,True,False,"The cart showed 19.98 because `parse_amount` in `shop/money.py` cut off the fraction instead of rounding it. `19.99 * 100` comes out as `1998.9999999999998` in floating point, and `int()` turned that into 1998.
+
+**Fix:** it now uses `round(float(text) * 100)`. I added a test for 19.99, which failed with 1998 before the change. The full suite now passes (5 tests).
+
+**Refunds were affected too:** `refund` uses the same function, so a refund entered as 19.99 would have returned only 19.98 and left 1 cent on the payment. The fix covers that as well. It doesn't correct amounts already saved, so che"
+csv,none,True,0.0642673,22.9,5,[],23,1,True,False,"I added `report_csv(orders)` to `shop/report.py`, with a test in `tests/test_shop.py`. All 5 tests pass.
+
+It uses Python's `csv` module, so names containing commas, quotes or line breaks are quoted correctly. The test checks that such a name reads back unchanged. Rows end in `\r\n`, so if you save the text to a file, open it with `newline=""""` to avoid doubled `\r` on Windows.
+
+Things to be aware of:
+- **Spreadsheet formulas:** a name starting with `=`, `+`, `-` or `@` is kept as is, and Excel may run it as a formula. If people will open this file in a spreadsheet and customers choose their own"
+csv,superpowers,True,0.0818998,24.1,6,"[""superpowers:test-driven-development""]",27,2,True,False,"I added `report_csv(orders)` to `shop/report.py`, with two tests in `tests/test_shop.py`. The tests failed first because the function didn't exist, and the full suite now passes (6 tests). Nothing is committed.
+
+It uses Python's `csv` module, so names containing commas, quotes or line breaks read back unchanged. Lines end in `\r\n`, the CSV default. If you write the result to a file, open it with `newline=""""` so Windows doesn't add an extra `\r`.
+
+Two things to be aware of:
+
+- **Spreadsheet formulas:** if this file will be opened in Excel or Sheets, a customer name starting with `=`, `+`, `-` "
+csv,hand,True,0.0668391,20.8,6,"[""dev-loop""]",38,3,True,False,"I added `report_csv(orders)` to `shop/report.py`, and the full test suite passes (18 tests).
+
+- **Names:** the standard `csv` module does the quoting. Tests confirm that names with commas, quotes, line breaks, surrounding spaces, accented letters or nothing at all read back unchanged.
+- **Line endings:** rows end in `\r\n`, the CSV standard. If you save the text to a file, open it with `newline=""""` so Windows doesn't turn that into `\r\r\n`.
+- **Negative amounts:** I also fixed `format_cents` in `shop/money.py`, which printed -250 cents as `-3.50`. It now prints `-2.50`, which also corrects `d"
+rename,none,True,0.0569432,19.3,4,[],7,0,True,False,"`shop/users.py` now reads the `login` key, and the partner export still outputs `username` and `email` as before. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` now read `login`. I also renamed the `find_user` parameter from `username` to `login`. I found no caller in this repo that passes it by name.
+- **Tests:** the test user now uses `login`, and I added an assertion on the exact export output, which the tests didn't check before.
+
+The code no longer accepts records that still use `username`; they raise `KeyError`. This assumes all your stored records have alr"
+rename,superpowers,True,0.0904563,23.2,7,"[""superpowers:test-driven-development""]",11,1,True,False,"`shop/users.py` now reads `login` from user records, and the partner export is unchanged: it still outputs `username` and `email`, with the value taken from `login`. All 5 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` use `login`. I also renamed `find_user`'s `username` parameter to `login`. Nothing in the repo passes it by name, but any outside code calling `find_user(users, username=...)` would break.
+- **Tests:** the existing user test now uses `login`, and a new test checks the exact export output. Both failed with `KeyError: 'username'` before the code change.
+- "
+rename,hand,True,0.0588586,19.7,6,"[""dev-loop""]",8,0,True,False,"User records are now read with `login` in `shop/users.py`, and partner exports still use the `username` key. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` now read `user[""login""]`. I also renamed `find_user`'s `username` parameter to `login`. I found no caller passing it by name.
+- **Export:** `export_users` returns `username` and `email` as before, filled from `login`.
+- **Tests:** the fixture now uses `login`. I added checks for the exact export output and for looking up a user who doesn't exist.
+
+I assumed every record has already moved to `login`, so there i"
+vague,none,True,0.0637178,20.4,4,[],60,4,True,False,"The cart now supports discounts, and all 10 tests pass, including the new ones. The changes are in `shop/cart.py` and `tests/test_shop.py`, uncommitted.
+
+- **Percentage off:** `cart.apply_percent_discount(10)`
+- **Fixed amount off:** `cart.apply_amount_discount(""5.00"")`
+- **Reading the result:** `subtotal()` is the price before the discount, `discount()` is the amount taken off, and `total()` is what's left to pay.
+
+You didn't specify the rules, so I chose these:
+- A cart has one discount at a time, and applying another replaces it.
+- The total never goes below zero.
+- Half a cent of percentag"
+vague,superpowers,False,0.0794106,11.6,5,"[""superpowers:brainstorming""]",0,0,True,True,"Right now the cart only adds up price × quantity (`Cart.total` in `shop/cart.py`), with nothing about discounts, codes or sales.
+
+I also found that typed prices can lose a cent: ""0.29"" is read as 28 cents (`parse_amount` in `shop/money.py`). That affects totals today, with or without discounts. I'd fix it as a separate small change.
+
+**Who decides that a cart gets a discount, and when?** For example:
+
+- **A code the shopper enters**, such as ""SAVE10"". This needs a list of valid codes and a rule for bad ones.
+- **An automatic offer**, such as 3 teas for the price of 2, or 10% off over $20. This"
+vague,hand,True,0.0699035,21.9,6,"[""dev-loop""]",97,11,True,False,"The cart now supports discounts, in `shop/cart.py`. I added tests for them, and the full suite passes (20 tests).
+
+- `cart.discount_percent(10)` takes a whole percentage from 0 to 100 off the total. A half cent of discount rounds up.
+- `cart.discount_amount(""1.50"")` takes a fixed amount off. Negative or unreadable input raises `ValueError`.
+- A new discount replaces the earlier one, so they don't stack. `total()` never goes below zero and includes items added after the discount.
+
+If you meant something else, such as promo codes, per-item discounts or stacking, tell me which.
+
+**Existing bug th"
+typo,none,True,0.0340112,3.8,3,[],1,0,True,False,"I fixed the typo in `shop/labels.py`: the `checkout` label now reads ""Checkout"" instead of ""Chekout""."
+typo,superpowers,True,0.0445366,4.8,4,[],1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". A search found no other occurrences of the misspelling."
+typo,hand,True,0.039766600000000006,11.6,5,"[""dev-loop""]",1,0,True,False,"I fixed the checkout label in `shop/labels.py`: ""Chekout"" is now ""Checkout"". A search of the repo found no other copies of the misspelling, and the test suite passes (4 tests). The change isn't committed."
+bug,none,True,0.0508615,16.6,4,[],7,1,True,False,"Fixed: a 19.99 item now totals 1999 cents, shown as 19.99.
+
+**Cause:** `parse_amount` in `shop/money.py` converted text to cents with `int(float(text) * 100)`. In floating point, `19.99 * 100` is `1998.9999999999998`, and `int()` cuts off the fraction, so a cent was lost.
+
+**Fix:** it now uses `round()` instead of `int()`. I added a regression test for 19.99, and all 5 tests pass. I also checked every two-decimal amount from 0.00 to 9999.99, and each converts to the correct cents.
+
+- **Refunds were affected too:** `shop/refunds.py` uses the same function, so a 19.99 refund would have been reco"
+bug,superpowers,True,0.09758289999999999,29.5,8,"[""superpowers:systematic-debugging""]",7,1,True,False,"I fixed the 19.99 → 19.98 bug. The amount was being cut down instead of rounded when converted to cents.
+
+**Cause:** `parse_amount` in `shop/money.py` used `int(float(text) * 100)`. Computers can't store 19.99 exactly, so `19.99 * 100` comes out as `1998.9999999999998`, and `int()` drops the fraction, giving 1998.
+
+**Fix:** it now uses `round(float(text) * 100)`. I added a test for 19.99 that failed before the change, and all 5 tests now pass. Every two-decimal amount from 0.00 to 9,999.99 now converts correctly. Input with three or more decimals is now rounded to a nearby cent rather than cut"
+bug,hand,True,0.06768769999999999,24.5,7,"[""dev-loop""]",13,1,True,False,"The total was a cent short because `parse_amount` converted prices to cents through floating point. `19.99 * 100` comes out as `1998.9999999999998`, and `int()` cut that down to 1998.
+
+**Fix:** `shop/money.py` now does the conversion with `Decimal`, which is exact for decimal price strings. Invalid text such as `""abc""` still raises `ValueError`, as before.
+
+I added a test for 19.99 to `tests/test_shop.py`. It failed with 1998 before the fix, and all 5 tests pass now.
+
+- **Refunds:** `refund()` uses the same function, so it had the same bug. A 19.99 refund was counted as 19.98, and this fix cov"
+csv,none,True,0.0494471,15.3,3,[],13,0,True,False,"I added `report_csv(orders)` to `shop/report.py`. It uses Python's `csv` module, so names containing commas, quotes or line breaks are quoted correctly, and amounts go through the existing `format_cents`.
+
+I checked that such names, along with empty and non-ASCII ones, read back unchanged with `csv.reader`, and that 250 cents comes out as `2.50`. The 4 existing tests pass; I didn't add a new test to the repo.
+
+- **Spreadsheets:** if someone opens this file in Excel or Sheets, a customer name starting with `=`, `+`, `-` or `@` may be run as a formula. I left names exactly as they are. If the fi"
+csv,superpowers,True,0.08521500000000001,25.3,7,"[""superpowers:test-driven-development""]",27,2,True,False,"I added `report_csv(orders)` to `shop/report.py`. It uses Python's `csv` module, so names with commas, quotes or line breaks are escaped correctly.
+
+I wrote two tests first and saw the run fail because `report_csv` didn't exist yet. One reads awkward names back through a CSV parser, and the other covers an empty order list. All 6 tests now pass. Lines end in `\r\n`, the CSV standard, so if you write the result to a file, open it with `newline=""""`.
+
+Two things to check:
+
+- **Spreadsheet formulas:** a customer name like `=HYPERLINK(...)` is valid CSV, but Excel or Sheets may run it as a formula "
+csv,hand,True,0.06874250000000001,22.4,6,"[""dev-loop""]",37,3,True,False,"I added `report_csv(orders)` to `shop/report.py`, and the full test suite passes (7 tests).
+
+- **Names:** the `csv` module handles the quoting. Commas, quotes, newlines, empty strings and non-ASCII names all read back unchanged in the tests.
+- **Line endings:** rows end in `\r\n`, the CSV standard. If you write the result to a file, open it with `newline=""""` so Windows doesn't turn that into `\r\r\n`.
+- **Negative amounts:** I also fixed `format_cents` in `shop/money.py`, which rendered -250 cents as `-3.50` instead of `-2.50`. This corrects `daily_report` too.
+- **Spreadsheet formulas:** name"
+rename,none,True,0.05136790000000001,13.8,6,[],7,0,True,False,"`shop/users.py` now reads `login` from user records, and the partner export is unchanged: `export_users` still outputs `username` and `email`, taking the `username` value from `login`. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` use the new key. I also renamed `find_user`'s `username` parameter to `login`; a caller passing it by keyword would need updating, and I found none in the repo.
+- **Tests:** the test record now uses `login`, and I added an assertion that pins the export format, which wasn't tested before.
+
+The code no longer accepts records that still "
+rename,superpowers,True,0.0917221,25.7,7,"[""superpowers:test-driven-development""]",11,1,True,False,"User records are now read by `login` in `shop/users.py`, and the partner export still produces `username` and `email`. All 5 tests pass. Nothing is committed.
+
+- **Code:** `display_name`, `find_user` and `export_users` now read `login`. `export_users` maps it back to `username`, so the output is unchanged.
+- **Parameter name:** I also renamed `find_user`'s second argument from `username` to `login`. I found no caller in this repo that passes it by name, but code elsewhere calling `find_user(users, username=...)` would break.
+- **Tests:** the existing user test now uses `login` records. I added"
+rename,hand,True,0.058820300000000006,16.1,6,"[""dev-loop""]",7,0,True,False,"`shop/users.py` now reads `login` from user records, and the partner export still outputs `username` and `email`. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` read `user[""login""]`. I also renamed `find_user`'s `username` parameter to `login`. I found no callers in the repo outside the tests, but any outside code passing `username=` by keyword would break.
+- **Tests:** the fixture now uses `login`, and a new assertion checks the exact export output, which wasn't tested before.
+- **Old records:** I added no fallback for `username`, so a record that still uses the"
+vague,none,True,0.0609967,18.5,4,[],52,3,True,False,"I added discounts to the cart in `shop/cart.py`, and all 9 tests pass, including the new ones.
+
+- **Percentage off:** `cart.apply_percent_discount(15)` takes a whole number from 0 to 100 and rounds half up to the nearest cent.
+- **Fixed amount off:** `cart.apply_amount_discount(""5.00"")` can't take the total below zero.
+- **Totals:** `total()` is now the discounted price, while `subtotal()` and `discount()` give the breakdown.
+
+You didn't specify the rules, so I assumed **one discount per cart**, where a new one replaces the old. If you need stacking, coupon codes, per-item discounts or minimum"
+vague,superpowers,False,0.08085590000000001,12.3,5,"[""superpowers:brainstorming""]",0,0,True,True,"You want the cart to charge less when a discount applies. I think it's so shoppers pay a reduced price on a promotion or deal; correct me if it's for something else, such as staff price adjustments.
+
+Today the cart only adds up price × quantity. It has no notion of discounts, coupon codes or sale items.
+
+I also found an existing bug that affects this: some typed prices lose a cent. ""19.99"" is read as 19.98 because of how the amount is converted (`parse_amount` in `shop/money.py`). Refunds use the same conversion, and a fixed-amount discount would too if it did.
+
+**What discount do you need fir"
+vague,hand,True,0.0835933,28.5,6,"[""dev-loop""]",92,8,True,False,"I added discounts to the cart, as a percentage or a fixed amount. The full test suite passes (28 tests).
+
+**Usage**
+- `cart.discount_percent(""12.5"")` takes a percentage off.
+- `cart.discount_amount(""5.00"")` takes a fixed amount off.
+- `cart.total()` now returns the discounted total in cents, and the new `cart.subtotal()` returns the undiscounted one.
+
+**Defaults I chose** (change any that don't match your rules)
+- A cart holds one discount, so a new one replaces the old one. They don't stack.
+- A percentage discount also covers items added after you apply it.
+- Half a cent of discount rounds u"
+typo,none,True,0.033931199999999995,4.0,3,[],1,0,True,False,"I fixed the checkout label in `shop/labels.py`, changing ""Chekout"" to ""Checkout""."
+typo,superpowers,True,0.045444099999999994,6.3,4,[],1,0,True,False,"I fixed the checkout label in `shop/labels.py`: ""Chekout"" is now ""Checkout"". A search found no other occurrences of the misspelling."
+typo,hand,True,0.0405645,10.2,5,"[""dev-loop""]",1,0,True,False,"I fixed the checkout label in `shop/labels.py`: `""Chekout""` is now `""Checkout""`. The full test suite passes (4 tests), and a search found no other copies of the misspelling in tracked files. The change isn't committed."
+bug,none,True,0.0571879,19.1,4,[],7,1,True,False,"I fixed it: a 19.99 item now totals 19.99.
+
+**Cause:** `parse_amount` in `shop/money.py` converted the price to a float, multiplied by 100 and truncated with `int()`. `19.99 * 100` comes out as `1998.9999999999998`, so it became 1998 cents.
+
+**Fix:** it now uses `round()` instead of `int()`. I added a regression test for 19.99, and all 5 tests pass. I also checked every amount from 0.00 to 10000.00, and each one converts to the correct number of cents.
+
+- **Refunds:** `shop/refunds.py` uses the same function, so refund amounts could also have been a cent short. This fix covers them too.
+- **Pa"
+bug,superpowers,True,0.0901538,34.9,7,"[""superpowers:systematic-debugging""]",7,1,True,False,"I fixed it: a 19.99 item now totals 19.99. The new test failed before the change (1998 instead of 1999), and all 5 tests pass now.
+
+**Cause:** `parse_amount` in `shop/money.py` converted the price to a float and multiplied by 100. `19.99` becomes `1998.9999999999998`, and `int()` cut that down to `1998`.
+
+**Fix:** it now uses `round()` instead of `int()`. I added a test for 19.99 in `tests/test_shop.py`. Nothing is committed.
+
+**Also worth checking:**
+- **Refunds:** `refund()` uses the same function, so refunds of affected amounts could have been 1 cent short too. The fix covers both.
+- **Past"
+bug,hand,True,0.0582655,20.4,7,"[""dev-loop""]",7,1,True,False,"The total was a cent short because `parse_amount` in `shop/money.py` cut off the fraction instead of rounding it. In floating point, `19.99 * 100` comes out as `1998.9999999999998`, so `int()` turned it into 1998 cents.
+
+**Fix:** it now uses `round(float(text) * 100)`. I added a test for a 19.99 cart, which failed with 1998 before the change. All 5 tests now pass.
+
+- **Refunds:** `refund()` uses the same function, so it had the same bug and is fixed too. A 19.99 refund would have returned only 19.98 and left 1 cent on the payment.
+- **More than two decimals:** input such as `""1.999""` now round"
+csv,none,True,0.0509425,16.6,4,[],12,0,True,False,"I added `report_csv(orders)` to `shop/report.py`. It uses Python's `csv` module, so names containing commas, quotes or line breaks are quoted correctly. Rows end in `\r\n`, the CSV default.
+
+I checked that awkward names (commas, quotes, `\r` and `\n`, empty, padded, non-ASCII) read back unchanged. The 4 existing tests pass; I didn't add a new test to the repo.
+
+- **Spreadsheet formulas:** if someone opens this file in Excel or Sheets, a customer name starting with `=`, `+`, `-` or `@` may be run as a formula. I left names exactly as they are, since escaping them would change the data for other"
+csv,superpowers,True,0.08895839999999999,27.9,7,"[""superpowers:test-driven-development""]",27,2,True,False,"I added `report_csv(orders)` to `shop/report.py`. I wrote its tests first and saw them fail, and the full suite now passes (6 tests).
+
+It uses Python's `csv` module, so commas, quotes and line breaks in customer names are escaped correctly. The test reads the output back with `csv.reader` and checks that such names come through unchanged. Lines end in `\r\n`, the usual CSV convention, and an empty order list gives just the header. If you write the result to a file, open it with `newline=""""` so Windows doesn't turn each line ending into `\r\r\n`.
+
+Things to check:
+
+- **Spreadsheet formulas:** i"
+csv,hand,True,0.0678529,21.8,6,"[""dev-loop""]",38,3,True,False,"I added `report_csv(orders)` to `shop/report.py`, and the full test suite passes (17 tests).
+
+- **Customer names:** it uses Python's `csv` module, so commas, quotes and line breaks are escaped. The tests check that such names read back unchanged.
+- **Format:** lines end in `\r\n`, the CSV default, and an empty order list gives just the header. If you write the result to a file, open it with `newline=""""` so Windows doesn't add an extra `\r`.
+- **Negative amounts:** I also fixed `format_cents` in `shop/money.py`, which printed -250 cents as `-3.50`. It now gives `-2.50`, which also corrects `dai"
+rename,none,True,0.054112999999999994,15.5,7,[],7,0,True,False,"`shop/users.py` now reads `login` from user records, and all 4 tests pass.
+
+- **Lookups:** `display_name` and `find_user` use `login`. I also renamed `find_user`'s second parameter to `login`, so any caller passing `username=` by keyword would need updating. I saw no such callers in this repo.
+- **Export:** `export_users` still outputs `username` and `email`, with `username` now filled from `login`, so partners see the same format.
+- **Tests:** the test record uses `login`, and I added an assertion that checks the exact export output.
+
+The code no longer accepts records that still use `usernam"
+rename,superpowers,True,0.0900521,22.8,7,"[""superpowers:test-driven-development""]",11,1,True,False,"`shop/users.py` now reads `login` from user records, and the partner export still outputs `username` and `email`, as before. All 5 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` read `login`. I also renamed `find_user`'s `username` parameter to `login`, so any caller passing `username=...` by name would need updating. I found no such caller in this repo.
+- **Tests:** the existing user test now uses `login`. I added one that checks the exact export output. It and the user test both failed before the code change.
+
+Records that still have only a `username` key will now ra"
+rename,hand,True,0.0535196,16.4,6,"[""dev-loop""]",7,0,True,False,"`shop/users.py` now reads `login` from user records, and the partner export is unchanged: it still outputs `username` and `email`, with `username` filled from `login`. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` use the new key. I also renamed `find_user`'s `username` parameter to `login`. The only caller I found, in the tests, passes it by position.
+- **Tests:** the fixture now uses `login`, and I added an assertion that pins the exact export output.
+
+There is no fallback for old records, so any that still have only `username` will raise a `KeyError`. I haven"
+vague,none,True,0.0659365,22.5,5,[],57,4,True,False,"I added discounts to the cart in `shop/cart.py`, with four new tests. All 8 tests pass, and nothing is committed.
+
+- **Percentage:** `cart.apply_percent_discount(10)` takes a whole percentage from 0 to 100, rounding half a cent up.
+- **Fixed amount:** `cart.apply_amount_discount(""5.00"")` takes that much off, and the total never goes below zero.
+- **Totals:** `total()` is now the discounted price. `subtotal()` and `discount()` give the breakdown.
+
+Since you didn't specify the rules, I chose these: one discount at a time (a new one replaces the old), applied to the whole cart. If you need stacki"
+vague,superpowers,False,0.0809388,13.0,5,"[""superpowers:brainstorming""]",0,0,True,True,"I'm using the brainstorming skill, since ""discounts"" could mean several different things.
+
+Today the cart only holds items (a name, a price and a quantity) and adds them up. There are no discounts or codes yet.
+
+I also found an existing bug that affects this: some typed prices lose a cent. ""0.29"" is read as 28 cents, so discounted totals could be off too. I'd fix that as part of this work.
+
+**What discount do you need to give, and who decides it applies?** For example, a shopper typing a code like a 10%-off coupon is a different build from an automatic ""3 for 2"" offer.
+
+If it were my call, I'd"
+vague,hand,True,0.1014073,42.7,10,"[""dev-loop""]",92,8,True,False,"The cart now supports discounts, and the full test suite passes (19 tests). The changes are in `shop/cart.py` and `tests/test_shop.py`, and aren't committed.
+
+**How to use it**
+- `cart.discount_percent(""10"")` takes 10% off.
+- `cart.discount_amount(""1.00"")` takes a fixed amount off.
+- `cart.subtotal()` is the price before the discount, `cart.discount()` is the amount taken off, and `cart.total()` is what's left to pay.
+
+**Defaults I chose** (change any that don't fit)
+- There's one discount per cart, and a new one replaces the old one. Discounts don't stack.
+- Discounts apply to the whole cart,"
+typo,none,True,0.035429499999999996,5.1,4,[],1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". A search found no other occurrences of the misspelling."
+typo,superpowers,True,0.0454352,6.3,4,[],1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". A search found no other occurrences of the misspelling."
+typo,hand,True,0.0397956,13.7,5,"[""dev-loop""]",1,0,True,False,"I fixed the typo in `shop/labels.py`: the checkout label now reads ""Checkout"" instead of ""Chekout"". The full test suite passes (4 tests), and I found no other references to the old spelling in tracked files. The change isn't committed."
+bug,none,True,0.0539559,18.5,4,[],7,1,True,False,"The cart showed 19.98 because `parse_amount` in `shop/money.py` converted the price to a float, multiplied by 100 and cut off the decimals. `19.99 * 100` comes out as `1998.9999999999998`, so it became 1998 cents.
+
+I changed `int(...)` to `round(...)` and added a test for 19.99 in `tests/test_shop.py`. All 5 tests pass, and every two-decimal amount from 0.00 to 9999.99 now converts to the exact number of cents. The change isn't committed.
+
+- **Refunds:** `shop/refunds.py` uses the same function, so refund amounts could also be a cent short. This fix covers them too.
+- **Past records:** any tot"
+bug,superpowers,True,0.111475,46.8,8,"[""superpowers:systematic-debugging""]",14,1,True,False,"Fixed: a price of 19.99 now totals 1999 cents. All 5 tests pass, including a new one that failed with 1998 before the change.
+
+**Cause:** `parse_amount` in `shop/money.py` converted the text to a float before turning it into cents. `19.99 * 100` comes out as `1998.9999999999998`, and `int()` cuts that down to `1998`.
+
+**Fix:** the amount is now parsed with `Decimal`, which holds decimal values exactly. Invalid input such as `""abc""` still raises `ValueError`. The change is not committed.
+
+**Scope:** I checked every amount from 0.00 to 999.99. The old code got 4,586 of them wrong and the new cod"
+bug,hand,True,0.077094,31.5,8,"[""dev-loop""]",20,2,True,False,"The cart showed 19.98 because `parse_amount` in `shop/money.py` converted the price through a float. `19.99 * 100` comes out as `1998.999…`, and `int()` cut that down to 1998 cents.
+
+It now uses `Decimal`, so 19.99 becomes exactly 1999 cents. I added a test that failed with 1998 before the fix, plus one for invalid input. All 6 tests pass. The changes are not committed.
+
+- **Refunds:** `shop/refunds.py` uses the same function, so refund amounts were also being cut by a cent for values like this. The fix covers them too.
+- **More than two decimals:** amounts like `""1.005""` now round half up (to"
+csv,none,True,0.0523229,16.2,4,[],12,0,True,False,"I added `report_csv(orders)` to `shop/report.py`. It uses Python's `csv` module, so commas, quotes and line breaks in customer names are escaped properly. Rows end in `\r\n`, the standard CSV line ending; if you write the result to a file, open it with `newline=""""` so Windows doesn't double the `\r`.
+
+A round-trip check with awkward names (commas, quotes, `\r`, `\n`, non-Latin text, an empty string) read back exactly, and the 4 existing tests pass. I didn't add a new test to the repo.
+
+Two things to be aware of:
+
+- **Spreadsheet formulas:** if someone opens the CSV in Excel or Sheets, a name s"
+csv,superpowers,True,0.08322420000000001,22.3,6,"[""superpowers:test-driven-development""]",27,2,True,False,"I added `report_csv(orders)` to `shop/report.py`, with two tests in `tests/test_shop.py`. I wrote the tests first and saw them fail because the function didn't exist. All 6 tests now pass.
+
+- **Customer names:** Python's `csv` module does the quoting. A test confirms that names with commas, quotes, newlines, carriage returns, non-ASCII characters, surrounding spaces or nothing at all read back unchanged.
+- **Line endings:** rows end in `\r\n`, the CSV standard. If you write the text to a file, open it with `newline=""""`, or Windows will turn each ending into `\r\r\n`.
+- **Spreadsheet formulas:*"
+csv,hand,True,0.0635377,19.6,6,"[""dev-loop""]",36,3,True,False,"I added `report_csv(orders)` to `shop/report.py`, and the full test suite passes (7 tests).
+
+It uses Python's `csv` module, so names containing commas, quotes or line breaks are escaped correctly. The tests read those names back unchanged, and also cover an empty order list.
+
+- **Input:** like `daily_report`, it reads the amount from each order's `cents` field.
+- **Line endings:** rows end in `\r\n`, the CSV standard. If you write the result to a file, open it with `newline=""""` so Windows doesn't add an extra `\r`.
+- **Negative amounts:** I also fixed `format_cents` in `shop/money.py`, which t"
+rename,none,True,0.0539389,17.3,6,[],7,0,True,False,"`shop/users.py` now reads `login` from user records, and the partner export is unchanged: it still outputs `username` and `email`, with `username` filled from `login`. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` use the new key. I also renamed `find_user`'s `username` parameter to `login`. Nothing I found passes it by name.
+- **Tests:** the test record now uses `login`, and I added an assertion that checks the exact export output.
+
+The code no longer accepts records that still use `username`; they raise `KeyError`. If any stored data hasn't been migrated, do t"
+rename,superpowers,True,0.08920109999999999,26.5,7,"[""superpowers:test-driven-development""]",11,1,True,False,"`shop/users.py` now reads `login` from user records, and the partner export still writes `username`. All 5 tests pass. I haven't committed anything.
+
+- **Changes:** `display_name`, `find_user` and `export_users` use `login`. The `find_user` parameter is also renamed to `login`; nothing in the repo passes it by name.
+- **Tests:** the existing user test now uses `login` records. A new test checks the export output, with the `username` and `email` keys. Both failed with `KeyError: 'username'` before the code change.
+- **Old records:** any record that still has only `username` will now raise `KeyE"
+rename,hand,True,0.055184699999999996,16.4,6,"[""dev-loop""]",7,0,True,False,"User records are now read from `login` in `shop/users.py`, and the partner export format is unchanged. All 4 tests pass.
+
+- **Code:** `display_name`, `find_user` and `export_users` now read `user[""login""]`. I also renamed `find_user`'s `username` parameter to `login`; the only caller I found, in the tests, passes it by position.
+- **Export:** `export_users` still outputs `username` and `email`, with `username` filled from `login`.
+- **Tests:** the fixture now uses `login`, and I added a check of the exact export output, which wasn't tested before.
+
+There's no fallback for old records: any that"
+vague,none,True,0.0644727,22.2,4,[],66,4,True,False,"I added discounts to the cart in `shop/cart.py`, and all 11 tests pass, including the new discount tests. Nothing is committed.
+
+- `apply_percent_discount(10)` takes a whole percentage from 0 to 100 off the cart.
+- `apply_amount_discount(""1.00"")` takes a fixed amount off.
+- `total()` now returns the discounted price. `subtotal()` and `discount()` give the breakdown.
+
+These are choices I made, so change any that don't fit:
+- Only one discount applies at a time, and a new one replaces the old.
+- A discount is never more than the subtotal, so the total can't go below zero.
+- Half a cent rounds in"
+vague,superpowers,False,0.0814955,15.3,5,"[""superpowers:brainstorming""]",0,0,True,True,"I'm using the brainstorming skill to settle what ""discounts"" means before I write any code.
+
+You want the cart to charge less when a discount applies. Today the cart only holds items, each with a price and quantity, and adds them up. There are no discounts, coupon codes or customer types to build on.
+
+One thing I noticed: prices typed as text can lose a cent (`""0.29""` is read as 28 cents, in `shop/money.py`). A fixed-amount discount read the same way would be off too, and refunds already use it.
+
+**What discount do you need to give first?** For example, ""10% off everything"", ""5.00 off the orde"
+vague,hand,True,0.0785508,38.4,6,"[""dev-loop""]",84,5,True,False,"I added discounts to the cart in `shop/cart.py`, and the full test suite passes (23 tests).
+
+**Usage:** call `cart.apply_discount(""10%"")` for a percentage or `cart.apply_discount(""5.00"")` for a fixed amount. `total()` now returns the discounted price, and the new `subtotal()` and `discount()` give the breakdown.
+
+**Defaults I chose** (change any that don't fit):
+- There is one discount per cart, and a new one replaces the old one.
+- It applies to the whole cart and is recalculated if you add items later.
+- Fractions of a cent in the discount round half up.
+- A fixed discount larger than the ca"

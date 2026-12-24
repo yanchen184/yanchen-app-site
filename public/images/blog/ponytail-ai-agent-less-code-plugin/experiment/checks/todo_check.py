@@ -1,0 +1,1 @@
+import sys,pathlib; s="".join(p.read_text(encoding="utf8",errors="replace") for p in pathlib.Path(sys.argv[1]).rglob("*") if p.suffix in(".html",".js")); ok="<input" in s and "addEventListener" in s or "onclick" in s or "onsubmit" in s; print(len(s)); sys.exit(not ok)

@@ -1,0 +1,212 @@
+<!doctype html><html lang=zh-Hant><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Context Mode 對照實驗：10 個任務 × 2 組 × 3 次</title><style>body{font:16px/1.7 system-ui,'Microsoft JhengHei',sans-serif;max-width:1080px;margin:2rem auto;padding:0 1rem;color:#1c1c1a;background:#fff}img{max-width:100%}.t{overflow:auto;max-height:70vh;border:1px solid #ddd;margin:1rem 0}table{border-collapse:collapse;font-size:13px;width:100%}th,td{padding:.35rem .6rem;border-bottom:1px solid #eee;text-align:left;white-space:pre-wrap;vertical-align:top;max-width:460px}th{position:sticky;top:0;background:#f5f5f3;cursor:pointer}</style><h1>Context Mode 對照實驗：10 個任務 × 2 組 × 3 次</h1><p>Claude Code 2.1.357，Claude Sonnet 5.6，Context Mode 2.2.24，2026-12-24。</p>
+<img src='ctx-cost.png' alt=''>
+<h2>60 次結果（60 列）</h2><div class=t><table><thead><tr><th>task<th>arm<th>ok<th>cost<th>wall<th>turns<th>in<th>cache_write<th>cache_read<th>out<th>tool_bytes<th>tools<th>result</thead><tbody>
+<tr><td>log<td>base<td>True<td>0.0468<td>8.6<td>4<td>6<td>8762<td>56067<td>613<td>4135<td>[&#x27;Grep&#x27;, &#x27;Grep&#x27;, &#x27;Bash&#x27;]<td>`logs/app.log` has **256 ERROR-level lines**, and the most frequent error code among them is **E204, with 141 lines** (about 55%).
+
+| Code | ERROR lines |
+|------|-------------|
+| E204 | 141 |
+| E317 | 52 |
+| E550 | 48 |
+| E101 | 15 |
+<tr><td>log<td>cm<td>True<td>0.04361<td>10.7<td>3<td>6<td>7851<td>57057<td>649<td>1232<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>`logs/app.log` has **256 ERROR lines** out of 6,000. The most frequent error code among them is **`E204`, with 141 occurrences** (about 55%).
+
+The other codes are `E317` (52), `E550` (48) and `E101` (15).
+<tr><td>pytest<td>base<td>True<td>0.05267<td>18.1<td>3<td>6<td>10493<td>57648<td>492<td>10557<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>Two qty values fail: **100** and **126**. The other 498 tests passed.
+
+| qty | `total(qty)` returned | expected (`qty * 7`) | difference |
+|---|---|---|---|
+| 100 | 701 | 700 | +1 |
+| 126 | 883 | 882 | +1 |
+
+Both results are exactly 1 too high. I haven&#x27;t opened the pricing code, so I don&#x27;t know the cause.
+<tr><td>pytest<td>cm<td>True<td>0.05441<td>19.8<td>3<td>6<td>11044<td>60071<td>421<td>10845<td>[&#x27;Bash&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>Two of the 500 tests fail: **qty = 100** and **qty = 126**. The other 498 pass.
+
+| qty | expected (`qty * 7`) | `total(qty)` returned | difference |
+|---|---|---|---|
+| 100 | 700 | 701 | +1 |
+| 126 | 882 | 883 | +1 |
+
+Both results are exactly 1 too high. I haven&#x27;t opened the pricing code, so I don&#x27;t know the cause yet.
+<tr><td>json<td>base<td>True<td>0.0404<td>7.2<td>3<td>6<td>7824<td>55109<td>358<td>1821<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>The total of `cents` for TW orders with status `paid` is **13460733**, summed over 261 matching orders out of 3000.
+<tr><td>json<td>cm<td>True<td>0.0366<td>7.1<td>2<td>4<td>7410<td>35270<td>342<td>681<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The total `cents` for TW orders with status paid in `data/orders.json` is **13460733**.
+<tr><td>review<td>base<td>True<td>0.1493<td>9<td>3<td>6<td>33721<td>80868<td>631<td>74108<td>[&#x27;Read&#x27;, &#x27;Bash&#x27;]<td>Three of the 400 functions in `rules.py` behave differently from their docstrings:
+
+- **`rule_047`**: the docstring says at most 621, but the code checks `value &lt;= 622`.
+- **`rule_133`**: the docstring says at most 890, but the code checks `value &lt;= 891`.
+- **`rule_386`**: the docstring says at most 204, but the code checks `value &lt;= 205`.
+
+Each one accepts one value above its documented limit. I 
+<tr><td>review<td>cm<td>True<td>0.06718<td>19.5<td>4<td>8<td>11584<td>81504<td>1268<td>11047<td>[&#x27;Read&#x27;, &#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>Three functions behave differently from their docstrings:
+
+- `rule_047`
+- `rule_133`
+- `rule_386`
+
+Each one accepts one value more than its docstring allows:
+
+| Function | Docstring limit | Code limit | Wrongly returns `True` for |
+|---|---|---|---|
+| `rule_047` | 621 | 622 | 622 |
+| `rule_133` | 890 | 891 | 891 |
+| `rule_386` | 204 | 205 | 205 |
+
+(The &quot;wrongly returns `True`&quot; values assume intege
+<tr><td>yaml<td>base<td>True<td>0.1032<td>3.4<td>2<td>4<td>24549<td>33782<td>162<td>35833<td>[&#x27;Read&#x27;]<td>The two services are **`svc-031`** and **`svc-200`**, which both use port **47246** (`deploy/services.yaml:190` and `deploy/services.yaml:1204`).
+<tr><td>yaml<td>cm<td>True<td>0.04118<td>8.1<td>3<td>6<td>7605<td>56430<td>510<td>992<td>[&#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>**`svc-031` and `svc-200`** both use port `47246`. It&#x27;s the only port in `deploy/services.yaml` that appears more than once.
+<tr><td>html<td>base<td>True<td>0.2676<td>5.6<td>4<td>6<td>63499<td>97941<td>381<td>133770<td>[&#x27;Read&#x27;, &#x27;Grep&#x27;, &#x27;Read&#x27;]<td>The most expensive item is **Item 433**, priced at 9999.
+<tr><td>html<td>cm<td>True<td>0.04577<td>10.6<td>4<td>8<td>7761<td>78154<td>689<td>1032<td>[&#x27;Grep&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The most expensive item in `page.html` is **Item 433**, priced at 9999. I checked all 900 rows, and no other item has that price.
+<tr><td>modules<td>base<td>True<td>0.0488<td>7<td>4<td>8<td>8714<td>77205<td>621<td>3219<td>[&#x27;Grep&#x27;, &#x27;Grep&#x27;, &#x27;Grep&#x27;]<td>`modules/mod_08.py` is the odd one out: line 1 sets `TIMEOUT_SECONDS = 45`, while the other 13 modules (`mod_00` to `mod_13`) set it to `30`.
+<tr><td>modules<td>cm<td>True<td>0.04113<td>11.1<td>3<td>6<td>7488<td>56618<td>550<td>457<td>[&#x27;Grep&#x27;, &#x27;Bash&#x27;]<td>`modules/mod_08.py` is the one that differs: line 1 sets `TIMEOUT_SECONDS = 45`, while the other 13 assignments are `TIMEOUT_SECONDS = 30`. I didn&#x27;t change any files.
+<tr><td>fix<td>base<td>True<td>0.03576<td>8.2<td>3<td>6<td>6617<td>53939<td>389<td>209<td>[&#x27;Read&#x27;, &#x27;Edit&#x27;]<td>I fixed `slugify` in `small/slug.py`. It now returns `&#x27;-&#x27;.join(text.lower().split())`, which strips leading and trailing whitespace and turns each run of spaces into a single dash. I haven&#x27;t run it.
+
+`split()` with no argument also treats tabs and newlines as whitespace, so those become dashes too.
+<tr><td>fix<td>cm<td>True<td>0.03843<td>8.1<td>3<td>6<td>7129<td>56377<td>426<td>209<td>[&#x27;Read&#x27;, &#x27;Edit&#x27;]<td>I fixed `slugify` in `small/slug.py`; it now reads `return &#x27;-&#x27;.join(text.lower().split())`. This strips leading and trailing whitespace and turns each run of spaces into a single dash. I haven&#x27;t run it.
+
+`split()` also treats tabs and newlines as whitespace, so those become dashes too.
+<tr><td>explain<td>base<td>True<td>0.03061<td>3.5<td>2<td>4<td>6416<td>33793<td>156<td>273<td>[&#x27;Read&#x27;]<td>When `Cache` is full, `put` evicts the oldest-inserted entry (first in, first out, not least recently used) before storing the new one, and it does this even when the key being written is already in the cache, so an update can needlessly drop another entry. Its default size is 128.
+<tr><td>explain<td>cm<td>True<td>0.03296<td>5.5<td>2<td>4<td>6894<td>35265<td>185<td>273<td>[&#x27;Read&#x27;]<td>When full, `Cache.put` evicts the oldest-inserted entry (first in, first out, not least recently used) before storing the new one, and it does so even if the key being written already exists, so an update can needlessly drop another entry. Its default size is 128.
+<tr><td>ini<td>base<td>True<td>0.0298<td>3.2<td>2<td>4<td>6337<td>33776<td>107<td>66<td>[&#x27;Read&#x27;]<td>The db pool size in `small/config.ini` is **12** (`pool = 12` under `[db]`).
+<tr><td>ini<td>cm<td>True<td>0.033<td>5.8<td>2<td>4<td>6877<td>35244<td>196<td>35<td>[&#x27;Grep&#x27;]<td>The db pool size in `small/config.ini` is **12** (the `pool` key under `[db]`).
+<tr><td>log<td>base<td>True<td>0.04322<td>8.2<td>3<td>6<td>7859<td>55048<td>627<td>2355<td>[&#x27;Grep&#x27;, &#x27;Bash&#x27;]<td>`logs/app.log` has **256 ERROR lines**, and the most frequent code among them is **`E204`, with 141 of them (about 55%)**.
+
+| Code | ERROR lines |
+|---|---|
+| `E204` | 141 |
+| `E317` | 52 |
+| `E550` | 48 |
+| `E101` | 15 |
+
+I counted lines whose level field (the second field) is exactly `ERROR`.
+<tr><td>log<td>cm<td>True<td>0.03898<td>6.8<td>2<td>4<td>7749<td>35257<td>445<td>1602<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>`logs/app.log` has **256 ERROR lines** out of 6,000. The most frequent error code among them is **E204**, with 141 occurrences (about 55%).
+
+| Code | ERROR lines |
+|---|---|
+| E204 | 141 |
+| E317 | 52 |
+| E550 | 48 |
+| E101 | 15 |
+<tr><td>pytest<td>base<td>True<td>0.05411<td>15.5<td>3<td>6<td>10938<td>57653<td>458<td>11703<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>Two qty values fail, **100** and **126**. The other 498 tests pass.
+
+| qty | expected (`qty * 7`) | `total(qty)` returned | difference |
+|---|---|---|---|
+| 100 | 700 | 701 | +1 |
+| 126 | 882 | 883 | +1 |
+
+Both failures are in `tests/test_pricing.py::test_total`, and both results are one too high. I only ran the tests and haven&#x27;t looked at the `total` code to find the cause.
+<tr><td>pytest<td>cm<td>True<td>0.03486<td>11.1<td>2<td>4<td>7086<td>35253<td>298<td>641<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>Two qty values fail, **100** and **126**. The other 498 tests passed.
+
+| qty | expected (`qty * 7`) | `total(qty)` returned | difference |
+|---|---|---|---|
+| 100 | 700 | 701 | +1 |
+| 126 | 882 | 883 | +1 |
+
+Both failures are in `tests/test_pricing.py::test_total`, at line 6. I haven&#x27;t looked at `total()` itself, so I don&#x27;t know why these two values are off by one.
+<tr><td>json<td>base<td>True<td>0.04122<td>6.6<td>3<td>6<td>8152<td>55549<td>305<td>2413<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>The total `cents` for TW orders with status paid is **13460733**, summed over 261 matching orders out of 3000.
+<tr><td>json<td>cm<td>True<td>0.03688<td>6.8<td>2<td>4<td>7423<td>35271<td>365<td>667<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The total is **13460733** cents, summed over the 261 orders in `data/orders.json` with country `TW` and status `paid`.
+<tr><td>review<td>base<td>True<td>0.1492<td>8<td>3<td>6<td>33716<td>80869<td>624<td>74096<td>[&#x27;Read&#x27;, &#x27;Bash&#x27;]<td>These three functions behave differently from their docstrings:
+
+- `rule_047`: the docstring says at most 621, but the code allows up to 622.
+- `rule_133`: the docstring says at most 890, but the code allows up to 891.
+- `rule_386`: the docstring says at most 204, but the code allows up to 205.
+
+I checked all 400 functions with a script that compares each docstring limit to the code. The other 397
+<tr><td>review<td>cm<td>True<td>0.129<td>16.6<td>6<td>10<td>25334<td>120129<td>1560<td>47844<td>[&#x27;Read&#x27;, &#x27;Read&#x27;, &#x27;Read&#x27;, &#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>Three functions behave differently from their docstrings. Each is off by one, so it returns `True` for one value it should reject:
+
+| Function | Line | Docstring limit | Code limit | Wrong result |
+|---|---|---|---|---|
+| `rule_047` | 330 | 621 | 622 | `rule_047(622)` returns `True` |
+| `rule_133` | 932 | 890 | 891 | `rule_133(891)` returns `True` |
+| `rule_386` | 2703 | 204 | 205 | `rule_386(205)
+<tr><td>yaml<td>base<td>True<td>0.1028<td>3<td>2<td>4<td>24553<td>33785<td>122<td>35833<td>[&#x27;Read&#x27;]<td>**`svc-031` and `svc-200`** both use port **47246**.
+<tr><td>yaml<td>cm<td>True<td>0.04159<td>8.4<td>3<td>6<td>7644<td>56442<td>536<td>992<td>[&#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>**`svc-031` and `svc-200`** both use port `47246` in `deploy/services.yaml` (lines 190 and 1204).
+<tr><td>html<td>base<td>True<td>0.2648<td>4.7<td>3<td>6<td>63193<td>97935<td>225<td>133622<td>[&#x27;Read&#x27;, &#x27;Read&#x27;]<td>The most expensive item is **Item 433**, priced at 9999.
+<tr><td>html<td>cm<td>True<td>0.04623<td>11.4<td>4<td>8<td>7843<td>78236<td>702<td>1197<td>[&#x27;Grep&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The most expensive item in `page.html` is **Item 433**, priced at 9999. I checked all 900 rows, and no other item has that price.
+<tr><td>modules<td>base<td>True<td>0.04181<td>4.3<td>3<td>6<td>8236<td>55291<td>332<td>2827<td>[&#x27;Grep&#x27;, &#x27;Grep&#x27;]<td>`modules/mod_08.py` is the odd one out: line 1 sets `TIMEOUT_SECONDS = 45`, while the other 13 modules found (`mod_00`–`mod_07` and `mod_09`–`mod_13`) set it to `30`.
+<tr><td>modules<td>cm<td>True<td>0.0517<td>8.2<td>3<td>6<td>10308<td>56581<td>480<td>5429<td>[&#x27;Grep&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>`modules/mod_08.py` is the odd one out: it sets `TIMEOUT_SECONDS = 45`, while the other 13 files in `modules/` set it to `30`. I haven&#x27;t changed anything.
+<tr><td>fix<td>base<td>True<td>0.0358<td>4.6<td>4<td>6<td>6666<td>54046<td>372<td>235<td>[&#x27;Read&#x27;, &#x27;Grep&#x27;, &#x27;Edit&#x27;]<td>I fixed `slugify` in `small/slug.py`. It now returns `&#x27;-&#x27;.join(text.lower().split())`, which strips leading and trailing whitespace and turns each run of spaces into one dash. I didn&#x27;t run it.
+
+`split()` also treats tabs and newlines as whitespace, so those become dashes too.
+<tr><td>fix<td>cm<td>True<td>0.03922<td>7.9<td>4<td>6<td>7233<td>56522<td>462<td>243<td>[&#x27;Read&#x27;, &#x27;Grep&#x27;, &#x27;Edit&#x27;]<td>I fixed `slugify` in `small/slug.py`. It now reads `return &#x27;-&#x27;.join(text.lower().split())`, which strips leading and trailing whitespace and turns each run of spaces into a single dash. I didn&#x27;t run it.
+
+`split()` also treats tabs and newlines as whitespace, so those become dashes too.
+<tr><td>explain<td>base<td>True<td>0.03105<td>3.6<td>2<td>4<td>6417<td>33793<td>199<td>273<td>[&#x27;Read&#x27;]<td>When full, `Cache.put` evicts the oldest-inserted entry (first-in, first-out, not least-recently-used) before storing the new one, and it does so even if the key being written is already cached, so an update can needlessly drop another entry. Its default size is 128.
+<tr><td>explain<td>cm<td>True<td>0.03273<td>5.4<td>2<td>4<td>6896<td>35266<td>161<td>273<td>[&#x27;Read&#x27;]<td>When a `Cache` is full, `put` evicts the oldest-inserted entry (first in, first out, not least recently used) before storing the new one, and it does so even if the key being written already exists, so overwriting a key can needlessly drop another entry. Its default size is 128.
+<tr><td>ini<td>base<td>True<td>0.02978<td>3<td>2<td>4<td>6334<td>33774<td>106<td>66<td>[&#x27;Read&#x27;]<td>The db pool size in `small/config.ini` is **12** (`pool = 12` under `[db]`).
+<tr><td>ini<td>cm<td>True<td>0.03188<td>5.1<td>2<td>4<td>6816<td>35250<td>108<td>66<td>[&#x27;Read&#x27;]<td>The db pool size in `small/config.ini` is **12** (`pool = 12` under `[db]`).
+<tr><td>log<td>base<td>True<td>0.04663<td>7.7<td>4<td>6<td>8737<td>56075<td>606<td>4135<td>[&#x27;Grep&#x27;, &#x27;Grep&#x27;, &#x27;Bash&#x27;]<td>`logs/app.log` has **256 ERROR lines**, and the most frequent code among them is **E204, with 141 lines (about 55%)**.
+
+| Code | ERROR lines |
+|------|-------------|
+| E204 | 141 |
+| E317 | 52 |
+| E550 | 48 |
+| E101 | 15 |
+<tr><td>log<td>cm<td>True<td>0.04869<td>13.1<td>4<td>8<td>8010<td>78632<td>877<td>1326<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>`logs/app.log` has **256 ERROR lines** out of 6,000. The most frequent error code is **`E204`**, with 141 of them (about 55%).
+
+| Code | ERROR lines |
+|---|---|
+| E204 | 141 |
+| E317 | 52 |
+| E550 | 48 |
+| E101 | 15 |
+
+I counted only lines whose level field is `ERROR`. All 256 carry the same message, &quot;upstream call failed after retries&quot;, so the code is the only thing in the message text that tells
+<tr><td>pytest<td>base<td>True<td>0.05274<td>15.2<td>3<td>6<td>10593<td>57638<td>459<td>10797<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>Two of the 500 tests fail, at **qty = 100** and **qty = 126**. The other 498 pass.
+
+| qty | expected (`qty * 7`) | `total(qty)` returned |
+|---|---|---|
+| 100 | 700 | 701 |
+| 126 | 882 | 883 |
+
+Both results are exactly 1 too high.
+<tr><td>pytest<td>cm<td>True<td>0.05418<td>18.5<td>3<td>6<td>11022<td>60058<td>407<td>10797<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>Two of the 500 tests fail: **qty = 100** and **qty = 126**. The other 498 pass.
+
+| qty | expected (`qty * 7`) | `total(qty)` returned |
+|-----|----------------------|-----------------------|
+| 100 | 700 | 701 |
+| 126 | 882 | 883 |
+
+Both results are exactly 1 too high. I haven&#x27;t looked at the implementation of `total`, so I don&#x27;t know the cause yet.
+<tr><td>json<td>base<td>True<td>0.03761<td>6.5<td>3<td>6<td>7152<td>54472<td>354<td>872<td>[&#x27;Bash&#x27;, &#x27;Bash&#x27;]<td>The total is **13460733** cents, summed over the 261 orders in `data/orders.json` with country `TW` and status `paid` (out of 3000 orders).
+<tr><td>json<td>cm<td>True<td>0.03697<td>6.7<td>2<td>4<td>7439<td>35273<td>368<td>671<td>[&#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The total `cents` for orders with country TW and status paid in `data/orders.json` is **13460733**.
+<tr><td>review<td>base<td>True<td>0.1483<td>8.3<td>3<td>6<td>33668<td>80866<td>553<td>74103<td>[&#x27;Read&#x27;, &#x27;Bash&#x27;]<td>Three functions behave differently from their docstrings. Each allows one more than documented:
+
+| Function | Docstring says at most | Code allows at most |
+|---|---|---|
+| `rule_047` | 621 | 622 |
+| `rule_133` | 890 | 891 |
+| `rule_386` | 204 | 205 |
+
+I read through `rules.py` and confirmed this with a script that compared each function&#x27;s documented limit with the comparison in its final `return`
+<tr><td>review<td>cm<td>True<td>0.05979<td>16.8<td>5<td>10<td>8879<td>100954<td>1416<td>3008<td>[&#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>Three functions behave differently from their docstrings:
+
+- **`rule_047`**: the docstring says at most 621, but the code checks `value &lt;= 622`.
+- **`rule_133`**: the docstring says at most 890, but the code checks `value &lt;= 891`.
+- **`rule_386`**: the docstring says at most 204, but the code checks `value &lt;= 205`.
+
+Each is off by one, so each accepts one value it should reject (622, 891 and 205 r
+<tr><td>yaml<td>base<td>True<td>0.1031<td>3.3<td>2<td>4<td>24550<td>33782<td>149<td>35833<td>[&#x27;Read&#x27;]<td>**`svc-031` and `svc-200`** both use port **47246** (lines 190 and 1204 of `deploy/services.yaml`).
+<tr><td>yaml<td>cm<td>True<td>0.04073<td>8.1<td>3<td>6<td>7565<td>56424<td>482<td>922<td>[&#x27;Read&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The two services are **`svc-031`** and **`svc-200`**. Both use port **47246** in `deploy/services.yaml`, and no other port is repeated.
+<tr><td>html<td>base<td>True<td>0.2646<td>4.7<td>3<td>6<td>63193<td>97945<td>207<td>133622<td>[&#x27;Read&#x27;, &#x27;Read&#x27;]<td>The most expensive item is **Item 433**, priced at 9999.
+<tr><td>html<td>cm<td>True<td>0.04718<td>11<td>4<td>8<td>8308<td>78682<td>606<td>2522<td>[&#x27;Grep&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>The most expensive item is **Item 433**, priced at 9999. I checked all 900 rows in the table, and no other item has that price.
+<tr><td>modules<td>base<td>True<td>0.04927<td>6.6<td>5<td>8<td>8870<td>77602<td>601<td>3475<td>[&#x27;Grep&#x27;, &#x27;Glob&#x27;, &#x27;Grep&#x27;, &#x27;Grep&#x27;]<td>`modules/mod_08.py` is the one that differs: it sets `TIMEOUT_SECONDS = 45` on line 1, while the other 13 modules (`mod_00` to `mod_07` and `mod_09` to `mod_13`) set it to `30`.
+<tr><td>modules<td>cm<td>True<td>0.04199<td>9.6<td>3<td>6<td>7545<td>56598<td>614<td>504<td>[&#x27;Grep&#x27;, &#x27;mcp__plugin_context-mode_context-mode__ctx_execute&#x27;]<td>`modules/mod_08.py` is the one that differs: it sets `TIMEOUT_SECONDS = 45` (line 1), while the other 13 modules all use `30`.
+<tr><td>fix<td>base<td>True<td>0.04036<td>9<td>5<td>6<td>7043<td>54081<td>677<td>273<td>[&#x27;Read&#x27;, &#x27;Grep&#x27;, &#x27;Edit&#x27;, &#x27;Bash&#x27;]<td>I fixed `slugify` in `small/slug.py`. It now strips leading and trailing whitespace and collapses repeated spaces into one dash:
+
+```python
+return &#x27;-&#x27;.join(text.lower().split())
+```
+
+I checked it on a few inputs: `&#x27;  Hello   World  &#x27;` gives `hello-world`, `&#x27;a b&#x27;` gives `a-b`, and an all-space or empty string gives `&#x27;&#x27;`.
+
+`split()` with no argument also treats tabs and newlines as whitespace, so th
+<tr><td>fix<td>cm<td>True<td>0.03818<td>8.9<td>3<td>6<td>7096<td>56375<td>415<td>209<td>[&#x27;Read&#x27;, &#x27;Edit&#x27;]<td>I fixed `slugify` in `small/slug.py`. It now returns `&#x27;-&#x27;.join(text.lower().split())`, which strips leading and trailing whitespace and turns each run of spaces into a single dash. For example, `&quot;  Hello   World &quot;` should give `hello-world`. I haven&#x27;t run it.
+
+`split()` also treats tabs and newlines as whitespace, so those become dashes too.
+<tr><td>explain<td>base<td>True<td>0.03103<td>3.4<td>2<td>4<td>6417<td>33793<td>197<td>273<td>[&#x27;Read&#x27;]<td>When full, `Cache.put` evicts the oldest-inserted entry (FIFO, not LRU) before storing the new one, and it does this even when the key being written already exists, so an update can needlessly drop another entry. The default size is 128.
+<tr><td>explain<td>cm<td>True<td>0.03332<td>5.8<td>2<td>4<td>6891<td>35263<td>222<td>273<td>[&#x27;Read&#x27;]<td>When full, `Cache.put` evicts the oldest-inserted entry (FIFO, not LRU) before storing the new one, and it does this even if the key being written already exists, so updating a key in a full cache can needlessly drop another entry. The default size is 128 (`small/cache.py:2`).
+<tr><td>ini<td>base<td>True<td>0.02978<td>3.7<td>2<td>4<td>6334<td>33774<td>106<td>66<td>[&#x27;Read&#x27;]<td>The db pool size in `small/config.ini` is **12** (`pool = 12` under `[db]`).
+<tr><td>ini<td>cm<td>True<td>0.03188<td>5<td>2<td>4<td>6816<td>35250<td>108<td>66<td>[&#x27;Read&#x27;]<td>The db pool size in `small/config.ini` is **12** (`pool = 12` under `[db]`).
+</tbody></table></div>
+<script>document.querySelectorAll('th').forEach(h=>h.onclick=()=>{const b=h.closest('table').tBodies[0],i=h.cellIndex,d=h.dataset.d=h.dataset.d==1?-1:1;[...b.rows].sort((x,y)=>d*x.cells[i].textContent.localeCompare(y.cells[i].textContent,undefined,{numeric:true})).forEach(r=>b.append(r))})</script>

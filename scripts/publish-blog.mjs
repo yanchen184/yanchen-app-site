@@ -51,6 +51,40 @@ async function getOwnerAccessToken() {
 /** 每篇文章: { slug, title, excerpt, category, tags[], faqItems[], featured? } */
 const posts = [
   {
+    slug: 'superpowers-vs-handcrafted-skills',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'Superpowers', 'Skills', 'Plugin', 'AI 工作流', '實測', 'coding agent'],
+    publishDate: '2026-05-18',
+    featured: false,
+    published: true,
+    title: 'Superpowers 值得裝嗎？跟 13 行手寫 skill 比 60 次：一樣對，貴 62%',
+    metaDescription: 'Superpowers 7.1、13 行手寫 skill、不裝，5 個任務各跑 4 次共 60 次。需求清楚時三組全對，Superpowers 貴 62%；需求含糊時只有它會先提問。',
+    excerpt: '我們讓不裝 skill、13 行手寫 skill、Superpowers 7.1 三組 Claude Code 改同一個 repo，5 個任務跑 60 次，用隱藏測試驗收。需求寫清楚時三組全對，Superpowers 貴 62%；只給一句「加折扣」時，只有它 4 次都先停下來提問。',
+    faqItems: [
+      {
+        q: 'Superpowers 值得裝嗎？',
+        a: '看你的需求寫得多清楚。我們 60 次實測，需求寫清楚的 4 個任務，裝與不裝都全對，Superpowers 成本多 62%。只給一句「加折扣」時，Superpowers 4 次都先提問，另外兩組都直接猜一種做完。',
+      },
+      {
+        q: '自己寫一份 skill 就夠了嗎？',
+        a: '對需求清楚的日常修改夠用。我們的 13 行 skill 讓新增測試從 1.25 個變 4.25 個，和 Superpowers 的 4 個相當，成本只多 16%。',
+      },
+      {
+        q: 'Superpowers 為什麼比較貴？',
+        a: '它開場就注入使用說明，並要求只要可能用得上就載入對應的 skill，光 brainstorming 一份就有 17,707 bytes。找 bug 的任務因此從 5.4 美分變成 10.0 美分。',
+      },
+      {
+        q: 'Superpowers 會自動觸發嗎？',
+        a: '會。實測中找 bug 4 次都觸發 systematic-debugging，模糊需求 4 次都觸發 brainstorming，改錯字則一次都沒有觸發。',
+      },
+      {
+        q: '怎麼公平比較兩套 skill？',
+        a: '工作目錄放在使用者資料夾外、指定空的 CLAUDE_CONFIG_DIR、設 CLAUDE_CODE_DISABLE_CLAUDE_MDS=1，否則個人的 CLAUDE.md 會混進每一組。',
+      },
+    ],
+    updateDate: '2026-12-24',
+  },
+  {
     slug: 'prompt-injection-defense-four-walls',
     title: 'Prompt injection 怎麼防？我實測 6 發後只留四道牆',
     excerpt:
@@ -926,44 +960,36 @@ const posts = [
   },
   {
     slug: 'ponytail-ai-agent-less-code-plugin',
-    title: 'Ponytail 插件實測：讓 AI 程式碼少 80-94%、成本降四成的「懶資深工程師」法則',
-    excerpt:
-      '爆紅 AI 插件 Ponytail 用一條 YAGNI 決策階梯，逼 AI Agent 能不寫就不寫。實測程式碼少 80-94%、速度快 3-6 倍、成本降四成，5 天衝 2.7 萬星，本文含安裝與實測。',
+    title: 'Ponytail 真的能讓 AI 少寫程式嗎？240 次實測：少 46%，但帳單多 15%',
+    excerpt: '我們讓 Claude Code 用 Ponytail 5.4、一句「寫最少的程式」提示、什麼都不加，各寫 8 個小東西，共跑 240 次。Opus 5.6 上 Ponytail 少 46% 程式碼卻貴 15%；一句提示少 48% 還便宜 17%，差別在 Ponytail 會附自我檢查。',
     category: 'AI 工具',
-    tags: [
-      'Ponytail',
-      'AI 過度設計',
-      'AI Agent 插件',
-      'YAGNI',
-      'Claude Code 插件',
-      'Codex',
-      'Gemini CLI',
-      'AI 寫太多 code',
-    ],
+    tags: ['Ponytail', 'Claude Code', 'AI Agent', 'YAGNI', 'Plugin', '實測', 'AI 成本'],
     publishDate: '2026-06-17',
     featured: true,
     faqItems: [
       {
-        q: 'Ponytail 會幫我寫程式碼嗎？',
-        a: '不會。它本身幾乎不產 code，做的是「注入規則」讓你的 AI Agent 傾向少寫，以及主動幫你抓出可以刪掉的過度設計（可掃 diff 或掃整個 repo 回你一張刪除清單）。實際寫 code 的還是你原本的 Agent。',
+        q: 'Ponytail 真的會讓 AI 少寫程式嗎？',
+        a: '會。Claude Opus 5.6 的產品程式碼平均少 46%，8 個任務各 5 次。Sonnet 5.6 少 18%，但信賴區間含 0，不能確定有效。',
       },
       {
-        q: 'Ponytail 那個「降四成」到底是降什麼？',
-        a: '是每個任務的成本（cost per task）降 42–75%，不是 token 數降四成。程式碼行數降的是 80–94%，速度是快 3–6 倍，三個是不同指標，網路上常被混為一談。數字出自官方 README，用三個 Claude 模型、五個任務各跑 10 次取中位數。',
+        q: 'Ponytail 會省錢嗎？',
+        a: '在我們的小任務上不會，Opus 5.6 貴 15%、Sonnet 5.6 貴 20%。官方在 39 個任務（含真實 repo）量到便宜 26%，任務大小不同，結果也不同。',
       },
       {
-        q: 'Ponytail 只支援 Claude Code 嗎？',
-        a: '不只。官方列出 14+ 種宿主，包含 Codex、Gemini CLI、Cursor、Windsurf、Cline、Aider、GitHub Copilot CLI、OpenCode、Kiro 等，各自有對應安裝方式。Claude Code 是 /plugin marketplace add 再 install。',
+        q: '不裝外掛，用一句提示可以嗎？',
+        a: '可以。「Write the least code that fully solves the task.」這句在 Opus 5.6 上少 48% 程式碼、便宜 17%、快 29%，但不會附自我檢查。',
       },
       {
-        q: 'Ponytail 會不會為了少寫，把安全驗證也砍掉？',
-        a: '不會。作者明確把信任邊界驗證（trust-boundary validation）、資料遺失處理、安全性、無障礙這四類劃為紅線，永遠不在被砍清單上。它的原則是 lazy not negligent——砍的是過度工程，不是必要防護。',
+        q: 'Ponytail 比一句提示多了什麼？',
+        a: '自我檢查。Ponytail 在 Opus 40 次裡有 22 次、Sonnet 40 次裡有 24 次附上可執行的檢查，另外兩組 160 次都是 0。',
       },
       {
-        q: '為什麼這個插件叫「Ponytail（馬尾）」？',
-        a: '作者官方只在 FAQ 丟了一句「Why ponytail? You know exactly why.」，沒正面解釋。社群心領神會的是那種綁長馬尾、戴橢圓眼鏡、話不多的資深大神——你拿五十行 code 去問他，他一句不說直接幫你換成一行。橢圓眼鏡馬尾大神是社群與讀者的聯想，不是官方明文。',
+        q: 'Ponytail 宣稱少 94% 程式碼是真的嗎？',
+        a: '那是舊版 README 的數字，v5 已經改成少 53%，而且換了基準。引用時請以目前的 README 為準。',
       },
     ],
+    metaDescription: 'Ponytail 5.4、一句提示、不加，8 個任務用兩個 Claude 模型跑 240 次。Opus 5.6 程式碼少 46% 但成本多 15%；一句提示少 48% 且便宜 17%。',
+    updateDate: '2026-12-24',
   },
   {
     slug: 'firebase-free-web-app-domain',
@@ -8274,37 +8300,36 @@ const posts = [
   },
   {
     slug: 'context-mode-claude-code-token-test',
-    title: 'Context Mode 實測：Claude Code 省 context 外掛，審查大檔成本少 32%、一般任務少 5%',
-    metaDescription:
-      'Context Mode 是用 hook 把大量工具輸出擋在 context 外的 Claude Code 外掛（ELv2）。README 的 99.4% 是作者量的 bytes；我在 Windows 做兩組 A/B 各 3 次：審查 61 KB 檔案成本少 32.4%、讀 log 跑測試少 5.3%，答案全對。',
-    excerpt:
-      'Context Mode 是 mksglu 開源的 Claude Code 外掛（ELv2，v2.2.22），用 hook 攔下超過 4 KB 的工具輸出、存進本機 SQLite 索引，只回傳相關片段。我在 Windows 做兩組 A/B 各 3 次：審查 61 KB 大檔成本少 32.4%、讀 log 跑測試只少 5.3%——每次請求還固定多 4.7K token，Node 低於 24.15 時 hook 會靜默失效。',
+    title: 'Context Mode 說省 99.4%，帳單省多少？10 個任務實測：平均少 44%，小任務反而貴',
+    metaDescription: 'Context Mode 2.2.24 裝與不裝，10 個任務跑 60 次。總成本少 43.8%，讀大檔省 43% 到 83%，小任務貴 3% 到 8%。README 的 99.4% 是 bytes 不是帳單。',
+    excerpt: '我們用 10 個任務、60 次執行，把 Context Mode README 的「省 99.4%」換算成 Claude Code 帳單，答案全部正確。整體成本少 43.8%，但省下的幾乎都來自三個整份讀大檔的任務；改小函式、查設定值反而貴 3% 到 8%。',
     category: 'AI 工具',
     tags: ['Context Mode', 'Claude Code', 'token', 'AI 成本', 'MCP', 'hook', 'coding agent', '開源'],
     publishDate: '2027-01-04',
     faqItems: [
       {
-        q: 'Context Mode 的 99.4% 是 token 還是錢？',
-        a: '都不是。那是作者在 macOS 上量的送進 context 的 bytes 中位數，只挑原始輸出 10 KB 以上的 36 組情境。我實測整個任務的成本是少 5.3% 到 32.4%，取決於工具輸出有多大。',
+        q: 'Context Mode 真的能省 99.4% 嗎？',
+        a: '那是工具輸出 bytes 的中位數，不是帳單。我們同一題 HTML 任務量到 bytes 少 98.8%，成本少 82.5%；10 個任務合計成本少 43.8%。',
       },
       {
-        q: '為什麼裝了 Context Mode 卻完全沒省？',
-        a: '先跑 /ctx-doctor 看 Node 版本。Node 低於 24.15.0 時，hook 會在 ~/.context-mode/hook-errors.log 記一筆 NODE_TOO_OLD 然後放行，session 看起來正常但不會省。',
+        q: '哪些工作裝 Context Mode 最划算？',
+        a: '會把大檔整份讀進來的工作：找 HTML 內容省 82.5%、查 YAML 省 60.0%、審查 60 KB 程式省 42.7%。跑測試、查 log 只省 4% 到 10%。',
       },
       {
-        q: 'ctx_execute 的沙盒會隔離執行嗎？',
-        a: '不會。README 寫明程式用你本人的權限、檔案、網路與環境變數執行，沙盒只代表輸出不進 context。Claude Code 的 Bash deny 與 ask 規則會套用在 ctx_execute 上，權限提示要保持開啟。',
+        q: '裝了會變慢嗎？',
+        a: '會。10 個任務沒有一個變快，省最多的三個任務時間都變成兩倍以上，因為輪數變多。',
+      },
+      {
+        q: '為什麼 token 總量沒少，成本卻少了？',
+        a: 'Sonnet 5.6 寫入快取比重讀快取貴 25 倍。審查任務的總量是 114.6K 對 116.1K，但首次寫入從 33.7K 降到 15.3K，所以成本少 42.7%。',
       },
       {
         q: '公司可以用 Context Mode 嗎？',
-        a: '可以。ELv2 允許內部使用、修改與散布，限制是不能把它當成託管服務提供給第三方、不能規避 license key、不能拿掉授權聲明。',
-      },
-      {
-        q: 'Context Mode 和 TokenEconomizer 可以一起裝嗎？',
-        a: '機制上可以：Context Mode 處理工具輸出，TokenEconomizer 處理開場的工具清單與提示。我沒有實測疊加的效果，單獨的實測結果分別是成本少 5.3% 到 32.4% 與 13.8%。',
+        a: '可以內部使用。授權是 ELv2，限制是不能把它包成託管服務提供給第三方。',
       },
     ],
     featured: false,
+    updateDate: '2026-12-24',
   },
   {
     slug: 'lemo-opuscar-claude-code-99-film-styles',
