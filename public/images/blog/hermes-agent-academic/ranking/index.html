@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hermes Agent 在 OpenRouter 的每週用量</title>
+<style>
+:root{--bg:#fcfcfb;--ink:#1c1c1a;--mute:#6b6b66;--grid:#e6e5e0;--c0:#257de0;--c1:#f47230;--c2:#00b894;--c3:#f2a600}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a19;--ink:#f2f1ec;--mute:#a3a29b;--grid:#33332f;--c0:#338ced;--c1:#e76624;--c2:#00a888;--c3:#d28e05}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Noto Sans TC",sans-serif}
+main{max-width:1000px;margin:auto;padding:28px 20px 48px}h1{font-size:24px;line-height:1.35;margin:0 0 4px}p{color:var(--mute);margin:0 0 14px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:14px;margin-bottom:4px}.lg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:7px}
+.w{position:relative}svg{width:100%;height:auto;display:block}text{fill:var(--mute);font-size:13px}.nm{fill:var(--ink);font-weight:600}
+#t{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--grid);padding:8px 11px;font-size:13px;white-space:nowrap;display:none}
+details{margin-top:18px}table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}td,th{padding:3px 14px 3px 0;border-bottom:1px solid var(--grid);text-align:right}td:first-child,th:first-child{text-align:left}
+</style>
+<main><h1>Hermes Agent 每週用量在 2026 年 5 月登上第一，之後和 Claude Code 互有領先</h1>
+<p>每週 token 數（兆），以每週一為起點。資料取自 OpenRouter 各應用頁，2026-12-24 擷取。</p>
+<div class="lg" id="lg"></div><div class="w"><svg id="s" viewBox="0 0 960 440" role="img" aria-label="四個應用的每週 token 折線圖"></svg><div id="t"></div></div>
+<details><summary>看數字表</summary><div style="overflow-x:auto"><table id="tb"></table></div></details>
+<p style="margin-top:18px">原始數字：<a href="weekly-tokens.csv">weekly-tokens.csv</a>、<a href="hermes-models.csv">hermes-models.csv</a>；重建腳本：<a href="build.py">build.py</a></p></main>
+<script>
+const D={"weeks": ["2025-12-29", "2026-01-05", "2026-01-12", "2026-01-19", "2026-01-26", "2026-02-02", "2026-02-09", "2026-02-16", "2026-02-23", "2026-03-02", "2026-03-09", "2026-03-16", "2026-03-23", "2026-03-30", "2026-04-06", "2026-04-13", "2026-04-20", "2026-04-27", "2026-05-04", "2026-05-11", "2026-05-18", "2026-05-25", "2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29", "2026-07-06", "2026-07-13", "2026-07-20", "2026-07-27", "2026-08-03", "2026-08-10", "2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14"], "series": [{"name": "Hermes Agent", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.004, 0.013, 0.055, 0.097, 0.106, 0.527, 1.004, 1.684, 1.383, 1.368, 1.693, 2.57, 3.061, 3.928, 4.904, 5.833, 5.974, 7.021, 5.832, 6.531, 7.418, 6.811, 7.261, 9.97, 9.873, 12.26, 13.83, 10.895, 10.85, 11.288, 11.888, 13.955, 11.564, 11.681, 12.445, 12.919, 12.385, 13.02, 14.151, 13.419, 11.467, 12.573, 14.71]}, {"name": "Claude Code", "v": [0.004, 0.046, 0.204, 0.085, 0.106, 0.123, 0.148, 0.139, 0.201, 0.258, 0.482, 0.59, 0.679, 1.114, 0.935, 0.77, 0.784, 0.808, 0.541, 0.399, 0.372, 0.396, 0.603, 0.886, 0.847, 1.065, 1.218, 1.584, 1.836, 1.529, 1.778, 2.162, 2.807, 3.104, 4.628, 4.459, 4.867, 5.762, 6.879, 7.604, 9.485, 9.909, 12.664, 10.202, 10.045, 10.801, 11.468, 11.9, 13.288, 20.739, 15.884]}, {"name": "OpenClaw", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.814, 1.683, 2.05, 2.264, 2.494, 3.334, 4.956, 5.533, 5.494, 3.269, 2.518, 2.153, 1.851, 1.691, 1.302, 1.098, 1.006, 1.254, 1.278, 1.164, 1.138, 1.086, 1.141, 1.131, 0.96, 1.013, 1.046, 1.078, 1.107, 1.053, 1.129, 1.193, 1.255, 1.352, 1.388, 1.863, 2.443, 1.541, 3.942, 4.984, 2.69, 1.764, 1.667, 1.691, 1.785, 1.788]}, {"name": "pi", "v": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.064, 0.208, 0.311, 0.29, 0.321, 0.257, 0.382, 0.459, 0.496, 0.436, 0.542, 0.389, 0.423, 0.598, 0.765, 0.771, 0.924, 1.404, 1.913, 1.556, 1.78, 2.25, 3.014, 3.254, 2.96, 2.921, 5.215, 4.546, 4.199, 3.999, 5.841, 6.219, 7.767, 9.428, 13.753]}]},$=i=>document.getElementById(i),L=36,R=110,T=16,B=34,W=960,H=440,max=25,n=D.weeks.length;
+const x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(1-v/max)*(H-T-B);let h='';
+for(let v=0;v<=max;v+=5)h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+let last='2025-12';D.weeks.forEach((w,i)=>{const m=w.slice(0,7);if(m!==last){h+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle">${+w.slice(5,7)} 月</text>`}last=m});
+const ends=D.series.map((s,k)=>({k,name:s.name,y:y(s.v[n-1])})).sort((a,b)=>a.y-b.y);ends.forEach((e,i)=>{if(i&&e.y-ends[i-1].y<17)e.y=ends[i-1].y+17});
+D.series.forEach((s,k)=>{h+=`<polyline fill="none" stroke="var(--c${k})" stroke-width="2" stroke-linejoin="round" points="${s.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`});
+ends.forEach(e=>h+=`<text class="nm" x="${W-R+10}" y="${e.y+4}">${e.name}</text>`);
+h+=`<line id="c" y1="${T}" y2="${H-B}" stroke="var(--mute)" visibility="hidden"/>`;$('s').innerHTML=h;
+$('lg').innerHTML=D.series.map((s,k)=>`<span><i style="background:var(--c${k})"></i>${s.name}</span>`).join('');
+$('tb').innerHTML='<tr><th>週</th>'+D.series.map(s=>`<th>${s.name}</th>`).join('')+'</tr>'+D.weeks.map((w,i)=>`<tr><td>${w}</td>`+D.series.map(s=>`<td>${s.v[i].toFixed(2)}</td>`).join('')+'</tr>').join('');
+$('s').onpointermove=e=>{const b=$('s').getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)/b.width*W-L)/(W-L-R)*(n-1)))),c=$('c'),t=$('t');c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');t.style.display='block';t.innerHTML=`<b>${D.weeks[i]} 當週</b><br>`+D.series.map((s,k)=>({n:s.name,v:s.v[i],k})).sort((a,b)=>b.v-a.v).map(r=>`<span style="color:var(--c${r.k})">■</span> ${r.n}　${r.v.toFixed(2)} 兆`).join('<br>');const px=x(i)/W*b.width;t.style.left=(px>b.width/2?px-t.offsetWidth-12:px+12)+'px';t.style.top='20px'};
+$('s').onpointerleave=()=>{$('t').style.display='none';$('c').setAttribute('visibility','hidden')};
+</script></html>
