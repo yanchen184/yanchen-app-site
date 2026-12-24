@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switchyard — Run every project like a timetable</title>
+<meta name="description" content="Switchyard is project management for teams who ship on schedule. Plan routes, track departures, and see every delay before it happens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#efe9dc;
+  --paper-2:#e6dfcf;
+  --ink:#161513;
+  --ink-2:#3a3833;
+  --mute:#7a7466;
+  --rule:#c9c0ac;
+  --signal:#ff4f1a;
+  --signal-deep:#d93a0b;
+  --go:#1f7a4d;
+  --amber:#e8a317;
+  --board:#121211;
+  --board-2:#1d1c1a;
+  --flap:#f3ecd9;
+  --display:"Big Shoulders Display", "Arial Narrow", sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  --serif:"Newsreader", Georgia, serif;
+  --max:1240px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:19px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{ /* paper grain */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.27 0 0 0 0 0.2 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a{color:inherit}
+::selection{background:var(--signal);color:var(--paper)}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- NAV ---------- */
+.topline{background:var(--ink);color:var(--paper);overflow:hidden;white-space:nowrap}
+.ticker{display:inline-flex;gap:48px;padding:9px 0;animation:tick 40s linear infinite}
+.ticker span{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ticker b{color:var(--signal);font-weight:600}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--ink)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:900;font-size:28px;letter-spacing:.02em;text-transform:uppercase}
+.logo svg{width:30px;height:30px}
+.navlinks{display:flex;gap:34px;list-style:none}
+.navlinks a{text-decoration:none;font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;position:relative}
+.navlinks a::after{content:"";position:absolute;left:0;right:100%;bottom:-4px;height:2px;background:var(--signal);transition:right .25s ease}
+.navlinks a:hover::after{right:0}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;padding:13px 20px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;transition:transform .15s ease, box-shadow .15s ease, background .2s}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:3px 3px 0 var(--signal)}
+.btn:active{transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.signal{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+.btn.signal:hover{box-shadow:3px 3px 0 var(--ink)}
+.btn .arr{transition:transform .2s}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* ---------- HERO ---------- */
+.hero{padding:72px 0 96px;position:relative}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:end}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--ink);padding:6px 12px;border-radius:999px;margin-bottom:28px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--go);box-shadow:0 0 0 0 rgba(31,122,77,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(31,122,77,0)}100%{box-shadow:0 0 0 0 rgba(31,122,77,0)}}
+h1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(64px,9.6vw,148px);line-height:.84;letter-spacing:-.01em}
+h1 .line{display:block;overflow:hidden}
+h1 .line > span{display:block;transform:translateY(105%);animation:rise .9s cubic-bezier(.2,.8,.2,1) forwards}
+h1 .line:nth-child(2) > span{animation-delay:.1s}
+h1 .line:nth-child(3) > span{animation-delay:.2s}
+h1 em{font-style:normal;color:var(--signal);position:relative}
+@keyframes rise{to{transform:none}}
+.lede{font-size:23px;line-height:1.45;max-width:30ch;margin:32px 0 36px;color:var(--ink-2);opacity:0;animation:fade .8s .45s forwards}
+.lede i{color:var(--ink)}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;opacity:0;animation:fade .8s .6s forwards}
+.fine{margin-top:20px;color:var(--mute);opacity:0;animation:fade .8s .75s forwards}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Departure board */
+.board{background:var(--board);color:var(--flap);border-radius:6px;padding:22px 22px 18px;box-shadow:0 1px 0 #000, 14px 14px 0 var(--signal), 0 30px 60px -20px rgba(0,0,0,.5);position:relative;opacity:0;animation:fade .9s .3s forwards;transform-origin:bottom}
+.board::before,.board::after{content:"";position:absolute;top:-34px;width:3px;height:34px;background:var(--ink)}
+.board::before{left:22%}.board::after{right:22%}
+.board-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:14px;margin-bottom:10px}
+.board-title{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.clock{font-family:var(--mono);font-size:20px;font-weight:500;color:var(--flap)}
+.row{display:grid;grid-template-columns:62px 1fr 92px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px dashed #2c2b28}
+.row:last-child{border-bottom:0}
+.cols{color:#8a8578;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid #333}
+.flaps{display:flex;gap:2px}
+.flap{display:inline-block;width:1.02em;text-align:center;font-family:var(--mono);font-weight:600;font-size:15px;line-height:1.75;background:var(--board-2);border-radius:2px;position:relative;color:var(--flap)}
+.flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000;opacity:.7}
+.flap.flip{animation:flipc .08s linear}
+@keyframes flipc{0%{transform:scaleY(1)}50%{transform:scaleY(.2);filter:brightness(.6)}100%{transform:scaleY(1)}}
+.status{font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:right}
+.st-on{color:#6fdc9c}.st-late{color:var(--signal)}.st-board{color:var(--amber);animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.25}}
+.board-foot{display:flex;justify-content:space-between;margin-top:12px;padding-top:12px;border-top:1px solid #333;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#8a8578;text-transform:uppercase}
+
+/* ---------- LOGO STRIP ---------- */
+.strip{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:26px 0}
+.strip .wrap{display:flex;align-items:center;gap:48px;justify-content:space-between;flex-wrap:wrap}
+.strip p{color:var(--mute)}
+.marks{display:flex;gap:46px;flex-wrap:wrap;align-items:center}
+.marks span{font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);opacity:.75;transition:opacity .2s,color .2s}
+.marks span:hover{opacity:1;color:var(--signal)}
+.marks span:nth-child(2){font-family:var(--serif);font-style:italic;font-weight:500;text-transform:none;font-size:28px}
+.marks span:nth-child(4){font-family:var(--mono);font-size:18px;font-weight:600}
+
+/* ---------- SECTION SHELL ---------- */
+section{padding:120px 0}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:40px;margin-bottom:64px;align-items:start}
+.sec-num{font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-top:3px solid var(--signal);padding-top:12px}
+h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(46px,6vw,88px);line-height:.9;letter-spacing:-.005em}
+h2 + p{margin-top:22px;font-size:21px;color:var(--ink-2);max-width:52ch}
+
+/* ---------- ROUTE (how it works) ---------- */
+.route{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.route::before{content:"";position:absolute;left:0;right:0;top:15px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 22px,transparent 22px 30px)}
+.route .track-fill{position:absolute;left:0;top:15px;height:6px;width:0;background:var(--signal);transition:width 2.2s cubic-bezier(.6,0,.2,1)}
+.route.in .track-fill{width:100%}
+.stop{position:relative;padding-top:58px}
+.stop::before{content:"";position:absolute;top:4px;left:0;width:28px;height:28px;border-radius:50%;background:var(--paper);border:5px solid var(--ink);transition:background .3s,border-color .3s;z-index:1}
+.route.in .stop::before{border-color:var(--signal);background:var(--paper)}
+.route.in .stop:nth-child(2)::before{transition-delay:.1s}
+.route.in .stop:nth-child(3)::before{transition-delay:.6s}
+.route.in .stop:nth-child(4)::before{transition-delay:1.2s}
+.route.in .stop:nth-child(5)::before{transition-delay:1.8s;background:var(--signal)}
+.stop .mono{color:var(--mute)}
+.stop h3{font-family:var(--display);font-weight:700;font-size:34px;text-transform:uppercase;line-height:1;margin:10px 0 12px}
+.stop p{font-size:17px;color:var(--ink-2)}
+
+/* ---------- FEATURES ---------- */
+.dark{background:var(--ink);color:var(--paper);position:relative;overflow:hidden}
+.dark .sec-num{color:var(--paper)}
+.dark h2 + p{color:#bdb5a3}
+.feat-grid{display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid #3b3a36;border-left:1px solid #3b3a36}
+.feat{grid-column:span 2;padding:36px 32px 40px;border-right:1px solid #3b3a36;border-bottom:1px solid #3b3a36;position:relative;transition:background .3s}
+.feat:hover{background:#1f1e1b}
+.feat.wide{grid-column:span 4}
+.feat .mono{color:var(--signal)}
+.feat h3{font-family:var(--display);font-weight:700;font-size:36px;text-transform:uppercase;line-height:1;margin:14px 0 12px}
+.feat p{color:#bdb5a3;font-size:17px;max-width:46ch}
+.feat .icon{position:absolute;top:32px;right:30px;width:40px;height:40px;color:#5c5a53;transition:color .3s, transform .4s}
+.feat:hover .icon{color:var(--signal);transform:rotate(-8deg)}
+
+/* gantt mini */
+.gantt{margin-top:28px;display:grid;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8a8578}
+.g-row{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:12px}
+.g-track{position:relative;height:18px;background:repeating-linear-gradient(90deg,#2a2926 0 1px,transparent 1px 10%)}
+.g-bar{position:absolute;top:2px;bottom:2px;background:var(--paper);border-radius:1px;transform-origin:left;transform:scaleX(0);transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.g-bar.late{background:var(--signal)}
+.g-bar.done{background:#6fdc9c}
+.in .g-bar{transform:scaleX(1)}
+.g-today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--amber);left:58%}
+.g-today::after{content:"TODAY";position:absolute;top:-16px;left:-16px;color:var(--amber);font-size:9px}
+
+/* ---------- STATS ---------- */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}
+.stat{padding:40px 32px 8px 0;border-right:1.5px solid var(--ink)}
+.stat:not(:first-child){padding-left:32px}
+.stat:last-child{border-right:0}
+.stat .big{font-family:var(--display);font-weight:900;font-size:clamp(80px,10vw,150px);line-height:.85;display:flex;align-items:flex-start}
+.stat .big sup{font-size:.4em;color:var(--signal);margin-left:6px;line-height:1.2}
+.stat p{margin-top:16px;font-size:18px;color:var(--ink-2);max-width:26ch}
+
+/* ---------- QUOTE ---------- */
+.quote{background:var(--paper-2);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.quote-grid{display:grid;grid-template-columns:1fr 280px;gap:64px;align-items:end}
+blockquote{font-family:var(--serif);font-size:clamp(30px,3.6vw,50px);line-height:1.18;letter-spacing:-.01em}
+blockquote::before{content:"“";font-family:var(--display);font-weight:900;color:var(--signal);font-size:1.8em;line-height:0;vertical-align:-.45em;margin-right:6px}
+.who{border-left:3px solid var(--signal);padding-left:18px}
+.who strong{display:block;font-family:var(--display);font-size:28px;text-transform:uppercase;font-weight:700;line-height:1}
+.who span{color:var(--mute)}
+
+/* ---------- PRICING: tickets ---------- */
+.tickets{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:stretch}
+.ticket{position:relative;background:#f8f4ea;border:1.5px solid var(--ink);display:flex;flex-direction:column;transition:transform .25s ease, box-shadow .25s ease}
+.ticket:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:8px 10px 0 var(--ink)}
+.ticket.feature{background:var(--signal)}
+.ticket.feature:hover{box-shadow:8px 10px 0 var(--ink)}
+.t-top{padding:28px 28px 22px}
+.t-top .mono{display:flex;justify-content:space-between}
+.t-top h3{font-family:var(--display);font-weight:900;font-size:48px;text-transform:uppercase;line-height:1;margin:16px 0 6px}
+.price{font-family:var(--display);font-weight:700;font-size:66px;line-height:1;display:flex;align-items:baseline;gap:8px;margin-top:14px}
+.price small{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.perf{position:relative;height:0;border-top:2px dashed var(--ink);margin:0 18px}
+.perf::before,.perf::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+.perf::before{left:-33px;clip-path:inset(0 0 0 50%)}
+.perf::after{right:-33px;clip-path:inset(0 50% 0 0)}
+.t-body{padding:24px 28px 28px;display:flex;flex-direction:column;gap:22px;flex:1}
+.t-body ul{list-style:none;display:grid;gap:10px;font-size:17px}
+.t-body li{display:grid;grid-template-columns:18px 1fr;gap:10px}
+.t-body li::before{content:"→";font-family:var(--mono);font-weight:600}
+.t-body .btn{margin-top:auto;justify-content:center}
+.ticket.feature .btn{background:var(--ink);color:var(--paper)}
+.barcode{height:34px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 8px,var(--ink) 8px 11px,transparent 11px 12px);opacity:.85}
+
+/* ---------- FAQ ---------- */
+.faq{display:grid;grid-template-columns:200px 1fr;gap:40px}
+details{border-top:1.5px solid var(--ink)}
+details:last-child{border-bottom:1.5px solid var(--ink)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font-family:var(--display);font-weight:700;font-size:30px;text-transform:uppercase;line-height:1.05}
+summary::-webkit-details-marker{display:none}
+summary .pm{flex:none;width:34px;height:34px;border:1.5px solid var(--ink);border-radius:50%;position:relative;transition:transform .3s, background .3s}
+summary .pm::before,summary .pm::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;background:currentColor;transform:translate(-50%,-50%)}
+summary .pm::after{transform:translate(-50%,-50%) rotate(90deg);transition:transform .3s}
+details[open] .pm{background:var(--signal);border-color:var(--signal)}
+details[open] .pm::after{transform:translate(-50%,-50%) rotate(0)}
+summary:hover{color:var(--signal-deep)}
+details p{padding:0 60px 26px 0;color:var(--ink-2);max-width:64ch}
+
+/* ---------- FINAL CTA ---------- */
+.final{background:var(--signal);border-top:1.5px solid var(--ink);padding:110px 0 0;overflow:hidden}
+.final h2{font-size:clamp(64px,12vw,200px);line-height:.82}
+.final-row{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;margin-top:40px}
+.final p{font-size:22px;max-width:34ch}
+.signup{display:flex;border:1.5px solid var(--ink);background:var(--paper)}
+.signup input{border:0;background:transparent;padding:16px 18px;font-family:var(--mono);font-size:14px;width:280px;outline:none;color:var(--ink)}
+.signup input::placeholder{color:var(--mute)}
+.signup .btn{border:0;border-left:1.5px solid var(--ink)}
+.signup .btn:hover{transform:none;box-shadow:none;background:var(--ink-2)}
+.train{margin-top:90px;height:64px;position:relative;border-top:1.5px solid var(--ink)}
+.train-inner{position:absolute;top:10px;left:0;display:flex;gap:6px;animation:roll 14s linear infinite}
+.car{height:40px;width:160px;background:var(--ink);border-radius:4px;position:relative}
+.car::before{content:"";position:absolute;left:14px;right:14px;top:9px;height:12px;background:repeating-linear-gradient(90deg,var(--amber) 0 18px,transparent 18px 26px)}
+.car.loco{width:110px;border-radius:4px 30px 4px 4px}
+.car.loco::before{right:40px}
+@keyframes roll{from{transform:translateX(-110%)}to{transform:translateX(110vw)}}
+
+footer{background:var(--ink);color:#bdb5a3;padding:64px 0 36px}
+.foot-grid{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:40px}
+footer .logo{color:var(--paper)}
+footer h4{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--paper);margin-bottom:16px;font-weight:600}
+footer ul{list-style:none;display:grid;gap:8px;font-size:16px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--signal)}
+.foot-bottom{margin-top:56px;padding-top:22px;border-top:1px solid #3b3a36;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px){
+  .hero-grid,.quote-grid{grid-template-columns:1fr}
+  .board{margin-top:30px}
+  .navlinks{display:none}
+  .sec-head,.faq{grid-template-columns:1fr;gap:18px}
+  .route{grid-template-columns:1fr 1fr;row-gap:48px}
+  .route::before,.route .track-fill{display:none}
+  .feat,.feat.wide{grid-column:span 6}
+  .tickets,.stats{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1.5px solid var(--ink);padding:32px 0 !important}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:560px){
+  body{font-size:17px}
+  .wrap{padding:0 20px}
+  .route{grid-template-columns:1fr}
+  .row{grid-template-columns:54px 1fr 70px}
+  .flap{font-size:12px}
+  .signup{width:100%}.signup input{width:100%;min-width:0}
+  nav .btn.ghost{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="topline" aria-hidden="true">
+  <div class="ticker" id="ticker">
+    <span><b>●</b> Q1 Roadmap — on time</span><span>Billing migration — platform 4</span><span><b>▲</b> Mobile v3 — 2 days early</span><span>Design review — boarding now</span><span><b>●</b> 18,402 teams departed on schedule this week</span><span>SOC 2 Type II — certified</span>
+  </div>
+</div>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#" aria-label="Switchyard home">
+      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="3"/><path d="M6 21 L16 11 L26 21" stroke="#ff4f1a" stroke-width="3.5"/><path d="M16 11V28" stroke="currentColor" stroke-width="3"/></svg>
+      Switchyard
+    </a>
+    <ul class="navlinks">
+      <li><a href="#route">How it works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+    <div style="display:flex;gap:10px">
+      <a class="btn ghost" href="#">Sign in</a>
+      <a class="btn" href="#start">Start free <span class="arr">→</span></a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow mono"><span class="dot"></span> All lines running · v4.2 just shipped</div>
+      <h1>
+        <span class="line"><span>Every</span></span>
+        <span class="line"><span>project,</span></span>
+        <span class="line"><span><em>on time.</em></span></span>
+      </h1>
+      <p class="lede">Switchyard runs your work like a <i>timetable</i> — routes, departures, and delays you can see coming three stops away.</p>
+      <div class="cta-row">
+        <a class="btn signal" href="#start">Plan your first route <span class="arr">→</span></a>
+        <a class="btn ghost" href="#route">See how it works</a>
+      </div>
+      <p class="fine mono">Free for 10 seats · No card required</p>
+    </div>
+
+    <div class="board" role="img" aria-label="Departure board showing project milestones and their status">
+      <div class="board-head">
+        <div class="board-title">Departures</div>
+        <div class="clock" id="clock">09:41</div>
+      </div>
+      <div class="row cols"><span>Time</span><span>Destination</span><span style="text-align:right">Status</span></div>
+      <div id="rows"></div>
+      <div class="board-foot"><span>Team · Product Eng</span><span>Sprint 42 / Week 2</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap">
+    <p class="mono">Running on schedule at</p>
+    <div class="marks">
+      <span>Northwind</span><span>Halcyon</span><span>Kestrel&amp;Co</span><span>[OBLIQUE]</span><span>Meridian</span><span>Tallow</span>
+    </div>
+  </div>
+</div>
+
+<section id="route">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">01 — The Route</div>
+      <div>
+        <h2>From idea to<br>arrival in four stops.</h2>
+        <p>Most tools give you a list. Switchyard gives you a line — with a start, an end, and every dependency in between drawn to scale.</p>
+      </div>
+    </div>
+    <div class="route" id="routeLine">
+      <div class="track-fill"></div>
+      <div class="stop reveal">
+        <div class="mono">Stop 01</div>
+        <h3>Lay track</h3>
+        <p>Break the goal into milestones. Drag to set order; Switchyard draws the dependencies for you.</p>
+      </div>
+      <div class="stop reveal">
+        <div class="mono">Stop 02</div>
+        <h3>Assign crews</h3>
+        <p>Capacity is visible per person, per week. Overbook someone and the track turns amber before they burn out.</p>
+      </div>
+      <div class="stop reveal">
+        <div class="mono">Stop 03</div>
+        <h3>Depart</h3>
+        <p>Work moves through stations automatically as PRs merge, docs get approved, and designs ship.</p>
+      </div>
+      <div class="stop reveal">
+        <div class="mono">Stop 04</div>
+        <h3>Arrive</h3>
+        <p>Stakeholders get a live arrival time — not a guess in a status meeting. Retros write themselves.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">02 — Rolling Stock</div>
+      <div>
+        <h2>Built for teams<br>who keep promises.</h2>
+        <p>Every feature answers one question: will we get there when we said we would?</p>
+      </div>
+    </div>
+    <div class="feat-grid">
+      <div class="feat wide reveal" id="ganttFeat">
+        <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 10h20M4 20h28M4 30h14"/></svg>
+        <div class="mono">Timeline</div>
+        <h3>Delay forecasting</h3>
+        <p>Switchyard learns your team's real velocity and projects every milestone forward. When one slips, you see the knock-on effect on everything downstream — instantly.</p>
+        <div class="gantt">
+          <div class="g-row"><span>Research</span><div class="g-track"><div class="g-bar done" style="left:0;width:22%"></div></div></div>
+          <div class="g-row"><span>API v2</span><div class="g-track"><div class="g-bar done" style="left:18%;width:30%;transition-delay:.15s"></div><div class="g-today"></div></div></div>
+          <div class="g-row"><span>Billing UI</span><div class="g-track"><div class="g-bar late" style="left:44%;width:34%;transition-delay:.3s"></div></div></div>
+          <div class="g-row"><span>Launch</span><div class="g-track"><div class="g-bar" style="left:76%;width:20%;transition-delay:.45s"></div></div></div>
+        </div>
+      </div>
+      <div class="feat reveal">
+        <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="20" cy="20" r="15"/><path d="M20 10v10l7 5"/></svg>
+        <div class="mono">Signals</div>
+        <h3>Early warnings</h3>
+        <p>Blocked for 48 hours? Scope crept 20%? You'll know on Tuesday, not at the Friday demo.</p>
+      </div>
+      <div class="feat reveal">
+        <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="5" y="5" width="12" height="12"/><rect x="23" y="23" width="12" height="12"/><path d="M17 11h12v12"/></svg>
+        <div class="mono">Interlocking</div>
+        <h3>Cross-team routes</h3>
+        <p>Link milestones across teams. When Platform slips, Mobile sees it on their own board.</p>
+      </div>
+      <div class="feat reveal">
+        <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 34V6h28"/><path d="M12 26l7-8 6 5 9-11"/></svg>
+        <div class="mono">Capacity</div>
+        <h3>Crew load</h3>
+        <p>Heatmaps of who's carrying what, so you rebalance before anyone hits the wall.</p>
+      </div>
+      <div class="feat reveal">
+        <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 20h24M20 8v24"/><circle cx="20" cy="20" r="15"/></svg>
+        <div class="mono">Connections</div>
+        <h3>60+ integrations</h3>
+        <p>GitHub, GitLab, Figma, Slack, Linear import. Work updates itself where it happens.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">03 — On-Time Record</div>
+      <div><h2>The numbers<br>don't run late.</h2></div>
+    </div>
+    <div class="stats">
+      <div class="stat reveal"><div class="big"><span data-count="94">0</span><sup>%</sup></div><p>of milestones land within their forecast window after the first month.</p></div>
+      <div class="stat reveal"><div class="big"><span data-count="6">0</span><sup>hrs</sup></div><p>of status meetings removed per manager, per week. Arrival times replace them.</p></div>
+      <div class="stat reveal"><div class="big"><span data-count="18">0</span><sup>k</sup></div><p>teams across 74 countries plan their releases on Switchyard.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="quote">
+  <div class="wrap quote-grid reveal">
+    <blockquote>We stopped asking "are we on track?" in standups. The board already answers it — and it's been right eleven releases in a row.</blockquote>
+    <div class="who">
+      <strong>Amara Osei</strong>
+      <span class="mono">VP Engineering, Halcyon</span>
+    </div>
+  </div>
+</section>
+
+<section id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">04 — Fares</div>
+      <div>
+        <h2>Pick your ticket.</h2>
+        <p>Simple per-seat pricing. Switch classes anytime; we prorate to the day.</p>
+      </div>
+    </div>
+    <div class="tickets">
+      <article class="ticket reveal">
+        <div class="t-top">
+          <div class="mono"><span>Local</span><span>No. 001</span></div>
+          <h3>Starter</h3>
+          <p>For small crews getting their first line running.</p>
+          <div class="price">$0 <small>/ up to 10 seats</small></div>
+        </div>
+        <div class="perf"></div>
+        <div class="t-body">
+          <ul><li>Unlimited projects &amp; routes</li><li>Timeline &amp; board views</li><li>GitHub + Slack integration</li><li>Community support</li></ul>
+          <a class="btn ghost" href="#start">Board free <span class="arr">→</span></a>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+      </article>
+      <article class="ticket feature reveal">
+        <div class="t-top">
+          <div class="mono"><span>Express · Most popular</span><span>No. 002</span></div>
+          <h3>Team</h3>
+          <p>Forecasting and capacity for teams that ship weekly.</p>
+          <div class="price">$12 <small>/ seat / month</small></div>
+        </div>
+        <div class="perf"></div>
+        <div class="t-body">
+          <ul><li>Everything in Starter</li><li>Delay forecasting &amp; signals</li><li>Crew load heatmaps</li><li>Cross-team routes</li><li>Priority support, 4h response</li></ul>
+          <a class="btn" href="#start">Start 14-day trial <span class="arr">→</span></a>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+      </article>
+      <article class="ticket reveal">
+        <div class="t-top">
+          <div class="mono"><span>Intercity</span><span>No. 003</span></div>
+          <h3>Network</h3>
+          <p>For organisations running many lines at once.</p>
+          <div class="price">Custom <small>/ annual</small></div>
+        </div>
+        <div class="perf"></div>
+        <div class="t-body">
+          <ul><li>Everything in Team</li><li>Portfolio &amp; program views</li><li>SSO, SCIM, audit log</li><li>Data residency (EU / US / APAC)</li><li>Dedicated conductor (CSM)</li></ul>
+          <a class="btn ghost" href="#start">Talk to sales <span class="arr">→</span></a>
+          <div class="barcode" aria-hidden="true"></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:40px">
+  <div class="wrap faq">
+    <div class="sec-num reveal">05 — Information Desk</div>
+    <div class="reveal">
+      <details open>
+        <summary>How is this different from a kanban board? <span class="pm"></span></summary>
+        <p>Kanban shows where work is. Switchyard shows when it will arrive. Every card sits on a route with dependencies and a forecast, so the board tells you about the future — not just the present.</p>
+      </details>
+      <details>
+        <summary>Can we import from our current tool? <span class="pm"></span></summary>
+        <p>Yes. One-click import from Jira, Linear, Asana, Trello, and CSV. Statuses, assignees, comments, and attachments come across; we map your workflow to stations automatically and let you adjust.</p>
+      </details>
+      <details>
+        <summary>How accurate is delay forecasting? <span class="pm"></span></summary>
+        <p>After about four weeks of history, 94% of milestones land inside their forecast window. The model uses your team's actual throughput — not story points — and shows its confidence range on every date.</p>
+      </details>
+      <details>
+        <summary>Is our data secure? <span class="pm"></span></summary>
+        <p>Switchyard is SOC 2 Type II certified, encrypts data at rest and in transit, and offers regional data residency on the Network plan. We never train models on your content.</p>
+      </details>
+      <details>
+        <summary>What happens when the free plan runs out? <span class="pm"></span></summary>
+        <p>Nothing breaks. The 11th seat just prompts an upgrade; your existing projects keep running exactly as before.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="start">
+  <div class="wrap">
+    <h2 class="reveal">All aboard.</h2>
+    <div class="final-row reveal">
+      <p>Set up your first route in under five minutes. Your next release will thank you.</p>
+      <form class="signup" onsubmit="event.preventDefault();this.querySelector('button').innerHTML='Ticket issued ✓';this.querySelector('input').value='';">
+        <label for="email" class="mono" style="position:absolute;left:-9999px">Work email</label>
+        <input id="email" type="email" placeholder="you@company.com" required>
+        <button class="btn" type="submit">Get started <span class="arr">→</span></button>
+      </form>
+    </div>
+  </div>
+  <div class="train" aria-hidden="true">
+    <div class="train-inner"><div class="car"></div><div class="car"></div><div class="car"></div><div class="car loco"></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="#">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="3"/><path d="M6 21 L16 11 L26 21" stroke="#ff4f1a" stroke-width="3.5"/><path d="M16 11V28" stroke="currentColor" stroke-width="3"/></svg>
+          Switchyard
+        </a>
+        <p style="margin-top:16px;max-width:30ch;font-size:16px">Project management that runs on time. Made by a small crew in Lisbon &amp; Montréal.</p>
+      </div>
+      <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Integrations</a></li><li><a href="#">Changelog</a></li></ul></div>
+      <div><h4>Company</h4><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h4>Resources</h4><ul><li><a href="#">Docs</a></li><li><a href="#">API</a></li><li><a href="#">Status</a></li><li><a href="#">Security</a></li></ul></div>
+    </div>
+    <div class="foot-bottom mono"><span>© 2026 Switchyard Inc.</span><span>All lines running · <span style="color:#6fdc9c">●</span></span></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // duplicate ticker for seamless loop
+  const t = document.getElementById('ticker'); t.innerHTML += t.innerHTML;
+
+  // clock
+  const clock = document.getElementById('clock');
+  const tickClock = () => { const d = new Date(); clock.textContent = d.toTimeString().slice(0,5); };
+  tickClock(); setInterval(tickClock, 15000);
+
+  // split-flap departure board
+  const LEN = 13;
+  const CHARS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const data = [
+    ['09:30','DESIGN REVIEW','board','Boarding'],
+    ['10:15','API V2 LAUNCH','on','On time'],
+    ['11:00','BILLING UI','late','+2 days'],
+    ['13:45','MOBILE V3','on','Early'],
+    ['15:20','Q1 ROADMAP','on','On time'],
+  ];
+  const queue = [
+    ['16:05','SECURITY AUDIT','on','On time'],
+    ['16:40','ONBOARDING','late','+1 day'],
+    ['17:10','DOCS REFRESH','board','Boarding'],
+    ['09:00','PRICING PAGE','on','On time'],
+    ['10:30','DATA EXPORT','on','Early'],
+  ];
+  const rowsEl = document.getElementById('rows');
+  const pad = s => (s.toUpperCase() + ' '.repeat(LEN)).slice(0, LEN);
+
+  function makeRow(r){
+    const row = document.createElement('div'); row.className = 'row';
+    const time = document.createElement('div'); time.className = 'flaps';
+    const dest = document.createElement('div'); dest.className = 'flaps';
+    const st = document.createElement('div');
+    [...r[0]].forEach(c => { const f = document.createElement('span'); f.className='flap'; f.textContent=c; time.appendChild(f); });
+    for (let i=0;i<LEN;i++){ const f=document.createElement('span'); f.className='flap'; f.textContent=' '; dest.appendChild(f); }
+    row.append(time, dest, st);
+    row._dest = dest; row._time = time; row._st = st;
+    rowsEl.appendChild(row);
+    return row;
+  }
+  function setStatus(row, kind, text){ row._st.className = 'status st-' + kind; row._st.textContent = text; }
+
+  function flipTo(el, target){
+    return new Promise(res => {
+      if (reduce) { el.textContent = target; return res(); }
+      let i = CHARS.indexOf(el.textContent); if (i < 0) i = 0;
+      const goal = CHARS.indexOf(target) < 0 ? 0 : CHARS.indexOf(target);
+      if (i === goal) return res();
+      const step = () => {
+        i = (i + 1) % CHARS.length;
+        el.textContent = CHARS[i];
+        el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+        if (i === goal) return res();
+        setTimeout(step, 28 + Math.random()*20);
+      };
+      step();
+    });
+  }
+  async function flipRow(row, r){
+    const flaps = row._dest.children, tf = row._time.children, text = pad(r[1]);
+    row._st.style.opacity = 0;
+    await Promise.all([
+      ...[...text].map((c,i) => new Promise(ok => setTimeout(() => flipTo(flaps[i], c).then(ok), i*35))),
+      ...[...r[0]].map((c,i) => flipTo(tf[i], c)),
+    ]);
+    setStatus(row, r[2], r[3]); row._st.style.opacity = 1;
+  }
+
+  const rows = data.map(makeRow);
+  setTimeout(() => rows.forEach((row,i) => setTimeout(() => flipRow(row, data[i]), i*180)), 500);
+
+  let qi = 0;
+  if (!reduce) setInterval(() => {
+    const idx = Math.floor(Math.random()*rows.length);
+    const next = queue[qi % queue.length]; qi++;
+    queue.push(data[idx]); data[idx] = next;
+    flipRow(rows[idx], next);
+  }, 4200);
+
+  // scroll reveals
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.querySelectorAll('[data-count]').forEach(countUp);
+      io.unobserve(e.target);
+    });
+  }, { threshold: .2 });
+  document.querySelectorAll('.reveal, #routeLine, #ganttFeat').forEach((el,i) => {
+    if (el.classList.contains('reveal')) el.style.transitionDelay = ((i % 3) * 0.08) + 's';
+    io.observe(el);
+  });
+
+  function countUp(el){
+    const end = +el.dataset.count, dur = reduce ? 0 : 1400, t0 = performance.now();
+    const f = now => {
+      const p = dur ? Math.min(1, (now - t0)/dur) : 1;
+      el.textContent = Math.round(end * (1 - Math.pow(1-p, 3)));
+      if (p < 1) requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
+})();
+</script>
+</body>
+</html>

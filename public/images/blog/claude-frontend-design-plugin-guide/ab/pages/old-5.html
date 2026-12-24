@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>豆曆 DOULI — 每月一支單品豆，像翻日曆一樣</title>
+<meta name="description" content="豆曆是咖啡豆訂閱服務。每月一支當季單品，烘焙後 72 小時內出貨，附一張豆曆頁。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F1E8D6;
+    --paper-2:#E8DCC3;
+    --ink:#1F1712;
+    --ink-soft:#5A4A3E;
+    --red:#B3301C;
+    --red-deep:#8E2414;
+    --line:rgba(31,23,18,.22);
+    --serif:"Noto Serif TC", "Songti TC", serif;
+    --latin:"Instrument Serif", "Noto Serif TC", serif;
+    --mono:"IBM Plex Mono", ui-monospace, monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--serif);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.28;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a{color:inherit}
+  ::selection{background:var(--red);color:var(--paper)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,4vw,48px)}
+  .mono{font-family:var(--mono);font-size:.74rem;letter-spacing:.14em;text-transform:uppercase}
+  .rule{border:0;border-top:1px solid var(--ink);}
+  .rule-double{border:0;height:5px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+
+  /* ───────── Masthead ───────── */
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:10px 0;color:var(--ink-soft)}
+  .masthead{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;padding:18px 0 14px;gap:20px}
+  .masthead .left,.masthead .right{font-size:.85rem;color:var(--ink-soft)}
+  .masthead .right{text-align:right}
+  .logo{display:flex;align-items:center;gap:14px;text-decoration:none}
+  .seal{
+    width:54px;height:54px;background:var(--red);color:var(--paper);display:grid;place-items:center;
+    font-weight:900;font-size:1.05rem;line-height:1.05;text-align:center;border-radius:4px;
+    box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 4.5px var(--paper);transform:rotate(-4deg);
+  }
+  .logo-word{font-size:2.4rem;font-weight:900;letter-spacing:.3em;margin-right:-.3em}
+  nav.main{display:flex;justify-content:center;gap:clamp(16px,3vw,40px);padding:10px 0}
+  nav.main a{text-decoration:none;font-size:.95rem;position:relative;padding:2px 0}
+  nav.main a::after{content:"";position:absolute;left:0;right:100%;bottom:-2px;height:2px;background:var(--red);transition:right .35s cubic-bezier(.2,.7,.2,1)}
+  nav.main a:hover::after{right:0}
+
+  /* ───────── Hero ───────── */
+  .hero{display:grid;grid-template-columns:auto 1fr minmax(320px,440px);gap:clamp(24px,4vw,64px);padding:clamp(40px,6vw,80px) 0 clamp(60px,8vw,110px);align-items:start}
+  .vert{
+    writing-mode:vertical-rl;font-weight:900;font-size:clamp(4.2rem,9vw,8.5rem);line-height:1;letter-spacing:.06em;
+    color:var(--ink);position:relative;
+  }
+  .vert em{font-style:normal;color:var(--red)}
+  .hero-copy{padding-top:12px}
+  .issue{display:inline-flex;gap:12px;align-items:center;border:1px solid var(--ink);padding:6px 12px;margin-bottom:28px}
+  .issue b{color:var(--red)}
+  .hero-copy h1{font-size:clamp(1.9rem,3.3vw,2.9rem);font-weight:600;line-height:1.35;margin-bottom:22px;letter-spacing:.02em}
+  .hero-copy h1 .lat{font-family:var(--latin);font-style:italic;font-weight:400;font-size:1.12em}
+  .hero-copy p.lede{font-size:1.06rem;color:var(--ink-soft);max-width:30em;margin-bottom:34px}
+  .cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:10px;text-decoration:none;border:0;cursor:pointer;font-family:var(--serif);
+    background:var(--ink);color:var(--paper);padding:15px 26px;font-size:1rem;font-weight:600;letter-spacing:.08em;
+    transition:background .25s, transform .25s;
+  }
+  .btn:hover{background:var(--red);transform:translateY(-2px)}
+  .btn .arrow{transition:transform .3s}
+  .btn:hover .arrow{transform:translateX(4px)}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+  .stats{display:grid;grid-template-columns:repeat(3,auto);gap:28px;margin-top:48px;padding-top:22px;border-top:1px solid var(--line);max-width:460px}
+  .stats strong{display:block;font-family:var(--latin);font-size:2.6rem;font-weight:400;line-height:1}
+  .stats span{font-size:.82rem;color:var(--ink-soft)}
+
+  /* ───────── Tear-off almanac ───────── */
+  .pad{position:relative;user-select:none}
+  .pad-hint{display:flex;justify-content:space-between;margin-bottom:10px;color:var(--ink-soft)}
+  .binding{
+    height:22px;background:var(--ink);border-radius:3px 3px 0 0;position:relative;z-index:5;
+    background-image:radial-gradient(circle at 50% 55%, var(--paper) 0 4px, transparent 4.5px);
+    background-size:34px 22px;background-position:center;
+  }
+  .stack{position:relative;height:600px;perspective:1400px;isolation:isolate}
+  .stack::before,.stack::after{content:"";position:absolute;left:6px;right:6px;bottom:-6px;height:100%;background:var(--paper-2);border:1px solid var(--line);z-index:0}
+  .stack::after{left:12px;right:12px;bottom:-12px;z-index:-1;background:#DDCFB3}
+  .page{
+    position:absolute;inset:0;background:#F7F0E1;border:1px solid var(--ink);border-top:0;
+    padding:22px 26px 24px;display:flex;flex-direction:column;cursor:pointer;
+    transform-origin:50% 0;box-shadow:0 18px 30px -18px rgba(31,23,18,.45);
+  }
+  .page.back{z-index:1;cursor:default}
+  .page.front{z-index:2}
+  .page.front:hover{transform:rotateX(-2.5deg)}
+  .page{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+  .page.tearing{animation:tear 0.9s cubic-bezier(.55,.05,.7,.4) forwards;pointer-events:none}
+  .page.no-anim{transition:none!important;animation:none!important}
+  @keyframes tear{
+    0%{transform:rotateX(0) rotate(0)}
+    25%{transform:rotateX(-14deg) rotate(-2deg) translateY(-6px)}
+    100%{transform:rotateX(-30deg) rotate(14deg) translate(160px,130%);opacity:0}
+  }
+  .page-head{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--red);padding-bottom:8px;color:var(--red)}
+  .page-head .yr{font-weight:600;letter-spacing:.2em;font-size:.9rem}
+  .page-big{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:14px 0 6px}
+  .page-num{font-family:var(--latin);font-size:9.5rem;line-height:.85;color:var(--red);letter-spacing:-.04em}
+  .page-month{writing-mode:vertical-rl;font-weight:900;font-size:1.6rem;letter-spacing:.25em;color:var(--red);border-left:1px solid var(--red);padding-left:10px}
+  .page-origin{font-weight:900;font-size:1.55rem;line-height:1.3;margin:4px 0 2px}
+  .page-farm{font-family:var(--latin);font-style:italic;font-size:1.15rem;color:var(--ink-soft)}
+  .yiji{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin:16px 0 14px}
+  .yiji div{display:flex;gap:12px;padding:10px 12px;align-items:flex-start}
+  .yiji div+div{border-left:1px solid var(--ink)}
+  .yiji .tag{width:30px;height:30px;flex:none;display:grid;place-items:center;font-weight:900;color:var(--paper);background:var(--red);border-radius:50%;font-size:.95rem}
+  .yiji .ji .tag{background:var(--ink)}
+  .yiji p{font-size:.88rem;line-height:1.6}
+  .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .specs dt{color:var(--ink-soft);font-size:.66rem}
+  .specs dd{font-size:.9rem;font-weight:600}
+  .roast{margin-top:auto}
+  .roast-bar{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:6px}
+  .roast-bar i{height:8px;background:var(--line)}
+  .roast-bar i.on{background:var(--ink)}
+  .roast-legend{display:flex;justify-content:space-between;font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+  .notes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .notes span{font-size:.8rem;border:1px solid var(--ink);border-radius:99px;padding:1px 11px}
+
+  /* ───────── Section shell ───────── */
+  section.block{padding:clamp(70px,9vw,120px) 0;position:relative}
+  .sec-head{display:grid;grid-template-columns:140px 1fr;gap:24px;margin-bottom:56px;align-items:end}
+  .sec-no{font-family:var(--latin);font-size:5.5rem;line-height:.8;color:var(--red)}
+  .sec-head h2{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:900;line-height:1.25;letter-spacing:.04em}
+  .sec-head p{color:var(--ink-soft);margin-top:10px;max-width:36em}
+
+  /* How it works: solar-term timeline */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+  .step{padding:28px 24px 34px;position:relative}
+  .step+.step{border-left:1px solid var(--line)}
+  .step .day{display:flex;align-items:baseline;gap:8px;margin-bottom:16px}
+  .step .day b{font-family:var(--latin);font-size:3.2rem;font-weight:400;line-height:1}
+  .step h3{font-size:1.3rem;font-weight:900;margin-bottom:8px;letter-spacing:.06em}
+  .step p{font-size:.93rem;color:var(--ink-soft)}
+  .step .term{position:absolute;top:24px;right:20px;writing-mode:vertical-rl;color:var(--red);font-weight:600;letter-spacing:.3em;font-size:.85rem}
+  .step:hover{background:var(--paper-2)}
+  .step{transition:background .3s}
+
+  /* Plans */
+  .plans-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+  .toggle{display:inline-flex;border:1px solid var(--ink);padding:3px;position:relative}
+  .toggle button{position:relative;z-index:1;background:none;border:0;font-family:var(--serif);font-size:.95rem;padding:8px 20px;cursor:pointer;color:var(--ink);transition:color .3s}
+  .toggle button[aria-pressed="true"]{color:var(--paper)}
+  .toggle .knob{position:absolute;top:3px;bottom:3px;left:3px;background:var(--ink);transition:transform .4s cubic-bezier(.2,.8,.2,1), width .4s}
+  .save-tag{color:var(--red);font-size:.9rem}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--ink)}
+  .plan{padding:34px 30px 32px;display:flex;flex-direction:column;position:relative;background:#F5EDDC}
+  .plan+.plan{border-left:1px solid var(--ink)}
+  .plan.feature{background:var(--ink);color:var(--paper)}
+  .plan.feature .muted{color:#BFAF9C}
+  .plan .ribbon{position:absolute;top:-1px;right:24px;background:var(--red);color:var(--paper);padding:10px 8px 14px;writing-mode:vertical-rl;font-weight:600;letter-spacing:.25em;font-size:.85rem;clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%)}
+  .plan h3{font-size:1.6rem;font-weight:900;letter-spacing:.1em}
+  .plan .weight{font-family:var(--latin);font-style:italic;font-size:1.2rem}
+  .muted{color:var(--ink-soft)}
+  .price{display:flex;align-items:baseline;gap:6px;margin:26px 0 4px}
+  .price .cur{font-family:var(--mono);font-size:.8rem}
+  .price .amt{font-family:var(--latin);font-size:4.2rem;line-height:1;transition:opacity .2s}
+  .price .per{font-size:.9rem}
+  .plan ul{list-style:none;margin:22px 0 30px;border-top:1px solid currentColor;opacity:.92}
+  .plan li{padding:10px 0;border-bottom:1px dashed rgba(127,110,95,.5);font-size:.93rem;display:flex;gap:10px}
+  .plan li::before{content:"◆";color:var(--red);font-size:.6rem;padding-top:.55em}
+  .plan .btn{margin-top:auto;justify-content:center}
+  .plan.feature .btn{background:var(--red)}
+  .plan.feature .btn:hover{background:var(--paper);color:var(--ink)}
+
+  /* Archive strip */
+  .archive{display:flex;gap:16px;overflow-x:auto;padding:6px 4px 26px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+  .stub{
+    flex:0 0 190px;scroll-snap-align:start;background:#F7F0E1;border:1px solid var(--ink);padding:16px 16px 18px;position:relative;
+    transition:transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s;
+  }
+  .stub::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:8px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 10px)}
+  .stub:hover{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 16px 24px -14px rgba(31,23,18,.5)}
+  .stub .m{font-family:var(--latin);font-size:3.4rem;line-height:1;color:var(--red);margin-top:8px}
+  .stub h4{font-size:1rem;font-weight:900;margin-top:10px;line-height:1.4}
+  .stub p{font-size:.8rem;color:var(--ink-soft)}
+  .stub .sold{position:absolute;right:12px;top:22px;border:1.5px solid var(--red);color:var(--red);font-size:.72rem;padding:1px 6px;transform:rotate(8deg);font-weight:600;letter-spacing:.15em}
+
+  /* Roaster's note */
+  .note{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(30px,6vw,90px);align-items:center}
+  .note blockquote{font-size:clamp(1.5rem,2.8vw,2.3rem);font-weight:600;line-height:1.55;position:relative;padding-left:34px;border-left:3px solid var(--red)}
+  .note blockquote::before{content:"「";position:absolute;left:-6px;top:-.9em;font-size:4rem;color:var(--red);font-weight:900}
+  .note cite{display:block;margin-top:24px;font-style:normal;font-size:.95rem;color:var(--ink-soft)}
+  .roast-curve{border:1px solid var(--ink);background:#F7F0E1;padding:22px}
+  .roast-curve svg{width:100%;height:auto;display:block}
+  .roast-curve .path{stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.4s cubic-bezier(.3,.6,.2,1)}
+  .roast-curve.in .path{stroke-dashoffset:0}
+
+  /* FAQ */
+  .faq{border-top:2px solid var(--ink)}
+  .faq details{border-bottom:1px solid var(--ink)}
+  .faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:60px 1fr 30px;align-items:center;padding:22px 0;font-size:1.15rem;font-weight:600}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .q{font-family:var(--latin);font-size:1.6rem;color:var(--red);font-weight:400}
+  .faq summary .pm{position:relative;width:16px;height:16px;justify-self:end}
+  .faq summary .pm::before,.faq summary .pm::after{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--ink);transition:transform .3s}
+  .faq summary .pm::after{transform:rotate(90deg)}
+  .faq details[open] .pm::after{transform:rotate(0)}
+  .faq details p{padding:0 30px 24px 60px;color:var(--ink-soft);max-width:52em}
+
+  /* Signup */
+  .signup{background:var(--red);color:var(--paper);position:relative;overflow:hidden}
+  .signup::after{
+    content:"豆";position:absolute;right:-2vw;bottom:-14vw;font-size:42vw;font-weight:900;line-height:1;color:rgba(0,0,0,.09);pointer-events:none;
+  }
+  .signup .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;position:relative;z-index:1}
+  .signup h2{font-size:clamp(2.2rem,5vw,4.4rem);font-weight:900;line-height:1.2;letter-spacing:.04em}
+  .signup p{opacity:.85;margin-top:16px;max-width:28em}
+  .form{display:flex;border-bottom:2px solid var(--paper)}
+  .form input{flex:1;background:transparent;border:0;color:var(--paper);font-family:var(--serif);font-size:1.1rem;padding:14px 4px;outline:none}
+  .form input::placeholder{color:rgba(241,232,214,.65)}
+  .form button{background:none;border:0;color:var(--paper);font-family:var(--serif);font-size:1.05rem;font-weight:600;cursor:pointer;padding:0 6px;letter-spacing:.1em}
+  .form-msg{min-height:1.6em;margin-top:10px;font-size:.92rem}
+
+  footer{padding:40px 0 50px}
+  .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;color:var(--ink-soft);font-size:.86rem;padding-top:20px}
+
+  /* Load + scroll reveal */
+  .rise{opacity:0;transform:translateY(24px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+  @keyframes rise{to{opacity:1;transform:none}}
+  .d1{animation-delay:.05s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.42s}.d5{animation-delay:.56s}
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+  @media (max-width:1020px){
+    .hero{grid-template-columns:auto 1fr}
+    .pad{grid-column:1/-1;max-width:440px;width:100%;margin:20px auto 0}
+    .steps{grid-template-columns:1fr 1fr}
+    .step:nth-child(3){border-left:0}
+    .step:nth-child(n+3){border-top:1px solid var(--line)}
+  }
+  @media (max-width:760px){
+    .masthead{grid-template-columns:1fr;justify-items:center;text-align:center}
+    .masthead .left,.masthead .right{text-align:center}
+    nav.main{gap:18px;flex-wrap:wrap}
+    .hero{grid-template-columns:1fr}
+    .vert{writing-mode:horizontal-tb;font-size:clamp(3.4rem,16vw,5rem)}
+    .sec-head{grid-template-columns:1fr;gap:6px}
+    .sec-no{font-size:4rem}
+    .steps{grid-template-columns:1fr}
+    .step+.step{border-left:0;border-top:1px solid var(--line)}
+    .plans{grid-template-columns:1fr}
+    .plan+.plan{border-left:0;border-top:1px solid var(--ink)}
+    .note,.signup .wrap{grid-template-columns:1fr}
+    .stack{height:620px}
+    .page-num{font-size:7.5rem}
+    .faq summary{grid-template-columns:44px 1fr 24px;font-size:1.02rem}
+    .faq details p{padding-left:44px;padding-right:0}
+    .topbar .hide-sm{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+    html{scroll-behavior:auto}
+    .rise,.reveal{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="topbar mono">
+    <span>Vol. 03 · No. 13</span>
+    <span class="hide-sm">烘焙後 72 小時內出貨 · 全台免運</span>
+    <span>丁未年 · 2027</span>
+  </div>
+  <hr class="rule-double">
+  <div class="masthead">
+    <div class="left">每月一支單品豆<br>像翻日曆一樣</div>
+    <a class="logo" href="#top" aria-label="豆曆 首頁">
+      <span class="seal" aria-hidden="true">豆<br>曆</span>
+      <span class="logo-word">豆曆</span>
+    </a>
+    <div class="right">台北 · 大稻埕烘豆室<br>Est. 2024</div>
+  </div>
+  <hr class="rule">
+  <nav class="main" aria-label="主選單">
+    <a href="#how">怎麼運作</a>
+    <a href="#plans">訂閱方案</a>
+    <a href="#archive">往期豆曆</a>
+    <a href="#roaster">烘豆師</a>
+    <a href="#faq">常見問題</a>
+  </nav>
+  <hr class="rule">
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="wrap hero">
+    <div class="vert rise d1" aria-hidden="true">一月<em>一豆</em></div>
+
+    <div class="hero-copy">
+      <div class="issue mono rise d2"><b>●</b> 二〇二七 一月號 · 12/28 截止</div>
+      <h1 class="rise d3">把每個月，<br>交給一支值得等的豆子。<br><span class="lat">One month, one bean.</span></h1>
+      <p class="lede rise d4">豆曆每月從產地挑一支當季單品，小批次烘焙，烘完 72 小時內寄到你家。每包附一張豆曆頁：產地、處理法、烘焙曲線、該怎麼沖，寫得清清楚楚。</p>
+      <div class="cta-row rise d5">
+        <a class="btn" href="#plans">開始訂閱 <span class="arrow">→</span></a>
+        <a class="btn ghost" href="#archive">看往期豆單</a>
+      </div>
+      <div class="stats rise d5">
+        <div><strong>36</strong><span>支已發行的豆子</span></div>
+        <div><strong>72h</strong><span>烘焙到出貨</span></div>
+        <div><strong>4,180</strong><span>位訂閱者</span></div>
+      </div>
+    </div>
+
+    <div class="pad rise d4">
+      <div class="pad-hint mono"><span>本期豆曆</span><span id="padHint">點一下撕開 ↘</span></div>
+      <div class="binding" aria-hidden="true"></div>
+      <div class="stack" id="stack">
+        <article class="page back" id="pageBack" aria-hidden="true"></article>
+        <article class="page front" id="pageFront" tabindex="0" role="button" aria-label="撕下這頁，看下個月的豆子"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-no">01</div>
+        <div>
+          <h2>一個月的節氣</h2>
+          <p>從生豆杯測到你按下磨豆機，每個月照同一份時程走。你只需要決定份量。</p>
+        </div>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <span class="term">杯測</span>
+          <div class="day"><span class="mono">Day</span><b>01</b></div>
+          <h3>選豆</h3>
+          <p>從合作進口商的當季樣品裡杯測 20 支以上，只留一支發行。</p>
+        </div>
+        <div class="step">
+          <span class="term">烘焙</span>
+          <div class="day"><span class="mono">Day</span><b>20</b></div>
+          <h3>小批次烘</h3>
+          <p>每鍋 6 公斤，依產地特性調整曲線，每一鍋都留樣複測。</p>
+        </div>
+        <div class="step">
+          <span class="term">寄送</span>
+          <div class="day"><span class="mono">Day</span><b>23</b></div>
+          <h3>72 小時出貨</h3>
+          <p>單向排氣閥包裝，黑貓宅配，本島兩天內送達。</p>
+        </div>
+        <div class="step">
+          <span class="term">品飲</span>
+          <div class="day"><span class="mono">Day</span><b>30</b></div>
+          <h3>翻開豆曆頁</h3>
+          <p>附手沖、義式、冷萃三種參數。喝不習慣，下個月可以換豆。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="block" id="plans" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-no">02</div>
+        <div>
+          <h2>選一個份量</h2>
+          <p>隨時暫停、改份量或取消，不綁約。每月 28 日前調整，下期生效。</p>
+        </div>
+      </div>
+
+      <div class="plans-bar reveal">
+        <div class="toggle" role="group" aria-label="配送頻率">
+          <span class="knob" id="knob" aria-hidden="true"></span>
+          <button type="button" data-freq="monthly" aria-pressed="true">每月一次</button>
+          <button type="button" data-freq="biweekly" aria-pressed="false">每兩週一次</button>
+        </div>
+        <span class="save-tag" id="saveTag">選每兩週，每包再省 8%</span>
+      </div>
+
+      <div class="plans reveal">
+        <div class="plan">
+          <h3>獨飲</h3>
+          <div class="weight muted">200 g · 約 13 杯</div>
+          <div class="price"><span class="cur">NT$</span><span class="amt" data-base="420">420</span><span class="per muted" data-per>／月</span></div>
+          <div class="muted" style="font-size:.85rem" data-note>每月一包</div>
+          <ul>
+            <li>當月單品豆一包</li>
+            <li>豆曆頁＋沖煮參數卡</li>
+            <li>可指定研磨粗細</li>
+          </ul>
+          <a class="btn ghost" href="#signup">選獨飲 <span class="arrow">→</span></a>
+        </div>
+        <div class="plan feature">
+          <span class="ribbon">最多人選</span>
+          <h3>對坐</h3>
+          <div class="weight muted">400 g · 約 26 杯</div>
+          <div class="price"><span class="cur">NT$</span><span class="amt" data-base="780">780</span><span class="per muted" data-per>／月</span></div>
+          <div class="muted" style="font-size:.85rem" data-note>每月一包</div>
+          <ul>
+            <li>當月單品豆 200 g × 2</li>
+            <li>每季加贈一支限量微批次</li>
+            <li>豆曆頁＋年度收納夾</li>
+            <li>線上杯測會優先報名</li>
+          </ul>
+          <a class="btn" href="#signup">選對坐 <span class="arrow">→</span></a>
+        </div>
+        <div class="plan">
+          <h3>滿座</h3>
+          <div class="weight muted">1 kg · 辦公室／工作室</div>
+          <div class="price"><span class="cur">NT$</span><span class="amt" data-base="1680">1,680</span><span class="per muted" data-per>／月</span></div>
+          <div class="muted" style="font-size:.85rem" data-note>每月一包</div>
+          <ul>
+            <li>當月豆＋一支常備配方豆</li>
+            <li>可開立公司發票</li>
+            <li>烘豆師到場沖煮教學一次／年</li>
+          </ul>
+          <a class="btn ghost" href="#signup">選滿座 <span class="arrow">→</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Archive -->
+  <section class="block" id="archive" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-no">03</div>
+        <div>
+          <h2>往期豆曆</h2>
+          <p>過去十二個月發行過的豆子。售完不補，每一支都只出現一次。</p>
+        </div>
+      </div>
+      <div class="archive reveal" id="archiveStrip" tabindex="0" aria-label="往期豆單，可左右捲動"></div>
+    </div>
+  </section>
+
+  <!-- Roaster note -->
+  <section class="block" id="roaster" style="padding-top:0">
+    <div class="wrap note">
+      <div class="reveal">
+        <blockquote>
+          好咖啡不用天天換花樣，但值得每個月認真挑一次。我們只做一件事：把這個月最好喝的那支，烘到它該有的樣子。
+        </blockquote>
+        <cite>— 林以安，豆曆烘豆師 · Q Arabica Grader</cite>
+      </div>
+      <figure class="roast-curve reveal" id="curve">
+        <div class="mono" style="display:flex;justify-content:space-between;margin-bottom:12px">
+          <span>12 月號 · 烘焙曲線</span><span style="color:var(--red)">● 豆溫</span>
+        </div>
+        <svg viewBox="0 0 400 220" role="img" aria-label="烘焙曲線：入豆 200 度，回溫點後升溫，一爆約在 8 分 40 秒，10 分 20 秒下豆，豆溫 205 度">
+          <g stroke="rgba(31,23,18,.15)" stroke-width="1">
+            <line x1="30" y1="20" x2="390" y2="20"/><line x1="30" y1="70" x2="390" y2="70"/>
+            <line x1="30" y1="120" x2="390" y2="120"/><line x1="30" y1="170" x2="390" y2="170"/>
+          </g>
+          <line x1="30" y1="195" x2="390" y2="195" stroke="#1F1712"/>
+          <g font-family="IBM Plex Mono" font-size="9" fill="#5A4A3E">
+            <text x="30" y="210">0:00</text><text x="140" y="210">4:00</text><text x="250" y="210">8:00</text><text x="350" y="210">10:20</text>
+            <text x="0" y="23">220°</text><text x="0" y="123">120°</text>
+          </g>
+          <line x1="300" y1="20" x2="300" y2="195" stroke="#B3301C" stroke-dasharray="3 4"/>
+          <text x="306" y="34" font-family="Noto Serif TC" font-size="11" fill="#B3301C" font-weight="600">一爆 8:40</text>
+          <path class="path" d="M30 40 C 45 120, 60 160, 75 165 C 110 170, 160 130, 210 95 S 290 52, 300 48 S 350 36, 372 33" fill="none" stroke="#B3301C" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="372" cy="33" r="4" fill="#1F1712"/>
+          <text x="330" y="60" font-family="Noto Serif TC" font-size="11" fill="#1F1712">下豆 205°</text>
+          <text x="80" y="185" font-family="Noto Serif TC" font-size="11" fill="#5A4A3E">回溫點 92°</text>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block" id="faq" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="sec-no">04</div>
+        <div><h2>常見問題</h2></div>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary><span class="q">i.</span>每個月什麼時候扣款、出貨？<span class="pm"></span></summary>
+          <p>每月 28 日扣下期款項，次月 20 日開烘，23 日前全數出貨。12/28 前訂閱，會收到 2027 一月號。</p>
+        </details>
+        <details>
+          <summary><span class="q">ii.</span>這個月的豆子不合口味怎麼辦？<span class="pm"></span></summary>
+          <p>開封後 14 天內告訴我們，下期免費換成常備配方豆。我們也會依你的回饋，調整之後的推薦。</p>
+        </details>
+        <details>
+          <summary><span class="q">iii.</span>可以暫停或取消嗎？<span class="pm"></span></summary>
+          <p>可以，在會員頁按一下即可，沒有綁約與手續費。每月 28 日前操作，下期生效。</p>
+        </details>
+        <details>
+          <summary><span class="q">iv.</span>我沒有磨豆機，可以買咖啡粉嗎？<span class="pm"></span></summary>
+          <p>可以，訂閱時選擇研磨度（手沖、法壓、摩卡壺、義式）。不過粉的風味消失得比較快，建議兩週內喝完。</p>
+        </details>
+        <details>
+          <summary><span class="q">v.</span>可以送給別人嗎？<span class="pm"></span></summary>
+          <p>可以購買 3、6、12 個月的禮物訂閱，填收件人地址即可，我們會附一張手寫卡片。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Signup -->
+  <section class="block signup" id="signup">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="mono" style="opacity:.8">一月號 · 剩 214 份</span>
+        <h2>下個月的豆子，<br>先幫你留一份。</h2>
+        <p>留下 Email，我們會寄一月號的豆曆頁給你。決定要訂再付款。</p>
+      </div>
+      <div class="reveal">
+        <form class="form" id="form" novalidate>
+          <label for="email" class="mono" style="position:absolute;left:-9999px">Email</label>
+          <input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <button type="submit">留一份 →</button>
+        </form>
+        <div class="form-msg" id="formMsg" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <hr class="rule-double">
+  <div class="foot">
+    <span>© 2026 豆曆 DOULI · 台北市大同區</span>
+    <span class="mono">Roasted in Taipei · Shipped in 72h</span>
+    <span>hello@douli.coffee</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const CN = ['','一','二','三','四','五','六','七','八','九','十','十一','十二'];
+
+  /* ───── Tear-off almanac pages ───── */
+  const pages = [
+    { yr:'丁未年 · 二〇二七', m:1, origin:'衣索比亞 古吉 罕貝拉', farm:'Guji Hambela · Buku Abel',
+      yi:'手沖、冷萃，配一個安靜的早晨', ji:'加糖、加奶、放超過一個月',
+      notes:['茉莉','水蜜桃','伯爵茶'], process:'日曬', alt:'2,200 m', variety:'原生種', roast:2 },
+    { yr:'丁未年 · 二〇二七', m:2, origin:'哥倫比亞 薇拉 粉紅波旁', farm:'Huila · Finca El Paraíso',
+      yi:'手沖、愛樂壓，年後收心', ji:'深焙口味的人一次喝太多',
+      notes:['荔枝','玫瑰','紅糖'], process:'厭氧水洗', alt:'1,850 m', variety:'粉紅波旁', roast:3 },
+    { yr:'丁未年 · 二〇二七', m:3, origin:'肯亞 涅里 卡里魯', farm:'Nyeri · Karirū Factory',
+      yi:'冰手沖、搭配起司蛋糕', ji:'水溫低於 88°C',
+      notes:['黑醋栗','番茄','葡萄柚'], process:'水洗', alt:'1,800 m', variety:'SL28 · SL34', roast:3 },
+    { yr:'丁未年 · 二〇二七', m:4, origin:'瓜地馬拉 薇薇特南果', farm:'Huehuetenango · La Esperanza',
+      yi:'義式、拿鐵、雨天午後', ji:'磨得太細又悶太久',
+      notes:['可可','烤杏仁','焦糖'], process:'水洗', alt:'1,700 m', variety:'卡杜拉', roast:5 },
+  ];
+  const roastLabels = ['極淺','淺','淺中','中','中深','深','極深'];
+
+  const tpl = p => `
+    <div class="page-head"><span class="yr">${p.yr}</span><span class="mono">No.${String(12 + p.m).padStart(2,'0')}</span></div>
+    <div class="page-big">
+      <div class="page-num">${String(p.m).padStart(2,'0')}</div>
+      <div class="page-month">${CN[p.m]}月號</div>
+    </div>
+    <div class="page-origin">${p.origin}</div>
+    <div class="page-farm">${p.farm}</div>
+    <div class="yiji">
+      <div class="yi"><span class="tag">宜</span><p>${p.yi}</p></div>
+      <div class="ji"><span class="tag">忌</span><p>${p.ji}</p></div>
+    </div>
+    <div class="notes">${p.notes.map(n => `<span>${n}</span>`).join('')}</div>
+    <dl class="specs">
+      <div><dt class="mono">處理法</dt><dd>${p.process}</dd></div>
+      <div><dt class="mono">海拔</dt><dd>${p.alt}</dd></div>
+      <div><dt class="mono">品種</dt><dd>${p.variety}</dd></div>
+    </dl>
+    <div class="roast">
+      <span class="mono" style="color:var(--ink-soft)">烘焙度 · ${roastLabels[p.roast-1]}</span>
+      <div class="roast-bar">${roastLabels.map((_, i) => `<i class="${i < p.roast ? 'on' : ''}"></i>`).join('')}</div>
+      <div class="roast-legend"><span>淺</span><span>深</span></div>
+    </div>`;
+
+  const front = document.getElementById('pageFront');
+  const back  = document.getElementById('pageBack');
+  const hint  = document.getElementById('padHint');
+  let idx = 0, busy = false;
+
+  const render = () => {
+    front.innerHTML = tpl(pages[idx]);
+    back.innerHTML  = tpl(pages[(idx + 1) % pages.length]);
+    hint.textContent = idx === 0 ? '點一下撕開 ↘' : `預告 · ${CN[pages[idx].m]}月號`;
+  };
+  render();
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tear = () => {
+    if (busy) return;
+    busy = true;
+    const done = () => {
+      idx = (idx + 1) % pages.length;
+      front.classList.add('no-anim');
+      front.classList.remove('tearing');
+      render();
+      void front.offsetWidth;
+      front.classList.remove('no-anim');
+      busy = false;
+    };
+    if (reduced) return done();
+    front.classList.add('tearing');
+    front.addEventListener('animationend', done, { once:true });
+  };
+  front.addEventListener('click', tear);
+  front.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tear(); }
+  });
+
+  /* ───── Archive ───── */
+  const archive = [
+    [1,'巴拿馬 波奎特 藝伎','柑橘花 · 佛手柑',true],
+    [2,'盧安達 尼亞魯古魯','紅蘋果 · 蜂蜜',true],
+    [3,'印尼 亞齊 迦佑','雪松 · 黑巧克力',true],
+    [4,'哥斯大黎加 塔拉珠','黑糖 · 李子',true],
+    [5,'衣索比亞 西達摩','檸檬 · 紅茶',true],
+    [6,'台灣 阿里山 卓武山','烏龍 · 龍眼蜜',true],
+    [7,'薩爾瓦多 聖安娜','牛奶糖 · 橙皮',true],
+    [8,'肯亞 基里尼亞加','黑莓 · 洛神',true],
+    [9,'巴西 喜拉朵','花生 · 可可',true],
+    [10,'宏都拉斯 聖塔芭芭拉','杏桃 · 楓糖',true],
+    [11,'葉門 哈拉茲','葡萄乾 · 香料',true],
+    [12,'雲南 普洱 鐵觀音豆','烏梅 · 桂圓',false],
+  ];
+  document.getElementById('archiveStrip').innerHTML = archive.map(([m, name, notes, sold]) => `
+    <article class="stub">
+      <span class="mono" style="color:var(--ink-soft)">2026 · No.${String(m).padStart(2,'0')}</span>
+      ${sold ? '<span class="sold">售罄</span>' : '<span class="sold" style="border-color:var(--ink);color:var(--ink)">餘量</span>'}
+      <div class="m">${String(m).padStart(2,'0')}</div>
+      <h4>${name}</h4>
+      <p>${notes}</p>
+    </article>`).join('');
+
+  /* ───── Pricing toggle ───── */
+  const btns = document.querySelectorAll('.toggle button');
+  const knob = document.getElementById('knob');
+  const placeKnob = btn => {
+    knob.style.width = btn.offsetWidth + 'px';
+    knob.style.transform = `translateX(${btn.offsetLeft - 3}px)`;
+  };
+  const setFreq = freq => {
+    btns.forEach(b => {
+      const on = b.dataset.freq === freq;
+      b.setAttribute('aria-pressed', on);
+      if (on) placeKnob(b);
+    });
+    document.querySelectorAll('.plan').forEach(plan => {
+      const amt = plan.querySelector('.amt');
+      const base = +amt.dataset.base;
+      const val = freq === 'biweekly' ? Math.round(base * 2 * 0.92 / 10) * 10 : base;
+      amt.style.opacity = 0;
+      setTimeout(() => { amt.textContent = val.toLocaleString('en-US'); amt.style.opacity = 1; }, 180);
+      plan.querySelector('[data-note]').textContent = freq === 'biweekly' ? '每兩週一包，每月兩包' : '每月一包';
+    });
+    document.getElementById('saveTag').textContent =
+      freq === 'biweekly' ? '已套用 8% 折扣' : '選每兩週，每包再省 8%';
+  };
+  btns.forEach(b => b.addEventListener('click', () => setFreq(b.dataset.freq)));
+  requestAnimationFrame(() => placeKnob(document.querySelector('.toggle [aria-pressed="true"]')));
+  addEventListener('resize', () => placeKnob(document.querySelector('.toggle [aria-pressed="true"]')));
+  document.fonts && document.fonts.ready.then(() => placeKnob(document.querySelector('.toggle [aria-pressed="true"]')));
+
+  /* ───── Scroll reveal ───── */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: .15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ───── Signup ───── */
+  const form = document.getElementById('form');
+  const msg = document.getElementById('formMsg');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      msg.textContent = '這個 Email 看起來不太對，再確認一下？';
+      form.email.focus();
+      return;
+    }
+    msg.textContent = `已幫你留一份。一月號豆曆頁會寄到 ${email}。`;
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>

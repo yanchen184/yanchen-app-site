@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linework — project management drawn as a route map</title>
+<meta name="description" content="Linework shows every project as a route: teams are lines, milestones are stations, and a slipped task moves every stop after it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,300;0,400;0,600;0,800;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF1F4;
+    --paper-2: #E2E7EC;
+    --white: #FFFFFF;
+    --ink: #17233B;
+    --muted: #55607A;
+    --rule: #C9D0DA;
+    --blue: #2B63D9;
+    --green: #17905F;
+    --amber: #E0A21B;
+    --signal: #D2413A;
+
+    --step--1: 0.875rem;
+    --step-0: 1.0625rem;
+    --step-1: 1.3125rem;
+    --step-2: 1.75rem;
+    --step-3: 2.5rem;
+    --step-4: clamp(2.75rem, 6.4vw, 5.25rem);
+
+    --wrap: 72rem;
+    --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Overpass", system-ui, sans-serif;
+    font-size: var(--step-0);
+    line-height: 1.55;
+    font-feature-settings: "tnum" 1;
+  }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-block: 1.25rem;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: .6rem;
+    font-weight: 900; font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none;
+  }
+  .brand svg { display: block; }
+  .nav ul { display: flex; gap: 2rem; list-style: none; margin: 0; padding: 0; font-size: var(--step--1); }
+  .nav ul a { text-decoration: none; color: var(--muted); }
+  .nav ul a:hover { color: var(--ink); }
+  .nav-actions { display: flex; gap: 1.25rem; align-items: center; font-size: var(--step--1); }
+  .nav-actions .signin { text-decoration: none; color: var(--muted); }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.75rem; padding: .7rem 1.4rem .55rem;
+    border-radius: 999px; border: 2px solid var(--ink);
+    font: inherit; font-weight: 800; font-size: var(--step--1);
+    text-decoration: none; cursor: pointer;
+    transition: background-color .15s, color .15s;
+  }
+  .btn-primary { background: var(--ink); color: var(--white); }
+  .btn-primary:hover { background: var(--blue); border-color: var(--blue); }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-ghost:hover { background: var(--white); }
+  .btn-small { min-height: 2.25rem; padding: .45rem 1rem .35rem; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding-top: clamp(2.5rem, 7vw, 5rem); }
+  .hero h1 {
+    font-size: var(--step-4);
+    font-weight: 900;
+    line-height: .98;
+    letter-spacing: -0.035em;
+    max-width: 14ch;
+  }
+  .hero-row {
+    display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end;
+    margin-top: 1.75rem;
+  }
+  .hero-lede { font-size: var(--step-1); line-height: 1.45; color: var(--muted); max-width: 34em; font-weight: 300; }
+  .hero-lede strong { color: var(--ink); font-weight: 600; }
+  .hero-cta { display: flex; gap: .75rem; flex-wrap: wrap; }
+
+  /* ---------- Route map ---------- */
+  .map-shell {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    background: var(--white);
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+  }
+  .map-bar {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--rule);
+  }
+  .map-title { font-weight: 800; }
+  .map-title span { font-weight: 400; color: var(--muted); margin-left: .5rem; }
+  .slip-toggle[aria-pressed="true"] { background: var(--signal); border-color: var(--signal); color: var(--white); }
+
+  .map-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .map-scroll svg { display: block; width: 100%; min-width: 860px; height: auto; }
+
+  .route { fill: none; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+  .route-blue { stroke: var(--blue); }
+  .route-green { stroke: var(--green); }
+  .route-amber { stroke: var(--amber); }
+
+  .line-name { font-weight: 800; font-size: 14px; }
+  .st-name { font-size: 13px; font-weight: 600; fill: var(--ink); }
+  .st-date { font-size: 12px; fill: var(--muted); }
+  .st-date.late { fill: var(--signal); font-weight: 600; }
+  .st-major { font-size: 15px; font-weight: 900; }
+
+  .station { cursor: pointer; }
+  .station .dot { fill: var(--white); stroke: var(--ink); stroke-width: 3.5; transition: stroke .2s, fill .2s; }
+  .station.done .dot { fill: var(--ink); }
+  .station.late .dot { stroke: var(--signal); }
+  .station:hover .dot, .station:focus-visible .dot { fill: var(--paper-2); }
+  .station.done:hover .dot { fill: var(--muted); }
+  .station.selected .dot { stroke-width: 5; }
+  .station:focus-visible { outline: none; }
+  .station:focus-visible .hit { stroke: var(--blue); stroke-width: 2; }
+  .hit { fill: transparent; }
+
+  .today-line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .today-label { font-size: 12px; font-weight: 800; fill: var(--muted); }
+
+  .map-detail {
+    display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 1.5rem;
+    padding: 1.1rem 1.25rem 1.25rem; border-top: 1px solid var(--rule);
+    font-size: var(--step--1);
+  }
+  .map-detail dt { color: var(--muted); }
+  .map-detail dd { margin: 0; font-weight: 600; }
+  .map-detail .d-name { font-size: var(--step-1); font-weight: 800; line-height: 1.2; }
+  .pill { display: inline-block; width: .7em; height: .7em; border-radius: 50%; margin-right: .4em; vertical-align: .02em; }
+  .status-late { color: var(--signal); }
+
+  /* Load sequence: lines draw once, stations follow. */
+  @media (prefers-reduced-motion: no-preference) {
+    .route { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.4s cubic-bezier(.6,.05,.3,1) forwards; }
+    .route-green { animation-delay: .15s; }
+    .route-amber { animation-delay: .3s; }
+    .stations, .labels { opacity: 0; animation: appear .5s ease-out 1.25s forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+    @keyframes appear { to { opacity: 1; } }
+    .st-date { transition: fill .25s; }
+  }
+
+  /* ---------- Sections ---------- */
+  .section { padding-block: clamp(4.5rem, 10vw, 7.5rem); }
+  .section-head { max-width: 38rem; }
+  .section-head h2 { font-size: var(--step-3); font-weight: 900; line-height: 1.05; letter-spacing: -0.025em; }
+  .section-head p { margin-top: 1rem; color: var(--muted); font-size: var(--step-1); font-weight: 300; line-height: 1.45; }
+
+  /* How it works: a real sequence, drawn as one line with three stops */
+  .steps { list-style: none; margin: 3.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+  .steps::before {
+    content: ""; position: absolute; top: 15px; left: 15px; right: calc(100% / 3 - 19px); height: 8px;
+    background: var(--ink); border-radius: 4px;
+  }
+  .step { position: relative; padding-right: 2rem; }
+  .step-stop {
+    width: 38px; height: 38px; border-radius: 50%; background: var(--paper);
+    border: 4px solid var(--ink); display: grid; place-items: center;
+    font-weight: 900; font-size: .95rem; position: relative; padding-top: 3px;
+  }
+  .step h3 { margin-top: 1.25rem; font-size: var(--step-1); font-weight: 800; line-height: 1.25; }
+  .step p { margin-top: .5rem; color: var(--muted); max-width: 26em; }
+
+  /* Departure board */
+  .board-section { background: var(--ink); color: var(--white); }
+  .board-section .section-head p { color: #AEB8CC; }
+  .board-grid { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(2rem, 5vw, 4rem); align-items: start; }
+  .board-points { list-style: none; padding: 0; margin: 2.5rem 0 0; display: grid; gap: 1.75rem; }
+  .board-points h3 { font-size: var(--step-0); font-weight: 800; }
+  .board-points p { color: #AEB8CC; margin-top: .25rem; max-width: 30em; }
+
+  .board { background: #0F1A2E; border-radius: 10px; padding: 1.25rem 1.25rem .5rem; border: 1px solid #2A3854; }
+  .board-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: .9rem; border-bottom: 1px solid #2A3854; }
+  .board-top strong { font-size: var(--step-1); font-weight: 800; }
+  .board-top span { color: #AEB8CC; font-size: var(--step--1); }
+  .board table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+  .board th { text-align: left; font-weight: 400; color: #7F8BA3; padding: .8rem .5rem .5rem 0; }
+  .board td { padding: .8rem .5rem .8rem 0; border-top: 1px solid #22304A; vertical-align: top; }
+  .board td:first-child { font-weight: 800; font-size: var(--step-0); color: var(--amber); white-space: nowrap; }
+  .board .task { font-weight: 600; color: var(--white); }
+  .board .who { color: #AEB8CC; }
+  .board .ok { color: #7FD4AE; }
+  .board .late { color: #FF8A82; font-weight: 600; }
+  .board .lineflag { display: inline-flex; align-items: center; gap: .4rem; color: #CBD3E1; white-space: nowrap; }
+  .board .lineflag i { width: 18px; height: 6px; border-radius: 3px; display: inline-block; }
+
+  /* Quote */
+  .quote { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: start; max-width: 56rem; }
+  .quote-mark { width: 10px; align-self: stretch; border-radius: 5px; background: var(--green); }
+  .quote blockquote { margin: 0; font-size: var(--step-2); line-height: 1.3; font-weight: 300; letter-spacing: -0.01em; }
+  .quote figcaption { margin-top: 1.25rem; color: var(--muted); }
+  .quote figcaption strong { color: var(--ink); font-weight: 800; }
+
+  /* Pricing */
+  .pricing { border-top: 1px solid var(--rule); }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 3rem; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--white); }
+  .plan { padding: 2rem 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+  .plan + .plan { border-left: 1px solid var(--rule); }
+  .plan.featured { background: var(--paper-2); }
+  .plan h3 { font-size: var(--step-1); font-weight: 800; }
+  .plan .price { font-size: var(--step-3); font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+  .plan .price small { font-size: var(--step--1); font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: .25rem; }
+  .plan p { color: var(--muted); font-size: var(--step--1); }
+  .plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; font-size: var(--step--1); }
+  .plan li { padding-left: 1.3rem; position: relative; }
+  .plan li::before { content: ""; position: absolute; left: 0; top: .42em; width: 9px; height: 9px; border-radius: 50%; border: 2.5px solid var(--ink); }
+  .plan .btn { margin-top: auto; align-self: flex-start; }
+  .plan-note { color: var(--muted); font-size: var(--step--1); margin-top: 1rem; }
+
+  /* Final CTA */
+  .final { text-align: left; }
+  .final-inner { display: grid; grid-template-columns: 1fr auto; gap: 2rem; align-items: end; padding-top: 3rem; border-top: 8px solid var(--ink); }
+  .final h2 { font-size: var(--step-3); font-weight: 900; letter-spacing: -0.025em; line-height: 1.05; max-width: 18ch; }
+  .final p { margin-top: .75rem; color: var(--muted); }
+
+  footer { padding-block: 2.5rem 3rem; color: var(--muted); font-size: var(--step--1); }
+  .foot { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  .foot ul { display: flex; gap: 1.5rem; list-style: none; padding: 0; margin: 0; flex-wrap: wrap; }
+  .foot a { text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .nav ul { display: none; }
+    .hero-row { grid-template-columns: 1fr; }
+    .map-detail { grid-template-columns: 1fr 1fr; }
+    .map-detail > div:first-child { grid-column: 1 / -1; }
+    .board-grid { grid-template-columns: 1fr; }
+    .plans { grid-template-columns: 1fr; }
+    .plan + .plan { border-left: 0; border-top: 1px solid var(--rule); }
+    .final-inner { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    .steps { grid-template-columns: 1fr; gap: 2.25rem; }
+    .steps::before { top: 15px; bottom: 15px; left: 15px; right: auto; width: 8px; height: auto; }
+    .step { padding: 0 0 0 3.5rem; }
+    .step-stop { position: absolute; left: 0; top: 0; }
+    .step h3 { margin-top: .25rem; }
+    .board td:nth-child(3), .board th:nth-child(3) { display: none; }
+    .quote blockquote { font-size: var(--step-1); }
+    .nav-actions .signin { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#">
+      <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true">
+        <path d="M2 4h10l8 8h8" fill="none" stroke="#2B63D9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M2 18h10l8-6" fill="none" stroke="#E0A21B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="26" cy="12" r="3.5" fill="#fff" stroke="#17233B" stroke-width="2.5"/>
+      </svg>
+      Linework
+    </a>
+    <ul>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#board">Daily board</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+    </ul>
+    <div class="nav-actions">
+      <a class="signin" href="#">Sign in</a>
+      <a class="btn btn-primary btn-small" href="#start">Start free trial</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <h1 id="hero-title">See every project as a route, not a pile of tickets.</h1>
+    <div class="hero-row">
+      <p class="hero-lede">In Linework, each team runs its own line and every milestone is a station. <strong>When one task slips, every stop after it moves too</strong>, so you see a late launch weeks before it happens.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#start">Start free trial</a>
+        <a class="btn btn-ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+
+    <div class="map-shell">
+      <div class="map-bar">
+        <p class="map-title">Spring checkout launch <span id="map-summary">On track for Mar 14</span></p>
+        <button class="btn btn-ghost btn-small slip-toggle" type="button" aria-pressed="false" id="slip">Slip checkout by 3 days</button>
+      </div>
+
+      <div class="map-scroll">
+        <svg viewBox="0 0 1200 400" role="group" aria-label="Route map of the Spring checkout launch project. Select a station to see its details.">
+          <!-- today marker -->
+          <line class="today-line" x1="590" y1="28" x2="590" y2="386"/>
+          <text class="today-label" x="598" y="40">Today, Feb 12</text>
+
+          <!-- lines -->
+          <path class="route route-blue"  pathLength="1" d="M130 90 H440 L546 196 H1120"/>
+          <path class="route route-green" pathLength="1" d="M130 210 H1120"/>
+          <path class="route route-amber" pathLength="1" d="M130 330 H440 L546 224 H1120"/>
+
+          <g class="labels">
+            <text class="line-name" x="20" y="95"  fill="#2B63D9">Design</text>
+            <text class="line-name" x="20" y="215" fill="#17905F">Engineering</text>
+            <text class="line-name" x="20" y="335" fill="#B37D06">Marketing</text>
+          </g>
+
+          <g class="stations" id="stations"></g>
+        </svg>
+      </div>
+
+      <div class="map-detail" aria-live="polite" id="detail"></div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="how" aria-labelledby="how-title">
+    <div class="section-head">
+      <h2 id="how-title">Set up a project in an afternoon</h2>
+      <p>Start from the date you've promised. Linework works backwards from there.</p>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <div class="step-stop" aria-hidden="true">1</div>
+        <h3>Mark the stations</h3>
+        <p>Add the milestones that matter: a signed brief, a beta freeze, a launch. Give each a date and an owner.</p>
+      </li>
+      <li class="step">
+        <div class="step-stop" aria-hidden="true">2</div>
+        <h3>Give each team a line</h3>
+        <p>Design, engineering and marketing each get a line. Where lines meet, one team is waiting on another.</p>
+      </li>
+      <li class="step">
+        <div class="step-stop" aria-hidden="true">3</div>
+        <h3>Watch for delays</h3>
+        <p>Move a date and every stop after it updates. The people who own those stops get a note the same day.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section board-section" id="board" aria-labelledby="board-title">
+    <div class="wrap board-grid">
+      <div>
+        <div class="section-head">
+          <h2 id="board-title">Every morning, a board of what's due</h2>
+          <p>Each person gets their own board. It lists what's due, which line it's on, and whether it's still on time.</p>
+        </div>
+        <ul class="board-points">
+          <li>
+            <h3>No status meetings</h3>
+            <p>Status comes from the work itself. Check off a task and the station updates for everyone.</p>
+          </li>
+          <li>
+            <h3>See who's waiting on you</h3>
+            <p>When your task holds up another team, you'll see which station is stuck and who's at it.</p>
+          </li>
+          <li>
+            <h3>Works with the tools you have</h3>
+            <p>Pull issues from GitHub, Jira or Linear, and post the board to Slack each morning.</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="board" role="region" aria-label="Example daily board">
+        <div class="board-top">
+          <strong>Priya's board</strong>
+          <span>Thursday, Feb 12</span>
+        </div>
+        <table>
+          <thead>
+            <tr><th scope="col">Due</th><th scope="col">Task</th><th scope="col">Line</th><th scope="col">Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>10:00</td>
+              <td><span class="task">Review checkout error states</span><br><span class="who">With Marco</span></td>
+              <td><span class="lineflag"><i style="background:#2B63D9"></i>Design</span></td>
+              <td class="ok">On time</td>
+            </tr>
+            <tr>
+              <td>13:30</td>
+              <td><span class="task">Merge saved-card endpoint</span><br><span class="who">Blocks the Beta freeze</span></td>
+              <td><span class="lineflag"><i style="background:#17905F"></i>Engineering</span></td>
+              <td class="late">Late by 2 days</td>
+            </tr>
+            <tr>
+              <td>16:00</td>
+              <td><span class="task">Approve pricing page copy</span><br><span class="who">From Dana</span></td>
+              <td><span class="lineflag"><i style="background:#E0A21B"></i>Marketing</span></td>
+              <td class="ok">On time</td>
+            </tr>
+            <tr>
+              <td>Fri</td>
+              <td><span class="task">Load test the payment queue</span><br><span class="who">With Sam</span></td>
+              <td><span class="lineflag"><i style="background:#17905F"></i>Engineering</span></td>
+              <td class="ok">On time</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" aria-label="Customer story">
+    <figure class="quote" style="margin:0">
+      <div class="quote-mark" aria-hidden="true"></div>
+      <div>
+        <blockquote>We used to find out a launch was late at the launch meeting. Now we find out three weeks early, when it's still a two-day fix.</blockquote>
+        <figcaption><strong>Hana Okafor</strong>, Head of Product at Brightloop. 40 people on Linework since 2025.</figcaption>
+      </div>
+    </figure>
+  </section>
+
+  <section class="section wrap pricing" id="pricing" aria-labelledby="pricing-title">
+    <div class="section-head">
+      <h2 id="pricing-title">Pricing</h2>
+      <p>Every plan includes unlimited projects. Pay only for the people who use it.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <p class="price">$0</p>
+        <p>For a small team running one or two projects.</p>
+        <ul>
+          <li>Up to 5 people</li>
+          <li>3 lines per project</li>
+          <li>Daily board</li>
+        </ul>
+        <a class="btn btn-ghost" href="#start">Create a free account</a>
+      </div>
+      <div class="plan featured">
+        <h3>Team</h3>
+        <p class="price">$9<small>per person, per month</small></p>
+        <p>For product teams shipping across design, engineering and marketing.</p>
+        <ul>
+          <li>Unlimited people and lines</li>
+          <li>Delay alerts in Slack and email</li>
+          <li>GitHub, Jira and Linear sync</li>
+        </ul>
+        <a class="btn btn-primary" href="#start">Start free trial</a>
+      </div>
+      <div class="plan">
+        <h3>Company</h3>
+        <p class="price">Custom</p>
+        <p>For several teams sharing a portfolio of projects.</p>
+        <ul>
+          <li>Map of every project at once</li>
+          <li>SSO and audit log</li>
+          <li>A named support contact</li>
+        </ul>
+        <a class="btn btn-ghost" href="#start">Talk to sales</a>
+      </div>
+    </div>
+    <p class="plan-note">The Team trial lasts 14 days. You don't need a card to start.</p>
+  </section>
+
+  <section class="section wrap final" id="start" aria-labelledby="final-title">
+    <div class="final-inner">
+      <div>
+        <h2 id="final-title">Map your next project in an afternoon.</h2>
+        <p>Import from Jira or Linear, or start with a blank map.</p>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#">Start free trial</a>
+        <a class="btn btn-ghost" href="#">Book a 20-minute tour</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot">
+    <p>© 2026 Linework</p>
+    <ul>
+      <li><a href="#">Changelog</a></li>
+      <li><a href="#">Security</a></li>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const LINES = {
+    blue:  { name: "Design",      color: "#2B63D9" },
+    green: { name: "Engineering", color: "#17905F" },
+    amber: { name: "Marketing",   color: "#E0A21B" },
+    all:   { name: "All teams",   color: "#17233B" }
+  };
+
+  // shape: "dot" or "cap" (interchange spanning all three lines)
+  // labelPos: where name/date sit relative to the station
+  const STATIONS = [
+    { id: "brief",  name: "Brief signed",  line: "blue",  x: 220, y: 90,  date: "Jan 9",  owner: "Hana O.",  done: true,  pos: "above" },
+    { id: "wire",   name: "Wireframes",    line: "blue",  x: 320, y: 90,  date: "Jan 23", owner: "Marco L.", done: true,  pos: "above" },
+    { id: "visual", name: "Visual design", line: "blue",  x: 420, y: 90,  date: "Feb 6",  owner: "Marco L.", done: true,  pos: "above" },
+
+    { id: "api",    name: "API spec",      line: "green", x: 220, y: 210, date: "Jan 16", owner: "Sam R.",   done: true,  pos: "split" },
+    { id: "auth",   name: "Auth",          line: "green", x: 360, y: 210, date: "Jan 30", owner: "Priya N.", done: true,  pos: "split" },
+    { id: "check",  name: "Checkout",      line: "green", x: 500, y: 210, date: "Feb 13", owner: "Priya N.", slip: 3,     pos: "split",
+      note: "Saved-card endpoint still in review." },
+
+    { id: "posit",  name: "Positioning",   line: "amber", x: 230, y: 330, date: "Jan 20", owner: "Dana W.",  done: true,  pos: "below" },
+    { id: "copy",   name: "Site copy",     line: "amber", x: 380, y: 330, date: "Feb 10", owner: "Dana W.",  done: true,  pos: "below" },
+
+    { id: "beta",   name: "Beta freeze",   line: "all",   x: 760, y: 210, date: "Feb 27", owner: "Sam R.",   slip: 3,     shape: "cap", downstream: true,
+      note: "Design, engineering and marketing all meet here." },
+    { id: "press",  name: "Press kit",     line: "amber", x: 950, y: 224, date: "Mar 6",  owner: "Dana W.",  pos: "below" },
+    { id: "launch", name: "Launch",        line: "all",   x: 1120, y: 210, date: "Mar 14", owner: "Hana O.", slip: 3,     shape: "cap", major: true, downstream: true,
+      note: "Public release to all customers." }
+  ];
+
+  const ns = "http://www.w3.org/2000/svg";
+  const group = document.getElementById("stations");
+  const detail = document.getElementById("detail");
+  const summary = document.getElementById("map-summary");
+  const slipBtn = document.getElementById("slip");
+  let slipped = false;
+  let selectedId = "check";
+
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(ns, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  const shiftDate = (str, days) => {
+    const d = new Date(str + ", 2027");
+    d.setDate(d.getDate() + days);
+    return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  };
+  const dateOf = s => (slipped && s.slip) ? shiftDate(s.date, s.slip) : s.date;
+  const isLate = s => slipped && !!s.slip;
+
+  const nodes = {};
+
+  STATIONS.forEach(s => {
+    const g = el("g", { class: "station" + (s.done ? " done" : ""), tabindex: "0", role: "button" }, group);
+    g.dataset.id = s.id;
+
+    if (s.shape === "cap") {
+      el("rect", { class: "hit", x: s.x - 40, y: 150, width: 80, height: 115 }, g);
+      el("rect", { class: "dot", x: s.x - 13, y: 182, width: 26, height: 56, rx: 13 }, g);
+    } else {
+      el("rect", { class: "hit", x: s.x - 45, y: s.y - (s.pos === "above" ? 50 : 30), width: 90, height: s.pos === "split" ? 66 : 74 }, g);
+      el("circle", { class: "dot", cx: s.x, cy: s.y, r: 9 }, g);
+    }
+
+    let nameY, dateY;
+    if (s.shape === "cap") { nameY = 166; dateY = 258; }
+    else if (s.pos === "above") { nameY = s.y - 32; dateY = s.y - 16; }
+    else if (s.pos === "below") { nameY = s.y + 30; dateY = s.y + 46; }
+    else { nameY = s.y - 22; dateY = s.y + 32; }
+
+    const name = el("text", { class: "st-name" + (s.major ? " st-major" : ""), x: s.x, y: nameY, "text-anchor": "middle" }, g);
+    name.textContent = s.name;
+    const date = el("text", { class: "st-date", x: s.x, y: dateY, "text-anchor": "middle" }, g);
+
+    nodes[s.id] = { g, date };
+    g.addEventListener("click", () => select(s.id));
+    g.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(s.id); }
+    });
+  });
+
+  function render() {
+    STATIONS.forEach(s => {
+      const n = nodes[s.id];
+      n.date.textContent = dateOf(s);
+      n.date.classList.toggle("late", isLate(s));
+      n.g.classList.toggle("late", isLate(s));
+      n.g.classList.toggle("selected", s.id === selectedId);
+      n.g.setAttribute("aria-label", `${s.name}, ${LINES[s.line].name}, due ${dateOf(s)}${s.done ? ", done" : ""}${isLate(s) ? ", delayed" : ""}`);
+      n.g.setAttribute("aria-pressed", s.id === selectedId ? "true" : "false");
+    });
+
+    const launch = STATIONS.find(s => s.id === "launch");
+    summary.textContent = slipped ? `Launch moved to ${dateOf(launch)}` : `On track for ${launch.date}`;
+    summary.style.color = slipped ? "var(--signal)" : "";
+
+    const s = STATIONS.find(x => x.id === selectedId);
+    let status;
+    if (s.done) status = "Done";
+    else if (isLate(s)) status = `<span class="status-late">Delayed ${s.slip} days${s.downstream ? " by Checkout" : ""}</span>`;
+    else status = "On time";
+
+    detail.innerHTML = `
+      <div><dt class="sr-only">Station</dt><dd class="d-name">${s.name}</dd>
+        <dd style="font-weight:400;color:var(--muted);margin-top:.25rem">${s.note || (s.done ? "Finished on schedule." : "Nothing blocking this stop.")}</dd></div>
+      <div><dt>Line</dt><dd><span class="pill" style="background:${LINES[s.line].color}"></span>${LINES[s.line].name}</dd></div>
+      <div><dt>Due</dt><dd>${dateOf(s)}</dd></div>
+      <div><dt>Owner</dt><dd>${s.owner}</dd><dt style="margin-top:.5rem">Status</dt><dd>${status}</dd></div>`;
+  }
+
+  function select(id) { selectedId = id; render(); }
+
+  slipBtn.addEventListener("click", () => {
+    slipped = !slipped;
+    slipBtn.setAttribute("aria-pressed", String(slipped));
+    slipBtn.textContent = slipped ? "Put checkout back on time" : "Slip checkout by 3 days";
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

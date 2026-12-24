@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing — Quire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blotter: #D9E0E6;
+    --blotter-deep: #CBD4DC;
+    --card: #FBFCFD;
+    --rule: #A8C1E4;
+    --red: #D5485B;
+    --ink: #1C2733;
+    --muted: #5A6878;
+    --sans: "Schibsted Grotesk", system-ui, sans-serif;
+    --type: "Courier Prime", "Courier New", monospace;
+    --in: 56px; /* one inch of index card on screen */
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--blotter);
+    color: var(--ink);
+    font: 400 1.0625rem/1.55 var(--sans);
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+
+  /* Header */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; }
+  .logo-mark { width: 26px; height: 17px; background: var(--card); border-top: 3px solid var(--red); box-shadow: 0 1px 0 var(--blotter-deep), 0 0 0 1px rgba(28,39,51,.12); }
+  .top nav { display: flex; gap: 28px; font-size: .9375rem; }
+  .top nav a { text-decoration: none; color: var(--muted); }
+  .top nav a:hover, .top nav a[aria-current] { color: var(--ink); }
+
+  /* Intro */
+  .intro { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; padding: 56px 0 64px; }
+  h1 {
+    margin: 0;
+    font-weight: 800;
+    font-size: clamp(2.6rem, 6vw, 4.75rem);
+    line-height: .98;
+    letter-spacing: -0.035em;
+    max-width: 12ch;
+  }
+  .intro p { margin: 0 0 8px; color: var(--muted); max-width: 40ch; }
+
+  .billing { display: inline-flex; margin-top: 24px; padding: 4px; background: var(--blotter-deep); border-radius: 999px; }
+  .billing button {
+    font: 500 .9375rem var(--sans); color: var(--muted);
+    border: 0; background: none; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+  }
+  .billing button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(28,39,51,.15); }
+  .billing small { font-size: .8125rem; color: var(--red); margin-left: 4px; }
+
+  /* Cards on the desk */
+  .desk { display: grid; grid-template-columns: 5fr 6fr 8fr; gap: 32px; align-items: end; }
+  .plan { display: flex; flex-direction: column; }
+  .card {
+    position: relative;
+    background-color: var(--card);
+    background-image:
+      linear-gradient(var(--red), var(--red)),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 23px, var(--rule) 23px, var(--rule) 24px);
+    background-size: 100% 2px, 100% 100%;
+    background-position: 0 54px, 0 54px;
+    background-repeat: no-repeat, repeat;
+    box-shadow: 0 1px 0 rgba(28,39,51,.08), 0 10px 24px -14px rgba(28,39,51,.35);
+    padding: 16px 18px;
+    font-family: var(--type);
+    display: flex; flex-direction: column;
+  }
+  .card.pocket { aspect-ratio: 5 / 3; }
+  .card.desk-size { aspect-ratio: 6 / 4; }
+  .card.drawer { aspect-ratio: 8 / 5; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; height: 28px; }
+  .card-head h2 { margin: 0; font: 700 1.25rem var(--type); }
+  .card-head span { font-size: .875rem; color: var(--muted); }
+  .price { margin-top: auto; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; line-height: 1.1; }
+  .price b { font: 700 clamp(2rem, 3.6vw, 3rem) var(--type); letter-spacing: -0.03em; display: inline-block; }
+  .price span { font-size: .9375rem; color: var(--muted); }
+  .price b.swap { animation: swap .32s ease; }
+  @keyframes swap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .recommended { position: absolute; top: -12px; right: 14px; background: var(--ink); color: var(--card); font: 500 .8125rem var(--sans); padding: 3px 10px; border-radius: 3px; }
+
+  .row-below { display: grid; grid-template-columns: 5fr 6fr 8fr; gap: 32px; margin-top: 28px; }
+  .details p { margin: 0 0 14px; font-weight: 500; }
+  .details ul { list-style: none; margin: 0 0 24px; padding: 0; font-size: .9688rem; color: var(--muted); }
+  .details li { padding: 7px 0; border-top: 1px solid var(--blotter-deep); }
+  .details li:last-child { border-bottom: 1px solid var(--blotter-deep); }
+  .btn {
+    display: inline-block; text-decoration: none; text-align: center;
+    font: 700 1rem var(--sans); padding: 13px 22px; border-radius: 6px;
+    border: 2px solid var(--ink); color: var(--ink); background: transparent;
+  }
+  .btn:hover { background: var(--card); }
+  .btn.solid { background: var(--ink); color: var(--card); }
+  .btn.solid:hover { background: #2C3A49; }
+
+  /* Comparison */
+  section.compare { padding: 120px 0 40px; }
+  h3 { font-size: clamp(1.75rem, 3vw, 2.25rem); letter-spacing: -0.025em; line-height: 1.1; margin: 0 0 32px; font-weight: 800; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .9688rem; min-width: 620px; }
+  th, td { text-align: left; padding: 14px 12px; border-bottom: 1px solid var(--blotter-deep); vertical-align: top; }
+  thead th { font-weight: 700; border-bottom: 2px solid var(--ink); }
+  tbody th { font-weight: 500; width: 34%; }
+  td { color: var(--muted); }
+  tr.group th { padding-top: 36px; font-weight: 800; border-bottom-color: var(--ink); }
+  .no { color: #9AA6B2; }
+
+  /* FAQ */
+  section.faq { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; padding: 96px 0; }
+  details { border-top: 1px solid var(--blotter-deep); }
+  details:last-child { border-bottom: 1px solid var(--blotter-deep); }
+  summary { cursor: pointer; list-style: none; padding: 18px 32px 18px 0; font-weight: 500; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; position: absolute; right: 4px; top: 14px; font-size: 1.4rem; font-weight: 400; transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details p { margin: 0 0 20px; color: var(--muted); max-width: 62ch; }
+
+  footer { border-top: 1px solid var(--blotter-deep); padding: 28px 0 48px; color: var(--muted); font-size: .875rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  /* Mobile: stack, keep cards at true relative widths */
+  @media (max-width: 900px) {
+    .top nav { gap: 18px; }
+    .intro { grid-template-columns: 1fr; gap: 20px; padding: 32px 0 48px; }
+    .desk, .row-below { display: block; }
+    .plan-mobile { margin-bottom: 56px; }
+    .card.pocket { width: 62.5%; }
+    .card.desk-size { width: 75%; }
+    .card.drawer { width: 100%; }
+    .card { min-width: 220px; }
+    .plan-mobile .details { margin-top: 20px; }
+    section.compare { padding-top: 48px; }
+    section.faq { grid-template-columns: 1fr; gap: 8px; padding: 64px 0; }
+  }
+  @media (max-width: 480px) {
+    .top nav a:not([aria-current]):not(:last-child) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <a class="logo" href="#"><span class="logo-mark" aria-hidden="true"></span>Quire</a>
+    <nav aria-label="Main">
+      <a href="#">Features</a>
+      <a href="#" aria-current="page">Pricing</a>
+      <a href="#">Sign in</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Pick the card that fits your notes.</h1>
+      <div>
+        <p>Start on a pocket card for free. Move up when your notes need more room, more devices, or more people.</p>
+        <div class="billing" role="group" aria-label="Billing period">
+          <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="true">Yearly <small>2 months free</small></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Desktop: cards share a baseline, details beneath. Mobile: JS-free reflow via the same markup. -->
+    <div class="desk" id="cards">
+      <div class="plan plan-mobile">
+        <article class="card pocket" aria-labelledby="p1">
+          <div class="card-head"><h2 id="p1">Pocket</h2><span>3 × 5</span></div>
+          <div class="price"><b data-monthly="$0" data-yearly="$0">$0</b><span>forever</span></div>
+        </article>
+        <div class="details mobile-only"></div>
+      </div>
+      <div class="plan plan-mobile">
+        <article class="card desk-size" aria-labelledby="p2">
+          <span class="recommended">Most people pick this</span>
+          <div class="card-head"><h2 id="p2">Desk</h2><span>4 × 6</span></div>
+          <div class="price"><b data-monthly="$6" data-yearly="$5">$5</b><span data-monthly="a month" data-yearly="a month, billed $60 yearly">a month, billed $60 yearly</span></div>
+        </article>
+        <div class="details mobile-only"></div>
+      </div>
+      <div class="plan plan-mobile">
+        <article class="card drawer" aria-labelledby="p3">
+          <div class="card-head"><h2 id="p3">Drawer</h2><span>5 × 8</span></div>
+          <div class="price"><b data-monthly="$12" data-yearly="$10">$10</b><span data-monthly="per person, a month" data-yearly="per person, a month, billed yearly">per person, a month, billed yearly</span></div>
+        </article>
+        <div class="details mobile-only"></div>
+      </div>
+    </div>
+
+    <div class="row-below" id="details">
+      <div class="details" data-for="0">
+        <p>For a single notebook you carry everywhere.</p>
+        <ul>
+          <li>Up to 500 notes</li>
+          <li>Sync on 2 devices</li>
+          <li>Full-text search</li>
+          <li>Export to Markdown anytime</li>
+        </ul>
+        <a class="btn" href="#">Start for free</a>
+      </div>
+      <div class="details" data-for="1">
+        <p>For everything you think, read, and plan.</p>
+        <ul>
+          <li>Unlimited notes and notebooks</li>
+          <li>Sync on every device, offline included</li>
+          <li>Search inside PDFs, photos, and handwriting</li>
+          <li>20 GB for attachments</li>
+          <li>One year of version history</li>
+        </ul>
+        <a class="btn solid" href="#">Try Desk free for 14 days</a>
+      </div>
+      <div class="details" data-for="2">
+        <p>For teams who keep shared notes in one place.</p>
+        <ul>
+          <li>Everything in Desk</li>
+          <li>Shared notebooks with comments and mentions</li>
+          <li>Roles and permissions per notebook</li>
+          <li>Single sign-on with Google or Microsoft</li>
+          <li>Unlimited version history and audit log</li>
+          <li>100 GB of attachments per person</li>
+        </ul>
+        <a class="btn" href="#">Set up a team</a>
+      </div>
+    </div>
+
+    <section class="compare" aria-labelledby="cmp">
+      <h3 id="cmp">Compare plans</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th scope="col"><span class="sr">Feature</span></th><th scope="col">Pocket</th><th scope="col">Desk</th><th scope="col">Drawer</th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><th scope="rowgroup" colspan="4">Writing</th></tr>
+            <tr><th scope="row">Notes</th><td>500</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Markdown, checklists, tables</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Templates</th><td>5 built-in</td><td>Your own</td><td>Shared across team</td></tr>
+            <tr><th scope="row">Handwriting and sketches</th><td class="no">No</td><td>Yes</td><td>Yes</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="4">Finding things</th></tr>
+            <tr><th scope="row">Full-text search</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Search inside PDFs and images</th><td class="no">No</td><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Backlinks between notes</th><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="4">Storage and sync</th></tr>
+            <tr><th scope="row">Devices</th><td>2</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Attachments</th><td>250 MB</td><td>20 GB</td><td>100 GB per person</td></tr>
+            <tr><th scope="row">Version history</th><td>7 days</td><td>1 year</td><td>Unlimited</td></tr>
+            <tr class="group"><th scope="rowgroup" colspan="4">Working together</th></tr>
+            <tr><th scope="row">Share a note by link</th><td>Read-only</td><td>Read or edit</td><td>Read or edit</td></tr>
+            <tr><th scope="row">Shared notebooks</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+            <tr><th scope="row">Single sign-on and admin controls</th><td class="no">No</td><td class="no">No</td><td>Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="faq" aria-labelledby="faq">
+      <h3 id="faq">Questions</h3>
+      <div>
+        <details>
+          <summary>What happens to my notes if I stop paying?</summary>
+          <p>Nothing is deleted. Your account moves to Pocket, every note stays readable and exportable, and you can't add new notes past 500 until you upgrade again.</p>
+        </details>
+        <details>
+          <summary>Can I switch between monthly and yearly billing?</summary>
+          <p>Yes, from Settings → Billing. Switching to yearly applies the unused part of your month as credit.</p>
+        </details>
+        <details>
+          <summary>Do I need a card to try Desk?</summary>
+          <p>No. The 14-day trial starts without payment details. When it ends you choose a plan or stay on Pocket.</p>
+        </details>
+        <details>
+          <summary>How does Drawer billing work when people join or leave?</summary>
+          <p>You pay for each person with access. People added mid-cycle are prorated; people removed stop counting from the next bill.</p>
+        </details>
+        <details>
+          <summary>Is there a discount for students or nonprofits?</summary>
+          <p>Desk is half price with a school email address. Nonprofits get Drawer at the Desk price. Email support@quire.app to apply.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 Quire</span>
+    <span>Prices in USD. Taxes calculated at checkout.</span>
+  </footer>
+</div>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .mobile-only { display: none; }
+  @media (max-width: 900px) {
+    .mobile-only { display: block; }
+    #details { display: none; }
+  }
+</style>
+<script>
+  // Mirror detail blocks under each card for the stacked mobile layout.
+  const sources = document.querySelectorAll('#details .details');
+  document.querySelectorAll('.mobile-only').forEach((slot, i) => {
+    slot.innerHTML = sources[i].innerHTML;
+  });
+
+  const buttons = document.querySelectorAll('.billing button');
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    const period = btn.dataset.period;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('[data-monthly]').forEach(el => {
+      const next = el.dataset[period];
+      if (el.textContent === next) return;
+      el.textContent = next;
+      if (el.tagName === 'B') {
+        el.classList.remove('swap');
+        void el.offsetWidth;
+        el.classList.add('swap');
+      }
+    });
+  }));
+</script>
+</body>
+</html>

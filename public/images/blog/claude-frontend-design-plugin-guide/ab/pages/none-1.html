@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadence — Project management that keeps pace with your team</title>
+<meta name="description" content="Cadence brings plans, tasks, and conversations into one calm workspace so your team ships on time.">
+<style>
+  :root {
+    --bg: #fbfbfd;
+    --surface: #ffffff;
+    --ink: #1d1d1f;
+    --ink-2: #515154;
+    --ink-3: #86868b;
+    --line: #e5e5ea;
+    --accent: #4f46e5;
+    --accent-2: #7c3aed;
+    --accent-soft: #eef2ff;
+    --green: #16a34a;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    --shadow-lg: 0 2px 4px rgba(0,0,0,.04), 0 24px 64px rgba(30,27,75,.14);
+    --ease: cubic-bezier(.32,.72,0,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, svg { display: block; }
+  .container { width: min(1140px, 100% - 48px); margin-inline: auto; }
+  h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.1; font-weight: 700; }
+  .eyebrow {
+    display: inline-block; font-size: 13px; font-weight: 600; color: var(--accent);
+    letter-spacing: .02em; margin-bottom: 14px;
+  }
+  .section { padding: 112px 0; }
+  .section-head { text-align: center; max-width: 680px; margin: 0 auto 64px; }
+  .section-head h2 { font-size: clamp(32px, 4.4vw, 48px); }
+  .section-head p { color: var(--ink-2); font-size: 19px; margin-top: 16px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+    height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; font-size: 16px;
+    border: 1px solid transparent; cursor: pointer; font-family: inherit;
+    transition: transform .2s var(--ease), background .2s, box-shadow .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #000; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+  .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+  .btn-ghost:hover { background: #f2f2f5; }
+  .btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
+  :focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 2px; }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(251,251,253,.72);
+    backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid transparent; transition: border-color .3s;
+  }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -.02em; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+  }
+  .nav-links { display: flex; gap: 32px; font-size: 14px; color: var(--ink-2); }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-cta { display: flex; gap: 10px; align-items: center; }
+  .menu-btn { display: none; background: none; border: 0; width: 40px; height: 40px; cursor: pointer; }
+
+  /* Hero */
+  .hero { padding: 88px 0 40px; text-align: center; position: relative; overflow: hidden; }
+  .hero::before {
+    content: ""; position: absolute; inset: -20% -10% auto; height: 640px; z-index: -1;
+    background:
+      radial-gradient(40% 50% at 30% 30%, rgba(99,102,241,.18), transparent 70%),
+      radial-gradient(35% 45% at 72% 20%, rgba(168,85,247,.16), transparent 70%);
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px;
+    border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+    font-size: 13px; color: var(--ink-2); box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  .pill b { background: var(--accent-soft); color: var(--accent); padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+  .hero h1 { font-size: clamp(42px, 7vw, 80px); max-width: 900px; margin: 0 auto; }
+  .gradient-text {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { font-size: clamp(18px, 2vw, 21px); color: var(--ink-2); max-width: 620px; margin: 24px auto 36px; }
+  .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .hero-note { margin-top: 16px; font-size: 13px; color: var(--ink-3); }
+
+  /* Product mockup */
+  .mockup {
+    margin: 72px auto 0; max-width: 1040px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow-lg);
+    overflow: hidden; text-align: left;
+  }
+  .mock-bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: #fafafa; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .mock-title { margin-left: 12px; font-size: 13px; color: var(--ink-3); }
+  .mock-body { display: grid; grid-template-columns: 200px 1fr; min-height: 420px; }
+  .mock-side { border-right: 1px solid var(--line); padding: 18px 12px; font-size: 13px; color: var(--ink-2); background: #fcfcfd; }
+  .mock-side .grp { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); margin: 16px 10px 8px; }
+  .mock-side a { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; }
+  .mock-side a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sq { width: 10px; height: 10px; border-radius: 3px; }
+  .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 20px; background: #f7f7f9; }
+  .col h4 { font-size: 13px; font-weight: 600; color: var(--ink-2); display: flex; justify-content: space-between; margin-bottom: 10px; padding: 0 4px; }
+  .col h4 span { color: var(--ink-3); font-weight: 500; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    margin-bottom: 10px; font-size: 13px; box-shadow: 0 1px 2px rgba(0,0,0,.03);
+    transition: transform .3s var(--ease), box-shadow .3s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 6px; margin-bottom: 8px; }
+  .t-blue { background: #eef2ff; color: #4338ca; }
+  .t-green { background: #dcfce7; color: #15803d; }
+  .t-amber { background: #fef3c7; color: #b45309; }
+  .t-rose { background: #ffe4e6; color: #be123c; }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; color: var(--ink-3); font-size: 12px; }
+  .avatars { display: flex; }
+  .av { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; margin-left: -6px; font-size: 10px; color: #fff; display: grid; place-items: center; font-weight: 600; }
+  .av:first-child { margin-left: 0; }
+  .progress { height: 4px; background: #eee; border-radius: 4px; margin-top: 10px; overflow: hidden; }
+  .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 4px; }
+
+  /* Logos */
+  .logos { padding: 72px 0 24px; text-align: center; }
+  .logos p { font-size: 14px; color: var(--ink-3); margin-bottom: 28px; }
+  .logo-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; color: #a1a1a6; font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .feature {
+    background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 32px; transition: transform .4s var(--ease), box-shadow .4s;
+  }
+  .feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .icon {
+    width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+    background: var(--accent-soft); color: var(--accent); margin-bottom: 20px;
+  }
+  .feature h3 { font-size: 20px; margin-bottom: 8px; }
+  .feature p { color: var(--ink-2); font-size: 15px; }
+
+  /* Split */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .split + .split { margin-top: 112px; }
+  .split h3 { font-size: clamp(28px, 3.4vw, 40px); margin-bottom: 16px; }
+  .split p { color: var(--ink-2); font-size: 18px; }
+  .checks { list-style: none; margin-top: 24px; display: grid; gap: 12px; }
+  .checks li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; }
+  .checks svg { flex: none; margin-top: 3px; color: var(--green); }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 28px; }
+  .gantt-row { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 12px; padding: 10px 0; font-size: 13px; color: var(--ink-2); border-bottom: 1px dashed var(--line); }
+  .gantt-row:last-child { border-bottom: 0; }
+  .track { position: relative; height: 22px; }
+  .bar { position: absolute; top: 0; height: 100%; border-radius: 6px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .stat { background: #f7f7f9; border-radius: 14px; padding: 18px; }
+  .stat small { color: var(--ink-3); font-size: 12px; }
+  .stat strong { display: block; font-size: 28px; letter-spacing: -.02em; margin-top: 4px; }
+  .stat em { font-style: normal; font-size: 12px; color: var(--green); font-weight: 600; }
+  .bars { display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-top: 14px; grid-column: 1 / -1; }
+  .bars i { flex: 1; background: linear-gradient(180deg, var(--accent-2), var(--accent)); border-radius: 4px 4px 2px 2px; opacity: .85; }
+
+  /* Steps */
+  .dark { background: #0b0b12; color: #f5f5f7; }
+  .dark .section-head p { color: #a1a1aa; }
+  .dark .eyebrow { color: #a5b4fc; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+  .step { border: 1px solid #23232e; border-radius: var(--radius); padding: 32px; background: linear-gradient(180deg, #13131c, #0e0e15); }
+  .step::before {
+    counter-increment: step; content: "0" counter(step);
+    font-size: 14px; font-weight: 700; color: #a5b4fc; display: block; margin-bottom: 20px;
+  }
+  .step h3 { font-size: 20px; margin-bottom: 8px; }
+  .step p { color: #a1a1aa; font-size: 15px; }
+
+  /* Testimonials */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .quote { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+  .quote blockquote { font-size: 16px; color: var(--ink); }
+  .who { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+  .who .av { width: 40px; height: 40px; margin: 0; font-size: 14px; border: 0; }
+  .who small { display: block; color: var(--ink-3); }
+  .stars { color: #f59e0b; letter-spacing: 2px; font-size: 14px; }
+
+  /* Pricing */
+  .toggle { display: inline-flex; background: #ececf0; border-radius: 999px; padding: 4px; margin-top: 28px; position: relative; }
+  .toggle button {
+    position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600;
+    padding: 8px 20px; border-radius: 999px; cursor: pointer; color: var(--ink-2); transition: color .25s;
+  }
+  .toggle button[aria-pressed="true"] { color: var(--ink); }
+  .toggle .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; background: #fff; border-radius: 999px; box-shadow: 0 1px 3px rgba(0,0,0,.12); transition: transform .35s var(--ease), width .35s var(--ease); }
+  .save { color: var(--green); font-size: 12px; margin-left: 4px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; align-items: stretch; }
+  .plan { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 32px; display: flex; flex-direction: column; }
+  .plan.featured { border: 2px solid var(--accent); box-shadow: var(--shadow-lg); position: relative; }
+  .badge { position: absolute; top: -13px; left: 32px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+  .plan h3 { font-size: 20px; }
+  .plan .desc { color: var(--ink-2); font-size: 14px; margin-top: 6px; min-height: 44px; }
+  .price { margin: 24px 0; display: flex; align-items: baseline; gap: 6px; }
+  .price strong { font-size: 48px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .price span { color: var(--ink-3); font-size: 14px; }
+  .plan .checks { margin: 0 0 28px; font-size: 15px; flex: 1; }
+  .plan .checks li { font-size: 15px; }
+  .plan .btn { width: 100%; }
+
+  /* FAQ */
+  .faq { max-width: 760px; margin: 0 auto; }
+  details { border-bottom: 1px solid var(--line); }
+  summary {
+    list-style: none; cursor: pointer; padding: 22px 0; font-size: 18px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .plus { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #f0f0f3; display: grid; place-items: center; transition: transform .3s var(--ease); }
+  details[open] summary .plus { transform: rotate(45deg); }
+  details p { color: var(--ink-2); padding: 0 0 22px; font-size: 16px; max-width: 640px; }
+
+  /* CTA */
+  .cta {
+    border-radius: 28px; padding: 80px 32px; text-align: center; color: #fff;
+    background: radial-gradient(60% 120% at 50% 0%, #6366f1 0%, #4338ca 45%, #1e1b4b 100%);
+    position: relative; overflow: hidden;
+  }
+  .cta h2 { font-size: clamp(32px, 4.6vw, 52px); max-width: 720px; margin: 0 auto; }
+  .cta p { color: #c7d2fe; font-size: 19px; margin: 16px auto 32px; max-width: 520px; }
+  .signup { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 480px; margin: 0 auto; }
+  .signup input {
+    flex: 1 1 240px; height: 48px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25);
+    background: rgba(255,255,255,.12); color: #fff; padding: 0 20px; font: inherit; font-size: 16px;
+  }
+  .signup input::placeholder { color: #c7d2fe; }
+  .signup .btn-primary { background: #fff; color: var(--ink); }
+  .signup .btn-primary:hover { background: #f1f1f4; }
+  .form-msg { margin-top: 14px; font-size: 14px; min-height: 20px; color: #e0e7ff; }
+
+  /* Footer */
+  footer { padding: 64px 0 40px; font-size: 14px; color: var(--ink-2); }
+  .foot-grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; }
+  .foot-grid h5 { font-size: 13px; color: var(--ink); margin-bottom: 14px; }
+  .foot-grid ul { list-style: none; display: grid; gap: 10px; }
+  .foot-grid a:hover { color: var(--ink); }
+  .foot-bottom { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--ink-3); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .features, .steps, .quotes, .plans { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 1fr; gap: 40px; }
+    .split.reverse .panel { order: 2; }
+    .mock-body { grid-template-columns: 1fr; }
+    .mock-side { display: none; }
+    .foot-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .section { padding: 80px 0; }
+    .nav-links, .nav-cta .btn-ghost { display: none; }
+    .menu-btn { display: grid; place-items: center; }
+    .nav.open .nav-links {
+      display: flex; flex-direction: column; gap: 0; position: absolute; top: 64px; left: 0; right: 0;
+      background: rgba(251,251,253,.96); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line); padding: 8px 24px 16px;
+    }
+    .nav.open .nav-links a { padding: 12px 0; font-size: 16px; }
+    .features, .steps, .quotes, .plans { grid-template-columns: 1fr; }
+    .board { grid-template-columns: 1fr; }
+    .board .col:nth-child(n+2) { display: none; }
+    .plan.featured { order: -1; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="#" class="logo" aria-label="Cadence home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg>
+      </span>
+      Cadence
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-ghost btn-sm">Sign in</a>
+      <a href="#get-started" class="btn btn-primary btn-sm">Start free</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <a href="#features" class="pill"><b>New</b> AI status reports are here →</a>
+      <h1>Plan less. Ship more.<br><span class="gradient-text">Keep every project on pace.</span></h1>
+      <p class="lead">Cadence brings roadmaps, tasks, and team conversations into one calm workspace — so everyone knows what matters today and nothing slips through the cracks.</p>
+      <div class="hero-actions">
+        <a href="#get-started" class="btn btn-primary">Start free — no card needed</a>
+        <a href="#how" class="btn btn-ghost">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          See how it works
+        </a>
+      </div>
+      <p class="hero-note">Free for teams up to 10 · Set up in under 5 minutes</p>
+
+      <div class="mockup reveal" role="img" aria-label="Cadence app showing a kanban board with To do, In progress and Done columns">
+        <div class="mock-bar">
+          <span class="dot" style="background:#ff5f57"></span>
+          <span class="dot" style="background:#febc2e"></span>
+          <span class="dot" style="background:#28c840"></span>
+          <span class="mock-title">Website Relaunch · Sprint 14</span>
+        </div>
+        <div class="mock-body">
+          <aside class="mock-side">
+            <a>🏠 Home</a>
+            <a>📥 Inbox</a>
+            <a>✅ My tasks</a>
+            <div class="grp">Projects</div>
+            <a class="active"><span class="sq" style="background:#6366f1"></span>Website Relaunch</a>
+            <a><span class="sq" style="background:#16a34a"></span>Mobile App v3</a>
+            <a><span class="sq" style="background:#f59e0b"></span>Q1 Campaign</a>
+            <a><span class="sq" style="background:#e11d48"></span>Billing Revamp</a>
+          </aside>
+          <div class="board">
+            <div class="col">
+              <h4>To do <span>4</span></h4>
+              <div class="card"><span class="tag t-blue">Design</span><div>Pricing page hero variants</div>
+                <div class="card-foot"><span>Due Jan 8</span><div class="avatars"><span class="av" style="background:#6366f1">AL</span><span class="av" style="background:#f59e0b">MK</span></div></div></div>
+              <div class="card"><span class="tag t-rose">Bug</span><div>Signup form loses state on back</div>
+                <div class="card-foot"><span>Due Jan 6</span><div class="avatars"><span class="av" style="background:#e11d48">JR</span></div></div></div>
+            </div>
+            <div class="col">
+              <h4>In progress <span>3</span></h4>
+              <div class="card"><span class="tag t-amber">Content</span><div>Write customer case studies</div>
+                <div class="progress"><i style="width:62%"></i></div>
+                <div class="card-foot"><span>5 / 8 subtasks</span><div class="avatars"><span class="av" style="background:#16a34a">SN</span><span class="av" style="background:#6366f1">AL</span></div></div></div>
+              <div class="card"><span class="tag t-blue">Engineering</span><div>Migrate CMS to new schema</div>
+                <div class="progress"><i style="width:35%"></i></div>
+                <div class="card-foot"><span>💬 12</span><div class="avatars"><span class="av" style="background:#0ea5e9">DT</span></div></div></div>
+            </div>
+            <div class="col">
+              <h4>Done <span>9</span></h4>
+              <div class="card"><span class="tag t-green">Shipped</span><div>New navigation & footer</div>
+                <div class="card-foot"><span>✓ Dec 20</span><div class="avatars"><span class="av" style="background:#7c3aed">PL</span></div></div></div>
+              <div class="card"><span class="tag t-green">Shipped</span><div>Analytics events audit</div>
+                <div class="card-foot"><span>✓ Dec 18</span><div class="avatars"><span class="av" style="background:#0ea5e9">DT</span><span class="av" style="background:#16a34a">SN</span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logos -->
+  <section class="logos">
+    <div class="container">
+      <p>Trusted by 12,000+ teams who ship on schedule</p>
+      <div class="logo-row" aria-label="Customer logos">
+        <span>Northwind</span><span>Lumina</span><span>Brightpath</span><span>Quanta</span><span>Fieldwork</span><span>Oakline</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Features</span>
+        <h2>Everything your team needs. Nothing it doesn't.</h2>
+        <p>Powerful enough for complex launches, simple enough that people actually use it.</p>
+      </div>
+      <div class="features">
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg></div>
+          <h3>Flexible views</h3>
+          <p>Switch between board, list, timeline, and calendar in one click. Same data, the view that fits the moment.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg></div>
+          <h3>AI status reports</h3>
+          <p>Get a crisp weekly summary of progress, risks, and blockers — written for you from real task activity.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 16 0"/><path d="M12 4v8l5 3"/></svg></div>
+          <h3>Workload balance</h3>
+          <p>See who's overloaded before burnout happens. Drag work between teammates and watch capacity update live.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></div>
+          <h3>Threads on every task</h3>
+          <p>Decisions live next to the work, not lost in chat. Mention teammates, attach files, resolve and move on.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+          <h3>Automations</h3>
+          <p>"When status is Done, notify the client and archive." Build rules in plain language — no code required.</p>
+        </div>
+        <div class="feature reveal">
+          <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+          <h3>Enterprise-grade security</h3>
+          <p>SSO, SCIM, audit logs, and granular permissions. SOC 2 Type II certified with data encrypted at rest.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Splits -->
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="split">
+        <div class="reveal">
+          <span class="eyebrow">Timeline</span>
+          <h3>See the whole plan. Adjust it in seconds.</h3>
+          <p>Dependencies, milestones, and deadlines on one living timeline. Move a task and everything downstream shifts with it.</p>
+          <ul class="checks">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Auto-scheduling around dependencies</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Critical path highlighted automatically</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Share a read-only link with stakeholders</li>
+          </ul>
+        </div>
+        <div class="panel reveal" aria-hidden="true">
+          <div class="gantt-row"><span>Research</span><div class="track"><span class="bar" style="left:0;width:28%;background:#c7d2fe"></span></div></div>
+          <div class="gantt-row"><span>Wireframes</span><div class="track"><span class="bar" style="left:20%;width:26%;background:#a5b4fc"></span></div></div>
+          <div class="gantt-row"><span>Visual design</span><div class="track"><span class="bar" style="left:40%;width:30%;background:#818cf8"></span></div></div>
+          <div class="gantt-row"><span>Build</span><div class="track"><span class="bar" style="left:55%;width:35%;background:linear-gradient(90deg,#6366f1,#7c3aed)"></span></div></div>
+          <div class="gantt-row"><span>QA</span><div class="track"><span class="bar" style="left:80%;width:14%;background:#fcd34d"></span></div></div>
+          <div class="gantt-row"><span>🚀 Launch</span><div class="track"><span class="bar" style="left:94%;width:6%;background:#16a34a"></span></div></div>
+        </div>
+      </div>
+
+      <div class="split reverse">
+        <div class="panel reveal" aria-hidden="true">
+          <div class="stat-grid">
+            <div class="stat"><small>On-time delivery</small><strong>94%</strong><em>▲ 18% vs last quarter</em></div>
+            <div class="stat"><small>Cycle time</small><strong>3.2 d</strong><em>▼ 1.4 days faster</em></div>
+            <div class="bars">
+              <i style="height:35%"></i><i style="height:48%"></i><i style="height:42%"></i><i style="height:60%"></i>
+              <i style="height:55%"></i><i style="height:72%"></i><i style="height:68%"></i><i style="height:84%"></i>
+              <i style="height:78%"></i><i style="height:92%"></i><i style="height:88%"></i><i style="height:100%"></i>
+            </div>
+          </div>
+        </div>
+        <div class="reveal">
+          <span class="eyebrow">Insights</span>
+          <h3>Know where things stand — without the status meeting.</h3>
+          <p>Real-time dashboards turn task activity into answers. Spot risks early, celebrate wins, and give leadership the view they need.</p>
+          <ul class="checks">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Portfolio view across every project</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Risk alerts when deadlines drift</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Export to Slides, PDF, or CSV</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="section dark" id="how">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">How it works</span>
+        <h2>From kickoff to shipped in three steps.</h2>
+        <p>No consultants, no week-long onboarding. Your team is productive on day one.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal"><h3>Import or start fresh</h3><p>Bring projects over from spreadsheets, Trello, or Jira in one click — or pick from 80+ ready-made templates.</p></div>
+        <div class="step reveal"><h3>Plan together</h3><p>Break goals into tasks, set owners and dates, and let Cadence map dependencies and capacity for you.</p></div>
+        <div class="step reveal"><h3>Ship and learn</h3><p>Track progress live, get AI summaries every Friday, and run retros with real data instead of guesses.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Loved by teams</span>
+        <h2>Teams that switch, stay.</h2>
+      </div>
+      <div class="quotes">
+        <figure class="quote reveal">
+          <div><div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote style="margin-top:12px">“We cut our weekly status meeting entirely. The AI report says everything we used to spend an hour on.”</blockquote></div>
+          <figcaption class="who"><span class="av" style="background:#6366f1">PR</span><div><strong>Priya Raman</strong><small>VP Engineering, Lumina</small></div></figcaption>
+        </figure>
+        <figure class="quote reveal">
+          <div><div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote style="margin-top:12px">“Onboarding 40 people took an afternoon. It's the first PM tool our designers actually open voluntarily.”</blockquote></div>
+          <figcaption class="who"><span class="av" style="background:#16a34a">MO</span><div><strong>Marcus Osei</strong><small>Head of Product, Fieldwork</small></div></figcaption>
+        </figure>
+        <figure class="quote reveal">
+          <div><div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <blockquote style="margin-top:12px">“On-time delivery went from 71% to 94% in two quarters. The workload view alone paid for itself.”</blockquote></div>
+          <figcaption class="who"><span class="av" style="background:#f59e0b">EL</span><div><strong>Elena Lindqvist</strong><small>COO, Oakline Studio</small></div></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section" id="pricing" style="padding-top:0">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">Pricing</span>
+        <h2>Simple pricing that scales with you.</h2>
+        <p>Start free. Upgrade when your team is ready.</p>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <span class="thumb" id="thumb"></span>
+          <button type="button" data-period="monthly" aria-pressed="false">Monthly</button>
+          <button type="button" data-period="yearly" aria-pressed="true">Yearly <span class="save">−20%</span></button>
+        </div>
+      </div>
+      <div class="plans">
+        <div class="plan reveal">
+          <h3>Starter</h3>
+          <p class="desc">For small teams getting organized.</p>
+          <div class="price"><strong>$0</strong><span>forever</span></div>
+          <ul class="checks">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Up to 10 members</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Unlimited tasks & projects</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Board, list & calendar views</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>100 MB file storage</li>
+          </ul>
+          <a href="#get-started" class="btn btn-ghost">Get started</a>
+        </div>
+        <div class="plan featured reveal">
+          <span class="badge">Most popular</span>
+          <h3>Pro</h3>
+          <p class="desc">For growing teams shipping on deadlines.</p>
+          <div class="price"><strong data-monthly="12" data-yearly="10">$10</strong><span>per user / month</span></div>
+          <ul class="checks">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Everything in Starter</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Timeline & dependencies</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>AI status reports</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Automations & workload view</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Unlimited guests</li>
+          </ul>
+          <a href="#get-started" class="btn btn-primary">Start 14-day trial</a>
+        </div>
+        <div class="plan reveal">
+          <h3>Business</h3>
+          <p class="desc">For organizations that need control and scale.</p>
+          <div class="price"><strong data-monthly="24" data-yearly="19">$19</strong><span>per user / month</span></div>
+          <ul class="checks">
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Everything in Pro</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Portfolios & dashboards</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>SSO, SCIM & audit logs</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Priority support & 99.9% SLA</li>
+          </ul>
+          <a href="#get-started" class="btn btn-ghost">Contact sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="eyebrow">FAQ</span>
+        <h2>Questions, answered.</h2>
+      </div>
+      <div class="faq reveal">
+        <details>
+          <summary>Is the free plan really free?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Yes. Teams of up to 10 people can use Starter forever with unlimited tasks and projects. No credit card required.</p>
+        </details>
+        <details>
+          <summary>Can I import from other tools?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>One-click importers are available for Trello, Asana, Jira, Monday, and CSV. Comments, attachments, and assignees come along too.</p>
+        </details>
+        <details>
+          <summary>How does the AI status report work?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Cadence reads task updates, comments, and due-date changes from the past week and drafts a summary of progress, risks, and blockers. You review and edit before sharing. Your data is never used to train models.</p>
+        </details>
+        <details>
+          <summary>What happens when my trial ends?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>You'll move to the Starter plan automatically. Nothing is deleted — Pro features simply pause until you upgrade.</p>
+        </details>
+        <details>
+          <summary>Do you offer discounts for nonprofits or education?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>Yes — eligible nonprofits and schools get 50% off any paid plan. Reach out to our team with proof of status.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section" id="get-started" style="padding-top:0">
+    <div class="container">
+      <div class="cta reveal">
+        <h2>Give your team its rhythm back.</h2>
+        <p>Join 12,000+ teams planning less and shipping more with Cadence.</p>
+        <form class="signup" id="signup" novalidate>
+          <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Work email</label>
+          <input id="email" type="email" placeholder="you@company.com" autocomplete="email" required>
+          <button type="submit" class="btn btn-primary">Start free</button>
+        </form>
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div>
+        <a href="#" class="logo">
+          <span class="logo-mark" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg></span>
+          Cadence
+        </a>
+        <p style="margin-top:14px;max-width:280px">Project management that keeps pace with your team.</p>
+      </div>
+      <div><h5>Product</h5><ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Integrations</a></li><li><a href="#">Changelog</a></li></ul></div>
+      <div><h5>Company</h5><ul><li><a href="#">About</a></li><li><a href="#">Careers</a></li><li><a href="#">Blog</a></li><li><a href="#">Contact</a></li></ul></div>
+      <div><h5>Resources</h5><ul><li><a href="#">Help center</a></li><li><a href="#">Templates</a></li><li><a href="#">Security</a></li><li><a href="#">Status</a></li></ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Cadence Labs, Inc. All rights reserved.</span>
+      <span><a href="#">Privacy</a> · <a href="#">Terms</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Sticky nav border
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Mobile menu
+  const menuBtn = document.getElementById('menuBtn');
+  menuBtn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }));
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Pricing toggle
+  const thumb = document.getElementById('thumb');
+  const toggleBtns = document.querySelectorAll('.toggle button');
+  const prices = document.querySelectorAll('.price strong[data-monthly]');
+  function setPeriod(btn) {
+    toggleBtns.forEach(b => b.setAttribute('aria-pressed', b === btn));
+    thumb.style.width = btn.offsetWidth + 'px';
+    thumb.style.transform = `translateX(${btn.offsetLeft - 4}px)`;
+    const period = btn.dataset.period;
+    prices.forEach(p => { p.textContent = '$' + p.dataset[period]; });
+  }
+  toggleBtns.forEach(b => b.addEventListener('click', () => setPeriod(b)));
+  const initThumb = () => setPeriod(document.querySelector('.toggle button[aria-pressed="true"]'));
+  window.addEventListener('load', initThumb);
+  window.addEventListener('resize', initThumb);
+  initThumb();
+
+  // Signup form
+  document.getElementById('signup').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = document.getElementById('email');
+    const msg = document.getElementById('formMsg');
+    if (!input.checkValidity() || !input.value) {
+      msg.textContent = 'Please enter a valid work email.';
+      input.focus();
+      return;
+    }
+    msg.textContent = `🎉 Check ${input.value} — your workspace invite is on its way.`;
+    input.value = '';
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
