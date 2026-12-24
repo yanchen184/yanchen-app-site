@@ -1,4 +1,5 @@
 """usage: python meeting.py <audio> <speakers> <out.json> [whisper-model]
+  <speakers>: number of people, or 0 to detect it
 
 WhisperX (text + word timestamps) + sherpa-onnx (who spoke when), CPU only, no Hugging Face token.
 Put these two files next to this script:
@@ -15,6 +16,7 @@ import whisperx
 
 HERE = pathlib.Path(__file__).resolve().parent
 THREADS = 8
+AUTO_THRESHOLD = 0.9
 
 
 def diarize(audio, speakers):
@@ -26,7 +28,8 @@ def diarize(audio, speakers):
         embedding=so.SpeakerEmbeddingExtractorConfig(
             model=str(HERE / "3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx"),
             num_threads=THREADS),
-        clustering=so.FastClusteringConfig(num_clusters=speakers),
+        clustering=(so.FastClusteringConfig(num_clusters=speakers) if speakers > 0
+                    else so.FastClusteringConfig(num_clusters=-1, threshold=AUTO_THRESHOLD)),
         min_duration_on=0.3, min_duration_off=0.5)
     turns = so.OfflineSpeakerDiarization(config).process(audio).sort_by_start_time()
     return pd.DataFrame([{"start": t.start, "end": t.end, "speaker": f"S{t.speaker + 1}"} for t in turns])
