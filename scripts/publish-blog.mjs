@@ -4196,17 +4196,37 @@ const posts = [
   },
   {
     slug: 'folia-music-player-lyrics-animation',
-    title: 'Folia 音樂播放器實測：15 種全螢幕歌詞動畫，把歌詞變成文字 PV',
-    metaDescription: 'Folia 是開源音樂播放器，內建 15 種全螢幕歌詞動畫。我在本機用探針頁跑完 15 種模式並截圖，整理安裝方式、原始碼架構與 AGPL 授權限制。',
-    excerpt: 'Folia 是 GitHub 上 9.4k 星的 AGPL-3.0 開源音樂播放器，Windows、Mac、Linux 都有安裝包，主打把歌詞做成像文字 PV 的全螢幕排版動畫。我在本機用它的探針頁跑完 15 種模式、頁面錯誤 0——自己聽歌直接裝 v0.7.22，AGPL 加非官方音源不適合放進公司產品。',
+    title:
+      '歌詞動畫能自動做嗎？跑完 Folia 19 種效果，再自己寫一套可以玩的',
+    metaDescription:
+      '我們跑完開源播放器 Folia 的 19 種歌詞動畫，再從零寫出原創的「潮汐」：貼上歌詞就會動，手機也能用。結論是畫面可以全自動，難的是每個字的時間，所以頁面附了敲拍子工具，可以匯出逐字 LRC。附原理、參數和完整原始碼。',
+    excerpt:
+      '我們跑完開源播放器 Folia 的 19 種歌詞動畫，再從零寫出原創的「潮汐」：貼上歌詞就會動，手機也能用。結論是畫面可以全自動，難的是每個字的時間，所以頁面附了敲拍子工具，可以匯出逐字 LRC。附原理、參數和完整原始碼。',
+    updateDate: '2026-12-24',
     category: '工程實作',
-    tags: ['Folia', '音樂播放器', '歌詞動畫', '開源專案', 'React', 'PixiJS', 'three.js'],
+    tags: ['歌詞動畫', 'Folia', 'Canvas', 'JavaScript', 'LRC', '動態文字', '品牌互動'],
     publishDate: '2026-10-26',
     faqItems: [
-      { q: 'Folia 是免費的嗎？', a: '是。Folia 以 AGPL-3.0 開源，GitHub Releases 上的安裝包可以免費下載。README 寫明僅供個人學習、技術交流與非營利測試使用。' },
-      { q: 'Folia 支援哪些平台？', a: '桌面版有 Windows、macOS（Apple Silicon 與 Intel）、Linux。另有可自架的 Node.js Web 版，手機走 PWA，Android 有社群移植版。' },
-      { q: '沒有網易雲或 QQ 音樂帳號能用嗎？', a: '可以播本機音樂或接自架的 Navidrome。只想看歌詞動畫的話，可以用原始碼的 dev-probe.html 探針頁，它用合成歌詞驅動，不需要任何帳號。' },
-      { q: 'Folia 有幾種歌詞動畫？', a: 'v0.7.22 內建 15 種：流光、心象、云阶、浮名、莫奈、群唱、倾诉、回环、镜台、时计、商籁、凝彩、绘光、花火、静止。清單定義在 src/types/visualizerModes.ts。' },
+      {
+        q: '歌詞動畫可以自動產生嗎？',
+        a: '畫面可以，前提是有每個字的開始和結束時間。沒有逐字時間的話，可以用我們頁面的敲拍子工具，每唱一個字按一下，再匯出 LRC。',
+      },
+      {
+        q: 'Folia 有幾種歌詞動畫？',
+        a: '2026-12-24 我們測的 0.8.4 版有 19 種，比 10 月的 0.7.22 多了 nebbia、machi、metaphor、tune 四種。',
+      },
+      {
+        q: 'Folia 可以用在公司的商業作品嗎？',
+        a: '不建議。它採 AGPL-3.0 授權，README 也寫明不要用於商業營利。商業作品請自己寫，或先取得作者授權。',
+      },
+      {
+        q: '沒有音樂帳號可以看 Folia 的動畫嗎？',
+        a: '可以。專案自帶 dev-probe.html 測試頁，會產生合成歌詞，不用登入任何音樂帳號。',
+      },
+      {
+        q: '歌詞動畫跟音樂對不上怎麼辦？',
+        a: '先確認時間取自音檔的 currentTime，不要自己累加秒數。如果只有每一句的時間，再用敲拍子補上每個字的時間。',
+      },
     ],
     featured: false,
   },
@@ -6707,30 +6727,36 @@ const posts = [
   },
   {
     slug: 'fish-kit-cc0-3d-fish-threejs-fishing-game',
-    title: 'Fish Kit 怎麼用？CC0 會動的 3D 魚包，我用 6 條魚做出 three.js 釣魚遊戲',
+    title:
+      'CC0 3D 魚包能做遊戲嗎？我們用 12 種魚做出手機能玩的 three.js 釣魚遊戲',
     metaDescription:
-      'nachat_dayo 公開的 Fish Kit：20 種 CC0 3D 魚、10 種動作全在 shader 裡算。附 three.js 最小程式、釣魚狀態機、drive 不會移動魚的坑，與可玩的線上 POC。',
+      '我們用免費的 CC0 魚包 Fish Kit 和 three.js，做出一款手機打開就能玩的釣魚遊戲：12 種魚、會斷線、有圖鑑，首次載入約 3.2 MB。文章附試玩連結、最小程式、手機版的七個調整，以及做成品牌小遊戲還缺什麼。',
     excerpt:
-      'Fish Kit 是日本開發者 nachat_dayo 在 2026-11-08 公開的 CC0 魚包：20 種從照片做成的 3D 魚，游泳、咬餌、上鉤掙扎、上岸亂跳等 10 種動作全由一支 fish-kit.js 在 shader 裡算。我用其中 6 種魚接成約 14 KB 的瀏覽器釣魚遊戲並用 Playwright 跑完整流程——動作夠完整，唯一要自己補的是讓魚往前移動。',
+      '我們用免費的 CC0 魚包 Fish Kit 和 three.js，做出一款手機打開就能玩的釣魚遊戲：12 種魚、會斷線、有圖鑑，首次載入約 3.2 MB。文章附試玩連結、最小程式、手機版的七個調整，以及做成品牌小遊戲還缺什麼。',
+    updateDate: '2026-12-24',
     category: '工程實作',
-    tags: ['Fish Kit', 'three.js', 'CC0', '3D 模型', '網頁遊戲', '釣魚遊戲', 'Claude Code', 'Codex'],
+    tags: ['three.js', 'Fish Kit', 'CC0', '網頁遊戲', 'WebGL', '手機遊戲', '品牌小遊戲'],
     publishDate: '2026-11-15',
     faqItems: [
       {
-        q: 'Fish Kit 可以商用嗎？要標註作者嗎？',
-        a: '可以商用，不用標註。模型、照片、程式和腳本都是 CC0 1.0。three.js 不在 CC0 範圍，它是 MIT 授權的另一套函式庫，fish-kit.js 不含 three.js，是 import 你專案裡的那份。',
+        q: 'Fish Kit 可以商用嗎？',
+        a: '可以。它採 CC0 1.0 授權，可以修改和商用，也不必標註作者。搭配使用的 three.js 是 MIT 授權，要保留授權聲明。',
       },
       {
-        q: '設了 fish.drive 為什麼魚不會往前游？',
-        a: 'drive 只讓身體擺出對應速度的樣子，不移動位置。README 寫明往前移動 fish.object 要自己做：每幀依朝向把位置加上 fish.currentSpeed × dt。魚頭朝 +Z。',
+        q: '為什麼魚會擺動，但停在原地？',
+        a: 'setMotion(\'swim\') 只負責身體的動作。位置要自己更新，用 fish.currentSpeed 乘上經過的時間，往魚頭的方向推。',
       },
       {
-        q: '可以用在 Unity 或 Godot 嗎？',
-        a: 'GLB 可以當靜態模型用，材質要開 alpha clip 和雙面。Fish Kit 沒有動畫 clip，10 種動作都寫在 fish-kit.js 的 shader 裡，換引擎要自己移植。',
+        q: '打開 HTML 檔是空白的怎麼辦？',
+        a: '瀏覽器不允許直接點開的檔案載入模組。在資料夾執行 python -m http.server，再用 http://localhost:8000 開啟。',
       },
       {
-        q: '要用官方 zip 還是 GitHub 上的鏡像？',
-        a: '用官方 zip（cda-social.github.io/fish/gallery）。我比對過，第三方鏡像的 fish-kit.js 比官方舊，少了修正魚離水後過亮的 AIR_LOOK。',
+        q: '手機跑得動嗎？',
+        a: '每格只有 6 到 11 次繪圖、1.2 萬到 3.1 萬個三角形，負擔很輕，太慢時也會自動降低解析度。我們還沒在真實手機上量每秒格數，可以在網址加上 ?stats=1 自己看。',
+      },
+      {
+        q: '可以用來做釣魚送優惠券的活動嗎？',
+        a: '要另外加後端。現在的圖鑑只存在玩家的瀏覽器裡，可以被修改，不能當成兌獎依據。',
       },
     ],
     featured: false,

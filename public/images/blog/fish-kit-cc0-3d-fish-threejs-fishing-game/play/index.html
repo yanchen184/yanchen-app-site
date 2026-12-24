@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230b3a52%22%2F%3E%3Cpath%20d%3D%22M10%2032c8-12%2026-14%2038%200-12%2014-30%2012-38%200z%22%20fill%3D%22%2356ccf2%22%2F%3E%3Cpath%20d%3D%22M46%2032l10-9v18z%22%20fill%3D%22%2356ccf2%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2230%22%20r%3D%222.5%22%20fill%3D%22%2306202e%22%2F%3E%3C%2Fsvg%3E">
+<title>口袋釣魚：CC0 3D 魚做的 three.js 小遊戲</title>
+<style>
+  html,body{margin:0;overscroll-behavior:none;-webkit-touch-callout:none;height:100%;overflow:hidden;background:#06202e;font-family:system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;color:#e8f4f8;user-select:none;-webkit-user-select:none}
+  canvas{display:block;touch-action:none}
+  #hud{position:fixed;left:16px;top:14px;max-width:min(420px,calc(100% - 32px))}
+  #hud h1{font-size:18px;margin:0 0 4px}
+  #hud p{font-size:13px;margin:0;opacity:.8;line-height:1.5}
+  #status{position:fixed;left:50%;top:14px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.35);font-size:14px;backdrop-filter:blur(6px)}
+  #fight{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(420px,80vw);display:none}
+  .bar{height:12px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:6px 0}
+  .bar i{display:block;height:100%;width:0}
+  #tension i{background:linear-gradient(90deg,#5fd38d,#f2c94c,#eb5757)}
+  #reel i{background:#56ccf2}
+  #fight small{font-size:12px;opacity:.85}
+  #card{position:fixed;right:16px;top:14px;width:220px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);display:none}
+  #card b{font-size:20px}
+  #card button{margin-top:8px;width:100%;padding:8px;border:0;border-radius:8px;background:#56ccf2;color:#06202e;font-weight:600;cursor:pointer}
+  #log{position:fixed;left:16px;bottom:16px;font-size:12px;opacity:.85;line-height:1.6}
+  #stats{position:fixed;right:8px;bottom:8px;font:12px/1.5 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 10px;border-radius:8px;white-space:pre;display:none}
+  @media (max-width:640px){#hud{top:52px}#hud h1{display:none}#status{top:max(10px,env(safe-area-inset-top));white-space:nowrap}#card{left:16px;right:16px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));width:auto;background:rgba(6,32,46,.72)}.landed #hud,.landed #log{display:none}#fight{bottom:max(56px,calc(env(safe-area-inset-bottom) + 40px))}#log{max-height:22vh;overflow:hidden}#stats{top:150px;bottom:auto}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "fish-kit": "./fish-kit.js" } }
+</script>
+</head>
+<body>
+<div id="hud">
+  <h1>口袋釣魚</h1>
+  <p>點水裡拋餌，咬餌後<b>按住畫面或空白鍵收線</b>，張力滿了會斷線。<br>魚模型與動作：Fish Kit（CC0）。</p>
+</div>
+<div id="status">載入中…</div>
+<div id="fight">
+  <small>張力</small><div class="bar" id="tension"><i></i></div>
+  <small>收線進度</small><div class="bar" id="reel"><i></i></div>
+</div>
+<div id="card"><div id="cardBody"></div><button id="release">放生，再釣一條</button></div>
+<div id="log"></div>
+<div id="stats"></div>
+<script type="module">
+import * as THREE from 'three';
+import { loadFish, createFish, FISH } from 'fish-kit';
+
+const FIRST = ['aji', 'madai', 'saba', 'kurodai', 'buri', 'isaki'];
+const LATER = ['suzuki', 'mebaru', 'kasago', 'tachiuo', 'hiramasa', 'kihada'];
+const ZH = { aji: '竹筴魚', madai: '真鯛', saba: '白腹鯖', kurodai: '黑鯛', buri: '青甘鰺', isaki: '三線雞魚', suzuki: '日本花鱸', mebaru: '日本眼張魚', kasago: '石狗公', tachiuo: '白帶魚', hiramasa: '黃尾鰤', kihada: '黃鰭鮪' };
+const Q = new URLSearchParams(location.search);
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+const SURFACE_Y = 1.1;
+const BOX = { x: 2.4, yMin: -0.9, yMax: 0.7, zMin: -2.2, zMax: 0.6 };
+const $ = (id) => document.getElementById(id);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+let ratio = Math.min(devicePixelRatio, Number(Q.get('dpr')) || (TOUCH ? 1.5 : 2));
+renderer.setPixelRatio(ratio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b3a52);
+scene.fog = new THREE.Fog(0x0b3a52, 5, 16);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 50);
+camera.position.set(0, 0.35, 3.0);
+camera.lookAt(0, 0, -0.6);
+
+scene.add(new THREE.HemisphereLight(0xbfe8ff, 0x1a3020, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+sun.position.set(2, 5, 3);
+scene.add(sun);
+
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: 0x8a7a55, roughness: 1 }));
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -1.3;
+scene.add(floor);
+const surface = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: 0x7fd3f0, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+surface.rotation.x = -Math.PI / 2;
+surface.position.y = SURFACE_Y;
+scene.add(surface);
+const deck = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.9), new THREE.MeshStandardMaterial({ color: 0x9b6b43, roughness: 0.8 }));
+deck.position.set(0, SURFACE_Y + 0.25, 1.9);
+scene.add(deck);
+
+const lure = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12), new THREE.MeshStandardMaterial({ color: 0xff5a36, emissive: 0x802010 }));
+lure.visible = false;
+scene.add(lure);
+const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+const line = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+line.visible = false;
+scene.add(line);
+const ROD_TIP = new THREE.Vector3(2.6, SURFACE_Y + 0.8, 0.2);
+
+const rand = (a, b) => a + (b - a) * Math.random();
+const randomPoint = () => new THREE.Vector3(rand(-BOX.x, BOX.x), rand(BOX.yMin, BOX.yMax), rand(BOX.zMin, BOX.zMax));
+const info = (id) => FISH.find((f) => f.id === id);
+
+/** 一隻在水箱裡遊蕩的魚：選目標點、轉向、往 +Z（嘴的方向）前進 */
+class Swimmer {
+  constructor(id) {
+    this.id = id;
+    const r = info(id).lengthCm;
+    this.lengthCm = Math.round(rand(r[0], (r[0] + r[1]) / 2));
+    this.fish = createFish(id, this.lengthCm);
+    if (Q.get('detail')) this.fish.setDetail(Q.get('detail'));
+    this.obj = this.fish.object;
+    this.obj.position.copy(randomPoint());
+    this.obj.rotation.y = rand(-Math.PI, Math.PI);
+    this.target = randomPoint();
+    this.speedScale = 1;
+    this.fish.drive = { speed: 0.3, turnRate: 0 };
+    this.fish.setMotion('swim');
+    scene.add(this.obj);
+  }
+  steer(dt, target, speed) {
+    const o = this.obj;
+    const to = target.clone().sub(o.position);
+    const want = Math.atan2(to.x, to.z);
+    let diff = want - o.rotation.y;
+    diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+    const turnRate = THREE.MathUtils.clamp(diff * 1.5, -1.6, 1.6);
+    this.fish.drive = { speed, turnRate };
+    o.rotation.y += turnRate * dt;
+    const v = this.fish.currentSpeed * dt;
+    o.position.x += Math.sin(o.rotation.y) * v;
+    o.position.z += Math.cos(o.rotation.y) * v;
+    o.position.y += THREE.MathUtils.clamp(to.y, -0.3, 0.3) * dt;
+    return to.length();
+  }
+  wander(dt) {
+    if (this.steer(dt, this.target, 0.25 * this.speedScale) < 0.3) this.target = randomPoint();
+    for (const o of swimmers) {                         // 魚和魚保持距離
+      if (o === this) continue;
+      const away = this.obj.position.clone().sub(o.obj.position), d = away.length(), min = 0.45;
+      if (d > 0.001 && d < min) this.obj.position.addScaledVector(away, ((min - d) / d) * dt);
+    }
+  }
+  mouthWorld(out = new THREE.Vector3()) {
+    return this.obj.localToWorld(this.fish.getMouth(out));
+  }
+}
+
+// ---------- 遊戲狀態機：idle → cast → approach → bite → hooked → air → landed ----------
+const game = { state: 'loading', target: null, t: 0, tension: 0, reel: 0, reeling: false, caught: [] };
+let swimmers = [];
+
+function setStatus(text) { $('status').textContent = text; }
+const BOOK = 'pocket-fishing-book';
+function readBook() { try { return JSON.parse(localStorage.getItem(BOOK)) || {}; } catch { return {}; } }
+function record(id, cm) {
+  const next = { ...readBook(), [id]: Math.max(readBook()[id] || 0, cm) };
+  try { localStorage.setItem(BOOK, JSON.stringify(next)); } catch { /* 無痕模式存不了，圖鑑只留在畫面上 */ }
+}
+function log() {
+  const best = readBook(), n = Object.keys(best).length;
+  $('log').innerHTML = n ? `圖鑑 ${n}／${FIRST.length + LATER.length}<br>` + Object.entries(best).slice(-6).map(([id, cm]) => `${ZH[id]} 最大 ${cm}cm`).join('<br>') : '';
+}
+
+function cast(point) {
+  lure.position.copy(point);
+  lure.visible = line.visible = true;
+  game.state = 'cast';
+  game.t = 0;
+  let best = null, bestD = Infinity;
+  for (const s of swimmers) {
+    const d = s.obj.position.distanceTo(point);
+    if (d < bestD) { bestD = d; best = s; }
+  }
+  game.target = best;
+  setStatus(`拋餌… ${ZH[best.id]}注意到了`);
+}
+
+function hook() {
+  const s = game.target;
+  game.state = 'hooked';
+  navigator.vibrate?.(60);
+  game.tension = 30;
+  game.reel = 0;
+  s.fish.drive = null;
+  s.fish.setMotion('hooked');
+  $('fight').style.display = 'block';
+  setStatus(`上鉤！${ZH[s.id]}（${s.lengthCm}cm）在掙扎`);
+}
+
+function lose() {
+  const s = game.target;
+  game.state = 'idle';
+  s.fish.setMotion('power');
+  s.speedScale = 4;
+  s.target = randomPoint();
+  setTimeout(() => { s.speedScale = 1; s.fish.setMotion('swim'); }, 2500);
+  lure.visible = line.visible = false;
+  $('fight').style.display = 'none';
+  setStatus('斷線了！再拋一次');
+}
+
+function land() {
+  const s = game.target;
+  game.state = 'air';
+  game.t = 0;
+  s.fish.setMotion('air');
+  $('fight').style.display = 'none';
+  setStatus('拉出水面！');
+}
+
+function showCard() {
+  const s = game.target;
+  const f = info(s.id);
+  game.caught.push({ ja: f.ja, cm: s.lengthCm });
+  record(s.id, s.lengthCm);
+  log();
+  $('cardBody').innerHTML = `<b>${ZH[s.id]}</b><br>${f.ja}・${f.en}<br>${s.lengthCm} cm（此魚種 ${f.lengthCm[0]}–${f.lengthCm[1]} cm）`;
+  $('card').style.display = 'block';
+  document.body.classList.add('landed');
+}
+
+$('release').onclick = () => {
+  const s = game.target;
+  scene.remove(s.obj);                                   // 放生後換一條隨機魚種
+  const pool = [...FIRST, ...(game.more ? LATER : [])].filter((id) => !swimmers.some((w) => w !== s && w.id === id));
+  swimmers = swimmers.map((w) => (w === s ? new Swimmer(pool[Math.floor(Math.random() * pool.length)]) : w));
+  game.target = null;
+  $('card').style.display = 'none';
+  document.body.classList.remove('landed');
+  lure.visible = line.visible = false;
+  game.state = 'idle';
+  setStatus('點水裡任一處拋餌');
+};
+
+// 直式螢幕把鏡頭往後拉，讓水平視野至少看得到 ±1.1 公尺
+function fitCamera() {
+  const halfW = 1.1, half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+  CAM_WATER.pos.z = Math.max(3.0, halfW / half - 0.6);
+}
+const CAM_WATER = { pos: new THREE.Vector3(0, 0.35, 3.0), look: new THREE.Vector3(0, 0, -0.6) };
+const CAM_DECK = { pos: new THREE.Vector3(0, SURFACE_Y + 1.0, 3.0), look: new THREE.Vector3(0, SURFACE_Y + 0.35, 1.9) };
+const camLook = CAM_WATER.look.clone();
+fitCamera();
+camera.position.copy(CAM_WATER.pos);
+const SKY = new THREE.Color(0xa9d9ee), WATER = new THREE.Color(0x0b3a52);
+function updateCamera(dt) {
+  const v = game.state === 'air' || game.state === 'landed' ? CAM_DECK : CAM_WATER;
+  const k = Math.min(1, dt * 2);
+  camera.position.lerp(v.pos, k);
+  camLook.lerp(v.look, k);
+  camera.lookAt(camLook);
+  scene.background.lerp(v === CAM_DECK ? SKY : WATER, k);
+  scene.fog.color.copy(scene.background);
+  deck.visible = v === CAM_DECK;
+}
+
+function updateGame(dt) {
+  const s = game.target;
+  updateCamera(dt);
+  game.t += dt;
+  for (const w of swimmers) if (w !== s || game.state === 'idle' || game.state === 'cast') w.wander(dt);
+
+  if (game.state === 'cast' && game.t > 0.6) { game.state = 'approach'; s.fish.setMotion('swim'); }
+  if (game.state === 'approach') {
+    const d = s.mouthWorld().distanceTo(lure.position);
+    if (d > 0.6) s.steer(dt, lure.position, 0.6);
+    else {
+      // 近距離：轉向餌、嘴巴慢慢貼上去（避免轉彎半徑太大一直繞圈）
+      const to = lure.position.clone().sub(s.obj.position);
+      const want = Math.atan2(to.x, to.z);
+      const diff = Math.atan2(Math.sin(want - s.obj.rotation.y), Math.cos(want - s.obj.rotation.y));
+      s.fish.drive = { speed: 0.15, turnRate: diff * 2 };
+      s.obj.rotation.y += diff * 2 * dt;
+      s.obj.position.add(lure.position.clone().sub(s.mouthWorld()).multiplyScalar(Math.min(1, dt * 1.5)));
+    }
+    if (d < 0.05) { game.state = 'bite'; game.t = 0; s.fish.drive = null; s.fish.setMotion('bite'); setStatus('咬餌了…'); }
+  }
+  if (game.state === 'bite') {
+    lure.position.lerp(s.mouthWorld(), Math.min(1, dt * 10));
+    if (game.t > 1.1) hook();
+  }
+  if (game.state === 'hooked') {
+    const pull = 18 + 14 * Math.sin(game.t * 2.3) + 10 * Math.sin(game.t * 5.1);
+    game.tension += (game.reeling ? 38 : -45) * dt + (game.reeling ? pull * dt : 0);
+    game.tension = THREE.MathUtils.clamp(game.tension, 0, 110);
+    if (game.reeling) game.reel += 14 * dt;
+    else game.reel = Math.max(0, game.reel - 3 * dt);
+    $('tension').firstElementChild.style.width = Math.min(100, game.tension) + '%';
+    $('reel').firstElementChild.style.width = Math.min(100, game.reel) + '%';
+    // 魚的嘴跟著餌，餌被往水面拉
+    const anchor = new THREE.Vector3(Math.sin(game.t * 1.7) * 0.6, THREE.MathUtils.lerp(-0.4, SURFACE_Y - 0.2, game.reel / 100), Math.cos(game.t * 1.3) * 0.3 - 0.5);
+    lure.position.lerp(anchor, Math.min(1, dt * 2));
+    s.obj.rotation.y = Math.atan2(lure.position.x - ROD_TIP.x, lure.position.z - ROD_TIP.z) + Math.PI;
+    s.obj.position.add(lure.position.clone().sub(s.mouthWorld()));
+    if (game.tension >= 100) lose();
+    else if (game.reel >= 100) land();
+  }
+  if (game.state === 'air') {
+    const goal = new THREE.Vector3(0, SURFACE_Y + 0.9, 1.9);
+    lure.position.lerp(goal, Math.min(1, dt * 2.5));
+    s.obj.position.add(lure.position.clone().sub(s.mouthWorld()));
+    if (game.t > 2.2) {
+      game.state = 'landed';
+      s.fish.setMotion('landed');
+      s.obj.rotation.set(0, Math.PI / 2, 0);
+      s.obj.position.set(0, deck.position.y + 0.05, deck.position.z);
+      line.visible = lure.visible = false;
+      setStatus('釣到了！');
+      showCard();
+    }
+  }
+  if (line.visible) {
+    const p = lineGeo.attributes.position;
+    p.setXYZ(0, ROD_TIP.x, ROD_TIP.y, ROD_TIP.z);
+    p.setXYZ(1, lure.position.x, lure.position.y, lure.position.z);
+    p.needsUpdate = true;
+  }
+}
+
+// ---------- 輸入 ----------
+const ray = new THREE.Raycaster();
+const castPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.6);
+function onDown(e) {
+  if (e.target.closest && e.target.closest('#card')) return;
+  if (game.state === 'hooked') { game.reeling = true; return; }
+  if (game.state !== 'idle') return;
+  const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(castPlane, hit)) return;
+  hit.x = THREE.MathUtils.clamp(hit.x, -BOX.x, BOX.x);
+  hit.y = THREE.MathUtils.clamp(hit.y, BOX.yMin, BOX.yMax);
+  cast(hit);
+}
+addEventListener('pointerdown', onDown);
+for (const n of ['pointerup', 'pointercancel', 'blur']) addEventListener(n, () => { game.reeling = false; });
+addEventListener('contextmenu', (e) => e.preventDefault());
+addEventListener('keydown', (e) => { if (e.code === 'Space') game.reeling = true; });
+addEventListener('keyup', (e) => { if (e.code === 'Space') game.reeling = false; });
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  fitCamera();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// 測試／截圖用：?auto=1 會自動拋餌並自動收線（只收到張力 70 為止）
+const AUTO = Q.has('auto');
+window.__game = game;
+
+try {
+  await loadFish('./fish/', FIRST);
+  swimmers = FIRST.map((id) => new Swimmer(id));
+  log();
+  if (!Q.has('nomore')) setTimeout(() => loadFish('./fish/', LATER).then(() => { game.more = true; }).catch((e) => console.warn('其餘魚種未載入', e)), 4000);
+  game.state = 'idle';
+  setStatus('點水裡任一處拋餌');
+  if (AUTO) setTimeout(() => cast(new THREE.Vector3(0, -0.2, -0.6)), 1500);
+} catch (err) {
+  console.error(err);
+  setStatus('魚模型載入失敗：' + err.message);
+}
+
+// 效能面板：網址加 ?stats=1。frame 是兩幀間隔，js 是更新遊戲與送出繪圖指令的時間
+const perf = { frames: [], js: [], drops: 0 };
+window.__perf = perf;
+if (Q.has('stats')) $('stats').style.display = 'block';
+const mean = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+function report(gap, js) {
+  perf.frames.push(gap); perf.js.push(js);
+  if (perf.frames.length < 90) return;
+  const f = mean(perf.frames), i = renderer.info.render;
+  perf.last = { fps: 1000 / f, frame: f, js: mean(perf.js), calls: i.calls, triangles: i.triangles, dpr: ratio };
+  $('stats').textContent = `fps ${(1000 / f).toFixed(0)}  frame ${f.toFixed(1)}ms\njs ${perf.last.js.toFixed(1)}ms\ncalls ${i.calls}  tris ${i.triangles}\ndpr ${ratio.toFixed(2)}`;
+  if (f > 24 && ratio > 1 && !Q.has('dpr')) {            // 低於約 42 fps 就降解析度，最低 1
+    ratio = Math.max(1, ratio - 0.25); renderer.setPixelRatio(ratio); perf.drops += 1;
+  }
+  perf.frames = []; perf.js = [];
+}
+let prev = performance.now();
+renderer.setAnimationLoop((now) => {
+  const gap = now - prev; prev = now;
+  const dt = Math.min(Math.max(gap, 0) / 1000, 0.05), t0 = performance.now();
+  if (AUTO && game.state === 'hooked') game.reeling = game.tension < 70;
+  if (game.state !== 'loading') updateGame(dt);
+  for (const s of swimmers) s.fish.update(dt);
+  renderer.render(scene, camera);
+  if (gap < 1000) report(gap, performance.now() - t0);
+});
+</script>
+</body>
+</html>

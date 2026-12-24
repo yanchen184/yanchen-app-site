@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>潮汐：逐字歌詞動畫實驗</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#07131d;color:#e9f1f5;font:16px/1.6 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif}
+  canvas{display:block;width:100%;height:62vh;min-height:320px;touch-action:manipulation}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+  button{min-height:44px;padding:0 16px;border:1px solid #3b5a6c;border-radius:8px;background:#11283a;color:inherit;font:inherit;cursor:pointer}
+  button:hover{background:#193a52}button:focus-visible,textarea:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+  button.on{background:#ffd27a;color:#1b1405;border-color:#ffd27a}
+  textarea{width:100%;height:9em;background:#0c1d2a;color:inherit;border:1px solid #3b5a6c;border-radius:8px;padding:10px;font:14px/1.6 ui-monospace,Consolas,monospace}
+  p{margin:8px 0;color:#b7c8d2}#msg{min-height:1.6em;color:#ffd27a}
+</style>
+<canvas id="c" aria-label="逐字歌詞動畫畫面"></canvas>
+<main>
+  <div class="row"><button id="play">播放</button><button id="sound" aria-pressed="false">開聲音</button><button id="tap">敲拍子對時間</button><button id="save">匯出 LRC</button></div>
+  <div id="msg" role="status"></div>
+  <label for="lrc">歌詞：一行一句。可貼純文字，或逐字時間的增強 LRC，例如 <code>[00:01.00]&lt;00:01.00&gt;潮&lt;00:01.40&gt;水</code></label>
+  <textarea id="lrc" spellcheck="false"></textarea>
+  <p>純文字會先平均分配時間。按「敲拍子對時間」後，每唱一個字就按一次空白鍵或點一下畫面，敲完自動套用。內容只留在你的瀏覽器裡。</p>
+</main>
+<script type="module">
+import { parse, toLrc, retime, sceneAt } from './tide.js'
+const $ = (id) => document.getElementById(id), cv = $('c'), g = cv.getContext('2d')
+const DEMO = '潮水把昨天的腳印\n一個一個還給沙灘\n你留下的那句晚安\n還亮在浪的邊緣\n等月亮再近一點\n我就把它念回來'
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+let lines = parse(DEMO), t = 0, playing = false, last = 0, audio = null, played = new Set(), taps = null, W = 0, H = 0
+$('lrc').value = DEMO
+const end = () => (lines.at(-1)?.end ?? 0) + 2
+function size() { const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0) }
+function draw() {
+  const sea = H * 0.56, s = sceneAt(lines, t, W, sea, still)
+  const sky = g.createLinearGradient(0, 0, 0, sea); sky.addColorStop(0, '#07131d'); sky.addColorStop(1, '#1d4257')
+  g.fillStyle = sky; g.fillRect(0, 0, W, sea + 30)
+  const deep = g.createLinearGradient(0, sea, 0, H); deep.addColorStop(0, '#12394d'); deep.addColorStop(1, '#04090e')
+  g.fillStyle = deep; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 8; x += 8) g.lineTo(x, s.wave(x)); g.lineTo(W, H); g.fill()
+  g.lineWidth = 1.5; for (const r of s.ripples) { g.strokeStyle = `rgba(255,214,140,${r.a})`; g.beginPath(); g.ellipse(r.x, r.y, r.r, r.r * 0.22, 0, 0, 7); g.stroke() }
+  g.textAlign = 'center'; g.textBaseline = 'middle'
+  for (const c of s.chars) {
+    g.save(); g.translate(c.x, c.y); g.rotate(c.rot); g.globalAlpha = c.a; g.font = `700 ${c.size}px system-ui,"PingFang TC","Microsoft JhengHei",sans-serif`
+    if (c.glow > 0) { g.shadowColor = '#ffcf7a'; g.shadowBlur = 28 * c.glow }
+    g.fillStyle = c.glow > 0.02 ? `rgb(255,${238 - 20 * c.glow},${230 - 90 * c.glow})` : '#d7e6ee'; g.fillText(c.ch, 0, 0); g.restore()
+    if (c.mirror > 0) { g.save(); g.translate(c.x, 2 * s.wave(c.x) - c.y + 6); g.scale(1, -0.6); g.globalAlpha = c.mirror; g.font = `700 ${c.size}px system-ui,"PingFang TC","Microsoft JhengHei",sans-serif`; g.fillStyle = '#ffdf9e'; g.fillText(c.ch, 0, 0); g.restore() }
+  }
+}
+const SCALE = [0, 2, 4, 7, 9, 12, 14, 16]
+function note(w) {
+  if (!audio) return
+  const o = audio.createOscillator(), v = audio.createGain(), n = audio.currentTime, h = SCALE[(w.ch.codePointAt(0) + w.i) % SCALE.length]
+  o.type = 'triangle'; o.frequency.value = 220 * 2 ** (h / 12); v.gain.setValueAtTime(0, n); v.gain.linearRampToValueAtTime(0.12, n + 0.02); v.gain.exponentialRampToValueAtTime(0.0008, n + 0.9)
+  o.connect(v).connect(audio.destination); o.start(n); o.stop(n + 1)
+}
+function tick(now) {
+  if (playing) { t += Math.min((now - last) / 1000, 0.1); for (const l of lines) for (const w of l.words) if (w.start <= t && !played.has(w)) { played.add(w); if (t - w.start < 0.2) note(w) }
+    if (t > end()) { t = 0; played = new Set() } }
+  last = now; draw(); requestAnimationFrame(tick)
+}
+const setPlay = (v) => { playing = v; $('play').textContent = v ? '暫停' : '播放' }
+$('play').onclick = () => setPlay(!playing)
+$('sound').onclick = async () => { if (audio) { await audio.close(); audio = null } else audio = new AudioContext(); $('sound').textContent = audio ? '關聲音' : '開聲音'; $('sound').setAttribute('aria-pressed', String(!!audio)) }
+const load = () => { const n = parse($('lrc').value); if (n.length) { lines = n; t = 0; played = new Set(); $('msg').textContent = '' } else $('msg').textContent = '沒有讀到歌詞，請至少輸入一行。' }
+$('lrc').onchange = load
+$('tap').onclick = () => { load(); const flat = lines.flatMap((l) => l.words); taps = { flat, at: [], t0: 0 }; setPlay(false); $('tap').classList.add('on'); $('tap').blur(); $('msg').textContent = `下一個字：${flat[0].ch}（0／${flat.length}）` }
+function hit() {
+  if (!taps) return
+  const n = performance.now(); if (!taps.at.length) taps.t0 = n; taps.at.push((n - taps.t0) / 1000 + 0.5)
+  const k = taps.at.length, f = taps.flat
+  if (k < f.length) { $('msg').textContent = `下一個字：${f[k].ch}（${k}／${f.length}）`; return }
+  lines = retime(lines, taps.at); $('lrc').value = toLrc(lines); taps = null; $('tap').classList.remove('on'); $('msg').textContent = '時間已套用。'; t = 0; played = new Set(); setPlay(true)
+}
+cv.addEventListener('pointerdown', () => (taps ? hit() : setPlay(!playing)))
+addEventListener('keydown', (e) => { if (e.code === 'Space' && e.target === document.body) { e.preventDefault(); if (!e.repeat) taps ? hit() : setPlay(!playing) } })
+$('save').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([toLrc(lines)], { type: 'text/plain' })); a.download = 'tide.lrc'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) }
+const q = new URLSearchParams(location.search); if (q.has('t')) t = Number(q.get('t')); else setPlay(!still)
+addEventListener('resize', size); size(); requestAnimationFrame((n) => { last = n; tick(n) })
+window.__tide = { seek: (v) => { t = v; setPlay(false); draw() }, get lines() { return lines } }
+</script>
+</html>
