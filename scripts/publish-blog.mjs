@@ -1816,43 +1816,35 @@ const posts = [
     slug: 'hermes-agent-intro',
     publishDate: '2026-05-15',
     title:
-      'Hermes Agent 是什麼?一篇給完全新手看的 AI 工具介紹(白話版)',
+      'Hermes Agent 是什麼？新手實際裝起來跑一次',
     excerpt:
-      '我有 ChatGPT 了為什麼還要裝 Hermes Agent?簡單講:ChatGPT 只會回字、要你自己動手;Hermes Agent 會幫你動手——查檔、改檔、跑指令、上網查資料,做完才回報。本文用「人肉接線生 vs 工讀生」的比喻、5 個日常情境、跟 ChatGPT/Claude Code/Cursor 的對照表,讓完全不會寫 code 的人也能搞懂這工具能幫你做什麼、安不安全、怎麼開始。',
+      'Hermes Agent 是可以自己讀檔、改檔的開源 AI 助理，我們在 Windows 上 108 秒裝好 0.19.0，接免費的 2B 本機模型跑了三件小事。三題都沒有交出可用成果，其中一題還回報「已成功修正」但檔案仍是錯的，新手要先學會驗收。',
     category: 'AI 工具',
     tags: [
       'Hermes Agent',
       'AI Agent',
       'AI 入門',
-      'CLI 工具',
+      'Ollama',
       'NousResearch',
       'Claude Code',
-      'ChatGPT',
+      '本機模型',
     ],
     faqItems: [
       {
-        q: 'Hermes Agent 會不會把我電腦弄壞?',
-        a: '預設模式下它會直接動你電腦的檔案,理論上有風險(雖然它會先問你確認再執行破壞性操作)。如果你完全不放心,可以叫它進入「沙盒模式」——一個隔離的小房間,弄壞了砍掉重來,你電腦完全沒事。詳細沙盒怎麼用看沙盒篇。',
+        q: 'Hermes Agent 可以在 Windows 直接安裝嗎？',
+        a: '可以。官方支援原生 Windows，也有桌面程式，不一定要用 WSL2。我們在 Windows 11 上用 uv 安裝 0.19.0，到寫完設定花了 108 秒。',
       },
       {
-        q: '我完全不會 coding 也能用嗎?',
-        a: '能用。Hermes Agent 是「跟 AI 講話讓它幫你做事」的工具,不是「教你寫 code」的工具。日常用法:你用中文跟它講「幫我整理桌面」「幫我看 Downloads 哪些檔案可以刪」,它就會自己跑。不會 coding 完全不影響使用,只是不會 coding 的人通常也不會打開終端機——這是真正的門檻,不是 coding 能力。',
+        q: 'Hermes Agent 免費嗎？',
+        a: '工具本身是 MIT 授權的開源軟體。費用來自後面接的模型：雲端模型通常要付費，用 Ollama 跑本機模型不用付 API 費用，但需要足夠的記憶體。',
       },
       {
-        q: '免費還是要付錢?',
-        a: 'Hermes Agent 本身完全免費、開源。但它後面要接一個 LLM(實際做事的 AI),那個 LLM 可能要錢——用 Claude / GPT 要花 API 費用(便宜,一個月 $5-20 跑很多),用 Ollama 本機免費但要你電腦有點力氣,用 OpenRouter 可以按量計費隨時切換。',
+        q: '接很小的本機模型夠用嗎？',
+        a: '我們用 qwen3-vl 2B 跑修 bug、加總業績、整理待辦三題，都沒有交出可以直接用的成果。8B 和雲端模型這次沒測。',
       },
       {
-        q: '跟 Claude Code 哪個好?',
-        a: '不同場景。Claude Code 綁定 Anthropic,設定簡單、開箱即用,適合「我就是要用 Claude」的人;Hermes Agent 可以接任何家的 AI(包括你公司內網的、開源的、便宜的),適合想要彈性、不想被綁定的人。我兩個都裝、看任務切換。',
-      },
-      {
-        q: '我家公司有內網 LLM,可以接嗎?',
-        a: '可以,但要做點工。如果你公司有 OpenAI-compatible 的內網 LLM wrapper(像 MediaTek Breeze2、各家自架 vLLM),Hermes 改一行 OPENAI_BASE_URL 就能接。但很多公司 wrapper 是半套實作,接上去會 silent fail。實戰篇有完整除錯路徑跟 proxy.py 範本。',
-      },
-      {
-        q: '我用 Windows 可以裝嗎?',
-        a: '可以,但建議走 WSL2(Windows Subsystem for Linux)而不是原生 PowerShell。Hermes 內部會跑很多 bash 指令、處理 Unix-style 路徑,WSL2 環境一致性好很多、踩坑少。如果你已經是 Windows 工程師習慣 PowerShell,原生也能跑但要自己處理一些 path 問題。',
+        q: '執行前會先問我嗎？',
+        a: '看用法。在 0.19.0，用 hermes -z 一次跑完時會自動同意所有需要確認的動作。想逐步確認，要進入對話模式，並先在測試資料夾練習。',
       },
     ],
     featured: true,
@@ -1993,7 +1985,6 @@ const posts = [
   },
   {
     slug: 'hermes-agent-academic',
-    canonicalSlug: 'hermes-agent-intro',
     featured: false,
     title:
       'Hermes Agent 為什麼衝上 OpenRouter 排行榜？用每週用量資料解析',
