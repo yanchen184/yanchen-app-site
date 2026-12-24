@@ -132,7 +132,7 @@ const posts = [
     slug: 'whisperx-word-timestamps-diarization',
     title: '會議錄音怎麼自動標出誰說了什麼？WhisperX 實測 4 場中文會議：調對設定，分人錯誤率 68% 降到 13%',
     metaDescription:
-      '用 WhisperX 加 sherpa-onnx 處理 4 場真實中文會議：預設門檻分人錯誤率 68.1%，給人數降到 13.4%，不知道人數把門檻調到 0.9 也有 13.6%。每人一支耳麥，字錯率少一半以上。純 CPU、不用 Hugging Face token。',
+      '用 WhisperX 加 sherpa-onnx 處理 4 場真實中文會議：預設門檻分人錯誤率 68.1%，給人數降到 13.4%，不知道人數把門檻調到 0.9 也有 13.6%。每人一支耳麥，字錯率少五到六成。純 CPU、不用 Hugging Face token。',
     excerpt:
       'WhisperX 是 BSD 授權的開源工具，能把錄音轉成每個字都有時間的逐字稿，再配上分人模型標出是誰說的。我們用 4 場真實中文會議實測，給人數或調高門檻，分人錯誤率就從 68.1% 降到約 13%——但桌上只放一支麥克風時，文字會漏掉很多，收音比換模型重要。',
     category: 'AI 工具',
@@ -5398,30 +5398,31 @@ const posts = [
   },
   {
     slug: 'tradingagents-install-claude-tsmc',
-    title: 'TradingAgents 安裝教學：用 Claude 訂閱跑 AI 交易團隊分析台積電，兩次結論相反',
+    title: 'AI 交易團隊的評等能信嗎？TradingAgents 分析台積電 40 次：少一份財報，10 次加碼全變續抱',
     metaDescription:
-      'TradingAgents 安裝教學：Python 3.11 以上 pip install、用 173 行轉接程式接 Claude 訂閱、以 2330.TW 跑台股，附兩次實測從減碼翻成加碼的原因與資料缺口。',
+      '用 TradingAgents 0.7.1 分析台積電 40 次：讀得到財報 10 次全加碼，拿掉基本面分析師 10 次全續抱，換模型也會變。附 Claude 訂閱轉接程式、安裝步驟、全部結論原文與正確的讀法。',
     excerpt:
-      'TradingAgents 是 Tauric Research 開源的 Python 框架（Apache-2.0、12 萬星），讓分析師、多空研究員、交易員、風控和投資組合經理用 LangGraph 開會給出五級評等；我照 README 裝起來，用 173 行轉接程式接上 Claude 訂閱跑台積電。同一檔股票跑兩次，結論從減碼翻成加碼，差別只在財報有沒有被防前視機制擋掉——適合學多代理人設計，不適合照評等下單。',
+      'TradingAgents 是 Apache-2.0 的開源框架，讓分析師、多空研究員、風控和投資組合經理等 AI 角色開會，給股票五級評等。我們拿台積電跑 40 次，同一天只差一份財報，10 次加碼就全變成續抱——評等要最後看，先確認它讀到哪些資料。',
     category: 'AI 工具',
     tags: ['TradingAgents', 'AI 交易', '多代理人', 'LangGraph', 'Claude Code', '台股', 'Python'],
     publishDate: '2026-11-03',
+    updateDate: '2026-12-24',
     faqItems: [
       {
+        q: 'TradingAgents 的評等準嗎？',
+        a: '我們量的是穩不穩，沒有驗證賺不賺錢。台積電同一天跑 20 次，有財報時 10 次全是加碼，拿掉基本面分析師 10 次全是續抱；設定完全相同的 10 次也可能分成 6 次續抱、4 次減碼。',
+      },
+      {
         q: 'TradingAgents 一定要付 API 費嗎？',
-        a: '不一定。它支援 ChatGPT Plus／Pro 訂閱登入、Ollama 本機模型，以及任何 OpenAI 相容端點。我用自寫的轉接程式接 claude -p，扣的是 Claude 訂閱方案的用量。',
+        a: '不一定。它支援任何 OpenAI 相容端點，文章附的 116 行轉接程式可以接 Claude 訂閱，一次分析約 4–8 分鐘、16–19 次模型呼叫。',
       },
       {
         q: 'TradingAgents 可以分析台股嗎？',
-        a: '可以。代號用 Yahoo Finance 格式，上市股票加 .TW，例如台積電是 2330.TW。基準日設在過去時，台股財報會被防前視機制擋掉，基本面報告會是空的。',
+        a: '可以，上市股票用 代號.TW，例如 2330.TW。基準日設在過去時，台股財報會被防前視機制擋掉，要讀到財報就把基準日設為當天。',
       },
       {
-        q: '跑一次 TradingAgents 要多久？',
-        a: '三位分析師、辯論各 1 輪、全部角色用 Claude Sonnet 的設定下，一次 203 到 233 秒，15 到 16 次 LLM 呼叫。分析師越多、辯論輪數越多，時間和 token 都會增加。',
-      },
-      {
-        q: '為什麼同一檔股票跑兩次結果不一樣？',
-        a: '我的兩次實測差在基本面資料：基準日在過去的那次財報全被擋，只能靠偏空的技術面，所以給減碼；拿到財報的那次翻成加碼。LLM 輸出本來也有隨機性，資料相同時論點和評等仍可能不同。',
+        q: '為什麼我裝到的 TradingAgents 沒有多空辯論？',
+        a: '2026 年 11 月發布的 1.0.0 改寫成 TypeScript 的研究助理。要用文章裡的流程，clone 時加 -b v0.7.1 指定舊版。',
       },
     ],
     featured: false,
