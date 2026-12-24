@@ -8608,6 +8608,40 @@ const posts = [
     ],
     featured: false,
   },
+  {
+    slug: 'voicestudio-no-gpu-dubbing-taigi-test',
+    title: 'VoiceStudio 沒有顯卡能用嗎？只用 CPU 實測安裝、影片配音、長文和台語',
+    metaDescription:
+      'VoiceStudio v0.6.2 不用顯卡實測：約 19 分鐘裝好、占 6.5 GB，GGUF 版算 1 秒語音要 1.4 秒。複製聲音可用，影片配音要逐句校對，台語要輸入台羅。附安裝指引、授權提醒與試聽檔。',
+    excerpt:
+      'VoiceStudio 是能在自己電腦上複製聲音、幫影片配音的開源軟體，我關掉顯卡，只用 CPU 測了 v0.6.2。單句中文和複製聲音可以用；影片配音會有數字被聽錯，台語要改餵台羅，預設模型也不能商用。',
+    category: 'AI 工具',
+    tags: ['VoiceStudio', 'OmniVoice', 'AI 配音', '文字轉語音', '聲音複製', '台語', 'GGUF', '開源工具'],
+    publishDate: '2026-12-24',
+    faqItems: [
+      {
+        q: 'VoiceStudio 沒有獨立顯卡能用嗎？',
+        a: '能用，但比較慢。在 i9-13900KF 上只用 CPU，預設引擎算 1 秒中文語音要 2.3 秒，GGUF Q4 版 8 步要 1.4 秒，兩者的機器回聽錯字率都是 2.3%。',
+      },
+      {
+        q: 'VoiceStudio 安裝要多久、占多少空間？',
+        a: 'v0.6.2 的 CPU 版加「快速」模型套件，這次從下載到裝好約 19 分鐘、占約 6.5 GB。Windows 官方文件建議留約 10 GB。',
+      },
+      {
+        q: 'VoiceStudio 可以念台語嗎？',
+        a: '可以試，要輸入台羅拼音。三句測試裡，直接輸入台語漢字的版本意思全部跑掉，輸入台羅的版本大意都在，細節仍有錯。',
+      },
+      {
+        q: 'VoiceStudio 可以商用嗎？',
+        a: '預設模型不行。程式授權是 AGPL-3.0，但預設的 OmniVoice 模型權重是 CC-BY-NC，只限非商業用途；接案前要換成允許商用的模型。',
+      },
+      {
+        q: '設計聲音的描述為什麼有些條件沒套用？',
+        a: '那一格是拿固定詞表比對。實測「低音調、四川話」用繁體輸入會漏掉，改成簡體就全部套用；沒有台灣口音，語氣只有耳語。',
+      },
+    ],
+    featured: false,
+  },
 ]
 
 const wordCountOf = (s) => s.replace(/\s/g, '').length
