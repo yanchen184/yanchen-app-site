@@ -7130,26 +7130,30 @@ const posts = [
   },
   {
     slug: 'one-scene-ten-animation-styles-comfyui-wan22',
-    title: '一個場景換十種動畫風格怎麼做？拆解留言比讚多的 IG Reel，用 ComfyUI Wan2.2 本機重做 4 種風格',
+    title: '一個場景換 10 種動畫風格，主角怎麼不亂跑？我們比較 3 種做法，控制只開前 3 步最好',
     metaDescription:
-      '拆解 yleintech 的「10 Claude Animation styles」Reel：先鎖構圖生靜態圖、再轉動畫。在 RTX 4070 用 ComfyUI Wan2.2 5B 生圖、i2v 14B 轉 3 秒動畫，重做 Glow Sketch、Lego、Pixel Art、Explainer 3D，附 prompt、耗時與鎖不住構圖的原因。',
+      '用 RTX 4070 與 Wan2.2 實測同一台車換 10 種動畫風格：同一組提示詞比較不控制、全程邊緣控制、只控制前 3 步，量位置重疊率並盲測三輪材質成功率，附 ComfyUI 做法與提示詞。',
     excerpt:
-      'IG 帳號 yleintech 的 Reel 把同一台紅色敞篷車換成霓虹線稿、樂高、像素等 10 種畫風，靠「留言 Style 拿 prompt」拿到 6,317 則留言、比讚還多。我在 RTX 4070 用 Wan2.2 重做 4 種風格全部出片——只換 prompt 鎖不住構圖，要做到原片效果得補圖片編輯模型。',
+      '我們讓同一台紅色敞篷車換 10 種動畫風格，比較三種鎖構圖的做法。不控制時 10 支都做成材質，車的位置卻只重疊 0.57；全程用邊緣線控制，平均只剩 3.7 支做成。控制只開前 3 步再放手，9 支做成、位置重疊 0.89，附完整參數和提示詞。',
     category: 'AI 工具',
-    tags: ['Wan2.2', 'ComfyUI', 'AI 影片', 'AI 動畫', 'image-to-video', 'Instagram Reels', 'RTX 4070', '畫風轉換'],
+    tags: ['Wan2.2', 'ComfyUI', 'AI 影片', 'AI 動畫', 'Fun Control', '構圖控制', 'RTX 4070', '畫風轉換'],
     publishDate: '2026-11-25',
     faqItems: [
       {
-        q: '「一張底圖換十種風格」最少需要哪些模型？',
-        a: '最少一個能生圖的模型加一個 image-to-video 模型。我用 Wan2.2 TI2V 5B 只生 1 格當文生圖、Wan2.2 I2V 14B 轉動畫，不用另外下載圖片模型。要讓構圖完全一樣，再加一個圖片編輯模型或 ControlNet。',
+        q: '固定種子可以鎖住構圖嗎？',
+        a: '不行。種子只固定一開始的雜訊，提示詞一換，前幾步的構圖就跟著變。我們用同一個種子實測，車的位置只重疊 0.57。',
       },
       {
-        q: '固定 seed 能不能讓每種風格構圖一樣？',
-        a: '不能。seed 固定只保證同一段 prompt 重跑會得到同一張圖；prompt 換了風格描述，構圖就會變。我實測 4 種風格的車位置和大小都不同。',
+        q: '為什麼控制只開前 3 步？',
+        a: '前幾步決定構圖，後面才補材質。控制開滿 20 步，積木和黏土會變成普通的車；開 6 步，車身仍是烤漆；開 3 步，位置和材質都對。',
       },
       {
-        q: 'RTX 4070 12GB 跑得動嗎？',
-        a: '跑得動。靜態圖用 5B fp16、動畫用 14B fp8 加 lightx2v 4 步 LoRA，480×832、49 格，4 種風格都沒有 OOM。',
+        q: '需要哪些模型？',
+        a: 'Wan2.2 TI2V 5B、Wan2.2 Fun Control 5B 和 Wan2.2 VAE，12GB 顯卡就能跑，一支 2 秒影片約 85 秒。控制模型建議先轉成 fp8 檔。',
+      },
+      {
+        q: '哪種風格最難？',
+        a: '霓虹線稿。不控制時一次就做到；用白天的底片控制構圖後，天空一直是亮的，做不出純黑背景。底片要先做成夜景。',
       },
     ],
     featured: false,
@@ -7462,30 +7466,30 @@ const posts = [
   },
   {
     slug: 'claude-15-animation-styles-ad-skill-starpop',
-    title: '15 種 Claude 動畫風格廣告怎麼做？拆解 agentchad 爆款 Reel，寫成 skill 並用 Wan2.2 實測 4 種',
+    title: 'Claude 一句話做 15 種動畫風格廣告？我們生 90 支實測：換個提示詞寫法，成功率從 49% 到 96%',
     metaDescription:
-      'IG 爆款「15 Claude Animation Styles」拆解：留言比讚多是留言換 skill，畫面出自 Starpop。我把腳本分鏡寫成 Claude skill 實測，再用 RTX 4070 跑 Wan2.2 5B 生成 Pixar、黏土、羊毛氈、紙片 4 種風格對照。',
+      '用 Claude skill 加本機 Wan2.2 生成 90 支影片，盲測 15 種動畫風格的成功率。只加風格前綴 45 支成功 22 支，把材質寫進人物、道具、場所後成功 43 支，skill 可下載。',
     excerpt:
-      'agentchad.io 在 2026-11-11 發的「15 Claude Animation Styles」把同一個書桌場景換成 15 種畫風，4,089 讚、5,123 留言，畫面其實出自 Starpop，Claude 負責腳本和提示詞。我把 Claude 那一半寫成 skill 實測可用，本機 Wan2.2 5B 只做得出 Pixar 這類常見風格——黏土、羊毛氈要先補圖像模型。',
+      '我們把 Claude 寫成廣告企劃 skill，用同一個場景生成 15 種動畫風格共 90 支影片，再做盲測。只在開頭加一句風格，45 支只有 22 支真的做成，黏土和積木都還是真人；把材質寫進人物、道具和場所，成功 43 支，新版 skill 和 15 組提示詞可以直接下載。',
     category: 'AI 工具',
-    tags: ['Claude', 'Claude Code skill', 'AI 廣告', '動畫風格', 'Starpop', 'ComfyUI', 'Wan2.2', 'Instagram Reels'],
+    tags: ['Claude', 'Claude Code skill', 'AI 廣告', '動畫風格', '提示詞', 'ComfyUI', 'Wan2.2', '盲測'],
     publishDate: '2026-11-25',
     faqItems: [
       {
-        q: '「15 Claude Animation Styles」的畫面是 Claude 生成的嗎？',
-        a: '不是。片頭寫 made with Starpop，畫面出自 Starpop 這個 AI 廣告平台。Claude 是語言模型，負責的是腳本、分鏡、字幕和每種風格的提示詞。',
+        q: 'Claude 可以直接生成動畫影片嗎？',
+        a: '不行。Claude 負責腳本、分鏡和提示詞，畫面要交給影片模型。我們用的是本機的 Wan2.2 5B。',
       },
       {
-        q: '為什麼這支 Reel 的留言比讚還多？',
-        a: '說明第一行要觀眾留言 ANIMATE 才送 skill，所以 5,123 則留言大多是索取 skill 的人，不代表討論熱烈。',
+        q: '為什麼寫了黏土風格，出來還是真人？',
+        a: '因為風格只占一句，其餘描述都像實拍照片，模型就把黏土做成桌上的小道具。把人物寫成黏土偶、道具和房間也寫成黏土，就會整個畫面一起變。',
       },
       {
-        q: '本機 Wan2.2 5B 做得出黏土、羊毛氈風格嗎？',
-        a: '我只靠文字提示詞實測時做不到：黏土那支幾乎是寫實真人，羊毛氈只多了一頂毛線帽。Pixar 和漫畫類風格效果較好。',
+        q: '哪些風格最穩？',
+        a: '日系動畫、像素、美式漫畫、黑色電影、手機實拍和骷髏，兩種寫法都是 3 支成功 3 支。低多邊形最難，改寫後也只有 3 支成功 1 支。',
       },
       {
-        q: '要怎麼讓手作材質風格更像原片？',
-        a: '先用圖像模型或圖片編輯模型把同一張底圖轉成每種風格的第一格，再把它交給 Wan2.2 i2v 做成動畫，材質在出圖那一步就定型。',
+        q: '生出來可以直接當廣告用嗎？',
+        a: '大多不行。90 支裡評審認為不用重生的只有 8 支，手指和杯子最常壞。每個鏡頭至少生 3 個種子再挑。',
       },
     ],
     featured: false,
