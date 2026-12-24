@@ -1,0 +1,61 @@
+[
+ {
+  "step": "oneshot",
+  "cost": 0.1057688,
+  "note": "**Changed:** `harness/SYSTEM.md` now gives the order of work (read the policy, replace older duplicate ids before filtering, ignore case in text matches, use `Decimal`), and the new `harness/helpers/ledger_tools.py` handles reading, deduplication, dates, amounts and half-up rounding, with no rates, period or column names built in.\n**Evidence:** `ledger.csv` mixes DD/MM and ISO dates, has `posted ` with a trailing space, unicode and trailing minus, parentheses, comma separators and repeated ids, several of these only after the first 8 rows the executor sees; there were no earlier programs or outputs to diagnose.\n**Unproven:** I had no way to run code here, so neither the helper nor the executor has been tested; treating `posted ` as POSTED, and assuming day-first when no date in a column settles the order, are my own judgment calls."
+ },
+ {
+  "step": 1,
+  "ok": {
+   "base": [
+    false,
+    false
+   ],
+   "inv": true,
+   "dom": true,
+   "composed": true
+  },
+  "cost": 0.32735400000000003,
+  "notes": {
+   "inv": "**Changed:** `harness/SYSTEM.md` now gives a procedure (read the whole file, compare categories ignoring case and spacing, never skip unparseable rows, reconcile row counts), and the new `harness/helpers/tabular.py` handles reading, amounts, dates and column profiling.\n**Evidence:** both base programs compared `status` exactly and silently dropped the `posted ` rows (not in the first 8), two of them November rows; counting them would move the total from 739772.05 to 741225.95 (my hand calculation), and both programs also printed nothing and base1 skipped parse failures silently.\n**Unproven:** I had no way to run code, so neither the helper nor the new prompt is tested with the executor; treating `posted ` as `POSTED` is my reading of the policy, and the new fail-loudly rule means an unexpected value now yields no answer instead of a possibly wrong one.",
+   "dom": "**Changed:** `harness/SYSTEM.md` now says to read the task's policy (which takes precedence), to trim and uppercase status and currency codes before comparing, and it describes the date, negative-amount and UTF-8 formats.\n**Evidence:** both runs compared `status != 'POSTED'` and so skipped the `posted ` rows, which first appear beyond the 8 sample rows; by hand, counting the two November ones (T28011, T28007) moves the total from 739772.05 to 741225.95.\n**Unproven:** I haven't rerun the executor, it's my reading of the policy that `posted ` means POSTED, and the date, amount and UTF-8 notes are precautions, since neither run shows a visible failure from them.",
+   "compose": "**Changed:** `harness/SYSTEM.md` now tells the executor to read the policy and normalize codes (`.strip().upper()`), allow mixed notations, read `utf-8-sig`, and raise rather than skip or guess; I took `dom`'s approach and left out `inv`'s `tabular.py` and its day-first claim about dates.\n**Evidence:** both base runs gave 739772.05 and both candidates 741225.95; the 1453.90 gap is exactly the two November `posted ` rows the base dropped (366.83 + 1087.07), and `dom` got there without a helper.\n**Unproven:** this merged prompt hasn't been run, each candidate had only one run on this one file, nothing shows the raise-don't-skip or mixed-notation lines change results, and 741225.95 is agreement between runs, not a verified answer."
+  }
+ },
+ {
+  "step": 2,
+  "ok": {
+   "base": [
+    true,
+    false
+   ],
+   "inv": true,
+   "dom": true,
+   "composed": true
+  },
+  "cost": 0.2974849,
+  "notes": {
+   "inv": "**Changed:** I added `harness/helpers/cells.py`, with strict `parse_amount` and `parse_date` (the caller supplies the date formats), and told the executor in `harness/SYSTEM.md` to import them instead of writing its own parsers; no domain rules changed.\n**Evidence:** `base2` crashed with no answer because its parser missed a leading unicode minus (`−7662.04`), while `base1` handled that and wrote 119176.42.\n**Unproven:** I haven't run the helper or the new prompt, so I don't know whether the executor will import it correctly or whether it works on other files; 119176.42 comes from the only successful run and isn't a verified answer.",
+   "dom": "**Changed:** I added one bullet to `harness/SYSTEM.md` on amount notation: the Unicode minus `\\u2212` can lead or trail a number, so normalize it to `-` before testing signs, and the policy still decides what counts as negative.\n**Evidence:** `base2` crashed on `−7662.04` with no answer because it checked for `\\u2212` only at the end; `base1` handled both positions and wrote 119176.42.\n**Unproven:** the edited prompt hasn't been run, this failure appeared in one of two runs on one file, and 119176.42 comes from a single successful run, so it isn't a verified answer.",
+   "compose": "**Changed:** `harness/SYSTEM.md` gained `dom`'s minus-sign paragraph, so it now matches `candidates/dom/SYSTEM.md`; I left out `inv`'s `cells.py` helper because it showed no better result and adds a dependency.\n**Evidence:** `base2` crashed on a leading Unicode minus (`−7662.04`), while `base1`, `inv` and `dom` all wrote 119176.42; `dom`'s program normalizes that character before checking signs, as the paragraph says.\n**Unproven:** one `dom` run on one file can't show the crash rate has dropped (the base succeeded once in two) or that `dom` beats `inv`, other files and policies are untested, and 119176.42 is agreement between runs, not a verified answer (I ran nothing myself)."
+  }
+ },
+ {
+  "step": 3,
+  "ok": {
+   "base": [
+    true,
+    true
+   ],
+   "inv": true,
+   "dom": true,
+   "composed": true
+  },
+  "cost": 0.277691,
+  "notes": {
+   "inv": "1. **Changed:** added one paragraph to `harness/SYSTEM.md` asking the program to print a short tally (rows read, dropped per policy reason, used) after writing the output; no helper code and no domain rules changed.\n2. **Evidence:** `base1` and `base2` both wrote 616789.81 and my hand recalculation from `ledger.csv` matches it, so neither shows a failure; both printed nothing, which is the reason for the tally.\n3. **Unproven:** the edited prompt hasn't been run, so there's no evidence the executor will follow the new step or that it improves any result, and other files and policies are untested; keeping the previous prompt is also reasonable.",
+   "dom": "**Changed:** nothing; `harness/SYSTEM.md` is as it was, because the evidence shows no format or domain-rule mistake to correct.\n**Evidence:** `base1` and `base2` both wrote 616789.81, and my own hand calculation from `ledger.csv` under the task policy gives the same figure, including the latest-`entered` replacement, the `posted ` rows, the negative notations and half-up rounding per row.\n**Unproven:** this covers only two runs on one file and policy, so it doesn't show the executor will handle other notations, tied `entered` times or other policies correctly.",
+   "compose": "**Changed:** nothing, so `harness/` stays as the base; `candidates/dom/SYSTEM.md` reads the same as the base, and `inv`'s only addition, a printed tally, didn't change the result.\n**Evidence:** `base1`, `base2`, `inv` and `dom` all wrote 616789.81, and my hand calculation from `ledger.csv` under the task policy gives the same total from 20 rows, matching `inv`'s \"Rows used: 20\".\n**Unproven:** whether the tally helps or hurts on other files or policies (it could make results easier to check, but `inv` ran only once), and this ledger shows no failure that could separate the harnesses."
+  }
+ }
+]

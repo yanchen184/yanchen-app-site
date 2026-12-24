@@ -5118,37 +5118,36 @@ const posts = [
   },
   {
     slug: 'harness2-google-self-improving-agent-harness',
-    title: 'Harness² 是什麼？Google 開源讓 AI agent 不換模型自己改 harness，我用 claude -p 實測 18 次',
-    metaDescription:
-      'Harness² 讓另一個 LLM 改 agent 的 prompt、script、skill，模型不動、不需標準答案。實測 Windows 跑官方 demo 要修兩處，再用 claude -p 做迷你版跑 3 題 18 次。',
-    excerpt:
-      'Harness² 是 Google Research 在 2026-10-09 發表的 Apache-2.0 框架，模型權重不動，讓另一個 LLM 比對執行軌跡後改寫 agent 的 prompt、script、skill，並把附證據的經驗存進 library。我用 claude -p 做了迷你版跑 3 題 18 次全對——分數沒有進步空間，變的是做法被固化成 script，值得搬它的 prompt 設計，不建議直接用官方 repo。',
+    title: '模型不換，只改提示能變多強？Harness² 迷你版實測 120 次：答對率 40% 到 100%',
+    metaDescription: '照 Google Harness² 做迷你版，凍結 Claude Haiku 4.5 只改 harness，120 次考試加 McNemar 檢定：10/25 變 25/25。但只改一次提示也是 25/25，成本少很多。',
+    excerpt: '我們照 Google 開源的 Harness² 做迷你版，凍結 Claude Haiku 4.5，只讓另一個模型改它的系統提示，再用 40 份新帳本考 120 次。答對率從 10/25 變成 25/25，p 值小於 0.001；但只改一次提示也拿到同樣的 25/25。',
     category: 'AI 工具',
     tags: ['Harness²', 'Harness Engineering', 'Google Research', 'AI Agent', 'Claude Code', 'claude -p', 'Agent Skills'],
     publishDate: '2026-11-01',
     faqItems: [
       {
-        q: 'Harness² 要 API key 才能試嗎？',
-        a: '官方 demo 不用。harness2-demo 用確定性編輯器加真的 Python 執行，不需要任何模型憑證；要跑 JobBench、LAB、WorkBuddy-Bench 才需要在 .env 填 Vertex AI 專案並登入 gcloud，會產生 API 費用。',
+        q: 'Harness² 是什麼？',
+        a: 'Google Research 開源的方法：模型凍結不動，讓另一個模型反覆改它外圍的系統提示、工具說明與腳本，靠比較多次執行的差異判斷改得好不好，不需要標準答案。',
       },
       {
-        q: 'Harness² 可以在 Windows 跑嗎？',
-        a: '官方只支援 Linux。我在 Windows 原生 Python 3.12 改兩處後跑通：在 venv 放一個 no-op 的 fcntl.py（schedule.py 用 fcntl.flock），以及把 tree.py 的 str(p.relative_to(d)) 改成 .as_posix()，否則編輯器寫的 scripts\\ 路徑被判無效、demo 以 StopIteration 結束。',
+        q: '只改 harness 真的會變強嗎？',
+        a: '在我們的帳本題會。Claude Haiku 4.5 從 10/25 變成 25/25，15 題變對、0 題變錯，McNemar 精確檢定 p 值約 0.00006。',
       },
       {
-        q: 'Harness² 能接 Claude 嗎？',
-        a: '官方 repo 不行，執行器只有 OpenCode 與 Codex、模型走 Vertex AI。我自己寫了約 350 行的迷你版，用 claude -p --model haiku 當執行器、claude -p --model sonnet 當編輯器，流程照官方 parallel k=1，可以跑。',
+        q: '需要跑完整的多輪流程嗎？',
+        a: '我們的結果看不出必要。請強模型改一次提示就拿到 25/25，成本 $0.11；三輪版的編輯費是 $0.90，分數相同。',
       },
       {
-        q: '論文說進步 11.5 分是平均嗎？',
-        a: '不是。原文是 up to：四種模型與 harness 組態中，單一 Harness² 步驟最大的提升，WorkBuddy-Bench 11.5 分、JobBench 4.5 分、LAB 11.8 個百分點，模型是 GLM-5 與 Gemini 3.5 Flash，屬作者自評。',
+        q: '規則改變後，改好的 harness 還能用嗎？',
+        a: '還有用但會退步。換月份、匯率和去重方向後，只改一次是 12/15，三輪版 11/15，原始版 5/15。',
       },
       {
-        q: '沒有標準答案，Harness² 怎麼知道改得好不好？',
-        a: '它比對同一題在不同 harness 下的執行軌跡與產出差異，由 composer 決定採用、修改或保留原 harness（KEEP_BASE）；寫進 library 的經驗必須附 evidence 與 confidence，觀察不到效果就寫 NO_ENTRY。',
+        q: '自己的專案要從哪裡開始？',
+        a: '先準備 20 個以上有標準答案的案例並量起點，再請強模型改一次提示、重考。分數不夠才需要迴圈。',
       },
     ],
     featured: false,
+    updateDate: '2026-12-24',
   },
   {
     slug: 'hookace-first-6-seconds-retention',
