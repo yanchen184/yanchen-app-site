@@ -113,15 +113,51 @@ export interface RenderedMarkdown {
   toc: TocItem[];
 }
 
+const TOC_HEADING = /^##\s+[^\p{L}\p{N}]*(?:(?:本文)?目錄|TOC)\s*$/u;
+const LIST_ITEM = /^\s*(?:[-*]|\d+\.)\s+(.+)$/;
+
+const headingKey = (text: string): string =>
+  text
+    .replace(/^##\s+(?:\d+\.\s*)?/, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .toLowerCase();
+
+/** 清單項目至少三分之一是頁內連結，或文字與某個 h2 相同，才視為手寫目錄。 */
+function isTocList(items: string[], headings: Set<string>): boolean {
+  const hits = items.filter(
+    (item) => /\]\(#/.test(item) || headings.has(headingKey(item)),
+  );
+  return items.length > 0 && hits.length * 3 >= items.length;
+}
+
 /**
- * 移除文章內手寫的「目錄」段落，頁面會以同一份 h2 資料生成導覽。
- * 「目錄」是頁面層級的保留章節名；正文中若存在就整段移除，避免雙重導覽。
+ * 移除文章內手寫的目錄（標題加清單），頁面會以 h2 資料生成導覽。
+ * 標題前可帶表情符號；清單後面的圖片與段落保留，不是目錄的同名章節也保留。
  */
 export function stripManualTableOfContents(content: string): string {
-  return content.replace(
-    /^##\s+(?:本文)?目錄[ \t]*\r?\n[\s\S]*?(?=^##\s|(?![\s\S]))/gm,
-    '',
+  const lines = content.split('\n');
+  const start = lines.findIndex((line) => TOC_HEADING.test(line));
+  if (start < 0) return content;
+
+  const isBlank = (line: string) => line.trim() === '';
+  let end = start + 1;
+  const items: string[] = [];
+  for (; end < lines.length; end++) {
+    const item = lines[end].match(LIST_ITEM);
+    if (item) items.push(item[1]);
+    else if (!isBlank(lines[end])) break;
+  }
+
+  const headings = new Set(
+    lines.filter((line) => /^##\s/.test(line)).map(headingKey),
   );
+  if (!isTocList(items, headings)) return content;
+
+  if (/^---+\s*$/.test(lines[end] ?? '')) {
+    end++;
+    while (end < lines.length && isBlank(lines[end])) end++;
+  }
+  return [...lines.slice(0, start), ...lines.slice(end)].join('\n');
 }
 
 /**
