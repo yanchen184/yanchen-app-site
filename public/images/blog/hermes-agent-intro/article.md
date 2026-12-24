@@ -116,7 +116,7 @@ if member:
 
 所以這次的結論只到這裡：Hermes 能順利裝好、接上本機模型、呼叫工具，而我們用的這個 2B 模型不足以完成這三件事。
 
-想自己試更大的模型，可以用同一組題目比較。[測試程式](/images/blog/hermes-agent-intro/lab/run_tasks.py)、[會議紀錄範例](/images/blog/hermes-agent-intro/lab/meeting-notes.txt)、[每題結果](/images/blog/hermes-agent-intro/lab/results.json)和[完整動作紀錄](/images/blog/hermes-agent-intro/lab/traces.json)都可以下載。
+想自己試更大的模型，可以用同一組題目比較。[測試程式](/images/blog/hermes-agent-intro/lab/run_tasks.py)、[會議紀錄範例](/images/blog/hermes-agent-intro/lab/meeting-notes.md)、[每題結果](/images/blog/hermes-agent-intro/lab/results.json)和[完整動作紀錄](/images/blog/hermes-agent-intro/lab/traces.json)都可以下載。
 
 ## 新手第一次怎麼用比較安全？
 

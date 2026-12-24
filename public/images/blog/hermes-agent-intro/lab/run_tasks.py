@@ -7,7 +7,7 @@ out=json.load(open('hbatch.json')) if os.path.exists('hbatch.json') else {}
 for a in sys.argv[1:]:
     m,t,k=a.split(',');id=f'{m}|{t}|{k}'
     d=os.getcwd()+'/hrun/'+id.replace('|','-').replace(':','_');shutil.rmtree(d,ignore_errors=True);os.makedirs(d+'/inbox');os.makedirs(d+'/notes')
-    shutil.copy('meeting-notes.txt',d+'/inbox/')
+    shutil.copy('meeting-notes.md',d+'/inbox/meeting-notes.txt')
     open(d+'/price.py','w',encoding='utf8').write('RATE = 0.9\n\n\ndef total(items, member):\n    s = sum(i["price"] * i["qty"] for i in items)\n    if member:\n        s * RATE\n    return round(s)\n')
     for n,v in(('mon',12800),('tue',9450),('wed',15300)): open(f'{d}/notes/{n}.txt','w',encoding='utf8').write(f'日報\n來客數 {v//200}\n銷售額 {v} 元\n')
     s=time.time()
