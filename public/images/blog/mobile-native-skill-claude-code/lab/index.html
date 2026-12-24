@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>手機網頁症狀自測</title>
+<meta name="robots" content="noindex">
+<script>
+  const fixed = new URLSearchParams(location.search).get('fix') === '1';
+  document.documentElement.classList.toggle('fix', fixed);
+  document.write(`<meta name="viewport" content="width=device-width, initial-scale=1${fixed ? ', viewport-fit=cover' : ''}">`);
+  if (fixed) document.write('<meta name="theme-color" content="#ffe14d">');
+</script>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top">
+  <h1>手機網頁症狀自測</h1>
+  <p>用手機打開，照每一格的說明操作，畫面會顯示這支手機量到的值。</p>
+  <nav class="modes" aria-label="切換版本"><a id="m0" href="?fix=0">修正前</a><a id="m1" href="?fix=1">修正後</a></nav>
+  <p><a href="/blog/mobile-native-skill-claude-code/">回到文章</a></p>
+</header>
+<main>
+  <section><h2>1. 點完之後，滑過效果黏住</h2><p>點一下按鈕，手指離開。</p><button id="hover" class="btn hover">點我</button><output id="o-hover">還沒量</output></section>
+  <section><h2>2. 點擊時閃一塊底色</h2><p>按住不放，看按鈕外圍。</p><a id="flash" class="btn plain" href="#" role="button">按住我</a><output id="o-flash"></output></section>
+  <section><h2>3. 畫面高度算錯</h2><p>不用操作。</p><output id="o-height"></output></section>
+  <section><h2>4. 點輸入框，整頁放大</h2><p>點一下輸入框。</p><input id="field" class="field" placeholder="搜尋文章" aria-label="搜尋文章"><output id="o-zoom">還沒量</output></section>
+  <section><h2>5. 點下去到觸發的延遲</h2><p>快速點三下。</p><button id="tap" class="btn">連點我</button><output id="o-tap">還沒量</output></section>
+  <section><h2>6. 往下拉變成重新整理</h2><p>捲到最上面，再往下拉。</p><output id="o-ptr"></output></section>
+  <section><h2>7. 瀏海與底部橫條的安全距離</h2><p>有瀏海的手機請轉成橫向。</p><output id="o-safe"></output></section>
+  <section><h2>8. 長按會選到按鈕文字</h2><p>按住按鈕一秒。</p><div id="press" class="btn press" role="button" tabindex="0">長按我試試看</div><output id="o-select">還沒量</output></section>
+  <section><h2>9. 輪播左右滑，卻變成捲動頁面</h2><p>在色塊上斜斜往左滑。</p><div id="car" class="car"><div id="track" class="track"><i>1</i><i>2</i><i>3</i><i>4</i></div></div><output id="o-car">還沒量</output></section>
+  <section><h2>10. 瀏覽器外框的顏色</h2><p>看網址列是不是跟頁首同一個黃色。</p><output id="o-theme"></output></section>
+</main>
+<div class="shell" aria-hidden="true"></div>
+<script src="lab.js"></script>
+</body>
+</html>
