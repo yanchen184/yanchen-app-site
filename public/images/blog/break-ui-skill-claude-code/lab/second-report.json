@@ -1,0 +1,378 @@
+[
+  {
+    "no": 1,
+    "severity": "Broken",
+    "file": "src/components/BlogFilters.tsx",
+    "line": 149,
+    "title": "一篩選或搜尋，最新文章就找不到",
+    "basis": "讀碼"
+  },
+  {
+    "no": 2,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 143,
+    "title": "```c++、```c# 會把後面的正文與標題吞進程式碼框",
+    "basis": "實測"
+  },
+  {
+    "no": 3,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 143,
+    "title": "清單或引用裡的程式碼區塊不會渲染",
+    "basis": "實測"
+  },
+  {
+    "no": 4,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 428,
+    "title": "巢狀清單的子項變成裸文字",
+    "basis": "實測"
+  },
+  {
+    "no": 5,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 439,
+    "title": "步驟之間夾程式碼或說明，編號全部變成 1",
+    "basis": "實測"
+  },
+  {
+    "no": 6,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 456,
+    "title": "內文沒加反引號的 `List<String>` 會少字",
+    "basis": "實測"
+  },
+  {
+    "no": 7,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 122,
+    "title": "「## 目錄結構」標題被當成手寫目錄刪掉",
+    "basis": "實測"
+  },
+  {
+    "no": 8,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 122,
+    "title": "手寫目錄只刪標題，清單項目留在頁面上",
+    "basis": "實測"
+  },
+  {
+    "no": 9,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 419,
+    "title": "網址含括號或帶 title 的連結會壞",
+    "basis": "實測"
+  },
+  {
+    "no": 10,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 402,
+    "title": "圖片帶 title 或 alt 含方括號時不顯示",
+    "basis": "實測"
+  },
+  {
+    "no": 11,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 427,
+    "title": "正文的 glob 路徑被當成粗體，星號消失",
+    "basis": "實測"
+  },
+  {
+    "no": 12,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 271,
+    "title": "表格行尾多一個空格就整張變成裸管線",
+    "basis": "實測"
+  },
+  {
+    "no": 13,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 348,
+    "title": "YouTube 網址格式不在名單內時，影片無聲消失",
+    "basis": "實測"
+  },
+  {
+    "no": 14,
+    "severity": "Broken",
+    "file": "src/lib/markdown.ts",
+    "line": 541,
+    "title": "圖表文字含 `$&`、`$'`、`$$` 時 SVG 被破壞",
+    "basis": "實測"
+  },
+  {
+    "no": 15,
+    "severity": "Broken",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 212,
+    "title": "標題有長英文識別字時，手機整頁橫向捲動",
+    "basis": "推論"
+  },
+  {
+    "no": 16,
+    "severity": "Broken",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 295,
+    "title": "桌機目錄過長時，下半部與作者卡看不到",
+    "basis": "推論"
+  },
+  {
+    "no": 17,
+    "severity": "Broken",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 279,
+    "title": "手機點目錄後，標題被頂部導覽列蓋住",
+    "basis": "推論"
+  },
+  {
+    "no": 18,
+    "severity": "Broken",
+    "file": "src/components/BlogFeaturedHero.astro",
+    "line": 94,
+    "title": "Hero 標題的長英文字會撐破版面",
+    "basis": "推論"
+  },
+  {
+    "no": 19,
+    "severity": "Broken",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 150,
+    "title": "標題、摘要或 FAQ 含 `</script>` 會截斷 JSON-LD",
+    "basis": "讀碼"
+  },
+  {
+    "no": 20,
+    "severity": "Ugly",
+    "file": "src/components/BlogFeaturedHero.astro",
+    "line": 96,
+    "title": "沒有任何圖片的最新文章，Hero 標題擠成很多行",
+    "basis": "推論"
+  },
+  {
+    "no": 21,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 434,
+    "title": "清單後面的段落沒有 `<p>`",
+    "basis": "實測"
+  },
+  {
+    "no": 22,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 455,
+    "title": "區塊之間沒空行時，段落結構錯亂",
+    "basis": "實測"
+  },
+  {
+    "no": 23,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 427,
+    "title": "常見 Markdown 語法直接印出符號",
+    "basis": "實測"
+  },
+  {
+    "no": 24,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 342,
+    "title": "行內程式碼示範 YouTube 語法時，印出整段 iframe 原始碼",
+    "basis": "實測"
+  },
+  {
+    "no": 25,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 194,
+    "title": "目錄文字顯示原始連結語法與 `&amp;`",
+    "basis": "實測"
+  },
+  {
+    "no": 26,
+    "severity": "Ugly",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 71,
+    "title": "平板寬度下，卡片分類標籤被壓到看不出內容",
+    "basis": "推論"
+  },
+  {
+    "no": 27,
+    "severity": "Ugly",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 89,
+    "title": "同列卡片高度不同時，摘要的「…」後面可能又露出文字",
+    "basis": "推論"
+  },
+  {
+    "no": 28,
+    "severity": "Ugly",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 27,
+    "title": "閱讀數接近或超過百萬時格式錯",
+    "basis": "實測"
+  },
+  {
+    "no": 29,
+    "severity": "Ugly",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 96,
+    "title": "卡片只顯示 3 個標籤，沒有提示還有更多",
+    "basis": "讀碼"
+  },
+  {
+    "no": 30,
+    "severity": "Ugly",
+    "file": "src/components/BlogFilters.tsx",
+    "line": 252,
+    "title": "選了標籤，面板不會關",
+    "basis": "讀碼"
+  },
+  {
+    "no": 31,
+    "severity": "Ugly",
+    "file": "src/components/BlogFilters.tsx",
+    "line": 281,
+    "title": "reset 的筆數會先閃總數",
+    "basis": "讀碼"
+  },
+  {
+    "no": 32,
+    "severity": "Ugly",
+    "file": "src/components/BlogFilters.tsx",
+    "line": 111,
+    "title": "從標籤連結進來，會先看到全部文章再淡出",
+    "basis": "讀碼"
+  },
+  {
+    "no": 33,
+    "severity": "Ugly",
+    "file": "src/components/BlogFilters.tsx",
+    "line": 219,
+    "title": "搜尋框可能同時出現兩個清除鈕",
+    "basis": "推論"
+  },
+  {
+    "no": 34,
+    "severity": "Ugly",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 516,
+    "title": "文末作者方塊被壓成直條",
+    "basis": "推論"
+  },
+  {
+    "no": 35,
+    "severity": "Ugly",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 308,
+    "title": "目錄與相關文章的長英文字凸出框外",
+    "basis": "推論"
+  },
+  {
+    "no": 36,
+    "severity": "Ugly",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 232,
+    "title": "剛好 4 個標籤時顯示「+1 tags」",
+    "basis": "讀碼"
+  },
+  {
+    "no": 37,
+    "severity": "Ugly",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 477,
+    "title": "手機轉橫向後，「左右滑動」提示還在",
+    "basis": "讀碼"
+  },
+  {
+    "no": 38,
+    "severity": "Ugly",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 370,
+    "title": "手機與平板的目錄不會標示目前段落",
+    "basis": "讀碼"
+  },
+  {
+    "no": 39,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 249,
+    "title": "程式碼檔名含雙引號時被截斷",
+    "basis": "實測"
+  },
+  {
+    "no": 40,
+    "severity": "Ugly",
+    "file": "src/lib/markdown.ts",
+    "line": 320,
+    "title": "表格各列欄數不同時不補齊",
+    "basis": "實測"
+  },
+  {
+    "no": 41,
+    "severity": "Fragile",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 71,
+    "title": "分類或標題空白時，留下空框",
+    "basis": "讀碼"
+  },
+  {
+    "no": 42,
+    "severity": "Fragile",
+    "file": "src/components/BlogCardListItem.astro",
+    "line": 54,
+    "title": "封面圖失效沒有替代畫面",
+    "basis": "讀碼"
+  },
+  {
+    "no": 43,
+    "severity": "Fragile",
+    "file": "src/components/BlogFeaturedHero.astro",
+    "line": 75,
+    "title": "views 為 0 時會印出「0」",
+    "basis": "讀碼"
+  },
+  {
+    "no": 44,
+    "severity": "Fragile",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 518,
+    "title": "客座作者會配上站長的頭像與簡介",
+    "basis": "讀碼"
+  },
+  {
+    "no": 45,
+    "severity": "Fragile",
+    "file": "src/pages/blog/[slug].astro",
+    "line": 94,
+    "title": "封面是外部網址時，JSON-LD 圖片網址錯誤",
+    "basis": "讀碼"
+  },
+  {
+    "no": 46,
+    "severity": "Fragile",
+    "file": "src/lib/markdown.ts",
+    "line": 516,
+    "title": "Kroki 沒回應時 build 會一直等",
+    "basis": "讀碼"
+  },
+  {
+    "no": 47,
+    "severity": "Fragile",
+    "file": "src/lib/firestore.ts",
+    "line": 94,
+    "title": "所有文字欄位都找不到長度上限",
+    "basis": "讀碼"
+  }
+]

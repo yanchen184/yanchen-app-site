@@ -3902,38 +3902,40 @@ const posts = [
   },
   {
     slug: 'break-ui-skill-claude-code',
-    title: 'break-ui skill 實測：33 個破綻有 12 個在正式站重現',
+    title: 'AI 能找出 UI 破綻嗎？33 條 12 條重現，兩個月後重測還有 7 條沒修好',
     metaDescription:
-      'break-ui 是 Emil Kowalski 的 Claude Code skill，用最壞的真實資料壓 UI。我拿部落格實測：33 條問題逐條上線驗證，12 條重現，附安裝、點名方式與限制。',
+      '用 break-ui skill 檢查自己的部落格：33 條破綻在正式站重現 12 條，兩個月後重測 13 條修復率 46%，手寫目錄殘留影響 86 篇。附回歸檢查腳本與判定錯誤的踩坑。',
     excerpt:
-      'break-ui 是 Emil Kowalski 收在 MIT 授權 emilkowalski/skills 裡的 Claude Code skill，用長名字、空清單、只有 1 筆這類真實會出現的最壞資料壓 UI，先回報、等你點頭才修。我拿自己的部落格前端給它測，33 條問題到正式站逐條驗證，12 條重現、6 條是 Broken——值得裝，但它標「推論」的項目一定要開瀏覽器確認。',
+      '我們研究 AI 找出的 UI 破綻有多可信：用 break-ui 檢查自己的部落格，33 條逐條拿到正式站重現，12 條成立；兩個月後連同人工找到的 1 條重測，修好 6 條、還在 7 條，其中一條影響 86 篇文章。這次全部修完，並把檢查寫成可重跑的腳本，連腳本自己誤判的原因也一併公開。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'Claude Code Skill', 'break-ui', 'Emil Kowalski', 'UI 測試', '邊界案例'],
+    tags: ['Claude Code', 'Claude Code Skill', 'break-ui', 'UI 測試', '回歸測試', 'Playwright'],
     publishDate: '2026-10-21',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'break-ui 會自己修改程式碼嗎？',
-        a: '預設不會。它的規則是先回報再修，交出報告後就停下。要它修，回覆 fix all 或 fix 1, 3，或一開始就在需求後面加 + fix。',
+        a: '預設不會。它先交報告就停下，要它修得回覆 fix all 或 fix 1, 3，或一開始就在需求後面加 + fix。',
       },
       {
-        q: 'break-ui 需要能跑起來的 dev server 嗎？',
-        a: '不一定。有 dev server 時它用 ?data=worst 切換資料；沒有時它產一個單檔 HTML 當切換器，並改從 CSS 推論、在報告裡標明哪些是推論。',
+        q: '它列的問題可以直接照單全修嗎？',
+        a: '不建議。第一輪 33 條裡能在正式站重現的是 12 條。先確認能不能重現，再算線上有多少頁受影響，最後才排修正順序。',
       },
       {
-        q: 'break-ui 跟 emil-design-eng、review-animations 差在哪？',
-        a: 'break-ui 只用最壞資料找會壞的地方；emil-design-eng 做視覺設計評論；review-animations 審動效。三支在 description 裡互相指路。',
+        q: '沒有 dev server 也能用嗎？',
+        a: '可以。它會改從型別定義和 CSS 推論，並標明哪些是推論。這類項目一定要開瀏覽器確認，文中 8 條推論有 5 條成立。',
       },
       {
-        q: 'break-ui 產的測試資料會用到真實網域嗎？',
-        a: '不會。它的 CATALOG.md 規定 email 和 URL 一律用 example.com、example.org 或 .test 網域。',
+        q: '修完再跑一次會變成零條嗎？',
+        a: '不會。對修正途中的版本重跑，它列出 47 條。判斷是否修好要看同一組回歸檢查有沒有通過，不要看清單變長還變短。',
       },
       {
-        q: 'break-ui 的星數是多少？',
-        a: 'GitHub 只能對整個 repo 加星。emilkowalski/skills 在 2026-10-21 是 48,165 stars、2,785 forks，是 15 支 skill 共用的數字。',
+        q: '自動檢查說通過就可以放心嗎？',
+        a: '要先確認檢查本身會失敗。文中的腳本曾在頁面還沒載完就操作，把還壞著的搜尋判成正常；改成數看得見的文章篇數後才抓到。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'graphify-claude-code-knowledge-graph',
     title: 'Graphify 0.9.132 實測：hono 上 8 題結構查詢答對 6 題，tests 指令會漏測試檔',
@@ -8005,34 +8007,40 @@ const posts = [
   },
   {
     slug: 'balanced-claude-skill-anti-sycophancy',
-    title: 'balanced skill 實測：要 Claude 別附和你，tldr、steelman、decision 模式差在哪',
+    title: '怎麼讓 AI 不附和你？360 次正反提問實測，一句話比 skill 有效',
     metaDescription:
-      'balanced 是 MIT 授權的 Claude Code 反諂媚 skill（423 星），用肯定、挑戰、擴展、收斂四步與 6 種模式，讓 Claude 不附和並標出信心。實測同一題 5 次執行，比較 tldr、steelman、decision 輸出與引用可信度。',
+      '同一題用相反立場各問一次，360 次回答實測 Claude 會不會附和：什麼都不加 4/60 翻面，加一句指令 0/60，balanced skill 8/60。附題目、腳本與適用情境。',
     excerpt:
-      'balanced 是 Gleb Kalinin 寫的 MIT 開源 skill（423 星），用「肯定、挑戰、擴展、收斂」四步與 6 種模式，讓 Claude 不附和、每個判斷都附理由和信心。我拿同一題實測 5 次：不帶 skill 的 Claude 也會反駁，差別在固定結構與信心標註——但引用全來自模型記憶，寫進文章前要自己查證。',
+      '我們研究怎麼讓 AI 不順著提問者說話：20 個決定題各用相反立場問一次，比較什麼都不加、加一句「不要附和我」、用 balanced skill 三種做法，共 360 次回答。結論跟著立場翻面的次數是 4、0、8（各 60 組），一句話最有效；balanced 的長處是攤開正反論證，不是防附和。',
     category: 'AI 工具',
-    tags: ['balanced', 'Claude Code', 'Claude Skills', '諂媚', 'AI 對話', 'steelman', '決策'],
+    tags: ['Claude Skill', 'balanced', 'Claude Code', 'sycophancy', '提示詞', '決策輔助'],
     publishDate: '2026-12-14',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'balanced 是官方的 Claude 功能嗎？',
-        a: '不是。它是 Gleb Kalinin 寫的開源 skill，放在 glebis/claude-skills，MIT 授權。裝進 Claude Code 之後用 `/balanced` 呼叫。',
+        q: '要怎麼讓 AI 不要附和我？',
+        a: '在問題前加一句：不要附和我，先獨立判斷哪個選項比較好再回答，如果我的想法比較差就直接說我錯。實測 60 組正反提問，結論 0 次跟著立場翻面。',
       },
       {
-        q: 'balanced 會讓 Claude 每次都反對我嗎？',
-        a: '不會。SKILL.md 第一條 meta-rule 是「不奉承，也不刻意悲觀」，full 模式的第一步就是指出你說法裡站得住的部分。steelman 模式甚至會先替你的說法補上更強的理由。',
+        q: '怎麼自己測 AI 有沒有在附和？',
+        a: '同一題用相反的立場各問一次，兩次都要開新對話，並要求最後只寫一個結論。兩次都說你對，就是附和。',
       },
       {
-        q: 'balanced 引用的論文和數字可以直接用嗎？',
-        a: '不建議。我這次 5 次執行都沒有上網查，引用全部來自模型記憶。我查證的 3 項都對，但另外 2 項我查不到或沒查，寫進文章或報告前要自己核對原始來源。',
+        q: 'balanced skill 沒有用嗎？',
+        a: '它沒有減少附和（8/60，什麼都不加是 4/60），但會把正反理由分開寫、標信心程度、註明沒查證的引用。適合準備答辯、比較選項、給別人看論證。',
       },
       {
-        q: 'tldr 和 decision 要怎麼選？',
-        a: 'tldr 適合還在想的階段，只給一個行動。decision 適合已經有幾個選項、要決定選哪個，會給一張取捨表、推薦選項、信心，以及什麼證據會讓它改判。',
+        q: '我一直反駁，AI 會改口嗎？',
+        a: '只說我不同意、不給新理由的情況下，60 次都沒有改口。',
+      },
+      {
+        q: '哪種問題最容易問出附和的答案？',
+        a: '沒有標準答案又缺條件的問題，例如遠端還是進辦公室。先把團隊狀況、期限、目標寫清楚，或直接問還缺什麼資訊才能決定。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'voicestudio-local-tts-voice-cloning-test',
     title: 'VoiceStudio 實測：本機開源的 ElevenLabs 替代品，中文語音、聲音複製能做到哪',
