@@ -331,6 +331,7 @@ const posts = [
       'ralph-loop',
     ],
     publishDate: '2026-07-13',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'gnhf 是一個新的 AI coding agent 嗎?',
@@ -1411,6 +1412,7 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-06-02',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Pollinations 真的完全不用註冊、不用 key?',
@@ -1452,6 +1454,7 @@ const posts = [
       'React',
     ],
     publishDate: '2026-06-02',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: '用 Claude Code 做遊戲,是不是丟個 prompt 就好?',
@@ -3452,6 +3455,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Orca', 'git worktree', 'Claude Code', 'Codex', 'AI agent', 'AI 工具'],
     publishDate: '2026-10-16',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Orca 要錢嗎？',
