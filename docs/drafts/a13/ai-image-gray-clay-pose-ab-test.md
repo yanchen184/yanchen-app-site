@@ -99,6 +99,7 @@
 建議標題（GPU 補測後）：AI 生圖姿勢跑掉怎麼辦？我們做 3 組 A／B：先轉灰模再生，量出姿勢準確度
 不補測也能發布，標題可直接用上面這個；要刪掉決策表最後一列的「待補測」。
 還缺的 GPU 實驗：
+   腳本與骨架參考檔在 public/images/blog/ai-image-gray-clay-pose-ab-test/lab/（run.py 生圖、dw.py 量測，models/ 放模型；sdcpu.py 目前鎖 CPU，要改 device）。
 1. SD1.5 或 SDXL × 3 個姿勢 × 5 種方式（只給文字、原圖 img2img、灰模 img2img、OpenPose ControlNet、IP-Adapter）× 10 個 seed，共 150 張，用 DWPose 算平均偏移與 PCK@5%。
 2. FLUX 或 Qwen-Image-Edit 的「直接生」對「灰模再生」，每組 10 個 seed，確認小差距是不是巧合。
 3. 「灰模＋顏色描述」補到每組 10 個 seed。

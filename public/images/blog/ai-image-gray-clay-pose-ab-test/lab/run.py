@@ -1,5 +1,3 @@
-import subprocess,sys
-subprocess.run([sys.executable,"ai.py"],cwd="../riso"); subprocess.run([sys.executable,"ip2p.py","1"],cwd="../color")
 """A13-2：三個姿勢 × 五種帶參考圖的方式 × 10 個 seed（SD1.5 + LCM-LoRA，CPU）"""
 import sys; sys.path.insert(0,'..')
 from sdcpu import *; from diffusers import StableDiffusionPipeline as T, StableDiffusionImg2ImgPipeline as I, StableDiffusionControlNetPipeline as C, ControlNetModel, LCMScheduler; from transformers import CLIPVisionModelWithProjection as V
