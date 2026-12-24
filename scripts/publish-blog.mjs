@@ -8787,15 +8787,20 @@ function firstCommitDate(slug) {
 // 封面圖提示詞：約定放在 public/images/blog/<slug>/cover-prompt.txt
 // （跟 cover.png 並列）。發圖時把生封面用的 prompt 順手寫進該檔，
 // 發文時一起寫進 Firestore coverPrompt 欄位，未來重生 / 補圖才有依據。
-// 沒有該檔（舊文 / 沒記）就回空字串，不報錯。
+// 該檔不進 git，換一個 worktree 就沒有；沒有檔或檔案是空的回 null，發布時保留 Firestore 既有值。
 function readCoverPrompt(slug) {
   const p = resolve(`public/images/blog/${slug}/cover-prompt.txt`)
-  if (!existsSync(p)) return ''
-  try {
-    return readFileSync(p, 'utf-8').trim()
-  } catch {
-    return ''
-  }
+  if (!existsSync(p)) return null
+  return readFileSync(p, 'utf-8').trim() || null
+}
+
+// 這幾個欄位沒設定時要從 Firestore 移除，所以固定列進 updateMask。
+const CLEARABLE_FIELDS = ['updateDate', 'noindex', 'canonicalSlug']
+
+// updateMask 列到的欄位才會被改；列了但 fields 沒給值 = 刪除，沒列到 = 保留原值。
+function updateMaskParams(fields) {
+  const paths = new Set([...Object.keys(fields), ...CLEARABLE_FIELDS])
+  return [...paths].map((path) => `updateMask.fieldPaths=${path}`).join('&')
 }
 
 function buildFields(post) {
@@ -8816,7 +8821,7 @@ function buildFields(post) {
       publishDate: {
         stringValue: post.publishDate || firstCommitDate(post.slug),
       },
-      coverPrompt: { stringValue: coverPrompt },
+      ...(coverPrompt ? { coverPrompt: { stringValue: coverPrompt } } : {}),
       category: { stringValue: post.category },
       tags: {
         arrayValue: {
@@ -8890,15 +8895,15 @@ if (onlySlugs.length && !targets.length) {
 }
 
 // docId = slug 做 upsert,避免雙胞胎 doc。
-// PATCH /documents/{COLLECTION}/{slug} 不帶 currentDocument 條件 = create-or-overwrite。
-// (注意:overwrite 是整個 doc 重寫,buildFields 必須產出完整欄位)
+// PATCH /documents/{COLLECTION}/{slug} 不帶 currentDocument 條件 = 不存在就建立、存在就更新。
+// 帶 updateMask,只動 buildFields 產出的欄位與 CLEARABLE_FIELDS。
 const accessToken = await getOwnerAccessToken()
 
 let anyFail = false
 for (const post of targets) {
   const { fields, wordCount, readingTime, score } = buildFields(post)
   const docPath = encodeURIComponent(post.slug)
-  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}/${docPath}?key=${API_KEY}`
+  const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${COLLECTION}/${docPath}?key=${API_KEY}&${updateMaskParams(fields)}`
   const res = await fetch(url, {
     method: 'PATCH',
     headers: {
