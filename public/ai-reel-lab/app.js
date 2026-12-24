@@ -26,7 +26,10 @@ function showCost() {
 
 function fill(style) {
   const slots = { who: $('who').value.trim(), props: $('props').value.trim(), place: $('place').value.trim() };
-  const put = (text) => text.replace(/\{(who|props|place)\}/g, (_, slot) => slots[slot]);
+  const put = (text) => text.replace(/\{(who|props|place)\}/g, (_, slot, at) => {
+    const needsArticle = slot === 'props' || at === 0 || /(of|like) $/.test(text.slice(0, at));
+    return needsArticle ? slots[slot] : slots[slot].replace(/^(a|an|the) /i, '');
+  });
   const sentence = (text) => `${text[0].toUpperCase()}${text.slice(1).replace(/[.\s]+$/, '')}.`;
   return [style.medium, put(style.who), put(style.props), put(style.place), $('action').value.trim() || 'Slow push-in camera', 'Vertical frame']
     .map(sentence).join(' ');
@@ -35,7 +38,7 @@ function fill(style) {
 function showPrompt() {
   const style = data.styles.find((s) => s.key === $('style').value);
   $('prompt').value = fill(style);
-  $('rate').textContent = `我們的實測：${style.runs} 支裡有 ${style.hits} 支真的做成${style.name}。`;
+  $('rate').textContent = `我們的實測：${style.runs} 支裡有 ${style.hits} 支真的做成「${style.name}」。`;
 }
 
 let current = null;
