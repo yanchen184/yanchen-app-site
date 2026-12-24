@@ -798,8 +798,33 @@
     },
     "skipped": "a 類「陳彥彤」→ / 不是站主姓名（尊上是陳彥辰），不為它改頁；b 類不在觀察期的頁（cloudflare-dns、seo-content-score、topics/mempalace 等）28 天各 ≤2 曝光；kubernetes-intro 觀察期今天到期、為 b 類曝光最多（9）的頁，但排名 58.9 不是 CTR 問題，候選 c.k8sSeries 顯示其 k8s 外連僅 1，故做 c 類系列互鏈。",
     "reviewDate": "2026-12-25",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-12",
+        "end": "2026-12-22",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-22，未滿 14 天"
+      },
+      "impressions": 0,
+      "clicks": 0,
+      "position": null,
+      "compareTo": {
+        "start": "2026-11-11",
+        "end": "2026-12-08",
+        "impressions": 9,
+        "clicks": 0,
+        "position": 58.9
+      },
+      "window28d": {
+        "start": "2026-11-25",
+        "end": "2026-12-22",
+        "impressions": 8,
+        "clicks": 0,
+        "position": 58.4,
+        "note": "8 次曝光都在改版前（11-25～12-05）"
+      }
+    },
+    "resultNote": "改後 11 天 0 曝光 0 點擊，沒有排名可比；改前 28 天 9 曝光 0 點擊、平均排名 58.9。改前最後一次曝光是 12-05，改版前就已連續 6 天沒有曝光。曝光只有個位數，樣本太小，不能判斷系列內鏈有沒有效，不下因果結論、不回退。"
   },
   {
     "date": "2026-12-12",
@@ -1624,6 +1649,531 @@
     "skipped": "claude-code-editable-pptx-skill：12-20 才併入 claude-pptx-skill，內容 14 天內改過，不選",
     "reviewDate": "2027-01-07",
     "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2026-12-25",
+    "type": "e_technical",
+    "summary": "文章內文的舊網址前綴 /ai-lecturer-bob/（含 yanchen184.github.io 舊站）改為站內路徑：22 頁、38 個 404 網址、83 處，其中圖片 9 張",
+    "baselineWindow": {
+      "start": "2026-11-25",
+      "end": "2026-12-22",
+      "source": "public/gsc-daily"
+    },
+    "pages": [
+      {
+        "page": "/blog/agent-browser-screenshot-annotate-visual/",
+        "field": "content（Firestore）",
+        "occurrences": 1,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/images/blog/agent-browser-screenshot-annotate-visual/github-repo.png",
+            "after": "/images/blog/agent-browser-screenshot-annotate-visual/github-repo.png"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/ai-frontend-purple-problem-explained/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/claude-frontend-design-plugin-guide/",
+            "after": "/blog/claude-frontend-design-plugin-guide/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 1,
+          "clicks": 0,
+          "position": 8.0
+        }
+      },
+      {
+        "page": "/blog/ai-lesson-01-part1/",
+        "field": "content（Firestore）",
+        "occurrences": 1,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/claude-pptx-skill/",
+            "after": "/blog/claude-pptx-skill/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/ai-lesson-01-part2/",
+        "field": "content（Firestore）",
+        "occurrences": 3,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/ai-lesson-01-part1/",
+            "after": "/blog/ai-lesson-01-part1/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/ralph-loop-skill/",
+            "after": "/blog/ralph-loop-skill/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/ai-search-faq-jsonld/",
+        "field": "content（Firestore）",
+        "occurrences": 4,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/live-search-injection/",
+            "after": "/blog/live-search-injection/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/seo-content-score/",
+            "after": "/blog/seo-content-score/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/blog-create-skill-overview/",
+            "after": "/blog/blog-create-skill-overview/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/blog-create-skill-overview/",
+        "field": "content（Firestore）",
+        "occurrences": 12,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/seo-content-score/",
+            "after": "/blog/seo-content-score/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/ai-search-faq-jsonld/",
+            "after": "/blog/ai-search-faq-jsonld/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/live-search-injection/",
+            "after": "/blog/live-search-injection/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/brand-voice-profile/",
+            "after": "/blog/brand-voice-profile/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/brand-voice-profile/",
+        "field": "content（Firestore）",
+        "occurrences": 4,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/blog-create-skill-overview/",
+            "after": "/blog/blog-create-skill-overview/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/live-search-injection/",
+            "after": "/blog/live-search-injection/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/chatgpt-image-2/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/claude-pptx-skill/",
+            "after": "/blog/claude-pptx-skill/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/ai-lesson-01-part1/",
+            "after": "/blog/ai-lesson-01-part1/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/claude-code-lesson-2/",
+        "field": "content（Firestore）",
+        "occurrences": 7,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-1/",
+            "after": "/blog/claude-code-lesson-1/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-3/",
+            "after": "/blog/claude-code-lesson-3/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-pro-class-hub/",
+            "after": "/blog/claude-code-pro-class-hub/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/mempalace-3-3-5-claude-p-proxy/",
+            "after": "/blog/mempalace-3-3-5-claude-p-proxy/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/claude-code-pro-class-hub/",
+        "field": "content（Firestore）",
+        "occurrences": 13,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-1/",
+            "after": "/blog/claude-code-lesson-1/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-2/",
+            "after": "/blog/claude-code-lesson-2/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-3/",
+            "after": "/blog/claude-code-lesson-3/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-4/",
+            "after": "/blog/claude-code-lesson-4/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/mempalace-3-3-5-claude-p-proxy/",
+            "after": "/blog/mempalace-3-3-5-claude-p-proxy/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/ralph-loop-real-world/",
+            "after": "/blog/ralph-loop-real-world/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-intro/",
+            "after": "/blog/hermes-agent-intro/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-two-lessons-astro-and-tasklist/",
+            "after": "/blog/claude-code-two-lessons-astro-and-tasklist/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-remote-control/",
+            "after": "/blog/claude-code-remote-control/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/claude-code-two-lessons-astro-and-tasklist/",
+        "field": "content（Firestore）",
+        "occurrences": 3,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/",
+            "after": "/blog/rtx-4070-wan22-i2v-loop/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-code-lesson-2/",
+            "after": "/blog/claude-code-lesson-2/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-intro/",
+            "after": "/blog/hermes-agent-intro/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/claude-pptx-skill/",
+        "field": "content（Firestore）",
+        "occurrences": 4,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/images/blog/claude-pptx-skill/slide-01.jpg",
+            "after": "/images/blog/claude-pptx-skill/slide-01.jpg"
+          },
+          {
+            "before": "/ai-lecturer-bob/images/blog/claude-pptx-skill/github-og.png",
+            "after": "/images/blog/claude-pptx-skill/github-og.png"
+          },
+          {
+            "before": "/ai-lecturer-bob/images/blog/claude-pptx-skill/slide-05.jpg",
+            "after": "/images/blog/claude-pptx-skill/slide-05.jpg"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/claude-figma-mcp-diagram-v2/",
+            "after": "/blog/claude-figma-mcp-diagram-v2/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/firebase-free-web-app-domain/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/images/blog/firebase-free-web-app-domain/cover.png",
+            "after": "/images/blog/firebase-free-web-app-domain/cover.png"
+          },
+          {
+            "before": "/ai-lecturer-bob/images/blog/firebase-free-web-app-domain/github-repo.png",
+            "after": "/images/blog/firebase-free-web-app-domain/github-repo.png"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/hermes-agent-medical-cdss/",
+        "field": "content（Firestore）",
+        "occurrences": 9,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-intro/",
+            "after": "/blog/hermes-agent-intro/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-quickstart/",
+            "after": "/blog/hermes-agent-quickstart/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-academic/",
+            "after": "/blog/hermes-agent-academic/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-sandbox/",
+            "after": "/blog/hermes-agent-sandbox/"
+          },
+          {
+            "before": "/ai-lecturer-bob/blog/hermes-agent-mac-install/",
+            "after": "/blog/hermes-agent-mac-install/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/kroki-self-host-diagram-pipeline/",
+        "field": "content（Firestore）",
+        "occurrences": 1,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/blog/blog-create-skill-overview/",
+            "after": "/blog/blog-create-skill-overview/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/live-search-injection/",
+        "field": "content（Firestore）",
+        "occurrences": 4,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/brand-voice-profile/",
+            "after": "/blog/brand-voice-profile/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/ai-search-faq-jsonld/",
+            "after": "/blog/ai-search-faq-jsonld/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/blog-create-skill-overview/",
+            "after": "/blog/blog-create-skill-overview/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/llm-token-counting-methods/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/images/blog/llm-token-counting-methods/tiktoken-repo.png",
+            "after": "/images/blog/llm-token-counting-methods/tiktoken-repo.png"
+          },
+          {
+            "before": "/ai-lecturer-bob/images/blog/llm-token-counting-methods/litellm-repo.png",
+            "after": "/images/blog/llm-token-counting-methods/litellm-repo.png"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/ohwx-companion/",
+        "field": "content（Firestore）",
+        "occurrences": 1,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/",
+            "after": "/blog/rtx-4070-wan22-i2v-loop/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 3,
+          "clicks": 0,
+          "position": 5.0
+        }
+      },
+      {
+        "page": "/blog/pyjianyingdraft-python-jianying-automation/",
+        "field": "content（Firestore）",
+        "occurrences": 1,
+        "changes": [
+          {
+            "before": "/ai-lecturer-bob/images/blog/pyjianyingdraft-python-jianying-automation/github-repo.png",
+            "after": "/images/blog/pyjianyingdraft-python-jianying-automation/github-repo.png"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 6,
+          "clicks": 0,
+          "position": 4.5
+        },
+        "note": "12-14 那筆觀察期到 12-28；本次只改 1 個壞掉的圖片網址，標題、描述、內文文字未動"
+      },
+      {
+        "page": "/blog/seo-content-score/",
+        "field": "content（Firestore）",
+        "occurrences": 3,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/ai-search-faq-jsonld/",
+            "after": "/blog/ai-search-faq-jsonld/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/blog-create-skill-overview/",
+            "after": "/blog/blog-create-skill-overview/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 2,
+          "clicks": 0,
+          "position": 10.0
+        }
+      },
+      {
+        "page": "/blog/yc-plugin-pitfalls/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/claude-code-lesson-2-tame/",
+            "after": "/blog/claude-code-lesson-2/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/yc-plugin-youtube-upload/",
+            "after": "/blog/yc-plugin-youtube-upload/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/yc-plugin-youtube-upload/",
+        "field": "content（Firestore）",
+        "occurrences": 2,
+        "changes": [
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/yc-plugin-pitfalls/",
+            "after": "/blog/yc-plugin-pitfalls/"
+          },
+          {
+            "before": "https://yanchen184.github.io/ai-lecturer-bob/blog/claude-code-lesson-2-tame/",
+            "after": "/blog/claude-code-lesson-2/"
+          }
+        ],
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      }
+    ],
+    "otherChanges": [
+      {
+        "file": "src/lib/topics.ts",
+        "before": "兩個主題的 articleSlugs 含 claude-pptx-skill",
+        "after": "移除；該文 canonical 指向 claude-code-editable-pptx-skill 並 noindex（頁面本身仍回 200，不是 HTTP 轉址）"
+      },
+      {
+        "file": "public/images/blog/{claude-code-lesson-2,claude-code-pro-class-hub,claude-code-two-lessons-astro-and-tasklist,hermes-agent-medical-cdss}/article.md",
+        "before": "草稿含舊前綴",
+        "after": "同步替換，避免日後重新發布時把舊網址寫回"
+      }
+    ],
+    "targetDecisions": [
+      "/blog/claude-code-lesson-2-tame/ 已於 2026-05-20（commit a64ea2b）由 /blog/claude-code-lesson-2/ 取代，改指新 slug",
+      "ohwx-companion 的舊站首頁連結，連結文字是「RTX 4070 Wan 2.2 I2V 訓練 loop」，改指 /blog/rtx-4070-wan22-i2v-loop/"
+    ],
+    "publishMethod": "Firestore REST 逐篇 PATCH，updateMask 只含 content，帶 updateTime precondition，寫後讀回比對；標題、描述、日期與其他欄位未動",
+    "reviewDate": "2027-01-08",
     "result": null,
     "resultNote": null
   }

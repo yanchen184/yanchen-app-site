@@ -41,7 +41,7 @@
 
 ## 第一堂:Claude Code 入門——訂了 Pro 之後怎麼開始
 
-**[完整文章:Claude Code 入門第一堂](/ai-lecturer-bob/blog/claude-code-lesson-1/)**
+**[完整文章:Claude Code 入門第一堂](/blog/claude-code-lesson-1/)**
 
 **這堂教什麼**:
 - 4 個 demo 看完第一次震撼——讀 CSV 撈 VIP、改投影片字級、查公司資料、做個人網站
@@ -54,7 +54,7 @@
 
 ## 第二堂:CLAUDE.md 怎麼寫——馴服系統提示
 
-**[完整文章:CLAUDE.md 怎麼寫?Claude Code 第二堂](/ai-lecturer-bob/blog/claude-code-lesson-2/)**
+**[完整文章:CLAUDE.md 怎麼寫?Claude Code 第二堂](/blog/claude-code-lesson-2/)**
 
 **這堂教什麼**:
 - CLAUDE.md 兩層架構(全域 `~/.claude/CLAUDE.md` + 專案層 `./CLAUDE.md`)
@@ -68,7 +68,7 @@
 
 ## 第三堂:Skill / Subagent / Slash Command 差在哪——自動化實戰
 
-**[完整文章:Claude Code Skill / Subagent / Slash Command 差在哪?](/ai-lecturer-bob/blog/claude-code-lesson-3/)**
+**[完整文章:Claude Code Skill / Subagent / Slash Command 差在哪?](/blog/claude-code-lesson-3/)**
 
 **這堂教什麼**:
 - Skill / Subagent / Slash Command 三個容易混的東西怎麼選
@@ -82,7 +82,7 @@
 
 ## 第四堂:obra superpowers + MCP + GitHub + Headless——接生態系
 
-**[完整文章:obra superpowers 怎麼裝?Claude Code 第四堂](/ai-lecturer-bob/blog/claude-code-lesson-4/)**
+**[完整文章:obra superpowers 怎麼裝?Claude Code 第四堂](/blog/claude-code-lesson-4/)**
 
 **這堂教什麼**:
 - obra superpowers plugin 怎麼裝(現場卡關 3 次完整紀錄)
@@ -121,9 +121,9 @@ A:錄影在學員社群內部,逐字稿整理成這四篇文章公開。**所有
 這四堂初階班的定位是「把 Pro 訂閱用回本」,接下來自學路徑:
 
 1. **進階:寫自己的 plugin / skill**——參考 Jesse Vincent 的 [obra/superpowers](https://github.com/obra/superpowers) 結構,自己寫一個你公司內部用的 skill
-2. **進階:接公司內網 LLM**——走 Anthropic-compatible API wrapper 自架,參考 [MemPalace + claude -p HTTP proxy](/ai-lecturer-bob/blog/mempalace-3-3-5-claude-p-proxy/)
-3. **進階:多 agent orchestration**——一個主 agent 派工給多個 subagent,參考 [Ralph Loop 實戰](/ai-lecturer-bob/blog/ralph-loop-real-world/)
-4. **進階:跨工具並用**——Cursor / Cline / Hermes Agent 各有強項,參考 [Hermes Agent 入門](/ai-lecturer-bob/blog/hermes-agent-intro/)
+2. **進階:接公司內網 LLM**——走 Anthropic-compatible API wrapper 自架,參考 [MemPalace + claude -p HTTP proxy](/blog/mempalace-3-3-5-claude-p-proxy/)
+3. **進階:多 agent orchestration**——一個主 agent 派工給多個 subagent,參考 [Ralph Loop 實戰](/blog/ralph-loop-real-world/)
+4. **進階:跨工具並用**——Cursor / Cline / Hermes Agent 各有強項,參考 [Hermes Agent 入門](/blog/hermes-agent-intro/)
 
 我自己接下來會開「**中階班**」(自己寫 plugin / 公司導入)、「**進階班**」(多 agent orchestration、production 部署),如果你看完四堂想繼續學,留 email 給我(bobchen184@gmail.com)下期開新班會通知。
 
@@ -134,12 +134,12 @@ A:錄影在學員社群內部,逐字稿整理成這四篇文章公開。**所有
 - [obra/superpowers](https://github.com/obra/superpowers) — Jesse Vincent 的 plugin 集大成
 - [Twinkle Hub MCP](https://hub.twinkleai.tw/en) — 台灣政府開放資料 MCP
 - 同站延伸:
-  - [Claude Code 入門第一堂:訂閱開始怎麼用](/ai-lecturer-bob/blog/claude-code-lesson-1/) — 看見篇
-  - [CLAUDE.md 怎麼寫?Claude Code 第二堂](/ai-lecturer-bob/blog/claude-code-lesson-2/) — 馴服篇
-  - [Claude Code Skill / Subagent / Slash Command 差在哪?](/ai-lecturer-bob/blog/claude-code-lesson-3/) — 自動化篇
-  - [obra superpowers 怎麼裝?Claude Code 第四堂](/ai-lecturer-bob/blog/claude-code-lesson-4/) — 接生態篇
-  - [Claude Code 兩堂課的 Astro 跟 TaskList 整理](/ai-lecturer-bob/blog/claude-code-two-lessons-astro-and-tasklist/) — 我自己寫部落格站的踩坑
-  - [Claude Code Remote Control](/ai-lecturer-bob/blog/claude-code-remote-control/) — 手機觸發桌機的進階玩法
+  - [Claude Code 入門第一堂:訂閱開始怎麼用](/blog/claude-code-lesson-1/) — 看見篇
+  - [CLAUDE.md 怎麼寫?Claude Code 第二堂](/blog/claude-code-lesson-2/) — 馴服篇
+  - [Claude Code Skill / Subagent / Slash Command 差在哪?](/blog/claude-code-lesson-3/) — 自動化篇
+  - [obra superpowers 怎麼裝?Claude Code 第四堂](/blog/claude-code-lesson-4/) — 接生態篇
+  - [Claude Code 兩堂課的 Astro 跟 TaskList 整理](/blog/claude-code-two-lessons-astro-and-tasklist/) — 我自己寫部落格站的踩坑
+  - [Claude Code Remote Control](/blog/claude-code-remote-control/) — 手機觸發桌機的進階玩法
 
 ---
 

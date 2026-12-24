@@ -35,7 +35,7 @@
 
 ## 我選 Hermes Agent 的理由
 
-[Hermes Agent](/ai-lecturer-bob/blog/hermes-agent-intro/) 是 NousResearch 開源的 agent runtime。我看上它的不是「跑 LLM」,是它預設了四件事:
+[Hermes Agent](/blog/hermes-agent-intro/) 是 NousResearch 開源的 agent runtime。我看上它的不是「跑 LLM」,是它預設了四件事:
 
 | 機制 | 解決什麼問題 |
 |---|:---|
@@ -48,7 +48,7 @@
 
 這就是我說的「round-trip 證據鏈」。
 
-> 第一次裝 Hermes 還沒上手? [Hermes Agent 5 分鐘安裝教學](/ai-lecturer-bob/blog/hermes-agent-quickstart/) 從 0 到第一句 `hermes -z` 跑起來。
+> 第一次裝 Hermes 還沒上手? [Hermes Agent 5 分鐘安裝教學](/blog/hermes-agent-quickstart/) 從 0 到第一句 `hermes -z` 跑起來。
 
 ## 完整架構:8-step pipeline
 
@@ -277,7 +277,7 @@ hermes -z 預設沒 timeout,跑 RAG + 多輪推理會卡到 300 秒以上。後�
 
 簡單講:**Hermes 把「醫療 AI 需要的紀律」內建進框架預設**,其他框架你要自己拼。
 
-> 想看 Hermes 在其他場景的應用? [OpenRouter 排行榜 Hermes Agent 為什麼第 2](/ai-lecturer-bob/blog/hermes-agent-academic/) 拆它的結構性優勢。
+> 想看 Hermes 在其他場景的應用? [OpenRouter 排行榜 Hermes Agent 為什麼第 2](/blog/hermes-agent-academic/) 拆它的結構性優勢。
 
 ## ❓ 常見問題
 
@@ -295,7 +295,7 @@ hermes -z 預設沒 timeout,跑 RAG + 多輪推理會卡到 300 秒以上。後�
 
 ### Hermes 跟 Claude Code 在這場景上的差別?
 
-Claude Code 偏開發者 CLI(寫 code、改 repo),[Hermes Agent](/ai-lecturer-bob/blog/hermes-agent-intro/) 偏 production 級 agent runtime(可嵌服務、subprocess 調度、JSONL trace)。我這套醫療系統用 Hermes 是因為需要把它包在 FastAPI 後面當 production 服務跑,Claude Code 不是設計來做這件事的。
+Claude Code 偏開發者 CLI(寫 code、改 repo),[Hermes Agent](/blog/hermes-agent-intro/) 偏 production 級 agent runtime(可嵌服務、subprocess 調度、JSONL trace)。我這套醫療系統用 Hermes 是因為需要把它包在 FastAPI 後面當 production 服務跑,Claude Code 不是設計來做這件事的。
 
 ### 這套架構好複製嗎?
 
@@ -307,11 +307,11 @@ skill 庫 + sandbox formula + RAG MCP 三件套要 40 小時左右半手工,但*
 
 ## 🔗 延伸資源
 
-- [Hermes Agent 完全新手指南](/ai-lecturer-bob/blog/hermes-agent-intro/) — 系列 pillar,從 0 認識 Hermes
-- [Hermes Agent 5 分鐘安裝教學](/ai-lecturer-bob/blog/hermes-agent-quickstart/) — 跨平台安裝完整步驟
-- [AI Agent 沙盒怎麼選?7 種隔離方案比較](/ai-lecturer-bob/blog/hermes-agent-sandbox/) — execute_code 沙盒實測
-- [OpenAI API proxy 補洞:Mac + FastAPI + launchd 接內網 LLM](/ai-lecturer-bob/blog/hermes-agent-mac-install/) — 醫院內網 LLM 接法
-- [OpenRouter 排行榜 Hermes Agent 為什麼第 2](/ai-lecturer-bob/blog/hermes-agent-academic/) — 結構性原因拆解
+- [Hermes Agent 完全新手指南](/blog/hermes-agent-intro/) — 系列 pillar,從 0 認識 Hermes
+- [Hermes Agent 5 分鐘安裝教學](/blog/hermes-agent-quickstart/) — 跨平台安裝完整步驟
+- [AI Agent 沙盒怎麼選?7 種隔離方案比較](/blog/hermes-agent-sandbox/) — execute_code 沙盒實測
+- [OpenAI API proxy 補洞:Mac + FastAPI + launchd 接內網 LLM](/blog/hermes-agent-mac-install/) — 醫院內網 LLM 接法
+- [OpenRouter 排行榜 Hermes Agent 為什麼第 2](/blog/hermes-agent-academic/) — 結構性原因拆解
 - [Hermes Agent GitHub](https://github.com/NousResearch/hermes-agent) — 官方 repo
 - [Model Context Protocol(MCP)](https://modelcontextprotocol.io/) — RAG 接 LLM 的標準協議
 

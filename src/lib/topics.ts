@@ -191,7 +191,7 @@ export const topics: TopicConfig[] = [
       '**進階主題**：Stop Hook 攔截 AI 摸魚（Ralph Loop）、Plugin 開發踩坑、Remote Control 手機操作、本地 LLM 接入、frontend-design plugin 擋紫色問題、Skill 跟 Superpowers 怎麼選。每個主題都有實戰文章。',
     ],
     tagMatchers: ['Claude Code', 'Claude Code CLI', 'Claude Code Plugin', 'Skills', 'Hooks', 'Subagents', '/loop', '/schedule', '/powerup', 'Ralph Loop', 'Stop Hook', 'Plugin', 'CLAUDE.md', 'Superpowers', 'Anthropic', 'Remote Control', 'frontend-design'],
-    articleSlugs: ['ai-lesson-01-part2', 'claude-code-powerup-tutorial', 'claude-code-remote-control', 'claude-code-5hour-limit-schedule-loop', 'claude-code-local-model-with-web-search', 'yc-plugin-youtube-upload', 'yc-plugin-pitfalls', 'zenbu-powers-claude-code-plugin-design', 'superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'claude-self-sync-intro', 'how-i-built-claude-self-sync-with-claude', 'ralph-loop-skill', 'ralph-loop-real-world', 'cli-hidden-settings-strings', 'claude-frontend-design-plugin-guide', 'ai-frontend-purple-problem-explained', 'claude-figma-mcp-diagram-v2', 'claude-pptx-skill', 'claude-code-two-lessons-astro-and-tasklist'],
+    articleSlugs: ['ai-lesson-01-part2', 'claude-code-powerup-tutorial', 'claude-code-remote-control', 'claude-code-5hour-limit-schedule-loop', 'claude-code-local-model-with-web-search', 'yc-plugin-youtube-upload', 'yc-plugin-pitfalls', 'zenbu-powers-claude-code-plugin-design', 'superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'claude-self-sync-intro', 'how-i-built-claude-self-sync-with-claude', 'ralph-loop-skill', 'ralph-loop-real-world', 'cli-hidden-settings-strings', 'claude-frontend-design-plugin-guide', 'ai-frontend-purple-problem-explained', 'claude-figma-mcp-diagram-v2', 'claude-code-two-lessons-astro-and-tasklist'],
     faq: [
       {
         q: 'Claude Code 跟 ChatGPT 差在哪？我有 ChatGPT 還要裝嗎？',
@@ -344,7 +344,7 @@ export const topics: TopicConfig[] = [
       '**有哪些值得抄的 Skill？** SEO 量化計分（12 條 100 分公式）、Brand Voice Profile（抽自己寫作指紋擋 AI 腔）、Live Search Injection（即時查證防數字過時）、Ralph Loop（Stop Hook 監工）、blog-create（一條龍寫作）。每個都有完整教學文章。',
     ],
     tagMatchers: ['Skills', 'Claude Code', 'Skill', 'Superpowers', 'Brand Voice', 'SEO', 'Content Score', 'Ralph Loop', 'blog-create', 'Fact Check'],
-    articleSlugs: ['superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'seo-content-score', 'brand-voice-profile', 'live-search-injection', 'blog-create-skill-overview', 'ralph-loop-skill', 'ralph-loop-real-world', 'claude-pptx-skill', 'claude-frontend-design-plugin-guide', 'ai-batch-seo-refactor-44-articles', 'sprite-stacking-skill-pseudo-3d-pixel-art'],
+    articleSlugs: ['superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'seo-content-score', 'brand-voice-profile', 'live-search-injection', 'blog-create-skill-overview', 'ralph-loop-skill', 'ralph-loop-real-world', 'claude-frontend-design-plugin-guide', 'ai-batch-seo-refactor-44-articles', 'sprite-stacking-skill-pseudo-3d-pixel-art'],
     faq: [
       {
         q: 'Claude Code Skill 跟 Anthropic Plugin 差在哪？',

@@ -1,6 +1,6 @@
 # CLAUDE.md 怎麼寫?Claude Code 第二堂——馴服系統提示 + 十大 prompt 定義 + Ultra Think
 
-> **本文寫給誰看**:訂閱 Claude Pro($20/月)、看過[Claude Code 入門第一堂](/ai-lecturer-bob/blog/claude-code-lesson-1/) 4 個 demo 的人。第一堂讓你看見 Claude Code,這堂課教你**馴服它**——寫好 CLAUDE.md(全域 + 專案兩層)讓 Claude Code 每次開啟都記得你是誰、用什麼框架、有什麼紀律。本文是 2026-05-05 第二堂 54 分鐘的完整紀錄。
+> **本文寫給誰看**:訂閱 Claude Pro($20/月)、看過[Claude Code 入門第一堂](/blog/claude-code-lesson-1/) 4 個 demo 的人。第一堂讓你看見 Claude Code,這堂課教你**馴服它**——寫好 CLAUDE.md(全域 + 專案兩層)讓 Claude Code 每次開啟都記得你是誰、用什麼框架、有什麼紀律。本文是 2026-05-05 第二堂 54 分鐘的完整紀錄。
 
 ## TL;DR
 
@@ -25,7 +25,7 @@
 
 ## 第一堂的 Demo 4 回家作業:從零部署網站結果回顧
 
-回家作業是 [第一堂](/ai-lecturer-bob/blog/claude-code-lesson-1/) 的 Demo 4——從零部署個人網站。現場 7 個人有 5 個跑出網站、2 個卡在 GitHub Pages 設定(後來 office hour 救回來)。我把這當第二堂的開場:**你已經有一個「能跑出網站的本能」,接下來要養成的是「每次叫 Claude 做事都不浪費」**。
+回家作業是 [第一堂](/blog/claude-code-lesson-1/) 的 Demo 4——從零部署個人網站。現場 7 個人有 5 個跑出網站、2 個卡在 GitHub Pages 設定(後來 office hour 救回來)。我把這當第二堂的開場:**你已經有一個「能跑出網站的本能」,接下來要養成的是「每次叫 Claude 做事都不浪費」**。
 
 ## Claude Code Status Line 怎麼客製化
 
@@ -166,7 +166,7 @@ Ultra Think 會吃比較多 token + 時間,但回覆品質明顯高一階。Pro 
 
 > 註:`/schedule` 跟 `/loop` 都是 2026 三月推出、最多 50 個 task/session、7 天自動過期。我們第三堂會把 `/loop` 講完——它跟 `/schedule` 的差別是「定時 vs 連續迭代」。
 
-> 📅 **明天(2026-05-22)會發**:[Claude Code 第三堂:Skill / Subagent / Slash Command 拆乾淨 + /loop + Hook](/ai-lecturer-bob/blog/claude-code-lesson-3/)
+> 📅 **明天(2026-05-22)會發**:[Claude Code 第三堂:Skill / Subagent / Slash Command 拆乾淨 + /loop + Hook](/blog/claude-code-lesson-3/)
 > 第二堂寫好 CLAUDE.md 馴服了它;第三堂讓它**自己幹活**——拆清楚 Skill / Subagent / Slash Command 三個概念的差別、用 `/loop` 跑遞迴任務、用 Hook 守住手抖、用 Remote Control 從手機遠端下指令。
 
 ## 常見問題 FAQ
@@ -175,16 +175,16 @@ Ultra Think 會吃比較多 token + 時間,但回覆品質明顯高一階。Pro 
 
 ## 延伸資源
 
-- [系列上一篇:Claude Code 入門第一堂——4 個 demo + permission mode](/ai-lecturer-bob/blog/claude-code-lesson-1/)
-- [系列下一篇:Claude Code 第三堂——Skill / Subagent / Slash Command 拆乾淨](/ai-lecturer-bob/blog/claude-code-lesson-3/)(明天 2026-05-22 上線)
-- [完整系列總覽:Claude Code Pro 訂閱者初階班 4 堂路線](/ai-lecturer-bob/blog/claude-code-pro-class-hub/)
+- [系列上一篇:Claude Code 入門第一堂——4 個 demo + permission mode](/blog/claude-code-lesson-1/)
+- [系列下一篇:Claude Code 第三堂——Skill / Subagent / Slash Command 拆乾淨](/blog/claude-code-lesson-3/)(明天 2026-05-22 上線)
+- [完整系列總覽:Claude Code Pro 訂閱者初階班 4 堂路線](/blog/claude-code-pro-class-hub/)
 - [Claude Code permission mode 官方文件](https://code.claude.com/docs/en/permission-modes) — 第一堂講的 4 種模式,第二堂寫 CLAUDE.md 時加深用
 - [Anthropic Prompt Engineering 官方指南](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview) — 十大 prompt 定義的官方對應材料
 - [Claude Code /loop /schedule 官方文件](https://code.claude.com/docs/en/loop-and-schedule) — 第二堂尾巴 /schedule demo 的官方來源
 - [Claude Code Headless mode 官方文件](https://code.claude.com/docs/en/headless) — `claude -p`、`--continue`、2026-06-15 後 Agent SDK credit 規則變動
 - [Model Context Protocol MCP 官方入門](https://modelcontextprotocol.io/) — 第四堂才會真的裝,先看概念
 - 同站延伸:
-  - [MemPalace 3.3.5 救援實錄 + claude -p HTTP proxy](/ai-lecturer-bob/blog/mempalace-3-3-5-claude-p-proxy/) — 把 Claude Code headless 模式包成 OpenAI 端點的進階玩法
+  - [MemPalace 3.3.5 救援實錄 + claude -p HTTP proxy](/blog/mempalace-3-3-5-claude-p-proxy/) — 把 Claude Code headless 模式包成 OpenAI 端點的進階玩法
 
 ---
 
