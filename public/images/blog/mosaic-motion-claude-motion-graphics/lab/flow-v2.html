@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每個答案都找得到出處</title>
+<style>
+html,body{margin:0;height:100%;background:#0a191b;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#stage{display:block;width:min(100vw,56.25vh);height:auto}
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+(function(){
+'use strict';
+var W=1080,H=1920;
+var cv=document.getElementById('stage'),ctx=cv.getContext('2d');
+var FONT='"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif';
+var INK='#12272a',CREAM='#fbf3df',AMBER='#ffb627';
+window.DURATION=8.5;
+
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function prog(t,a,b){return clamp((t-a)/(b-a),0,1);}
+function outCubic(x){return 1-Math.pow(1-x,3);}
+function outQuint(x){return 1-Math.pow(1-x,5);}
+function inOut(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+function lerp(a,b,k){return a+(b-a)*k;}
+function cream(a){return 'rgba(251,243,223,'+a+')';}
+function amber(a){return 'rgba(255,182,39,'+a+')';}
+function ink(a){return 'rgba(18,39,42,'+a+')';}
+
+/* 靜態背景：漸層與顆粒只產生一次 */
+var bg=document.createElement('canvas');bg.width=W;bg.height=H;
+(function(){
+  var b=bg.getContext('2d');
+  var g=b.createRadialGradient(540,820,100,540,900,1250);
+  g.addColorStop(0,'#17363a');g.addColorStop(1,'#0c1d20');
+  b.fillStyle=g;b.fillRect(0,0,W,H);
+  var s=20261;
+  function rnd(){
+    s=(s+0x6D2B79F5)|0;
+    var r=Math.imul(s^(s>>>15),1|s);
+    r=(r+Math.imul(r^(r>>>7),61|r))^r;
+    return ((r^(r>>>14))>>>0)/4294967296;
+  }
+  for(var i=0;i<15000;i++){
+    b.fillStyle=rnd()<.5?'rgba(255,255,255,.03)':'rgba(0,0,0,.07)';
+    b.fillRect(Math.floor(rnd()*W),Math.floor(rnd()*H),2,2);
+  }
+})();
+
+/* 節點與時間軸 */
+var NW=620,NH=270,PITCH=430,TOP=180;
+var END_SCALE=.78,END_TOP=100;
+var LIT=[0.4,1.7,3.0,4.3],TRAVEL=0.7;
+var nodes=[
+  {label:'提問',x:80},
+  {label:'檢索筆記',x:380},
+  {label:'模型回答',x:80},
+  {label:'附出處',x:380}
+];
+nodes.forEach(function(n,i){
+  n.y=TOP+i*PITCH;n.t=LIT[i];
+  n.ex=i===0?n.x:(i%2?840:240);
+  n.ey=i===0?n.y+NH/2:n.y;
+});
+
+/* 箭頭路徑：等弧長取樣，讓光點等速 */
+function makePath(p0,c1,c2,p3){
+  var pts=[],len=[0],i,N=90;
+  for(i=0;i<=N;i++){
+    var u=i/N,v=1-u;
+    pts.push([
+      v*v*v*p0[0]+3*v*v*u*c1[0]+3*v*u*u*c2[0]+u*u*u*p3[0],
+      v*v*v*p0[1]+3*v*v*u*c1[1]+3*v*u*u*c2[1]+u*u*u*p3[1]
+    ]);
+    if(i)len.push(len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
+  }
+  return {pts:pts,len:len,total:len[N]};
+}
+function at(p,u){
+  var d=clamp(u,0,1)*p.total,i=1;
+  while(i<p.len.length-1&&p.len[i]<d)i++;
+  var k=(d-p.len[i-1])/((p.len[i]-p.len[i-1])||1);
+  return [lerp(p.pts[i-1][0],p.pts[i][0],k),lerp(p.pts[i-1][1],p.pts[i][1],k)];
+}
+var arrows=[0,1,2].map(function(i){
+  var a=nodes[i],b=nodes[i+1],right=i%2===0;
+  var sx=right?a.x+NW+12:a.x-12,sy=a.y+NH/2,ex=b.ex,ey=b.y-16;
+  return {path:makePath([sx,sy],[lerp(sx,ex,.75),sy],[ex,sy+55],[ex,ey]),start:LIT[i+1]-TRAVEL};
+});
+var FINAL_START=6.05,FINAL_HIT=6.6;
+var finalPath=makePath([840,1334],[840,1400],[840,1466],[840,1532]);
+
+function strokeTo(p,u){
+  if(u<=0)return;
+  ctx.beginPath();
+  ctx.moveTo(p.pts[0][0],p.pts[0][1]);
+  var d=u*p.total;
+  for(var i=1;i<p.pts.length&&p.len[i]<=d;i++)ctx.lineTo(p.pts[i][0],p.pts[i][1]);
+  var e=at(p,u);ctx.lineTo(e[0],e[1]);
+  ctx.stroke();
+}
+function head(p,color){
+  var e=p.pts[p.pts.length-1];
+  ctx.strokeStyle=color;
+  ctx.beginPath();
+  ctx.moveTo(e[0]-20,e[1]-22);ctx.lineTo(e[0],e[1]);ctx.lineTo(e[0]+20,e[1]-22);
+  ctx.stroke();
+}
+function glowDot(x,y,r,a){
+  var g=ctx.createRadialGradient(x,y,0,x,y,r*4);
+  g.addColorStop(0,amber(.75*a));g.addColorStop(1,amber(0));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(255,250,232,'+a+')';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function drawArrow(p,start,travel,t,baseAlpha){
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=6;
+  ctx.strokeStyle=cream(.22*baseAlpha);
+  strokeTo(p,1);head(p,cream(.22*baseAlpha));
+  var u=prog(t,start,start+travel);
+  if(u<=0)return;
+  ctx.strokeStyle=amber(.8);strokeTo(p,u);
+  if(u>=1)head(p,AMBER);
+  var gap=.36;
+  var kMax=Math.floor((t-start)/gap);
+  for(var k=Math.max(0,kMax-4);k<=kMax;k++){
+    var q=(t-start-k*gap)/travel;
+    if(q<0||q>1)continue;
+    var fade=Math.min(1,q/.08,(1-q)/.08);
+    for(var j=5;j>=1;j--){
+      var qq=q-j*.028;
+      if(qq<0)continue;
+      var c=at(p,qq);
+      ctx.fillStyle=amber(.5*(1-j/6)*fade);
+      ctx.beginPath();ctx.arc(c[0],c[1],10-j,0,Math.PI*2);ctx.fill();
+    }
+    var e=at(p,q);
+    glowDot(e[0],e[1],k===0?12:9,fade);
+  }
+}
+
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);}
+function text(s,x,y,size,weight,color,align){
+  ctx.font=weight+' '+size+'px '+FONT;
+  ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';
+  ctx.fillStyle=color;ctx.fillText(s,x,y);
+}
+function typed(s,k){return s.slice(0,Math.floor(s.length*k+.0001));}
+
+/* 筆記紙：檢索節點與出處節點共用 */
+function sheet(x,y,on){
+  var w=78,h=98;
+  rr(x,y,w,h,9);
+  ctx.fillStyle='#efe3c5';ctx.fill();
+  if(on>0){ctx.fillStyle=amber(on);ctx.fill();}
+  ctx.lineWidth=3;ctx.strokeStyle=ink(lerp(.3,1,on));ctx.stroke();
+  ctx.fillStyle=ink(lerp(.3,.9,on));
+  ctx.fillRect(x+14,y+22,50,6);
+  ctx.fillRect(x+14,y+42,50,6);
+  ctx.fillRect(x+14,y+62,32,6);
+}
+function marker(x,y,k){
+  if(k<=0)return;
+  ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+  ctx.fillStyle=AMBER;ctx.beginPath();ctx.arc(0,0,25,0,Math.PI*2);ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle=INK;ctx.stroke();
+  text('1',0,11,31,'bold',INK,'center');
+  ctx.restore();
+}
+
+function demo(i,n,lt,t){
+  var x=n.x+44,y=n.y;
+  if(i===0){
+    var q=typed('會議室怎麼預約？',prog(lt,.12,.58));
+    text(q,x,y+208,62,'bold',INK);
+    var w=ctx.measureText(q).width;
+    if(lt<.7||Math.floor(t*2.5)%2===0){ctx.fillStyle=AMBER;ctx.fillRect(x+w+8,y+154,6,62);}
+  }else if(i===1){
+    var scan=inOut(prog(lt,.12,.52))*3;
+    var pick=outCubic(prog(lt,.5,.75));
+    for(var j=0;j<5;j++){
+      var a=outCubic(prog(lt,.02+j*.03,.25+j*.03));
+      ctx.save();ctx.globalAlpha*=a*(j===3?1:lerp(1,.6,pick));
+      sheet(x+j*108,y+142+(1-a)*24-(j===3?pick*14:0),j===3?pick:0);
+      ctx.restore();
+    }
+    var sa=prog(lt,.08,.16)*(1-prog(lt,.52,.68));
+    if(sa>0){
+      ctx.lineWidth=6;ctx.strokeStyle='rgba(196,112,0,'+sa+')';
+      rr(x+scan*108-9,y+133,96,116,14);ctx.stroke();
+    }
+  }else if(i===2){
+    var s='在行事曆選時段即可';
+    text(typed(s,prog(lt,.1,.55)),x,y+206,54,'bold',INK);
+    var full=ctx.measureText(s).width;
+    marker(x+full+36,y+187,outCubic(prog(lt,.52,.72)));
+  }else{
+    var k=outCubic(prog(lt,.08,.4));
+    ctx.save();ctx.globalAlpha*=k;
+    sheet(x,y+150+(1-k)*20,1);
+    ctx.restore();
+    marker(x+82,y+166,outCubic(prog(lt,.3,.52)));
+    var k2=outCubic(prog(lt,.22,.52));
+    ctx.save();ctx.globalAlpha*=k2;
+    text('辦公室手冊.md',x+130+(1-k2)*20,y+182,46,'bold',INK);
+    text('第 12 行',x+130+(1-k2)*20,y+244,52,'bold',INK);
+    ctx.restore();
+  }
+}
+
+function drawNode(i,t){
+  var n=nodes[i],lt=t-n.t;
+  var enter=outCubic(prog(t,-.25+i*.07,.25+i*.07));
+  var lit=prog(lt,0,.42);
+  var up=outQuint(prog(lt,0,.45));
+  var cx=n.x+NW/2,cy=n.y+NH/2;
+  var ly=lerp(n.y+NH/2+25,n.y+100,up);
+  ctx.save();
+  ctx.globalAlpha=enter;
+
+  if(lit>0){
+    var hit=1-prog(lt,.1,1.1);
+    var ga=lit*(.16+.2*hit);
+    ctx.save();
+    ctx.translate(cx,cy);ctx.scale(1,.62);
+    var g=ctx.createRadialGradient(0,0,150,0,0,500);
+    g.addColorStop(0,amber(ga));g.addColorStop(1,amber(0));
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,500,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
+
+  rr(n.x,n.y,NW,NH,30);
+  ctx.fillStyle='#173236';ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle=cream(.3);ctx.stroke();
+  text(n.label,n.x+44,ly,70,'bold',cream(.55));
+
+  if(lit>0){
+    ctx.save();
+    rr(n.x-2,n.y-2,NW+4,NH+4,32);ctx.clip();
+    ctx.beginPath();ctx.arc(n.ex,n.ey,Math.max(1,inOut(lit)*760),0,Math.PI*2);ctx.clip();
+    ctx.fillStyle=CREAM;ctx.fillRect(n.x-4,n.y-4,NW+8,NH+8);
+    text(n.label,n.x+44,ly,70,'bold',INK);
+    demo(i,n,lt,t);
+    ctx.restore();
+    var r=prog(lt,.15,.75);
+    if(r>0&&r<1){
+      var o=outCubic(r)*30;
+      ctx.lineWidth=5*(1-r)+1;ctx.strokeStyle=amber(.8*(1-r));
+      rr(n.x-o,n.y-o,NW+2*o,NH+2*o,30+o);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/* 主標：「出處」與前字之間留 KEY_GAP */
+var CELL=144,TX=80,KEY_GAP=40;
+function titleX(col){return TX+(col+.5)*CELL+(col>=4?KEY_GAP:0);}
+function titleChar(ch,col,base,t,t0){
+  var k=outCubic(prog(t,t0,t0+.3));
+  if(k<=0)return;
+  ctx.save();
+  ctx.globalAlpha=k;
+  text(ch,titleX(col),base+(1-k)*28,CELL,'bold',CREAM,'center');
+  ctx.restore();
+}
+function drawTitle(t){
+  var l1='每個答案',l2='都找得到出處',i;
+  for(i=0;i<l1.length;i++)titleChar(l1[i],i,1510,t,5.7+i*.045);
+  for(i=0;i<l2.length;i++)titleChar(l2[i],i,1698,t,5.8+i*.045);
+
+  var a=prog(t,5.95,6.15);
+  if(a>0){
+    ctx.save();ctx.globalAlpha=a;
+    drawArrow(finalPath,FINAL_START,FINAL_HIT-FINAL_START,t,1);
+    ctx.restore();
+  }
+  var k=inOut(prog(t,FINAL_HIT,FINAL_HIT+.3));
+  if(k>0){
+    var bw=2*CELL+20,bx=840-bw/2,by=1556,bh=178;
+    ctx.save();
+    rr(bx,by,bw,bh,20);ctx.clip();
+    ctx.beginPath();ctx.arc(840,by,Math.max(1,k*250),0,Math.PI*2);ctx.clip();
+    ctx.fillStyle=AMBER;ctx.fillRect(bx,by,bw,bh);
+    for(i=4;i<6;i++)text(l2[i],titleX(i),1698,CELL,'bold',INK,'center');
+    ctx.restore();
+  }
+}
+
+window.renderFrame=function(t){
+  t=clamp(+t||0,0,window.DURATION);
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  ctx.drawImage(bg,0,0);
+
+  var m=inOut(prog(t,5.15,5.95));
+  var s=lerp(1,END_SCALE,m),top=lerp(TOP,END_TOP,m);
+  ctx.save();
+  ctx.translate(540,top);ctx.scale(s,s);ctx.translate(-540,-TOP);
+  var i;
+  for(i=0;i<4;i++)drawNode(i,t);
+  for(i=0;i<3;i++)drawArrow(arrows[i].path,arrows[i].start,TRAVEL,t,outCubic(prog(t,-.1,.4)));
+  ctx.restore();
+
+  drawTitle(t);
+};
+
+window.renderFrame(0);
+if(!window.__CAPTURE__){
+  var t0=null;
+  requestAnimationFrame(function loop(now){
+    if(window.__CAPTURE__)return;
+    if(t0===null)t0=now;
+    window.renderFrame(((now-t0)/1000)%window.DURATION);
+    requestAnimationFrame(loop);
+  });
+}
+})();
+</script>
+</body>
+</html>

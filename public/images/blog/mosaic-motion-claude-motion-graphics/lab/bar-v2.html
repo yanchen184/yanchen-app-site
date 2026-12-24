@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>省下 168 分鐘</title>
+<style>
+html,body{margin:0;height:100%;background:#0f1d78;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#stage{display:block;width:min(100vw,56.25vh);height:auto;aspect-ratio:9/16}
+</style>
+</head>
+<body>
+<canvas id="stage" width="1080" height="1920"></canvas>
+<script>
+(function(){
+'use strict';
+window.DURATION = 8;
+
+var W=1080, H=1920, L=80, R=1000, SPAN=R-L, MAX=180;
+var BG='#1B34C9', INK='#0E1A6B', WHITE='#F6F8FF', SOFT='#A9BBFF', YEL='#FFDD33';
+var FONT='"Microsoft JhengHei","微軟正黑體","PingFang TC","Noto Sans TC",sans-serif';
+var canvas=document.getElementById('stage'), c=canvas.getContext('2d');
+
+var ROWS=[
+  {name:'手動',  val:180, col:WHITE},
+  {name:'半自動',val:65,  col:SOFT},
+  {name:'全自動',val:12,  col:YEL}
+];
+var RACE0=0.6, RACE1=4.0;
+
+function clamp(x,a,b){return x<a?a:x>b?b:x;}
+function seg(t,a,b){return clamp((t-a)/(b-a),0,1);}
+function lerp(a,b,k){return a+(b-a)*k;}
+function outCubic(x){return 1-Math.pow(1-x,3);}
+function outQuint(x){return 1-Math.pow(1-x,5);}
+function inOut(x){return x<0.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2;}
+function font(s){c.font='700 '+s+'px '+FONT;}
+function xOf(m){return L+SPAN*m/MAX;}
+
+/* 三條共用同一個時鐘，先到各自分鐘數的先停 */
+function clock(t){return MAX*(1-Math.cos(Math.PI*seg(t,RACE0,RACE1)))/2;}
+function finishTime(v){return RACE0+(RACE1-RACE0)*Math.acos(1-2*v/MAX)/Math.PI;}
+ROWS.forEach(function(r){r.done=finishTime(r.val);});
+
+/* 靜態顆粒，只產生一次 */
+var grain=(function(){
+  var s=20261224;
+  function rnd(){
+    s=(s+0x6D2B79F5)|0;
+    var q=Math.imul(s^(s>>>15),1|s);
+    q=(q+Math.imul(q^(q>>>7),61|q))^q;
+    return ((q^(q>>>14))>>>0)/4294967296;
+  }
+  var g=document.createElement('canvas'); g.width=W; g.height=H;
+  var x=g.getContext('2d');
+  for(var i=0;i<9000;i++){
+    x.fillStyle=rnd()<0.5?'rgba(255,255,255,0.05)':'rgba(5,10,60,0.07)';
+    x.fillRect(Math.floor(rnd()*W),Math.floor(rnd()*H),2,2);
+  }
+  return g;
+})();
+
+function text(s,x,y,size,col,align){
+  font(size); c.fillStyle=col; c.textAlign=align||'left';
+  c.textBaseline='alphabetic'; c.fillText(s,x,y);
+}
+/* 整個字淡入並上移 20px，不使用遮罩 */
+function appear(s,x,y,size,col,p,align){
+  if(p<=0) return;
+  var e=outCubic(p);
+  c.save();
+  c.globalAlpha=e;
+  text(s,x,y+(1-e)*20,size,col,align);
+  c.restore();
+}
+function check(cx,cy,s,p,col){
+  if(p<=0) return;
+  var a=[cx-s*0.5,cy+s*0.02], b=[cx-s*0.12,cy+s*0.38], d=[cx+s*0.5,cy-s*0.36];
+  var p1=clamp(p/0.35,0,1), p2=clamp((p-0.35)/0.65,0,1);
+  c.strokeStyle=col; c.lineWidth=s*0.24; c.lineCap='butt'; c.lineJoin='miter';
+  c.beginPath(); c.moveTo(a[0],a[1]);
+  c.lineTo(lerp(a[0],b[0],p1),lerp(a[1],b[1],p1));
+  if(p2>0) c.lineTo(lerp(b[0],d[0],p2),lerp(b[1],d[1],p2));
+  c.stroke();
+}
+function geom(i,k){
+  return {
+    base:lerp(560+450*i,480+225*i,k),
+    top: lerp(592+450*i,504+225*i,k),
+    h:   lerp(240,100,k),
+    num: lerp(130,96,k),
+    lab: lerp(58,50,k)
+  };
+}
+
+/* 主標從第 0 秒起就是完整狀態 */
+function drawHeader(){
+  text('同一份工作',L-4,172,104,WHITE);
+  text('要花幾分鐘？',L-4,300,104,WHITE);
+  font(36);
+  var w=c.measureText('示範數據').width+40;
+  c.strokeStyle=WHITE; c.lineWidth=3;
+  c.strokeRect(R-w+1.5,85.5,w-3,61);
+  text('示範數據',R-w/2,129,36,WHITE,'center');
+}
+
+function drawAxis(t){
+  var a=outCubic(seg(t,0.1,0.6))*(1-seg(t,4.75,5.05));
+  if(a<=0) return;
+  c.save(); c.globalAlpha=a;
+  [0,60,120,180].forEach(function(m){
+    var x=xOf(m);
+    c.fillStyle='rgba(169,187,255,0.38)';
+    c.fillRect(m===180?x-2:x,592,2,1184);
+    text(String(m),x,1826,38,SOFT,m===0?'left':m===180?'right':'center');
+  });
+  c.restore();
+}
+
+function drawPanel(t,k){
+  var g=geom(2,0), x0=xOf(12)+10;
+  if(k<=0) return;
+  var x=lerp(x0,0,k), y=lerp(g.top,1180,k);
+  var r=lerp(R,W,k), b=lerp(g.top+g.h,H,k);
+  c.save();
+  c.globalAlpha=seg(k,0,0.06);
+  c.fillStyle=YEL; c.fillRect(x,y,r-x,b-y);
+  c.restore();
+}
+
+function drawGap(t,k){
+  /* 從 180 往回掃到 12：省下來的區段 */
+  var p=inOut(seg(t,4.2,4.85));
+  if(p<=0) return;
+  var g=geom(2,k), x0=xOf(12)+10, x=lerp(R,x0,p), w=R-x;
+  if(w<8) return;
+  c.save();
+  c.beginPath(); c.rect(x,g.top,w,g.h); c.clip();
+  c.strokeStyle=YEL; c.lineWidth=lerp(12,7,k);
+  var step=lerp(44,28,k), off=(t*22)%step;
+  c.globalAlpha=lerp(1,0.6,k);
+  c.beginPath();
+  for(var q=x0-g.h-step+off;q<R+step;q+=step){
+    c.moveTo(q,g.top+g.h+4); c.lineTo(q+g.h+8,g.top-4);
+  }
+  c.stroke();
+  c.restore();
+  c.strokeStyle=YEL; c.lineWidth=4;
+  c.strokeRect(x+2,g.top+2,w-4,g.h-4);
+}
+
+function drawRow(i,t,k){
+  var r=ROWS[i], g=geom(i,k);
+  var intro=outQuint(seg(t,0.05+i*0.07,0.55+i*0.07));
+  var m=Math.min(clock(t),r.val);
+  var tip=xOf(m);
+
+  c.fillStyle='rgba(255,255,255,0.09)';
+  if(!(i===2 && t>4.85)) c.fillRect(L,g.top,SPAN*intro,g.h);
+
+  /* 到達時只有高度回彈，長度維持數據值 */
+  var u=t-r.done, pop=0;
+  if(u>0&&u<0.5) pop=Math.sin(u/0.5*Math.PI*2)*Math.exp(-u*6)*16;
+  if(tip>L){
+    c.fillStyle=r.col;
+    c.fillRect(L,g.top-pop,tip-L,g.h+pop*2);
+  }
+  if(u>0) check(tip-31,g.top+g.h/2,34,seg(u,0.05,0.35),BG);
+
+  c.save(); c.globalAlpha=intro;
+  text(r.name,L,g.base,g.lab,r.col);
+
+  font(g.num);
+  var cell=c.measureText('0').width;
+  var unit=lerp(46,40,k);
+  font(unit);
+  var uw=c.measureText('分鐘').width;
+  var digits=String(r.val).length, tw=cell*digits+14+uw;
+  var left=clamp(tip-tw,L+215,R-tw);
+  var shown=String(t>=r.done?r.val:Math.floor(m));
+  for(var d=0;d<shown.length;d++){
+    var slot=digits-shown.length+d;
+    text(shown[d],left+cell*(slot+0.5),g.base,g.num,r.col,'center');
+  }
+  text('分鐘',left+cell*digits+14,g.base,unit,r.col);
+  c.restore();
+}
+
+function drawHeadline(t){
+  if(t<5.45) return;
+  appear('省下',L-4,1366,136,INK,seg(t,5.45,5.7));
+
+  /* 168 與單位合計剛好撐滿 920px，共用同一個進度，基線一致 */
+  font(100);
+  var cw=c.measureText('0').width/100, uw=c.measureText('分鐘').width/100;
+  var us=124, gap=22;
+  var size=Math.min(400,(SPAN-us*uw-gap)/(3*cw));
+  var cell=cw*size, base=1716, p=seg(t,5.5,5.8);
+  ['1','6','8'].forEach(function(ch,i){
+    appear(ch,L+cell*(i+0.5),base,size,INK,p,'center');
+  });
+  appear('分鐘',L+cell*3+gap,base,us,INK,p);
+  appear('手動 180 分鐘，全自動 12 分鐘',L,1818,46,INK,seg(t,5.6,5.9));
+}
+
+window.renderFrame=function(t){
+  t=clamp(+t||0,0,window.DURATION);
+  var k=inOut(seg(t,4.95,5.75));
+  c.setTransform(1,0,0,1,0,0);
+  c.globalAlpha=1;
+  c.fillStyle=BG; c.fillRect(0,0,W,H);
+  drawAxis(t);
+  drawPanel(t,k);
+  drawHeader();
+  drawGap(t,k);
+  for(var i=0;i<3;i++) drawRow(i,t,k);
+  drawHeadline(t);
+  c.drawImage(grain,0,0);
+};
+
+window.renderFrame(0);
+if(!window.__CAPTURE__){
+  var start=null;
+  var loop=function(now){
+    if(window.__CAPTURE__) return;
+    if(start===null) start=now;
+    window.renderFrame(((now-start)/1000)%window.DURATION);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+})();
+</script>
+</body>
+</html>

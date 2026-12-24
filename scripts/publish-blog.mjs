@@ -4070,34 +4070,40 @@ const posts = [
   },
   {
     slug: 'ai-character-sheet-mascot-consistency',
-    title: 'AI 生圖角色不跑掉：把 52 張封面的吉祥物整理成一張角色設定圖',
+    title: 'AI 畫的角色怎麼每次都一樣？角色設定圖實測，96 張封面盲測從 4/40 到 41/41',
     metaDescription:
-      'AI 生圖角色一致性靠參考圖。我盤點 52 張部落格封面，把吉祥物整理成四視圖、六表情、四動作加色票的角色設定圖，並接進每次生封面的流程。',
+      '替吉祥物做角色設定圖並寫進提示詞，兩個月後抽 96 張封面盲測：五項穿搭全對的比例從 4/40 升到 41/41，圍巾色差從 5.7 降到 1.9。附設定圖拆法、取色方式與提示詞全文。',
     excerpt:
-      '角色設定圖（character sheet）是把角色的轉面、表情、動作、色票和禁止清單畫在同一張的參考圖，生圖時附上，模型就照圖畫。我盤點部落格 52 張封面，吉祥物有 1 張畫成別的角色、三張封面量到三種圍巾黃——原因是提示詞只固定兩個特徵，所以我改成每次附設定圖生封面。',
+      '我們研究怎麼讓 AI 每次畫出同一個角色：替部落格吉祥物做角色設定圖、把穿搭色碼寫進提示詞，兩個月後從 212 張封面抽 96 張盲測，再用程式量圍巾顏色。五項穿搭全部正確的比例從 4/40 升到 41/41，圍巾與指定色的色差中位數從 5.7 降到 1.9，提示詞全文可以直接照抄。',
     category: 'AI 工具',
-    tags: ['AI 生圖', '角色設定圖', 'character sheet', '角色一致性', 'Codex', '部落格封面'],
+    tags: ['角色設定圖', 'AI 生圖', '角色一致性', '提示詞', 'Codex CLI', '品牌設計'],
     publishDate: '2026-10-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '角色設定圖要包含哪些東西？',
-        a: '至少有轉面圖（正面、3/4 側、側面、背面）、表情集、幾個常用動作、每個部位的色碼，加上「不可以畫成什麼」的清單。給 AI 當參考圖的版本不要放文字，另外做一張加標註的給人看。',
+        q: '角色設定圖一定要有四視圖、表情和動作嗎？',
+        a: '四視圖和色票最重要，決定比例和顏色。表情與動作用來固定臉型和手的接法，角色只會站著出現的話可以少畫。',
       },
       {
-        q: '只寫很詳細的提示詞，不附參考圖可以嗎？',
-        a: '每次生圖都是獨立請求，同一段文字每次會畫出些微不同的比例和顏色。我的部落格封面原本只靠提示詞，52 張裡有 1 張畫成另一個角色、圍巾顏色也每張不同。提示詞適合描述場景，角色長相交給參考圖固定。',
+        q: '只寫提示詞、不附參考圖可以嗎？',
+        a: '寫進提示詞的特徵確實會變穩，導入前只寫白髮就是 40/40 正確。但角度、比例和圍巾的樣子很難用文字講完，建議兩個一起用。',
       },
       {
-        q: '用 Codex CLI 怎麼附參考圖生圖？',
-        a: '用 codex exec 的 -i 參數附圖片，提示詞從 stdin 餵：codex exec --sandbox workspace-write --skip-git-repo-check -C <資料夾> -i character-sheet-raw.png - < prompt.txt。我用 0.163.0 實測，生出的圖會放在 ~/.codex/generated_images/<thread>/ 底下，要自己搬出來。',
+        q: '設定圖上可以寫字嗎？',
+        a: '給人看的可以，給 AI 當參考的不要。準備無字版餵模型、標註版自己查，避免文字被畫進成品。',
       },
       {
-        q: '設定圖上的色碼怎麼決定？',
-        a: '我在無字原圖上框出圍巾、毛衣、褲子、靴子各自的區域，取像素中位數當色碼，得到圍巾 #FAC32A、毛衣 #F2EBDC、褲子 #352E29、短靴 #483526。',
+        q: '色碼要怎麼取才準？',
+        a: '在設定圖上框出該部位，取像素的中位數，不要用滴管點單一像素。導入後圍巾與指定色的色差中位數是 1.9。',
+      },
+      {
+        q: '真人臉也能用這招嗎？',
+        a: '這次只驗證了 Q 版手繪角色。真人臉的細節多，需要另外測試，不能直接套用這裡的比例。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'ai-mythical-beast-short-video-formula',
     title: 'AI 神獸短片怎麼拍才有巨大感？我們逐秒量了 10 支片，改掉自己的 6 鏡公式',
@@ -4263,43 +4269,40 @@ const posts = [
   },
   {
     slug: 'mosaic-motion-claude-motion-graphics',
-    title: 'Mosaic Motion 是什麼？用 Claude 實測一句話做出 9 秒動態影片',
+    title: '一句話能做出動態影片嗎？用 Claude 寫程式做 3 支，平均 3 分鐘、0.66 美元',
     metaDescription:
-      'Mosaic Motion 是透過 MCP 接進 ChatGPT、Claude 的動態設計影片 agent，點數制 6 美金起。我用 Claude Code 加 Playwright、ffmpeg 自建免費版，一句話做出直式 MP4。',
+      '不買 Mosaic Motion 點數，用 Claude Code、Playwright、ffmpeg 把一句中文需求做成 1080×1920 動態短片。3 支實測時間、費用、自我檢查的誤判，附成片與腳本下載。',
     excerpt:
-      'Motion 是 Mosaic 在 2026 年 6 月發表的動態設計影片 agent，透過 MCP 接進 ChatGPT、Claude，點數制 6 美金 200 點起。我用 Claude Code 加 Playwright、ffmpeg 自建一套，一句話做出 9 秒 1080×1920 MP4——短片頭和數據動畫夠用，要配音或工程檔再付費。',
+      '我們研究一句話能不能做出動態設計影片：給 3 句中文需求，用 Claude 寫 Canvas 動畫、瀏覽器逐格截圖、ffmpeg 編碼，全程只用 CPU。每支含一輪自我檢查與修正，平均約 3 分鐘、0.66 美元，檔案約 1 MB；也整理了和付費的 Mosaic Motion 差在哪、什麼時候該付錢。',
     category: 'AI 工具',
-    tags: [
-      'Mosaic Motion',
-      'Motion Graphics',
-      '動態設計',
-      'Claude Code',
-      'ChatGPT',
-      'MCP',
-      'Playwright',
-      'ffmpeg',
-    ],
+    tags: ['Mosaic Motion', 'Claude Code', '動態設計', 'Canvas 動畫', 'Playwright', 'ffmpeg', 'AI 影片'],
     publishDate: '2026-10-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Mosaic Motion 有免費方案嗎？',
-        a: '2026-10-26 查官網，沒有列免費方案或免費點數。最低是 Flex 6 美金 200 點，不用訂閱、點數不過期。給 OpenAI 用的 MCP 版本有「sponsored generation」，但文件沒說明怎麼計費。',
+        a: '沒有。2026-12-24 的價格頁寫明沒有免費方案，最低是 Flex 6 美元 200 點，不訂閱也不過期；Pro 每月 29 美元起。',
       },
       {
-        q: 'ChatGPT 免費版能用 Motion 嗎？',
-        a: 'Motion 文件只寫 Developer mode 能不能開「depends on your ChatGPT plan and workspace settings」，沒列方案。要先在 ChatGPT 的 Settings → Apps → Advanced settings 看得到 Developer mode 開關，才接得上。',
+        q: '沒有顯示卡可以做嗎？',
+        a: '可以。文中 3 支都關閉 GPU，用 CPU 渲染，1080×1920、8 到 9 秒的影片每次渲染 10.7 到 15.2 秒。',
       },
       {
-        q: 'Claude 可以直接呼叫 Motion 嗎？',
-        a: '可以。Claude 的連接器設定或 Claude Code 加入 https://mcp.motion.so/mcp/anthropic，用 OAuth 登入 Motion 帳號。只支援 Motion medium 引擎，扣的是 Motion 點數，沒有 AI 生圖、配音和音樂。',
+        q: '為什麼 renderFrame 不能用 Math.random？',
+        a: '逐格截圖時每一格要能單獨重畫。畫圖時用亂數，同一個時間點每次畫出來都不同，畫面會閃動。需要亂數就在載入時用固定種子先產生好。',
       },
       {
-        q: '自己用 Claude 做動態影片要花錢嗎？',
-        a: '不用買 Motion 點數，但 claude -p 會用到你 Claude 帳號的額度。Playwright 和 ffmpeg 都是免費開源工具。',
+        q: 'AI 自己檢查影片可靠嗎？',
+        a: '抓得到文字太擠、太小、底色沒鋪滿，但會把轉場中的畫面當成瑕疵，11 條意見裡至少 3 條是這樣。同一個位置多抽前後兩格再判斷。',
+      },
+      {
+        q: '可以加配音和音樂嗎？',
+        a: '這套只輸出畫面。聲音要另外用 ffmpeg 合併，或改用有配音和音樂功能的付費服務。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'solo-company-tool-stack-cost-claude-max',
     title: '一人公司 AI 工具棧每月到底多少錢？照 2026-12 牌價拆 6 個工具做成計算器：起步 NT$3,547',
@@ -8408,34 +8411,40 @@ const posts = [
   },
   {
     slug: 'claude-code-mcp-casper-sound-effects-game',
-    title: '讓 Claude Code 自動替小遊戲配音效：把卡斯伯音效站做成 MCP，47 秒挑好跳躍、得分、失敗',
+    title: '小遊戲音效能自動配嗎？音效站做成 MCP，Claude 重跑 8 次的穩定度實測',
     metaDescription:
-      '把卡斯伯的免費 AI 音效站做成 MCP server：讀授權頁劃界線、用站上的 JSON 搜尋索引免爬網頁，Claude Code 47 秒替跳躍小遊戲挑好三種音效，Playwright 驗證 7 次播放全部成功。附 Node.js 程式與限制。',
+      '把免費音效站做成 MCP server，讓 Claude Code 自己搜尋、挑選、下載遊戲音效。3 個事件平均 34 秒配完，得分與失敗 5 次都選同一支；附原始碼與音量、空白檢查腳本。',
     excerpt:
-      '卡斯伯的 AI 音效站可商用、放進遊戲免標示，但禁止重新包裝成音效庫，所以我做的 MCP server 只即時搜尋站上的 JSON 索引、一次下載一支。接上 Claude Code 後，它用 47 秒、約 0.90 美元替跳躍小遊戲挑好跳躍、得分、失敗三種音效——搜尋只是關鍵字比對，挑選靠模型照指示判斷。',
+      '我們研究 AI 能不能替小遊戲自動配音效：把免費音效站做成只有兩個工具的 MCP server，讓 Claude Code 對兩種遊戲重複配音 8 次，再分析波形。3 個事件平均 34 秒配完，選擇很穩定；但同組音量落差 6.4 dB、有一支開頭空白 157 毫秒，附上的腳本能一行修整。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'MCP', 'AI 音效', '免費音效', '網頁遊戲', '卡斯伯', 'Playwright', 'Node.js'],
+    tags: ['MCP', 'Claude Code', '遊戲音效', '音效站', 'Node.js', 'ffmpeg', '遊戲開發'],
     publishDate: '2027-01-10',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '這個 MCP server 會不會違反卡斯伯音效站的授權？',
-        a: '我照授權頁做了三個限制：索引不存磁碟、一次只下載一支、不提供批次下載。單支音效放進自己的遊戲是條款明確允許的用法；整庫鏡像或拿去訓練模型就違反條款。',
+        q: '這個 MCP server 會不會違反音效站的授權？',
+        a: '設計上索引不存磁碟、一次只下載一支、沒有批次下載。單支音效放進自己的遊戲是授權頁允許的用法；整庫鏡像或拿去訓練模型則不行。',
       },
       {
-        q: '用了卡斯伯音效站的音效一定要標示出處嗎？',
-        a: '不用。授權頁寫不一定要標示，有片尾名單或說明欄的話，歡迎寫「音效：www.casper.tw/sound-effects」。',
+        q: '每次請 AI 配音效，結果會一樣嗎？',
+        a: '描述夠具體就會。5 次重跑裡，得分和失敗都選同一支；條件較寬的跳躍則在兩支之間變動。',
+      },
+      {
+        q: 'AI 挑的音效可以直接用嗎？',
+        a: '建議先檢查波形。AI 聽不到聲音，文中就有一支開頭空白 157 毫秒、同組音量落差 6.4 dB，用附上的 sfx_check.py 可以一次修好。',
+      },
+      {
+        q: '找不到合適的音效時會怎樣？',
+        a: '3 次測試都有講明沒找到：兩次直接從缺並建議放寬秒數，一次放了替代品並標明不合適。',
       },
       {
         q: '一定要用 Claude Code 嗎？',
-        a: '不用。它是標準 stdio MCP server，支援 MCP 的客戶端都能接。我只實測了 Claude Code。',
-      },
-      {
-        q: '中文關鍵字搜得到嗎？',
-        a: '搜得到已經翻譯的名稱和分類，例如「跳躍」會找到 arcade-jump-pop。英文關鍵字的結果比較多，站上搜尋頁自己也建議用英文。',
+        a: '不用。它是標準的 stdio MCP server，支援 MCP 的客戶端都能接，文中只實測了 Claude Code。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'ai-scaled-content-gsc-check',
     title: 'AI 大量產文會被 Google 打掉嗎？我們查了自己 170 篇：放量後的 116 篇，前 28 天零曝光',
