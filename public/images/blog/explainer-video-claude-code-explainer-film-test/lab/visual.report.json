@@ -1,0 +1,74 @@
+{
+ "seconds": 47.4,
+ "scenes": 7,
+ "style": "Flat 2D canvas vector explainer in the spirit of the skill's clean-vector-explainer template: daylight lake world, hand-drawn outlined fish, cream cards. No WebGL, so software rendering stays fast.",
+ "render_seconds": 133.2,
+ "problems_found_and_fixed": [
+  "build-film.mjs only passes --lang to tts_align, so it would pick a zh-CN voice. Ran tts_align.py with --voice zh-TW-HsiaoChenNeural, then the skill's mix_master.py (-14 LUFS) and renderExplainer directly. The skill documents this as the alternative path.",
+  "First narration came out at 53.0 s, over the 50 s limit. Trimmed the script and set the rate to +12%, giving 46.3 s of voice and a 47.4 s film.",
+  "The skill's tts_align groups captions by word and joins them with spaces (e.g. '一個 免費的 3 D 魚 包'). Built Traditional Chinese phrase captions from the edge-tts word boundaries instead (make_captions.py).",
+  "Hook: the teal second line '能做出手機遊戲嗎？' sat on teal water and was hard to read. Lowered the horizon so the line sits on the sky.",
+  "Tension scene: the fishing line crossed the '按住 +38 / 秒' and '放開 −45 / 秒' chips, and the snapped line drew over the '100 = 斷線' label. The line and fish now draw first, the label moved below the bar, and the line's anchor moved.",
+  "Tension scene: the rate chip faded in as muddy half-transparent orange. It now uses a solid fill with a short lift-in.",
+  "9:16 hook: the phone's top edge touched the '點連結就能開' chip. Moved the phone down.",
+  "Runtime crash: easeOutBack dips just below 0, which gave arc() a negative radius (IndexSizeError) on some frames. The skill's 8-sample readcheck missed it; a dense check every 0.2 s using the same rules caught it. Clamped the pop easing to >= 0.",
+  "CTA: the code block on the '下載 Fish Kit' card was an empty dark box from 42 to 44 s. The code now appears with the card. Re-rendered.",
+  "The skill's renderer uses a single serial worker. Rendered 4 parallel chunks with renderExplainer(startTime, duration) and joined them with ffmpeg stream copy, keeping to the 4-worker limit."
+ ],
+ "checks": {
+  "skill_readcheck_both_aspects": "passed (no issues)",
+  "dense_readcheck_every_0.2s_both_aspects": "0 issues",
+  "output": "1920x1080, 30 fps, 1422 frames, H.264 + AAC, integrated loudness -14.0 LUFS"
+ },
+ "numbers_used": [
+  {
+   "value": "3D",
+   "article_sentence": "我們用免費的 3D 魚包 Fish Kit 做出一款手機能玩的釣魚遊戲，點連結就能開，不用安裝。"
+  },
+  {
+   "value": "20 種魚",
+   "article_sentence": "魚包有 20 種魚，授權是 CC0，可以商用、可以改，也不必標註作者。我們用了其中 12 種。"
+  },
+  {
+   "value": "CC0",
+   "article_sentence": "魚包有 20 種魚，授權是 CC0，可以商用、可以改，也不必標註作者。我們用了其中 12 種。"
+  },
+  {
+   "value": "12 種",
+   "article_sentence": "魚包有 20 種魚，授權是 CC0，可以商用、可以改，也不必標註作者。我們用了其中 12 種。"
+  },
+  {
+   "value": "6 種魚（首次載入）",
+   "article_sentence": "第一次開只先載入 6 種魚，約 3.2 MB；另外 6 種等 4 秒後在背景載入。"
+  },
+  {
+   "value": "約 3.2 MB",
+   "article_sentence": "第一次開只先載入 6 種魚，約 3.2 MB；另外 6 種等 4 秒後在背景載入。"
+  },
+  {
+   "value": "另外 6 種",
+   "article_sentence": "第一次開只先載入 6 種魚，約 3.2 MB；另外 6 種等 4 秒後在背景載入。"
+  },
+  {
+   "value": "4 秒後",
+   "article_sentence": "第一次開只先載入 6 種魚，約 3.2 MB；另外 6 種等 4 秒後在背景載入。"
+  },
+  {
+   "value": "每秒加 38",
+   "article_sentence": "按住時張力每秒加 38，再加上魚的拉力；放開時每秒減 45；到 100 就斷線。"
+  },
+  {
+   "value": "每秒減 45",
+   "article_sentence": "按住時張力每秒加 38，再加上魚的拉力；放開時每秒減 45；到 100 就斷線。"
+  },
+  {
+   "value": "到 100 就斷線",
+   "article_sentence": "按住時張力每秒加 38，再加上魚的拉力；放開時每秒減 45；到 100 就斷線。"
+  },
+  {
+   "value": "6 到 11 次繪圖",
+   "article_sentence": "手機畫面每格只要 6 到 11 次繪圖、1.2 萬到 3.1 萬個三角形，負擔很輕。"
+  }
+ ],
+ "notes": "The on-screen '張力 N' readout in the tension scene is a simulated counter from 0 to 100. It applies the article's +38/s hold and −45/s release rates; in the last hold it adds an illustrative fish pull, which the article mentions without giving a number. The fps result is deliberately not claimed: the video says real-phone fps has not been measured, as the article does."
+}

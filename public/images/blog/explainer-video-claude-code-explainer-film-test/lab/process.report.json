@@ -1,0 +1,68 @@
+{
+ "seconds": 45.93,
+ "scenes": 7,
+ "style": "自訂 2D Canvas 暖紙色向量解說風（參考 clean-vector-explainer 風格），未使用 Three.js；BGM minimal_pad＋程序化音效",
+ "render_seconds": 440.3,
+ "problems_found_and_fixed": [
+  "第一版旁白 78.9 秒，超過 35–50 秒：把稿子刪到 230 字，語速 +8%，重新合成後為 44.1 秒（全片 45.93 秒）",
+  "SKILL.md 不在倉庫根目錄：實際位置在 skills/explainer-video/SKILL.md",
+  "build-film.mjs 無法指定 edge-tts 聲音（只會用 zh-CN 預設）：照 skill 允許的做法，改為手動執行 tts_align.py（--voice zh-TW-HsiaoChenNeural）→ mix_master.py → render-video.mjs",
+  "內建的 drawCaptions / drawParagraph 用空白斷行，不適合中文，字體也沒有繁中字型：改寫字幕繪製，指定 Noto Sans TC / 微軟正黑體，字幕用字元對齊 TTS 的 WordBoundary 時間",
+  "開場畫面同一個錯誤的『life』箱子出現兩次（輸送帶上一個、資料庫上一個）：調整時間，讓箱子到達後才落到資料庫上",
+  "『16 種改版』場景中，最後一排卡片蓋住圖例文字（readcheck 只比文字和文字，沒有抓到）：縮小卡片高度、把圖例往上移",
+  "第一步場景的『找不到』標籤壓在頁面卡片的邊框上：移到準星右側",
+  "引號符號和第一條文字橫條重疊：把橫條往右下移",
+  "adaptive 的綠色連線穿過『下一頁 →』按鈕文字：終點改到按鈕右緣",
+  "第二步場景的準星蓋住『life』字樣，資料庫結果卡太靠右、超出安全區：放大準星，資料庫和卡片往左移 70–80 px",
+  "計分板卡片右緣超出 16:9 安全區（1824 px）：往左移、縮窄"
+ ],
+ "checks": {
+  "readcheck_official": "node core/render/readcheck.mjs --aspect both → passed（16:9 與 9:16）",
+  "readcheck_dense": "重用 runReadcheck，每個比例取 92 個樣本 → passed，0 個問題",
+  "loudness": "整合響度 -14.1 LUFS",
+  "output": "h264 1920x1080 30fps + aac，長度 45.93 秒",
+  "note_9x16": "直式版沒有另外排版，是把橫式構圖縮放置中，只為了通過雙比例 readcheck；交付的是 16:9 版"
+ },
+ "numbers_used": [
+  {
+   "value": "16",
+   "article_sentence": "「網站改版也找得到」有代價：16 個改版案例，預設門檻找回 12 個，另外 4 個靜默抓錯。"
+  },
+  {
+   "value": "40",
+   "article_sentence": "官方的門檻 `percentage` 預設是 40。"
+  },
+  {
+   "value": "12",
+   "article_sentence": "「網站改版也找得到」有代價：16 個改版案例，預設門檻找回 12 個，另外 4 個靜默抓錯。"
+  },
+  {
+   "value": "4",
+   "article_sentence": "「網站改版也找得到」有代價：16 個改版案例，預設門檻找回 12 個，另外 4 個靜默抓錯。"
+  },
+  {
+   "value": "8",
+   "article_sentence": "我們寫了一個 8 行的驗證函式，一樣找回 12 個，靜默抓錯從 4 個降到 1 個。"
+  },
+  {
+   "value": "1",
+   "article_sentence": "我們寫了一個 8 行的驗證函式，一樣找回 12 個，靜默抓錯從 4 個降到 1 個。"
+  },
+  {
+   "value": "10",
+   "article_sentence": "要擋這種，就得比對數量或固定編號，例如「這頁應該有 10 則」。"
+  },
+  {
+   "value": "九（9）",
+   "article_sentence": "只刪第一則名言，後面九則還在"
+  },
+  {
+   "value": "12 / 4（元素還在／已刪除的案例數）",
+   "article_sentence": "前四種各測三個欄位，共 12 個案例，正確答案是「找回來」。後兩種共 4 個案例，正確答案是「說找不到」。"
+  },
+  {
+   "value": "0 / 50 / 100（門檻刻度）",
+   "article_sentence": "官方的門檻 `percentage` 預設是 40。"
+  }
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "seconds": 49.1,
+ "scenes": 6,
+ "style": "kinetic-data-poster (2D canvas only, no Three.js; violet-sky poster with white headlines, gold accent, black takeaway strips)",
+ "render_seconds": 443.3,
+ "problems_found_and_fixed": [
+  "SKILL.md is not at the repo root; used skills/explainer-video/SKILL.md (as AGENTS.md points out) without editing any skill file.",
+  "build-film.mjs can't select an edge-tts voice (only en/zh presets map to zh-CN voices), so I ran the skill's tts_align.py with --voice zh-TW-HsiaoChenNeural, mix_master.py, and render-video.mjs directly, as the skill's Step 5 allows.",
+  "tts_align.py silently falls back to a silent track if edge-tts fails; build_voice.py now aborts unless engine == edge-tts (all 6 clips confirmed edge-tts).",
+  "tts_align.py joins Chinese words with spaces in its cues; I built Traditional Chinese captions from my own script chunks, aligned to edge-tts word timestamps.",
+  "First narration draft ran 66.4 s; trimmed the script and set rate +15% to land at 49.1 s (35-50 s required).",
+  "Cost scene: the '只省 25%' stamp completely hid Playwright CLI's 0.0648 label. readcheck exempts stamps, so only the frame inspection caught it. Moved the stamp above agent-browser and added a dashed MCP-level reference with a gap bracket.",
+  "9:16 hook: '90 / 90 次全部成功' overlapped the 30/30 label and the takeaway strip (found by my dense 0.2 s collision scan; the official 8-sample readcheck missed it). Re-spaced the blocks and the headline.",
+  "16:9: takeaway strips sat right on top of the caption bar and read as double captions. Lifted the strips 60 px and moved the hook headline up.",
+  "Speed scene: the takeaway strip was visible for under 1 s; sped up the race so it holds about 1.8 s.",
+  "Number values never count up on screen, so no intermediate number absent from the article is ever shown.",
+  "CTA strip changed from a loose paraphrase to the article's actual steps (server.mjs 加一頁、run.mjs 加一筆任務)."
+ ],
+ "checks": {
+  "skill_readcheck_both_aspects": "passed",
+  "dense_readcheck_0.2s_both_aspects": "0 issues",
+  "loudness": "-14.1 LUFS integrated, -1.5 dBFS true peak",
+  "video": "h264 1920x1080 30fps, 1473 frames, aac audio",
+  "render_workers": 1
+ },
+ "numbers_used": [
+  {
+   "value": "10",
+   "article_sentence": "我們讓同一個 AI agent 用三種瀏覽器工具做同樣 10 個任務，各跑 3 輪，共 90 次。"
+  },
+  {
+   "value": "3 輪",
+   "article_sentence": "我們讓同一個 AI agent 用三種瀏覽器工具做同樣 10 個任務，各跑 3 輪，共 90 次。"
+  },
+  {
+   "value": "90",
+   "article_sentence": "由測試伺服器核對結果，90 次全部成功。"
+  },
+  {
+   "value": "30/30",
+   "article_sentence": "結果三種工具都是 30/30，差別在 token、時間和花費，而且三項的贏家不一樣。"
+  },
+  {
+   "value": "24,655",
+   "article_sentence": "每題平均輸入 token：agent-browser 24,655、Playwright CLI 34,804、Playwright MCP 60,880。"
+  },
+  {
+   "value": "34,804",
+   "article_sentence": "每題平均輸入 token：agent-browser 24,655、Playwright CLI 34,804、Playwright MCP 60,880。"
+  },
+  {
+   "value": "60,880",
+   "article_sentence": "每題平均輸入 token：agent-browser 24,655、Playwright CLI 34,804、Playwright MCP 60,880。"
+  },
+  {
+   "value": "59.5%",
+   "article_sentence": "agent-browser 比 MCP 少 59.5%。"
+  },
+  {
+   "value": "0.0435",
+   "article_sentence": "花費差距小得多：每題 0.0435 美元對 0.0582 美元，只省 25%，因為 MCP 多出來的 token 大多是可以快取的工具說明。"
+  },
+  {
+   "value": "0.0582",
+   "article_sentence": "花費差距小得多：每題 0.0435 美元對 0.0582 美元，只省 25%，因為 MCP 多出來的 token 大多是可以快取的工具說明。"
+  },
+  {
+   "value": "25%",
+   "article_sentence": "花費差距小得多：每題 0.0435 美元對 0.0582 美元，只省 25%，因為 MCP 多出來的 token 大多是可以快取的工具說明。"
+  },
+  {
+   "value": "0.0648",
+   "article_sentence": "三種瀏覽器工具的每題平均值：agent-browser 輸入 24,655 token、30.9 秒、0.0435 美元；Playwright CLI 34,804 token、25.5 秒、0.0648 美元；Playwright MCP 60,880 token、15.6 秒、0.0582 美元"
+  },
+  {
+   "value": "25.5",
+   "article_sentence": "三種瀏覽器工具的每題平均值：agent-browser 輸入 24,655 token、30.9 秒、0.0435 美元；Playwright CLI 34,804 token、25.5 秒、0.0648 美元；Playwright MCP 60,880 token、15.6 秒、0.0582 美元"
+  },
+  {
+   "value": "56,291",
+   "article_sentence": "實際拆開看，MCP 每題 60,880 個 token 裡有 56,291 個是讀快取。"
+  },
+  {
+   "value": "25 個工具",
+   "article_sentence": "MCP 每一輪都要帶上 25 個工具的說明，重複的部分從快取讀，單價低很多。"
+  },
+  {
+   "value": "15.6",
+   "article_sentence": "速度反過來：MCP 每題 15.6 秒最快，agent-browser 要 30.9 秒。"
+  },
+  {
+   "value": "30.9",
+   "article_sentence": "速度反過來：MCP 每題 15.6 秒最快，agent-browser 要 30.9 秒。"
+  },
+  {
+   "value": "1.1",
+   "article_sentence": "兩個 CLI 每次操作都要開一個新的 shell，MCP 走常駐連線，所以「其他」只有 1.1 秒。"
+  },
+  {
+   "value": "10 題",
+   "article_sentence": "成功率在這 10 題分不出高下。"
+  },
+  {
+   "value": "node run.mjs ab,pwcli,pwmcp all 1 3",
+   "article_sentence": "node run.mjs ab,pwcli,pwmcp all 1 3"
+  },
+  {
+   "value": "10 個任務頁",
+   "article_sentence": "[測試站 server.mjs](/images/blog/agent-browser-ai-chrome-automation/lab/server.mjs)：10 個任務頁和判定邏輯"
+  },
+  {
+   "value": "90 次原始紀錄",
+   "article_sentence": "[90 次原始紀錄 results.jsonl](/images/blog/agent-browser-ai-chrome-automation/lab/results.jsonl)"
+  }
+ ]
+}
