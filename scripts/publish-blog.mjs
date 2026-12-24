@@ -5644,30 +5644,39 @@ const posts = [
   },
   {
     slug: 'yt-dlp-chrome-cookie-database-windows',
-    title: 'yt-dlp「Could not copy Chrome cookie database」怎麼修？Windows Chrome 156 實測 4 種做法',
+    title: 'yt-dlp 讀不到 Chrome cookie 怎麼修？5 種做法實測，3 種成功（Windows、Chrome 159）',
     metaDescription:
-      'yt-dlp 在 Windows 讀 Chrome／Edge cookie 出現 Could not copy Chrome cookie database（Errno 13）的原因與解法。Chrome 156 實測：LockProfileCookieDatabase 旗標無效，關掉瀏覽器或改用 cookies.txt 才讀得到。',
+      'yt-dlp 出現 Could not copy Chrome cookie database，我們在 Windows 11、Chrome 159 實測 5 種做法：旗標已無效，專用資料夾關掉再讀、除錯連線匯出 cookies.txt、關掉 Firefox 再讀都成功，附可重跑腳本與加密原因。',
     excerpt:
-      'Windows 上的 Chrome 和 Edge 開著時會鎖住 cookie 資料庫，yt-dlp 的 --cookies-from-browser 就會報 Could not copy Chrome cookie database。我在 Chrome 156 把四種做法各跑一次——流傳的 LockProfileCookieDatabase 旗標已經沒用，關掉瀏覽器或匯出 cookies.txt 才讀得到。',
+      'Could not copy Chrome cookie database 是 Windows 版 Chrome 開著時鎖住 cookie 檔，yt-dlp 複製不出來的錯誤。我們在 Chrome 159 實測 5 種做法，3 種成功——最穩的是開一個下載專用資料夾，登入後關掉再讀，因為 Chrome 只在預設資料夾啟用 yt-dlp 解不開的加密。',
     category: '工程實作',
-    tags: ['yt-dlp', 'Chrome', 'cookies', 'Windows', '影片下載', 'Facebook Reel'],
+    tags: ['yt-dlp', 'Chrome', 'cookie', 'Windows', 'Firefox', 'App-Bound 加密', '除錯'],
     publishDate: '2026-11-03',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Edge 也會出現 Could not copy Chrome cookie database 嗎？',
-        a: '會。我 Edge 156 開著時跑 --cookies-from-browser edge，錯誤訊息一字不差，訊息裡寫的也是 Chrome，因為 yt-dlp 對 Chromium 系瀏覽器共用同一段讀取程式。',
+        a: '會。yt-dlp 對 Chromium 系瀏覽器共用同一段讀取程式，Edge 開著時錯誤訊息一樣寫 Chrome。這項是我們 2026-11-03 用 Edge 156 測的。',
       },
       {
-        q: '用系統管理員身分執行 yt-dlp 有用嗎？',
-        a: 'issue #7271 有人提到在某些情況要用系統管理員身分執行，我這次沒有測。我實測可行的是關掉瀏覽器或改用 cookies.txt。',
+        q: '加 --disable-features=LockProfileCookieDatabase 還有用嗎？',
+        a: '沒有。我們在 Chrome 156 和 159 各測一次，加了旗標一樣是 PermissionError: [Errno 13]。',
+      },
+      {
+        q: '為什麼關掉 Chrome 之後還是解不開 cookie？',
+        a: '預設資料夾的 cookie 可能用 App-Bound（v20）加密，yt-dlp 2026.12.12 沒有對應的解密程式。用 --user-data-dir 開獨立資料夾，Chrome 不會啟用這種加密，存的是 yt-dlp 解得開的 v10。',
+      },
+      {
+        q: '為什麼 Firefox 顯示 Extracted 0 cookies？',
+        a: 'Firefox 開著時，剛寫入的 cookie 還在 cookies.sqlite-wal，yt-dlp 只複製主檔所以讀到 0 個。關掉 Firefox 後，同一個 profile 就讀到 1 個。',
       },
       {
         q: '為什麼指定 profile 後出現 could not find chrome cookies database？',
-        a: '通常是路徑格式。我在 Git Bash 把 profile 寫成 /c/Users/...，yt-dlp 就回這個錯誤；改成 C:\\Users\\... 的 Windows 格式就找到 Network\\Cookies 了。',
+        a: '通常是路徑格式錯。在 Git Bash 寫成 /c/Users/... 會得到這個錯誤，改成 C:\\Users\\... 的 Windows 格式就找得到。',
       },
       {
         q: 'cookies.txt 多久要重新匯出？',
-        a: '看網站的 session 什麼時候過期。檔案第五欄是每個 cookie 的到期時間；網站在伺服器端讓 session 失效時，檔案裡的 cookie 就沒用了，要重新匯出。',
+        a: '看網站的登入狀態什麼時候過期。檔案第五欄是每個 cookie 的到期時間；網站提早讓登入失效時，也要重新匯出。',
       },
     ],
     featured: false,
@@ -7500,38 +7509,39 @@ const posts = [
   },
   {
     slug: 'sprite-stacking-skill-pseudo-3d-pixel-art',
-    title: 'Sprite Stacking 是什麼？用 AI skill 把 4 張像素圖疊成可旋轉的偽 3D，實測做成小遊戲與台北導覽',
+    title: '4 張像素圖能疊成 3D 嗎？Sprite Stacking 實測：形狀還原 97% 以上，手機要先做角度快取',
     metaDescription:
-      'sprite-stacking 是 2026-11 開源的 agent skill：畫俯視、側視、前視、後視 4 張像素圖，它雕成幾十層切片，疊起來就是能轉 360 度的偽 3D 物件。我實測做出小遊戲和台北 101、中正紀念堂、龍山寺的像素導覽頁，附安裝、渲染器寫法與 6 個坑。',
+      '我們用 4 張像素圖雕出切片，做成小遊戲和台北 101、中正紀念堂、龍山寺導覽頁，還原度 IoU 0.969–1.0。手機模擬下逐層畫 20 個物件每幀要 54 ms 以上，加角度快取降到 2.5 ms，附程式碼與可用手機打開的量測頁。',
     excerpt:
-      'danielwh2/sprite-stacking 是 2026-11-20 開源的 MIT agent skill，把 4 張正交像素圖雕成一排俯視切片，每層旋轉後抬 1px 疊起來，就是能轉 360 度的偽 3D 物件。我實測切出機車、房子、樹、珍奶杯接成小遊戲，再用 103 張切片做出 3 個台北地標的導覽頁——適合俯視角道具與建築，做會動的角色成本就高了。',
+      'Sprite stacking 是把物件切成一排俯視薄片，旋轉後往上疊，用 2D 畫布畫出可以轉 360 度的偽 3D。我們做了一款小遊戲和一個台北導覽頁，雕刻還原度 IoU 0.969–1.0——但手機模擬下逐層畫 20 個物件每幀就要 54 ms 以上，先烤好 72 個角度的圖才降到 2.5 ms。',
     category: 'AI 工具',
-    tags: ['sprite stacking', '偽 3D', '像素藝術', 'Claude Code skill', 'agent skill', 'Canvas', '小遊戲', '台北 101', '像素地圖'],
+    tags: ['sprite stacking', '偽 3D', '像素藝術', 'Canvas', '效能實測', 'agent skill', '小遊戲', '台北 101'],
     publishDate: '2026-11-25',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Sprite stacking 跟真正的 3D 有什麼差別？',
-        a: 'Sprite stacking 只是把一排 2D 俯視切片旋轉後往上疊，畫布仍然是 2D，沒有 3D 模型和光照計算。鏡頭俯角是固定的壓扁比例，看不到物件底部。',
+        a: '它把一排 2D 俯視切片旋轉後往上疊，畫布全程是 2D，沒有 3D 模型和光照計算。鏡頭俯角固定，看不到物件底部。',
       },
       {
-        q: '沒有生圖工具也能用 sprite-stacking skill 嗎？',
-        a: '可以。SKILL.md 寫明沒有生圖工具時，agent 用一段 Python 直接畫出 4 視圖。我這次的 4 個物件都是這樣畫的。',
+        q: '手機上可以放幾個 Sprite stacking 物件？',
+        a: '我們在 Pixel 7 模擬加 4 倍 CPU 降速下量測：逐層疊畫 5 個物件每幀就要 12.1–17.8 ms，接近 60 fps 的 16.7 ms 上限；改用 72 個角度的快取，80 個物件是 6.2–7.3 ms。這是模擬數字，實機請用文中的量測頁自己跑。',
       },
       {
-        q: '切片數要設多少？',
-        a: 'skill 建議 15–20 層是粗獷復古風、32–48 層是細節風。自己用 Python 畫 4 視圖時，切片數設成側視圖原始高度（含外框），每層才會落在原本的像素上。',
+        q: '角度快取會吃多少記憶體？',
+        a: '未壓縮大小等於角度數乘以每張畫布的像素數再乘 4 bytes。我們的台北 101（57 片、16×16）烤滿 72 個角度約 607 KB，4 個模型合計約 1.8 MB。',
       },
       {
-        q: '為什麼我的圓形物件被雕成方柱？',
-        a: '圓形部分比底座窄時（塔、氣球、杯子），要加 --round 參數，俯視圖也要畫成像素圓形，否則雕刻結果會是方的。',
+        q: '沒有生圖工具也能做 4 視圖嗎？',
+        a: '可以。我們的模型都是用 NumPy 排出立體格子，再投影成俯視、側視、前視、後視 4 張圖。',
       },
       {
         q: '4 視圖要不要加深色外框？',
-        a: '自己用程式畫 4 視圖時建議不要。切片器會把外框換成內側顏色而不是刪掉，每層輪廓都往外胖 1 格。我做台北 101 時，加外框會把每節外擴 1 格的竹節填平；不加外框、--dark-thresh 0 重切後，跟原始模型的 IoU 是 1.0。',
+        a: '自己用程式畫圖時不要加。切片器會把外框換成內側顏色，每層輪廓往外胖 1 格，我們的台北 101 竹節就因此被填平；不加外框並設 --dark-thresh 0 之後，IoU 是 1.0。',
       },
       {
-        q: '白色或淺色的建築要注意什麼？',
-        a: '4 視圖要用透明底。白色建築放在白底上，切片器去背時會把建築一起去掉，我做中正紀念堂時就因此切壞，改透明底後正常。',
+        q: '切片數要設多少？',
+        a: '設成側視圖的原始高度，每一層才會剛好落在原本的像素上。我們的房子側視圖高 21 px，就設 --slices 21。',
       },
     ],
     featured: false,

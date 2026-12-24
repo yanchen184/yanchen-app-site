@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprite Stacking 手機效能測試</title>
+<style>
+body{font:16px/1.6 system-ui,"Noto Sans TC",sans-serif;margin:0;background:#f6f3ea;color:#141820}
+main{max-width:640px;margin:0 auto;padding:16px}h1{font-size:22px;line-height:1.3;margin:8px 0}
+canvas{width:100%;image-rendering:pixelated;border:2px solid #141820;border-radius:8px;background:#7fae62;display:block}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 20px;border:2px solid #141820;border-radius:8px;background:#ffd54a;margin:12px 8px 12px 0}
+button:disabled{opacity:.5}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid #b9b3a1;padding:6px 4px;text-align:right}th:first-child,td:first-child{text-align:left}
+.bad{color:#b3261e;font-weight:700}.ok{color:#1b6e3a;font-weight:700}#env{font-size:13px;color:#555;word-break:break-word}
+</style></head><body><main>
+<h1>你的手機能同時轉幾個 Sprite Stacking 物件？</h1>
+<p>每格畫 60 幀，記每幀耗時的中位數。60 fps 的預算是 16.7 ms，超過標紅。</p>
+<canvas id="c" width="320" height="200"></canvas>
+<button id="run">開始測試（約 15 秒）</button><button id="copy" disabled>複製結果</button>
+<table><thead><tr><th>物件數（切片數）</th><th>逐層疊畫</th><th>角度快取</th><th>差幾倍</th></tr></thead><tbody id="tb"></tbody></table>
+<p id="env"></p>
+<p>「逐層疊畫」每幀把每一片都旋轉後畫一次；「角度快取」先把 72 個角度各畫成一張圖，之後每個物件只畫 1 次。</p>
+</main><script>
+const STRIPS = {"longshan": {"count": 21, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfgAAAAQCAYAAAD6SG0kAAAEGElEQVR4nO2dX0gUQRzHx/5gZVmPmVKY50GYf5M6C1J6CCLwMfwTmYmJEhYEWZkhaX8IgjRR1NQszOhRiKCHUKM8xez8R3BeRaHZY11Z+XQxd3vBXne3c7MzeXd+Py+3v53dz8Le7vx2d3ZmIyrLix1EIrFxsTL1pKq6PkLqBgDQQW/+DqnnV37vWxz/AACvrPI+GwAQKgzWHJByEbG/7jkuHgAIhwS/MNZPDN8JsW1wxXSawhtHZeSoNmTt6xHqN+YWqvwle+IdIv0dwx9UlVupKd5hsBNii1aWtyvLc8btZrX/ZNZ2R6KdkBmlnE5TeOO2ofcqf5lgf6uHv3xvglB/y6t3Kn/FvgSH0U6IVSmn0xTeuPml2t+YbBCaJCsnbSp/rCFGpJ7M2eaF+oB++oqShBxDud3TuLACYhO8O8Hpxe3xrH5E+8n/9tsF+X143AlOL4lh6ncnaL2I8vCQFLdRiGd69tuS+MHSM3b1oK6LiIzqZ7h4WM6P6G+eSCOPm6cIWe2KM38rBQzxkYqdpK3B4neDoe6/Uaz2Z/xS+/zF1H9Xw3/9eKrLr/wz6T+VAoaY+jsbx/36r3n40zx8/mLq79Lw1xeluPwrXXHKglLAEFN/950Jv/66Y4p/hStO/qEUMMTU/6DJv7/wVLLLzwH19zRNai6nx8+CbH9LaiJXkikfn2FKLq2c/jJGf3uakctfarEy+eOMfO8dzVrnSDDw5vQurv2T3vAaFw9BBtrgAQBAMF9snwNafrNhS9D45+2LAblBiCZ4U47SYKmBuZ/vuSf82D84fnB++WI3Y/0zwln/ZGYrL9xoMDrA1/4XEx0pNaGGuh8scYI/szXN+bv41f0cVU3kpijnbx4Z5No4/Ng/OH5wfumtHwok1z9HyQup/qqp4WXhN9XkObytr+X3LDfXPfLaFGC6nO/0m6/0SinPvlXiLB842+G1PKu2wFk+VPuQa30tPj497Fx/26EnzOsrLZUAAAAAWDZ38Lc/+X8hjChPxsycG4cf+wfHD84vvfXDiOT6Z1Syf36Z+H3deYvC1523qHKtO29fd+6s62sRyJ07U4LnbVtnBX7sHxw/OL9Et62zwtu2zorstulQ9wP54C16AAAQTKBvxQeTn/XlOhCCCf5cp4WQNXwjwWn1IQ8H//kuCyFr+Uay0+oDT7lwb5yQdXwjwWn1gadc1OHX6gNPudQ9QUgUn1+rDzyl5v4EIev5RrLT6gNPYenHrndd1v7mvMj2s/Zn54W1PzsvrP3ZeQmW/uy8oD97GCZ4muhEjAb3d6haL/NF+o2S/f/MjxYzmp074XtCE52I0eBmwtRPE7WIUejcCX8pkD1CHEagC38wEh0IhAh8TQ6A0P6aHD42AwDwBtrgAQhx8NU3AADxwh9FLNe+cBSppQAAAABJRU5ErkJggg=="}, "cks": {"count": 25, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAiYAAAAWCAYAAAD0K1fCAAAEkklEQVR4nO2dbWhTVxjHUztKKaV0JV8KOmWsczplVF1lqG3tG12ZILO6yVAwtisb3We1dSlW2+nXrXvp7Bw4Nt2sIlSq+FK1KmO+FZlrddmXbR/6JdRSSimF0mFGoEducl6SY26S3w/C7clz+d9ycs5znpyb+zwZbW0H5zwWWLhwiQ1ZT2PjjgwrwgAAAJBwFiT6HwAAAAAI80L4j8zMTE88mJ2dFdqjo//GRbewcJHQbm/vjMtOj9/fIuzAHDt2Ii66Pt92dnYAAABMAxMAgFSiaFNXTF8yAn3NfLkAcENgYrpz8uxOSbLrjo7+Y6RbWPhSVHtHxxEjZ9nauieqkzx+/JSR7s6dW3G+AJq8vWfAaL6dP1LBfAOQwI4JSOnvvyQ44dNtzYJ9y4EuoV1XV63kfC9cuCLo9n76sWCvP/iV0K6trVTSvXjxqqB7av9Hgn3roa+Fdk3NRiXdy5evC7q/tDQJ9m2d3UK7qqpMSXdg4Iag+/O+RsH+3mdHhXZFxQYl3WvXbgm6J/c2CPb3D/cI7fLydUq6g4O/ai3KpaVvKenevPmblu769WuVdF9ZvlxH1vPX8LDW+enO0s3dWp/b47NNBGdgFpgUF69SWoiGhu5HvwK6z7UfvN58Jd1gcFxLFyCZObDlRaXz2k4/cYXu7dtDSot9SUmx1iJ/9+4DJd01a95wRfDwTqsYXEfiXIdaUA0psGPi9XpDx6YvTzrag8Gg0UXRpR/mU1BQEDp+GGGcjY2NGY2z/Pz/g7TGrhOO9vFxs+AsLy8vdGyIoDsxMWGkm5ubGzru/sJZd3Jy0kg3JycndPR9/pOjfWpqykg3Ozs7qn16etpINysrK6p9ZmbGSBfsUvT6iqj2wB8PXfURLH23J2rQ8/hMA8GOW2/l7Dh8z/H9H/aujunC6NIPjAfmBf4hMX7yg847ju//2PJmTLqBkRHH94uWLXOlri02+Z1vS/a1q91+THeUfmPy6oqVQvvPh7/H5eLo0g+MB+YF/gE/mYrrhS1eq/9eCHoe9e7KSNsEa4Hh4dAr3qBLPzAemBf4B/wk60XiuddbOvf0FW/dv69Uzz19qZ5P5lcAAABIvseFizQfuUOXfmA8MC/wD/hJ1ovkYXX9oJXbQosrL2XEPTCxdc8NXfqB8cC8wD/gJ1NxvbDFoxT8TYl2YBLrr7/RpR8YD8wL/IO7/GSsT99EwtZTMm59+iYSPH1jMTAJ5ymRZfrUBV36wSlPiSzzqy7hPCWyzK+6hPOUyDK/6hLOUyLL/KpLOE+JLPOrLqZ5SmSQpyQ5cVueEhnkKUnCwGR+xtGXN/si2nRB124/zM/oWvbJoYg2gHRCN/NqonV1M7qq4paMrqqQ0TU9oVYOSJHVvvmurtqoF2W1b3pqK410ZbVvjtZsNNKV1b75tqrMSFdW+6a7YoORrqz2zTfl64x0VWvf6KJa+0YXat/Yhdo3YD0wkVXdNSXZdGVVgk2RVQk2hSrBAM8PqgQD2IMdEwBISQJ9zUl12wIAnglM7O08LLKi6/e3WHE6Pt92nBkAAECCIPMrAAAAeNzCf4Zy3MTBZjxfAAAAAElFTkSuQmCC"}, "taipei101": {"count": 57, "src": "data:image/png;base64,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"}, "tree": {"count": 14, "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIwAAAAKCAYAAABmKbb7AAADzElEQVR4nO2Yy0tUURzHz73j+CjzmTnj+IBok/0HGloZYbkIW4RY2GMTBC0iaBHVoqJFEBFB0KaHlUiLpEUlkZWS/gfVLkqbl6aOo+YL58bv3PmOvzlzZnxQ0FTfzT33nC/nnnvuZ36/3xlD/MNqvdNk+QMTsu125YuOE88Nna/hcp1FV5c7TwT8YdFzoU/r23213nK784Xfb8/5+lyv1nekfb/l89mesrJ88aDtmdb3JyptFroatdzeZwWiILhc+aLz5AtDBQVtDgy1OTgABXJFgVHBIVDg4cBAAIdAQR8Hhto6cPZc22mVeQqEzxuS96/OvtV+r+OdByx4yH+35elv+64ZIo108FajFQyGZbu0NE88OdWdsDE7LtbGYCFRm/reXeo3VEicOU5RtaVEfpDvEz/ixrgcWQ75IXzekGwTLFwECSk4MikcmQ5hZpj2Gks2xPkAiWEawlNRKOfzB8JxYxwWdR3Up0LTeH1XDBY5jzck+7rPvEnYm703GiyPp1B4vePy/uXpHuOvjTD152sSNpDUe2Ug9g4EBl1zCrMF35iZ8Vl5JWgQXTJzM0VwOBznK92UJ+an5mU7ODwprxWbi7W+oc+jsm047MeXVxVpfd++jsm2p7wg6je1PmsxItsUZY4+bpZr1PlI9w91yYcSGDEAmc+K2FvFoSFY5DqYLxU0zfearMrKInGz4aGRMsK01GyVE3cOfEoJU2ut7evoT+07vL1a+h69/5jS11a3Tfra+z5ofRRRSO7qEjE4OCacU4upphPri3NE9vSMmA3ZsOiii8Npxvno17kwsyDHTdOOEjKqaHxqdEnmi42z6KLz4SNjLlKq5670fdfiAyy0z9TuOrZU26VNSkIqWsh1xN1zUb1Cyt24Tr4sflFTWXa6UUVj3Df4ZXRpLrcN6MjYtNbnio6jXqE0pPNhnEBZyXNXuj4SpUn5bNOM80UiEe1cJO5LJsCCNlcCMMtFFmi5yAItF1mgZJFFFUUWHSwk1C45c3OCh1+kJBIVtUhJCM3w0QdASkKdQilJ5xtSUhL16XxISVTU2n5T60NKwlwknY8LEQcwwsejFcTTkJqWVFEaSpaS0qaGQR1DqQnA8PpFrWMQcQARL3p5HcNPF4BFPSURNNw3FIVFPSVRHcN9gEU9JRE03MfrF6wRdQz38foFQh0DD/zJil4OzFqK3rRJSckAUUVgcGjQx+/5URo1C2DRnZIAiMu9VOxyoU4hQHCsBiwYU4/SiAKART0lERiAhvepzyYwODTo0+3NWgBRlVYR5lfr/x93YtX6CbIrnOHXuNWsAAAAAElFTkSuQmCC"}};
+const SQUASH = .72, STEPS = 72, COUNTS = [5, 20, 80, 200], FRAMES = 60, SIZE = 96;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+const KEYS = ['tree', 'longshan', 'cks', 'taipei101', 'tree'];
+async function load({ src, count }) {
+  const img = new Image(); img.src = src; await img.decode();
+  const w = img.width / count, h = img.height, slices = [];
+  for (let z = 0; z < count; z++) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, z * w, 0, w, h, 0, 0, w, h); slices.push(c); }
+  return { w, h, count, slices, cache: [] };
+}
+function stack(g, S, x, y, turn) {
+  for (let z = 0; z < S.count; z++) { g.save(); g.translate(Math.round(x), Math.round(y - z)); g.scale(1, SQUASH); g.rotate(turn); g.drawImage(S.slices[z], -(S.w - 1) / 2 - .5, -(S.h - 1) / 2 - .5); g.restore(); }
+}
+function cached(g, S, x, y, turn) {
+  const k = ((Math.round(turn / (2 * Math.PI) * STEPS) % STEPS) + STEPS) % STEPS;
+  if (!S.cache[k]) { const c = document.createElement('canvas'); c.width = c.height = SIZE; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; stack(q, S, SIZE / 2, SIZE - 20, k / STEPS * 2 * Math.PI); S.cache[k] = c; }
+  g.drawImage(S.cache[k], Math.round(x) - SIZE / 2, Math.round(y) - SIZE + 20);
+}
+const nextFrame = () => new Promise(requestAnimationFrame);
+async function measure(models, n, draw) {
+  const items = Array.from({ length: n }, (_, i) => ({ S: models[KEYS[i % KEYS.length]], x: 20 + (i * 73) % 280, y: 70 + (i * 37) % 125, t: i }));
+  items.sort((a, b) => a.y - b.y); const ms = [];
+  for (let f = 0; f < STEPS; f++) for (const it of draw === cached ? items : []) cached(ctx, it.S, it.x, it.y, f / STEPS * 2 * Math.PI);
+  for (let f = 0; f < FRAMES + 5; f++) {
+    await nextFrame(); const t = performance.now();
+    ctx.fillStyle = '#7fae62'; ctx.fillRect(0, 0, 320, 200);
+    for (const it of items) draw(ctx, it.S, it.x, it.y, it.t + f * .05);
+    ctx.getImageData(0, 0, 1, 1); // forces the queued draws to finish inside the timed section
+    if (f >= 5) ms.push(performance.now() - t);
+  }
+  return ms.sort((a, b) => a - b)[FRAMES >> 1];
+}
+async function runAll() {
+  const btn = document.getElementById('run'); btn.disabled = true; const tb = document.getElementById('tb'); tb.innerHTML = '';
+  const models = {}; for (const k in STRIPS) models[k] = await load(STRIPS[k]);
+  const rows = [];
+  for (const n of COUNTS) {
+    const layers = Array.from({ length: n }, (_, i) => models[KEYS[i % KEYS.length]].count).reduce((a, b) => a + b, 0);
+    const a = await measure(models, n, stack), b = await measure(models, n, cached);
+    rows.push({ n, layers, naive: +a.toFixed(2), cached: +b.toFixed(2) });
+    const tr = tb.insertRow(); const cell = (v, c) => { const d = tr.insertCell(); d.textContent = v; if (c) d.className = c; };
+    cell(`${n}（${layers}）`); cell(a.toFixed(2) + ' ms', a > 16.7 ? 'bad' : 'ok'); cell(b.toFixed(2) + ' ms', b > 16.7 ? 'bad' : 'ok'); cell((a / Math.max(b, .01)).toFixed(1) + '×');
+  }
+  document.getElementById('env').textContent = `${navigator.userAgent}｜DPR ${devicePixelRatio}｜執行緒 ${navigator.hardwareConcurrency}`;
+  window.__result = rows; btn.disabled = false; document.getElementById('copy').disabled = false; return rows;
+}
+document.getElementById('run').onclick = runAll;
+document.getElementById('copy').onclick = () => navigator.clipboard.writeText(JSON.stringify(window.__result) + '\n' + document.getElementById('env').textContent);
+</script></body></html>

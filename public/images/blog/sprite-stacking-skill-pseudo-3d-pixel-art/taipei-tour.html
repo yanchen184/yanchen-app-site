@@ -93,14 +93,26 @@ function toScreen(x, y){
   const dx = x - cam.x, dy = y - cam.y, c = Math.cos(-cam.a), s = Math.sin(-cam.a);
   return { x: W / 2 + dx * c - dy * s, y: H / 2 + 34 + (dx * s + dy * c) * SQUASH };
 }
-function drawStack(S, x, y, turn){
+function stackInto(g, S, x, y, turn){
   for (let z = 0; z < S.count; z++){
-    ctx.save();
-    ctx.translate(Math.round(x), Math.round(y - z * SPACING));
-    ctx.scale(1, SQUASH); ctx.rotate(turn);
-    ctx.drawImage(S.slices[z], -(S.w - 1) / 2 - 0.5, -(S.h - 1) / 2 - 0.5);
-    ctx.restore();
+    g.save();
+    g.translate(Math.round(x), Math.round(y - z * SPACING));
+    g.scale(1, SQUASH); g.rotate(turn);
+    g.drawImage(S.slices[z], -(S.w - 1) / 2 - 0.5, -(S.h - 1) / 2 - 0.5);
+    g.restore();
   }
+}
+// Each model is baked once per 5-degree step, then drawn with a single drawImage.
+const STEPS = 72;
+function drawStack(S, x, y, turn){
+  const k = ((Math.round(turn / (2 * Math.PI) * STEPS) % STEPS) + STEPS) % STEPS;
+  S.cache ??= []; const r = Math.ceil(Math.hypot(S.w, S.h) / 2) + 1, base = S.count + r;
+  if (!S.cache[k]){
+    const c = document.createElement('canvas'); c.width = 2 * r; c.height = base + r;
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    stackInto(g, S, r, base, k / STEPS * 2 * Math.PI); S.cache[k] = c;
+  }
+  ctx.drawImage(S.cache[k], Math.round(x) - r, Math.round(y) - base);
 }
 function drawGround(){
   ctx.save();
