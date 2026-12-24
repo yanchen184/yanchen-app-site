@@ -1,0 +1,590 @@
+{
+ "M01": {
+  "inv": {
+   "pass": false,
+   "sec": 0.222,
+   "msg": "error: seed=1 step=49 TAKE_DISCARD: 能否宣告",
+   "test": "加強不變量 2 人 [46.00ms]"
+  },
+  "unit": {
+   "pass": false,
+   "sec": 0.293,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G5 宣告 > [G5-1] 卡牌分 < 7 不可宣告"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.823,
+   "msg": ""
+  }
+ },
+ "M00": {
+  "unit": {
+   "pass": true,
+   "sec": 0.411,
+   "msg": ""
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.328,
+   "msg": ""
+  },
+  "inv": {
+   "pass": true,
+   "sec": 21.627,
+   "msg": ""
+  }
+ },
+ "M02": {
+  "unit": {
+   "pass": false,
+   "sec": 0.311,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G9 遊戲結束 > [G9-1] 目標分 2/3/4 人 = 40/35/30"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 4.243,
+   "msg": "error: seed=1 step=283 DECLARE: 達標即結束",
+   "test": "加強不變量 3 人 [156.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 17.612,
+   "msg": ""
+  }
+ },
+ "M03": {
+  "unit": {
+   "pass": false,
+   "sec": 0.26,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G4d shark+swimmer > [G4d-2] LAST CHANCE 宣告者不可被指定 [16.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.788,
+   "msg": "error: seed=4 step=154 PLAY_DUO: 宣告者受保護",
+   "test": "加強不變量 2 人 [657.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.426,
+   "msg": ""
+  }
+ },
+ "M04": {
+  "inv": {
+   "pass": false,
+   "sec": 0.193,
+   "msg": "error: seed=1 step=53 PLAY_DUO: 不能偷自己",
+   "test": "加強不變量 2 人 [47.00ms]"
+  },
+  "unit": {
+   "pass": false,
+   "sec": 0.25,
+   "msg": "error: PLAY_DUO 失敗：STEAL_TARGET_REQUIRED",
+   "test": "G4 Duo 共通 > [G4-4] 效果無法執行時仍可打出"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.854,
+   "msg": ""
+  }
+ },
+ "M05": {
+  "unit": {
+   "pass": false,
+   "sec": 0.219,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G9 遊戲結束 > [G9-2] 平手時本局座位順序較後者勝"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.54,
+   "msg": "error: seed=2 step=352 DECLARE: 同分判定",
+   "test": "加強不變量 2 人 [422.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.592,
+   "msg": ""
+  }
+ },
+ "M06": {
+  "unit": {
+   "pass": false,
+   "sec": 0.171,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G1 開局 > [G1-3] 下一局起始玩家 = 上局宣告者下一位"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.158,
+   "msg": "error: seed=1 step=58 NEXT_ROUND: 下一局先手",
+   "test": "加強不變量 2 人 [31.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.082,
+   "msg": ""
+  }
+ },
+ "M07": {
+  "unit": {
+   "pass": false,
+   "sec": 0.189,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G1 開局 > [G1-3] 上局無人宣告 → 上局起始玩家下一位"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 17.649,
+   "msg": ""
+  },
+  "inv": {
+   "pass": false,
+   "sec": 19.77,
+   "msg": "error: seed=15 step=350 NEXT_ROUND: 下一局先手",
+   "test": "加強不變量 4 人 [7532.00ms]"
+  }
+ },
+ "M08": {
+  "unit": {
+   "pass": false,
+   "sec": 0.59,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G4a crab > [G4a-3] 挑到第 4 張美人魚立即獲勝"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 1.028,
+   "msg": "error: seed=2 step=111 PLAY_DUO: 4 張美人魚",
+   "test": "加強不變量 2 人 [484.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 18.413,
+   "msg": ""
+  }
+ },
+ "M09": {
+  "unit": {
+   "pass": false,
+   "sec": 0.834,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G9 遊戲結束 > [G9-2] 平手時本局座位順序較後者勝"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 2.442,
+   "msg": "error: seed=7 step=310 END_TURN: 達標即結束",
+   "test": "加強不變量 2 人 [2032.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 21.612,
+   "msg": ""
+  }
+ },
+ "M10": {
+  "unit": {
+   "pass": false,
+   "sec": 1.036,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G5 宣告 > [G5-3] LAST CHANCE 後其他玩家各一回合，再進計分"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 6.736,
+   "msg": "error: seed=1 step=1 END_TURN: 回合順序",
+   "test": "加強不變量 3 人"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 20.56,
+   "msg": ""
+  }
+ },
+ "M11": {
+  "unit": {
+   "pass": false,
+   "sec": 1,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G2 回合開始 > [G2-3] 牌庫與兩棄牌堆皆空時跳過取牌"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.554,
+   "msg": "error: seed=1 step=48 END_TURN: 額外回合用掉",
+   "test": "加強不變量 2 人 [94.00ms]"
+  },
+  "sim": {
+   "pass": false,
+   "sec": 240.059,
+   "msg": "HARNESS_TIMEOUT"
+  }
+ },
+ "M12": {
+  "sim": {
+   "pass": false,
+   "sec": 0.433,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "整場模擬 > 2 人隨機合法動作 100 場都能打完，牌數守恆 [16.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.373,
+   "msg": "error: seed=1 step=2 DRAW_DECK: 牌數守恆",
+   "test": "加強不變量 2 人 [31.00ms]"
+  },
+  "unit": {
+   "pass": false,
+   "sec": 0.81,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G3a 抽牌庫 > [G3a-1] 拿牌庫頂 2 張，留 1 張入手、1 張放到指定棄牌堆頂"
+  }
+ },
+ "M13": {
+  "unit": {
+   "pass": false,
+   "sec": 0.664,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G3a 抽牌庫 > [G3a-1] 拿牌庫頂 2 張，留 1 張入手、1 張放到指定棄牌堆頂"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.458,
+   "msg": "error: seed=1 step=11 KEEP_DRAWN: 棄牌放堆頂",
+   "test": "加強不變量 2 人 [109.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 19.947,
+   "msg": ""
+  }
+ },
+ "M14": {
+  "unit": {
+   "pass": false,
+   "sec": 0.614,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G3b 拿棄牌堆 > [G3b-1] 拿指定棄牌堆頂牌入手"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.448,
+   "msg": "error: seed=1 step=13 TAKE_DISCARD: 拿棄牌堆頂",
+   "test": "加強不變量 2 人 [62.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 20.259,
+   "msg": ""
+  }
+ },
+ "M15": {
+  "unit": {
+   "pass": false,
+   "sec": 0.646,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G3a 抽牌庫 > [G3a-2] 有空棄牌堆時只能放空的那堆"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.396,
+   "msg": "error: seed=1 step=2 DRAW_DECK: 必須先放空堆",
+   "test": "加強不變量 2 人 [47.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 20.464,
+   "msg": ""
+  }
+ },
+ "M16": {
+  "unit": {
+   "pass": false,
+   "sec": 0.595,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G4 Duo 共通 > [G4-3] 一回合可打多對"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.535,
+   "msg": "error: seed=1 step=92 PLAY_DUO: 魚對抽 1",
+   "test": "加強不變量 2 人 [125.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 19.963,
+   "msg": ""
+  }
+ },
+ "M17": {
+  "sim": {
+   "pass": false,
+   "sec": 0.461,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "整場模擬 > 2 人隨機合法動作 100 場都能打完，牌數守恆 [125.00ms]"
+  },
+  "unit": {
+   "pass": false,
+   "sec": 0.721,
+   "msg": "error: expect(received).toHaveLength(expected)",
+   "test": "G4d shark+swimmer > [G4d-1] 指定手牌非空的對手隨機偷 1 張，同 state 可重現 [16.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.386,
+   "msg": "error: seed=1 step=47 PLAY_DUO: 牌數守恆",
+   "test": "加強不變量 2 人 [79.00ms]"
+  }
+ },
+ "M18": {
+  "unit": {
+   "pass": false,
+   "sec": 0.521,
+   "msg": "error: expect(received).toHaveLength(expected)",
+   "test": "G4d shark+swimmer > [G4d-1] 指定手牌非空的對手隨機偷 1 張，同 state 可重現"
+  },
+  "sim": {
+   "pass": false,
+   "sec": 0.277,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "整場模擬 > 2 人隨機合法動作 100 場都能打完，牌數守恆 [78.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.361,
+   "msg": "error: seed=1 step=47 PLAY_DUO: 牌數守恆",
+   "test": "加強不變量 2 人 [110.00ms]"
+  }
+ },
+ "M19": {
+  "unit": {
+   "pass": false,
+   "sec": 0.56,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G4a crab > [G4a-1] 指定非空棄牌堆挑任意 1 張入手，其餘順序不變"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 1.08,
+   "msg": "error: seed=3 step=120 PICK_CRAB: 螃蟹拿到指定牌",
+   "test": "加強不變量 2 人 [750.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 21.444,
+   "msg": ""
+  }
+ },
+ "M20": {
+  "unit": {
+   "pass": false,
+   "sec": 0.505,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G5 宣告 > [G5-3] LAST CHANCE 期間不能再宣告 [16.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.598,
+   "msg": "error: seed=1 step=236 TAKE_DISCARD: 能否宣告",
+   "test": "加強不變量 2 人 [250.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 19.246,
+   "msg": ""
+  }
+ },
+ "M21": {
+  "unit": {
+   "pass": true,
+   "sec": 0.727,
+   "msg": ""
+  },
+  "sim": {
+   "pass": true,
+   "sec": 20.261,
+   "msg": ""
+  },
+  "inv": {
+   "pass": false,
+   "sec": 20.502,
+   "msg": "error: seed=15 step=347 END_TURN: 流局時牌庫須為空",
+   "test": "加強不變量 4 人 [6766.00ms]"
+  }
+ },
+ "M22": {
+  "unit": {
+   "pass": false,
+   "sec": 0.412,
+   "msg": "error: expect(received).toMatchObject(expected)",
+   "test": "G2 回合開始 > [G2-3] 牌庫與兩棄牌堆皆空時跳過取牌"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.229,
+   "msg": "error: seed=1 step=46 PLAY_DUO: 帆船給額外回合",
+   "test": "加強不變量 2 人 [47.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 18.941,
+   "msg": ""
+  }
+ },
+ "M23": {
+  "unit": {
+   "pass": false,
+   "sec": 0.24,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] collector：penguin × 3 = 5 分"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.424,
+   "msg": "error: seed=1 step=152 TAKE_DISCARD: 能否宣告",
+   "test": "加強不變量 2 人 [171.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 19.043,
+   "msg": ""
+  }
+ },
+ "M24": {
+  "unit": {
+   "pass": false,
+   "sec": 0.404,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] captain：1 sailor + captain 與 2 sailor + captain [16.00ms]"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 1.049,
+   "msg": "error: seed=3 step=180 DECLARE: 計分",
+   "test": "加強不變量 2 人 [750.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 18.98,
+   "msg": ""
+  }
+ },
+ "M25": {
+  "unit": {
+   "pass": false,
+   "sec": 0.29,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] shark 與 swimmer 交叉成對"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.253,
+   "msg": "error: seed=1 step=33 TAKE_DISCARD: 能否宣告",
+   "test": "加強不變量 2 人 [63.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 18.111,
+   "msg": ""
+  }
+ },
+ "M26": {
+  "unit": {
+   "pass": false,
+   "sec": 0.42,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] 2 張 mermaid 取最多與次多的不同顏色"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.552,
+   "msg": "error: seed=2 step=115 END_TURN: 計分",
+   "test": "加強不變量 2 人 [329.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 18.992,
+   "msg": ""
+  }
+ },
+ "M27": {
+  "unit": {
+   "pass": false,
+   "sec": 0.32,
+   "msg": "error: expect(received).toMatchObject(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] 1 張 mermaid 取最多的顏色"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.343,
+   "msg": "error: seed=1 step=42 TAKE_DISCARD: 能否宣告",
+   "test": "加強不變量 2 人 [78.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 20.73,
+   "msg": ""
+  }
+ },
+ "M28": {
+  "unit": {
+   "pass": false,
+   "sec": 0.282,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 本局計分 §4 > [G7-3] LAST CHANCE 宣告者平手也算贏：宣告者卡牌分 + 顏色，其他人只得顏色"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 0.455,
+   "msg": "第一次執行程式異常結束，重跑 2 次都是 5 pass 0 fail"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 1.488,
+   "msg": "error: seed=6 step=150 END_TURN: 計分",
+   "test": "加強不變量 2 人 [1265.00ms]"
+  }
+ },
+ "M29": {
+  "unit": {
+   "pass": false,
+   "sec": 0.294,
+   "msg": "error: expect(received).toEqual(expected)",
+   "test": "G7 本局計分 §4 > [G7-3] LAST CHANCE 宣告者平手也算贏：宣告者卡牌分 + 顏色，其他人只得顏色"
+  },
+  "inv": {
+   "pass": false,
+   "sec": 0.284,
+   "msg": "error: seed=1 step=108 END_TURN: 計分",
+   "test": "加強不變量 2 人 [78.00ms]"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 19.47,
+   "msg": ""
+  }
+ },
+ "M30": {
+  "unit": {
+   "pass": false,
+   "sec": 0.262,
+   "msg": "error: expect(received).toBe(expected)",
+   "test": "G7 卡牌分 §5 > [G7-1] collector：octopus × 5 = 12 分"
+  },
+  "sim": {
+   "pass": true,
+   "sec": 16.753,
+   "msg": ""
+  },
+  "inv": {
+   "pass": true,
+   "sec": 20.521,
+   "msg": ""
+  }
+ }
+}
