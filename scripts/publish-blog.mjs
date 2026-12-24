@@ -591,45 +591,40 @@ const posts = [
   },
   {
     slug: 'upgrade-screenshot-skill',
-    title: '我怎麼把別人的 skill 吸進自己產線,做成更強的 skill:一次語意標註實作覆盤',
+    title: '別人的 skill 怎麼吸收成自己的？截圖標註重測 3 個版本，找到真正的失敗原因',
+    metaDescription:
+      '把 app-screenshots 的 annotate.js 拆進自己的手冊流程，用 agent-browser 三個版本重測：靜態頁 45/45 都截到標註，頁面重繪後 0/15。附會自我檢查的 annotate-shot-v2.sh。',
     excerpt:
-      '看到好用的 skill,大部分人裝來用;如果你有自己的產線,更值錢的做法是拆它的零件焊進你的流程。我原本有一套截圖審查+手冊產線(/screenshot-review),但手冊圖是「乾圖」沒有圖上標註——這正是 app-screenshots 的 annotate.js 補得上的洞。本文覆盤:我怎麼把它拆進產線,過程撞到一個架構級的坑(標註截不進圖=OVERLAY GONE:agent-browser 每個 CLI 指令是獨立 CDP 呼叫,eval 注入的 overlay 下一指令就蒸發),查根因、用 batch 把 open→eval→screenshot 綁進同一 session 解掉、封裝成 annotate-shot.sh、寫回自己的 skill。全程真的跑真的驗,附 batch 解法的真實成果圖與踩坑總表。',
+      '我們研究怎麼把別人 skill 的圖上標註拆進自己的手冊流程，用 3 個版本的 agent-browser 做 45 次靜態頁測試，再加 4 種會變動的頁面。結果標註消失的原因是頁面重繪或換頁，不是指令各自連線；舊腳本還會把 selector 打錯的空圖回報成功，新版截完會數標註，數量不對就回傳錯誤。',
     category: '工程實作',
-    tags: [
-      'Claude Code skill',
-      'agent-browser',
-      'annotate.js',
-      'CDP',
-      'batch',
-      '截圖標註',
-      'skill 客製化',
-      'AI 工作流',
-    ],
+    tags: ['Claude Code skill', 'agent-browser', 'annotate.js', '截圖標註', 'skill 客製化', 'AI 工作流'],
     publishDate: '2026-07-01',
-    featured: true,
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '為什麼不乾脆直接用作者的 app-screenshots skill 就好,幹嘛自己焊?',
-        a: '因為我原本就有一條成熟的截圖審查+手冊產線(/screenshot-review),它做的 debug + 反橡皮圖章審查 + 同模板手冊是 app-screenshots 沒有的。我要的不是換一套流程,是在我的流程上補一塊標註能力。拆零件焊進去,比整包換划算。',
+        q: 'agent-browser 注入的標註為什麼截不到？',
+        a: '實測靜態頁 45 次都截得到。會消失的情況是注入之後頁面重繪、重新整理，或同一個 session 被別的指令換頁。等畫面穩定再注入，並在注入後立刻截圖，就能避開。',
       },
       {
-        q: 'OVERLAY GONE 是 agent-browser 的 bug 嗎?會被修掉嗎?',
-        a: '不是 bug,是它「每個 CLI 指令 = 一次獨立 CDP 呼叫」這個架構的必然結果。在 0.27 和 0.31 都驗過,行為一致。所以別等它修好,正解就是用 batch 把注入和截圖綁進同一次 session。',
+        q: '一定要用 batch 嗎？',
+        a: '不是必要條件，但建議用。batch 讓注入和截圖之間幾乎沒有空檔，會重繪的頁面也來得及截到；分開執行時只要中間停 2 秒，就可能截到空圖。',
       },
       {
-        q: 'annotate-shot.sh 一定要 node 24 / agent-browser 0.31 嗎?',
-        a: '不用。實測 node v22 + agent-browser 0.27 一樣能跑。這支腳本的核心是「用 batch 保住 session」,不綁特定版本。0.31 只是需要 node ≥24,跟標註能不能截進圖無關。',
+        q: '內建的 screenshot --annotate 跟 annotate.js 差在哪？',
+        a: '內建功能替所有可互動元素標上 [1]、[2] 編號，適合給 AI 操作網頁。annotate.js 可以自己指定元素、寫中文、區分點擊和區塊，適合給人看的手冊。',
       },
       {
-        q: '一張圖可以標幾個?',
-        a: '沿用 annotate.js 的設計:每張最多 3 個標註(顏色輪替紅藍綠琥珀紫最多 5 色,但擠太多會互相避讓到看不清)。要標更多就拆成多張圖,這也是好手冊的通則——一張圖講一件事。',
+        q: '為什麼 Mac 上的腳本到 Windows 就壞了？',
+        a: 'GNU 版 base64 預設每 76 個字元換行，參數會被切斷；macOS 版不換行。用 base64 之後接 tr -d 去掉換行，兩邊都能跑。',
       },
       {
-        q: '原生 screenshot --annotate 跟 annotate.js 差在哪?',
-        a: '原生 --annotate 自動標所有互動元素、標籤是冷冰冰的 [1][2](對應 @eN,給 AI 看圖操作用),不能選、不能寫中文、無語意分類。annotate.js 能選定重點元素、給語意分類(box/click)、寫中文說明,是給人讀的操作手冊標註。要語意標註就得走 annotate.js + batch。',
+        q: '怎麼確認標註真的在圖上？',
+        a: 'v2 腳本截圖後會回頁面數標註數量，少於要求就刪圖並回傳錯誤碼 2；selector 找不到則回傳 1。它數的是頁面上的標註層，交付前仍建議打開圖看一次。',
       },
     ],
+    featured: true,
   },
+
   {
     slug: 'claude-code-editable-pptx-skill',
     title: 'Claude Code 怎麼做出「好看又可編輯」的 PPT?pptx skill 四支柱實作',
