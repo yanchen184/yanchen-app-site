@@ -1,0 +1,2 @@
+import React from "react";import{createRoot}from"react-dom/client";const mount=(n)=>createRoot(document.getElementById("root")).render(n);
+import{createHighlighterCore}from"shiki/core";import{createJavaScriptRegexEngine}from"shiki/engine/javascript";import js from"@shikijs/langs/javascript";import t from"@shikijs/themes/github-light";createHighlighterCore({themes:[t],langs:[js],engine:createJavaScriptRegexEngine()}).then(h=>mount(<div id="ok" dangerouslySetInnerHTML={{__html:h.codeToHtml("const a=1",{lang:"javascript",theme:"github-light"})}}/>));

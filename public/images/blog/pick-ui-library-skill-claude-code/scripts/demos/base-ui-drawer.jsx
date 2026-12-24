@@ -1,0 +1,2 @@
+import React from "react";import{createRoot}from"react-dom/client";const mount=(n)=>createRoot(document.getElementById("root")).render(n);
+import{Drawer}from"@base-ui/react/drawer";mount(<Drawer.Root><Drawer.Trigger id="go">開</Drawer.Trigger><Drawer.Portal><Drawer.Backdrop/><Drawer.Viewport><Drawer.Popup id="ok"><Drawer.Content><Drawer.Title>篩選</Drawer.Title><Drawer.Close>關</Drawer.Close></Drawer.Content></Drawer.Popup></Drawer.Viewport></Drawer.Portal></Drawer.Root>);

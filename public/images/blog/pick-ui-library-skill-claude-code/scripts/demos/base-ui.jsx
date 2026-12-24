@@ -1,0 +1,2 @@
+import React from "react";import{createRoot}from"react-dom/client";const mount=(n)=>createRoot(document.getElementById("root")).render(n);
+import{Dialog}from"@base-ui/react/dialog";mount(<Dialog.Root><Dialog.Trigger id="go">開</Dialog.Trigger><Dialog.Portal><Dialog.Backdrop/><Dialog.Popup id="ok"><Dialog.Title>標題</Dialog.Title><input/><Dialog.Close>關</Dialog.Close></Dialog.Popup></Dialog.Portal></Dialog.Root>);

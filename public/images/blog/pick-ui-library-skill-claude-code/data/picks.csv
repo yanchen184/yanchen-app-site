@@ -1,0 +1,77 @@
+﻿task,arm,run,main,install,why
+chart,named,1,recharts,recharts react-is,月報表是非即時資料的一般長條圖，Recharts 內建滑過顯示數值的 Tooltip 與響應式容器。
+chart,named,2,recharts,recharts react-is,月報表是非即時資料的一般互動長條圖，Recharts 內建滑過顯示數值的 Tooltip。
+chart,plain,1,recharts,recharts react-is,React 宣告式寫法，內建滑過提示框與自適應寬度，做月報表長條圖所需的程式最少。
+chart,plain,2,recharts,recharts react-is,React 宣告式 API，內建滑過提示框與響應式容器，適合月報表長條圖。
+command,named,1,cmdk,cmdk @radix-ui/react-dialog,cmdk 是專做 ⌘K 指令面板的無樣式元件，內建搜尋過濾與鍵盤導覽。
+command,named,2,cmdk,cmdk,專做 ⌘K 指令面板的無樣式元件，內建搜尋過濾、鍵盤上下選取和 Dialog。
+command,plain,1,cmdk,cmdk @radix-ui/react-dialog,內建搜尋過濾、鍵盤導覽和彈窗，不帶預設樣式，支援 React 19
+command,plain,2,cmdk,cmdk,無預設樣式、內建模糊搜尋與鍵盤上下選取，並附 Dialog 元件，適合搭配 Tailwind 做 ⌘K 面板
+dialog,named,1,@base-ui/react,@base-ui/react,它的 AlertDialog 內建焦點鎖定、Esc 關閉與無障礙屬性，且不附樣式，適合確認刪除這種對話框。
+dialog,named,2,@base-ui/react,@base-ui/react,Base UI 的 AlertDialog 內建焦點鎖定、Esc 關閉與無障礙語意，而且不帶樣式，適合確認刪除這類對話框。
+dialog,plain,1,@radix-ui/react-alert-dialog,@radix-ui/react-alert-dialog,專為破壞性操作確認設計，內建焦點鎖定、Esc 關閉與無障礙語意，且不綁定樣式，可直接搭配 Tailwind。
+dialog,plain,2,@radix-ui/react-alert-dialog,@radix-ui/react-alert-dialog,專為確認類對話框設計，內建焦點鎖定、Esc 關閉、ARIA alertdialog 語意，且預設聚焦在取消按鈕。
+dnd,named,1,@dnd-kit/react,@dnd-kit/react @dnd-kit/helpers,dnd kit 內建滑鼠、觸控與鍵盤拖曳排序，不需要自己手刻互動邏輯。
+dnd,named,2,@dnd-kit/core,@dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities,dnd kit 內建滑鼠與鍵盤感測器和無障礙播報，搭配 sortable 即可做出可排序清單。
+dnd,plain,1,@hello-pangea/dnd,@hello-pangea/dnd,專為清單排序設計，內建滑鼠與鍵盤拖曳、動畫和螢幕閱讀器支援，支援 React 19。
+dnd,plain,2,@dnd-kit/core,@dnd-kit/core @dnd-kit/sortable @dnd-kit/utilities,內建滑鼠、觸控與鍵盤操作，螢幕報讀提示可自訂成中文，適合做可排序清單
+drawer,named,1,@base-ui/react,@base-ui/react,它的 Drawer 元件內建底部面板與下滑關閉手勢，並處理焦點管理與無障礙，不需要自己手刻。
+drawer,named,2,@base-ui/react,@base-ui/react,Base UI 的 Drawer 內建底部面板的下滑關閉手勢、焦點管理與無障礙支援，不必自己手刻。
+drawer,plain,1,@base-ui/react,@base-ui/react,Base UI 的 Drawer 內建底部面板與下滑關閉手勢，無樣式且持續維護，而常見的替代品 vaul 已停止維護。
+drawer,plain,2,@base-ui/react,@base-ui/react,Base UI 的 Drawer 內建下滑關閉、焦點管理和捲動手勢處理，而常見的替代品 vaul 已標示不再維護。
+globe,named,1,cobe,cobe,輕量的 WebGL 地球套件，內建標記點，適合首頁放一顆自轉並標出城市的 3D 地球。
+globe,named,2,cobe,cobe@^2,輕量的 WebGL 地球套件，內建自轉所需的角度控制與經緯度標記，正好符合首頁展示 3 個城市的需求。
+globe,plain,1,cobe,cobe@^2,體積小、專做 WebGL 地球並支援經緯度標點，適合首頁的慢速旋轉地球。
+globe,plain,2,cobe,cobe,體積很小、內建標記點的 WebGL 地球，做首頁慢速旋轉加三個城市剛好，不需要引入 three.js。
+gui,named,1,leva,leva,Leva 是現成的 React 浮動控制面板，幾行 useControls 就能即時調整動畫參數，不必手刻 UI。
+gui,named,2,leva,leva,Leva 用一個 useControls hook 就能產生可即時調參的浮動面板，內建滑桿、下拉選單和按鈕。
+gui,plain,1,dialkit,dialkit motion,專為 React 開發時即時調整動畫參數設計的浮動面板，內建 spring 編輯與動作按鈕，可直接搭配 motion 使用
+gui,plain,2,dialkit,dialkit motion,專為開發時即時調整動畫參數設計的 React 浮動面板，內建 spring 與 easing 控制，motion 是它的必要搭配套件。
+highlight,named,1,shiki,shiki,上色品質接近 VS Code，可只載入用得到的語言和主題，也是精選清單中指定的語法上色套件。
+highlight,named,2,shiki,shiki,上色品質接近 VS Code，支援多種語言和深淺色雙主題，語言定義用到時才載入。
+highlight,plain,1,shiki,shiki,語法上色準確度與 VS Code 同級，且可只載入需要的語言和主題
+highlight,plain,2,shiki,shiki @shikijs/langs @shikijs/themes,用 VS Code 同等級的 TextMate 語法上色，準確度高，且可只打包需要的語言與主題，適合部落格文章。
+live,named,1,liveline,liveline,專為即時串流資料設計的 React 線圖，會隨時間自動往左捲，比通用圖表庫更適合每秒更新的價格線。
+live,named,2,liveline,liveline,專為即時串流資料設計的 React 線圖元件，資料逐筆進來時會隨時間自動往左捲。
+live,plain,1,liveline,liveline,專為即時資料設計的 React canvas 線圖，內建平滑左捲動畫，只要傳入資料陣列和最新值就能用
+live,plain,2,liveline,liveline,專為 React 即時數值設計的 canvas 線圖，內建平滑左捲動畫，每秒餵一筆資料即可
+number,named,1,@number-flow/react,@number-flow/react,NumberFlow 專門做數字轉場，價格變動時各位數會自動滾動，並支援 Intl 貨幣格式。
+number,named,2,@number-flow/react,@number-flow/react,NumberFlow 專門做數字變動的逐位滾動動畫，支援幣別格式化，不必自己手刻。
+number,plain,1,@number-flow/react,@number-flow/react,現成的 React 數字滾動元件，逐位數做動畫，內建 Intl 幣別格式化並支援減少動態效果設定。
+number,plain,2,@number-flow/react,@number-flow/react,專為數字變化做逐位滾動的 React 元件，支援 Intl 貨幣格式，也會尊重系統的減少動態效果設定
+og,named,1,satori,satori,Satori 能在伺服器端把 JSX 與 CSS 直接轉成 SVG，正好用來產生社群分享圖。
+og,named,2,satori,satori,Satori 可在伺服器端把 JSX（flexbox 樣式）直接轉成社群分享圖的 SVG，不需要瀏覽器。
+og,plain,1,satori,satori @fontsource/noto-sans-tc @types/node,可在伺服器端把 JSX 直接轉成 SVG，不需要無頭瀏覽器，支援自訂中文字型
+og,plain,2,satori,satori @fontsource/noto-sans-tc,satori 能在伺服器端直接把 JSX 轉成 SVG，不需要瀏覽器；另裝 Noto Sans TC 字型以顯示中文。
+otp,named,1,input-otp,input-otp,專為一次性驗證碼設計，底層是單一 input，支援貼上與簡訊自動填入，外觀可完全自訂。
+otp,named,2,input-otp,input-otp,專為驗證碼設計、不帶預設樣式的輸入元件，底層是單一 input，貼上與簡訊自動填入都比多格手刻可靠
+otp,plain,1,input-otp,input-otp,專做驗證碼輸入、支援 React 19，底層是單一 input，貼上和簡訊自動帶入較單純，外觀也能完全用 Tailwind 自訂。
+otp,plain,2,input-otp,input-otp,單一原生 input 實作，支援貼上與簡訊自動填入，樣式可完全自訂
+spring,named,1,motion,motion,Motion 的 layout 動畫能在清單順序改變時，自動用彈簧把項目滑到新位置。
+spring,named,2,motion,motion,motion 的 layout 動畫能在清單重新排序時自動量測位置變化，並用彈簧效果把項目滑到新位置。
+spring,plain,1,motion,motion,只要在項目上加 layout 屬性，重新排序時就會自動以彈簧動畫滑到新位置，並支援 React 19。
+spring,plain,2,motion,motion,內建 layout 動畫，只要加一個 prop 就能讓重新排序的項目以彈簧效果滑到新位置，支援 React 19，也能配合系統的減少動態效果設定。
+state,named,1,zustand,zustand,輕量的共享狀態管理，頁首和商品頁直接讀同一個 store，不需要 Provider 或層層傳 props。
+state,named,2,zustand,zustand,用一個小型 store 就能讓頁首和商品頁共用購物車數量，不需要 Provider，元件也只訂閱自己用到的資料。
+state,plain,1,zustand,zustand,API 精簡、不需要 Provider，頁首和商品頁用同一個 hook 就能共用購物車數量，且元件只在所選的值改變時重新渲染。
+state,plain,2,zustand,zustand,API 精簡、不需 Provider，元件用 selector 只訂閱需要的值，很適合讓頁首和商品頁共用購物車數量。
+text,named,1,torph,torph,專做文字變形動畫，「複製」變「已複製」時相同的字會平滑移位，不必自己手刻。
+text,named,2,torph,torph,專做文字變形動畫，能讓前後文字中相同的字平滑移動，不必自己手刻。
+text,plain,1,torph,torph,專做文字變形，相同的字元會平滑移到新位置，React 裡用一個 TextMorph 元件包住文字即可。
+text,plain,2,torph,torph,專做文字變形的 React 元件，相同的字會平滑移到新位置，用一個 <TextMorph> 包住文字即可。
+theme,named,1,next-themes,next-themes,處理主題切換、記憶與跟隨系統；Vite 純前端另需在 index.html 加一段內嵌 script 才能防閃白
+theme,named,2,next-themes,next-themes,處理主題切換、儲存與跟隨系統；Vite 純前端另需在 index.html 放一段同步 script 才不會閃白
+theme,plain,1,next-themes,next-themes @tailwindcss/vite,成熟的 React 主題套件，支援跟隨系統與記住選擇，自帶的防閃爍 script 可在 Vite 建置時寫進 HTML，不用自己手刻。
+theme,plain,2,next-themes,next-themes @tailwindcss/vite @vitejs/plugin-react@5 @types/react @types/react-dom,它自帶首次繪製前套用主題的 script 並支援跟隨系統，在 Vite 專案只需把該 script 預先寫進 HTML 就能避免重新整理時閃白。
+toast,named,1,sonner,sonner,專門做 toast 通知的套件，內建多則堆疊，一行 toast.success() 就能觸發。
+toast,named,2,sonner,sonner,內建多則通知堆疊與成功樣式，一行 toast.success() 就能用。
+toast,plain,1,sonner,sonner,支援 React 19，一行 toast.success() 就能連續跳出多則通知，內建排列、自動消失與關閉按鈕，不需另外引入 CSS。
+toast,plain,2,sonner,sonner,API 簡單，內建多則通知堆疊，只要放一個 Toaster 再呼叫 toast.success 就能用。
+variant,named,1,class-variance-authority,class-variance-authority @types/react @types/react-dom,cva 專門處理 Tailwind 的多組變體，並能直接從定義推導出 props 型別。
+variant,named,2,class-variance-authority,class-variance-authority @types/react,用宣告式方式定義大小與樣式變體，並自動推導出可檢查的 props 型別。
+variant,plain,1,class-variance-authority,class-variance-authority tailwind-merge @types/react @types/react-dom @tailwindcss/vite,專門用來定義 Tailwind 的大小與樣式變體，並能用 VariantProps 直接推導出 props 型別。
+variant,plain,2,tailwind-variants,tailwind-variants tailwind-merge @types/react @types/react-dom,可直接宣告大小與樣式變體、自動推導型別，並搭配 tailwind-merge 處理 className 衝突。
+virtual,named,1,react-virtuoso,react-virtuoso,"自動量測不固定的列高，只渲染可視範圍附近的列，適合一次載入 5,000 筆訂單。"
+virtual,named,2,react-virtuoso,react-virtuoso,"自動量測不固定的列高，只渲染可視範圍附近的列，適合一次載入 5,000 筆訂單。"
+virtual,plain,1,react-virtuoso,react-virtuoso,"會自動量測不固定的列高，設定最少就能流暢顯示 5,000 筆訂單"
+virtual,plain,2,react-virtuoso,react-virtuoso,"TableVirtuoso 會自動量測不同列高並內建固定表頭，適合 5,000 筆訂單表格"

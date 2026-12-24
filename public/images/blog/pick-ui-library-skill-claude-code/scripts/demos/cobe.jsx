@@ -1,0 +1,2 @@
+import React from "react";import{createRoot}from"react-dom/client";const mount=(n)=>createRoot(document.getElementById("root")).render(n);
+import createGlobe from"cobe";const A=()=>{const r=React.useRef();React.useEffect(()=>{const g=createGlobe(r.current,{devicePixelRatio:1,width:300,height:300,phi:0,theta:0,dark:0,diffuse:1.2,mapSamples:16000,mapBrightness:6,baseColor:[1,1,1],markerColor:[1,.5,1],glowColor:[1,1,1],markers:[]});return()=>g.destroy()},[]);return<canvas id="ok" ref={r} width={300} height={300}/>};mount(<A/>);
