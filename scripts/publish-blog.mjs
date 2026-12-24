@@ -4040,34 +4040,40 @@ const posts = [
   },
   {
     slug: 'claude-p5js-animation-claudeanimationbase',
-    title: 'Claude 寫 p5.js 做動畫：ClaudeAnimationBase 模板實測，9 秒原創短片怎麼做出來',
+    title: '沒有顯示卡，Claude 能寫程式做動畫嗎？3 支手繪短片實測，每支約 9 到 16 分鐘',
     metaDescription:
-      'ClaudeAnimationBase 讓 Claude 寫 p5.js 逐格畫手繪動畫。整理 461 行指南的三條核心規則，附原創短片實測：RTX 4070 渲染 327 秒，軟體渲染慢 12 倍。',
+      '用 ClaudeAnimationBase 讓 Claude 寫 p5.js 做出 3 支 5 秒手繪短片，全程 CPU 渲染：費用 2.16 到 2.50 美元，60 格渲染 39 到 161 秒。附成片、場景程式、審片紀錄與一鍵腳本。',
     excerpt:
-      'ClaudeAnimationBase 是 JohnHeibel 在 2026 年 9 月開源的 MIT 模板，讓 Claude 寫 p5.js 程式逐格畫出手繪水彩風動畫，再輸出 MP4。我照它 461 行的指南做了 9 秒原創短片〈楓葉帽子〉——先分鏡、看縮圖自審兩輪，RTX 4070 渲染 327 秒，沒有獨顯會慢 12 倍。',
+      '我們研究 Claude 能不能只寫程式就做出有劇情的手繪動畫：用開源模板 ClaudeAnimationBase，關掉顯示卡做了 3 支 5 秒短片並逐支計時。從一句故事到成片約 9 到 16 分鐘、2.16 到 2.50 美元，10 輪縮圖自審留下 45 列紀錄；附場景程式、審片紀錄與腳本。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'ClaudeAnimationBase', 'p5.js', 'p5.brush', 'AI 動畫', '程式動畫'],
+    tags: ['Claude Code', 'p5.js', 'ClaudeAnimationBase', 'AI 動畫', '程式動畫', 'ffmpeg'],
     publishDate: '2026-10-26',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: 'ClaudeAnimationBase 一定要用 Claude 嗎？',
-        a: '不一定。README 寫明可以在 Claude Code 或任何 coding agent 裡使用，能讀檔、寫程式、跑指令的代理人都能用。作者的測試影片是 Opus 5.5 加 xhigh 推理強度做的。',
+        q: '沒有獨立顯示卡可以用 ClaudeAnimationBase 嗎？',
+        a: '可以。在指令裡要求平塗、不用水彩，並加上 --soft-gl。這次 3 支 5 秒短片用 CPU 渲染，60 格花 39 到 161 秒。',
       },
       {
-        q: '沒有獨立顯示卡可以跑 ClaudeAnimationBase 嗎？',
-        a: '可以，加 --soft-gl 用軟體渲染 WebGL。我實測每格約 16 秒，是 RTX 4070 的 12 倍左右。README 建議這種情況請模型不要用水彩填色。',
+        q: '做一支要花多少錢？',
+        a: '這次 3 支各 5 秒，用 Claude Opus 5.6 製作的費用是 2.16、2.34 和 2.50 美元，已包含至少 3 輪縮圖檢查與修正。',
       },
       {
-        q: '可以把 Clawd 換成自己的角色嗎？',
-        a: '可以，指南寫明角色、表情、道具都只是起點。我把 Clawd 換成麻糬角色 Mochi，身體、眼睛、嘴巴的繪製函式約 40 行。',
+        q: '跟 AI 生成影片有什麼不同？',
+        a: '這裡每一格都由程式碼畫出來，同一個時間點永遠是同一張圖。可以改一行重算、放進版本控制，但只適合扁平的 2D 手繪風格。',
       },
       {
-        q: '用 ClaudeAnimationBase 做出來的影片可以商用嗎？',
-        a: '模板是 MIT 授權，改作再發布要保留授權聲明。Clawd 是 Anthropic 的吉祥物，公開作品建議換成原創角色。',
+        q: '可以直接用內建的 Clawd 角色嗎？',
+        a: '自己練習可以。Clawd 是 Anthropic 的吉祥物，要公開的作品建議換成原創角色，指南允許自行設計。',
+      },
+      {
+        q: 'Claude 自己審片就夠了嗎？',
+        a: '能抓出構圖、遮擋、表情這類靜態問題。它沒有用正常速度播放過，節奏對不對仍要人看一遍。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'ai-character-sheet-mascot-consistency',
     title: 'AI 畫的角色怎麼每次都一樣？角色設定圖實測，96 張封面盲測從 4/40 到 41/41',
@@ -4780,34 +4786,40 @@ const posts = [
   },
   {
     slug: 'grok-bot-what-is-it',
-    title: 'Grok bot 是什麼？X 上的 @grok 跟 2026 新出的 Grok Bot 差在哪',
+    title: 'Grok Bot 是什麼？和 @grok、@bot 差在哪，讀完官方文件與 452 條更新的整理',
     metaDescription:
-      'Grok bot 有兩個意思：X 上標記就公開回覆的 @grok，和 xAI 2026-08 推出、有自己雲端電腦會登入工具做事的 Grok Bot。整理怎麼叫出來、背後模型、價格、爭議與 Telegram／Discord 同名 bot。',
+      'Grok Bot 是有雲端電腦的付費 AI agent，@grok 是 X 上公開回答的帳號，@bot 則把貼文交給你的 Grok Bot。整理方案、支援地區、批准規則範本，並統計 12 月 452 條更新。',
     excerpt:
-      '「Grok bot」現在有兩個意思：X 上標記就公開回覆的 @grok，以及 xAI（現名 SpaceXSI）2026-08-11 推出、有自己雲端電腦、會登入 Gmail 和 CRM 把工作做完的 Grok Bot。前者是問答、出過 MechaHitler 與性化改圖等大爭議；後者是付費 agent 產品——查證用 @grok、派工才輪到 Grok Bot。',
+      '我們研究「Grok Bot」到底指什麼：逐頁讀官方文件，把 12 月更新紀錄拆成 452 條統計，並比對公開的 @grok 提示詞。@grok 是公開回答的帳號，Grok Bot 是會登入工具做事的付費 agent；452 條改動有 41% 是修正，文中附可直接貼上的批准規則。',
     category: 'AI 工具',
-    tags: ['Grok', 'Grok Bot', 'xAI', 'SpaceXSI', 'X', 'AI Agent'],
+    tags: ['Grok', 'Grok Bot', 'AI Agent', 'xAI', 'X', 'AI 安全'],
     publishDate: '2026-10-29',
+    updateDate: '2026-12-24',
     faqItems: [
       {
-        q: '在 X 上怎麼叫 Grok 回覆？',
-        a: '在任何貼文底下回覆並加上 @grok 和你的問題，它會讀整串討論後公開回一則。官方公開的 @grok 提示詞要求回覆 550 字元內、不用 markdown、用發文者的語言回答，所以答案會是短的純文字，而且所有人都看得到。',
-      },
-      {
-        q: 'Grok Bot 要付費嗎？',
-        a: '要。2026-08-26 起包含在所有 SuperGrok、Cursor Pro 與 Cursor Teams 方案，用量跟 Grok 聊天、Cursor 分開計算；2026-10-12 推出的 The X Subscription 也把 Grok Bot 綁進同一個方案。各層權益以 x.ai/pricing 為準。',
+        q: 'Grok Bot 是免費的嗎？',
+        a: '不是。官方文件列出的是 The X Subscription 的 Premium、Super、Ultra 與既有付費、團隊方案，Plus 不在名單上。',
       },
       {
         q: '@grok 和 @bot 有什麼不同？',
-        a: '@grok 是任何人都能標記、會公開回一則文字答案的官方帳號；@bot 是叫你自己的 Grok Bot 去執行動作，例如存貼文，前提是你有 Grok Bot 帳號並設定好 X plugin。',
+        a: '@grok 會公開回答問題。@bot 是把貼文交給你自己的 Grok Bot 執行，X 上只回一句已送出，結果在 App 裡看。',
       },
       {
-        q: 'Telegram 上有官方的 Grok bot 嗎？',
-        a: 'Durov 在 2025-05 宣布與 xAI 合作把 Grok 整合進 Telegram，但 Musk 當時回覆尚未簽約，我查不到後續正式上線的官方紀錄。Telegram 或 Discord 上叫 Grok bot 的，請先當成第三方用 API 自己包的機器人。',
+        q: '台灣可以用 @bot 嗎？',
+        a: '官方文件的排除名單是澳洲、英國、歐盟、冰島、列支敦斯登和挪威，沒有列出台灣。實際能否使用以 X 帳號登記的國家為準，文中沒有實測。',
+      },
+      {
+        q: 'Grok Bot 會不會自己亂寄信或付款？',
+        a: '大部分動作會自動執行，Auto Review 判斷需要時才問你。建議加上 Ask first 規則，並且不要把信用卡存進 Vault，才能逐筆批准。',
+      },
+      {
+        q: 'Telegram 上的 Grok bot 是官方的嗎？',
+        a: '沒有查到官方上線紀錄。2025 年 5 月雙方只有口頭宣布，Musk 回覆還沒簽約，請先當成第三方。',
       },
     ],
     featured: false,
   },
+
   {
     slug: 'ai-trading-bot-22h-replay-monte-carlo',
     title: 'AI 交易機器人 22 小時翻 3.5 倍有多難？6 個幣半年真實 K 線跑 1 萬次，20 倍槓桿只有 0.73% 做得到',
