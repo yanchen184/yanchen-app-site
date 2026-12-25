@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>24 種運鏡實測影片：每一支都能播，附量到的數字</title>
+<style>
+:root{--ink:#17181c;--paper:#f6f3ea;--y:#ffd23f}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1180px;margin:auto;padding:28px 20px 60px}h1{font-size:clamp(26px,4vw,38px);line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:20px;line-height:1.35;margin:22px 0 6px}p{margin:6px 0;max-width:46em}
+.list{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:#fff;padding:6px 12px;min-height:44px}button:active{background:#ffe88f}button[aria-pressed=true]{background:var(--y);font-weight:700}button:focus-visible{outline:3px solid #2463eb;outline-offset:2px}
+code{display:block;background:#17181c;color:#fff;padding:10px 12px;font:14px/1.5 Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}figure{margin:0;border:3px solid var(--ink);background:#fff}video{display:block;width:100%;aspect-ratio:416/240;background:#000}figcaption{padding:8px 10px;font-size:14px;line-height:1.55}
+.t{display:inline-block;font-weight:700;padding:0 8px;border:2px solid var(--ink);margin-right:6px}.t.y{background:var(--y)}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>24 種運鏡，每一支都放上來</h1>
+<p>點一種運鏡，看兩個模型各拍 3 次的結果。黃色「照做」是逐支看抽格畫面判定的，下方數字由程式量出。只給文字的試跑影片只有量測，沒有逐支判定。想先看標準動作，可以開 <a href="camera-24.html">3D 示範</a>。</p>
+<div class="list" id="b"></div><code id="p"></code><div id="o" aria-live="polite"></div>
+</main><script>
+const N={vague:'只寫拍得好看',static:'固定',handheld:'手持',pan:'橫搖',tilt:'直搖',roll:'滾轉',dolly_in:'推軌前進',dolly_out:'推軌後退',truck:'橫移',pedestal:'升降',tracking:'跟拍',leading:'領拍',orbit:'環繞',crane_up:'搖臂上升',crane_down:'搖臂下降',drone:'空拍',fpv:'俯衝',zoom_in:'變焦推近',crash_zoom:'急推',dolly_zoom:'滑動變焦',rack_focus:'移焦',whip_pan:'甩鏡',bullet:'子彈時間',pov:'主觀鏡頭',oner:'一鏡到底'},
+M={'14b-i2v':'Wan2.2 14B，給同一張起始圖','5b-i2v':'Wan2.2 5B，給同一張起始圖','5b-hd':'Wan2.2 5B，官方解析度 1280×704（補測 6 種）','5b-t2v':'Wan2.2 5B，只給文字（試跑）'};
+let D,s=N[location.hash.slice(1)]?location.hash.slice(1):'dolly_in';const $=i=>document.getElementById(i);
+const pct=x=>(x>0?'+':'')+Math.round(x*100)+'%';
+function draw(){$('b').innerHTML='';for(const k in N){const b=document.createElement('button');b.textContent=N[k];b.setAttribute('aria-pressed',k===s);b.onclick=()=>{s=k;history.replaceState(0,'','#'+k);draw()};$('b').append(b)}
+$('p').textContent=D.prompts[s];
+$('o').innerHTML=Object.keys(M).map(m=>{const c=D.clips.filter(x=>x.m===m&&x.s===s);if(!c.length)return'';
+return `<h2>${M[m]}</h2><div class="row">${c.map(x=>`<figure><video src="clips/${m}-${x.f}.mp4" muted loop autoplay playsinline controls preload="metadata" aria-label="${N[s]}，seed ${x.n}"></video><figcaption>${s==='vague'?'':x.eye==null?'<span class="t">試跑</span>':x.eye?'<span class="t y">照做</span>':'<span class="t">沒做到</span>'}seed ${x.n}<br>放大 ${x.zoom.toFixed(2)} 倍，畫面左右 ${pct(x.dx)}、上下 ${pct(x.dy)}，旋轉 ${Math.round(x.roll)}°</figcaption></figure>`).join('')}</div>`}).join('')}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)new MutationObserver(()=>document.querySelectorAll('video').forEach(v=>{v.autoplay=false;v.pause()})).observe($('o'),{childList:true});
+fetch('clips.json').then(r=>r.json()).then(d=>{D=d;draw()}).catch(()=>{$('o').textContent='資料載入失敗，請重新整理。'});
+</script></body></html>

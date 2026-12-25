@@ -22,4 +22,3 @@ if __name__ == '__main__':
         if not ok: miss.append((d['name'], FAM[m], judge(d)))
     for s in sorted({k[0] for k in T}): print(s, T[s, True], '/', T[s, True]+T[s, False])
     print(miss)
-    for l in open('real.jsonl'): d = json.loads(l); print(d['name'], judge(d))
