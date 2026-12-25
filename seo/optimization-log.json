@@ -2238,5 +2238,95 @@
     "reviewDate": "2027-01-08",
     "result": null,
     "resultNote": null
+  },
+  {
+    "date": "2026-12-26",
+    "type": "a_indexing",
+    "status": "3 篇來源頁於 2026-12-26 05:17（台北）寫入 Firestore，當日隨本筆 push 部署上線",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 306 個 /blog/ 網址重查，184 已提交並建立索引、57 Google 無法辨識的網址、58 已找到-目前尚未建立索引、6 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除",
+    "targets": [
+      {
+        "page": "/blog/herdr-terminal-agent-runtime/",
+        "url": "https://yanchen.app/blog/herdr-terminal-agent-runtime/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "herdr / herdr 是什麼 / 終端機 agent 多工器",
+        "whySelected": "Windows 實測 v0.9.5：workspace、pane、CLI、worktree、agent 狀態偵測與 server 重啟還原，2 張圖；已收錄文章只有 orca-ai-agent-orchestrator 1 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-26",
+            "end": "2026-12-23",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-23 此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/kkterm-windows-terminal-ai/",
+            "url": "https://yanchen.app/blog/kkterm-windows-terminal-ai/",
+            "field": "content（Firestore）",
+            "before": "「SSH 自動 tmux：斷線不掉 session」段無站內連結",
+            "after": "段末加一句，錨文字「herdr 實測」 → /blog/herdr-terminal-agent-runtime/"
+          },
+          {
+            "page": "/blog/hol-guard-claude-code-codex-runtime-test/",
+            "url": "https://yanchen.app/blog/hol-guard-claude-code-codex-runtime-test/",
+            "field": "content（Firestore）",
+            "before": "「安裝時還會啟動一個本機 daemon」段無站內連結",
+            "after": "段末加一句，錨文字「herdr 終端機多工器」 → /blog/herdr-terminal-agent-runtime/"
+          }
+        ],
+        "topicPage": "/blog/topics/claude-code/、/blog/topics/claude-code-skills/ 已列出此文，topics.ts 不改"
+      },
+      {
+        "page": "/blog/claudex-loop-claude-codex-adversarial-review/",
+        "url": "https://yanchen.app/blog/claudex-loop-claude-codex-adversarial-review/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "claudex-loop / Claude Codex 互審 / Claude Code 審計畫",
+        "whySelected": "同一份故意留洞的計畫跑兩輪獨立實測，32.98 秒與 40.58 秒都回 REVISE 並指到同一行，附 token 成本，2 張圖；沒有任何已收錄文章連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-26",
+            "end": "2026-12-23",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-23 此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/screendoc-claude-code-skill/",
+            "url": "https://yanchen.app/blog/screendoc-claude-code-skill/",
+            "field": "content（Firestore）",
+            "before": "「為什麼要 4 個審查視角」段無站內連結",
+            "after": "段末加一句，錨文字「claudex-loop 實測」 → /blog/claudex-loop-claude-codex-adversarial-review/"
+          },
+          {
+            "page": "/blog/hol-guard-claude-code-codex-runtime-test/",
+            "url": "https://yanchen.app/blog/hol-guard-claude-code-codex-runtime-test/",
+            "field": "content（Firestore）",
+            "before": "「agent 沒辦法自己放行自己」段無站內連結",
+            "after": "段末加一句，錨文字「claudex-loop」 → /blog/claudex-loop-claude-codex-adversarial-review/"
+          }
+        ],
+        "topicPage": "/blog/topics/claude-code/、/blog/topics/claude-code-skills/ 已列出此文，topics.ts 不改"
+      }
+    ],
+    "publishMethod": "Firestore REST 逐篇 PATCH，updateMask 只含 content、updateDate，帶 updateTime precondition，寫後讀回比對；標題、描述、日期與其他欄位未動",
+    "skipped": "首頁文章區只自動列最新 3 篇，版面沒有放固定連結的位置，不從首頁連；12-23～12-24 大批文章改寫過內容，14 天內不當來源；12-17～12-25 的目標頁不當目標也不當來源",
+    "reviewDate": "2027-01-09",
+    "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": null
   }
 ]
