@@ -2443,8 +2443,8 @@
     "publishMethod": "Firestore REST 逐篇 PATCH，updateMask 只含 content、updateDate，帶 updateTime precondition，寫後讀回比對；標題、描述、日期與其他欄位未動",
     "skipped": "以 Firestore 文件 updateTime 判斷 14 天內是否改過（部分文章改過內容但 updateDate 欄位沒更新），符合條件的已收錄來源頁剩 17 篇；threads-restricted-content-og-meta-check 12-20 改過，不當目標；whisper-cpp-vs-whisperx 找不到合格的同主題來源頁；觀察期中的頁不當目標也不當來源",
     "reviewDate": "2027-01-10",
-    "indexingRequestedDate": null,
+    "indexingRequestedDate": "2026-12-27",
     "result": null,
-    "resultNote": null
+    "resultNote": "coverageState 為 2026-12-27 05:11 URL Inspection API 原始輸出。GSC 網頁 05:20 左右（要求建立索引前）顯示相反：line-talk「Google 無法辨識的網址」、ccs「已找到 - 目前尚未建立索引」。05:22 用 API 各重查 3 次，兩頁都在這兩種狀態間跳動（line-talk 2 次已找到、1 次無法辨識；ccs 2 次無法辨識、1 次已找到）。兩種都是未收錄；indexingMethod 裡這兩類的篇數是單次查詢的快照，分配可能浮動。"
   }
 ]
