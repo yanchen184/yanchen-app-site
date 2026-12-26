@@ -8620,6 +8620,37 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'cinetic-studio-claude-code-product-film-test',
+    title: '用 Claude Code 做產品影片，要裝 Cinetic 嗎？同一支 30 秒影片做 12 次的結果',
+    metaDescription:
+      'Cinetic Studio 是給 Claude Code 用的動態影片 skill。我們把同一支 30 秒產品影片做了 12 次，和 HyperFrames、不裝 skill 比費用、算圖時間、音量與成品瑕疵，附 12 支影片對照頁、原始數據和中文字幕檢查腳本。',
+    excerpt:
+      '同一個虛構產品，我們讓 Claude Code 做了 12 支 30 秒影片，比較 Cinetic Studio、HyperFrames 和不裝 skill。需求寫清楚時，三組成品看不出明顯高下，Cinetic 平均每支多花 1.5 美元，換到穩定的音量，重新算圖平均也快 4 倍以上。',
+    category: 'AI 工具',
+    tags: ['Cinetic', 'Claude Code', 'Agent Skills', 'HyperFrames', '產品影片', '動態設計', '程式化影片', 'FFmpeg', '開源工具'],
+    publishDate: '2027-01-20',
+    updateDate: '2026-12-26',
+    faqItems: [
+      {
+        q: 'Cinetic Studio 是什麼？',
+        a: '給 Claude Code 這類 coding agent 用的動態設計 skill，MIT 授權。你給需求，agent 寫程式畫出每一格、配上聲音，交出影片和可以再改的原始碼。它不會生成 AI 影像。',
+      },
+      {
+        q: '做一支 30 秒影片要花多少錢？',
+        a: '用 Claude Opus 5.5 實測，以 API 牌價算，Cinetic 完整需求平均 US$2.73，HyperFrames 平均 US$3.04，不裝 skill 平均 US$1.24。每組只做 3 支，用訂閱方案不會另外收這筆錢。',
+      },
+      {
+        q: '沒有顯示卡可以用 Cinetic 嗎？',
+        a: '可以。我們全程只用 CPU（i9-13900KF，最多 8 個執行緒），30 秒、30fps 的影片重新算圖要 48 到 93 秒，尖峰記憶體 6.1 到 7.8 GB。',
+      },
+      {
+        q: 'Cinetic 做中文影片有什麼問題？',
+        a: '3.0.0 用空格切字，中文整句會被算成 1 個字，字幕停太短不會提醒，逐詞動畫的 Phrase 也會報錯。文中附字幕停留檢查腳本，逐詞動畫可以在分組處插入 hair space 解決。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'openpilot-1-0-simulator-test-wsl2',
     title: 'openpilot 1.0 看不清楚時會警告你嗎？模擬器開 30 次，夜間 5 次全開出路面',
     metaDescription:
