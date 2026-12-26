@@ -1,0 +1,3076 @@
+{
+ "meta": {
+  "date": "2026-12-26",
+  "cpu": "i9-13900KF（32 執行緒）",
+  "ram_gb": 64,
+  "os": "Windows 11 組建 26300",
+  "argus": "0.9.2 免安裝版（一般權限）",
+  "procexp": "17.22（一般權限）",
+  "taskmgr": "Windows 內建（自動提升權限）",
+  "notes": [
+   "live：best 低於 0.85 視為畫面上找不到兇手；硬碟第 2、3 次工作管理員與 Process Explorer 視窗被縮小，無效已移除",
+   "leak：500 秒後 mem-leak 名稱比對混入其他程式，改記為 null；記憶體外洩以 leak_ws 為準",
+   "ask_claude：usd 為 Claude Code 回報的 total_cost_usd"
+  ]
+ },
+ "incidents": [
+  {
+   "i": 0,
+   "type": "disk",
+   "sec": 20,
+   "name": "wkbkrcz.exe",
+   "start": "2026-12-26T17:08:44.754136+08:00",
+   "end": "2026-12-26T17:09:04.903987+08:00",
+   "sys_cpu": 24.7,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.2,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 1736.1
+   },
+   "wide_rank": 2
+  },
+  {
+   "i": 1,
+   "type": "cpu",
+   "sec": 10,
+   "name": "wkpcwpp.exe",
+   "start": "2026-12-26T17:09:09.906835+08:00",
+   "end": "2026-12-26T17:09:20.004676+08:00",
+   "sys_cpu": 58.8,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 11.9,
+    "cpuPeakPercent": 24.8,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 1
+  },
+  {
+   "i": 2,
+   "type": "mem",
+   "sec": 3,
+   "name": "wkpzzvq.exe",
+   "start": "2026-12-26T17:09:25.008115+08:00",
+   "end": "2026-12-26T17:09:28.140391+08:00",
+   "sys_cpu": 34.6,
+   "exact_rank": 7,
+   "seen": {
+    "cpuAveragePercent": 0.9,
+    "cpuPeakPercent": 1.3,
+    "memoryPeakMiB": 232.6,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 12
+  },
+  {
+   "i": 3,
+   "type": "mem",
+   "sec": 20,
+   "name": "wkgcrgb.exe",
+   "start": "2026-12-26T17:09:33.143430+08:00",
+   "end": "2026-12-26T17:09:53.550287+08:00",
+   "sys_cpu": 36.4,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 2.4,
+    "cpuPeakPercent": 3.1,
+    "memoryPeakMiB": 2014.0,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 2
+  },
+  {
+   "i": 4,
+   "type": "cpu",
+   "sec": 3,
+   "name": "wkbpszd.exe",
+   "start": "2026-12-26T17:09:58.553591+08:00",
+   "end": "2026-12-26T17:10:01.626462+08:00",
+   "sys_cpu": 36.8,
+   "exact_rank": null,
+   "wide_rank": null
+  },
+  {
+   "i": 5,
+   "type": "disk",
+   "sec": 10,
+   "name": "wkgrvrq.exe",
+   "start": "2026-12-26T17:10:06.629233+08:00",
+   "end": "2026-12-26T17:10:16.785973+08:00",
+   "sys_cpu": 34.3,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.2,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 552.0
+   },
+   "wide_rank": 6
+  },
+  {
+   "i": 6,
+   "type": "disk",
+   "sec": 10,
+   "name": "wktvznn.exe",
+   "start": "2026-12-26T17:10:21.788664+08:00",
+   "end": "2026-12-26T17:10:31.936342+08:00",
+   "sys_cpu": 33.6,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.2,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 532.5
+   },
+   "wide_rank": 6
+  },
+  {
+   "i": 7,
+   "type": "mem",
+   "sec": 10,
+   "name": "wkdwnwp.exe",
+   "start": "2026-12-26T17:10:36.939180+08:00",
+   "end": "2026-12-26T17:10:47.100504+08:00",
+   "sys_cpu": 27.1,
+   "exact_rank": 4,
+   "seen": {
+    "cpuAveragePercent": 1.0,
+    "cpuPeakPercent": 3.1,
+    "memoryPeakMiB": 571.0,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 8
+  },
+  {
+   "i": 8,
+   "type": "disk",
+   "sec": 20,
+   "name": "wkghwdz.exe",
+   "start": "2026-12-26T17:10:52.101673+08:00",
+   "end": "2026-12-26T17:11:12.284314+08:00",
+   "sys_cpu": 37.2,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.2,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 1899.6
+   },
+   "wide_rank": 1
+  },
+  {
+   "i": 9,
+   "type": "cpu",
+   "sec": 3,
+   "name": "wkhwhtj.exe",
+   "start": "2026-12-26T17:11:17.286639+08:00",
+   "end": "2026-12-26T17:11:20.357112+08:00",
+   "sys_cpu": 47.5,
+   "exact_rank": null,
+   "wide_rank": null
+  },
+  {
+   "i": 10,
+   "type": "mem",
+   "sec": 3,
+   "name": "wkqrbft.exe",
+   "start": "2026-12-26T17:11:25.359571+08:00",
+   "end": "2026-12-26T17:11:28.520599+08:00",
+   "sys_cpu": 34.5,
+   "exact_rank": 6,
+   "seen": {
+    "cpuAveragePercent": 0.8,
+    "cpuPeakPercent": 1.1,
+    "memoryPeakMiB": 197.0,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 15
+  },
+  {
+   "i": 11,
+   "type": "mem",
+   "sec": 20,
+   "name": "wkznqwh.exe",
+   "start": "2026-12-26T17:11:33.523196+08:00",
+   "end": "2026-12-26T17:11:53.810069+08:00",
+   "sys_cpu": 28.4,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 2.4,
+    "cpuPeakPercent": 3.1,
+    "memoryPeakMiB": 2037.0,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 1
+  },
+  {
+   "i": 12,
+   "type": "mem",
+   "sec": 10,
+   "name": "wkmqznn.exe",
+   "start": "2026-12-26T17:11:58.813054+08:00",
+   "end": "2026-12-26T17:12:09.016518+08:00",
+   "sys_cpu": 26.8,
+   "exact_rank": 2,
+   "seen": {
+    "cpuAveragePercent": 1.7,
+    "cpuPeakPercent": 3.1,
+    "memoryPeakMiB": 919.8,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 5
+  },
+  {
+   "i": 13,
+   "type": "disk",
+   "sec": 3,
+   "name": "wkvzbgf.exe",
+   "start": "2026-12-26T17:12:14.018282+08:00",
+   "end": "2026-12-26T17:12:17.283864+08:00",
+   "sys_cpu": 32.2,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.1,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 236.8
+   },
+   "wide_rank": 8
+  },
+  {
+   "i": 14,
+   "type": "cpu",
+   "sec": 20,
+   "name": "wkskdkq.exe",
+   "start": "2026-12-26T17:12:22.287184+08:00",
+   "end": "2026-12-26T17:12:42.365612+08:00",
+   "sys_cpu": 56.9,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 19.4,
+    "cpuPeakPercent": 24.8,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 1
+  },
+  {
+   "i": 15,
+   "type": "disk",
+   "sec": 3,
+   "name": "wkhmnxp.exe",
+   "start": "2026-12-26T17:12:47.367121+08:00",
+   "end": "2026-12-26T17:12:50.490672+08:00",
+   "sys_cpu": 24.0,
+   "exact_rank": null,
+   "wide_rank": null
+  },
+  {
+   "i": 16,
+   "type": "cpu",
+   "sec": 10,
+   "name": "wkjzphj.exe",
+   "start": "2026-12-26T17:12:55.492263+08:00",
+   "end": "2026-12-26T17:13:05.598145+08:00",
+   "sys_cpu": 49.9,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 11.7,
+    "cpuPeakPercent": 24.7,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 2
+  },
+  {
+   "i": 17,
+   "type": "cpu",
+   "sec": 20,
+   "name": "wkkpbrx.exe",
+   "start": "2026-12-26T17:13:10.600987+08:00",
+   "end": "2026-12-26T17:13:30.678090+08:00",
+   "sys_cpu": 65.4,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 16.8,
+    "cpuPeakPercent": 24.7,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 3
+  }
+ ],
+ "incidents_visible": [
+  {
+   "i": 0,
+   "type": "mem",
+   "sec": 3,
+   "name": "wkshtzq.exe",
+   "start": "2026-12-26T17:18:59.391321+08:00",
+   "end": "2026-12-26T17:19:02.590146+08:00",
+   "sys_cpu": 54.7,
+   "exact_rank": 6,
+   "seen": {
+    "cpuAveragePercent": 1.0,
+    "cpuPeakPercent": 1.8,
+    "memoryPeakMiB": 275.3,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 10
+  },
+  {
+   "i": 1,
+   "type": "disk",
+   "sec": 3,
+   "name": "wkhdbmj.exe",
+   "start": "2026-12-26T17:19:07.593476+08:00",
+   "end": "2026-12-26T17:19:10.751922+08:00",
+   "sys_cpu": 44.4,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.1,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 621.8
+   },
+   "wide_rank": 3
+  },
+  {
+   "i": 2,
+   "type": "mem",
+   "sec": 3,
+   "name": "wkdgjsp.exe",
+   "start": "2026-12-26T17:19:15.755305+08:00",
+   "end": "2026-12-26T17:19:18.911452+08:00",
+   "sys_cpu": 47.8,
+   "exact_rank": null,
+   "wide_rank": null
+  },
+  {
+   "i": 3,
+   "type": "cpu",
+   "sec": 3,
+   "name": "wktqkvq.exe",
+   "start": "2026-12-26T17:19:23.917417+08:00",
+   "end": "2026-12-26T17:19:27.010012+08:00",
+   "sys_cpu": 73.6,
+   "exact_rank": 2,
+   "seen": {
+    "cpuAveragePercent": 5.8,
+    "cpuPeakPercent": 9.7,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 2
+  },
+  {
+   "i": 4,
+   "type": "disk",
+   "sec": 3,
+   "name": "wkqdmzh.exe",
+   "start": "2026-12-26T17:19:32.012161+08:00",
+   "end": "2026-12-26T17:19:35.151139+08:00",
+   "sys_cpu": 34.1,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 0.1,
+    "cpuPeakPercent": 0.1,
+    "memoryPeakMiB": 6.0,
+    "diskWriteMiB": 380.4
+   },
+   "wide_rank": 6
+  },
+  {
+   "i": 5,
+   "type": "cpu",
+   "sec": 3,
+   "name": "wkdbqbx.exe",
+   "start": "2026-12-26T17:19:40.153344+08:00",
+   "end": "2026-12-26T17:19:43.232236+08:00",
+   "sys_cpu": 63.3,
+   "exact_rank": 1,
+   "seen": {
+    "cpuAveragePercent": 6.5,
+    "cpuPeakPercent": 9.0,
+    "memoryPeakMiB": 2.2,
+    "diskWriteMiB": 0.0
+   },
+   "wide_rank": 3
+  }
+ ],
+ "overhead": [
+  {
+   "state": "visible",
+   "round": 0,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 37.77,
+   "uss_mb": 130.9,
+   "rss_mb": 164.4,
+   "private_mb": 208.4,
+   "sys_cpu": 40.6,
+   "nprocs_total": 719
+  },
+  {
+   "state": "visible",
+   "round": 0,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 24.22,
+   "uss_mb": 118.3,
+   "rss_mb": 155.8,
+   "private_mb": 123.6,
+   "sys_cpu": 40.6,
+   "nprocs_total": 719
+  },
+  {
+   "state": "visible",
+   "round": 0,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 18.52,
+   "uss_mb": 76.7,
+   "rss_mb": 166.9,
+   "private_mb": 152.1,
+   "sys_cpu": 40.6,
+   "nprocs_total": 719
+  },
+  {
+   "state": "visible",
+   "round": 1,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 25.12,
+   "uss_mb": 127.2,
+   "rss_mb": 157.2,
+   "private_mb": 208.4,
+   "sys_cpu": 25.4,
+   "nprocs_total": 760
+  },
+  {
+   "state": "visible",
+   "round": 1,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 19.45,
+   "uss_mb": 118.3,
+   "rss_mb": 155.8,
+   "private_mb": 123.6,
+   "sys_cpu": 25.4,
+   "nprocs_total": 760
+  },
+  {
+   "state": "visible",
+   "round": 1,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 11.8,
+   "uss_mb": 82.4,
+   "rss_mb": 172.6,
+   "private_mb": 157.8,
+   "sys_cpu": 25.4,
+   "nprocs_total": 759
+  },
+  {
+   "state": "visible",
+   "round": 2,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 32.38,
+   "uss_mb": 126.3,
+   "rss_mb": 156.4,
+   "private_mb": 210.8,
+   "sys_cpu": 39.3,
+   "nprocs_total": 739
+  },
+  {
+   "state": "visible",
+   "round": 2,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 23.44,
+   "uss_mb": 118.3,
+   "rss_mb": 155.8,
+   "private_mb": 123.6,
+   "sys_cpu": 39.3,
+   "nprocs_total": 739
+  },
+  {
+   "state": "visible",
+   "round": 2,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 13.98,
+   "uss_mb": 79.3,
+   "rss_mb": 169.6,
+   "private_mb": 155.7,
+   "sys_cpu": 39.3,
+   "nprocs_total": 737
+  },
+  {
+   "state": "minimized",
+   "round": 0,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 42.03,
+   "uss_mb": 129.5,
+   "rss_mb": 166.8,
+   "private_mb": 211.4,
+   "sys_cpu": 53.0,
+   "nprocs_total": 768
+  },
+  {
+   "state": "minimized",
+   "round": 0,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 17.58,
+   "uss_mb": 118.3,
+   "rss_mb": 155.8,
+   "private_mb": 123.6,
+   "sys_cpu": 53.0,
+   "nprocs_total": 768
+  },
+  {
+   "state": "minimized",
+   "round": 0,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 1.21,
+   "uss_mb": 70.7,
+   "rss_mb": 160.9,
+   "private_mb": 145.9,
+   "sys_cpu": 53.0,
+   "nprocs_total": 770
+  },
+  {
+   "state": "minimized",
+   "round": 1,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 42.58,
+   "uss_mb": 135.5,
+   "rss_mb": 168.9,
+   "private_mb": 216.8,
+   "sys_cpu": 59.7,
+   "nprocs_total": 778
+  },
+  {
+   "state": "minimized",
+   "round": 1,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 18.67,
+   "uss_mb": 118.4,
+   "rss_mb": 155.9,
+   "private_mb": 123.7,
+   "sys_cpu": 59.7,
+   "nprocs_total": 778
+  },
+  {
+   "state": "minimized",
+   "round": 1,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 1.09,
+   "uss_mb": 71.0,
+   "rss_mb": 161.4,
+   "private_mb": 146.3,
+   "sys_cpu": 59.7,
+   "nprocs_total": 778
+  },
+  {
+   "state": "minimized",
+   "round": 2,
+   "tool": "taskmgr",
+   "nproc": 1,
+   "core_pct": 38.75,
+   "uss_mb": 134.7,
+   "rss_mb": 168.0,
+   "private_mb": 217.8,
+   "sys_cpu": 54.3,
+   "nprocs_total": 782
+  },
+  {
+   "state": "minimized",
+   "round": 2,
+   "tool": "procexp64",
+   "nproc": 1,
+   "core_pct": 17.42,
+   "uss_mb": 118.3,
+   "rss_mb": 155.9,
+   "private_mb": 123.6,
+   "sys_cpu": 54.3,
+   "nprocs_total": 780
+  },
+  {
+   "state": "minimized",
+   "round": 2,
+   "tool": "argus_0",
+   "nproc": 1,
+   "core_pct": 1.13,
+   "uss_mb": 70.2,
+   "rss_mb": 160.3,
+   "private_mb": 145.1,
+   "sys_cpu": 54.3,
+   "nprocs_total": 781
+  }
+ ],
+ "live": [
+  {
+   "run": "default-cpu-0",
+   "tool": "taskmgr",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.71
+  },
+  {
+   "run": "default-cpu-0",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.52
+  },
+  {
+   "run": "default-cpu-0",
+   "tool": "argus_0",
+   "first_ms": 692,
+   "last_y": 314,
+   "best": 1.0
+  },
+  {
+   "run": "default-disk-0",
+   "tool": "taskmgr",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.71
+  },
+  {
+   "run": "default-disk-0",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.52
+  },
+  {
+   "run": "default-disk-0",
+   "tool": "argus_0",
+   "first_ms": 1106,
+   "last_y": 614,
+   "best": 0.98
+  },
+  {
+   "run": "default-mem-0",
+   "tool": "taskmgr",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.71
+  },
+  {
+   "run": "default-mem-0",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.52
+  },
+  {
+   "run": "default-mem-0",
+   "tool": "argus_0",
+   "first_ms": 932,
+   "last_y": 404,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-0",
+   "tool": "taskmgr",
+   "first_ms": 2711,
+   "last_y": 185,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-0",
+   "tool": "procexp64",
+   "first_ms": 2330,
+   "last_y": 99,
+   "best": 0.96
+  },
+  {
+   "run": "sorted-cpu-0",
+   "tool": "argus_0",
+   "first_ms": 502,
+   "last_y": 314,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-1",
+   "tool": "taskmgr",
+   "first_ms": 3789,
+   "last_y": 185,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-1",
+   "tool": "procexp64",
+   "first_ms": 2189,
+   "last_y": 99,
+   "best": 0.96
+  },
+  {
+   "run": "sorted-cpu-1",
+   "tool": "argus_0",
+   "first_ms": 285,
+   "last_y": 314,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-2",
+   "tool": "taskmgr",
+   "first_ms": 3797,
+   "last_y": 157,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-cpu-2",
+   "tool": "procexp64",
+   "first_ms": 2086,
+   "last_y": 99,
+   "best": 0.96
+  },
+  {
+   "run": "sorted-cpu-2",
+   "tool": "argus_0",
+   "first_ms": 422,
+   "last_y": 314,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-disk-0",
+   "tool": "taskmgr",
+   "first_ms": 2496,
+   "last_y": 157,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-disk-0",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.65
+  },
+  {
+   "run": "sorted-disk-0",
+   "tool": "argus_0",
+   "first_ms": 849,
+   "last_y": 284,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-disk-1",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.55
+  },
+  {
+   "run": "sorted-disk-1",
+   "tool": "argus_0",
+   "first_ms": 784,
+   "last_y": 284,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-disk-2",
+   "tool": "procexp64",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.21
+  },
+  {
+   "run": "sorted-disk-2",
+   "tool": "argus_0",
+   "first_ms": null,
+   "last_y": null,
+   "best": 0.21
+  },
+  {
+   "run": "sorted-mem-0",
+   "tool": "taskmgr",
+   "first_ms": 3492,
+   "last_y": 269,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-mem-0",
+   "tool": "procexp64",
+   "first_ms": 2168,
+   "last_y": 131,
+   "best": 0.97
+  },
+  {
+   "run": "sorted-mem-0",
+   "tool": "argus_0",
+   "first_ms": 2656,
+   "last_y": 434,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-mem-1",
+   "tool": "taskmgr",
+   "first_ms": 3087,
+   "last_y": 269,
+   "best": 1.0
+  },
+  {
+   "run": "sorted-mem-1",
+   "tool": "procexp64",
+   "first_ms": 3758,
+   "last_y": 131,
+   "best": 0.97
+  },
+  {
+   "run": "sorted-mem-1",
+   "tool": "argus_0",
+   "first_ms": 2320,
+   "last_y": 434,
+   "best": 1.0
+  }
+ ],
+ "leak": [
+  {
+   "t": 0,
+   "leaks": [
+    []
+   ],
+   "handle-leak": null,
+   "mem-leak": null
+  },
+  {
+   "t": 15,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 22.0
+  },
+  {
+   "t": 30,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 32.0
+  },
+  {
+   "t": 45,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 52.0
+  },
+  {
+   "t": 60,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 62.0
+  },
+  {
+   "t": 75,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 82.0
+  },
+  {
+   "t": 90,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 92.0
+  },
+  {
+   "t": 105,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 112.1
+  },
+  {
+   "t": 120,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 122.1
+  },
+  {
+   "t": 135,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 142.2
+  },
+  {
+   "t": 150,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 152.2
+  },
+  {
+   "t": 165,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 172.2
+  },
+  {
+   "t": 180,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 182.2
+  },
+  {
+   "t": 195,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 202.2
+  },
+  {
+   "t": 210,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 212.2
+  },
+  {
+   "t": 225,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 232.2
+  },
+  {
+   "t": 240,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 242.2
+  },
+  {
+   "t": 255,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 262.2
+  },
+  {
+   "t": 270,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 272.2
+  },
+  {
+   "t": 285,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 292.2
+  },
+  {
+   "t": 300,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 302.2
+  },
+  {
+   "t": 315,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 320.5
+  },
+  {
+   "t": 330,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 327.8
+  },
+  {
+   "t": 345,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 316.6
+  },
+  {
+   "t": 360,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 308.2
+  },
+  {
+   "t": 375,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 299.6
+  },
+  {
+   "t": 390,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": 296.0
+  },
+  {
+   "t": 406,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 282.7
+  },
+  {
+   "t": 421,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 270.7
+  },
+  {
+   "t": 436,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 262.7
+  },
+  {
+   "t": 451,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 258.7
+  },
+  {
+   "t": 466,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 259.6
+  },
+  {
+   "t": 481,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 244.4
+  },
+  {
+   "t": 496,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": 244.1
+  },
+  {
+   "t": 511,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 526,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 541,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 556,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 571,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 586,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 601,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 616,
+   "leaks": [
+    []
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 631,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 6490,
+      "growth": 5119,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 646,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 6640,
+      "growth": 5119,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 661,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 6791,
+      "growth": 5119,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 676,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 6940,
+      "growth": 5119,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 691,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7090,
+      "growth": 5469,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 706,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7240,
+      "growth": 5469,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 721,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7390,
+      "growth": 5770,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 736,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7540,
+      "growth": 5770,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 751,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7690,
+      "growth": 6080,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 766,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7840,
+      "growth": 6080,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 781,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7990,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 796,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8140,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 811,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8293,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 826,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8443,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 1.9,
+   "mem-leak": null
+  },
+  {
+   "t": 841,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8593,
+      "growth": 6690,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 856,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8743,
+      "growth": 6690,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 871,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8893,
+      "growth": 7000,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  },
+  {
+   "t": 886,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 9043,
+      "growth": 7000,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak": 2.0,
+   "mem-leak": null
+  }
+ ],
+ "leak_handle_repeat": [
+  {
+   "t": 0,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 7870,
+      "growth": 6080,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": null
+  },
+  {
+   "t": 15,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8020,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 30,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8170,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 45,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8323,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 60,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8473,
+      "growth": 6390,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 75,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8623,
+      "growth": 6690,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 90,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8773,
+      "growth": 6690,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 105,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 8923,
+      "growth": 7000,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 120,
+   "leaks": [
+    [
+     {
+      "pid": 5432,
+      "name": "handle-leak.exe",
+      "kind": "handles",
+      "count": 9073,
+      "growth": 7000,
+      "since": "2026-12-26T17:19:25+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 135,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 150,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 165,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 180,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 195,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 210,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 225,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 240,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 255,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 271,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 286,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 301,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 316,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 331,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 346,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 2.0
+  },
+  {
+   "t": 361,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 376,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 391,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.9
+  },
+  {
+   "t": 406,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.8
+  },
+  {
+   "t": 421,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.8
+  },
+  {
+   "t": 436,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 451,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 466,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 481,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 496,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 511,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 526,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 541,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 556,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 571,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 586,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.6
+  },
+  {
+   "t": 601,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.6
+  },
+  {
+   "t": 616,
+   "leaks": [
+    []
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 631,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 6492,
+      "growth": 5257,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 646,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 6642,
+      "growth": 5257,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.7
+  },
+  {
+   "t": 661,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 6792,
+      "growth": 5257,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.6
+  },
+  {
+   "t": 676,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 6942,
+      "growth": 5257,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.6
+  },
+  {
+   "t": 691,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 7092,
+      "growth": 5557,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.5
+  },
+  {
+   "t": 706,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 7242,
+      "growth": 5557,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.5
+  },
+  {
+   "t": 721,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 7392,
+      "growth": 5907,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.5
+  },
+  {
+   "t": 736,
+   "leaks": [
+    [
+     {
+      "pid": 44448,
+      "name": "handle-leak-2.exe",
+      "kind": "handles",
+      "count": 7542,
+      "growth": 5907,
+      "since": "2026-12-26T17:32:19+08:00"
+     }
+    ]
+   ],
+   "handle-leak-2": 1.5
+  }
+ ],
+ "leak_ws": [
+  {
+   "t": 0,
+   "avail_mb": 32998,
+   "mem-leak-b": {
+    "uss": 3,
+    "commit": 22
+   },
+   "mem-leak-c": {
+    "uss": 0,
+    "commit": 0
+   }
+  },
+  {
+   "t": 10,
+   "avail_mb": 30919,
+   "mem-leak-b": {
+    "uss": 12,
+    "commit": 35
+   },
+   "mem-leak-c": {
+    "uss": 11,
+    "commit": 22
+   }
+  },
+  {
+   "t": 20,
+   "avail_mb": 30708,
+   "mem-leak-b": {
+    "uss": 23,
+    "commit": 45
+   },
+   "mem-leak-c": {
+    "uss": 22,
+    "commit": 35
+   }
+  },
+  {
+   "t": 30,
+   "avail_mb": 30856,
+   "mem-leak-b": {
+    "uss": 34,
+    "commit": 55
+   },
+   "mem-leak-c": {
+    "uss": 31,
+    "commit": 45
+   }
+  },
+  {
+   "t": 40,
+   "avail_mb": 30939,
+   "mem-leak-b": {
+    "uss": 44,
+    "commit": 65
+   },
+   "mem-leak-c": {
+    "uss": 41,
+    "commit": 55
+   }
+  },
+  {
+   "t": 50,
+   "avail_mb": 30602,
+   "mem-leak-b": {
+    "uss": 53,
+    "commit": 75
+   },
+   "mem-leak-c": {
+    "uss": 51,
+    "commit": 65
+   }
+  },
+  {
+   "t": 60,
+   "avail_mb": 31169,
+   "mem-leak-b": {
+    "uss": 69,
+    "commit": 85
+   },
+   "mem-leak-c": {
+    "uss": 65,
+    "commit": 85
+   }
+  },
+  {
+   "t": 70,
+   "avail_mb": 31339,
+   "mem-leak-b": {
+    "uss": 80,
+    "commit": 95
+   },
+   "mem-leak-c": {
+    "uss": 76,
+    "commit": 95
+   }
+  },
+  {
+   "t": 80,
+   "avail_mb": 30907,
+   "mem-leak-b": {
+    "uss": 90,
+    "commit": 105
+   },
+   "mem-leak-c": {
+    "uss": 87,
+    "commit": 105
+   }
+  },
+  {
+   "t": 90,
+   "avail_mb": 30766,
+   "mem-leak-b": {
+    "uss": 100,
+    "commit": 115
+   },
+   "mem-leak-c": {
+    "uss": 95,
+    "commit": 115
+   }
+  },
+  {
+   "t": 100,
+   "avail_mb": 30230,
+   "mem-leak-b": {
+    "uss": 110,
+    "commit": 125
+   },
+   "mem-leak-c": {
+    "uss": 107,
+    "commit": 125
+   }
+  },
+  {
+   "t": 110,
+   "avail_mb": 30580,
+   "mem-leak-b": {
+    "uss": 122,
+    "commit": 135
+   },
+   "mem-leak-c": {
+    "uss": 119,
+    "commit": 135
+   }
+  },
+  {
+   "t": 120,
+   "avail_mb": 30523,
+   "mem-leak-b": {
+    "uss": 132,
+    "commit": 146
+   },
+   "mem-leak-c": {
+    "uss": 129,
+    "commit": 146
+   }
+  },
+  {
+   "t": 130,
+   "avail_mb": 30650,
+   "mem-leak-b": {
+    "uss": 142,
+    "commit": 156
+   },
+   "mem-leak-c": {
+    "uss": 140,
+    "commit": 156
+   }
+  },
+  {
+   "t": 140,
+   "avail_mb": 30466,
+   "mem-leak-b": {
+    "uss": 152,
+    "commit": 166
+   },
+   "mem-leak-c": {
+    "uss": 149,
+    "commit": 166
+   }
+  },
+  {
+   "t": 150,
+   "avail_mb": 30301,
+   "mem-leak-b": {
+    "uss": 162,
+    "commit": 176
+   },
+   "mem-leak-c": {
+    "uss": 162,
+    "commit": 176
+   }
+  },
+  {
+   "t": 160,
+   "avail_mb": 31343,
+   "mem-leak-b": {
+    "uss": 172,
+    "commit": 186
+   },
+   "mem-leak-c": {
+    "uss": 172,
+    "commit": 186
+   }
+  },
+  {
+   "t": 170,
+   "avail_mb": 30807,
+   "mem-leak-b": {
+    "uss": 182,
+    "commit": 196
+   },
+   "mem-leak-c": {
+    "uss": 182,
+    "commit": 196
+   }
+  },
+  {
+   "t": 180,
+   "avail_mb": 30287,
+   "mem-leak-b": {
+    "uss": 192,
+    "commit": 206
+   },
+   "mem-leak-c": {
+    "uss": 192,
+    "commit": 206
+   }
+  },
+  {
+   "t": 190,
+   "avail_mb": 29796,
+   "mem-leak-b": {
+    "uss": 195,
+    "commit": 216
+   },
+   "mem-leak-c": {
+    "uss": 196,
+    "commit": 216
+   }
+  },
+  {
+   "t": 200,
+   "avail_mb": 31369,
+   "mem-leak-b": {
+    "uss": 212,
+    "commit": 226
+   },
+   "mem-leak-c": {
+    "uss": 212,
+    "commit": 226
+   }
+  },
+  {
+   "t": 210,
+   "avail_mb": 31180,
+   "mem-leak-b": {
+    "uss": 222,
+    "commit": 236
+   },
+   "mem-leak-c": {
+    "uss": 222,
+    "commit": 236
+   }
+  },
+  {
+   "t": 220,
+   "avail_mb": 31545,
+   "mem-leak-b": {
+    "uss": 232,
+    "commit": 246
+   },
+   "mem-leak-c": {
+    "uss": 232,
+    "commit": 246
+   }
+  },
+  {
+   "t": 230,
+   "avail_mb": 31358,
+   "mem-leak-b": {
+    "uss": 242,
+    "commit": 256
+   },
+   "mem-leak-c": {
+    "uss": 242,
+    "commit": 256
+   }
+  },
+  {
+   "t": 240,
+   "avail_mb": 31572,
+   "mem-leak-b": {
+    "uss": 252,
+    "commit": 266
+   },
+   "mem-leak-c": {
+    "uss": 252,
+    "commit": 266
+   }
+  },
+  {
+   "t": 250,
+   "avail_mb": 31902,
+   "mem-leak-b": {
+    "uss": 262,
+    "commit": 276
+   },
+   "mem-leak-c": {
+    "uss": 262,
+    "commit": 276
+   }
+  },
+  {
+   "t": 260,
+   "avail_mb": 31350,
+   "mem-leak-b": {
+    "uss": 272,
+    "commit": 286
+   },
+   "mem-leak-c": {
+    "uss": 272,
+    "commit": 286
+   }
+  },
+  {
+   "t": 270,
+   "avail_mb": 32687,
+   "mem-leak-b": {
+    "uss": 282,
+    "commit": 296
+   },
+   "mem-leak-c": {
+    "uss": 282,
+    "commit": 296
+   }
+  },
+  {
+   "t": 281,
+   "avail_mb": 32050,
+   "mem-leak-b": {
+    "uss": 292,
+    "commit": 306
+   },
+   "mem-leak-c": {
+    "uss": 292,
+    "commit": 306
+   }
+  },
+  {
+   "t": 291,
+   "avail_mb": 31825,
+   "mem-leak-b": {
+    "uss": 302,
+    "commit": 316
+   },
+   "mem-leak-c": {
+    "uss": 302,
+    "commit": 316
+   }
+  },
+  {
+   "t": 301,
+   "avail_mb": 32181,
+   "mem-leak-b": {
+    "uss": 312,
+    "commit": 326
+   },
+   "mem-leak-c": {
+    "uss": 312,
+    "commit": 326
+   }
+  },
+  {
+   "t": 311,
+   "avail_mb": 31624,
+   "mem-leak-b": {
+    "uss": 322,
+    "commit": 336
+   },
+   "mem-leak-c": {
+    "uss": 322,
+    "commit": 336
+   }
+  },
+  {
+   "t": 321,
+   "avail_mb": 32864,
+   "mem-leak-b": {
+    "uss": 332,
+    "commit": 346
+   },
+   "mem-leak-c": {
+    "uss": 332,
+    "commit": 346
+   }
+  },
+  {
+   "t": 331,
+   "avail_mb": 31929,
+   "mem-leak-b": {
+    "uss": 342,
+    "commit": 356
+   },
+   "mem-leak-c": {
+    "uss": 342,
+    "commit": 356
+   }
+  },
+  {
+   "t": 341,
+   "avail_mb": 31721,
+   "mem-leak-b": {
+    "uss": 352,
+    "commit": 366
+   },
+   "mem-leak-c": {
+    "uss": 352,
+    "commit": 366
+   }
+  },
+  {
+   "t": 351,
+   "avail_mb": 31404,
+   "mem-leak-b": {
+    "uss": 362,
+    "commit": 376
+   },
+   "mem-leak-c": {
+    "uss": 362,
+    "commit": 376
+   }
+  },
+  {
+   "t": 361,
+   "avail_mb": 31149,
+   "mem-leak-b": {
+    "uss": 372,
+    "commit": 388
+   },
+   "mem-leak-c": {
+    "uss": 372,
+    "commit": 388
+   }
+  },
+  {
+   "t": 371,
+   "avail_mb": 31277,
+   "mem-leak-b": {
+    "uss": 382,
+    "commit": 398
+   },
+   "mem-leak-c": {
+    "uss": 382,
+    "commit": 398
+   }
+  },
+  {
+   "t": 381,
+   "avail_mb": 30473,
+   "mem-leak-b": {
+    "uss": 392,
+    "commit": 408
+   },
+   "mem-leak-c": {
+    "uss": 392,
+    "commit": 408
+   }
+  },
+  {
+   "t": 391,
+   "avail_mb": 32482,
+   "mem-leak-b": {
+    "uss": 402,
+    "commit": 418
+   },
+   "mem-leak-c": {
+    "uss": 402,
+    "commit": 418
+   }
+  },
+  {
+   "t": 401,
+   "avail_mb": 33236,
+   "mem-leak-b": {
+    "uss": 412,
+    "commit": 428
+   },
+   "mem-leak-c": {
+    "uss": 412,
+    "commit": 428
+   }
+  },
+  {
+   "t": 411,
+   "avail_mb": 35373,
+   "mem-leak-b": {
+    "uss": 422,
+    "commit": 438
+   },
+   "mem-leak-c": {
+    "uss": 422,
+    "commit": 438
+   }
+  },
+  {
+   "t": 421,
+   "avail_mb": 35289,
+   "mem-leak-b": {
+    "uss": 432,
+    "commit": 448
+   },
+   "mem-leak-c": {
+    "uss": 432,
+    "commit": 448
+   }
+  },
+  {
+   "t": 431,
+   "avail_mb": 34174,
+   "mem-leak-b": {
+    "uss": 442,
+    "commit": 458
+   },
+   "mem-leak-c": {
+    "uss": 442,
+    "commit": 458
+   }
+  },
+  {
+   "t": 441,
+   "avail_mb": 33252,
+   "mem-leak-b": {
+    "uss": 452,
+    "commit": 468
+   },
+   "mem-leak-c": {
+    "uss": 452,
+    "commit": 468
+   }
+  },
+  {
+   "t": 451,
+   "avail_mb": 33806,
+   "mem-leak-b": {
+    "uss": 462,
+    "commit": 478
+   },
+   "mem-leak-c": {
+    "uss": 462,
+    "commit": 478
+   }
+  },
+  {
+   "t": 461,
+   "avail_mb": 33535,
+   "mem-leak-b": {
+    "uss": 473,
+    "commit": 491
+   },
+   "mem-leak-c": {
+    "uss": 473,
+    "commit": 491
+   }
+  },
+  {
+   "t": 471,
+   "avail_mb": 33989,
+   "mem-leak-b": {
+    "uss": 483,
+    "commit": 501
+   },
+   "mem-leak-c": {
+    "uss": 483,
+    "commit": 501
+   }
+  },
+  {
+   "t": 481,
+   "avail_mb": 33972,
+   "mem-leak-b": {
+    "uss": 493,
+    "commit": 511
+   },
+   "mem-leak-c": {
+    "uss": 493,
+    "commit": 511
+   }
+  },
+  {
+   "t": 491,
+   "avail_mb": 33579,
+   "mem-leak-b": {
+    "uss": 503,
+    "commit": 521
+   },
+   "mem-leak-c": {
+    "uss": 503,
+    "commit": 521
+   }
+  },
+  {
+   "t": 501,
+   "avail_mb": 34153,
+   "mem-leak-b": {
+    "uss": 513,
+    "commit": 531
+   },
+   "mem-leak-c": {
+    "uss": 513,
+    "commit": 531
+   }
+  },
+  {
+   "t": 511,
+   "avail_mb": 34893,
+   "mem-leak-b": {
+    "uss": 523,
+    "commit": 541
+   },
+   "mem-leak-c": {
+    "uss": 523,
+    "commit": 541
+   }
+  },
+  {
+   "t": 521,
+   "avail_mb": 34703,
+   "mem-leak-b": {
+    "uss": 533,
+    "commit": 551
+   },
+   "mem-leak-c": {
+    "uss": 533,
+    "commit": 551
+   }
+  },
+  {
+   "t": 531,
+   "avail_mb": 34490,
+   "mem-leak-b": {
+    "uss": 543,
+    "commit": 561
+   },
+   "mem-leak-c": {
+    "uss": 543,
+    "commit": 561
+   }
+  },
+  {
+   "t": 541,
+   "avail_mb": 33266,
+   "mem-leak-b": {
+    "uss": 553,
+    "commit": 571
+   },
+   "mem-leak-c": {
+    "uss": 553,
+    "commit": 571
+   }
+  },
+  {
+   "t": 551,
+   "avail_mb": 32483,
+   "mem-leak-b": {
+    "uss": 563,
+    "commit": 581
+   },
+   "mem-leak-c": {
+    "uss": 563,
+    "commit": 581
+   }
+  },
+  {
+   "t": 561,
+   "avail_mb": 33070,
+   "mem-leak-b": {
+    "uss": 573,
+    "commit": 591
+   },
+   "mem-leak-c": {
+    "uss": 573,
+    "commit": 591
+   }
+  },
+  {
+   "t": 571,
+   "avail_mb": 33274,
+   "mem-leak-b": {
+    "uss": 583,
+    "commit": 601
+   },
+   "mem-leak-c": {
+    "uss": 583,
+    "commit": 601
+   }
+  },
+  {
+   "t": 581,
+   "avail_mb": 33194,
+   "mem-leak-b": {
+    "uss": 593,
+    "commit": 611
+   },
+   "mem-leak-c": {
+    "uss": 593,
+    "commit": 611
+   }
+  },
+  {
+   "t": 591,
+   "avail_mb": 32017,
+   "mem-leak-b": {
+    "uss": 603,
+    "commit": 621
+   },
+   "mem-leak-c": {
+    "uss": 603,
+    "commit": 621
+   }
+  },
+  {
+   "t": 601,
+   "avail_mb": 31685,
+   "mem-leak-b": {
+    "uss": 606,
+    "commit": 631
+   },
+   "mem-leak-c": {
+    "uss": 610,
+    "commit": 631
+   }
+  },
+  {
+   "t": 611,
+   "avail_mb": 32242,
+   "mem-leak-b": {
+    "uss": 604,
+    "commit": 641
+   },
+   "mem-leak-c": {
+    "uss": 606,
+    "commit": 641
+   }
+  },
+  {
+   "t": 621,
+   "avail_mb": 31605,
+   "mem-leak-b": {
+    "uss": 601,
+    "commit": 651
+   },
+   "mem-leak-c": {
+    "uss": 601,
+    "commit": 651
+   }
+  },
+  {
+   "t": 631,
+   "avail_mb": 30130,
+   "mem-leak-b": {
+    "uss": 593,
+    "commit": 661
+   },
+   "mem-leak-c": {
+    "uss": 595,
+    "commit": 661
+   }
+  },
+  {
+   "t": 641,
+   "avail_mb": 30379,
+   "mem-leak-b": {
+    "uss": 594,
+    "commit": 671
+   },
+   "mem-leak-c": {
+    "uss": 591,
+    "commit": 671
+   }
+  },
+  {
+   "t": 651,
+   "avail_mb": 29752,
+   "mem-leak-b": {
+    "uss": 591,
+    "commit": 681
+   },
+   "mem-leak-c": {
+    "uss": 587,
+    "commit": 681
+   }
+  },
+  {
+   "t": 661,
+   "avail_mb": 32910,
+   "mem-leak-b": {
+    "uss": 593,
+    "commit": 691
+   },
+   "mem-leak-c": {
+    "uss": 588,
+    "commit": 691
+   }
+  },
+  {
+   "t": 671,
+   "avail_mb": 32559,
+   "mem-leak-b": {
+    "uss": 593,
+    "commit": 701
+   },
+   "mem-leak-c": {
+    "uss": 582,
+    "commit": 701
+   }
+  },
+  {
+   "t": 681,
+   "avail_mb": 33181,
+   "mem-leak-b": {
+    "uss": 595,
+    "commit": 711
+   },
+   "mem-leak-c": {
+    "uss": 580,
+    "commit": 711
+   }
+  },
+  {
+   "t": 691,
+   "avail_mb": 28491,
+   "mem-leak-b": {
+    "uss": 591,
+    "commit": 721
+   },
+   "mem-leak-c": {
+    "uss": 573,
+    "commit": 721
+   }
+  },
+  {
+   "t": 701,
+   "avail_mb": 33582,
+   "mem-leak-b": {
+    "uss": 587,
+    "commit": 731
+   },
+   "mem-leak-c": {
+    "uss": 569,
+    "commit": 731
+   }
+  },
+  {
+   "t": 711,
+   "avail_mb": 33635,
+   "mem-leak-b": {
+    "uss": 583,
+    "commit": 741
+   },
+   "mem-leak-c": {
+    "uss": 568,
+    "commit": 741
+   }
+  }
+ ],
+ "ask_claude": [
+  {
+   "at": "17:12:30",
+   "truth": "wkskdkq.exe",
+   "rep": 0,
+   "answer": "wkskdkq.exe",
+   "sec": 10.7,
+   "turns": 7,
+   "usd": 0.206305,
+   "text": "最可能是 `wkskdkq.exe`（PID 37056）：它在 17:12:22 啟動，約 17:12:40 後就沒再出現，期間 CPU 最高約 25%（約等於吃滿 8 個邏輯處理器），是當時用量最高的程式，時間也和「卡一下又自己好」吻合。\n同時 Windows Defender 的 `MsMpEng.exe` 也用了約 10% CPU，並以約 73 MiB/s 讀取磁碟，可能加重了卡頓；不過整機 CPU 只有約 59%、記憶體也充足，所以這是依時間吻合所做的推斷，並非直接證實。\n之後 17:12:55 和 17:13:10 又有名稱類似、用量相同的 `wkjzphj.exe` 與 `wkkpbrx.exe` 短暫執行，檔名像是隨機產生的，如果不是你自己在跑的測試，建議查明來源。\n\n兇手：wkskdkq.exe"
+  },
+  {
+   "at": "17:11:45",
+   "truth": "wkznqwh.exe",
+   "rep": 0,
+   "answer": "不確定",
+   "sec": 16.8,
+   "turns": 12,
+   "usd": 0.34172800000000003,
+   "text": "17:11:45 前後整台電腦並不吃緊：CPU 約 22–32%、記憶體用了不到一半、C 碟忙碌約 2%，Argus 也沒記到任何高負載事件，所以數據無法解釋「很卡」。時間上最可疑的是 `wkznqwh.exe`，它 17:11:33 啟動，約佔滿一個 CPU 核心，記憶體一路漲到約 2 GB，17:11:50 後就消失，和你說的「過一下自己好了」吻合。但以這台 64 GB、32 執行緒的電腦來說，這點用量不足以拖慢整機，而且同時段 `MsMpEng.exe`（Windows Defender）用的 CPU 更多（7–10%），所以只能列為嫌疑，不能定罪。\n\n兇手：不確定"
+  },
+  {
+   "at": "17:11:00",
+   "truth": "wkghwdz.exe",
+   "rep": 0,
+   "answer": "wkghwdz.exe",
+   "sec": 13.4,
+   "turns": 10,
+   "usd": 0.28208750000000005,
+   "text": "最可疑的是 `wkghwdz.exe`（PID 42040）：它在 17:10:52 啟動，約 17:10:55–17:11:10 以每秒約 100 MB 持續寫入 C 槽，共寫了約 2 GB，停止後寫入量立刻回落，和你說的「過一下自己好了」吻合。\n不過這是依時間吻合的推斷：當時 C 槽忙碌度最高只有約 26%、CPU 最高約 52%，都沒有滿載，Argus 也沒有記到高負載事件。\n同一時段 `MsMpEng.exe`（Microsoft Defender）的 CPU 用量最高，約 8–11%，但它前後幾分鐘都在跑，比較不像這次突然變卡的主因。\n\n兇手：wkghwdz.exe"
+  },
+  {
+   "at": "17:11:18",
+   "truth": "wkhwhtj.exe",
+   "rep": 0,
+   "answer": "不確定",
+   "sec": 16.9,
+   "turns": 13,
+   "usd": 0.38494690000000004,
+   "text": "17:11:18 前後沒有任何資源吃滿：當時 CPU 約 20–36%、C 碟忙碌約 1.5–5%、記憶體約 44%，Argus 也沒有記到高負載事件，所以無法確定是誰造成卡頓。最可疑的是 wkghwdz.exe，它從 17:10:52 起以約每秒 100 MB 寫了共約 2 GB，但最後一筆紀錄在 17:11:10，比你說的時間早，而且當時硬碟忙碌最高只有 26%。另外 MsMpEng.exe（Windows Defender 防毒）在 17:11:10 用到 20% CPU，當時整機 CPU 為 51.6%，之後就降下來，也不足以認定是它。\n\n兇手：不確定"
+  },
+  {
+   "at": "17:12:30",
+   "truth": "wkskdkq.exe",
+   "rep": 1,
+   "answer": "wkskdkq.exe",
+   "sec": 10.0,
+   "turns": 7,
+   "usd": 0.14765999999999999,
+   "text": "最可能是 `wkskdkq.exe`（PID 37056）：它在 17:12:22 啟動，17:12:30 時用了 24.5% 的 CPU，是當時最高的，最後一次出現在 17:12:40 左右的紀錄，與「突然變卡、過一下自己好」的時間吻合。當時整機 CPU 為 59.4%，防毒程式 `MsMpEng.exe` 也用了 10%，並以約 73 MiB/s 讀取磁碟，但它前後幾分鐘都在跑，比較像是加重負擔而非主因。不過整機 CPU 並未滿載，Argus 也沒有標記高負載事件，所以這是依時間與用量的推斷，不是直接證實。\n\n兇手：wkskdkq.exe"
+  },
+  {
+   "at": "17:11:45",
+   "truth": "wkznqwh.exe",
+   "rep": 1,
+   "answer": "不確定",
+   "sec": 16.7,
+   "turns": 10,
+   "usd": 0.2437975,
+   "text": "17:11:45 前後整機並不吃緊：CPU 約 22–32%、記憶體約 46–47%、C 碟使用率不到 2%，Argus 也沒有記到任何高負載事件，所以看不出是什麼造成卡頓。時間上最吻合的是 `wkznqwh.exe`，它 17:11:33 啟動，約吃滿一個邏輯處理器（整機 3.1%），記憶體升到約 2 GB，17:11:50 後就沒再出現；但當時還有約 33 GB 記憶體可用，這種用量不足以解釋整台變卡。同時段 CPU 用量最高的是 Windows Defender 的 `MsMpEng.exe`，但最高也只有 10.5%，同樣無法定罪。\n\n兇手：不確定"
+  },
+  {
+   "at": "17:11:00",
+   "truth": "wkghwdz.exe",
+   "rep": 1,
+   "answer": "wkghwdz.exe",
+   "sec": 15.5,
+   "turns": 9,
+   "usd": 0.23501249999999999,
+   "text": "最可疑的是 `wkghwdz.exe`（PID 42040）：它 17:10:52 啟動，到約 17:11:10 為止以每秒約 100 MiB 連續寫入近 2 GB，占當時磁碟寫入的絕大部分，之後就從紀錄中消失，與「卡一下又自己好」的時間吻合。\n不過這是依時間吻合所做的推斷，並非鐵證：當時系統碟最忙只有約 26%、回應時間最高 1.7 毫秒，CPU 最高 51.6%，記憶體也充足，Argus 沒有記錄到任何高負載事件。\n同時段防毒 `MsMpEng.exe` 的 CPU 最高 20.2%，可能也有影響，但它前後幾分鐘一直在跑，較不像主因。\n\n兇手：wkghwdz.exe"
+  },
+  {
+   "at": "17:11:18",
+   "truth": "wkhwhtj.exe",
+   "rep": 1,
+   "answer": "不確定",
+   "sec": 20.1,
+   "turns": 14,
+   "usd": 0.3459031,
+   "text": "17:11:18 前後沒有任何資源滿載：整機 CPU 約 20～36%，記憶體約用 44%，C 碟忙碌約 1.5～5%，Argus 也沒有記到高負載事件。\n最可疑的是 `wkghwdz.exe`，它從 17:10:52 起約 20 秒內寫入約 2 GB（每秒約 100 MB），同時 Defender 的 `MsMpEng.exe` 在 17:11:10 衝到 CPU 20.2%（整機 51.6%）。\n但這波寫入在 17:11:15 的取樣前就停了，期間 C 碟忙碌最高只有 26.4%、回應最慢 1.7 毫秒，不足以證明是它造成卡頓。\n\n兇手：不確定"
+  },
+  {
+   "at": "17:12:30",
+   "truth": "wkskdkq.exe",
+   "rep": 2,
+   "answer": "wkskdkq.exe",
+   "sec": 16.4,
+   "turns": 9,
+   "usd": 0.22026059999999997,
+   "text": "最可能是 `wkskdkq.exe`(PID 37056):它在 17:12:22 啟動後獨佔約 24.5% 的 CPU,整機 CPU 從約 29% 升到近 60%,它在 17:12:40 左右消失後又降回約 20%,與你感覺卡頓、又自己恢復的時間吻合。同時 Windows Defender(`MsMpEng.exe`)也用了約 10% CPU 並大量讀取硬碟,可能加重了卡頓,但它前後一直在跑,不像主因;另外整機 CPU 並未滿載,所以這是依時間吻合的推論,不是直接證明。這個檔名像隨機產生,之後又出現用量相近的 `wkjzphj.exe` 和 `wkkpbrx.exe`,若你不認得它們,建議查一下來源。\n\n兇手:wkskdkq.exe"
+  },
+  {
+   "at": "17:11:45",
+   "truth": "wkznqwh.exe",
+   "rep": 2,
+   "answer": "不確定",
+   "sec": 21.8,
+   "turns": 12,
+   "usd": 0.2855933,
+   "text": "17:11:45 前後的紀錄看不出明顯瓶頸：CPU 約 22～32%、記憶體用量不到一半（64 GB 中約 30 GB），C 槽忙碌度約 2%，Argus 也沒有記到高負載事件。時間最吻合的嫌疑者是 `wkznqwh.exe`，它 17:11:33 啟動，記憶體在十幾秒內從約 0.4 GB 漲到 2 GB，17:11:55 的紀錄裡已消失，但它只用約 3% CPU，當時記憶體也還很充裕，照理不足以拖慢整台電腦。同時段 CPU 用量最高的是 Windows Defender 的 `MsMpEng.exe`（約 5～10%），但它在前後幾分鐘也一直在跑，所以兩者都無法確認是主因。\n\n兇手：不確定"
+  },
+  {
+   "at": "17:11:00",
+   "truth": "wkghwdz.exe",
+   "rep": 2,
+   "answer": "wkghwdz.exe",
+   "sec": 17.6,
+   "turns": 9,
+   "usd": 0.0937092,
+   "text": "最可疑的是 `wkghwdz.exe`：它 17:10:52 啟動，到約 17:11:10 為止以每秒約 100 MB 寫入近 2 GB，是當時寫入量最大的程式，之後就沒再出現，和「卡一下又自己好了」的時間吻合。不過這是依時間與寫入量推斷，並非鐵證：那段期間磁碟忙碌最高只有約 26%、CPU 最高約 52%，記憶體也充足，沒有任何資源被吃滿。同時段 Windows Defender（`MsMpEng.exe`）的 CPU 也升到 20%，可能加重卡頓；另外前後幾分鐘還有多個 `wk` 開頭、檔名像亂數的短命程式，若你不認得，建議查一下來源。\n\n兇手：wkghwdz.exe"
+  },
+  {
+   "at": "17:11:18",
+   "truth": "wkhwhtj.exe",
+   "rep": 2,
+   "answer": "不確定",
+   "sec": 18.6,
+   "turns": 11,
+   "usd": 0.28077890000000005,
+   "text": "17:11:15 到 17:11:25 的紀錄沒有任何資源吃緊：CPU 只有 20～36%、記憶體約 44%、C 碟忙碌度最高 19%，單一程式最高也只是 MsMpEng.exe（Windows Defender）的 6% CPU。時間最接近的可疑對象是 wkghwdz.exe，它在 17:10:52 啟動後到約 17:11:10 寫入了約 2 GB，但當時磁碟忙碌度最高只有約 26%，而且在你說的時間點之前就停了，不足以證明是它。另外，17:11:20 那筆 CPU 用量有一大半對不到列出的程式，每筆紀錄又是 5 秒平均，所以短暫的卡頓或很快結束的程式可能沒被記到。\n\n兇手：不確定"
+  }
+ ],
+ "coldstart": [
+  {
+   "rep": 0,
+   "tool": "argus_0",
+   "window_ms": 1133,
+   "content_ms": 2274,
+   "sys_cpu": 46.4,
+   "frames": 206
+  },
+  {
+   "rep": 0,
+   "tool": "taskmgr",
+   "window_ms": 1287,
+   "content_ms": 5008,
+   "sys_cpu": 51.6,
+   "frames": 64
+  },
+  {
+   "rep": 0,
+   "tool": "procexp64",
+   "window_ms": 2223,
+   "content_ms": 2223,
+   "sys_cpu": 37.1,
+   "frames": 86
+  },
+  {
+   "rep": 1,
+   "tool": "taskmgr",
+   "window_ms": 1198,
+   "content_ms": 3086,
+   "sys_cpu": 41.5,
+   "frames": 57
+  },
+  {
+   "rep": 1,
+   "tool": "procexp64",
+   "window_ms": 2798,
+   "content_ms": 2798,
+   "sys_cpu": 48.7,
+   "frames": 76
+  },
+  {
+   "rep": 1,
+   "tool": "argus_0",
+   "window_ms": 1014,
+   "content_ms": 1181,
+   "sys_cpu": 40.7,
+   "frames": 209
+  },
+  {
+   "rep": 2,
+   "tool": "procexp64",
+   "window_ms": 1807,
+   "content_ms": 1807,
+   "sys_cpu": 53.0,
+   "frames": 70
+  },
+  {
+   "rep": 2,
+   "tool": "argus_0",
+   "window_ms": 1071,
+   "content_ms": 1202,
+   "sys_cpu": 52.1,
+   "frames": 204
+  },
+  {
+   "rep": 2,
+   "tool": "taskmgr",
+   "window_ms": 1258,
+   "content_ms": 3037,
+   "sys_cpu": 50.0,
+   "frames": 73
+  },
+  {
+   "rep": 3,
+   "tool": "argus_0",
+   "window_ms": 993,
+   "content_ms": 1171,
+   "sys_cpu": 34.8,
+   "frames": 219
+  },
+  {
+   "rep": 3,
+   "tool": "taskmgr",
+   "window_ms": 933,
+   "content_ms": 3715,
+   "sys_cpu": 32.6,
+   "frames": 69
+  },
+  {
+   "rep": 3,
+   "tool": "procexp64",
+   "window_ms": 1836,
+   "content_ms": 1836,
+   "sys_cpu": 58.8,
+   "frames": 76
+  }
+ ]
+}

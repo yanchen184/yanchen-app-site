@@ -8622,6 +8622,41 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'argus-windows-task-manager-slow-pc-test',
+    title: '電腦突然變卡是誰害的？Argus、工作管理員、Process Explorer 實測 18 次抓兇手',
+    metaDescription:
+      '電腦卡一下又好了，怎麼查是哪個程式？我們製造 18 次卡頓，比較開源的 Argus、Windows 內建工作管理員與 Process Explorer。卡 10 秒以上，Argus 事後 12 次全查到。附症狀對照頁。',
+    excerpt:
+      'Argus 是 2026 年 10 月出現的免費開源 Windows 工作管理員，會記錄過去 30 天誰最吃電腦，卡頓結束後還能回頭查。我們製造 18 次卡頓來測：卡 10 秒以上的 12 次全查得到，縮到背景只用 1.1% 的一個核心——常常「莫名卡一下」的人值得裝，正在卡的時候用內建的就夠。',
+    category: 'AI 工具',
+    tags: ['Argus', '工作管理員', 'Process Explorer', 'Windows 11', '電腦變慢', 'MCP', 'Claude', '開源工具'],
+    publishDate: '2027-01-18',
+    updateDate: '2026-12-26',
+    faqItems: [
+      {
+        q: '電腦卡一下又好了，怎麼查是哪個程式？',
+        a: '要事先開著會記錄的工具。Argus 縮在背景會持續記錄，卡完再打開「歷程記錄」，點那個時間的曲線，下面就列出當時最忙的程式。我們實測卡 10 秒以上的 12 次全部查得到，只卡 3 秒的 6 次查到 3 次。',
+      },
+      {
+        q: 'Argus 免費嗎？可以在公司用嗎？',
+        a: '免費，授權是 AGPL-3.0，自己用和公司內部使用都不用付費。如果要把它的程式碼改成自己的產品給別人用，就要照授權公開原始碼。',
+      },
+      {
+        q: 'Argus 一直開著會拖慢電腦嗎？',
+        a: '我們在 i9-13900KF 上量，縮到最小時只用一個核心的 1.1%、71 MB 記憶體。同一時間縮小的內建工作管理員用了 42% 的一個核心，所以工作管理員看完建議直接關掉。',
+      },
+      {
+        q: 'Argus 會抓到記憶體外洩嗎？',
+        a: '不會主動提醒。它的洩漏標記只看控制代碼、子程式累積和殘留程式，不看記憶體。要抓記憶體外洩，用 Process Explorer 看 Private Bytes 有沒有一直變大。',
+      },
+      {
+        q: '要用 Argus 取代內建的工作管理員嗎？',
+        a: '不用。兩個可以同時存在。取代功能要另外安裝高權限的服務，官方文件也寫明卡巴斯基和 Malwarebytes 可能把它報成可疑。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'nvidia-parakeet-vs-whisper-chinese-broadcast',
     title: 'NVIDIA Parakeet 能做中文逐字稿嗎？RTX 4070 實測對上 Whisper，順便裝好 NVIDIA Broadcast',
     metaDescription:
