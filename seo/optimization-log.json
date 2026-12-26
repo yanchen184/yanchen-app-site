@@ -958,8 +958,41 @@
     },
     "skipped": "a 類「陳彥彤」→ / 觀察到 12-26；b 類 /style/、kubernetes-intro、ohwx-companion、purple-problem、pollinations、topics、ai-video、deployment-scale 在觀察期；可選頁中 cloudflare-dns 排名 5 最前，舊標題是敘事句、沒有讀者會搜的問題，改成問句對準搜尋意圖。deployment-intro（pos 8）、seo-content-score（pos 10）排名較後；c 類首頁內鏈 10 頁屬版面決策，留待之後。",
     "reviewDate": "2026-12-27",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-14",
+        "end": "2026-12-24",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-24，未滿 14 天"
+      },
+      "impressions": 0,
+      "clicks": 0,
+      "position": null,
+      "compareTo": {
+        "start": "2026-11-13",
+        "end": "2026-12-10",
+        "impressions": 2,
+        "clicks": 0,
+        "position": 5
+      },
+      "targetQuery": {
+        "query": "換 NS 後 1.1.1.1 查到舊的 / DNS 切換有沒有生效",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null,
+        "note": "改後 GSC 未回傳任何 query"
+      },
+      "window28d": {
+        "start": "2026-11-27",
+        "end": "2026-12-24",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null
+      },
+      "indexStatus": "已提交並建立索引（GSC URL Inspection 2026-12-27，最後檢索 2026-12-10，早於 12-13 改版）",
+      "source": "GSC Search Analytics API（page = 此頁網址）"
+    },
+    "resultNote": "改後 11 天 0 曝光、0 點擊；改前 28 天也只有 2 曝光，且都在 2026-11-13 同一天。樣本太小，不下成效結論。Google 最後檢索在改版之前，索引裡應仍是舊標題。"
   },
   {
     "date": "2026-12-14",
@@ -2326,6 +2359,91 @@
     "skipped": "首頁文章區只自動列最新 3 篇，版面沒有放固定連結的位置，不從首頁連；12-23～12-24 大批文章改寫過內容，14 天內不當來源；12-17～12-25 的目標頁不當目標也不當來源",
     "reviewDate": "2027-01-09",
     "indexingRequestedDate": "2026-12-26",
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2026-12-27",
+    "type": "a_indexing",
+    "status": "3 篇來源頁於 2026-12-27 05:14（台北）寫入 Firestore，當日隨本筆 push 部署上線",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 305 個 /blog/ 網址（不含 /blog/ 列表頁）重查，185 已提交並建立索引、68 已找到-目前尚未建立索引、45 Google 無法辨識的網址、6 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除",
+    "targets": [
+      {
+        "page": "/blog/line-talk-claude-code-line-conversation/",
+        "url": "https://yanchen.app/blog/line-talk-claude-code-line-conversation/",
+        "coverageState": "已找到 - 目前尚未建立索引",
+        "targetQuery": "LINE 串 Claude Code / LINE bot claude -p --resume",
+        "whySelected": "照實際程式碼說明 LINE 訊息怎麼接回同一個 session，附上線兩天的數字與 1 張圖；沒有任何已收錄文章連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-27",
+            "end": "2026-12-24",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-24 此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/personal-knowledge-base-para-code-line-tasks/",
+            "url": "https://yanchen.app/blog/personal-knowledge-base-para-code-line-tasks/",
+            "field": "content（Firestore）",
+            "before": "「我在 LINE 丟網址給 Claude Code」段無站內連結",
+            "after": "段末加一句，錨文字「LINE 串 Claude Code 的實作」 → /blog/line-talk-claude-code-line-conversation/"
+          },
+          {
+            "page": "/blog/honcho-self-hosted-agent-memory-docker/",
+            "url": "https://yanchen.app/blog/honcho-self-hosted-agent-memory-docker/",
+            "field": "content（Firestore）",
+            "before": "「跟檔案型記憶怎麼分工」判斷段無站內連結",
+            "after": "段末加一句，錨文字「LINE 對話接續實作」 → /blog/line-talk-claude-code-line-conversation/"
+          }
+        ],
+        "topicPage": "/blog/topics/claude-code/、/blog/topics/claude-code-skills/ 已列出此文，topics.ts 不改"
+      },
+      {
+        "page": "/blog/ccs-multi-account-claude-codex-switch/",
+        "url": "https://yanchen.app/blog/ccs-multi-account-claude-codex-switch/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "Claude Code 多帳號切換 / Claude Code rate limit 換帳號接續對話",
+        "whySelected": "自製開源工具 ccs 的完整安裝、三種接力用法與踩坑，1 張圖；已收錄文章只有 omniroute-claude-code-free-test 1 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-27",
+            "end": "2026-12-24",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 2,
+            "clicks": 0,
+            "position": 7,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-24 此頁 2 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/meta-muse-vs-claude-duet/",
+            "url": "https://yanchen.app/blog/meta-muse-vs-claude-duet/",
+            "field": "content（Firestore）",
+            "before": "「Duet 吃的是你方案的額度」項目無站內連結",
+            "after": "段末加一句，錨文字「ccs 多帳號切換」 → /blog/ccs-multi-account-claude-codex-switch/"
+          }
+        ],
+        "linksNote": "只補 1 篇：其餘符合條件的已收錄文章沒有談到額度或換帳號的段落",
+        "topicPage": "/blog/topics/claude-code/、/blog/topics/claude-code-skills/ 已列出此文，topics.ts 不改"
+      }
+    ],
+    "publishMethod": "Firestore REST 逐篇 PATCH，updateMask 只含 content、updateDate，帶 updateTime precondition，寫後讀回比對；標題、描述、日期與其他欄位未動",
+    "skipped": "以 Firestore 文件 updateTime 判斷 14 天內是否改過（部分文章改過內容但 updateDate 欄位沒更新），符合條件的已收錄來源頁剩 17 篇；threads-restricted-content-og-meta-check 12-20 改過，不當目標；whisper-cpp-vs-whisperx 找不到合格的同主題來源頁；觀察期中的頁不當目標也不當來源",
+    "reviewDate": "2027-01-10",
+    "indexingRequestedDate": null,
     "result": null,
     "resultNote": null
   }
