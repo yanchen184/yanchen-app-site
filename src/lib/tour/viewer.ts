@@ -100,7 +100,7 @@ export function mountTour(root: HTMLElement, plan: Plan, options: TourOptions = 
     const portrait = camera.aspect < 1;
     const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const distance = Math.max((D * 0.9) / 2 / tan, W / 2 / (tan * camera.aspect)) * (portrait ? 1.15 : 1.42) + plan.wallHeight;
-    const direction = new THREE.Vector3(portrait ? 0 : -0.18, 1.5, 0.75).normalize();
+    const direction = new THREE.Vector3(portrait ? 0 : -0.14, 2.3, 0.75).normalize();
     orbit.target.copy(center);
     camera.position.copy(center).addScaledVector(direction, distance);
     orbit.update();
@@ -186,7 +186,7 @@ export function mountTour(root: HTMLElement, plan: Plan, options: TourOptions = 
   };
   const floorHit = (): THREE.Vector3 | null => ray.ray.intersectPlane(floorPlane, new THREE.Vector3());
   function pickItem(): Item | null {
-    const hit = ray.intersectObjects(items.map((i) => i.g), true)[0];
+    const hit = ray.intersectObjects(house.group.children, true).find((h) => h.object.visible && (h.object as THREE.Mesh).material !== materials.glass);
     if (!hit) return null;
     return items.find(({ g }) => { let o: THREE.Object3D | null = hit.object; while (o && o !== g) o = o.parent; return o === g; }) ?? null;
   }

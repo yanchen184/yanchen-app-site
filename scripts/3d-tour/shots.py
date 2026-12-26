@@ -63,27 +63,41 @@ def check_wall(page: Page) -> bool:
     return page.evaluate("window.__tour.state.z < window.__tour.plan.size[1] - 0.2")
 
 
+def visible_item(page: Page) -> tuple[int, float, float]:
+    """找一件點得到的家具：點它的中心，選到的就是它自己。"""
+    for i in range(page.evaluate("window.__tour.items().length")):
+        kind, x, y = page.evaluate(
+            "i => { const f = window.__tour.items()[i].f; return [f.type, ...window.__tour.screenOf(f.x, 0.45, f.z)]; }", i
+        )
+        if kind not in ("bed", "sofa", "diningTable", "coffeeTable"):
+            continue
+        page.mouse.click(x, y)
+        if page.evaluate("i => window.__tour.selected() === window.__tour.items()[i]", i):
+            return i, x, y
+    raise AssertionError("俯瞰時沒有任何一件主要家具點得到")
+
+
 def check_edit(page: Page) -> dict:
     """俯瞰模式：拖曳、旋轉、新增、刪除、還原。"""
     count = "window.__tour.items().length"
-    find = "window.__tour.items().find(i => i.f.type === 'bed')"
     before = page.evaluate(count)
-    x, y = page.evaluate(f"(() => {{ const b = {find}; return window.__tour.screenOf(b.f.x, 0.55, b.f.z); }})()")
-    start = page.evaluate(f"[{find}.f.x, {find}.f.z]")
+    index, x, y = visible_item(page)
+    where = f"(() => {{ const f = window.__tour.items()[{index}].f; return [f.x, f.z, f.rot ?? 0]; }})()"
+    start = page.evaluate(where)
     page.mouse.move(x, y)
     page.mouse.down()
     page.mouse.move(x + 45, y + 30, steps=8)
     page.mouse.up()
-    result = {"拖曳": page.evaluate(f"[{find}.f.x, {find}.f.z]") != start}
-    turn = page.evaluate(f"{find}.f.rot ?? 0")
+    moved = page.evaluate(where)
+    result = {"拖曳": moved[:2] != start[:2]}
     page.click("[data-el=rotate]")
-    result["旋轉"] = page.evaluate(f"{find}.f.rot") == (turn + 90) % 360
+    result["旋轉"] = page.evaluate(where)[2] == (start[2] + 90) % 360
     page.select_option("[data-el=catalog]", "plant")
     result["新增"] = page.evaluate(count) == before + 1
     page.click("[data-el=remove]")
     result["刪除"] = page.evaluate(count) == before
     page.click("[data-el=reset]")
-    result["還原"] = page.evaluate(f"[{find}.f.x, {find}.f.z]") == start
+    result["還原"] = page.evaluate(where) == start
     return result
 
 
