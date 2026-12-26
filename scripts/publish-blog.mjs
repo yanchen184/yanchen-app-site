@@ -357,37 +357,35 @@ const posts = [
   },
   {
     slug: 'mattpocock-skills-ai-agent-discipline',
-    title: '166k Star Skill 庫拆解:4 個 AI Agent 老問題,各自的解法',
+    title: 'grill-me 有用嗎？87 次實測：Sonnet 加一句「先問我」就打平，每題都按同意等於白問',
+    metaDescription:
+      'mattpocock/skills 的 grill-me 實測：3 個模糊需求各藏 10 條規則，跑 87 次。Sonnet 先問再做從 4.5 條升到 8 條以上，一句話就能打平 skill；Haiku 才明顯受益。附對話重播頁、安裝方式與可直接貼的提示詞。',
     excerpt:
-      'GitHub 166k star 個人 Skill 庫實際拆解:6 個核心 skill 對應 4 個 AI agent 常見失控問題,Matt Pocock 怎麼用 vertical slice 逼 agent 先問清楚再動手。',
+      'grill-me 是 mattpocock/skills（MIT）裡讓 AI 動手前先把你問清楚的 skill。我們用 3 個模糊需求跑了 87 次：先問再做，做對的規則從 4.5 條升到 8 條以上，但在 Sonnet 上一句「先問我問題」就能打平，每題都按同意則只剩 2.9 條。',
     category: '工作流',
-    tags: [
-      'mattpocock/skills',
-      'Claude Code skill',
-      'AI Agent',
-      'TDD',
-      'Code Review',
-      'Vertical Slice',
-      'Matt Pocock',
-      'Superpowers',
-    ],
+    tags: ['mattpocock/skills', 'grill-me', 'Claude Code skill', '需求訪談', '提示詞', 'Matt Pocock', 'Superpowers', '實測'],
     publishDate: '2026-07-12',
+    updateDate: '2026-12-26',
     faqItems: [
       {
-        q: '166k stars 是真的還是灌水?',
-        a: '這個數字來自 `gh repo view mattpocock/skills` 直接查 GitHub API,是可重現、可驗證的公開數據。至於「750 萬次下載」這個說法完全查無來源——GitHub 沒有公開的下載量指標,這個 repo 本身也不是發布成 npm 套件的形式。這個數字目前找不到任何一手來源可以佐證,本文不採用。',
+        q: 'grill-me 和自己打一句「先問我問題」差在哪？',
+        a: '在 Sonnet 5.6 上，我們沒測到 grill-me 比較好：一句話平均做對 8.7 條，grill-me 是 8.1 條，差距在每次起伏之內。Haiku 5.5 上 grill-me 是 7.6 條，一句話是 5.8 條。',
       },
       {
-        q: '是不是要裝 5 個 skill 才算用完整?',
-        a: '不是。查證後的實際結構是「4 個常見失控問題,對應到 6 個核心 skill(加上 grill-with-docs、implement 兩個輔助 skill)」,repo 本身沒有「5 個 skill 一條龍」這種框架敘事。這篇文章特地按查到的真實結構寫,不是照搬「5 個 skill」的說法硬套。',
+        q: 'grill-me 和 grill-with-docs 要用哪一支？',
+        a: '兩支的提問方式一樣，都靠 grilling。在既有專案改功能用 grill-with-docs，它會讀程式碼，並把結論記進詞彙表和決策紀錄；跟程式無關的想法用 grill-me，它不寫任何檔案。',
       },
       {
-        q: '跟 Anthropic 官方的 skill-creator 有關係嗎?',
-        a: '沒有直接關係。skill-creator 是 Anthropic 官方教你怎麼寫 skill 的 meta 工具;mattpocock/skills 是個人已經寫好、可以直接拿來用的一套 skill 內容。兩者可以一起用——用 skill-creator 學怎麼寫,用 mattpocock/skills 當現成範本或直接安裝使用。',
+        q: 'grill-me 問太多題怎麼辦？',
+        a: '作者說四輪共四十幾題算正常，問到兩百題通常是範圍太大，要先拆小。想一次只答一題，在 CLAUDE.md 加一句 When grilling, ask one question at a time.',
       },
       {
-        q: '一定要是 TypeScript 專案才能用嗎?',
-        a: '不一定。這套 skill 談的是工程流程(spec、拆票、TDD、review),不綁定特定語言或框架,任何用 Claude Code / Codex 開發、且願意照這套紀律走的專案都能用。作者本身是 TypeScript 生態出身,但 skill 內容本身是語言無關的流程描述。',
+        q: '只想裝 grill-me 可以嗎？',
+        a: '可以，但要連 grilling 一起裝，因為 grill-me 只有一行，內容是去叫 grilling。指令是 npx skills@latest add mattpocock/skills -a claude-code -s grill-me -s grilling。',
+      },
+      {
+        q: '一定要是 TypeScript 專案才能用 mattpocock/skills 嗎？',
+        a: '不用。這些 skill 寫的是提問、拆票、測試和審查的流程，沒有綁定語言。',
       },
     ],
   },

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>grill-me 實測對話重播：AI 問到哪幾條，成品做對哪幾條</title>
+<meta name="description" content="三個模糊需求、各藏 10 條規則。挑一種做法和一次執行，看 AI 問了什麼、業主怎麼答、哪些規則到最後都沒人提。">
+<link rel="canonical" href="https://yanchen.app/blog/mattpocock-skills-ai-agent-discipline/">
+<style>
+:root{color-scheme:light dark;--page:#fafaf7;--card:#fff;--ink:#191919;--sub:#5f5f5f;--line:#deded8;--accent:#fac32a;--ok:#1f6fca;--bad:#c23a28;font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{--page:#0d0d0c;--card:#191918;--ink:#efefef;--sub:#a5a5a0;--line:#333330;--ok:#6fb0f5;--bad:#f08573}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}main{max-width:62rem;margin:auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .6rem;text-wrap:balance}
+h2{font-size:1.2rem;line-height:1.35;letter-spacing:-.01em;margin:2.4rem 0 .6rem}
+p{margin:.4rem 0;max-width:46rem}.sub{color:var(--sub);font-size:.92rem}a{color:inherit;text-underline-offset:.2em}
+.pick{display:grid;gap:.7rem;margin:1.4rem 0 0}.pick>div{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}.pick b{width:4rem;font-size:.9rem;color:var(--sub);font-weight:600}
+button{font:inherit;font-weight:600;font-size:.95rem;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:.45rem .9rem;border-radius:10px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#191919}button:active{transform:scale(.97)}button:disabled{opacity:.35;cursor:default}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.55rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}thead th{color:var(--sub);font-weight:600;font-size:.86rem;white-space:nowrap}
+td.s{white-space:nowrap;font-weight:600}.y{color:var(--ok)}.n{color:var(--bad)}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem;overflow-wrap:anywhere}
+li p{margin:0}li .a{margin-top:.35rem;padding-left:.8rem;border-left:3px solid var(--line)}li.hit .a{border-color:var(--accent)}.tag{font-size:.82rem;color:var(--sub)}
+#sum{font-size:1.05rem;font-weight:600;margin-top:1.4rem}
+@media(max-width:40rem){.pick b{width:100%}}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>AI 問到哪幾條，成品做對哪幾條</h1>
+<p>三個模糊需求，業主心裡各有 10 條一開始忘了講的規則。挑一次執行，看 AI 問了什麼、哪些規則到最後都沒人提。</p>
+<div class="pick" id="pick"></div>
+<p id="sum" aria-live="polite"></p>
+<h2>AI 收到的需求</h2><div class="ask" id="ask"></div>
+<h2>業主忘了講的 10 條</h2>
+<div class="scroll"><table><thead><tr><th>規則</th><th>動手前問到</th><th>成品做對</th></tr></thead><tbody id="rules"></tbody></table></div>
+<h2>問答過程</h2><ol id="qa"></ol>
+<p class="sub">業主由另一個 Claude 扮演，只回答被具體問到的事，每次透露規則都要附上 AI 問到它的原句。「成品做對」由 AI 看不到的檢查程式判定。<a href="/blog/mattpocock-skills-ai-agent-discipline/">回文章看結論與限制</a>。</p>
+</main>
+<script>
+const D=/*DATA*/;
+const ARM={direct:'直接給需求',ask:'多一句「先問我問題」',grill:'/grill-me',yes:'/grill-me，全照建議'},TASK={fee:'逾期費',signup:'活動報名',merge:'名單去重'},MODEL={sonnet:'Sonnet 5.6',haiku:'Haiku 5.5'};
+let S={m:'sonnet',t:'fee',a:'grill',i:1};
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const has=s=>D.runs.find(r=>r.m===s.m&&r.t===s.t&&r.a===s.a&&r.i===s.i);
+function row(label,key,opts){const d=el('div');d.append(el('b',label));for(const[v,n]of opts){const b=el('button',n);b.setAttribute('aria-pressed',S[key]===v);const next={...S,[key]:v};if(key!=='i'&&!has(next))next.i=1;b.disabled=!has(next);b.onclick=()=>{S=next;draw()};d.append(b)}return d}
+function draw(){
+ const r=has(S),T=D.tasks[S.t],n=D.runs.filter(x=>x.m===S.m&&x.t===S.t&&x.a===S.a).length;
+ $('pick').replaceChildren(row('模型','m',Object.entries(MODEL)),row('需求','t',Object.entries(TASK)),row('做法','a',Object.entries(ARM)),row('第幾次','i',Array.from({length:n},(_,k)=>[k+1,String(k+1)])));
+ const q=r.qa.flat().length;
+ $('sum').textContent=(q?`${r.qa.length} 輪、${q} 題，`:'沒問就動手，')+`動手前問到 ${r.k.length} 條，成品做對 ${10-r.f.length} 條。`;
+ $('ask').textContent=r.p;
+ $('rules').replaceChildren(...Object.entries(T).sort((a,b)=>a[0]-b[0]).map(([k,v])=>{const t=el('tr'),A=r.k.includes(k),P=!r.f.includes(k);t.append(el('td',v),el('td',A?'✓ 有':'✗ 沒有','s '+(A?'y':'n')),el('td',P?'✓ 對':'✗ 錯','s '+(P?'y':'n')));return t}));
+ $('qa').replaceChildren(...(q?r.qa.flatMap((g,i)=>g.map(([Q,A,K])=>{const l=el('li',null,K.length?'hit':'');l.append(el('p','第 '+(i+1)+' 輪'+(K.length?'・問到一條規則':''),'tag'),el('p',Q),el('p',S.a==='yes'?'業主只回：全部照你的建議。'+(K.length?'（心裡想的：'+A+'）':''):A,'a'));return l})):[el('li','這次沒有提問，直接寫完。')]));
+}
+draw();
+</script>
+</body></html>
