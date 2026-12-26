@@ -1,0 +1,1192 @@
+{
+ "source": "https://github.com/danieldaeschle/rusty-teams/blob/v0.12.0/docs/research/internal-endpoints.md",
+ "version": "v0.12.0",
+ "license": "MIT, Copyright (c) 2026 Daniel Däschle",
+ "graphPermissions": [
+  {
+   "name": "Calendars.Read.Shared",
+   "foundAt": [
+    "crates/chatsvc/src/calendar/other_calendars.rs:23",
+    "crates/graph/src/profile.rs:11"
+   ]
+  },
+  {
+   "name": "Calendars.ReadWrite",
+   "foundAt": [
+    "crates/chatsvc/src/calendar/schedule.rs:10"
+   ]
+  },
+  {
+   "name": "Channel.ReadBasic.All",
+   "foundAt": [
+    "crates/graph/src/client.rs:106",
+    "crates/graph/src/client.rs:83",
+    "crates/graph/src/client.rs:92"
+   ]
+  },
+  {
+   "name": "ChannelMember.Read.All",
+   "foundAt": [
+    "crates/graph/src/tabs.rs:10"
+   ]
+  },
+  {
+   "name": "ChannelMessage.Read.All",
+   "foundAt": [
+    "crates/graph/src/client.rs:129",
+    "crates/graph/src/client.rs:143",
+    "crates/graph/src/client.rs:154",
+    "crates/graph/src/client.rs:183",
+    "crates/graph/src/client.rs:230",
+    "crates/graph/src/client.rs:235",
+    "crates/graph/src/client.rs:240",
+    "crates/graph/src/content.rs:41"
+   ]
+  },
+  {
+   "name": "ChannelMessage.ReadWrite",
+   "foundAt": [
+    "crates/graph/src/target.rs:103"
+   ]
+  },
+  {
+   "name": "ChannelMessage.Send",
+   "foundAt": [
+    "crates/graph/src/target.rs:96",
+    "crates/graph/src/writes.rs:28",
+    "crates/graph/src/writes.rs:46"
+   ]
+  },
+  {
+   "name": "Chat.ReadWrite",
+   "foundAt": [
+    "crates/graph/src/target.rs:102",
+    "crates/graph/src/target.rs:95"
+   ]
+  },
+  {
+   "name": "Files.ReadWrite",
+   "foundAt": [
+    "crates/graph/src/files.rs:13"
+   ]
+  },
+  {
+   "name": "Files.ReadWrite.All",
+   "foundAt": [
+    "crates/graph/src/content.rs:10"
+   ]
+  },
+  {
+   "name": "Group.Read.All",
+   "foundAt": [
+    "crates/chatsvc/src/calendar/other_calendars.rs:21"
+   ]
+  },
+  {
+   "name": "MailboxSettings.ReadWrite",
+   "foundAt": [
+    "crates/graph/src/mailbox.rs:14"
+   ]
+  },
+  {
+   "name": "OnlineMeetingArtifact.Read.All",
+   "foundAt": [
+    "crates/chatsvc/src/recap.rs:19"
+   ]
+  },
+  {
+   "name": "Place.Read.All",
+   "foundAt": [
+    "crates/graph/src/rooms.rs:9"
+   ]
+  },
+  {
+   "name": "Team.ReadBasic.All",
+   "foundAt": [
+    "crates/graph/src/client.rs:71"
+   ]
+  },
+  {
+   "name": "TeamsTab.ReadWrite.All",
+   "foundAt": [
+    "crates/graph/src/tabs.rs:9"
+   ]
+  },
+  {
+   "name": "TeamworkTag.Read",
+   "foundAt": [
+    "crates/graph/src/client.rs:76"
+   ]
+  },
+  {
+   "name": "User.ReadBasic.All",
+   "foundAt": [
+    "crates/browser/src/sign_in_ready.rs:179",
+    "crates/calling/src/background.rs:11",
+    "crates/calling/src/signaling.rs:1745",
+    "crates/graph/src/client.rs:188",
+    "crates/graph/src/client.rs:65",
+    "crates/graph/src/content.rs:11",
+    "crates/graph/src/people.rs:11",
+    "crates/graph/src/profile.rs:10",
+    "crates/graph/src/rooms.rs:10",
+    "crates/session/src/token_plane.rs:56"
+   ]
+  }
+ ],
+ "endpoints": [
+  {
+   "service": "登入與頁面",
+   "path": "login.microsoftonline.com/{tenant}/oauth2/v2.0/token",
+   "method": "POST",
+   "use": "refresh access token per resource from the MSAL refresh token",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - the auth flow itself"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "login.microsoftonline.com/GetUserRealm.srf?login={email}&json=1",
+   "method": "GET",
+   "use": "cold-start email prompt (ADR 0031, Linux/macOS): classify an email as work/school vs. consumer *before* any browser profile opens, so the right product path (Work vs. Personal) starts first try. Called directly over reqwest (rustls) — the only Microsoft request Rust makes itself instead of through a signed-in page; there is no session yet to run a page-fetch in. DomainName: \"live.com\" → Personal: this endpoint names that domain for outlook.com, hotmail.com, gmail.com, yahoo.com, gmx.de and other emails with a sign-in at login.live.com, and never sends the ConsumerDomain field of common/userrealm (checked 2026-12-23). Otherwise NameSpaceType: \"Managed\"/\"Federated\" → Work, also for icloud.com and proton.me, which are tenants of their own; anything else, such as web.de → Unknown. The cold-start flow (AppState::submit_cold_start_email) maps Unknown and a failed request to Work, matching the web client's own fallback",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "teams.cloud.microsoft/",
+   "method": "page load",
+   "use": "Teams web session that holds the MSAL cache",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "teams.cloud.microsoft/robots.txt",
+   "method": "page load",
+   "use": "parked tab",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "outlook.office.com/mail/, outlook.cloud.microsoft/mail/, outlook.cloud.microsoft/owa/favicon.ico",
+   "method": "page load",
+   "use": "second token source (Graph Chat.* tokens), parked tab",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "teams.cloud.microsoft/__rusty/dialog",
+   "method": "page load (served locally)",
+   "use": "task dialog host origin",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "登入與頁面",
+   "path": "bot task dialog URL (server data)",
+   "method": "page load",
+   "use": "bot task dialogs",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - third-party hosts"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations?view=msnp24Equivalent&pageSize=200 (+ backwardLink)",
+   "method": "GET",
+   "use": "conversation states: mute, hidden, read horizon, notes hide time (unpinnedTime/historyHiddenTime)",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /me/chats + viewpoint (isMuted, lastMessageReadDateTime); no hidden flag, no msg-id horizon"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/threads",
+   "method": "POST",
+   "use": "create a group chat, provision a missing 1:1 on send, scheduling or outbox retry (not on open), or set up the Echo bot call",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - POST /chats creates chats but does not guarantee a sendable chatsvc thread"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}?view=msnp24Equivalent",
+   "method": "GET",
+   "use": "live meeting state of a thread, Echo bot 1:1 check, 1:1 thread lookup",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /chats/{id} metadata; no live meeting state"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/properties?name=alerts",
+   "method": "PUT",
+   "use": "chat alerts on/off",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - viewpoint.isMuted (mute only)"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/properties?name=consumptionhorizon",
+   "method": "PUT",
+   "use": "mark read",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - markChatReadForUser; no message-id horizon"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/properties?name=consumptionHorizonBookmark",
+   "method": "PUT",
+   "use": "notes chat Mark as unread, cleared on read",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - markChatUnreadForUser leaves an own last message read"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/properties?name=unpinnedTime, ?name=historyHiddenTime",
+   "method": "PUT",
+   "use": "notes chat Hide / Undo",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - hideForUser answers 400 for 48:notes"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/properties?name=channelNotificationSettings",
+   "method": "PUT",
+   "use": "channel notification write",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{channel};messageid={root}/messages",
+   "method": "POST",
+   "use": "channel quote reply in the Teams blockquote shape + qtdMsgs (Graph cannot carry it)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph replies lose the Teams quote"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{chat}/messages",
+   "method": "POST",
+   "use": "chat quote reply (also 48:notes) in the Teams blockquote shape + qtdMsgs, see write-path-parity.md",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph beta replyWithQuote writes a messageReference attachment instead of the Teams quote"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages?view=msnp24Equivalent&pageSize=N&startTime=1 (+ backwardLink)",
+   "method": "GET",
+   "use": "chat history pages like Teams web: newest page, then the older-page link (kept in sync_state.older_cursor); also the meeting recap and transcript walks",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /chats/{id}/messages pages history; no meeting system events, no 48:notes"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages?view=msnp24Equivalent&pageSize=N",
+   "method": "GET",
+   "use": "message properties.links for link previews",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - links property not in Graph"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages?view&pageSize",
+   "method": "GET",
+   "use": "message language stamps",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{thread}/messages?view&pageSize=200",
+   "method": "GET",
+   "use": "audio-only recording detection (videoContent)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages/epochTimeStamp/{anchor}?direction&...",
+   "method": "GET",
+   "use": "message window around an anchor (jump, paging)",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /chats/{id}/messages paging; no anchor or bidirectional window"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages?view=msnp24Equivalent&pageSize=200",
+   "method": "GET",
+   "use": "meeting chat system events (ThreadActivity/MemberJoined, ThreadActivity/TopicUpdate)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - Graph /chats/{id}/messages leaves them out for meeting chats"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "wss://augloop.office.com/ (AugLoop session: init, seed doc, activate TeamsCopilotComposeRewriteStreamingAnnotation, token provision, TeamsCopilotComposeRewriteSignal)",
+   "method": "WebSocket",
+   "use": "composer \"Write with Copilot\": Rewrite, Proofread (PROOFREAD_SCENARIO), Adjust (tone/length), Customised (customPrompt)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - Graph has no compose rewrite"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages (Control/Typing)",
+   "method": "POST",
+   "use": "typing indicator",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages/{messageId}",
+   "method": "PUT",
+   "use": "edit own message, preserving reply blockquotes and properties.qtdMsgs",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partial - PATCH /chats/{id}/messages/{id} uses messageReference instead of the Teams quote (edittime not mapped)"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages/{messageId}?behavior=softDelete",
+   "method": "DELETE",
+   "use": "delete own message",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - softDelete action"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/messages/{messageId}/properties?name=emotions",
+   "method": "PUT, DELETE",
+   "use": "add / remove reaction",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - setReaction / unsetReaction; no skin tone key, no custom emotion keys"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{source}/messages/forward",
+   "method": "POST",
+   "use": "forward up to 5 messages",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph has no forward"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:notifications",
+   "method": "GET",
+   "use": "Activity bell and Mark all as read horizons (consumptionhorizon, consumptionHorizonBookmark)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - no activity feed in Graph"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:notifications/messages?view&pageSize=200&startTime=1 (+ backwardLink)",
+   "method": "GET",
+   "use": "Activity feed items (also the channel mention badges, activity_mentions.rs), see activity-feed.md",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - Graph only sends activity notifications, it cannot read the feed"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:notifications/messages/{id}/properties?name=isread",
+   "method": "PUT",
+   "use": "mark one Activity item read (Teams markReadStatus)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:notifications/properties?name=consumptionHorizonBookmark",
+   "method": "PUT",
+   "use": "Activity Mark all as read (0;{now};0)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:saved/messages?...",
+   "method": "GET",
+   "use": "saved messages list",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/{id}/rcmetadata/{rootId}",
+   "method": "PUT",
+   "use": "save / unsave message",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/conversations/48:calllogs/messages?...",
+   "method": "GET",
+   "use": "call history",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - callRecords is app-only"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/properties",
+   "method": "GET",
+   "use": "user settings bag (sections, team order, skin tone, personal sound)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/properties?name={key}",
+   "method": "PUT",
+   "use": "write user settings",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/drafts?view&pageSize&startTime",
+   "method": "GET",
+   "use": "scheduled messages",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/users/ME/drafts, /users/ME/drafts/{id}",
+   "method": "POST, PUT, DELETE",
+   "use": "create, reschedule, cancel scheduled message",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/threads/{id}/consumptionhorizons",
+   "method": "GET",
+   "use": "member read receipts",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - no per-member read horizons in Graph"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/threads/{id}/members?view=msnp24Equivalent&selectMemberRoles=User%7CAdmin%7CGuest&pageSize=100",
+   "method": "GET",
+   "use": "paged channel mention roster",
+   "rw": "R",
+   "graph": "yes",
+   "graphNote": "yes, channel members when permitted"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/threads/{id}/properties?name=picture",
+   "method": "PUT",
+   "use": "group chat picture (URL@ + AMS avatar_fullsize view)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph has no chat picture"
+  },
+  {
+   "service": "聊天服務 chatsvc",
+   "path": "/agents/{botMri}/invoke (fallback region de)",
+   "method": "POST",
+   "use": "adaptive card action invoke",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Bot Framework invoke"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/v2.1/me/calendars/calendarView?startDate&endDate",
+   "method": "GET",
+   "use": "Teams calendar with join links",
+   "rw": "R",
+   "graph": "yes",
+   "graphNote": "yes - /me/calendarView (Teams skypeTeamsData not mapped)"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/me/calendarEvents?StartDate={start}&EndDate={end}",
+   "method": "GET",
+   "use": "Classic Teams calendar range. The official Windows Teams client cache contains the range request; a read-only request to the Teams service returned an object with type and value. The [synthetic fixture](../../crates/chatsvc/tests/fixtures/classic_calendar_events.json) preserves the observed event keys.",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - Graph calendar access depends on mailbox permissions"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/me/calendarEvents/privateMeeting/schedulingService/create",
+   "method": "POST",
+   "use": "Meet now",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - /me/onlineMeetings; no ad-hoc chat unhide"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/chats/{id}/apps/chatentitlements",
+   "method": "GET",
+   "use": "apps entitled in a chat",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /chats/{id}/installedApps"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/users/apps/aggregatedEntitlements (body [])",
+   "method": "POST",
+   "use": "apps installed for the user (personal scope, admin pre-installed), to find the app of a card's sender bot when the chat's list lacks it",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /users/{id}/teamwork/installedApps"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/commands/com.microsoft.teamspace.inputextension.giphy/execute?version=1.0",
+   "method": "POST",
+   "use": "GIF search and trending",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/users/tenants",
+   "method": "GET",
+   "use": "the account's tenants for the org switcher (userType member or guest; an account can be a member of several, the home one is the entry whose userId is the account's id in a session without a tenant); the home tenant id for search, links and Copilot (crates/core/src/remote.rs)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - Graph lists only the tenant of the token"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/users/fetchShortProfile?...&includeBots=true",
+   "method": "POST",
+   "use": "bot names and images",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/users/useraggregatesettings",
+   "method": "POST",
+   "use": "translation, voice and recording policy settings, messaging policy (allowPriorityMessages, allowPasteInternetImage)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/users/languageAccountSettings",
+   "method": "PATCH",
+   "use": "translation preferences",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/usersettings/{mri}/ringtonesettings",
+   "method": "POST",
+   "use": "ringtone",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/teams/{teamThreadId}/channels",
+   "method": "POST",
+   "use": "create standard channel",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - POST /teams/{id}/channels, but the Teams web token has no Channel.Create"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/teams/{teamThreadId}/channels/{channelId}",
+   "method": "PATCH, DELETE",
+   "use": "rename / delete standard channel",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - PATCH/DELETE /teams/{id}/channels/{id}, no Channel.ReadWrite.All / Channel.Delete.All in the Teams web token"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "teams.microsoft.com/api/mt/emea//beta/meetings/v1/options/{tenant}/{organizer}/{thread}/0?monarch=true",
+   "method": "GET",
+   "use": "meeting options read",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - onlineMeeting GET (organizer only)"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/meetings/v1/options/{...}/0/0?monarch=true",
+   "method": "POST",
+   "use": "meeting options write (lobby, presenters, chat)",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - onlineMeeting PATCH (organizer only, not live)"
+  },
+  {
+   "service": "中介層 MT",
+   "path": "/beta/meetings/fluidboard?threadId&organizerId&tenantId&meetingTitle",
+   "method": "GET",
+   "use": "meeting whiteboard URL",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/customemoji/metadata",
+   "method": "GET",
+   "use": "organization emoji keys for reactions and composer shortcodes",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - beta /teamwork/messaging/customEmojis lacks the chat service reaction key"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/{teamThreadId}/tagCards?tagType=team",
+   "method": "GET",
+   "use": "Channel mention suggestions when the Teams session lacks TeamworkTag.Read",
+   "rw": "R",
+   "graph": "yes",
+   "graphNote": "yes, /teams/{groupId}/tags when permitted"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/users/me/conversationFolders?...",
+   "method": "GET",
+   "use": "pinned chats and folder tree",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/users/me/conversationFolders?...",
+   "method": "POST",
+   "use": "pin, unpin, reorder, create and move folder",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/users/me/conversationFolders/{folderId}?...",
+   "method": "PUT, DELETE",
+   "use": "rename, expand, delete folder",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/users/me/pinnedChannels",
+   "method": "GET, POST, DELETE",
+   "use": "pinned channels",
+   "rw": "R/W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/users/me?isPrefetch=false&enableMembershipSummary=true",
+   "method": "GET",
+   "use": "team and tab layout, sidebar order",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /me/joinedTeams + channels + tabs; no sidebar order"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/chats/{id}/pinbar",
+   "method": "GET, POST, DELETE",
+   "use": "pinned messages with folders",
+   "rw": "R/W",
+   "graph": "partly",
+   "graphNote": "partly - /chats/{id}/pinnedMessages (flat, no folders)"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/chats/{id}/messages/languages/{language}",
+   "method": "POST",
+   "use": "chat message translation",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/teams/{team}/channels/{channel}/{root}/messages/languages/{language}",
+   "method": "POST",
+   "use": "channel message translation",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "聊天彙整 CSA",
+   "path": "/translator/languages?locale={ui}",
+   "method": "GET",
+   "use": "supported languages",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通知設定",
+   "path": "/me/notificationSettings/channels/batch",
+   "method": "POST",
+   "use": "channel notification read (up to 100 ids)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "團隊與頻道建立",
+   "path": "/teams/{groupId}/channels?forceSync=false",
+   "method": "POST",
+   "use": "create private channel",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - POST /teams/{id}/channels with membershipType: private, no Channel.Create in the Teams web token"
+  },
+  {
+   "service": "團隊與頻道建立",
+   "path": "/teams/{groupId}/channels/{OID:substrateGroupId@tenant}?forceSync=false",
+   "method": "PATCH, DELETE",
+   "use": "rename / delete private channel",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - as for standard channels, same missing scopes"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/presence/getpresence/",
+   "method": "POST",
+   "use": "presence of many users (650 per call)",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /communications/getPresencesByUserId needs Presence.Read.All, which the web app tokens lack"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/presence/getpresence/",
+   "method": "POST",
+   "use": "own status (note, out of office, work location)",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /me/presence; no work location, no pinned note"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/pubsub/subscriptions/{endpointId}",
+   "method": "POST",
+   "use": "live presence push via Trouter",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph change notifications need a public webhook"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/me/forceavailability/",
+   "method": "PUT",
+   "use": "set or clear availability",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - setUserPreferredPresence"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/me/endpoints/, /me/endpoints/{endpointId}",
+   "method": "PUT, DELETE",
+   "use": "register this device as presence endpoint",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/me/reportmyactivity/",
+   "method": "POST",
+   "use": "active / inactive",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/me/publishnote",
+   "method": "PUT",
+   "use": "status note",
+   "rw": "W",
+   "graph": "partly",
+   "graphNote": "partly - setStatusMessage; no \"show when messaged\" flag"
+  },
+  {
+   "service": "線上狀態",
+   "path": "/me/workLocation/",
+   "method": "PUT",
+   "use": "work location",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "即時推播 Trouter",
+   "path": "{origin}/api/authsvc/v1.0/authz",
+   "method": "POST",
+   "use": "Per-tenant regionGtms service and Trouter host discovery",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "即時推播 Trouter",
+   "path": "{calling_registrarUrl} (fallback {origin}/registrar/prod/V2/registrations), /{endpointId}",
+   "method": "POST, DELETE",
+   "use": "register / unregister push endpoint",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "即時推播 Trouter",
+   "path": "wss://{host}/v4/c?... (default go-eu.trouter.teams.microsoft.com)",
+   "method": "WebSocket",
+   "use": "messages, presence, call events",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - Graph notifications need a public webhook"
+  },
+  {
+   "service": "即時推播 Trouter",
+   "path": "{trouterUri}callAgent/{callId}/...",
+   "method": "inbound",
+   "use": "callback URLs handed to the call controller",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Substrate 搜尋",
+   "path": "/search/api/v2/init?cvid&scenario=powerbar",
+   "method": "GET",
+   "use": "search session",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Substrate 搜尋",
+   "path": "/search/api/v1/suggestions?...",
+   "method": "GET, POST",
+   "use": "zero-query and typeahead suggestions",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /search/query; no people or chat ranking"
+  },
+  {
+   "service": "Substrate 搜尋",
+   "path": "/searchservice/api/v2/query",
+   "method": "POST",
+   "use": "message, people and file search (KQL)",
+   "rw": "R",
+   "graph": "partly",
+   "graphNote": "partly - /search/query chatMessage, KQL subset"
+  },
+  {
+   "service": "Outlook 設定",
+   "path": "/settings/?settingname=Should_Event_End_Early,shorten_event_scope,End_Short_meetings_by,End_long_meetings_by",
+   "method": "GET",
+   "use": "\"Shorten duration for all events\" (end early / start late, minutes for short and long events), applied to meetings made from the calendar grid. The Outlook calendar inside Teams web reads it here",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - not in mailboxSettings"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=GetCalendarFoldersV2&app=Calendar",
+   "method": "POST",
+   "use": "People's calendars: names, addresses, colours, order",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - /me/calendarGroups lists the group without its people"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=GetUserConfiguration&app=Calendar",
+   "method": "POST",
+   "use": "which calendars are ticked (OWA.ViewStateConfiguration, SelectedCalendarsDesktop)",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=UpdateUserConfiguration&app=Calendar",
+   "method": "POST",
+   "use": "tick or untick; replaces the whole list",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=CreateCalendar&app=Calendar",
+   "method": "POST",
+   "use": "Add from directory (newCalendarName, parentGroupGuid, emailAddress)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=DeleteCalendar&app=Calendar",
+   "method": "POST",
+   "use": "take a person off the list (only ids inside People's calendars)",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=SetCalendarHexColor&app=Calendar, SetCalendarColor",
+   "method": "POST",
+   "use": "a person's colour; SetCalendarColor with -1 is \"Automatic\"",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "?action=CreateCalendarGroup&app=Calendar, RenameCalendarGroup, DeleteCalendarGroup",
+   "method": "POST",
+   "use": "the user's own calendar groups; only an empty one is deleted",
+   "rw": "W",
+   "graph": "yes",
+   "graphNote": "yes - /me/calendarGroups, but it lists the people's entries as missing, so an empty group cannot be told apart"
+  },
+  {
+   "service": "Outlook 行事曆",
+   "path": "/api/v2.0/me/calendars/{id}/reorder, /api/v2.0/me/calendarGroups/{id}/reorder",
+   "method": "POST",
+   "use": "Move up, Move down, Arrange by name (PreviousDisplayOrder, NextDisplayOrder) and Move to (CalendarGroupId); header Prefer: exchange.behavior=\"ReorderCalendars\"; host outlook.office.com",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "圖片儲存 AMS",
+   "path": "/v1/objects (type avatar/group), /v1/objects/{id}/content/avatar (AMS makes the avatar_fullsize and avatar_fullsize_transparent views; those take no upload)",
+   "method": "POST, PUT",
+   "use": "upload a group chat picture, readable by the chat's members",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "連結預覽",
+   "path": "/info?url={encoded}",
+   "method": "GET",
+   "use": "OpenGraph preview",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "連結預覽",
+   "path": "/image/Thumbnail?url=...",
+   "method": "GET (binary)",
+   "use": "preview thumbnail",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "連結預覽",
+   "path": "/image/original?url={encoded}",
+   "method": "GET (binary)",
+   "use": "image pasted from another site, fetched before upload like Teams web",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通話與會議",
+   "path": "{calling_conversationServiceUrl} (fallback api.flightproxy.teams.microsoft.com/api/v2/epconv)",
+   "method": "POST",
+   "use": "create conversation, subscribe meeting, resolve meeting id",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - /communications/calls is app-only (bot registration), not a user client"
+  },
+  {
+   "service": "通話與會議",
+   "path": "api.flightproxy.teams.microsoft.com/api/v2/ep/{cc or conv host}/{path}",
+   "method": "as link",
+   "use": "transport for every *.cc.skype.com / *.conv.skype.com link",
+   "rw": "R/W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通話與會議",
+   "path": "conversation controller links (server-provided): join, end for all, broker poll, updateEndpointState, publishState, removeState, sendMessage, addParticipant(AndModality), updateEndpointMetadata, admit, removeParticipant, mute, updateMeetingSettings, updateParticipantRole, notificationLinks, leave, transfer",
+   "method": "POST, PUT, GET, DELETE",
+   "use": "meeting join, roster, hand raise, spotlight, reactions, invite, lobby, mute, lock, roles, keep-alive, leave, transfer",
+   "rw": "R/W",
+   "graph": "no",
+   "graphNote": "no - no user-token call control in Graph; updateMeetingSettings partly via onlineMeeting PATCH"
+  },
+  {
+   "service": "通話與會議",
+   "path": "call leg links (server-provided, *.cc.skype.com): attach, progress, acceptance, callLeg, rejection, mediaAcknowledgement, applyChannelParameters, controlVideoStreaming, mediaAnswer, updateMediaDescriptions",
+   "method": "POST, DELETE",
+   "use": "incoming call, SDP offer / answer, ringing, decline, hangup, keep-alive, renegotiation, video layout",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通話與會議",
+   "path": "recording / caption bot command URL (from roster)",
+   "method": "POST",
+   "use": "recording start / stop, captions on / off, caption language",
+   "rw": "W",
+   "graph": "no",
+   "graphNote": "no - Graph only has post-meeting recordings and transcripts"
+  },
+  {
+   "service": "通話與會議",
+   "path": "teams.cloud.microsoft/api/authsvc/v1.0/authz",
+   "method": "POST",
+   "use": "Skype token for the bot command",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通話與會議",
+   "path": "teams.microsoft.com/trap/tokens",
+   "method": "GET",
+   "use": "TURN credentials",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "通話與會議",
+   "path": "gateway-world.az.relay.teams.cloud.microsoft (GeoDNS default, auto-probed against worldaz.tr.teams.microsoft.com and gateway-{in,eu,us}.az.relay.teams.cloud.microsoft; TURN 3478 udp, 443 tcp, turns 443)",
+   "method": "TURN",
+   "use": "media relay",
+   "rw": "-",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Teams CDN",
+   "path": "/evergreen-assets/audio/{file}.mp3",
+   "method": "GET",
+   "use": "notification sounds",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no - static asset"
+  },
+  {
+   "service": "Teams CDN",
+   "path": "/evergreen-assets/stickerassets/{name}-250x250/{file}?v=5",
+   "method": "GET",
+   "use": "stickers",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Teams CDN",
+   "path": "/evergreen-assets/personal-expressions/v2/assets/emoticons/{id}/default/{size}_anim_f{tone}.png",
+   "method": "GET",
+   "use": "emoticon images",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "Teams CDN",
+   "path": "/evergreen-assets/backgroundimages/config.json?v=7 + images from it",
+   "method": "GET",
+   "use": "call background catalog",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "第三方與 SharePoint",
+   "path": "media*.giphy.com/... (URL from message or GIF search)",
+   "method": "GET",
+   "use": "GIF display",
+   "rw": "R",
+   "graph": "no",
+   "graphNote": "no"
+  },
+  {
+   "service": "第三方與 SharePoint",
+   "path": "{site}/_api/v2.1/shares/{shareId}/driveItem, /drives/{d}/items/{i}/listItem, /media/transcripts, /media/transcripts/{t}/streamContent, DELETE /items/{i}",
+   "method": "GET, DELETE",
+   "use": "recording item, expiry, transcripts, delete recording",
+   "rw": "R/W",
+   "graph": "partly",
+   "graphNote": "partly - Graph /shares, listItem, /onlineMeetings/{id}/transcripts (vtt only, meeting-scoped), DELETE /drives/{d}/items/{i}"
+  },
+  {
+   "service": "第三方與 SharePoint",
+   "path": "pre-authenticated downloadUrl / uploadUrl (*.sharepoint.com, issued by Graph)",
+   "method": "GET, PUT, DELETE",
+   "use": "file download, chunked upload",
+   "rw": "R/W",
+   "graph": "na",
+   "graphNote": "already Graph-issued; chunk PUT is the documented protocol"
+  }
+ ]
+}

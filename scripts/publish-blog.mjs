@@ -8749,6 +8749,41 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'rusty-teams-unofficial-teams-client-review',
+    title: '非官方 Teams 客戶端 rusty-teams 公司能用嗎？讀完原始碼，權杖、117 個端點與記憶體實測',
+    metaDescription:
+      'rusty-teams 是 Rust 寫的非官方 Teams 客戶端。我們不登入任何帳號，讀 v0.12.0 原始碼並實測：權杖怎麼來、聊天存在哪、連哪些微軟服務，附給 IT 的詢問信產生器。',
+    excerpt:
+      'rusty-teams 是 2026 年 11 月推出的非官方 Teams 客戶端，用 Rust 寫成、MIT 授權，借用隱藏的 Teams 網頁登入。登入畫面 0.47 秒出現、占 86 MB，但它看不到公司的某些禁止複製限制，聊天快取也沒有加密，公司帳號要先問過 IT。',
+    category: 'AI 工具',
+    tags: ['rusty-teams', 'Microsoft Teams', 'Rust', '開源工具', '資訊安全', '權杖', 'MCP', 'Windows 11'],
+    publishDate: '2027-01-28',
+    updateDate: '2026-12-26',
+    faqItems: [
+      {
+        q: 'rusty-teams 是微軟官方的嗎？',
+        a: '不是。它是社群開發的開源專案，MIT 授權，README 寫明與微軟無關。它使用 Teams 網頁版的服務，微軟改動時功能可能會壞。',
+      },
+      {
+        q: 'rusty-teams 會拿到我的密碼嗎？',
+        a: '照它的設計，密碼是在微軟的登入頁輸入，程式拿的是登入後的權杖。不過權杖可以代表你讀寫聊天、檔案和行事曆，所以一樣要小心保管這台電腦。',
+      },
+      {
+        q: 'rusty-teams 可以用公司帳號登入嗎？',
+        a: '技術上不需要公司先註冊應用程式，但能登入不代表公司允許。有人回報公司的禁止複製限制在它裡面沒有生效，建議先取得 IT 同意。',
+      },
+      {
+        q: 'rusty-teams 比官方 Teams 省記憶體嗎？',
+        a: '我們只量到登入前：登入畫面 86 MB、示範模式 122 MB。登入後它會多開一個隱藏的 Teams 網頁，我們沒有登入，所以不能說它比官方版省多少。',
+      },
+      {
+        q: '不登入可以先試 rusty-teams 嗎？',
+        a: '可以。用 --demo 參數啟動，會載入假的聊天資料，不會啟動登入流程。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: "ai-caught-cloudflare-dns-lying",
     title: "Cloudflare 換 NS 後 1.1.1.1 還查到舊的？用 4 家 DNS resolver 對驗切換有沒有生效",
     excerpt: "網域 NS 從 Porkbun 切到 Cloudflare 後，dig @1.1.1.1 連續 30 分鐘回舊 NS，同一時間 8.8.8.8、9.9.9.9、208.67.222.222 三家都已回新 NS——切換其實早就生效，是 1.1.1.1 的快取還沒過期。文內附一次打 4 家 resolver 的 dig 迴圈與判讀規則，以及用 dig +trace、直接問權威 NS 確認的做法。",
