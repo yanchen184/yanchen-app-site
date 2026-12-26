@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>戳他一下：一張圖做成的 2D 骨架角色</title>
+<meta name="description" content="一張平面角色圖，用 AI 拆成圖層、補畫被遮住的地方，再自動綁上骨架。點肚子、頭或手會有不同反應，也能切換看補畫前後。">
+<link rel="canonical" href="https://yanchen.app/images/blog/single-image-2d-rig-see-through-webgl/lab/">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="/blog/single-image-2d-rig-see-through-webgl/">← 回到文章</a>
+    <h1>戳他一下</h1>
+    <p class="lede">點肚子、頭、手，反應都不一樣。他會看著你的游標，左右拖曳可以側轉。</p>
+  </header>
+  <div class="layout">
+    <div class="stage" id="stage">
+      <canvas id="back" aria-hidden="true"></canvas>
+      <canvas id="c" role="img" aria-label="白髮黃圍巾的角色站在公園裡，點擊會有反應"></canvas>
+      <canvas id="front" aria-hidden="true"></canvas>
+      <p id="msg">載入中…</p>
+    </div>
+    <div class="panel">
+      <div class="row" role="group" aria-label="動作">
+        <button id="belly" class="primary">戳肚子</button>
+        <button id="wave">揮手</button>
+        <button id="fist" aria-pressed="false">張開手</button>
+        <button id="pat">摸頭</button>
+      </div>
+      <label class="slide"><span>側轉</span><input id="yaw" type="range" min="-30" max="30" value="0" step="1"><output id="yawv">0°</output></label>
+      <label class="slide"><span>彈性</span><input id="bounce" type="range" min="0" max="180" value="100" step="5"><output id="bouncev">100%</output></label>
+      <h2>看它怎麼做的</h2>
+      <div class="row" role="group" aria-label="貼圖版本">
+        <button data-atlas="atlas.webp" aria-pressed="true">補完後</button>
+        <button data-atlas="atlas-cut.webp" aria-pressed="false">只剪開</button>
+      </div>
+      <p class="note" id="atlasnote">頭髮、圍巾、袖子底下原本看不到的地方，由 AI 和程式補上。</p>
+      <div class="row">
+        <button id="mesh" aria-pressed="false">顯示網格與骨頭</button>
+        <button id="apart" aria-pressed="false">拆開圖層</button>
+      </div>
+      <dl class="stats">
+        <div><dt>畫面更新</dt><dd id="fps">–</dd></div>
+        <div><dt>每格運算</dt><dd id="cpu">–</dd></div>
+        <div><dt>頂點／三角形</dt><dd id="geo">–</dd></div>
+        <div><dt>下載量</dt><dd id="kb">–</dd></div>
+      </dl>
+      <p class="note"><a href="rig-source.zip" download>下載原始檔與腳本</a>（圖層 PNG、骨架 JSON、每一步的 Python、測試數據）</p>
+    </div>
+  </div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

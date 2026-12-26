@@ -1,0 +1,29 @@
+:root{--ink:#17150f;--sub:#57534a;--paper:#fbf8ef;--card:#fff;--yellow:#f5c518;--grid:#d9d4c6;--blue:#1f5fbf;font:100%/1.6 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:62rem;margin:0 auto;padding:1.25rem 1rem 3rem}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.1;letter-spacing:-.02em;margin:.5rem 0 .3rem}
+h2{font-size:1.1rem;line-height:1.3;margin:1.6rem 0 .6rem}
+.lede{margin:0 0 1rem;color:var(--sub)}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.75rem;align-items:start}
+.stage{position:relative;aspect-ratio:5/6;background:#e9eee6;border:2px solid var(--ink);border-radius:.5rem;overflow:hidden}
+canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none}
+#back,#front{pointer-events:none}
+#msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:1rem;text-align:center;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
+button{font:inherit;font-weight:700;min-height:2.75rem;padding:.4rem 1rem;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:.4rem;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button[aria-pressed=true]{background:var(--yellow)}
+.primary{background:#1a1712;color:#fff}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.slide+h2{margin-top:1rem}
+.slide{display:grid;grid-template-columns:auto 1fr 3.2rem;gap:.8rem;align-items:center;font-weight:700}
+.slide input{width:100%;height:2.75rem;margin:0;accent-color:var(--ink)}
+output,dd{font-variant-numeric:tabular-nums}
+.note{margin:0 0 .75rem;color:var(--sub);font-size:.94rem}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.25rem;margin:1.25rem 0;padding:0}
+.stats div{border-top:1px solid var(--grid);padding-top:.4rem}
+dt{color:var(--sub);font-size:.88rem}
+dd{margin:0;font-weight:700}
+@media(max-width:46rem){.layout{grid-template-columns:1fr;gap:1rem}.stage{position:relative;aspect-ratio:5/6;background:#e9eee6;border:2px solid var(--ink);border-radius:.5rem;overflow:hidden}}

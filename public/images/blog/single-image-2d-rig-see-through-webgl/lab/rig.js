@@ -1,0 +1,230 @@
+// 2D 骨架執行環境：網格蒙皮、側轉視差、彈簧、戳一下的凹陷。沒有外部相依。MIT License.
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+const VERT = `attribute vec2 p;attribute vec2 uv;varying vec2 v;uniform vec4 view;
+void main(){v=uv;gl_Position=vec4((p*view.xy+view.zw)*vec2(1.,-1.),0.,1.);}`;
+const FRAG = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;
+void main(){gl_FragColor=texture2D(t,v)*a;}`;
+// 圖層投在下面圖層上的軟陰影：九點取樣把輪廓糊開，只畫在已經有顏色的地方
+const SHADOW = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;uniform vec2 px;
+void main(){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture2D(t,v+vec2(float(i),float(j))*px).a;
+s*=a/9.;gl_FragColor=vec4(vec3(.36,.22,.20)*s,s);}`;
+
+const compile = (gl, type, src) => {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+};
+
+const loadImage = (src) => new Promise((ok, no) => {
+  const i = new Image();
+  i.onload = () => ok(i);
+  i.onerror = () => no(new Error(`圖片載入失敗：${src}`));
+  i.src = src;
+});
+
+/** 半隱式彈簧，回傳新狀態。 */
+const spring = (s, target, k, damp, dt) => {
+  const v = (s.v + (target - s.x) * k * dt) * Math.exp(-damp * dt);
+  return { x: s.x + v * dt, v };
+};
+
+export async function createRig(canvas, base, { atlasName } = {}) {
+  const data = await (await fetch(`${base}rig.json`)).json();
+  const image = await loadImage(base + (atlasName || data.atlas));
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: true });
+  if (!gl) throw new Error('這個瀏覽器沒有開 WebGL');
+
+  const program = (frag) => {
+    const id = gl.createProgram();
+    gl.attachShader(id, compile(gl, gl.VERTEX_SHADER, VERT));
+    gl.attachShader(id, compile(gl, gl.FRAGMENT_SHADER, frag));
+    gl.bindAttribLocation(id, 0, 'p');
+    gl.bindAttribLocation(id, 1, 'uv');
+    gl.linkProgram(id);
+    return { id, view: gl.getUniformLocation(id, 'view'), a: gl.getUniformLocation(id, 'a'), px: gl.getUniformLocation(id, 'px') };
+  };
+  const paint = program(FRAG), shade = program(SHADOW);
+  gl.enableVertexAttribArray(0);
+  gl.enableVertexAttribArray(1);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  let texSize = [1, 1];
+  const setTexture = (img) => {
+    texSize = [img.width, img.height];
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  };
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+  setTexture(image);
+
+  const meshes = data.meshes.map((m) => {
+    const uvBuf = gl.createBuffer(), posBuf = gl.createBuffer(), idx = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv), gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idx);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.tris), gl.STATIC_DRAW);
+    return { ...m, uvBuf, posBuf, idx, out: new Float32Array(m.xy.length) };
+  });
+
+  let [vx, vy, vw, vh] = data.view;
+  const pivot = data.turn;            // 頭與身體的側轉中心與半徑
+  let world = [], spread = 0;
+
+  /** 骨頭的區域姿勢 → 世界矩陣 [a,b,c,d,e,f] */
+  const solve = (pose) => {
+    world = [];
+    for (const b of data.bones) {
+      const q = pose[b.name] || {};
+      const r = q.r || 0, sx = q.sx ?? 1, sy = q.sy ?? 1;
+      const c = Math.cos(r), s = Math.sin(r);
+      const a = c * sx, bb = s * sx, cc = -s * sy, d = c * sy;
+      // 繞著骨頭的靜止位置旋轉縮放
+      const e = b.x + (q.x || 0) - (a * b.x + cc * b.y);
+      const f = b.y + (q.y || 0) - (bb * b.x + d * b.y);
+      const m = [a, bb, cc, d, e, f];
+      if (b.parent < 0) { world.push(m); continue; }
+      const p = world[b.parent];
+      world.push([
+        p[0] * m[0] + p[2] * m[1], p[1] * m[0] + p[3] * m[1],
+        p[0] * m[2] + p[2] * m[3], p[1] * m[2] + p[3] * m[3],
+        p[0] * m[4] + p[2] * m[5] + p[4], p[1] * m[4] + p[3] * m[5] + p[5],
+      ]);
+    }
+  };
+
+  const deform = (m, st) => {
+    const { xy, z, bones, w, out } = m;
+    const T = m.part === 'head' ? pivot.head : pivot.body;
+    const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45;
+    const pitch = m.part === 'head' ? st.pitch : 0;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
+    for (let i = 0, n = z.length; i < n; i++) {
+      let x = xy[i * 2], y = xy[i * 2 + 1];
+      // 眼睛開合：往眼睛中線壓
+      if (m.eye) y = m.eye.y + (y - m.eye.y) * (m.eye.min + (1 - m.eye.min) * st.eyeOpen);
+      if (m.eye && m.eye.drop) y += st.show.happy * m.eye.drop;
+      if (m.look) { x += st.lookX * m.look; y += st.lookY * m.look; }
+      // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
+      x = T.x + (x - T.x) * cy + z[i] * sy;
+      y += z[i] * sp;
+      let X = 0, Y = 0;
+      for (let k = 0; k < 2; k++) {
+        const wt = k ? 1 - w[i] : w[i];
+        if (wt <= 0) continue;
+        const b = world[bones[i * 2 + k]];
+        X += wt * (b[0] * x + b[2] * y + b[4]);
+        Y += wt * (b[1] * x + b[3] * y + b[5]);
+      }
+      if (m.soft) {
+        // 肚子：整塊往外鼓或往內縮，由彈簧帶動
+        if (st.jelly) {
+          const dx = X - st.belly[0], dy = Y - st.belly[1];
+          const q = Math.exp(-(dx * dx / (2 * 125 * 125) + dy * dy / (2 * 95 * 95))) * st.jelly * m.soft;
+          X += dx * q * 0.6;
+          Y += dy * q * 0.3 + q * 16;
+        }
+        // 手指按下的凹陷，只在接觸的那一瞬間
+        if (st.poke.x) {
+          const dx = X - st.pokeAt[0], dy = Y - st.pokeAt[1];
+          const q = Math.exp(-(dx * dx + dy * dy) / (2 * 60 * 60)) * st.poke.x * m.soft;
+          X -= dx * q * 0.5;
+          Y -= dy * q * 0.45;
+        }
+      }
+      out[i * 2] = X + (m.apart ? m.apart[0] * spread : 0);
+      out[i * 2 + 1] = Y + (m.apart ? m.apart[1] * spread : 0);
+    }
+  };
+
+  const view = () => {
+    const s = Math.min(canvas.width / vw, canvas.height / vh);
+    return { s, ox: canvas.width / 2 - (vx + vw / 2) * s, oy: canvas.height / 2 - (vy + vh / 2) * s };
+  };
+
+  const alphaOf = (m, st) => (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
+    * (m.show ? st.show[m.show] || 0 : 1) * (m.hide ? 1 - (st.show[m.hide] || 0) : 1);
+
+  const bind = (m) => {
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.posBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, m.out, gl.DYNAMIC_DRAW);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.uvBuf);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.idx);
+  };
+
+  const draw = (st) => {
+    const { s, ox, oy } = view();
+    const at = (p, dx, dy) => {
+      gl.useProgram(p.id);
+      gl.uniform4f(p.view, 2 * s / canvas.width, 2 * s / canvas.height, 2 * (ox + dx * s) / canvas.width - 1, 2 * (oy + dy * s) / canvas.height - 1);
+    };
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    for (const m of meshes) {
+      const a = alphaOf(m, st);
+      if (a <= 0) continue;
+      deform(m, st);
+      bind(m);
+      const dark = m.cast ? m.cast[2] * a * (1 - Math.min(1, spread * 4)) * (st.shadow ?? 1) : 0;
+      if (dark > 0.01) {
+        at(shade, m.cast[0], m.cast[1]);
+        gl.uniform1f(shade.a, dark);
+        gl.uniform2f(shade.px, 5 / texSize[0], 5 / texSize[1]);
+        gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
+        gl.drawElements(gl.TRIANGLES, m.tris.length, gl.UNSIGNED_SHORT, 0);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      }
+      at(paint, 0, 0);
+      gl.uniform1f(paint.a, a);
+      gl.drawElements(gl.TRIANGLES, m.tris.length, gl.UNSIGNED_SHORT, 0);
+    }
+  };
+
+  /** 點擊座標（canvas CSS 像素）→ 命中的部件名稱。從最上層往下找。 */
+  const hit = (cx, cy, st) => {
+    const r = canvas.getBoundingClientRect(), { s, ox, oy } = view();
+    const px = ((cx - r.left) * canvas.width / r.width - ox) / s;
+    const py = ((cy - r.top) * canvas.height / r.height - oy) / s;
+    for (let k = meshes.length - 1; k >= 0; k--) {
+      const m = meshes[k], t = m.tris, o = m.out;
+      if (alphaOf(m, st) < 0.5) continue;
+      for (let i = 0; i < t.length; i += 3) {
+        const a = t[i] * 2, b = t[i + 1] * 2, c = t[i + 2] * 2;
+        const f = (u, v) => (o[v] - o[u]) * (py - o[u + 1]) - (o[v + 1] - o[u + 1]) * (px - o[u]);
+        const d = f(a, b), e = f(b, c), g = f(c, a);
+        if ((d >= 0 && e >= 0 && g >= 0) || (d <= 0 && e <= 0 && g <= 0)) return { name: m.name, zone: m.zone, x: px, y: py };
+      }
+    }
+    return null;
+  };
+
+  const cache = { [data.atlas]: image };
+  const useAtlas = async (name) => {
+    cache[name] = cache[name] || await loadImage(base + name);
+    setTexture(cache[name]);
+  };
+  /** 每根骨頭目前的位置，以及父骨頭的位置 */
+  const joints = () => {
+    const at = data.bones.map((b, i) => { const m = world[i]; return [m[0] * b.x + m[2] * b.y + m[4], m[1] * b.x + m[3] * b.y + m[5]]; });
+    return data.bones.map((b, i) => (b.parent < 0 ? at[i] : [...at[i], ...at[b.parent]]));
+  };
+
+  return {
+    data, meshes, solve, draw, hit, useAtlas, joints, view, gl,
+    visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
+    explode: (k) => { spread = k; },
+    setView: (v) => { [vx, vy, vw, vh] = v; },
+  };
+}
+
+export { clamp, smooth, spring, TAU };
