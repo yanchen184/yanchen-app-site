@@ -8691,6 +8691,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'claude-code-best-practice-ab-test',
+    title: 'Claude Code 最佳實踐哪些真的有用？9 條建議實測：寫下規則全對，規劃和複查只多花錢',
+    metaDescription:
+      '從 claude-code-best-practice 的 84 條建議挑 9 條做 A/B 實測。規則寫進 repo，25 項檢查 6 次全對，費用只多 4%；plan mode、subagents、複查要 1.4 到 3.5 倍費用，沒有一次全對。附互動對照表與原始數據。',
+    excerpt:
+      'claude-code-best-practice 是 Shayan Rais 整理的 Claude Code 用法清單，MIT 授權，收了 84 條技巧。我們挑 9 條在同一個專案重複實測：把規則寫下來 6 次全對，費用只多 4%；先規劃、開 subagents、找第二個 Claude 複查，費用 1.4 到 3.5 倍，沒有一次全對。',
+    category: 'AI 工具',
+    tags: ['Claude Code', '最佳實踐', 'plan mode', 'subagents', 'CLAUDE.md', 'A/B 測試', '實測'],
+    publishDate: '2027-01-24',
+    faqItems: [
+      {
+        q: 'Claude Code 每次都要先進 plan mode 嗎？',
+        a: '小任務不用。我們在十幾個檔案的專案上測，先進 plan mode 平均通過 22.0 項，直接做是 21.8 項，費用是 1.40 倍。跨很多模組的大型改動這次沒有測。',
+      },
+      {
+        q: '叫 Claude Code 用 subagents，答案會比較好嗎？',
+        a: '這次只好一點，但很貴：平均 22.7 項對 21.8 項，費用 3.49 倍、時間 3.7 倍。官方文件也寫明，把同一件事交給 subagent 不會讓答案更好，它適合平行工作、隔開冗長輸出和獨立複查。',
+      },
+      {
+        q: 'CLAUDE.md 應該寫什麼？',
+        a: '寫 Claude 讀程式碼也看不出來的事，例如時區、捨入方式、事件命名規則和測試指令。我們寫明測試指令後，跑測試從平均 3.5 個指令降到 1.1 個，費用少 39%。',
+      },
+      {
+        q: '怎麼找出自己沒寫清楚的需求？',
+        a: '動手前先請 Claude 不要改檔案，把沒交代的地方列成問題並附上預設值。我們測了 22 次，每次都列出時區問題。要把預設值看完再同意，Haiku 6 次的預設都選了 UTC。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: "ai-caught-cloudflare-dns-lying",
     title: "Cloudflare 換 NS 後 1.1.1.1 還查到舊的？用 4 家 DNS resolver 對驗切換有沒有生效",
     excerpt: "網域 NS 從 Porkbun 切到 Cloudflare 後，dig @1.1.1.1 連續 30 分鐘回舊 NS，同一時間 8.8.8.8、9.9.9.9、208.67.222.222 三家都已回新 NS——切換其實早就生效，是 1.1.1.1 的快取還沒過期。文內附一次打 4 家 resolver 的 dig 迴圈與判讀規則，以及用 dig +trace、直接問權威 NS 確認的做法。",

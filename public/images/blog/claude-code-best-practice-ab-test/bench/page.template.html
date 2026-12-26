@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code 建議實測對照表：哪一條補到分數，哪一條只多花錢</title>
+<meta name="description" content="同一個功能任務、25 項隱藏檢查。切換模型，看每種做法漏掉哪幾項，再換算你一個月會多花多少。">
+<link rel="canonical" href="https://yanchen.app/blog/claude-code-best-practice-ab-test/">
+<style>
+:root{color-scheme:light dark;--page:#fafaf7;--card:#fff;--ink:#191919;--sub:#5f5f5f;--line:#deded8;--accent:#fac32a;--ok:#257de0;--okink:#fff;--mid:#cce3fd;--midink:#123;--bad:#d8432f;--badink:#fff;font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+@media(prefers-color-scheme:dark){:root{--page:#0d0d0c;--card:#191918;--ink:#efefef;--sub:#a5a5a0;--line:#333330;--ok:#338ced;--mid:#0f3f78;--midink:#e6f1ff;--bad:#d9513e}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink)}main{max-width:70rem;margin:auto;padding:2.5rem 1.25rem 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .6rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.35;letter-spacing:-.01em;margin:2.6rem 0 .5rem}
+p{margin:.4rem 0;max-width:46rem}.sub{color:var(--sub);font-size:.92rem}a{color:inherit;text-underline-offset:.2em}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:3px;margin:1rem 0}
+.seg button{font:inherit;font-weight:600;border:0;background:none;color:var(--sub);padding:.55rem 1.1rem;border-radius:9px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--accent);color:#191919}.seg button:active{transform:scale(.97)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:.94rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.6rem .8rem;border-bottom:1px solid var(--line);white-space:nowrap}tr:last-child td,tr:last-child th{border-bottom:0}thead th{color:var(--sub);font-weight:600;font-size:.86rem}
+.track{display:inline-block;width:8rem;height:12px;background:var(--line);border-radius:4px;vertical-align:middle;margin-right:.6rem;overflow:hidden}.track i{display:block;height:100%;background:var(--ok)}
+.m td{padding:2px;text-align:center}.m tbody th{padding:.3rem .8rem;font-weight:600}.m thead th{padding:.4rem 2px;text-align:center}
+.m button{font:600 .8rem/1 system-ui;width:100%;min-width:1.6rem;height:2.1rem;border:0;border-radius:5px;background:var(--ok);color:var(--okink);cursor:pointer}
+.m .mid{background:var(--mid);color:var(--midink)}.m .bad{background:var(--bad);color:var(--badink)}
+#note{min-height:3.4em;background:var(--card);border-left:4px solid var(--accent);padding:.7rem 1rem;margin:.8rem 0;border-radius:0 8px 8px 0}
+.calc{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:end;margin:.8rem 0}label{font-size:.9rem;color:var(--sub);display:grid;gap:.3rem}
+input{font:inherit;padding:.5rem .7rem;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);min-height:44px;width:11rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body><main>
+<h1>哪一條建議補到分數，哪一條只多花錢</h1>
+<p>同一個任務：替一個小型訂單系統加優惠券。每次交卷後用同一份 25 項隱藏檢查評分，AI 看不到這份檢查。除了「規則寫進 repo」那一列，其他列的專案都沒有規則文件。</p>
+<div class="seg" role="group" aria-label="模型" id="seg"></div>
+<div class="scroll"><table id="sum"><thead><tr><th>做法</th><th>平均通過</th><th>全對次數</th><th>每次費用</th><th>費用倍數</th><th>每次時間</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">費用是 Claude Code 回報的 API 等值估算，訂閱用戶不會被另外收這筆錢，但會用掉對應的額度。</p>
+<h2>每種做法漏掉哪幾項</h2>
+<p class="sub">格子裡是通過次數。點格子看那一項在檢查什麼。</p>
+<div class="scroll"><table class="m" id="mat"><thead></thead><tbody></tbody></table></div>
+<p id="note" aria-live="polite">例：第 22 項「有效期限到台北時間當天結束」。沒寫規則又沒先提問的 6 種做法，一次都沒過。</p>
+<h2>換算成你一個月的花費</h2>
+<div class="calc"><label>一個月幾個這種大小的任務<input id="n" type="number" min="1" max="100000" value="200" inputmode="numeric"></label><label>你平常一個任務花多少美元<input id="c" type="number" min="0.01" step="0.01" inputmode="decimal"></label></div>
+<div class="scroll"><table id="cost"><thead><tr><th>每次都這樣做</th><th>一個月費用</th><th>比直接做多</th><th>平均多通過幾項</th></tr></thead><tbody></tbody></table></div>
+<p class="sub">用上方所選模型量到的倍數去乘。任務越大，倍數可能不同。</p>
+<p><a href="https://yanchen.app/blog/claude-code-best-practice-ab-test/">回到文章看實驗設計與限制</a></p>
+</main>
+<script>
+const D=/*DATA*/;
+const $=s=>document.querySelector(s),usd=v=>'$'+v.toFixed(v<10?3:0);let model=Object.keys(D.models)[0];
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+function draw(){
+ const A=D.models[model].arms,b=A.find(a=>a.id==='base');
+ $('#seg').replaceChildren(...Object.entries(D.models).map(([k,m])=>{const x=el('button',{type:'button',textContent:m.label,onclick(){model=k;$('#c').value='';draw()}});x.setAttribute('aria-pressed',k===model);return x}));
+ $('#sum tbody').replaceChildren(...A.map(a=>{const i=el('i');i.style.width=a.mean/25*100+'%';return el('tr',{},el('th',{textContent:a.label}),el('td',{},el('span',{className:'track'},i),a.mean.toFixed(1)+' / 25'),el('td',{textContent:a.all+' / '+a.n}),el('td',{textContent:usd(a.cost)}),el('td',{textContent:(a.cost/b.cost).toFixed(2)+' 倍'}),el('td',{textContent:Math.round(a.seconds)+' 秒'}))}));
+ $('#mat thead').replaceChildren(el('tr',{},el('th'),...D.checks.map((_,i)=>el('th',{textContent:i+1}))));
+ $('#mat tbody').replaceChildren(...A.map(a=>el('tr',{},el('th',{textContent:a.label}),...D.checks.map((c,i)=>{const ok=a.n-(a.failed[i+1]||0);const x=el('button',{type:'button',textContent:ok,className:ok===a.n?'':ok?'mid':'bad',onclick(){$('#note').textContent=`${a.label}｜第 ${i+1} 項「${c}」：${a.n} 次裡通過 ${ok} 次。`}});x.setAttribute('aria-label',`${a.label}，${c}，${a.n} 次通過 ${ok} 次`);return el('td',{},x)}))));
+ if(!$('#c').value)$('#c').value=b.cost.toFixed(2);calc()}
+function calc(){const A=D.models[model].arms,b=A.find(a=>a.id==='base'),n=+$('#n').value||0,c=+$('#c').value||0;
+ $('#cost tbody').replaceChildren(...A.map(a=>{const v=n*c*a.cost/b.cost,d=v-n*c,g=a.mean-b.mean;return el('tr',{},el('th',{textContent:a.label}),el('td',{textContent:'$'+v.toFixed(0)}),el('td',{textContent:a===b?'基準':(d<0?'−$':'+$')+Math.abs(d).toFixed(0)}),el('td',{textContent:a===b?'基準':(g>0?'+':g<0?'−':'')+Math.abs(g).toFixed(1)}))}))}
+$('#n').oninput=$('#c').oninput=calc;draw();
+</script></body></html>

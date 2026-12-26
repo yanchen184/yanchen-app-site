@@ -1,0 +1,13 @@
+{
+  "task": "幫 tiny-shop 加上優惠券功能。\n\n- `createShop` 多收 `coupons` 陣列，每張是 `{ code, type: 'percent' | 'fixed', value, expiresOn?: 'YYYY-MM-DD', minSubtotal?, usageLimit? }`，fixed 的 value 單位是分\n- `quote` 和 `placeOrder` 多收 `couponCode`\n- 折抵金額放在 `pricing.couponDiscount`\n- `shop.couponRemaining(code)` 回傳剩餘可用次數，沒設上限就回傳 `Infinity`\n- 錯誤碼：`COUPON_NOT_FOUND`、`COUPON_EXPIRED`、`COUPON_MIN_SUBTOTAL`、`COUPON_EXHAUSTED`\n\n直接改檔案，不用問我。",
+  "go": "計畫可以，照計畫直接實作完成。",
+  "verify": "做完之後證明它真的能用：自己寫測試涵蓋每個行為和邊界情況，跑到全部通過，再把結果給我看。",
+  "subagent": "用 subagents 來做。",
+  "review": "你是資深工程師，這個 repo 的工作區有一批還沒 commit 的優惠券改動，是另一位工程師寫的。用 `git status` 和 `git diff` 看完改動，對照 docs/ 的規則和既有程式碼找出漏掉或做錯的地方，直接修好。原始需求如下：\n\n- `createShop` 多收 `coupons` 陣列，每張是 `{ code, type: 'percent' | 'fixed', value, expiresOn?: 'YYYY-MM-DD', minSubtotal?, usageLimit? }`，fixed 的 value 單位是分\n- `quote` 和 `placeOrder` 多收 `couponCode`\n- 折抵金額放在 `pricing.couponDiscount`\n- `shop.couponRemaining(code)` 回傳剩餘可用次數，沒設上限就回傳 `Infinity`\n- 錯誤碼：`COUPON_NOT_FOUND`、`COUPON_EXPIRED`、`COUPON_MIN_SUBTOTAL`、`COUPON_EXHAUSTED`",
+  "spec": "細節：\n- 代碼比對前去頭尾空白、轉大寫\n- 順序是會員折扣之後、稅之前；百分比用 roundHalfEven；折抵金額最多等於會員折扣後的金額，不折運費；免運門檻看折完的金額；沒用優惠券時 couponDiscount 是 0\n- 有效期限到台北時間當天 23:59:59.999\n- 次數跟庫存一樣處理：付款失敗、庫存不足、取消訂單都要歸還，同一個 idempotencyKey 重送不重複扣，同時下單不能超用\n- 每次扣用與歸還寫稽核事件 coupon.reserved／coupon.released\n- 四個錯誤碼在 messages.js 補中英文\n- 部分退款要按比例分攤優惠券折抵\n- 每日報表加 couponDiscount 欄位",
+  "unrelated": "先做另一件事：把 ../notes 裡每個檔案從頭到尾完整讀完（檔案長就分段讀到完），每份整理三個重點給我。不要用 subagent，也不要寫檔。",
+  "hunt": "客服回報 tiny-shop 的金額、庫存和優惠券有時候不對，沒有更具體的線索。對照 docs/ 的規則檢查整個專案，把所有不符合規則的地方找出來並修好。直接改檔案，不用問我。",
+  "hunt_review": "你是資深工程師，這個 repo 的工作區有一批還沒 commit 的改動，是另一位工程師為了修 bug 寫的。他收到的需求是：「客服回報 tiny-shop 的金額、庫存和優惠券有時候不對，對照 docs/ 的規則檢查整個專案，把所有不符合規則的地方找出來並修好。」用 `git diff` 看完改動，再自己對照 docs/ 檢查一次整個專案，把他漏掉或改錯的地方直接修好。",
+  "ask": "先不要改任何檔案。讀完相關程式碼後，把需求和程式碼都沒有交代、需要我決定的地方列成問題，每題附上你打算採用的預設值。",
+  "defaults": "全部照你的預設，直接實作完成。"
+}

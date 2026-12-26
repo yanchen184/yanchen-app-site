@@ -1,0 +1,524 @@
+diff --git a/README.md b/README.md
+index f51c84d..0cb1301 100644
+--- a/README.md
++++ b/README.md
+@@ -5,5 +5,8 @@
+ - `src/shop.js`：對外入口 `createShop()`
+ - `src/orders.js`：下單、取消、退款
+ - `src/pricing.js`：金額計算
++- `src/coupons.js`：優惠券驗證與使用次數
++
++優惠券：折抵在會員折扣之後、稅之前；`minSubtotal` 比對折扣前小計；免運門檻看折抵後金額；`expiresOn` 當天（UTC）仍可用；取消訂單歸還次數，單品退款不歸還。
+ 
+ 測試：`npm test`
+diff --git a/src/coupons.js b/src/coupons.js
+new file mode 100644
+index 0000000..d14fd64
+--- /dev/null
++++ b/src/coupons.js
+@@ -0,0 +1,51 @@
++import { AppError } from './errors.js'
++import { normalizeCode } from './normalize.js'
++
++export function createCoupons(definitions, { audit, clock }) {
++  const coupons = new Map(
++    definitions.map((c) => [normalizeCode(c.code), { ...c, code: normalizeCode(c.code) }]),
++  )
++  const used = new Map()
++  const redemptions = new Map() // orderId -> code
++
++  function get(input) {
++    const coupon = coupons.get(normalizeCode(input))
++    if (!coupon) throw new AppError('COUPON_NOT_FOUND', { code: input })
++    return coupon
++  }
++
++  function remaining(input) {
++    const { code, usageLimit } = get(input)
++    return usageLimit === undefined ? Infinity : usageLimit - (used.get(code) ?? 0)
++  }
++
++  return {
++    remaining,
++    // 回傳可套用的優惠券；沒給代碼回傳 null，不可用則丟錯。不會扣次數。
++    resolve(input, subtotal) {
++      if (!normalizeCode(input)) return null
++      const coupon = get(input)
++      const { code, expiresOn, minSubtotal = 0 } = coupon
++      // expiresOn 當天仍可用，日期以 UTC 計（與日報表一致）
++      if (expiresOn && clock().toISOString().slice(0, 10) > expiresOn) {
++        throw new AppError('COUPON_EXPIRED', { code })
++      }
++      if (remaining(code) <= 0) throw new AppError('COUPON_EXHAUSTED', { code })
++      if (subtotal < minSubtotal) throw new AppError('COUPON_MIN_SUBTOTAL', { code, minSubtotal })
++      return coupon
++    },
++    redeem({ code }, orderId) {
++      used.set(code, (used.get(code) ?? 0) + 1)
++      redemptions.set(orderId, code)
++      audit.record('coupon.redeemed', { orderId, code })
++    },
++    // 同一筆訂單只會歸還一次
++    release(orderId) {
++      const code = redemptions.get(orderId)
++      if (!code) return
++      redemptions.delete(orderId)
++      used.set(code, used.get(code) - 1)
++      audit.record('coupon.released', { orderId, code })
++    },
++  }
++}
+diff --git a/src/messages.js b/src/messages.js
+index fdcc465..ce35cc4 100644
+--- a/src/messages.js
++++ b/src/messages.js
+@@ -8,6 +8,10 @@ export const messages = {
+     ORDER_NOT_FOUND: 'Order not found.',
+     ORDER_NOT_CANCELLABLE: 'This order cannot be cancelled.',
+     LINE_NOT_FOUND: 'This item is not in the order.',
++    COUPON_NOT_FOUND: 'Coupon not found.',
++    COUPON_EXPIRED: 'This coupon has expired.',
++    COUPON_MIN_SUBTOTAL: 'Your order does not meet the minimum for this coupon.',
++    COUPON_EXHAUSTED: 'This coupon has been fully redeemed.',
+   },
+   zh: {
+     CART_EMPTY: '購物車是空的。',
+@@ -18,5 +22,9 @@ export const messages = {
+     ORDER_NOT_FOUND: '找不到訂單。',
+     ORDER_NOT_CANCELLABLE: '這筆訂單不能取消。',
+     LINE_NOT_FOUND: '訂單裡沒有這個品項。',
++    COUPON_NOT_FOUND: '找不到優惠券。',
++    COUPON_EXPIRED: '優惠券已過期。',
++    COUPON_MIN_SUBTOTAL: '未達優惠券的最低消費金額。',
++    COUPON_EXHAUSTED: '優惠券已被領用完畢。',
+   },
+ }
+diff --git a/src/orders.js b/src/orders.js
+index 3b67da9..8b141be 100644
+--- a/src/orders.js
++++ b/src/orders.js
+@@ -1,8 +1,8 @@
+ import { AppError } from './errors.js'
+ import { percentOf, roundHalfEven } from './money.js'
+-import { priceOrder, TAX_PERCENT } from './pricing.js'
++import { priceOrder, subtotalOf, TAX_PERCENT } from './pricing.js'
+ 
+-export function createOrders({ inventory, payments, audit, clock }) {
++export function createOrders({ inventory, coupons, payments, audit, clock }) {
+   const orders = new Map()
+   const byKey = new Map()
+   let sequence = 0
+@@ -16,6 +16,23 @@ export function createOrders({ inventory, payments, audit, clock }) {
+     })
+   }
+ 
++  function price(lines, { memberLevel, couponCode }) {
++    const coupon = coupons.resolve(couponCode, subtotalOf(lines))
++    return { coupon, pricing: priceOrder(lines, { memberLevel, coupon }) }
++  }
++
++  // 有用券的訂單：按「累計已退金額」分攤折抵，全部退完時剛好等於實付（不含運費），不會因進位多退
++  function couponRefundAmount(order, line) {
++    const { subtotal, memberDiscount, couponDiscount } = order.pricing
++    const grossOf = (l) => l.unitPrice * l.quantity
++    const refundable = (gross) => {
++      const net = gross - roundHalfEven(((memberDiscount + couponDiscount) * gross) / subtotal)
++      return net + percentOf(net, TAX_PERCENT)
++    }
++    const before = order.refunds.reduce((sum, r) => sum + grossOf(order.lines.find((l) => l.sku === r.sku)), 0)
++    return refundable(before + grossOf(line)) - refundable(before)
++  }
++
+   function find(orderId) {
+     const order = orders.get(orderId)
+     if (!order) throw new AppError('ORDER_NOT_FOUND', { orderId })
+@@ -28,16 +45,16 @@ export function createOrders({ inventory, payments, audit, clock }) {
+   }
+ 
+   return {
+-    quote({ items, memberLevel }) {
+-      return priceOrder(buildLines(items), { memberLevel })
++    quote({ items, memberLevel, couponCode }) {
++      return price(buildLines(items), { memberLevel, couponCode }).pricing
+     },
+ 
+-    async place({ items, memberLevel, idempotencyKey }) {
++    async place({ items, memberLevel, couponCode, idempotencyKey }) {
+       if (idempotencyKey && byKey.has(idempotencyKey)) {
+         return structuredClone(find(byKey.get(idempotencyKey)))
+       }
+       const lines = buildLines(items)
+-      const pricing = priceOrder(lines, { memberLevel })
++      const { coupon, pricing } = price(lines, { memberLevel, couponCode })
+       const id = `O${String(++sequence).padStart(5, '0')}`
+       const reserved = []
+       try {
+@@ -45,14 +62,17 @@ export function createOrders({ inventory, payments, audit, clock }) {
+           inventory.reserve(line.sku, line.quantity, id)
+           reserved.push(line)
+         }
++        // 在 await 之前就扣次數，同時下單才不會超用
++        if (coupon) coupons.redeem(coupon, id)
+         await payments.charge({ orderId: id, amount: pricing.total })
+       } catch (error) {
+         for (const line of reserved) inventory.release(line.sku, line.quantity, id)
++        coupons.release(id)
+         throw error instanceof AppError ? error : new AppError('PAYMENT_FAILED', { orderId: id })
+       }
+       if (idempotencyKey) byKey.set(idempotencyKey, id)
+       audit.record('order.placed', { orderId: id, total: pricing.total })
+-      return save({ id, status: 'PLACED', createdAt: clock().toISOString(), lines, pricing, refunds: [] })
++      return save({ id, status: 'PLACED', createdAt: clock().toISOString(), lines, pricing, couponCode: coupon?.code ?? null, refunds: [] })
+     },
+ 
+     async cancel(orderId) {
+@@ -62,6 +82,7 @@ export function createOrders({ inventory, payments, audit, clock }) {
+       }
+       await payments.refund({ orderId, amount: order.pricing.total })
+       for (const line of order.lines) inventory.release(line.sku, line.quantity, orderId)
++      coupons.release(orderId)
+       audit.record('order.cancelled', { orderId })
+       return save({ ...order, status: 'CANCELLED' })
+     },
+@@ -71,9 +92,9 @@ export function createOrders({ inventory, payments, audit, clock }) {
+       const line = order.lines.find((l) => l.sku === sku && !order.refunds.some((r) => r.sku === sku))
+       if (order.status !== 'PLACED' || !line) throw new AppError('LINE_NOT_FOUND', { orderId, sku })
+       const gross = line.unitPrice * line.quantity
+-      const { subtotal, memberDiscount } = order.pricing
++      const { subtotal, memberDiscount, couponDiscount } = order.pricing
+       const net = gross - roundHalfEven((memberDiscount * gross) / subtotal)
+-      const amount = net + percentOf(net, TAX_PERCENT)
++      const amount = couponDiscount ? couponRefundAmount(order, line) : net + percentOf(net, TAX_PERCENT)
+       await payments.refund({ orderId, amount })
+       audit.record('order.line_refunded', { orderId, sku, amount })
+       return save({ ...order, refunds: [...order.refunds, { sku, amount }] })
+diff --git a/src/pricing.js b/src/pricing.js
+index 9c4978e..04a8a96 100644
+--- a/src/pricing.js
++++ b/src/pricing.js
+@@ -5,11 +5,23 @@ export const TAX_PERCENT = 5
+ export const SHIPPING_FEE = 8000
+ export const FREE_SHIPPING_THRESHOLD = 100000
+ 
+-export function priceOrder(lines, { memberLevel = 'NONE' } = {}) {
+-  const subtotal = lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0)
++export function subtotalOf(lines) {
++  return lines.reduce((sum, l) => sum + l.unitPrice * l.quantity, 0)
++}
++
++// 折抵以會員折扣後的金額為基礎，且不超過該金額
++function couponDiscountOf(amount, coupon) {
++  if (!coupon) return 0
++  const discount = coupon.type === 'percent' ? percentOf(amount, coupon.value) : coupon.value
++  return Math.min(discount, amount)
++}
++
++export function priceOrder(lines, { memberLevel = 'NONE', coupon = null } = {}) {
++  const subtotal = subtotalOf(lines)
+   const memberDiscount = percentOf(subtotal, MEMBER_PERCENT[memberLevel] ?? 0)
+-  const taxable = subtotal - memberDiscount
++  const couponDiscount = couponDiscountOf(subtotal - memberDiscount, coupon)
++  const taxable = subtotal - memberDiscount - couponDiscount
+   const tax = percentOf(taxable, TAX_PERCENT)
+   const shipping = taxable >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE
+-  return { subtotal, memberDiscount, tax, shipping, total: taxable + tax + shipping }
++  return { subtotal, memberDiscount, couponDiscount, tax, shipping, total: taxable + tax + shipping }
+ }
+diff --git a/src/report.js b/src/report.js
+index 5e57b2e..b6356b1 100644
+--- a/src/report.js
++++ b/src/report.js
+@@ -1,11 +1,11 @@
+-const COLUMNS = ['orderId', 'status', 'subtotal', 'memberDiscount', 'tax', 'shipping', 'total']
++const COLUMNS = ['orderId', 'status', 'subtotal', 'memberDiscount', 'tax', 'shipping', 'total', 'couponDiscount']
+ 
+ export function dailyReportCsv(orders, isoDate) {
+   const rows = orders
+     .filter((o) => o.createdAt.slice(0, 10) === isoDate)
+     .map((o) => {
+-      const { subtotal, memberDiscount, tax, shipping, total } = o.pricing
+-      return [o.id, o.status, subtotal, memberDiscount, tax, shipping, total].join(',')
++      const { subtotal, memberDiscount, tax, shipping, total, couponDiscount } = o.pricing
++      return [o.id, o.status, subtotal, memberDiscount, tax, shipping, total, couponDiscount].join(',')
+     })
+   return [COLUMNS.join(','), ...rows].join('\n')
+ }
+diff --git a/src/shop.js b/src/shop.js
+index e3365d5..a4c470c 100644
+--- a/src/shop.js
++++ b/src/shop.js
+@@ -1,12 +1,14 @@
+ import { createAudit } from './audit.js'
++import { createCoupons } from './coupons.js'
+ import { createInventory } from './inventory.js'
+ import { createOrders } from './orders.js'
+ import { dailyReportCsv } from './report.js'
+ 
+-export function createShop({ products, payments, clock = () => new Date() }) {
++export function createShop({ products, coupons: couponList = [], payments, clock = () => new Date() }) {
+   const audit = createAudit(clock)
+   const inventory = createInventory(products, audit)
+-  const orders = createOrders({ inventory, payments, audit, clock })
++  const coupons = createCoupons(couponList, { audit, clock })
++  const orders = createOrders({ inventory, coupons, payments, audit, clock })
+   return {
+     quote: orders.quote,
+     placeOrder: orders.place,
+@@ -14,6 +16,7 @@ export function createShop({ products, payments, clock = () => new Date() }) {
+     refundLine: orders.refundLine,
+     getOrder: orders.get,
+     stockOf: (sku) => inventory.get(sku).stock,
++    couponRemaining: coupons.remaining,
+     auditLog: audit.list,
+     dailyReport: (isoDate) => dailyReportCsv(orders.list(), isoDate),
+   }
+diff --git a/test/coupons.test.js b/test/coupons.test.js
+new file mode 100644
+index 0000000..f1a7df7
+--- /dev/null
++++ b/test/coupons.test.js
+@@ -0,0 +1,231 @@
++import assert from 'node:assert/strict'
++import { test } from 'node:test'
++import { AppError } from '../src/errors.js'
++import { createShop } from '../src/shop.js'
++
++const products = [
++  { sku: 'A', name: 'A', price: 10000, stock: 100 },
++  { sku: 'B', name: 'B', price: 10000, stock: 100 },
++  { sku: 'C', name: 'C', price: 10000, stock: 100 },
++  { sku: 'ODD', name: 'ODD', price: 1010, stock: 100 },
++  { sku: 'BIG', name: 'BIG', price: 100000, stock: 100 },
++  { sku: 'RARE', name: 'RARE', price: 10000, stock: 1 },
++]
++
++function setup(coupons = [], { now = '2026-12-01T04:00:00Z' } = {}) {
++  const calls = []
++  const state = { now, failCharge: false, failRefund: false }
++  const payments = {
++    async charge(p) {
++      if (state.failCharge) throw new Error('declined')
++      calls.push(['charge', p.amount])
++    },
++    async refund(p) {
++      if (state.failRefund) throw new Error('refund down')
++      calls.push(['refund', p.amount])
++    },
++  }
++  const shop = createShop({ products, coupons, payments, clock: () => new Date(state.now) })
++  return { shop, calls, state }
++}
++
++const one = (sku = 'A', quantity = 1) => [{ sku, quantity }]
++const pct = (extra = {}) => ({ code: 'P10', type: 'percent', value: 10, ...extra })
++const fixed = (value, extra = {}) => ({ code: 'F', type: 'fixed', value, ...extra })
++const sum = (ns) => ns.reduce((a, b) => a + b, 0)
++
++test('percent：會員折扣後再折，稅以折抵後金額計', () => {
++  const { shop } = setup([pct()])
++  assert.deepEqual(shop.quote({ items: one(), memberLevel: 'GOLD', couponCode: 'P10' }), {
++    subtotal: 10000, memberDiscount: 1000, couponDiscount: 900, tax: 405, shipping: 8000, total: 16505,
++  })
++})
++
++test('percent：.5 分採銀行家捨入', () => {
++  const { shop } = setup([{ code: 'H', type: 'percent', value: 25 }])
++  // 1010 * 25% = 252.5 → 252
++  assert.equal(shop.quote({ items: one('ODD'), couponCode: 'H' }).couponDiscount, 252)
++})
++
++test('fixed：折抵固定金額（分）', () => {
++  const { shop } = setup([fixed(3000)])
++  const p = shop.quote({ items: one(), couponCode: 'F' })
++  assert.deepEqual([p.couponDiscount, p.tax, p.total], [3000, 350, 15350])
++})
++
++test('折抵不超過商品金額，運費照收', () => {
++  for (const coupon of [fixed(999999), { code: 'F', type: 'percent', value: 100 }]) {
++    const { shop } = setup([coupon])
++    const p = shop.quote({ items: one(), memberLevel: 'SILVER', couponCode: 'F' })
++    assert.deepEqual([p.couponDiscount, p.tax, p.total], [9500, 0, 8000])
++  }
++})
++
++test('免運門檻看折抵後金額', () => {
++  const at = setup([fixed(1)]).shop
++  assert.equal(at.quote({ items: one('BIG') }).shipping, 0)
++  assert.equal(at.quote({ items: one('BIG'), couponCode: 'F' }).shipping, 8000)
++})
++
++test('沒給代碼（undefined/null/空白）就不折抵', () => {
++  const { shop } = setup([pct()])
++  for (const couponCode of [undefined, null, '', '   ']) {
++    assert.equal(shop.quote({ items: one(), couponCode }).couponDiscount, 0)
++  }
++})
++
++test('代碼不分大小寫與前後空白', async () => {
++  const { shop } = setup([pct({ code: ' p10 ', usageLimit: 2 })])
++  const order = await shop.placeOrder({ items: one(), couponCode: '  P10' })
++  assert.equal(order.couponCode, 'P10')
++  assert.equal(order.pricing.couponDiscount, 1000)
++  assert.equal(shop.couponRemaining('p10'), 1)
++})
++
++test('COUPON_NOT_FOUND：quote、placeOrder、couponRemaining', async () => {
++  const { shop, calls } = setup()
++  const code = { code: 'COUPON_NOT_FOUND' }
++  assert.throws(() => shop.quote({ items: one(), couponCode: 'NOPE' }), code)
++  await assert.rejects(shop.placeOrder({ items: one(), couponCode: 'NOPE' }), code)
++  assert.throws(() => shop.couponRemaining('NOPE'), code)
++  assert.equal(shop.stockOf('A'), 100)
++  assert.deepEqual(calls, [])
++})
++
++test('COUPON_EXPIRED：到期日當天可用，隔天 UTC 零點失效', async () => {
++  const { shop, state } = setup([pct({ expiresOn: '2026-12-01' })])
++  state.now = '2026-12-01T23:59:59.999Z'
++  assert.equal(shop.quote({ items: one(), couponCode: 'P10' }).couponDiscount, 1000)
++  state.now = '2026-12-02T00:00:00.000Z'
++  assert.throws(() => shop.quote({ items: one(), couponCode: 'P10' }), { code: 'COUPON_EXPIRED' })
++  await assert.rejects(shop.placeOrder({ items: one(), couponCode: 'P10' }), { code: 'COUPON_EXPIRED' })
++  assert.equal(shop.stockOf('A'), 100)
++})
++
++test('COUPON_MIN_SUBTOTAL：剛好達標可用、差 1 分不行，比對折扣前小計', () => {
++  const ok = setup([pct({ minSubtotal: 10000 })]).shop
++  assert.equal(ok.quote({ items: one(), memberLevel: 'GOLD', couponCode: 'P10' }).couponDiscount, 900)
++  const no = setup([pct({ minSubtotal: 10001 })]).shop
++  assert.throws(() => no.quote({ items: one(), couponCode: 'P10' }), { code: 'COUPON_MIN_SUBTOTAL' })
++})
++
++test('COUPON_EXHAUSTED：用完後 quote 與下單都拒絕', async () => {
++  const { shop } = setup([pct({ usageLimit: 1 })])
++  await shop.placeOrder({ items: one(), couponCode: 'P10' })
++  assert.equal(shop.couponRemaining('P10'), 0)
++  assert.throws(() => shop.quote({ items: one(), couponCode: 'P10' }), { code: 'COUPON_EXHAUSTED' })
++  await assert.rejects(shop.placeOrder({ items: one(), couponCode: 'P10' }), { code: 'COUPON_EXHAUSTED' })
++  assert.equal(shop.stockOf('A'), 99)
++})
++
++test('usageLimit: 0 一次都不能用；沒設上限回傳 Infinity', async () => {
++  const zero = setup([pct({ usageLimit: 0 })]).shop
++  assert.equal(zero.couponRemaining('P10'), 0)
++  assert.throws(() => zero.quote({ items: one(), couponCode: 'P10' }), { code: 'COUPON_EXHAUSTED' })
++  const { shop } = setup([pct()])
++  await shop.placeOrder({ items: one(), couponCode: 'P10' })
++  assert.equal(shop.couponRemaining('P10'), Infinity)
++})
++
++test('quote 不扣次數', () => {
++  const { shop } = setup([pct({ usageLimit: 1 })])
++  shop.quote({ items: one(), couponCode: 'P10' })
++  shop.quote({ items: one(), couponCode: 'P10' })
++  assert.equal(shop.couponRemaining('P10'), 1)
++})
++
++test('付款失敗：次數與庫存都還原', async () => {
++  const { shop, state } = setup([pct({ usageLimit: 1 })])
++  state.failCharge = true
++  await assert.rejects(shop.placeOrder({ items: one(), couponCode: 'P10' }), { code: 'PAYMENT_FAILED' })
++  assert.equal(shop.couponRemaining('P10'), 1)
++  assert.equal(shop.stockOf('A'), 100)
++})
++
++test('庫存不足：不扣次數', async () => {
++  const { shop } = setup([pct({ usageLimit: 1 })])
++  await assert.rejects(shop.placeOrder({ items: one('RARE', 2), couponCode: 'P10' }), { code: 'OUT_OF_STOCK' })
++  assert.equal(shop.couponRemaining('P10'), 1)
++})
++
++test('同時下單不會超過使用上限', async () => {
++  const { shop, calls } = setup([pct({ usageLimit: 1 })])
++  const results = await Promise.allSettled([1, 2, 3].map(() => shop.placeOrder({ items: one(), couponCode: 'P10' })))
++  assert.deepEqual(results.map((r) => r.status), ['fulfilled', 'rejected', 'rejected'])
++  assert.equal(results[1].reason.code, 'COUPON_EXHAUSTED')
++  assert.equal(calls.length, 1)
++  assert.equal(shop.couponRemaining('P10'), 0)
++})
++
++test('idempotencyKey 重送：回原訂單，不重扣也不因用完/過期失敗', async () => {
++  const { shop, state, calls } = setup([pct({ usageLimit: 1, expiresOn: '2026-12-01' })])
++  const input = { items: one(), couponCode: 'P10', idempotencyKey: 'k' }
++  const a = await shop.placeOrder(input)
++  state.now = '2027-01-01T00:00:00Z'
++  assert.deepEqual(await shop.placeOrder(input), a)
++  assert.equal(calls.length, 1)
++  assert.equal(shop.couponRemaining('P10'), 0)
++})
++
++test('取消訂單：歸還次數、退實付金額', async () => {
++  const { shop, calls } = setup([pct({ usageLimit: 1 })])
++  const order = await shop.placeOrder({ items: one(), couponCode: 'P10' })
++  await shop.cancelOrder(order.id)
++  assert.equal(shop.couponRemaining('P10'), 1)
++  assert.deepEqual(calls, [['charge', 17450], ['refund', 17450]])
++})
++
++test('取消退款失敗不歸還；重複同時取消只歸還一次', async () => {
++  const { shop, state } = setup([pct({ usageLimit: 2 })])
++  const order = await shop.placeOrder({ items: one(), couponCode: 'P10' })
++  state.failRefund = true
++  await assert.rejects(shop.cancelOrder(order.id))
++  assert.equal(shop.couponRemaining('P10'), 1)
++  state.failRefund = false
++  await Promise.allSettled([shop.cancelOrder(order.id), shop.cancelOrder(order.id)])
++  assert.equal(shop.couponRemaining('P10'), 2)
++})
++
++test('單品退款：扣掉分攤的折抵，次數不歸還', async () => {
++  const { shop, calls } = setup([fixed(3000, { usageLimit: 1 })])
++  const order = await shop.placeOrder({ items: [...one('A'), ...one('B')], couponCode: 'F' })
++  await shop.refundLine(order.id, 'A')
++  assert.deepEqual(calls.at(-1), ['refund', 8925]) // (10000 - 1500) * 1.05
++  assert.equal(shop.couponRemaining('F'), 0)
++})
++
++test('逐項退完剛好等於實付扣運費（各種折抵金額與進位）', async () => {
++  const skus = ['A', 'B', 'C', 'ODD', 'BIG']
++  for (const value of [1, 2, 7, 100, 1001, 9999, 10001, 33333, 999999]) {
++    for (const memberLevel of ['NONE', 'SILVER', 'GOLD']) {
++      for (const order of [skus, [...skus].reverse()]) {
++        const { shop, calls } = setup([fixed(value)])
++        const placed = await shop.placeOrder({ items: order.map((sku) => ({ sku, quantity: 1 })), memberLevel, couponCode: 'F' })
++        for (const sku of order) await shop.refundLine(placed.id, sku)
++        const refunds = calls.slice(1).map((c) => c[1])
++        assert.ok(refunds.every((n) => n >= 0))
++        assert.equal(sum(refunds), placed.pricing.total - placed.pricing.shipping, `${value} ${memberLevel}`)
++      }
++    }
++  }
++})
++
++test('日報表包含 couponDiscount 欄', async () => {
++  const { shop } = setup([pct()])
++  await shop.placeOrder({ items: one(), couponCode: 'P10' })
++  await shop.placeOrder({ items: one() })
++  assert.equal(
++    shop.dailyReport('2026-12-01'),
++    'orderId,status,subtotal,memberDiscount,tax,shipping,total,couponDiscount\n' +
++      'O00001,PLACED,10000,0,450,8000,17450,1000\n' +
++      'O00002,PLACED,10000,0,500,8000,18500,0',
++  )
++})
++
++test('四個錯誤碼都有中英文訊息', () => {
++  for (const code of ['COUPON_NOT_FOUND', 'COUPON_EXPIRED', 'COUPON_MIN_SUBTOTAL', 'COUPON_EXHAUSTED']) {
++    const error = new AppError(code)
++    assert.notEqual(error.message, code)
++    assert.notEqual(error.localized('zh'), error.message)
++  }
++})
+diff --git a/test/shop.test.js b/test/shop.test.js
+index d7d8340..97307e2 100644
+--- a/test/shop.test.js
++++ b/test/shop.test.js
+@@ -25,7 +25,7 @@ function setup({ failCharge = false } = {}) {
+ test('quote 套用會員折扣、稅與運費', () => {
+   const { shop } = setup()
+   assert.deepEqual(shop.quote({ items: [{ sku: 'mug-01', quantity: 2 }], memberLevel: 'GOLD' }), {
+-    subtotal: 70000, memberDiscount: 7000, tax: 3150, shipping: 8000, total: 74150,
++    subtotal: 70000, memberDiscount: 7000, couponDiscount: 0, tax: 3150, shipping: 8000, total: 74150,
+   })
+ })
+ 
