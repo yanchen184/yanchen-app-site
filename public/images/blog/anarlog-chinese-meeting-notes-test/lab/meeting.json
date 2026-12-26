@@ -1,0 +1,22 @@
+{"title":"訂位系統改版週會（虛構，全部由 TTS 合成）",
+"speakers":{"A":{"name":"雅婷","voice":"zh-TW-HsiaoChenNeural","en_voice":"en-US-AvaNeural"},"B":{"name":"志明","voice":"zh-CN-YunxiNeural","en_voice":"en-US-AndrewNeural"},"C":{"name":"Emma","voice":"zh-TW-HsiaoYuNeural","en_voice":"en-US-EmmaNeural"}},
+"turns":[
+["A","大家早，今天要決定訂位系統的上線時間，先請志明講進度。","大家早，今天要決定訂位系統的 release 時間，先請志明講進度。","Good morning everyone. Today we need to decide the release date for the booking system. Andrew, please start with the progress."],
+["B","後端的介面已經完成九成，剩下付款回呼還沒測完。","backend 的 API 已經完成九成，剩下 payment callback 還沒測完。","The backend API is ninety percent done. The payment callback is the only part we have not finished testing."],
+["B","昨天壓力測試，每秒三百個請求的時候，延遲大概是四百二十毫秒。","昨天跑 load test，每秒三百個 request 的時候，latency 大概是四百二十毫秒。","In yesterday's load test, at three hundred requests per second, latency was about four hundred and twenty milliseconds."],
+["C","四百二十毫秒太慢了，我們答應客戶的是兩百毫秒以內。","四百二十毫秒太慢了，我們在 SLA 裡答應客戶的是兩百毫秒以內。","Four hundred and twenty milliseconds is too slow. We promised the client under two hundred milliseconds."],
+["B","瓶頸在資料庫，我打算先加快取，應該可以降到一百八十毫秒。","bottleneck 在 database，我打算先加 Redis cache，應該可以降到一百八十毫秒。","The bottleneck is the database. I plan to add a cache first, which should bring it down to one hundred and eighty milliseconds."],
+["A","好，快取這件事志明負責，一月八號以前完成。","好，cache 這件事志明負責，一月八號以前完成。","Okay, Andrew owns the cache work, and it is due by January eighth."],
+["C","設計稿的部分，手機版首頁我改了三個版本，客戶選了第二版。","design 的部分，mobile 首頁我改了三個 version，客戶選了第二版。","On the design side, I made three versions of the mobile home page, and the client picked the second one."],
+["C","但是客戶希望按鈕顏色再深一點，因為對比不夠。","但是客戶希望 button 顏色再深一點，因為 contrast 不夠。","But the client wants a darker button color, because the contrast is not high enough."],
+["A","那 Emma 在一月五號以前把新的設計稿交出來。","那 Emma 在一月五號以前把新的 mockup 交出來。","Then Emma will deliver the new mockup by January fifth."],
+["B","原本說要一起上線的會員點數功能，我建議先拿掉，時間不夠。","原本說要一起 release 的 loyalty points 功能，我建議先拿掉，時間不夠。","The loyalty points feature was supposed to ship together, but I suggest we remove it, because there is not enough time."],
+["C","我同意，點數功能放到第二階段再做。","我同意，loyalty points 放到 phase two 再做。","I agree. Let's move loyalty points to phase two."],
+["A","好，會員點數這次不做，延到第二階段。","好，loyalty points 這次不做，延到 phase two。","Okay, loyalty points are out of this release and move to phase two."],
+["A","上線日期原本訂一月十五號，大家覺得來得及嗎？","release date 原本訂一月十五號，大家覺得來得及嗎？","The release date was originally January fifteenth. Do you think we can make it?"],
+["B","來不及，加了快取之後要重新測試，我建議延一週，改成一月二十二號。","來不及，加了 cache 之後要重跑 regression test，我建議延一週，改成一月二十二號。","No, we have to run the regression test again after adding the cache. I suggest one more week, so January twenty-second."],
+["A","可以，那就一月二十二號上線，我今天下午通知客戶。","可以，那就一月二十二號 release，我今天下午 email 客戶。","That works. We release on January twenty-second, and I will email the client this afternoon."],
+["C","還有一個問題，雲端主機的預算上個月超支一萬兩千元。","還有一個問題，cloud 的 budget 上個月超支一萬兩千元。","One more problem. The cloud budget was over by twelve thousand dollars last month."],
+["B","因為測試環境整晚沒關，我會設定晚上自動關機。","因為 staging 環境整晚沒關，我會設定 auto shutdown，晚上自動關機。","That is because the staging environment ran all night. I will set up automatic shutdown at night."],
+["A","好，下次會議是下週二早上十點，謝謝大家。","好，下次 meeting 是下週二早上十點，謝謝大家。","Good. The next meeting is next Tuesday at ten in the morning. Thank you, everyone."]
+]}

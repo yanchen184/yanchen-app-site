@@ -8689,6 +8689,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'anarlog-chinese-meeting-notes-test',
+    title: 'anarlog 是什麼？本機 AI 會議筆記中文實測：接上顯卡 10 秒轉完，長會議摘要會漏掉開頭',
+    metaDescription:
+      'anarlog 是 MIT 授權的本機 AI 會議筆記。Windows 中英夾雜會議實測：內建轉錄 93 秒錄音要等 292 秒、錯誤率 29%，改用 RTX 4070 只要 10.4 秒。附顯卡轉錄程式、長會議摘要漏開頭的修法與試算頁。',
+    excerpt:
+      'anarlog 是 Fastrepl 做的開源會議筆記，MIT 授權，錄音、逐字稿、摘要都能留在自己電腦，Windows 版還是 beta。我們用中英夾雜的合成會議實測：內建轉錄錯誤率 29%、要等錄音的 3 倍時間，接上顯卡後 10 秒轉完；約 25 分鐘的會議要先調大 Ollama 上下文，不然開頭的結論會全部消失。',
+    category: 'AI 工具',
+    tags: ['anarlog', '會議記錄', '語音轉文字', 'Whisper', 'Ollama', '本機 AI', '實測'],
+    publishDate: '2027-01-22',
+    faqItems: [
+      {
+        q: 'anarlog 免費嗎？',
+        a: '本機功能免費，程式碼是 MIT 授權。雲端轉錄、排程自動錄音、自訂範本要付費，Pro 方案每月 14 美元。不訂也能錄音、本機轉錄、寫摘要。',
+      },
+      {
+        q: 'anarlog 支援中文嗎？',
+        a: '支援。介面有簡體中文，轉錄和摘要都能設中文。內建小模型的中英夾雜準確度不夠，這次錯誤率是 29%；改用顯卡跑 large-v3-turbo 是 8.8%。',
+      },
+      {
+        q: 'anarlog 沒有網路可以用嗎？',
+        a: '模型下載好之後可以。這次的轉錄和摘要都在本機跑，沒有用到雲端帳號。',
+      },
+      {
+        q: 'anarlog 用 Ollama 寫摘要，為什麼變成英文？',
+        a: '先檢查會議長度。超過 Ollama 的上下文，中文指示會被一起截掉，我們 6 次被截斷的摘要全部變成英文。把上下文調大，再重新產生一次。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'claude-code-best-practice-ab-test',
     title: 'Claude Code 最佳實踐哪些真的有用？9 條建議實測：寫下規則全對，規劃和複查只多花錢',
     metaDescription:

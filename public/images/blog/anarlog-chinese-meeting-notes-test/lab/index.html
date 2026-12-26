@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anarlog 中文會議實測：等待時間計算器與逐字稿對照</title>
+<style>
+:root{--ink:#1a1a1a;--mute:#5c5c5c;--line:#d9d6cd;--bg:#fbfaf6;--card:#fff;--y:#ffd84d;--bar:#2a78d6;--bad:#b3261e;--badbg:#fde3e0;--ok:#0b6b3a;font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink)}
+main{max-width:60rem;margin:0 auto;padding:2rem 1rem 4rem}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);line-height:1.2;letter-spacing:-.02em;margin:0 0 .5rem}
+h2{font-size:1.35rem;line-height:1.3;letter-spacing:-.01em;margin:0 0 .4rem}
+p{margin:.3rem 0 .8rem}.mute{color:var(--mute);font-size:.92rem}
+section{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:1.2rem;margin:1.4rem 0}
+.row{display:flex;flex-wrap:wrap;gap:.9rem 1.4rem;align-items:end;margin:.8rem 0}
+label{display:block;font-weight:600;font-size:.92rem}
+select,input[type=number]{font:inherit;min-height:2.75rem;padding:.3rem .6rem;border:2px solid var(--ink);border-radius:8px;background:#fff;max-width:100%}
+input[type=range]{width:min(20rem,100%);height:2.75rem;accent-color:var(--bar)}
+:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.big{font-size:1.6rem;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin:.4rem 0}
+.tag{display:inline-block;font-weight:700;border-radius:6px;padding:.05rem .5rem;margin-right:.4rem}
+.tag.bad{background:var(--badbg);color:var(--bad)}.tag.ok{background:#dff3e6;color:var(--ok)}
+.bars{display:grid;grid-template-columns:minmax(7rem,auto) 1fr;gap:.45rem .8rem;align-items:center;margin:1rem 0 .3rem;font-size:.92rem}
+.track{display:flex;align-items:center;gap:.5rem}
+.bar{height:16px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px;flex:none}
+.txt{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;overflow-wrap:anywhere}
+mark{background:var(--badbg);color:var(--bad);text-decoration:underline;text-decoration-thickness:2px;border-radius:3px;padding:0 .1em}
+del{color:var(--bad);font-size:.82em;text-decoration:none;border-bottom:2px dotted var(--bad);margin:0 .1em}
+audio{width:100%;margin:.4rem 0}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:.45rem .6rem;text-align:left;white-space:nowrap}th{border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+ul.check{list-style:none;padding:0;margin:.6rem 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:.3rem 1rem}
+.no{color:var(--bad);font-weight:600}.yes{color:var(--ok);font-weight:600}
+pre{white-space:pre-wrap;font:inherit;font-size:.92rem;margin:0}
+details{margin:.8rem 0}summary{cursor:pointer;font-weight:600;padding:.6rem 0}
+a{color:#1558a6}
+.row>div{min-width:0;max-width:100%}select{width:100%}.track{flex-wrap:wrap;min-width:0}
+@media(max-width:34rem){.bars{grid-template-columns:1fr;gap:.1rem}.bars>.track{margin-bottom:.6rem}}
+</style>
+</head>
+<body><main>
+<h1>anarlog 中文會議實測</h1>
+<p>anarlog 2.0.22 Windows 版，2026-12-26 在 i9-13900KF＋RTX 4070 上量的。會議內容是虛構的，聲音全部用 TTS 合成。</p>
+
+<section>
+<h2>一、你的會議要等多久？</h2>
+<p class="mute">anarlog 內建轉錄在 Windows 上只用 CPU。每段語音超過 30 秒沒有結果就會失敗。</p>
+<div class="row">
+<div><label for="min">會議長度：<span id="minv"></span> 分鐘</label><input id="min" type="range" min="5" max="120" step="5" value="60"></div>
+<div><label for="lang">轉錄語言</label><select id="lang"><option value="zh">只設中文</option><option value="en">中文＋英文</option></select></div>
+</div>
+<div id="calc" aria-live="polite"></div>
+<div class="bars" id="cbars"></div>
+<p class="mute">算法：每段實測秒數 × 段數，再用整場會議的實測時間校正。測試會議 93.2 秒切成 49 段。這是推估，你的 CPU 不同，結果也會不同。</p>
+</section>
+
+<section>
+<h2>二、逐字稿錯在哪？</h2>
+<p class="mute">選一場會議、一種轉法。<mark>紅底</mark>是聽錯或多出來的字，<del>（虛線）</del>是正確答案。</p>
+<div class="row">
+<div><label for="mt">會議</label><select id="mt"><option value="mix">句子裡夾英文</option><option value="swap">Emma 整句講英文</option><option value="zh">全中文</option><option value="en">全英文</option></select></div>
+<div><label for="eng">轉法</label><select id="eng"></select></div>
+</div>
+<audio id="au" controls preload="none"></audio>
+<p id="tstat"></p>
+<div class="txt" id="tx"></div>
+<details><summary>看正確講稿</summary><div class="txt" id="refx"></div></details>
+<div class="wrap"><table id="ttab"></table></div>
+</section>
+
+<section>
+<h2>三、摘要漏了什麼？</h2>
+<p class="mute">重播 anarlog 實際送給 Ollama 的請求，檢查 9 條會議結論。每個條件跑 3 次。</p>
+<div class="row"><div><label for="sc">條件</label><select id="sc"></select></div><div><label for="sr">第幾次</label><select id="sr"><option>1</option><option>2</option><option>3</option></select></div></div>
+<p id="sstat"></p><ul class="check" id="sl"></ul>
+<details><summary>看這次的摘要全文</summary><div class="txt"><pre id="st"></pre></div></details>
+<div class="wrap"><table id="stab"></table></div>
+</section>
+
+<section>
+<h2>四、你的會議會被 Ollama 截掉嗎？</h2>
+<p class="mute">anarlog 不會告訴 Ollama 要多大的上下文，Ollama 就用自己的預設值。超過的部分直接丟掉，沒有錯誤訊息。</p>
+<div class="row"><div><label for="cm">會議分鐘數</label><input id="cm" type="number" min="1" max="240" value="30"></div>
+<div><label for="cx">Ollama 上下文</label><select id="cx"><option value="4096">4096（12GB 顯卡的預設）</option><option value="8192">8192</option><option value="16384">16384</option><option value="32768">32768</option></select></div></div>
+<div id="cres" aria-live="polite"></div>
+<p class="mute">換算依據：測試會議每分鐘約 445 字，gemma3 的分詞約每字 0.72 token，提示詞約 890 token，另留 1,000 token 給摘要。</p>
+</section>
+<p>下載：<a href="results.json">全部原始結果</a>、<a href="README.md">重現步驟</a>、<a href="gpu_stt_server.py">顯卡轉錄服務程式</a></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length, dur=s=>s<90?Math.round(s)+' 秒':s<5400?Math.round(s/60)+' 分鐘':(s/3600).toFixed(1)+' 小時';
+const NAME={tiny:'tiny','base':'base',small:'small','large-v3-turbo':'large-v3-turbo'};
+const COND={gpu:'93 秒會議，顯卡逐字稿',tiny:'93 秒會議，內建 tiny 逐字稿',long_front:'約 25 分鐘，結論在開頭',long_end:'約 25 分鐘，結論在結尾'};
+const mname=m=>m==='anarlog-gemma3-16k'?'gemma3:4b（上下文 16384）':m;
+fetch('results.json').then(r=>r.json()).then(D=>{
+  function calc(){const m=+$('min').value,l=$('lang').value;$('minv').textContent=m;const seg=m*60/93.2*49;
+    const rows=Object.keys(NAME).map(k=>{const v=D.speed.filter(s=>s.model===k&&(l==='en')===s.query.includes('=en')).map(s=>s.seconds);const w=D.transcripts.find(t=>t.engine==='builtin_'+k&&t.meeting==='mix'),z=D.speed.filter(s=>s.model===k&&!s.query.includes('=en')).map(s=>s.seconds);return{k,s:v.length?avg(v):null,f:w?w.seconds[0]/(49*avg(z)):1}});
+    const max=Math.max(...rows.filter(r=>r.s&&r.s<=30).map(r=>r.s*r.f*seg),1);
+    const ok=rows.filter(r=>r.s&&r.s<=30);
+    $('calc').innerHTML='<p class="big">'+(ok.length?ok.map(r=>r.k+' 約 '+dur(r.s*r.f*seg)).join('，'):'沒有模型能跑完')+'</p><p>同一場會議用 RTX 4070 跑 large-v3-turbo，約 '+dur(m*60*10.44/93.2)+'。</p>';
+    $('cbars').innerHTML=rows.map(r=>'<div>'+r.k+'</div><div class="track">'+(r.s===null?'<span class="mute">沒有量（只設中文就已經逾時）</span>':r.s>30?'<span><span class="tag bad">會失敗</span>每段 '+r.s.toFixed(1)+' 秒</span>':'<span class="bar" style="width:'+(r.s*r.f*seg/max*45)+'%"></span><span>'+dur(r.s*r.f*seg)+'（每段 '+r.s.toFixed(1)+' 秒）</span>')+'</div>').join('')}
+  $('min').oninput=$('lang').onchange=calc;calc();
+  function engs(){const m=$('mt').value,o=$('eng').value,q=D.transcripts.filter(t=>t.meeting===m);$('eng').innerHTML=q.map(t=>'<option value="'+t.engine+'">'+t.label+'</option>').join('');if(q.some(t=>t.engine===o))$('eng').value=o;$('au').src=m+'.mp3';
+    $('refx').innerHTML=D.turns[m].map(t=>'<b>'+t.speaker+'</b>：'+esc(t.text)).join('<br>');
+    $('ttab').innerHTML='<tr><th>轉法</th><th class="n">錯誤率</th><th class="n">英文詞保留</th><th class="n">耗時</th></tr>'+q.map(t=>'<tr><td>'+t.label+'</td><td class="n">'+t.mer+'%</td><td class="n">'+t.en.join('/')+'</td><td class="n">'+dur(avg(t.seconds))+'</td></tr>').join('');show()}
+  function show(){const t=D.transcripts.find(t=>t.meeting===$('mt').value&&t.engine===$('eng').value);
+    $('tstat').innerHTML='錯誤率 <b>'+t.mer+'%</b>，英文詞保留 <b>'+t.en.join('/')+'</b>，耗時 '+dur(avg(t.seconds))+'，跑 '+t.runs+' 次。';
+    $('tx').innerHTML=t.diff.map(d=>d[1]==='x'?'<mark>'+esc(d[0])+'</mark>'+(d[2]?'<del>（'+esc(d[2])+'）</del>':''):d[1]==='d'?'<del>（漏：'+esc(d[2])+'）</del>'+esc(d[0]):esc(d[0])).join('')}
+  $('mt').onchange=engs;$('eng').onchange=show;engs();
+  const cs=[...new Set(D.summaries.map(s=>s.tag+'|'+s.model))];
+  $('sc').innerHTML=cs.map(c=>{const[t,m]=c.split('|');return'<option value="'+c+'">'+COND[t]+'・'+mname(m)+'</option>'}).join('');
+  function sum(){const[t,m]=$('sc').value.split('|'),s=D.summaries.find(x=>x.tag===t&&x.model===m&&x.run==$('sr').value);
+    $('sstat').innerHTML='寫對 <b>'+s.facts+'/9</b>，'+s.seconds+' 秒，模型實際讀到 '+s.prompt_tokens.toLocaleString()+' token。';
+    $('sl').innerHTML=D.facts.map(f=>s.hit.includes(f)?'<li><span class="yes">✓ 有寫</span> '+f+'</li>':'<li><span class="no">✗ 漏掉或寫錯</span> '+f+'</li>').join('');$('st').textContent=s.text}
+  $('sc').onchange=$('sr').onchange=sum;sum();
+  $('stab').innerHTML='<tr><th>條件</th><th>模型</th><th class="n">三次寫對</th><th class="n">平均秒數</th><th class="n">讀到 token</th></tr>'+cs.map(c=>{const[t,m]=c.split('|'),r=D.summaries.filter(x=>x.tag===t&&x.model===m);return'<tr><td>'+COND[t]+'</td><td>'+mname(m)+'</td><td class="n">'+r.map(x=>x.facts).join('、')+'</td><td class="n">'+avg(r.map(x=>x.seconds)).toFixed(1)+'</td><td class="n">'+r[0].prompt_tokens.toLocaleString()+'</td></tr>'}).join('');
+  function ctx(){const m=Math.max(1,+$('cm').value||1),x=+$('cx').value,need=Math.round(890+m*445*.72),cap=Math.max(1,Math.floor((x-1000-890)/(445*.72)));
+    $('cres').innerHTML='<p class="big">'+(need+1000>x?'<span class="tag bad">會截斷</span>':'<span class="tag ok">放得下</span>')+'逐字稿加提示詞約 '+need.toLocaleString()+' token</p><p>這個設定大約放得下 '+cap+' 分鐘的會議。</p>'}
+  $('cm').oninput=$('cx').onchange=ctx;ctx();
+});
+</script>
+</body></html>
