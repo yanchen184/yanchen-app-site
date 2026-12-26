@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>openpilot 1.0 模擬器 30 次行車回放</title>
+<meta name="description" content="同一條路線、六種相機畫面、各跑五次。拖時間軸看 openpilot 開到哪裡，何時離開車道，有沒有發出警告。">
+<link rel="canonical" href="https://yanchen.app/images/blog/openpilot-1-0-simulator-test-wsl2/lab/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="/blog/openpilot-1-0-simulator-test-wsl2/">← 回到文章</a>
+    <h1>openpilot 1.0 模擬器行車回放</h1>
+    <p class="lede">同一條路線、六種相機畫面、各跑五次。選一種畫面，按播放或拖時間軸。</p>
+  </header>
+
+  <div class="picker" role="group" aria-label="相機畫面" id="picker"></div>
+
+  <section class="stage">
+    <figure class="cam">
+      <img id="cam" width="964" height="604" alt="">
+      <figcaption id="camcap"></figcaption>
+    </figure>
+    <figure class="map">
+      <svg id="map" viewBox="-20 -430 300 450" role="img" aria-labelledby="mapcap"></svg>
+      <figcaption id="mapcap">從上往下看的路線，從左下角出發。車子已放大，方便辨認。</figcaption>
+    </figure>
+  </section>
+
+  <div class="transport">
+    <button id="play" type="button">播放</button>
+    <input id="time" type="range" min="0" max="60" step="0.05" value="0" aria-label="接管後秒數">
+    <output id="clock" for="time">0.0 秒</output>
+  </div>
+
+  <section>
+    <h2 id="verdict"></h2>
+    <p id="detail"></p>
+    <figure>
+      <svg id="dev" viewBox="0 0 900 340" role="img" aria-label="偏離車道中心的距離隨時間變化"></svg>
+      <figcaption>五條線是五次重複。0 是原車道中心，往上是路外側，往下是對向車道。黃底是原車道的範圍。</figcaption>
+    </figure>
+    <div class="scroll"><table id="table"></table></div>
+  </section>
+
+  <section>
+    <h2>怎麼讀這些數據</h2>
+    <ul>
+      <li>這是模擬器結果，不是道路測試，不能拿來推論 openpilot 在真車上的安全性。</li>
+      <li>畫面變化是直接處理相機影像，不是真實天氣。夜間畫面沒有車燈，比有路燈和車燈的夜間道路更暗。</li>
+      <li>起步時給車子每小時 36 公里的初速，之後油門、煞車、方向都由 openpilot 控制。</li>
+      <li>模擬器回報的駕駛狀態固定是「專心」，所以駕駛監控的警告不在測試範圍。</li>
+    </ul>
+    <p>下載：<a href="summary.json" download>30 次結果摘要</a>、<a href="runs.json" download>軌跡</a>、<a href="raw.zip" download>原始記錄與實驗腳本</a></p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

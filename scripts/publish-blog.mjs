@@ -8620,6 +8620,37 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'openpilot-1-0-simulator-test-wsl2',
+    title: 'openpilot 1.0 看不清楚時會警告你嗎？模擬器開 30 次，夜間 5 次全開出路面',
+    metaDescription:
+      'openpilot 是什麼、台灣可以裝嗎？我們用官方模擬器讓 1.0 版在白天、濃霧、逆光、大雨、夜間各開五次。霧和逆光守得住車道，沒開車燈的夜間全部開出路面。附回放、安裝步驟與原始數據。',
+    excerpt:
+      'openpilot 是 comma.ai 的開源駕駛輔助系統，2026 年 12 月出了 1.0 版，屬於要全程看路的 Level 2。我們用官方模擬器開 30 次：濃霧和逆光守得住車道，大雨會自己停下，沒開車燈的夜間 5 次全開出路面，其中 2 次沒有任何警告。',
+    category: 'AI 工具',
+    tags: ['openpilot', 'comma.ai', '自動駕駛', '輔助駕駛', 'Level 2', '模擬器', 'WSL2', 'RTX 4070', '開源工具'],
+    publishDate: '2027-01-30',
+    updateDate: '2026-12-26',
+    faqItems: [
+      {
+        q: 'openpilot 是自動駕駛嗎？',
+        a: '不是。官方把它歸在 Level 2 駕駛輔助，會幫忙控制方向盤、油門和煞車，但駕駛要全程看路、隨時能接手，責任也在駕駛身上。',
+      },
+      {
+        q: 'openpilot 在台灣可以裝嗎？',
+        a: '到 2026 年 12 月為止，我們沒有找到主管機關對自行加裝 openpilot 的正式說法，不能說合法，也不能說一定違法。裝之前先問監理站要不要檢驗、保險公司理不理賠、原廠保固會不會失效。',
+      },
+      {
+        q: '沒有車可以試 openpilot 嗎？',
+        a: '可以，用它附的模擬器。我們在 Windows 11 的 WSL2 跑起來，但需要 NVIDIA 這類獨立顯示卡，只用 CPU 時會在 5 秒內要求駕駛接管。模擬器套件從 0.11.2 版起要自己另外裝。',
+      },
+      {
+        q: 'openpilot 看不清楚時會警告嗎？',
+        a: '不一定。我們的模擬測試裡，沒開車燈的夜間五次都開出路面，三次有跳出轉彎超過極限的接手警告，兩次完全沒有。全黑畫面五次都沒有警告。這是模擬器結果，不等於真車表現。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'argus-windows-task-manager-slow-pc-test',
     title: '電腦突然變卡是誰害的？Argus、工作管理員、Process Explorer 實測 18 次抓兇手',
     metaDescription:

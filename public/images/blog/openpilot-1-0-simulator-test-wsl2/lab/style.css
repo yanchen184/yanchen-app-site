@@ -1,0 +1,28 @@
+:root{--ink:#17150f;--sub:#57534a;--paper:#fbf8ef;--card:#fff;--yellow:#f5c518;--lane:#fff3c4;--road:#dcd8cd;--grid:#d9d4c6;--blue:#1f5fbf;--red:#c22f2f;font:100%/1.65 system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:66rem;margin:0 auto;padding:1.5rem 1rem 4rem}
+h1{font-size:clamp(1.7rem,4.5vw,2.6rem);line-height:1.15;letter-spacing:-.02em;margin:.6rem 0 .4rem}
+h2{font-size:1.35rem;line-height:1.3;letter-spacing:-.01em;margin:2.2rem 0 .4rem}
+.lede{margin:0 0 1.2rem;color:var(--sub);font-size:1.05rem}
+a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:3px}
+.picker{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+button{font:inherit;font-weight:700;min-height:2.75rem;padding:.4rem 1.05rem;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:.4rem;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button[aria-pressed=true],#play{background:var(--yellow)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stage{display:grid;grid-template-columns:3fr 2fr;gap:1rem;align-items:start}
+figure{margin:0}
+figcaption{color:var(--sub);font-size:.9rem;line-height:1.5;margin-top:.4rem}
+.cam img,.map svg,#dev{display:block;width:100%;height:auto;background:var(--card);border:2px solid var(--ink);border-radius:.4rem}
+.map svg{max-height:27rem}
+.transport{display:grid;grid-template-columns:auto 1fr 5.5rem;gap:1rem;align-items:center;margin:1rem 0;padding:.7rem 0}
+#time{width:100%;accent-color:var(--ink);height:2.75rem;margin:0}
+#clock{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.scroll{overflow-x:auto;margin-top:1rem}
+table{border-collapse:collapse;width:100%;min-width:38rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.5rem .7rem .5rem 0;border-bottom:1px solid var(--grid)}
+th{border-bottom:2px solid var(--ink);font-size:.9rem}
+.bad{color:var(--red);font-weight:700}
+svg text{font:14px system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;fill:var(--sub)}
+@media(max-width:46rem){.stage{grid-template-columns:1fr}.map svg{max-height:22rem}#dev text{font-size:22px}}
