@@ -1,0 +1,136 @@
+---
+/** /3d-tour/ — 平面圖轉 3D 看房的作品集與詢價入口。 */
+import RootLayout from '../../layouts/RootLayout.astro';
+import NavbarNeub from '../../components/NavbarNeub.astro';
+import FooterNeub from '../../components/FooterNeub.astro';
+import { mailtoInquiry } from '../../data/services';
+import { tourCases } from '../../data/tours';
+import { planToSvg } from '../../lib/tour/plan-svg';
+import { withBase } from '../../lib/url';
+
+const inquiry = mailtoInquiry(
+  '平面圖轉 3D 看房詢價',
+  '嗨 YC，\n\n我想把平面圖做成可以走進去看的 3D。\n\n• 平面圖：（請附檔，照片或 PDF 都可以）\n• 坪數與房數：\n• 想要的風格：現代／日式／工業\n• 希望哪天收到：\n• 用途：自住討論裝潢／賣屋／租屋／其他\n\n謝謝！',
+);
+
+const cases = tourCases.map((tour) => ({ ...tour, planSvg: `data:image/svg+xml;base64,${Buffer.from(planToSvg(tour.plan)).toString('base64')}` }));
+
+const included = [
+  ['走進每個房間', '點地板就走過去，也能用鍵盤或手機搖桿。會被牆和家具擋住，所以走道夠不夠寬試得出來。'],
+  ['從上面看全屋', '拖曳旋轉、縮放，一眼看完整間的格局。'],
+  ['自己搬家具', '拖動、旋轉、刪除、新增。擺好後複製連結，家人打開看到的就是你的擺法。'],
+  ['換三種風格', '現代、日式、工業。牆、地板和家具一起換色。'],
+  ['手機轉著看', '開啟陀螺儀後，手機往哪轉，畫面就往哪看。'],
+];
+
+const excluded = [
+  '照片等級的渲染圖。家具是示意模型，不是你買的那張沙發。',
+  '施工圖、水電圖，也不能拿來判斷哪面牆可以拆。',
+  '現場丈量。尺寸以平面圖上的標註為準，圖上沒標的會先跟你確認。',
+];
+
+const steps = [
+  ['傳平面圖', '照片、PDF 或手繪圖都可以，圖上至少要有一個看得清楚的尺寸。'],
+  ['確認格局', '我把讀出來的牆、門、窗疊回原圖給你核對，對了才往下做。'],
+  ['收到連結', '手機和電腦都能開，不用裝 App。要改哪裡直接說。'],
+];
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://yanchen.app/' },
+    { '@type': 'ListItem', position: 2, name: '平面圖轉 3D 看房', item: 'https://yanchen.app/3d-tour/' },
+  ],
+};
+---
+
+<RootLayout
+  title="平面圖轉 3D 看房｜手機打開就能走進去｜陳彥彤 YC"
+  description="傳一張平面圖，收到一個可以走進去看的 3D 連結。能俯瞰、換風格、搬家具，手機可用陀螺儀。附小套房、兩房、三房三個可以直接操作的案例。"
+  canonical="/3d-tour/"
+  ogImage="/images/3d-tour/three-bedroom-doll.jpg"
+  jsonLd={breadcrumb}
+>
+  <NavbarNeub />
+  <main class="font-sans text-[#0a0a0a]">
+    <section class="px-6 md:px-10 pt-14 pb-12 md:pt-20 border-b-[3px] border-black bg-[var(--color-neub-bg)]">
+      <div class="max-w-7xl mx-auto grid gap-10 lg:grid-cols-[5fr_7fr] items-center">
+        <div>
+          <h1 class="text-4xl md:text-5xl font-black leading-[1.15] tracking-tight">平面圖看不懂，<br />就走進去看</h1>
+          <p class="mt-6 text-base md:text-lg leading-relaxed text-black/75 max-w-xl">
+            傳一張平面圖給我，你會收到一個連結。手機打開就能在屋子裡走，看走道多寬、床放哪裡、沙發會不會太大。
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={withBase('/3d-tour/two-bedroom')} class="px-6 py-3 font-black border-2 border-black bg-[var(--color-neub-yellow)] shadow-hard hover:-translate-y-0.5 transition-transform">走進兩房案例</a>
+            <a href={inquiry} class="px-6 py-3 font-black border-2 border-black bg-white shadow-hard hover:-translate-y-0.5 transition-transform">寄平面圖詢價</a>
+          </div>
+        </div>
+        <a href={withBase('/3d-tour/three-bedroom')} class="block border-2 border-black shadow-hard-lg bg-white">
+          <img src={withBase('/images/3d-tour/three-bedroom-doll.jpg')} width="1280" height="800" alt="三房兩廳的 3D 俯瞰畫面，可以看到客廳、餐廳、廚房和三個房間" class="block w-full h-auto" />
+        </a>
+      </div>
+    </section>
+
+    <section class="px-6 md:px-10 py-16 md:py-20 border-b-[3px] border-black bg-white">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-black tracking-tight">三個案例，都可以直接操作</h2>
+        <p class="mt-3 text-black/70 leading-relaxed max-w-2xl">平面圖是我自己畫的示範格局，不是真實建案。每個案例附上平面圖，和用同一張圖做出來的 3D。</p>
+        <div class="mt-12 space-y-16">
+          {cases.map((c) => (
+            <article>
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                  <h3 class="text-2xl font-black tracking-tight">{c.spec}</h3>
+                  <p class="mt-1 text-black/70 leading-relaxed">{c.summary}</p>
+                </div>
+                <a href={withBase(`/3d-tour/${c.slug}`)} class="px-5 py-2.5 font-black border-2 border-black bg-[var(--color-neub-yellow)] shadow-hard hover:-translate-y-0.5 transition-transform">走進去看</a>
+              </div>
+              <a href={withBase(`/3d-tour/${c.slug}`)} class="mt-5 grid border-2 border-black md:grid-cols-[1fr_2fr] bg-white" aria-label={`打開 ${c.spec} 的 3D 導覽`}>
+                <img src={c.planSvg} alt={`${c.spec}的平面圖`} class="block w-full h-64 md:h-full object-contain p-3 border-b-2 md:border-b-0 md:border-r-2 border-black" />
+                <img src={withBase(`/images/3d-tour/${c.slug}-walk.jpg`)} width="1280" height="800" loading="lazy" alt={`${c.spec}走進室內的 3D 畫面`} class="block w-full h-full object-cover" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 md:px-10 py-16 md:py-20 border-b-[3px] border-black bg-[var(--color-neub-bg)]">
+      <div class="max-w-7xl mx-auto grid gap-12 lg:grid-cols-[3fr_2fr]">
+        <div>
+          <h2 class="text-3xl font-black tracking-tight">你會拿到什麼</h2>
+          <dl class="mt-6 border-t-2 border-black">
+            {included.map(([name, text]) => (
+              <div class="py-4 border-b border-black/20 grid gap-1 sm:grid-cols-[9rem_1fr]">
+                <dt class="font-black">{name}</dt>
+                <dd class="text-black/75 leading-relaxed">{text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div>
+          <h2 class="text-3xl font-black tracking-tight">這項服務不包含</h2>
+          <ul class="mt-6 space-y-4 list-disc pl-5 text-black/75 leading-relaxed">{excluded.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="px-6 md:px-10 py-16 md:py-20 bg-white">
+      <div class="max-w-7xl mx-auto">
+        <h2 class="text-3xl font-black tracking-tight">怎麼進行</h2>
+        <ol class="mt-8 grid gap-8 md:grid-cols-3">
+          {steps.map(([name, text], i) => (
+            <li class="border-t-[3px] border-black pt-4">
+              <h3 class="text-xl font-black">{i + 1}. {name}</h3>
+              <p class="mt-2 text-black/75 leading-relaxed">{text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="mt-10 text-black/75">想知道怎麼做的：<a class="font-bold underline underline-offset-4" href={withBase('/blog/floor-plan-to-3d-walkthrough-threejs')}>實作過程</a>、<a class="font-bold underline underline-offset-4" href={withBase('/blog/claude-vs-chatgpt-floor-plan-to-3d')}>讀圖準確度盲測</a>。</p>
+        <a href={inquiry} class="mt-8 inline-block px-6 py-3 font-black border-2 border-black bg-[var(--color-neub-yellow)] shadow-hard hover:-translate-y-0.5 transition-transform">寄平面圖詢價</a>
+      </div>
+    </section>
+  </main>
+  <FooterNeub />
+</RootLayout>

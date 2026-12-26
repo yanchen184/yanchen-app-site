@@ -1,0 +1,41 @@
+---
+/** /3d-tour/<slug>/ — 單一案例的全螢幕 3D 導覽。 */
+import { tourCases, type TourCase } from '../../data/tours';
+import { planToSvg } from '../../lib/tour/plan-svg';
+import { withBase } from '../../lib/url';
+
+export function getStaticPaths() {
+  return tourCases.map((tour) => ({ params: { slug: tour.slug }, props: { tour } }));
+}
+
+const { tour } = Astro.props as { tour: TourCase };
+const title = `${tour.plan.title}｜平面圖轉 3D 看房`;
+const planImage = `data:image/svg+xml;base64,${Buffer.from(planToSvg(tour.plan)).toString('base64')}`;
+const config = JSON.stringify({ plan: tour.plan, options: { planImage, backHref: withBase('/3d-tour'), backLabel: '案例' } }).replaceAll('<', '\\u003c');
+---
+
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={`${tour.spec}。${tour.summary}`} />
+    <link rel="canonical" href={new URL(withBase(`/3d-tour/${tour.slug}`), Astro.site)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={`${tour.spec}。${tour.summary}`} />
+    <meta property="og:image" content={new URL(withBase(`/images/3d-tour/${tour.slug}-doll.jpg`), Astro.site)} />
+    <link rel="icon" type="image/png" href={withBase("/favicon-32x32.png")} />
+    <style is:global>html, body { margin: 0; height: 100%; overflow: hidden; }</style>
+  </head>
+  <body>
+    <main id="tour"></main>
+    <script type="application/json" id="tour-config" is:inline set:html={config} />
+    <script>
+      import { mountTour } from '../../lib/tour/viewer';
+
+      const { plan, options } = JSON.parse(document.getElementById('tour-config')!.textContent!);
+      window.__tour = mountTour(document.getElementById('tour')!, plan, options);
+    </script>
+  </body>
+</html>
