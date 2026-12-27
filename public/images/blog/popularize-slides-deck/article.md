@@ -1,13 +1,11 @@
-# 我把 AI 課程簡報全做成 HTML 丟上 GitHub Pages：popularize-slides 開源拆解
+> **懶人包**
+> - 我把 4 堂「AI Claude Code 概論初級班」的簡報全部寫成 HTML，放在 GitHub Pages：[線上版](https://yanchen184.github.io/ai-intro-course-slides/)。
+> - 每堂課就是一個 `lessonN/index.html`，沒有 build、沒有 `npm install`，clone 下來用瀏覽器打開就能看。
+> - 這樣做是因為簡報軟體放 code block 時，縮排和字體常跑掉；HTML 的 `<pre><code>` 會照原樣顯示。
+> - 代價是每堂課的 CSS 大約六成重複，換到的是改一堂不會弄壞另一堂。
+> - 原始碼在 [ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)，這個 repo 寫文章時叫 popularize-slides，後來改名。
 
-![repo social preview](/images/blog/popularize-slides-deck/repo-social.png)
-
-## TL;DR
-
-- 我把 4 堂「AI Claude Code 概論初級班」的教學簡報全部寫成 HTML，**沒用 Keynote、沒用 Google Slides、沒用 PowerPoint**，丟在 GitHub Pages 上跑：[yanchen184.github.io/popularize-slides](https://yanchen184.github.io/popularize-slides/)。
-- repo 開源在 [github.com/yanchen184/ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)，每堂課就是一個 `lessonN/index.html` 單檔，**沒有 build step、沒有 npm install**，clone 下來瀏覽器開就能用。
-- 為什麼這樣做：簡報軟體在現場 demo terminal 跟 code block 時排版會醜、字體會跑掉、跨機器不一致。HTML 用 `<pre><code>` 直接 100% 還原；用 GitHub Pages 還能順便當教 Git 的活範例（學生看完課可以 fork 整套去改）。
-- 第四堂 lesson4 的主題就是 Git × GitHub × Superpowers × GitHub Pages 一條龍，跟整個 repo 自己的存在方式互文 —— 教什麼就用什麼。
+![repo 社群預覽圖](/images/blog/popularize-slides-deck/repo-social.png)
 
 ## 目錄
 
@@ -33,8 +31,9 @@
 
 | 方案 | 優點 | 為什麼我沒選 |
 |---|---|---|
-| **Reveal.js / Slidev** | 簡報專用、有現成主題、Markdown 寫得快 | 要 build step、學生 clone 下來不能直接打開、`npm install` 動輒一分鐘 |
-| **Marp** | Markdown to HTML，CLI 簡單 | 不能寫自訂 JS（我要鍵盤導航、fullscreen、進度條） |
+| **Slidev** | 簡報專用、有現成主題、Markdown 寫得快 | 要先 `npm install` 再啟動，學生 clone 下來不能直接打開 |
+| **Reveal.js** | 老牌、下載就能用瀏覽器打開 | 預設主題字大、間距大，一頁塞不下三段 code，還是要大改樣式 |
+| **Marp** | Markdown 轉 HTML，內建鍵盤導航與全螢幕 | 版面跟著模板走，我要的逐項進場動畫得另外改 |
 | **手寫 HTML + CSS** | 100% 控制、沒有抽象漏洞、瀏覽器直接開 | 要自己寫 keyboard handler、自己處理動畫 |
 
 最後選了**手寫 HTML**。理由很實際：
@@ -54,13 +53,13 @@
 | 項目 | 數字 |
 |---|---|
 | Repo 創建日 | 2026-04-28 |
-| 最新 commit | 2026-05-19 |
+| 最新 commit | 2026-05-19（2026-12-27 查仍是這天） |
 | Commits 總數 | 12 |
 | 課程堂數 | 4 |
 | 每堂課檔案數 | 1（`lessonN/index.html`） |
 | 第四堂行數 | 775 行 HTML（含 inline CSS + JS） |
 | Repo size | 51 KB |
-| Star 數 | 0 ⭐（誠實揭露） |
+| Star 數 | 0 |
 | 部署方式 | GitHub Pages (`main` branch, `/` root) |
 
 ![首頁截圖](/images/blog/popularize-slides-deck/index-shot.png)
@@ -79,7 +78,7 @@
 
 ### Lesson 1 — Claude Code 是什麼 / Spec 思維 / 資安底線 / MCP
 
-> URL：[yanchen184.github.io/popularize-slides/lesson1](https://yanchen184.github.io/popularize-slides/lesson1/)
+> URL：[yanchen184.github.io/ai-intro-course-slides/lesson1](https://yanchen184.github.io/ai-intro-course-slides/lesson1/)
 
 ![Lesson 1 首頁](/images/blog/popularize-slides-deck/lesson1-shot.png)
 
@@ -89,7 +88,7 @@
 
 ### Lesson 2 — 馴服 Claude Code
 
-> URL：[yanchen184.github.io/popularize-slides/lesson2](https://yanchen184.github.io/popularize-slides/lesson2/)
+> URL：[yanchen184.github.io/ai-intro-course-slides/lesson2](https://yanchen184.github.io/ai-intro-course-slides/lesson2/)
 
 ![Lesson 2 首頁](/images/blog/popularize-slides-deck/lesson2-shot.png)
 
@@ -99,7 +98,7 @@
 
 ### Lesson 3 — 經濟學
 
-> URL：[yanchen184.github.io/popularize-slides/lesson3](https://yanchen184.github.io/popularize-slides/lesson3/)
+> URL：[yanchen184.github.io/ai-intro-course-slides/lesson3](https://yanchen184.github.io/ai-intro-course-slides/lesson3/)
 
 ![Lesson 3 首頁](/images/blog/popularize-slides-deck/lesson3-shot.png)
 
@@ -109,7 +108,7 @@
 
 ### Lesson 4 — Safety Net：Git × GitHub × Superpowers × GitHub Pages
 
-> URL：[yanchen184.github.io/popularize-slides/lesson4](https://yanchen184.github.io/popularize-slides/lesson4/)
+> URL：[yanchen184.github.io/ai-intro-course-slides/lesson4](https://yanchen184.github.io/ai-intro-course-slides/lesson4/)
 
 ![Lesson 4 首頁](/images/blog/popularize-slides-deck/lesson4-shot.png)
 
@@ -137,25 +136,22 @@
 [Slidev](https://sli.dev/) 是 [Anthony Fu](https://github.com/antfu) 寫的 Markdown-based 簡報引擎，很漂亮、Vue 生態、Vite build。我試過，問題在：
 
 1. **build step** —— 學生 clone 下來，要先 `pnpm install` + `pnpm dev` 才能看，這對「第四堂才學 Git」的學生來說太遠
-2. **依賴版本飄移** —— 我半年後想改某一堂課，`pnpm install` 拉了不一樣的 Vue 版本，編譯炸了
-3. **GitHub Pages base path 問題** —— Slidev build 出來的路徑寫死，部署到 `/popularize-slides/` 底下會掉 asset，要改 `vite.config.ts`
-
-第 3 點我有寫過一篇相關的踩坑：[Astro base path 自動加前綴的設計坑](https://yanchen.app/blog/astro-base-path-markdown-link/)，Slidev 是同一類設計選擇。
+2. **多一層依賴要維護** —— 半年後想改某一堂課，得先確認當時的套件版本還裝得起來，lockfile 也要一起保管
+3. **GitHub Pages 要設 base path** —— 部署在 `/<repo 名>/` 底下時，build 要加 `--base /<repo 名>/`，漏了就抓不到圖片和 CSS（[Slidev 部署文件](https://sli.dev/guide/hosting)）
 
 ### Reveal.js 的問題
 
-[Reveal.js](https://revealjs.com/) 是元老級簡報引擎，我大學就用過。但：
+[Reveal.js](https://revealjs.com/) 是元老級簡報引擎，[基本用法](https://revealjs.com/installation/)下載就能打開，不用 build。但：
 
 1. **預設主題不適合 code-heavy 教學** —— 字大、間距大，一頁塞不下三段 code
-2. **客製化要動 SCSS** —— 跨機器 build 不一致
-3. **GitHub Pages 部署要 plugin** —— `reveal.js-menu` `reveal.js-search` 都是社群 plugin、來源不一致
+2. **要大改樣式就得蓋掉它的主題** —— 我要的深色、金色、襯線標題跟預設主題差很遠，改到最後等於自己寫一份 CSS
 
 ### 手寫 HTML 我得到了什麼
 
 ```bash
 # 從 clone 到看到簡報，學生要做的事
 git clone https://github.com/yanchen184/ai-intro-course-slides
-cd popularize-slides
+cd ai-intro-course-slides
 open lesson1/index.html  # macOS
 # 或 explorer.exe lesson1/index.html  # Windows
 # 完。
@@ -163,7 +159,7 @@ open lesson1/index.html  # macOS
 
 **沒了**。沒有 `npm install`、沒有 build、沒有 dev server。
 
-跨 OS、跨 Chrome 版本、跨 5 年後依然能跑（因為 HTML 5 + 標準 CSS）。**這對教學素材是關鍵指標**。
+只用標準的 HTML、CSS 和一點 JS，Mac 和 Windows 的瀏覽器都能直接打開，也不會因為某個套件停止更新就跑不起來。**這對教學素材很重要**。
 
 ---
 
@@ -228,7 +224,7 @@ document.addEventListener('keydown', (e) => {
 });
 ```
 
-3 行解決現場 demo 90% 的操控需求。F 鍵全螢幕、進度條跑滿底端。
+這幾行就夠現場 demo 用。F 鍵全螢幕、進度條跑滿底端。
 
 ---
 
@@ -248,13 +244,13 @@ mkdir -p lesson4
 git add lesson4/ index.html
 git commit -m "feat(lesson4): Safety Net 第四堂"
 git push
-# 90 秒後 https://yanchen184.github.io/popularize-slides/lesson4/ 上線
+# 90 秒後 https://yanchen184.github.io/ai-intro-course-slides/lesson4/ 上線
 ```
 
 驗證部署是不是真的成功 —— **不是看 GitHub Actions 綠燈**，是 `curl -I` 確認：
 
 ```bash
-curl -I https://yanchen184.github.io/popularize-slides/lesson4/ | head -2
+curl -I https://yanchen184.github.io/ai-intro-course-slides/lesson4/ | head -2
 # HTTP/2 200
 # server: GitHub.com
 ```
@@ -265,14 +261,14 @@ curl -I https://yanchen184.github.io/popularize-slides/lesson4/ | head -2
 
 ## 你可以怎麼拿去用
 
-這個 repo 是 MIT-style（其實 repo 沒附 LICENSE，但設計上歡迎 fork）。最直接的用法：
+這個 repo 目前沒有附 LICENSE 檔。我歡迎你 fork 來改成自己的教學內容，拿去用請標一下來源。最直接的用法：
 
 ### 1. Fork 整套，改成你自己的教學內容
 
 ```bash
 # 在 GitHub 點 Fork
-git clone https://github.com/你的帳號/popularize-slides
-cd popularize-slides
+git clone https://github.com/你的帳號/ai-intro-course-slides
+cd ai-intro-course-slides
 # 改 lesson1/index.html 變你的第一堂課
 # 改 root index.html 換成你的課程名稱
 git push
@@ -294,9 +290,7 @@ CSS variables 那一段（`--bg` `--accent` `--serif` 等）可以直接複製�
 
 ### Q1：為什麼不用 Notion / Slidev / Reveal.js / Marp 這些現成工具？
 
-簡答：**現場 demo 跟學生 fork 的場景下，build step 是負擔**。
-
-長答：Notion 簡報模式不能改鍵盤導航、字體不能客製；Slidev 跟 Reveal.js 要 build step，學生 clone 下來不能直接看；Marp 不能寫自訂 JS。手寫 HTML 是「最不偷懶但最自由」的選擇，跟我的場景吻合。
+因為我要現場 demo、學生還要能 fork 回去改。Notion 的字體不能客製；Slidev 要先安裝和啟動，學生 clone 下來不能直接看；Reveal.js 和 Marp 能直接看，但版面要照它們的主題走。手寫 HTML 比較花工，但每個細節都改得動。
 
 如果你只是要做一份漂亮的簡報、不在意 fork 友善度，**請用 Slidev**，那是最快的路。
 
@@ -314,13 +308,13 @@ YAGNI 原則：當我有第 8 堂課、共用樣式真的吵到我之前，不�
 
 文字部分（標題、痛點、口語、口號）我自己定，Claude 只是把我的 outline 變成 markup。我會在 prompt 裡明確說「不要用 AI 腔、不要寫『顛覆性』『革命性』、不要寫『超棒』『神器』」—— 跟我[寫部落格的 SoT 規範](https://yanchen.app/blog/seo-content-score/)同一套。
 
-實作部分（CSS 動畫、鍵盤事件、進度條）Claude 寫得比我親手寫快 5 倍。**這就是分工**：我管「教什麼、要什麼感覺」，AI 管「把 HTML/CSS 寫出來」。
+實作部分（CSS 動畫、鍵盤事件、進度條）Claude 寫得比我親手寫快很多。**這就是分工**：我管「教什麼、要什麼感覺」，AI 管「把 HTML/CSS 寫出來」。
 
 ### Q4：GitHub Pages 不會收費嗎？流量大會掛嗎？
 
-GitHub Pages 對 public repo **完全免費**，soft limit 是每月 100GB 流量、100GB 倉庫大小（我這個 repo 才 51KB，完全用不到）。
+GitHub Pages 對 public repo **免費**。[官方限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)是：來源 repo 建議不超過 1 GB、發布後的網站不超過 1 GB、流量每月 100 GB（軟性上限）、每小時最多 10 次 build。我這個 repo 不到 0.1 MB，完全用不到。
 
-企業內訓一場課 30 個學生、每人連線一次、靜態 HTML 30KB，**一場課總流量約 1MB**。流量永遠不會是問題。
+企業內訓一場課 30 個學生、每人連線一次、靜態 HTML 30KB，**一場課總流量約 1MB**，離上限很遠。
 
 唯一要注意：private repo 用 GitHub Pages 要 GitHub Pro / Team / Enterprise。教學素材建議 public，學生也才能 fork。
 
@@ -336,23 +330,21 @@ GitHub Pages 對 public repo **完全免費**，soft limit 是每月 100GB 流�
 
 repo 目前沒附 LICENSE 檔，預設是 All Rights Reserved。
 
-實務上 —— **歡迎 fork 改你自己的教學內容**。如果你要拿我的設計風格、CSS、結構去做付費課程，麻煩標一下來源（連結到這個 repo 或我的部落格）。不用問我、不用付錢，標個名字而已。
+**歡迎 fork 改你自己的教學內容**。如果你要拿我的設計風格、CSS、結構去做付費課程，麻煩標一下來源（連結到這個 repo 或我的部落格）。不用問我、不用付錢，標個名字而已。
 
-商用比較細節的部分歡迎私訊問。
+商用的細節請從 [合作方式](https://yanchen.app/services/) 找我。
 
 ---
 
 ## 延伸資源
 
-- **Repo**: [github.com/yanchen184/ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)
-- **Live 站台**: [yanchen184.github.io/popularize-slides](https://yanchen184.github.io/popularize-slides/)
-- **Superpowers plugin（第四堂介紹的）**: [github.com/obra/superpowers](https://github.com/obra/superpowers)
-- **Claude Code 官方**: [claude.com/claude-code](https://claude.com/claude-code)
-- **GitHub Pages 文件**: [docs.github.com/pages](https://docs.github.com/en/pages)
-- **同系列文章**: [Astro base path 設計坑（同樣是 GitHub Pages 部署問題）](https://yanchen.app/blog/astro-base-path-markdown-link/)
+- **Repo**：[github.com/yanchen184/ai-intro-course-slides](https://github.com/yanchen184/ai-intro-course-slides)
+- **Live 站台**：[yanchen184.github.io/ai-intro-course-slides](https://yanchen184.github.io/ai-intro-course-slides/)
+- **Superpowers plugin（第四堂介紹的）**：[github.com/obra/superpowers](https://github.com/obra/superpowers)
+- **Claude Code 官方**：[claude.com/claude-code](https://claude.com/claude-code)
+- **GitHub Pages 文件**：[docs.github.com/pages](https://docs.github.com/en/pages)
+- **學習路線這一課**：[The Last Boring Slide：用 Claude 重製有電影感的簡報](/blog/last-boring-slide-claude-cinematic-deck-remake/)
 
 ---
 
-**寫在最後**：這個 repo 是一個小實驗 —— 用最樸素的技術（純 HTML + CSS + 一點 JS）做一件「應該要用大工具才能做的事」（簡報系統）。它能跑、能 fork、能在 5 年後依然打開 —— 這就是 YAGNI 對工程師最好的禮物。
-
-教學內容開源這件事，比工具選擇重要得多。如果你也在教 AI / 軟體 / 任何東西，**把投影片放 GitHub 上**，這比什麼都還有用。
+如果你也在教 AI 或軟體，可以先把一堂課的投影片做成單檔 HTML 放上 GitHub，學生就能直接 fork 去改。

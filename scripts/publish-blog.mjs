@@ -528,9 +528,10 @@ const posts = [
   },
   {
     slug: 'browser-record-claude-code-skill',
-    title: '錄教學影片時,游標為什麼錄不進去?一個 Claude Code 錄影 skill 的誕生',
+    updateDate: '2026-12-27',
+    title: '錄教學影片時，游標為什麼錄不進去？一個 Claude Code 錄影 skill 的誕生',
     excerpt:
-      '想讓 AI 操作瀏覽器順便錄成教學影片,結果撞到作業系統層級的限制:單一視窗的錄影裡,滑鼠游標不可能出現。macOS `screencapture -l <windowid>` 能在視窗被完全蓋住時照錄乾淨內容(讀 window server backing store),但同樣的機制決定了它永遠沒有游標——游標是系統畫在所有視窗「之上」的獨立圖層,不屬於任何視窗。這篇記錄我怎麼查清這條物理限制、然後換掉前提:用 Playwright 錄自己起的瀏覽器,在頁面注入一顆 DOM 假游標(CSS transform 平滑移動 + 點擊漣漪),一次解掉「要游標/要畫面乾淨/要能同時做別的事」三難。最花時間的不是畫游標,是驗證它真的有出現——抽影片畫格檢查害我對著幻覺改了三輪程式碼。已開源成 MIT 授權的 Claude Code skill。',
+      '想讓 AI 操作瀏覽器順便錄成教學影片，結果撞到作業系統層級的限制：單一視窗的錄影裡，滑鼠游標不可能出現。macOS `screencapture -l <windowid>` 能在視窗被完全蓋住時照錄乾淨內容（讀 window server backing store）,但同樣的機制決定了它永遠沒有游標——游標是系統畫在所有視窗「之上」的獨立圖層，不屬於任何視窗。這篇記錄我怎麼查清這條物理限制、然後換掉前提：用 Playwright 錄自己起的瀏覽器，在頁面注入一顆 DOM 假游標（CSS transform 平滑移動 + 點擊漣漪）,一次解掉「要游標/要畫面乾淨/要能同時做別的事」三難。最花時間的不是畫游標，是驗證它真的有出現——抽影片畫格檢查害我對著幻覺改了三輪程式碼。已開源成 MIT 授權的 Claude Code skill。',
     category: 'AI 工具',
     tags: [
       'browser-record',
@@ -546,24 +547,24 @@ const posts = [
     featured: true,
     faqItems: [
       {
-        q: '為什麼單視窗錄影不能有滑鼠游標?這是 macOS 的 bug 嗎?',
-        a: '不是 bug,是機制的必然結果。`screencapture -l <windowid>` 讀的是那個視窗自己的 backing store(繪圖快取),所以其他視窗蓋住它也不影響——但滑鼠游標不屬於任何視窗,它是系統合成在所有視窗「之上」的獨立圖層。同一個原理讓它「擋不住」也讓它「抓不到游標」,兩者是一體兩面。要真游標就只能用全螢幕錄影。',
+        q: '為什麼單視窗錄影不能有滑鼠游標？這是 macOS 的 bug 嗎？',
+        a: '不是 bug,是機制的必然結果。`screencapture -l <windowid>` 讀的是那個視窗自己的 backing store(繪圖快取),所以其他視窗蓋住它也不影響——但滑鼠游標不屬於任何視窗，它是系統合成在所有視窗「之上」的獨立圖層。同一個原理讓它「擋不住」也讓它「抓不到游標」，兩者是一體兩面。要真游標就只能用全螢幕錄影。',
       },
       {
-        q: '假游標看起來會不會很假?',
-        a: '會,它就是一顆紅點,不是 macOS 的箭頭。但教學影片要的是「觀眾知道現在點了哪裡」,一顆帶漣漪動畫的紅點在這件事上比真實箭頭更清楚——真箭頭在 1280 寬的影片裡其實很難看見。',
+        q: '假游標看起來會不會很假？',
+        a: '會，它就是一顆紅點，不是 macOS 的箭頭。但教學影片要的是「觀眾知道現在點了哪裡」，一顆帶漣漪動畫的紅點在這件事上比真實箭頭更清楚——真箭頭在 1280 寬的影片裡其實很難看見。',
       },
       {
-        q: '為什麼不能抽影片畫格來確認游標有沒有出現?',
-        a: '因為看不到不代表沒有。我隨手挑的時間點剛好落在游標兩次移動之間的空檔,加上游標初始位置在畫面外(translate(-50px,-50px)),而劇本第一個動作是捲動不是點擊,所以開頭十秒本來就看不到。我因此以為注入失敗、對著幻覺改了三輪程式。正解是用 --verify 在「點擊那一瞬間」存截圖,在確定該有東西的時刻驗證。',
+        q: '為什麼不能抽影片畫格來確認游標有沒有出現？',
+        a: '因為看不到不代表沒有。我隨手挑的時間點剛好落在游標兩次移動之間的空檔，加上游標初始位置在畫面外(translate(-50px,-50px)),而劇本第一個動作是捲動不是點擊，所以開頭十秒本來就看不到。我因此以為注入失敗、對著幻覺改了三輪程式。正解是用 --verify 在「點擊那一瞬間」存截圖，在確定該有東西的時刻驗證。',
       },
       {
-        q: 'Windows / Linux 能用嗎?',
-        a: '模式 C(Playwright + 假游標)可以,只依賴 Playwright 和 ffmpeg。模式 A(全螢幕)和 B(單視窗)是 macOS 專屬,分別靠 avfoundation 和內建 screencapture。',
+        q: 'Windows / Linux 能用嗎？',
+        a: '模式 C(Playwright + 假游標)可以，只依賴 Playwright 和 ffmpeg。模式 A(全螢幕)和 B(單視窗)是 macOS 專屬，分別靠 avfoundation 和內建 screencapture。',
       },
       {
-        q: '跟現成的螢幕錄影軟體差在哪?',
-        a: '如果你是手動操作、要錄自己的畫面,現成軟體更好。這個 skill 的場景是「讓 AI 執行一段可重複的操作流程並錄下來」——網站改版後重跑一次劇本就得到新影片,不用重錄。而且錄製期間不占用你的螢幕,可以繼續做別的事。',
+        q: '跟現成的螢幕錄影軟體差在哪？',
+        a: '如果你是手動操作、要錄自己的畫面，現成軟體更好。這個 skill 的場景是「讓 AI 執行一段可重複的操作流程並錄下來」——網站改版後重跑一次劇本就得到新影片，不用重錄。而且錄製期間不占用你的螢幕，可以繼續做別的事。',
       },
     ],
   },
@@ -634,9 +635,10 @@ const posts = [
 
   {
     slug: 'claude-code-editable-pptx-skill',
-    title: 'Claude Code 怎麼做出「好看又可編輯」的 PPT?pptx skill 四支柱實作',
+    updateDate: '2026-12-27',
+    title: 'Claude Code 怎麼做出「好看又可編輯」的 PPT？pptx skill 四支柱實作',
     excerpt:
-      'AI 能做可編輯的 PPT 早不是問題,難的是「好看」。python-pptx 本身很樸素——沒圓角、沒陰影、內建模板還很醜,質感不是工具給的,是設計出來的。這篇拆解我用 Claude Code 官方 pptx skill 把樸素預設做成專業簡報的四個支柱:配色系統(60-30-10、十組現成調色盤)、字型層次(type scale、襯線配無襯線)、版型與留白(對齊網格 + 重複視覺母題)、配圖(codex 生圖),外加最決定好看的 render 驗收 loop(把 .pptx 逐頁 render 成圖用眼睛抓醜),以及四個踩坑。截圖都是真的用 python-pptx 產、真的 render 出來的。',
+      'AI 能做可編輯的 PPT 早不是問題，難的是「好看」。預設模板很樸素，質感不是工具給的，是設計出來的。這篇拆解我用 Claude Code 官方 pptx skill 把樸素預設做成專業簡報的四個支柱：配色系統（60-30-10、十組現成調色盤）、字型層次（type scale、襯線配無襯線）、版型與留白（對齊網格 + 重複視覺母題）、配圖（codex 生圖）,外加最決定好看的 render 驗收 loop(把 .pptx 逐頁 render 成圖用眼睛抓醜),以及五個踩坑。截圖都是真的用 python-pptx 產、真的 render 出來的。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -652,24 +654,24 @@ const posts = [
     featured: true,
     faqItems: [
       {
-        q: 'python-pptx 這麼樸素,真能做出好看的簡報嗎?',
-        a: '能,但好看不是工具給的,是設計出來的。工具只負責「可編輯」,好看靠四支柱:配色系統、字型層次、版型留白、配圖,再加上 render 驗收 loop 把醜點抓出來修。工具樸素(連圓角陰影都沒有)反而逼你把設計做對,而不是依賴內建特效。',
+        q: 'python-pptx 這麼樸素，真能做出好看的簡報嗎？',
+        a: '能，但好看不是工具給的，是設計出來的。工具只負責「可編輯」，好看靠四支柱：配色系統、字型層次、版型留白、配圖，再加上 render 驗收 loop 把醜點抓出來修。工具樸素反而逼你把設計做對，而不是依賴內建特效。',
       },
       {
-        q: '最影響簡報好看的單一因素是什麼?',
-        a: '配色跟層次。顏色收斂成一套(60-30-10:一主色六成、一輔色三成、一 accent 一成)、字級距拉開(標題比內文大一倍以上),這兩件做對,就從「工程師隨手拉」跳到「有設計過」。其次是留白跟對齊到隱形網格。',
+        q: '最影響簡報好看的單一因素是什麼？',
+        a: '配色跟層次。顏色收斂成一套（60-30-10:一主色六成、一輔色三成、一 accent 一成）、字級距拉開（標題比內文大一倍以上）,這兩件做對，就從「工程師隨手拉」跳到「有設計過」。其次是留白跟對齊到隱形網格。',
       },
       {
-        q: '我要用 /pptx 指令觸發 pptx skill 嗎?',
-        a: '不用。pptx 是 skill 不是 slash command,你用白話講「幫我做一份 X 主題、幾頁、給誰看的簡報」,Claude 會自動判斷語意觸發它,不需要打斜線。打 /pptx 反而不會如預期運作。',
+        q: '我要用 /pptx 指令觸發 pptx skill 嗎？',
+        a: '不用。pptx 是 skill 不是 slash command,你用白話講「幫我做一份 X 主題、幾頁、給誰看的簡報」,Claude 會自動判斷語意觸發它，不需要打斜線。打 /pptx 反而不會如預期運作。',
       },
       {
         q: '為什麼「好看」一定要裝 LibreOffice?',
-        a: '因為 python-pptx 是盲寫,你寫程式時看不到成品長怎樣——中文爆版、色塊蓋字、對不齊,程式碼上完全看不出來,第一版幾乎一定有醜的地方。LibreOffice(soffice)+ Poppler(pdftoppm)把 .pptx render 成逐頁圖讓你用眼睛抓醜,這是好看的最後一哩,不做就等於沒驗收。',
+        a: '因為 python-pptx 是盲寫，你寫程式時看不到成品長怎樣——中文爆版、色塊蓋字、對不齊，程式碼上完全看不出來，第一版幾乎一定有醜的地方。LibreOffice(soffice)+ Poppler(pdftoppm)把 .pptx render 成逐頁圖讓你用眼睛抓醜，這是好看的最後一哩，不做就等於沒驗收。',
       },
       {
-        q: 'pptx skill 產出的 .pptx 真的能進 PowerPoint 繼續改嗎?',
-        a: '能。投影片是原生 PowerPoint 元素(文字框、shape、圖片)組成的,每個元素都能照正常方式編輯、搬動、換色。好看要建立在可編輯上,否則改一個字都得整頁重生,再漂亮也是半成品。',
+        q: 'pptx skill 產出的 .pptx 真的能進 PowerPoint 繼續改嗎？',
+        a: '能。投影片是原生 PowerPoint 元素（文字框、shape、圖片）組成的，每個元素都能照正常方式編輯、搬動、換色。好看要建立在可編輯上，否則改一個字都得整頁重生，再漂亮也是半成品。',
       },
     ],
   },
@@ -1254,6 +1256,66 @@ const posts = [
       {
         q: '官方 plugin 跟這篇的 prompt 範本有衝突嗎？',
         a: '不衝突，但現在內容不一樣了。本篇的 prompt 來自 Anthropic 的 Cookbook，寫法是四個維度加禁用清單，跟 2025 年 12 月版的 plugin 同一路。2026 年 9 月的新版 plugin 不再列禁用顏色，改成要求從產品的行業、材料、用語找視覺。用 Claude Code 就裝新版 plugin；用其他工具就貼本篇的 prompt，並補上產品背景。',
+      },
+    ],
+  },
+  {
+    slug: 'claude-pptx-skill',
+    title: 'Anthropic pptx Skill 完整教學：叫 Claude Code 做簡報，12 分鐘從逐字稿生成 .pptx',
+    excerpt:
+      '別再用 ChatGPT 做簡報。Anthropic 官方開源的 pptx Skill 可以在 Claude Code 裡一句話從逐字稿生 .pptx 檔，內建設計指南、自動視覺 QA。本文實測 12 分鐘完成 10 頁簡報，含安裝、模板、emoji 踩坑、跟 Slidev / Marp 的對照。',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'Skills', 'Anthropic', '簡報設計', 'pptxgenjs', 'AI 工作流'],
+    publishDate: '2026-04-22',
+    updateDate: '2026-12-27',
+    featured: false,
+    canonicalSlug: 'claude-code-editable-pptx-skill',
+    faqItems: [
+    ],
+  },
+  {
+    slug: 'claude-figma-mcp-diagram-v2',
+    title: 'Claude Talk to Figma MCP 教學：一句話讓 Claude Code 畫系統流程圖（16 分鐘實測）',
+    excerpt:
+      'Claude Talk to Figma MCP 是什麼？怎麼接？本文用 Claude Code + Figma MCP server，一句話產出點餐系統流程圖 + API 循序圖，實測 16 分鐘完成兩張圖。含 0 入手安裝步驟、座標公式、5 個踩坑解法，新手照做就出圖。',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'Figma', 'MCP Server', '系統流程圖', 'Diagram as Code', 'AI 工作流'],
+    publishDate: '2026-04-21',
+    updateDate: '2026-12-27',
+    featured: false,
+    faqItems: [
+    ],
+  },
+  {
+    slug: 'kroki-self-host-diagram-pipeline',
+    title: '自架 Kroki 把架構圖變 5 行 Mermaid：接部落格踩的 4 個坑',
+    excerpt:
+      '把部落格架構圖從『開 Figma 拖拉 5 分鐘』改成『markdown 寫 5 行 Mermaid、build 時自動產 SVG』。本文教你自架 Kroki：為什麼公服務不能用、Astro markdown parser 怎麼攔截、GitHub Actions 怎麼開 service container。兩小時建置，每篇文章省 10 分鐘繪圖時間。',
+    category: 'AI 工作流',
+    tags: ['Kroki', 'Mermaid', 'PlantUML', 'Diagram as Code', 'Docker', 'Astro', 'GitHub Actions'],
+    publishDate: '2026-05-12',
+    updateDate: '2026-12-27',
+    featured: false,
+    faqItems: [
+      {
+        q: 'Kroki 是什麼？跟 Mermaid 比有什麼差別？',
+        a: 'Kroki 是統一的圖表渲染 server，一個 API 包 23+ 種引擎（Mermaid、PlantUML、D2、DBML 等）。Mermaid 本身只是其中一個引擎，Kroki 是上層平台。如果你只用 Mermaid，GitHub README 內建支援就夠了；要混多種引擎才需要 Kroki。',
+      },
+      {
+        q: '我可以直接用 kroki.io 公服務不自架嗎？',
+        a: '技術上可以，但公服務沒有 SLA、會掛。2026 年 5 月寫這篇時就連不上，2026-12-27 再測已經恢復。如果你的部落格圖片靠 https://kroki.io/... URL 抓，公服務掛你就破圖。自架只要兩個 container，圖不會跟著別人的服務壞掉。',
+      },
+      {
+        q: '自架 Kroki 要多少資源？',
+        a: '最小設定（kroki + kroki-mermaid 兩個 container）佔記憶體 ~500MB-1GB，CPU 閒置時幾乎 0%。1GB 記憶體的 VPS 會很緊，抓 2GB 比較保險。本機開發直接 docker compose，開機自動啟動之後感覺不到它存在。',
+      },
+      {
+        q: '我用 GitHub Pages 部署，build 變慢多少？',
+        a: 'GHA service container 起 Kroki 大約 30-60 秒，加上每張 mermaid 第一次 cold start 11 秒。整體 build 從 25 秒變 ~80 秒。如果你一週發兩篇文，這個成本可以忽略。',
+      },
+      {
+        q: '踩過最大的坑是什麼？',
+        a: '當時是 ARM Mac 跑 amd64 映像，PlantUML 太慢撞到 5 秒 timeout。現在官方有原生 arm64 映像，更新映像就好。第二個是公服務會連不上，這也是我選自架的原因。',
       },
     ],
   },
@@ -2286,6 +2348,7 @@ const posts = [
   },
   {
     slug: 'popularize-slides-deck',
+    updateDate: '2026-12-27',
     publishDate: '2026-05-19',
     title:
       '我把 AI 課程簡報全做成 HTML 丟上 GitHub Pages：popularize-slides 開源拆解',
@@ -2304,7 +2367,7 @@ const posts = [
     faqItems: [
       {
         q: '為什麼不用 Notion / Slidev / Reveal.js / Marp 這些現成工具？',
-        a: '現場 demo + 學生 fork 的場景下，build step 是負擔。Notion 簡報模式不能改鍵盤導航；Slidev / Reveal.js 要 build step，學生 clone 下來不能直接看；Marp 不能寫自訂 JS。手寫 HTML 是「最不偷懶但最自由」的選擇。如果你只要做一份簡報、不在意 fork 友善度，請用 Slidev。',
+        a: '現場 demo + 學生 fork 的場景下，build step 是負擔。Notion 的字體不能客製；Slidev 要先安裝和啟動，學生 clone 下來不能直接看；Reveal.js 和 Marp 能直接看，但版面要照它們的主題走。手寫 HTML 是「最不偷懶但最自由」的選擇。如果你只要做一份簡報、不在意 fork 友善度，請用 Slidev。',
       },
       {
         q: '每堂課 60% 重複 CSS 不會痛嗎？',
@@ -2312,11 +2375,11 @@ const posts = [
       },
       {
         q: '用 AI 寫教學簡報會不會有 AI 腔？',
-        a: '我自己寫文字內容、用 Claude Code 寫 HTML/CSS/JS。文字部分（標題、痛點、口號）我自己定，Claude 只是把 outline 變成 markup，prompt 裡明確說「不要顛覆性、革命性、超棒、神器」。實作部分（CSS 動畫、鍵盤事件、進度條）Claude 寫得比我親手寫快 5 倍。分工：我管教什麼、要什麼感覺；AI 管把 HTML/CSS 寫出來。',
+        a: '我自己寫文字內容、用 Claude Code 寫 HTML/CSS/JS。文字部分（標題、痛點、口號）我自己定，Claude 只是把 outline 變成 markup，prompt 裡明確說「不要顛覆性、革命性、超棒、神器」。實作部分（CSS 動畫、鍵盤事件、進度條）Claude 寫得比我親手寫快很多。分工：我管教什麼、要什麼感覺；AI 管把 HTML/CSS 寫出來。',
       },
       {
         q: 'GitHub Pages 不會收費嗎？流量大會掛嗎？',
-        a: 'public repo 完全免費，soft limit 每月 100GB 流量、100GB 倉庫大小，我這個 repo 才 51KB 完全用不到。一場企業內訓 30 個學生連一次靜態 HTML，總流量約 1MB。流量永遠不會是問題。private repo 用 GitHub Pages 要 GitHub Pro 以上，教學素材建議 public，學生才能 fork。',
+        a: 'public repo 完全免費，官方限制是來源 repo 建議不超過 1 GB、網站不超過 1 GB、流量每月 100 GB（軟性上限），我這個 repo 不到 0.1 MB，完全用不到。一場企業內訓 30 個學生連一次靜態 HTML，總流量約 1MB，離上限很遠。private repo 用 GitHub Pages 要 GitHub Pro 以上，教學素材建議 public，學生才能 fork。',
       },
       {
         q: '學生用手機看會 OK 嗎？',
@@ -2324,7 +2387,7 @@ const posts = [
       },
       {
         q: '可以拿這個 repo 商用嗎？',
-        a: 'repo 目前沒附 LICENSE 預設是 All Rights Reserved。實務上歡迎 fork 改你自己的教學內容。要拿設計風格 / CSS / 結構去做付費課程，麻煩標一下來源（連結到 repo 或我的部落格）。不用問我、不用付錢，標個名字而已。商用細節歡迎私訊。',
+        a: 'repo 目前沒附 LICENSE 預設是 All Rights Reserved。實務上歡迎 fork 改你自己的教學內容。要拿設計風格 / CSS / 結構去做付費課程，麻煩標一下來源（連結到 repo 或我的部落格）。不用問我、不用付錢，標個名字而已。商用細節請從 yanchen.app/services 找我。',
       },
     ],
     featured: false,
@@ -3253,11 +3316,12 @@ const posts = [
   },
   {
     slug: 'screendoc-claude-code-skill',
+    updateDate: '2026-12-27',
     publishDate: '2026-05-27',
     title:
       '我把「截圖寫操作手冊」做成 Claude Code skill：screendoc 拆解（4 視角審查 + 一鍵重跑）',
     excerpt:
-      '每次系統改版都要重截一遍操作手冊、還老是截圖跟說明對不上？我把這件苦差事做成 Claude Code skill：/screendoc。一句指令偵測前端框架、跑 Playwright 截圖、用 UI/UX + 系統分析 + 新手 + 開發者 4 個視角逐張比對「截圖 vs 說明 vs 原始碼」、不一致就局部重截迭代到全過，最後產一份對外可發表的離線 HTML 手冊。本文拆它在幹嘛、Phase 0–5 跑了什麼、為什麼要 4 視角不是過度設計，以及怎麼透過 yc-plugin 一鍵裝起來用。附我在一個無關的 React + Vite 專案上 round-trip 跑通的實測。',
+      '每次系統改版都要重截一遍操作手冊、還老是截圖跟說明對不上？我把這件苦差事做成 Claude Code skill：/screendoc。一句指令偵測前端框架、跑 Playwright 截圖、用 UI/UX + 系統分析 + 新手 + 開發者 4 個視角逐張比對「截圖 vs 說明 vs 原始碼」、不一致就局部重截迭代到全過，最後產一份對外可發表的離線 HTML 手冊。本文拆它在幹嘛、Phase 0–5 跑了什麼、為什麼要 4 視角不是過度設計，以及怎麼用這套方法做自己的版本。附我在一個無關的 React + Vite 專案上 round-trip 跑通的實測。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -3283,8 +3347,8 @@ const posts = [
         a: '大部分情況是。screendoc 每個階段的產出物都落檔（shotlist、context、manifest），重跑時會沿用上次的截圖清單、只重截變動的頁面。前提是頁面結構沒有大改 —— 如果你整個換了路由或拆了頁面，shotlist 要更新，但這也是它在 Phase 1 自動做的事。日常的「按鈕改色、文案改字、欄位增減」這種改版，重跑基本無痛。',
       },
       {
-        q: '我只想要這個 skill，不想裝整個 yc-plugin 可以嗎？',
-        a: '可以。skill 本質是一個資料夾（SKILL.md + templates + detectors），你可以只把 yc-plugin 裡的 skills/screendoc/ 複製到你的 ~/.claude/skills/screendoc/，一樣會被 Claude Code auto-discover。裝整個 plugin 只是最省事的途徑（一句 /plugin install），且未來 skill 更新跟著 plugin 走、不用自己同步。yc-plugin 其他指令是 YouTube 工作流，用不到不影響 screendoc。',
+        q: 'screendoc 現在可以下載嗎？',
+        a: '目前不行，它放在我的私有 plugin 裡。這篇寫出了完整的階段、審查視角和參數，可以照著做一支自己的 skill。只需要截圖加標註的話，可以先用開源的 app-screenshots。',
       },
       {
         q: 'screendoc 支援哪些前端框架？我的專案沒用 UI 框架行嗎？',
