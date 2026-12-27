@@ -8882,6 +8882,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'openspec-spec-driven-development-test',
+    title: 'OpenSpec 實測：會議紀錄變規格、提案到歸檔，validate 擋得住什麼',
+    metaDescription:
+      'OpenSpec 2.4.2 完整走一輪：會議紀錄寫成規格、審提案、實作、歸檔。放進 20 種錯誤測 validate --strict，並重現兩個單位改同一條需求時，先歸檔的規則被蓋掉的情況，附檢查腳本。',
+    excerpt:
+      'OpenSpec 是 MIT 授權的規格工具，讓每次變更先寫提案和規格差異，審過再請 AI 實作，最後歸檔成現況規格。我們跑了 3 輪，驗收都是 14/14；但 validate --strict 只管格式，6 種內容錯誤全部放行，兩個單位改同一條需求時，命令列歸檔還會直接蓋掉前一份。',
+    category: 'AI 工具',
+    tags: ['OpenSpec', '規格驅動開發', 'Spec-Driven Development', 'Claude Code', '需求管理', '跨部門協作', 'CI', '實測'],
+    publishDate: '2027-02-03',
+    faqItems: [
+      {
+        q: 'OpenSpec 一定要搭配 AI 才能用嗎？',
+        a: '不用。規格是一般的 Markdown 檔，可以手寫，validate 和 archive 也不需要 AI。不過兩個提案改同一條需求時，命令列歸檔會直接覆蓋，要先檢查重疊。',
+      },
+      {
+        q: 'OpenSpec 可以用中文寫規格嗎？',
+        a: '可以，內文、需求名稱、情境名稱都能用中文。Requirement、Scenario、SHALL、MUST、WHEN、THEN 要保留英文，檢查工具靠這些字判斷。',
+      },
+      {
+        q: '已經在跑的舊專案怎麼開始用 OpenSpec？',
+        a: '先替接下來要改的那一塊寫現況規格，不用一次補齊整個系統。之後每次變更都走提案，規格會跟著長大。',
+      },
+      {
+        q: 'openspec validate 通過就代表規格沒問題嗎？',
+        a: '不代表，它只檢查格式。我們放進去的 6 種內容錯誤它全部放行，數字、矛盾和是否符合程式，要靠人或 AI 審查，再加上測試。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'openai-plugins-codex-presentation-test',
     title: 'Codex 做簡報該裝哪個外掛？openai/plugins 65 個裡沒有，21 份 PPT 實測',
     metaDescription:

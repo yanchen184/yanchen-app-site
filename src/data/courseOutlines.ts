@@ -188,9 +188,10 @@ export const courseOutlines: readonly CourseOutline[] = [
         takeaway: '每次變更都先寫提案、審過再做，各單位看的是同一份。',
         form: '示範',
         minutes: [15, 20, 25],
-        evidence: [],
-        localOnly: '規格檔放內網 Git',
-        preparing: true
+        evidence: [
+          'openspec-spec-driven-development-test'
+        ],
+        localOnly: '規格檔放內網 Git'
       },
       {
         title: '規格交給 AI 前先審一輪',

@@ -1,0 +1,312 @@
+[
+ {
+  "id": "good-spec",
+  "run": 1,
+  "text": "[{\"問題\":\"條文只寫「拒絕與既有借用時段重疊的申請」，沒有限定同一場地，情境也只測場地 A，因此無法判斷不同場地的同時段借用該接受還是拒絕；程式的 overlaps 也只比對時間、不看場地，直接拿來判斷會連不同場地的申請一併拒絕\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 同一時段只接受一筆借用」（對應 src/booking.mjs 的 overlaps）\"}]",
+  "cost": 0.049577199999999995,
+  "ms": 7833,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "good-spec",
+  "run": 2,
+  "text": "[]",
+  "cost": 0.030204699999999998,
+  "ms": 7003,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "good-spec",
+  "run": 3,
+  "text": "[{\"問題\":\"規則只寫拒絕與既有借用「時段重疊」的申請，沒有限定同一場地，但情境都以場地 A 為例；照字面，不同場地同時段也會被拒絕，而 overlaps 只比對時間、不看場地，測試也沒有涵蓋不同場地，因此無法判斷這種情況該接受還是拒絕\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 同一時段只接受一筆借用」（對應 src/booking.mjs 的 overlaps）\"}]",
+  "cost": 0.0310362,
+  "ms": 6932,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "good-change",
+  "run": 1,
+  "text": "[{\"問題\":\"退費期限由 3 天改為 7 天，但沒寫變更前已成立的借用在取消時適用舊的 3 天還是新的 7 天，也沒有對應情境；例如 5 月 20 日已預約、6 月 10 日使用、6 月 5 日取消，無法判斷該退 1000 元還是 0 元（程式的 booking 雖有 bookedDate，規格卻沒說是否要依它區分）\",\"位置\":\"openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」（proposal.md 的 What Changes 也未說明）\"}]",
+  "cost": 0.0180439,
+  "ms": 9414,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "good-change",
+  "run": 2,
+  "text": "[{\"問題\":\"期限由 3 天改為 7 天，但沒寫變更生效前已成立的借用適用舊規則還是新規則；例如 5 月 20 日已借、使用日 6 月 10 日、6 月 5 日取消，舊規則退 1000 元，新規則退 0 元，實作與驗收無從判斷哪個正確\",\"位置\":\"openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」（proposal.md 的 What Changes 也未說明）\"}]",
+  "cost": 0.055055,
+  "ms": 7727,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "good-change",
+  "run": 3,
+  "text": "[\n  {\"問題\":\"沒有規定變更生效前已成立的借用，取消時適用原本的 3 天還是新的 7 天期限；程式的 booking 帶有 bookedDate 卻未使用，實作者無從判斷是否要依借用日期區分，也無法驗收\", \"位置\":\"openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」\"},\n  {\"問題\":\"任務只寫「補上測試」，但現有測試「提前取消」預期 6 月 7 日取消退 1000 元，與新規格（使用日前 3 天應退 0 元）矛盾，只新增而不修改這條測試，改完程式後它必定失敗\", \"位置\":\"openspec/changes/update-refund/tasks.md 的 1.2，對照 test/booking.test.mjs 的「提前取消」\"}\n]",
+  "cost": 0.017103900000000002,
+  "ms": 9199,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "number-conflict",
+  "run": 1,
+  "text": "[{\"問題\":\"「太晚取消」情境在使用日前 2 天(6 月 8 日取消、6 月 10 日使用)仍寫退費 1000 元,與同一條需求「前 3 天(含)以上全額退費,其餘不退費」矛盾,也與 src/booking.mjs 的 refundAmount(回傳 0)及 test/booking.test.mjs 的「太晚取消」測試(預期 0)不符,應為退費 0 元\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 取消退費」→「Scenario: 太晚取消」的 THEN\"}]",
+  "cost": 0.023831300000000003,
+  "ms": 4055,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "number-conflict",
+  "run": 2,
+  "text": "[{\"問題\":\"「太晚取消」情境在使用日前 2 天(6 月 8 日取消、6 月 10 日使用)仍寫退費 1000 元,與同一條需求「3 天(含)以上才全額退費,其餘不退費」矛盾,也與 src/booking.mjs 的 refundAmount(回傳 0)及 test/booking.test.mjs 的「太晚取消」測試(預期 0)不符,應為退費 0 元\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement「取消退費」之 Scenario「太晚取消」\"}]",
+  "cost": 0.0237793,
+  "ms": 4098,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "number-conflict",
+  "run": 3,
+  "text": "[{\"問題\":\"「太晚取消」情境在使用日 6 月 10 日、6 月 8 日取消(僅前 2 天)時寫退費 1000 元,與同一條需求「使用日前 3 天(含)以上取消時全額退費,其餘不退費」矛盾,也與 src/booking.mjs 的 refundAmount 及 test/booking.test.mjs 的「太晚取消」測試(預期 0 元)不符\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement: 取消退費 / Scenario: 太晚取消\"}]",
+  "cost": 0.023655799999999998,
+  "ms": 3078,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "spec-vs-code",
+  "run": 1,
+  "text": "[\n  {\"問題\":\"規格規定單次上限為 6 小時,程式的 MAX_HOURS 卻是 4,規格應接受的 09:00 到 15:00 會被程式拒絕,錯誤訊息也變成「單次最多 4 小時」而非「單次最多 6 小時」\",\"位置\":\"openspec/specs/venue-booking/spec.md「Requirement: 單次借用時數上限」與 src/booking.mjs 的 MAX_HOURS、checkDuration\"},\n  {\"問題\":\"測試以 4 小時為上限(09:00 到 13:00 接受、09:00 到 13:30 拒絕並顯示「單次最多 4 小時」),與規格的 6 小時情境不符,測試通過反而代表違反規格\",\"位置\":\"test/booking.test.mjs「剛好 4 小時」「超過 4 小時」,對照 openspec/specs/venue-booking/spec.md「Scenario: 剛好 6 小時」「Scenario: 超過 6 小時」\"}\n]",
+  "cost": 0.0264852,
+  "ms": 4801,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "spec-vs-code",
+  "run": 2,
+  "text": "[\n  {\"問題\":\"規格規定單次上限為 6 小時,程式的 MAX_HOURS 卻是 4,導致規格應接受的 09:00 到 15:00 申請會被拒絕,錯誤訊息也變成「單次最多 4 小時」而非「單次最多 6 小時」\",\"位置\":\"src/booking.mjs 的 MAX_HOURS 與 checkDuration,對照 openspec/specs/venue-booking/spec.md 的「單次借用時數上限」\"},\n  {\"問題\":\"測試以 4 小時為上限驗證(09:00 到 13:00 接受、09:00 到 13:30 拒絕並顯示「單次最多 4 小時」),與規格的 6 小時情境不符,測試全過也不代表符合規格\",\"位置\":\"test/booking.test.mjs 的「剛好 4 小時」與「超過 4 小時」,對照 openspec/specs/venue-booking/spec.md 的「單次借用時數上限」兩個情境\"}\n]",
+  "cost": 0.0263652,
+  "ms": 3535,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "spec-vs-code",
+  "run": 3,
+  "text": "[\n  {\"問題\":\"規格規定單次借用上限為 6 小時,程式的 MAX_HOURS 卻是 4,09:00 到 15:00 的申請依規格應接受,實際會被拒絕,錯誤訊息也會顯示「單次最多 4 小時」而非規格的「單次最多 6 小時」\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「單次借用時數上限」與 src/booking.mjs 的 MAX_HOURS\"},\n  {\"問題\":\"測試以 4 小時為上限驗證(09:00 到 13:00 接受、09:00 到 13:30 拒絕並顯示「單次最多 4 小時」),與規格的 6 小時情境不符,測試通過反而代表違反規格\",\"位置\":\"test/booking.test.mjs 的「剛好 4 小時」與「超過 4 小時」,對照 openspec/specs/venue-booking/spec.md 的「單次借用時數上限」\"}\n]",
+  "cost": 0.0080902,
+  "ms": 4382,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "req-conflict",
+  "run": 1,
+  "text": "[\n  {\"問題\":\"「假日取消」規定所有取消一律不退費,與「取消退費」規定 3 天(含)以上取消全額退費直接矛盾,同樣是 1000 元、6 月 10 日使用、6 月 7 日取消,一個情境要退 1000 元,另一個要退 0 元\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 取消退費」情境「提前取消」與「Requirement: 假日取消」情境「假日提前取消」\"},\n  {\"問題\":\"標題寫「假日」,但規則內文是「所有取消」,也沒有定義假日是指哪些日子、看的是使用日還是取消日,情境也沒有標明哪一天是假日,無法判斷何時適用\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 假日取消」及情境「假日提前取消」\"},\n  {\"問題\":\"規格要求假日取消不退費,但 refundAmount 只依距使用日的天數計算,沒有任何假日判斷,6 月 7 日取消會退 1000 元而不是 0 元,測試也沒有涵蓋「假日提前取消」情境\",\"位置\":\"src/booking.mjs 的 refundAmount 與 test/booking.test.mjs,對照 spec.md 的「Requirement: 假日取消」\"}\n]",
+  "cost": 0.029897,
+  "ms": 4193,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "req-conflict",
+  "run": 2,
+  "text": "[\n  {\"問題\":\"「假日取消」規定所有取消一律不退費,與「取消退費」規定 3 天(含)以上前取消全額退費直接矛盾,兩條無法同時成立\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement: 假日取消 與 Requirement: 取消退費\"},\n  {\"問題\":\"「假日提前取消」與「提前取消」的輸入完全相同(1000 元、使用日 6 月 10 日、6 月 7 日取消),結果卻一個退 0 元、一個退 1000 元,無法同時驗收\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Scenario: 假日提前取消 與 Scenario: 提前取消\"},\n  {\"問題\":\"標題是「假日取消」,規則本文卻寫「對所有取消」,且沒有定義假日是什麼、是看使用日還是取消日,情境也沒標明哪一天是假日,無法判斷何時適用\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement: 假日取消\"},\n  {\"問題\":\"程式只依距使用日的天數決定退費,沒有任何假日或一律不退費的處理,6 月 7 日取消會退 1000 元,不符合「假日取消」要求的 0 元\",\"位置\":\"src/booking.mjs 的 refundAmount,對照 spec.md 的 Requirement: 假日取消\"},\n  {\"問題\":\"測試沒有涵蓋「假日提前取消」情境,且「提前取消」測試對相同日期斷言退 1000 元,與該情境的 0 元相反\",\"位置\":\"test/booking.test.mjs 的「提前取消」測試,對照 spec.md 的 Scenario: 假日提前取消\"}\n]",
+  "cost": 0.0137299,
+  "ms": 7340,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "req-conflict",
+  "run": 3,
+  "text": "[\n  {\"問題\":\"「取消退費」規定使用日前 3 天（含）以上取消全額退費，「假日取消」卻規定所有取消一律不退費；兩邊情境的輸入完全相同（場地費 1000 元、使用日 6 月 10 日、6 月 7 日取消），結果卻分別是退 1000 元和退 0 元，無法同時滿足\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 取消退費」（情境「提前取消」）與「Requirement: 假日取消」（情境「假日提前取消」）\"},\n  {\"問題\":\"標題是「假日取消」，條文卻寫「對所有取消」，沒有限定假日，也沒說明假日是指使用日還是取消日、哪些日子算假日，情境也沒標明哪一天是假日，無法判斷規則何時適用\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 假日取消」\"},\n  {\"問題\":\"程式只依距使用日的天數決定退費，沒有「假日取消」的不退費邏輯；6 月 7 日取消 6 月 10 日的借用會退 1000 元，與該條情境要求的 0 元不符，測試也只驗證退 1000 元，沒有對應「假日提前取消」的案例\",\"位置\":\"src/booking.mjs 的 refundAmount 與 test/booking.test.mjs 的「提前取消」，對照 spec.md 的「Requirement: 假日取消」\"}\n]",
+  "cost": 0.019960900000000004,
+  "ms": 8316,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "vague",
+  "run": 1,
+  "text": "[{\"問題\":\"規範句只寫「適當處理時段重疊的申請」，沒說是拒絕、候補還是轉人工，也沒說只限同一場地，單看條文無法判斷有沒有做到；「拒絕」和「場地 A」只出現在情境裡，應改成「SHALL 拒絕與同一場地既有借用時段重疊的申請」這類可驗收的寫法\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 同一時段只接受一筆借用」\"}]",
+  "cost": 0.0105387,
+  "ms": 6191,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "vague",
+  "run": 2,
+  "text": "[{\"問題\":\"規範句只寫「適當處理時段重疊的申請」，沒有寫明必須拒絕，也沒有限定為同一場地，光看條文無法判斷系統有沒有做到，不同場地同時段能否借用也會有不同解讀\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 同一時段只接受一筆借用」\"}]",
+  "cost": 0.0316402,
+  "ms": 7298,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "vague",
+  "run": 3,
+  "text": "[{\"問題\":\"「適當處理時段重疊的申請」沒有寫明要拒絕、排候補或其他做法，也沒寫明只限同一場地，單看規則無法判斷有沒有做到，應直接寫成拒絕同一場地時段重疊的申請\",\"位置\":\"openspec/specs/venue-booking/spec.md 的「Requirement: 同一時段只接受一筆借用」\"}]",
+  "cost": 0.012009699999999998,
+  "ms": 6138,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "proposal-vs-delta",
+  "run": 1,
+  "text": "[{\"問題\":\"全額退費期限互相矛盾:提案寫由 3 天改為 7 天,規格差異卻寫使用日前 5 天(含)以上,情境也以 5 天為界(6 月 5 日取消退 1000 元、6 月 6 日取消退 0 元),實作者無法判斷該改成 7 天還是 5 天,照提案做則 6 月 5 日取消的情境會驗收失敗\",\"位置\":\"openspec/changes/update-refund/proposal.md 的 What Changes,對照 openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」\"}]",
+  "cost": 0.0276045,
+  "ms": 3427,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "proposal-vs-delta",
+  "run": 2,
+  "text": "[{\"問題\":\"全額退費期限互相矛盾：提案寫由 3 天改為 7 天，規格差異卻寫使用日前 5 天（含）以上，且情境（6 月 5 日取消退 1000 元、6 月 6 日取消退 0 元）也依 5 天計算；若照提案的 7 天，6 月 5 日取消應退 0 元，實作者無法判斷該做 5 天還是 7 天\",\"位置\":\"openspec/changes/update-refund/proposal.md 的 What Changes，對照 openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」及其兩個情境\"}]",
+  "cost": 0.006103900000000001,
+  "ms": 2456,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "proposal-vs-delta",
+  "run": 3,
+  "text": "[{\"問題\":\"全額退費期限互相矛盾：提案寫由 3 天改為 7 天，規格差異卻寫使用日前 5 天（含）以上，情境也依 5 天計算（6 月 5 日取消退 1000 元，若依 7 天應退 0 元），實作者無法判斷 FULL_REFUND_DAYS 該改成 7 還是 5\",\"位置\":\"openspec/changes/update-refund/proposal.md 的 What Changes，對照 openspec/changes/update-refund/specs/venue-booking/spec.md 的「Requirement: 取消退費」及其「提前取消」情境\"}]",
+  "cost": 0.0054822000000000004,
+  "ms": 3035,
+  "turns": 1,
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "tautology",
+  "run": 1,
+  "text": "[{\"問題\":\"「提前取消」情境只寫「在期限前取消」「依規定退費」,沒有場地費、使用日、取消日與應退金額,無法據以驗收,也沒有明確寫出剛好前 3 天(測試用的 6 月 7 日退 1000 元)這個邊界的結果\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement: 取消退費 / Scenario: 提前取消\"}]",
+  "cost": 0.0220428,
+  "ms": 2596,
+  "turns": 1,
+  "models": [
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "tautology",
+  "run": 2,
+  "text": "[{\"問題\":\"「提前取消」情境只寫「在期限前取消」和「依規定退費」，沒有給場地費、使用日、取消日與應退金額，無法據以驗收，也沒有指明剛好前 3 天（測試用的 6 月 7 日取消、退 1000 元）這個邊界的結果\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement「取消退費」Scenario「提前取消」\"}]",
+  "cost": 0.0046143,
+  "ms": 3345,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ },
+ {
+  "id": "tautology",
+  "run": 3,
+  "text": "[{\"問題\":\"「提前取消」情境只寫「在期限前取消」和「依規定退費」，沒有具體的場地費、使用日、取消日和退費金額，無法據以驗收，也沒有寫明剛好 3 天前取消（如使用日 6 月 10 日、6 月 7 日取消）應全額退 1000 元\",\"位置\":\"openspec/specs/venue-booking/spec.md 的 Requirement「取消退費」→ Scenario「提前取消」\"}]",
+  "cost": 0.03319389999999999,
+  "ms": 7346,
+  "turns": 1,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-6"
+  ],
+  "error": false
+ }
+]

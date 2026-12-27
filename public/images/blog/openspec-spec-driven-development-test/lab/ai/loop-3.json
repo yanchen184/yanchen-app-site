@@ -1,0 +1,122 @@
+{
+ "update": {
+  "text": "「停班停課不分新舊預約，只要 `closure` 為 `true` 都全額退費」已寫進 `update-refund-rules` 的四份文件。`openspec validate --strict` 驗證通過，程式和測試都沒有動。\n\n**修改內容**\n- **`proposal.md`**：「待確認的假設」改成「已確認的事項」，記下場地組、財務組的回覆。適用範圍也改為：舊預約除停班停課外，照舊規則退費。\n- **`specs/venue-booking/spec.md`**：\n  - 「停班停課退費」不再限定預約日。\n  - 「舊預約遇到停班停課」移到這項需求下，預期結果由退 0 元改為退 1000 元。\n  - 新、舊預約的一般退費規則都註明只適用於沒有停班停課的情況，避免互相矛盾。\n- **`design.md`**：\n  - 判斷順序改為停班停課 → 舊預約 → 新級距。\n  - 刪除「可能不是會議原意」這項風險。\n  - 部署與復原說明也一併更新。\n- **`tasks.md`**：任務 2.1 改為先判斷 `closure`，新舊預約都適用，測試情境改為 4 個。總數仍是 13 個。\n\n**部署時要留意：** 停班停課的判斷不看日期，所以程式一部署就對舊預約生效，不會等到 2027-03-01。這點已寫進 `design.md`；如果要等到 3 月 1 日才生效，規格需要再改。\n\n規劃文件已齊全，4 項任務都還沒開始。要實作時可執行 `/openspec-apply-change update-refund-rules`。",
+  "cost": 0.47618740000000004,
+  "ms": 48464,
+  "error": false
+ },
+ "validateAfterUpdate": {
+  "exit": 0,
+  "out": "Change 'update-refund-rules' is valid"
+ },
+ "apply": {
+  "text": "## Implementation Complete\n\n**Change:** update-refund-rules\n**Schema:** spec-driven\n**Progress:** 4/4 tasks complete ✓\n\n### 本次完成\n- [x] 1.1 依 `bookedDate` 區分新舊規則，早於 2027-03-01 的預約照舊計算\n- [x] 1.2 新級距：7 天以上全額、3 到 6 天半額（元以下捨去）、2 天以內不退費\n- [x] 2.1 `closure` 為 `true` 時一律全額退費，不分新舊預約\n- [x] 3.1 規格的 13 個情境都有對應測試\n\n`npm test` 共 19 個測試，全部通過。程式改在 `src/booking.mjs`，測試加在 `test/booking.test.mjs`，都還沒 commit。\n\n### 需要留意：`design.md` 有一處與實際行為不符\n「Risks」寫「資料缺少 `bookedDate` 時，字串比較會落到舊規則」，但 JavaScript 的 `undefined < '2027-03-01'` 是 `false`，所以實際會**套用新規則**。例如舊預約漏了這個欄位，在使用日前 3 天取消只會退一半，而不是全額。\n\n規格沒有定義缺欄位時怎麼處理，所以我沒有另外加邏輯，也沒有改 `design.md`。原本列的對策「上線前確認借用資料都有 `bookedDate`」仍然適用，而且更重要。建議封存前先更正這句話；如果希望缺欄位時照舊規則或直接報錯，要先補進規格。\n\n任務都已完成，檢視過後可以再請我封存（archive）這個變更。",
+  "cost": 0.536818,
+  "ms": 65910,
+  "error": false
+ },
+ "tests": {
+  "exit": 0,
+  "out": "✔ 剛好 4 小時 (1.5418ms)\n✔ 超過 4 小時 (1.0186ms)\n✔ 時段重疊 (0.8061ms)\n✔ 前後相接 (0.3179ms)\n✔ 提前取消 (0.2811ms)\n✔ 太晚取消 (0.3464ms)\n✔ 舊預約在使用日前 3 天取消 (0.1982ms)\n✔ 舊預約在使用日前 2 天取消 (0.1776ms)\n✔ 新規則：提前取消 (0.2226ms)\n✔ 新規則：使用日前 6 天取消 (0.3344ms)\n✔ 新規則：使用日前 3 天取消 (0.2125ms)\n✔ 新規則：半額有小數 (0.1275ms)\n✔ 新規則：太晚取消 (0.0733ms)\n✔ 新規則：使用日當天取消 (0.0622ms)\n✔ 新規則適用首日的預約 (0.1083ms)\n✔ 停班停課當天取消 (0.121ms)\n✔ 停班停課不套用半額 (0.0603ms)\n✔ 沒有停班停課 (0.087ms)\n✔ 舊預約遇到停班停課 (1.1758ms)\nℹ tests 19\nℹ suites 0\nℹ pass 19\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 157.2685"
+ },
+ "archive": {
+  "text": "## 歸檔完成\n\n**變更：** update-refund-rules\n**Schema：** spec-driven\n**歸檔位置：** `openspec/changes/archive/2026-12-27-update-refund-rules/`\n**規格：** ✓ 已同步到主規格\n\n工件全部完成，任務 4/4 完成。`openspec validate --specs` 通過，`npm test` 19 項全部通過。\n\n**`openspec/specs/venue-booking/spec.md` 的變動：**\n- 修改「取消退費」：改為 7 天以上全額、3 到 6 天半額、2 天以內不退，情境由 2 個增為 7 個。\n- 新增「停班停課退費」：4 個情境。\n- 新增「舊預約的取消退費」：2 個情境。\n- 其他需求和 Purpose 沒有更動。\n\n**接下來要留意：**\n- 程式、測試、主規格和歸檔目錄都還沒 commit。\n- 依 `design.md`，新程式要在 2027-03-01 前部署。\n- 上線前請確認借用資料都有 `bookedDate`。缺少時，現在的程式會套用**新級距**，但 `design.md` 的風險段落寫的是「會落到舊規則」，與程式不符。這不影響規格，我沒有改動歸檔內容。",
+  "cost": 0.5344115999999999,
+  "ms": 45004,
+  "error": false
+ },
+ "validateSpecs": {
+  "exit": 0,
+  "out": "✓ spec/venue-booking\nTotals: 1 passed, 0 failed (1 items)"
+ },
+ "changesLeft": [],
+ "archived": [
+  "2026-12-27-update-refund-rules"
+ ],
+ "acceptance": [
+  {
+   "name": "新：前 8 天",
+   "want": 1000,
+   "got": 1000,
+   "ok": true
+  },
+  {
+   "name": "新：前 7 天",
+   "want": 1000,
+   "got": 1000,
+   "ok": true
+  },
+  {
+   "name": "新：前 6 天",
+   "want": 500,
+   "got": 500,
+   "ok": true
+  },
+  {
+   "name": "新：前 3 天",
+   "want": 500,
+   "got": 500,
+   "ok": true
+  },
+  {
+   "name": "新：前 2 天",
+   "want": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "name": "新：當天",
+   "want": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "name": "新：999 元退一半",
+   "want": 499,
+   "got": 499,
+   "ok": true
+  },
+  {
+   "name": "新：停班停課當天",
+   "want": 1000,
+   "got": 1000,
+   "ok": true
+  },
+  {
+   "name": "新：停班停課半額區間",
+   "want": 999,
+   "got": 999,
+   "ok": true
+  },
+  {
+   "name": "舊：前 3 天",
+   "want": 1000,
+   "got": 1000,
+   "ok": true
+  },
+  {
+   "name": "舊：前 2 天",
+   "want": 0,
+   "got": 0,
+   "ok": true
+  },
+  {
+   "name": "舊：停班停課當天",
+   "want": 1000,
+   "got": 1000,
+   "ok": true
+  },
+  {
+   "name": "適用日當天預約",
+   "want": 500,
+   "got": 500,
+   "ok": true
+  },
+  {
+   "name": "closure 是 false",
+   "want": 0,
+   "got": 0,
+   "ok": true
+  }
+ ]
+}
