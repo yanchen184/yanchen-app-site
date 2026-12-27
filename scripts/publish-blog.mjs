@@ -127,9 +127,9 @@ const posts = [
   },
   {
     slug: 'whisper-cpp-vs-whisperx',
-    title: 'whisper.cpp 與 WhisperX 不是二選一:M2 實測後我兩個都留著',
+    title: 'whisper.cpp 與 WhisperX 不是二選一：M2 實測後我兩個都留著',
     excerpt:
-      '兩套本機語音轉文字工具,我在同一台 M2 MacBook(8GB)上都裝過都跑過:whisper.cpp 贏在形態,clone 加兩行 cmake、零個坑;WhisperX 贏在設計,用 wav2vec2 強制對齊把時間戳磨到字級還附信心分數。裝 WhisperX 我踩了三個坑——結論是先裝 whisper.cpp,真需要字級時間戳再加 WhisperX,兩個不衝突。',
+      '兩套本機語音轉文字工具，我在同一台 M2 MacBook（8GB）上都裝過都跑過：whisper.cpp 贏在形態，clone 加兩行 cmake、零個坑；WhisperX 贏在設計，用 wav2vec2 強制對齊把時間戳磨到字級還附信心分數。裝 WhisperX 我踩了三個坑——結論是先裝 whisper.cpp，真需要字級時間戳再加 WhisperX，兩個不衝突。',
     category: 'AI 工具',
     tags: [
       'whisper.cpp',
@@ -141,26 +141,28 @@ const posts = [
       'Apple Silicon',
       'AI 工具',
     ],
+    updateDate: '2026-12-27',
+    publishDate: '2026-08-04',
     faqItems: [
       {
-        q: 'whisper.cpp 跟 WhisperX 該選哪一個?',
-        a: '多數情況先選 whisper.cpp,因為安裝成本近乎為零而且對一般轉錄需求足夠。只有當你需要字級時間戳、語者分離或對齊信心分數時,才需要再裝 WhisperX。這兩個不是互斥選項,可以同時裝——我自己兩個都留在機器上。',
+        q: 'whisper.cpp 跟 WhisperX 該選哪一個？',
+        a: '多數情況先選 whisper.cpp，因為安裝成本近乎為零而且對一般轉錄需求足夠。只有當你需要字級時間戳、語者分離或對齊信心分數時，才需要再裝 WhisperX。這兩個不是互斥選項，可以同時裝——我自己兩個都留在機器上。',
       },
       {
-        q: 'WhisperX 為什麼比 whisper.cpp 慢?',
-        a: '因為它做的事情比較多。WhisperX 除了轉錄,還跑了 VAD 前處理和 wav2vec2 強制對齊。我實測對齊那一步在 M2 純 CPU 上大約多花 9 秒(17.66 秒的音檔,35.11 秒對上 25.71 秒)。另外我的 WhisperX 測試是純 CPU,whisper.cpp 大模型走的是 Metal GPU,這兩組數字用的不是同一段音檔也不是同一個後端,不能直接對比。',
+        q: 'WhisperX 為什麼比 whisper.cpp 慢？',
+        a: '因為它做的事情比較多。WhisperX 除了轉錄，還跑了 VAD 前處理和 wav2vec2 強制對齊。我實測對齊那一步在 M2 純 CPU 上大約多花 9 秒（17.66 秒的音檔，35.11 秒對上 25.71 秒）。另外我的 WhisperX 測試是純 CPU,whisper.cpp 大模型走的是 Metal GPU，這兩組數字用的不是同一段音檔也不是同一個後端，不能直接對比。',
       },
       {
-        q: '字級時間戳一定要用 WhisperX 嗎?',
-        a: 'whisper.cpp 有參數可以控制輸出粒度,但那是把句子切短,時間戳的來源仍然是 Whisper 生成時自己預測的。WhisperX 的字級時間戳是另外載入 wav2vec2 音素模型做強制對齊算出來的,而且附帶信心分數 score,來源和品質是兩回事。',
+        q: '字級時間戳一定要用 WhisperX 嗎？',
+        a: 'whisper.cpp 有參數可以控制輸出粒度，但那是把句子切短，時間戳的來源仍然是 Whisper 生成時自己預測的。WhisperX 的字級時間戳是另外載入 wav2vec2 音素模型做強制對齊算出來的，而且附帶信心分數 score，來源和品質是兩回事。',
       },
       {
-        q: '兩個都裝會不會衝突?',
-        a: '不會。whisper.cpp 是一支獨立執行檔加一個 .bin 模型檔,WhisperX 是 Python 套件,我把它裝在獨立的 venv 裡。兩者各自的模型權重也是分開下載、分開快取的。',
+        q: '兩個都裝會不會衝突？',
+        a: '不會。whisper.cpp 是一支獨立執行檔加一個 .bin 模型檔，WhisperX 是 Python 套件，我把它裝在獨立的 venv 裡。兩者各自的模型權重也是分開下載、分開快取的。',
       },
       {
-        q: '8GB 記憶體的 Mac 跑得動嗎?',
-        a: '我這台就是 8GB 的 M2。whisper.cpp 載入 1.5GB 的 large-v3-turbo 全程沒有 swap 壓力,運算緩衝區加起來不到 200MB。WhisperX 用 base 模型加 int8 量化也跑得動,但它同時要載轉錄模型和對齊模型,記憶體壓力比 whisper.cpp 明顯大。',
+        q: '8GB 記憶體的 Mac 跑得動嗎？',
+        a: '我這台就是 8GB 的 M2。whisper.cpp 載入 1.5GB 的 large-v3-turbo 全程沒有 swap 壓力，運算緩衝區加起來不到 200MB。WhisperX 用 base 模型加 int8 量化也跑得動，但它同時要載轉錄模型和對齊模型，記憶體壓力比 whisper.cpp 明顯大。',
       },
     ],
   },
@@ -174,6 +176,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['WhisperX', '語者分離', '會議記錄', '語音轉文字', '字級時間戳', 'sherpa-onnx', '本機 AI'],
     updateDate: '2026-12-24',
+    publishDate: '2026-08-04',
     faqItems: [
       {
         q: 'WhisperX 跟 Whisper 差在哪？',
@@ -207,6 +210,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['whisper.cpp', 'Whisper', '語音轉文字', 'speech to text', '本機 AI', '中文語音辨識', 'OpenCC'],
     updateDate: '2026-12-24',
+    publishDate: '2026-08-04',
     faqItems: [
       {
         q: 'whisper.cpp 哪個模型轉中文最準？',
@@ -1358,9 +1362,9 @@ const posts = [
   },
   {
     slug: 'huggingface-flux-schnell-free-image-batch',
-    title: '免費生 100 張遊戲卡牌插圖:FLUX.1-schnell + Pollinations 零成本實戰(沒綁信用卡)',
+    title: '免費生 100 張遊戲卡牌插圖：FLUX.1-schnell + Pollinations 零成本實戰（沒綁信用卡）',
     excerpt:
-      '一款 Splendor 網頁版要 90 張發展卡 + 10 張貴族卡插圖,預算 $0、手上沒綁信用卡,不能讓任何一步不小心被扣款。最後用 Hugging Face 的 FLUX.1-schnell 當主力(免費帳號每月 $0.10 額度)、額度用完自動 fallback 到完全免費的 Pollinations,再用 sharp 後製依寶石色染色,100 張圖一次跑完、整副風格一致、總花費 $0。這篇把 token 怎麼拿、額度怎麼算、bash 怎麼封裝、批次 seed 怎麼固定保證可重現、schnell 不吃顏色怎麼用後製補色,全寫清楚,附可直接抄的 bash / Node.js 程式碼。',
+      '一款 Splendor 網頁版要 90 張發展卡 + 10 張貴族卡插圖，預算 $0、手上沒綁信用卡，不能讓任何一步不小心被扣款。最後用 Hugging Face 的 FLUX.1-schnell 當主力（當時免費帳號每月 $0.10 額度，2026-12 重查已取消）、額度用完自動 fallback 到完全免費的 Pollinations，再用 sharp 後製依寶石色染色，100 張圖一次跑完、整副風格一致、總花費 $0。這篇把 token 怎麼拿、額度怎麼算、bash 怎麼封裝、批次 seed 怎麼固定保證可重現、schnell 不吃顏色怎麼用後製補色，全寫清楚，附可直接抄的 bash / Node.js 程式碼。',
     category: '工程實作',
     tags: [
       'FLUX.1-schnell',
@@ -1373,26 +1377,27 @@ const posts = [
       '批次生成',
     ],
     publishDate: '2026-06-02',
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: 'FLUX.1-schnell 免費可以商用嗎?',
-        a: '模型本身走 Apache-2.0 授權(Black Forest Labs 開源的 schnell 版本),生成的圖可商用。但每個 Inference Provider 的服務條款不同,正式商用前還是去確認你呼叫的那個 provider 的 ToS。',
+        q: 'FLUX.1-schnell 免費可以商用嗎？',
+        a: '模型本身走 Apache-2.0 授權（Black Forest Labs 開源的 schnell 版本），生成的圖可商用。但每個 Inference Provider 的服務條款不同，正式商用前還是去確認你呼叫的那個 provider 的 ToS。',
       },
       {
-        q: '免費的 $0.10 額度用完會自動扣款嗎?',
-        a: '不會。免費帳號超額會直接擋下請求,要先在 billing 頁 purchase credit 才能續用。沒綁卡就不會有意外帳單 —— 這對「絕不能被扣款」的需求反而是保險。',
+        q: '免費的 $0.10 額度用完會自動扣款嗎？',
+        a: '不會。2026-12-27 重查，免費帳號已經沒有每月額度，要先買 credit 才能呼叫。2026-06 當時，免費帳號超額會直接擋下請求，要先在 billing 頁 purchase credit 才能續用。沒綁卡就不會有意外帳單 —— 這對「絕不能被扣款」的需求反而是保險。',
       },
       {
-        q: '為什麼不直接全用 Pollinations,免 key 又免費?',
-        a: '可以,但 Pollinations 匿名 tier 在高併發時會 rate limit、畫質也略遜 FLUX.1-schnell。我的策略是 HF 出主力品質的那幾十張,Pollinations 補剩下的量,兼顧品質與成本。',
+        q: '為什麼不直接全用 Pollinations，免 key 又免費？',
+        a: '可以，但 Pollinations 匿名 tier 在高併發時會 rate limit、畫質也略遜 FLUX.1-schnell。我的策略是 HF 出主力品質的那幾十張，Pollinations 補剩下的量，兼顧品質與成本。',
       },
       {
-        q: 'schnell 和 dev 差在哪?該選哪個?',
-        a: 'schnell 是 distilled 速度版,4 步出圖、快、適合批次;dev 步數多、品質與顏色控制更好但較慢、計費也更高。批次大量出圖選 schnell + 後製,少量精修選 dev。',
+        q: 'schnell 和 dev 差在哪？該選哪個？',
+        a: 'schnell 是 distilled 速度版，4 步出圖、快、適合批次；dev 步數多、品質與顏色控制更好但較慢、計費也更高。批次大量出圖選 schnell + 後製，少量精修選 dev。',
       },
       {
-        q: 'seed 固定真的能完全重現嗎?',
-        a: '同一個 provider、同 model、同 prompt、同 seed 下結果穩定,這是「同 id 重生不變」的基礎。但跨 provider(HF vs Pollinations)不保證一致,所以補圖時要用「跳過已存在檔」而不是「整副重生」。',
+        q: 'seed 固定真的能完全重現嗎？',
+        a: '同一個 provider、同 model、同 prompt、同 seed 下結果穩定，這是「同 id 重生不變」的基礎。但跨 provider（HF vs Pollinations）不保證一致，所以補圖時要用「跳過已存在檔」而不是「整副重生」。',
       },
     ],
     featured: false,
@@ -1401,7 +1406,7 @@ const posts = [
     slug: 'pollinations-free-image-api-no-signup',
     title: 'Pollinations API 教學：免註冊、免 key 的免費生圖 API，一行 URL 出圖',
     excerpt:
-      'Pollinations 是開源（MIT）的免費生圖 API：不用註冊、不用 API key，把 prompt 塞進網址、curl 一下就回一張圖。實測同 seed 兩次 md5 相同、傳不存在的 model 不報錯而是靜默 fallback——附 curl 與 Node.js 範例，以及 2025 年起的浮水印政策。',
+      'Pollinations 是開源（MIT）的免費生圖 API：不用註冊、不用 API key，把 prompt 塞進網址、curl 一下就回一張圖。實測同 seed 兩次 md5 相同、傳不存在的 model 不報錯而是靜默 fallback——附 curl 與 Node.js 範例，以及 2026-12 重測的限制：單一模型、最大 768×768、45 秒一張、圖上有 logo。',
     category: '工程實作',
     tags: [
       'Pollinations',
@@ -1414,36 +1419,36 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-06-02',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Pollinations 真的完全不用註冊、不用 key?',
-        a: '匿名 tier 確實如此 —— 一個 GET 就回圖。註冊只是為了升 rate limit(從約 15 秒一張到 5 秒一張),不註冊也能用。',
+        a: '匿名確實如此，一個 GET 就回圖。2026-12-27 的限制是只有一個模型、最大 768×768、同一個 IP 至少隔 45 秒一張。要放寬才需要到 enter.pollinations.ai 申請 key。',
       },
       {
         q: '為什麼我傳 ?model=flux 沒報錯但圖不像 flux?',
-        a: '因為當下 /models 清單可能已經沒有 flux,服務會靜默 fallback 到清單裡的 model(我實測是 sana),不報錯。腳本啟動時打一次 /models 比對你要的 model 在不在,不在就自己擋。',
+        a: '因為當下 /models 清單可能已經沒有 flux，服務會靜默 fallback 到清單裡的 model（我實測是 sana），不報錯。腳本啟動時打一次 /models 比對你要的 model 在不在，不在就自己擋。',
       },
       {
-        q: '同 prompt 同 seed 會拿到一模一樣的圖嗎?',
-        a: '會。我實測同 prompt、同 seed、同尺寸連抓兩次,md5 完全相同。所以批次補圖可以安全地「只補缺的、跳過已存在」。',
+        q: '同 prompt 同 seed 會拿到一模一樣的圖嗎？',
+        a: '會。我實測同 prompt、同 seed、同尺寸連抓兩次，md5 完全相同。所以批次補圖可以安全地「只補缺的、跳過已存在」。',
       },
       {
-        q: '免費生的圖可以商用嗎?有浮水印嗎?',
-        a: 'Pollinations 程式碼走 MIT,但 2025-03-31 起免費層生成的圖可能帶浮水印,nologo=true 不保證永遠去得乾淨。要正式商用建議走有明確授權保證的方案,或至少先確認當下的服務條款。',
+        q: '免費生的圖可以商用嗎？有浮水印嗎？',
+        a: 'Pollinations 程式碼走 MIT，但 2026-12-27 實測，匿名生成的圖右下角都有 logo，帶 nologo=true 也去不掉。要正式商用建議走有明確授權保證的方案，或至少先確認當下的服務條款。',
       },
       {
-        q: 'Pollinations 和 HF FLUX.1-schnell 該選哪個?',
-        a: '看門檻與品質的取捨。要零門檻、快、補量選 Pollinations;要較高品質、整副統一選 HF FLUX.1-schnell 當主力。兩個疊起來(HF 主力 + Pollinations 補量)就是一條 $0 的完整管線。',
+        q: 'Pollinations 和 HF FLUX.1-schnell 該選哪個？',
+        a: '看門檻與品質的取捨。要零門檻、快、補量選 Pollinations；要較高品質、整副統一選 HF FLUX.1-schnell 當主力。兩個疊起來（HF 主力 + Pollinations 補量）就是一條 $0 的完整管線。',
       },
     ],
     featured: false,
   },
   {
     slug: 'claude-code-build-a-game',
-    title: '用 Claude Code 從零做一款遊戲:不是會 prompt,是會這三件工程紀律',
+    title: '用 Claude Code 從零做一款遊戲：不是會 prompt，是會這三件工程紀律',
     excerpt:
-      '我用 Claude Code 從零做了一款 Splendor(璀璨寶石)網頁版 —— 規則引擎、React UI、單元測試、E2E、連 100 張卡牌插圖都生好,全程沒手寫幾行 code。但能跑得順的關鍵不是 prompt 寫得好,而是三件工程紀律:規則引擎跟 UI 徹底分離、用「不變量測試 + fuzzing」逼出 AI 看不到的暗 bug、E2E 走完整 round-trip 而不是繞過引擎。這篇拆解這套協作方法,附這個專案的真實程式碼。',
+      '我用 Claude Code 從零做了一款 Splendor（璀璨寶石）網頁版 —— 規則引擎、React UI、單元測試、E2E、連 100 張卡牌插圖都生好，全程沒手寫幾行 code。但能跑得順的關鍵不是 prompt 寫得好，而是三件工程紀律：規則引擎跟 UI 徹底分離、用「不變量測試 + fuzzing」逼出 AI 看不到的暗 bug、E2E 走完整 round-trip 而不是繞過引擎。這篇拆解這套協作方法，附這個專案的真實程式碼。',
     category: '工程實作',
     tags: [
       'Claude Code',
@@ -1456,27 +1461,27 @@ const posts = [
       'React',
     ],
     publishDate: '2026-06-02',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: '用 Claude Code 做遊戲,是不是丟個 prompt 就好?',
-        a: '不是。它能很快生出能跑的 code,但「正確、可維護、可驗證」要靠架構決策(規則/UI 分離)和測試策略(不變量 + fuzzing + round-trip E2E),這些是工程師要把關的。',
+        q: '用 Claude Code 做遊戲，是不是丟個 prompt 就好？',
+        a: '不是。它能很快生出能跑的 code，但「正確、可維護、可驗證」要靠架構決策（規則/UI 分離）和測試策略（不變量 + fuzzing + round-trip E2E），這些是工程師要把關的。',
       },
       {
-        q: '為什麼要把規則引擎跟 UI 分離?',
-        a: '因為這樣測試規則完全不用渲染畫面,純函式餵狀態、檢查結果,毫秒級跑完幾百個 case。也讓 AI 改 UI 時不會手滑動到規則,邊界清楚。',
+        q: '為什麼要把規則引擎跟 UI 分離？',
+        a: '因為這樣測試規則完全不用渲染畫面，純函式餵狀態、檢查結果，毫秒級跑完幾百個 case。也讓 AI 改 UI 時不會手滑動到規則，邊界清楚。',
       },
       {
-        q: 'fuzzing 測試是什麼?為什麼對 AI 寫的 code 特別重要?',
-        a: '用固定 seed 的隨機數讓 bot 自動對打幾百局,每步檢查遊戲不變量(如寶石守恆)。AI 寫的 code 最大風險是「看起來對、某個沒測到的組合下默默算錯」,隨機對打能撞出人工想不到的 case。',
+        q: 'fuzzing 測試是什麼？為什麼對 AI 寫的 code 特別重要？',
+        a: '用固定 seed 的隨機數讓 bot 自動對打幾百局，每步檢查遊戲不變量（如寶石守恆）。AI 寫的 code 最大風險是「看起來對、某個沒測到的組合下默默算錯」，隨機對打能撞出人工想不到的 case。',
       },
       {
         q: 'E2E 為什麼強調「走 round-trip 不繞過引擎」?',
-        a: '因為要驗的是「瀏覽器點下去真的接到引擎」,而不是 UI 自己另算一套。透過掛在 window 的測試橋接驅動真實 dispatch,一路渲染到勝利畫面,才證明整條鏈是通的。',
+        a: '因為要驗的是「瀏覽器點下去真的接到引擎」，而不是 UI 自己另算一套。透過掛在 window 的測試橋接驅動真實 dispatch，一路渲染到勝利畫面，才證明整條鏈是通的。',
       },
       {
-        q: '這套方法只適用遊戲嗎?',
-        a: '不。純函式核心 + 不變量測試 + round-trip 驗收,適用任何有明確規則與狀態轉移的系統 —— 訂單、計費、權限、工作流引擎都一樣。遊戲只是規則密集、好示範。',
+        q: '這套方法只適用遊戲嗎？',
+        a: '不。純函式核心 + 不變量測試 + round-trip 驗收，適用任何有明確規則與狀態轉移的系統 —— 訂單、計費、權限、工作流引擎都一樣。遊戲只是規則密集、好示範。',
       },
     ],
     featured: true,
@@ -4796,11 +4801,11 @@ const posts = [
     metaDescription:
       '我們把 13 KB 的偽 3D 滑板遊戲 Coastal Bomb 放進無頭 Chromium，改路段數、DPR 與 CPU 降速量 36 組：4 倍降速下原版 19 ms 掉到約 30 fps，快取 mix() 顏色後 9 ms、回到 60 fps，附腳本與原理。',
     excerpt:
-      '我們用 Playwright 量 13 KB 偽 3D 道路遊戲的每幀耗時，改路段數、DPR 和 CPU 降速共 36 組。4 倍降速下原版畫 220 段要 19 ms，一半的幀掉格；DPR 3 像素多 9 倍卻幾乎不變，瓶頸在顏色計算。快取後降到 9 ms，掉格從 51% 變 1%。',
+      '我們用 Playwright 量 13 KB 偽 3D 道路遊戲的每幀耗時，改路段數、DPR 和 CPU 降速共 36 組。4 倍降速下原版畫 220 段要 19 ms，一半的幀掉格；DPR 3 像素變 9 倍卻幾乎不變，瓶頸在顏色計算。快取後降到 9 ms，掉格從 51% 變 1%。',
     category: '工程實作',
     tags: ['偽 3D', 'Canvas', 'JavaScript', '網頁遊戲', 'OutRun', 'Playwright', '效能量測', 'CPU 降速'],
     publishDate: '2026-10-27',
-    updateDate: '2026-12-23',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '偽 3D 道路跟 three.js 差在哪？',
@@ -4820,7 +4825,7 @@ const posts = [
       },
       {
         q: '為什麼提高 DPR 沒有變慢？',
-        a: 'DPR 從 1 到 3，canvas 寬從 390 變 1,170 px，像素多 9 倍，但各組耗時最多只差 2.1 ms。成本跟路段數成正比，花在每段路的 JS 運算，主要是每段重算 5 到 8 次的 mix() 顏色字串。把霧量化成 32 階查表後，JS 耗時減半。',
+        a: 'DPR 從 1 到 3，canvas 寬從 390 變 1,170 px，像素變 9 倍，但各組耗時最多只差 2.1 ms。成本跟路段數成正比，花在每段路的 JS 運算，主要是每段重算 5 到 8 次的 mix() 顏色字串。把霧量化成 32 階查表後，JS 耗時減半。',
       },
     ],
     featured: false,
@@ -6387,7 +6392,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['HyperFrames', 'Claude Code', '動畫特效', 'GSAP', '程式化影片', '下三分之一字卡', 'HeyGen'],
     publishDate: '2026-11-10',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'HyperFrames 的積木要錢嗎？',
@@ -6487,7 +6492,7 @@ const posts = [
     category: '工程實作',
     tags: ['AI 頭像', '互動網頁', 'Wan2.2', 'ComfyUI', 'sprite sheet', 'AVIF', 'Lighthouse', 'canvas'],
     publishDate: '2026-11-10',
-    updateDate: '2026-12-23',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '跟著游標轉頭的頭像，21 格和 95 格差多少？',
@@ -6796,7 +6801,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude', 'ChatGPT', '平面圖', '3D 建模', 'three.js', '盲測', '建案 3D', '讀圖'],
     publishDate: '2026-11-13',
-    updateDate: '2026-12-23',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '為什麼用生圖把平面圖做成 3D 會改格局？',
@@ -7131,7 +7136,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Teardown', 'Claude Code', 'Claude Code Skill', 'three.js', '3D 模擬', '引擎原理', 'PCX125', '機械教材'],
     publishDate: '2026-11-15',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Teardown 要付費嗎？可以商用嗎？',
@@ -7637,11 +7642,11 @@ const posts = [
     category: 'AI 工具',
     tags: ['YouTube Shorts', '短影音拆解', '腳本結構', 'edge-tts', 'ffmpeg', 'Python', 'AI 配音', 'Whisper'],
     publishDate: '2026-11-25',
-    updateDate: '2026-12-23',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '故事型 Shorts 的流量靠版面還是題材？',
-        a: '靠題材。同頻道同外框的同期 30 支中位數 18,358，超能力題材的 10 支後續影片中位數 140,944，10 支全部高於同期中位數。但超能力系列都用方塊遊戲背景，題材和背景的影響分不開。',
+        a: '從這份數據看，比較像是題材。同頻道同外框的同期 30 支中位數 18,358，超能力題材的 10 支後續影片中位數 140,944，10 支全部高於同期中位數。但超能力系列都用方塊遊戲背景，題材和背景的影響分不開。',
       },
       {
         q: 'story_shorts.py 需要什麼環境？',
@@ -8332,6 +8337,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['VoiceStudio', 'OmniVoice', 'TTS', '文字轉語音', '聲音複製', 'ElevenLabs', '本機 AI', '開源'],
     publishDate: '2026-12-17',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '沒有獨立顯卡可以跑 VoiceStudio 嗎？',

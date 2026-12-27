@@ -179,3 +179,5 @@ PR #60 合併後部署為 `a7b2220`，正式站兩個網址的 `version.txt` 都
 - PR #60 四位角色全部對齊：[yanchen184/wallrally-squash-game#60](https://github.com/yanchen184/wallrally-squash-game/pull/60)
 - 本機 ComfyUI 跑 Wan 2.2 的設定：[RTX 4070 跑 Wan 2.2 I2V 做循環影片](/blog/rtx-4070-wan22-i2v-loop/)
 - 一張圖生出像素動作的工具：[PixelMotion AI 實測](/blog/pixelmotion-ai-sprite-animation/)
+
+想替遊戲做角色動畫的自動檢查，或把 AI 生成的素材修到能上線，可以看[合作方式](https://yanchen.app/services/)。
