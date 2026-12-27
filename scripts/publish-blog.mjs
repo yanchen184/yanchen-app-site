@@ -717,10 +717,11 @@ const posts = [
   },
   {
     slug: 'claude-code-teams-plugin-auto-update',
-    canonicalSlug: 'claude-code-teams-plugin-webhook-setup',
-    title: 'Claude Code Teams Plugin 為什麼不會自動更新？根因 + 3 步修法',
+    publishDate: '2026-06-24',
+    updateDate: '2026-12-27',
+    title: 'Claude Code plugin 為什麼不會自動更新？根因 + 兩個設定修好',
     excerpt:
-      'Claude Code Teams Plugin 永遠不更新的根因：version string 兩端相等。3 步修法：git SHA 比對 + GitHub Action 自動 bump + Managed Settings 推 SessionStart hook，session 啟動自動拉最新。',
+      'Claude Code 的 plugin 不更新，是因為比的是版本字串，version 沒改就算同一版。修法有兩步：拿掉 version，讓每個 commit 都算新版；由 Owner 在 Managed settings 設 autoUpdate。附 2.1.357 的實測輸出，以及 2026-06 自製腳本（比 git SHA、GitHub Action 自動加版號、SessionStart hook）的完整做法。',
     category: '工程實作',
     tags: [
       'Claude Code Teams',
@@ -732,17 +733,14 @@ const posts = [
       'Claude Code plugin',
       'marketplace.json',
     ],
-    publishDate: '2026-06-24',
-    featured: true,
-    readingTime: 8,
     faqItems: [
       {
-        q: '成員第一次安裝 plugin 還是要手動嗎？',
-        a: '是，第一次需要執行 /plugin install wez@wezoomtek。Managed Settings 管的是「已安裝後的自動更新」，不是首次安裝流程。後續所有更新都是自動的。',
+        q: '為什麼推了新 commit，plugin 還是舊的？',
+        a: 'Claude Code 比的是 plugin 的版本字串，version 沒改就當成同一版。把 plugin.json 和 marketplace.json 的 version 都拿掉，它會改用 commit SHA 當版本，每個 commit 都會更新。',
       },
       {
-        q: 'Marketplace clone（~/.claude/plugins/marketplaces/wezoomtek/）是從哪來的？',
-        a: '執行 /plugin install wez@wezoomtek 時，Claude Code 會把你指定的 marketplace repo clone 到本機。這個 clone 就是後續 git pull 的來源。腳本用 git -C "$MARKETPLACE_DIR" pull 來拉最新版。',
+        q: '成員第一次安裝 plugin 還是要手動嗎？',
+        a: '不一定。Owner 在 Managed settings 的 enabledPlugins 列出 plugin，成員下次開 session 就會自動裝好。沒有用這個設定時，第一次要自己執行 /plugin install。',
       },
       {
         q: '[skip ci] 真的能防止 GitHub Actions 無限循環嗎？',
@@ -757,12 +755,17 @@ const posts = [
         a: 'git pull --quiet 遠端沒有變動的話通常 1 秒內。加上 async: true，這個操作不在 session 啟動的關鍵路徑上，實際感受不到延遲。',
       },
     ],
+    featured: true,
+    canonicalSlug: 'claude-code-teams-plugin-webhook-setup',
+    readingTime: 8,
   },
   {
     slug: 'claude-code-teams-plugin-webhook-setup',
-    title: 'Claude Code Teams Plugin Webhook 5 步設定教學（含踩坑排查）',
+    publishDate: '2026-06-22',
+    updateDate: '2026-12-27',
+    title: 'Claude Code Teams Plugin Webhook 5 步設定教學：後台自動同步，成員自動更新',
     excerpt:
-      'Claude Code Teams 的 Plugin Webhook 設定路徑是 claude.ai/admin-settings/plugins，前置條件是 Claude GitHub App 必須安裝在 repo 上、沒有被 Suspend、且批准過 Webhooks 讀寫權限。5 步啟用自動同步，含「Cannot access repository」踩坑排查。',
+      '在 claude.ai/admin-settings/plugins 啟用 Webhook，push 到 default branch 後台就自動同步。前置條件是 Claude GitHub App 裝在 repo 上、沒有被 Suspend、批准過 Webhooks 權限。附 Cannot access repository 的排查順序，以及成員端自動更新的做法：拿掉 version 欄位，再用 Managed settings 打開 autoUpdate。',
     category: 'AI 工具',
     tags: [
       'Claude Code Teams',
@@ -774,8 +777,6 @@ const posts = [
       'claude.ai 後台設定',
       'Teams plugin marketplace',
     ],
-    publishDate: '2026-06-22',
-    featured: true,
     faqItems: [
       {
         q: '我不是 Owner，能設 Webhook 嗎？',
@@ -791,13 +792,14 @@ const posts = [
       },
       {
         q: 'Team plan 和 Enterprise plan 的 plugin 管理有差嗎？',
-        a: '有。Enterprise 多了 strictPluginOnlyCustomization（鎖死只能用 org 指定的 plugin）、allowedMcpServers（管控 MCP server 白名單）等進階控管。Team plan 的後台主要是讓 owner 管理 marketplace 來源和 plugin 安裝預設值，不支援這些進階限制。',
+        a: '兩個方案都能用 Managed settings 派送 allowedMcpServers、strictPluginOnlyCustomization 這類管控。差別在範圍：Team 是全公司同一份設定，要依群組給不同設定，得用 Enterprise。',
       },
       {
         q: 'Plugin 設成「Installed by default」，新 seat 加入後會自動裝嗎？',
         a: '是。User access 欄位設成 Installed by default 的 plugin，新成員加入 org 並安裝 Claude Code 後，登入時會自動套用。不需要每個人手動裝。',
       },
     ],
+    featured: true,
   },
   {
     slug: 'gemma4-31b-cloud-free-no-gpu',
@@ -1162,10 +1164,11 @@ const posts = [
   },
   {
     slug: 'ccs-multi-account-claude-codex-switch',
-    title:
-      'AI agent 額度爆了不用乾等：ccs 多帳號無縫切換（Claude Code + Codex，同一場對話接得起來）',
+    publishDate: '2026-06-12',
+    updateDate: '2026-12-27',
+    title: 'AI agent 額度用完不用乾等：ccs 多帳號切換，同一場對話接著跑（Claude Code + Codex）',
     excerpt:
-      '額度撞 rate limit 最痛的不是要等刷新，是對話脈絡斷掉。ccs 這套把這個痛點直接做掉——一鍵切到第二個帳號，把同一串對話搬過去用它的額度繼續跑，脈絡完全不斷。核心原理 provider-agnostic：每一場對話其實是一個 .jsonl 檔躺在硬碟上，用 CLAUDE_CONFIG_DIR / CODEX_HOME 環境變數隔離兩個帳號身份，撞 limit 時把那場對話檔複製到第二個帳號目錄、再用它 resume 就好，額度算第二個帳號的、歷史一字不差。支援 Claude Code 與 Codex，連 Codex 斷了用 Claude 接的跨工具接力都涵蓋。安全上用「按需複製單一對話檔」而非 symlink 整個資料夾（後者雙開會 corrupt），token 永遠留在你自己的 Keychain、不被搬移。本文最後一段可以直接複製貼給 Claude Code，它會自己 git clone + 跑 install.sh 幫你裝好——唯一要你自己按的只有第二個帳號的 login。',
+      '用量撞到上限時，最痛的是對話脈絡斷掉。ccs 一鍵切到第二個帳號，把同一場對話搬過去繼續跑。原理是每一場對話就是硬碟上的一個 .jsonl 檔，用 CLAUDE_CONFIG_DIR 和 CODEX_HOME 隔離兩個帳號，撞到上限時複製那一個檔再 resume。支援 Claude Code 與 Codex，也能跨工具接力。文中有一段指令可以貼給 Claude Code，讓它自己裝好。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -1177,8 +1180,6 @@ const posts = [
       'Claude Code skill',
       'AI 應用開發',
     ],
-    publishDate: '2026-06-12',
-    featured: true,
     faqItems: [
       {
         q: 'ccs 切帳號會把我的對話歷史弄丟嗎？',
@@ -1201,10 +1202,11 @@ const posts = [
         a: '可以。先把這套裝起來，等你哪天開了第二個帳號，再打 ccs 走設定流程把它接上即可。裝在前、用在後，不衝突。',
       },
       {
-        q: 'Codex 撞 limit 也能用 Claude 接續嗎？',
-        a: '可以。ccs 的跨工具接力會把來源（Codex）對話濃縮成一份 handoff capsule——原始任務、最後進度、改過的檔、git diff——餵給 Claude 讓它讀懂接手。原理 provider-agnostic，反過來 Claude 斷了用 Codex 接也行。',
+        q: 'Codex 撞到上限也能用 Claude 接續嗎？',
+        a: '可以。跨工具接力會把來源對話濃縮成一份交接摘要（原始任務、最後進度、改過的檔、git diff），餵給 Claude 讀懂接手。反過來 Claude 斷了用 Codex 接也行。',
       },
     ],
+    featured: true,
   },
   {
     slug: 'claude-fable-5-pricing-safety-guide',
@@ -1527,10 +1529,11 @@ const posts = [
   },
   {
     slug: 'claude-code-teams-owner-management-guide',
-    title:
-      'Claude Code Teams 怎麼管?Owner 視角 4 個後台動作完整指南',
+    publishDate: '2026-06-01',
+    updateDate: '2026-12-27',
+    title: 'Claude Code Teams 怎麼管？Owner 視角 4 個後台動作完整指南',
     excerpt:
-      'Claude Code Teams 比個人 Pro 貴 7.5 倍($150/seat 月),願意付這筆錢的 owner 一定有「多人管理」需求。這篇從 owner 視角盤點後台 4 個會真的拿來用的管理動作:座位管理(誰當 Primary Owner 是治理大事)、Skills 集中派送(把公司 SOP 變成全員 day1 工具)、Tool permission 與 MCP enforce(收斂風險邊界)、ZDR(Enterprise 限定,法遵核選項)。每條能力背後引官網原文,告訴你什麼時候用、不適用什麼場景、踩到會痛的地方。',
+      'Claude Code Teams 標準席位月繳 $25、Premium 席位 $125（2026-12-27 查），買到的是多人管理。從 owner 視角盤點 4 個會真的用到的動作：座位管理（誰當 Primary Owner 是治理大事）、Skill 集中派送、用 Managed settings 收斂權限與 MCP、ZDR（只有 Enterprise 能申請）。每條能力附官網原文，說明什麼時候用、哪些場景不適用。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -1541,27 +1544,26 @@ const posts = [
       'AI 管理',
       'Primary Owner',
     ],
-    publishDate: '2026-06-01',
     faqItems: [
       {
-        q: 'Claude Code Teams 跟 Enterprise plan 差在哪?',
-        a: 'Claude Code Teams plan 有 4 個管理動作中的前 3 個(座位、Skills 派送、tool/MCP 收斂),沒有 ZDR。Enterprise 加上 ZDR、audit log、SCIM、SSO 等 enterprise grade 功能,需要直接找 Anthropic sales 報價,不是 self-serve。一般軟體公司 50 人以下基本上 Team plan 就夠,有法遵需求才升 Enterprise。',
+        q: 'Claude Code Teams 跟 Enterprise 差在哪？',
+        a: 'Team 有座位管理、Skill 派送、權限與 MCP 收斂，也有 SSO，沒有 ZDR。Enterprise 多了 SCIM、稽核紀錄、自訂資料保留、角色權限和依群組派送設定，計價是每席 $20/月（年繳、最少 20 席）加上依 API 費率計算的用量。沒有法遵需求的公司，Team 通常就夠。',
       },
       {
-        q: '沒開 ZDR,我們公司對話會被 Anthropic 拿去訓練嗎?',
-        a: '不會,Team 跟 Enterprise plan 預設都不用商業客戶資料訓練模型,這條官網 data usage 有寫。ZDR 解的是「Anthropic 端是否留存對話內容」這條,跟訓練是兩件事。即使沒開 ZDR,Anthropic 也不會拿你公司資料訓練。',
+        q: '沒開 ZDR，我們公司對話會被 Anthropic 拿去訓練嗎？',
+        a: '不會，Team 跟 Enterprise plan 預設都不用商業客戶資料訓練模型，這條官網 data usage 有寫。ZDR 解的是「Anthropic 端是否留存對話內容」這條，跟訓練是兩件事。即使沒開 ZDR,Anthropic 也不會拿你公司資料訓練。',
       },
       {
-        q: 'Skills 派送下去,成員可以拒絕嗎?',
-        a: '可以 toggle on/off。Owner upload 後成員端會自動看到,但每個成員可以在自己 client 端關掉某個 skill。這是「派送 ≠ 強制」的設計,但實務上 90% 工程師看到自動出現的 skill 不會去關,所以 owner 派下去基本上會被用。',
+        q: 'Skill 派送下去，成員可以拒絕嗎？',
+        a: '可以自己開關。Owner 上傳後成員會自動看到，但每個人可以關掉某個 skill。一定要生效的規則，改放 Managed settings，個人設定蓋不過去。',
       },
       {
-        q: 'Primary Owner 離職了怎麼辦?',
-        a: '官網沒明寫流程,治理上必須離職前先轉移 Primary Owner 角色給接任者。如果已經離職沒轉,要聯絡 Anthropic support 協助轉移,流程會比較麻煩 — 你需要證明組織所有權(domain 驗證、billing 帳戶等)。所以這條我會列在公司 IT offboarding checklist 強制項目,不是離職當天才想到。',
+        q: 'Primary Owner 離職了怎麼辦？',
+        a: '官網沒明寫流程，治理上必須離職前先轉移 Primary Owner 角色給接任者。如果已經離職沒轉，要聯絡 Anthropic support 協助轉移，流程會比較麻煩 — 你需要證明組織所有權（domain 驗證、billing 帳戶等）。所以這條我會列在公司 IT offboarding checklist 強制項目，不是離職當天才想到。',
       },
       {
-        q: '我們公司還沒開 Team Plan,這篇 owner 視角寫的東西有意義嗎?',
-        a: '有,這篇可以當決策框架用。讀完你會知道:Team Plan 真正值錢的能力是 Skills 集中派送(把 SOP 變工具),不是「多人共用 billing」。如果你只是想分擔費用、不想管組織級設定,Team Plan 對你 overkill;如果你想把公司工程規範變預設行為、收斂 Claude Code 風險,Team Plan 是 self-serve 級唯一選項,再上就是 Enterprise。',
+        q: '除了 skill，CLAUDE.md 和設定檔也能從後台派送嗎？',
+        a: '可以。Team 和 Enterprise 的 Owner 在 Organization settings > Claude Code > Managed settings 貼上 JSON，成員下次啟動或一小時內就會收到。權限規則、hook、公司版 CLAUDE.md（claudeMd）、私有 plugin 市集都能放。Team 是全公司同一份，依群組給不同設定要用 Enterprise。',
       },
     ],
     featured: true,
@@ -2656,12 +2658,119 @@ const posts = [
     featured: true,
   },
   {
+    slug: 'claude-self-sync-intro',
+    publishDate: '2026-05-07',
+    updateDate: '2026-12-27',
+    title: 'Claude Code 多機同步教學：用兩個 GitHub repo 同步 ~/.claude（claude-self-sync 開源）',
+    excerpt:
+      '多台電腦的 ~/.claude 設定怎麼同步？Dropbox 和 iCloud 會產生衝突副本，誤刪還會立刻傳到每一台。claude-self-sync 是一支開源 bash 腳本，把 ~/.claude 拆成可以公開的 config 和私密的 secrets 兩個 git repo，用 push、pull、status 三條指令同步。本文講拆法、六道防線、故意不同步的東西和完整安裝步驟。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'claude-self-sync',
+      '多機同步',
+      'Git workflow',
+      'bash',
+      '工程師日常',
+    ],
+    faqItems: [
+      {
+        q: '可以多台機器同時 push claude-self-sync 嗎？',
+        a: '不行。Push 前的 git fetch 檢查會擋掉「落後 remote」的 push。手動 pull 合併再 push。雙寫機率本來就低，不值得寫 auto-merge 邏輯。',
+      },
+      {
+        q: 'claude-secrets 私密 repo 真的安全嗎？',
+        a: 'GitHub private repo 跟你其他私密 repo 一樣安全。前提是你沒不小心開成 public。第一次 push 之前去 repo settings 確認 Visibility: Private 一次。',
+      },
+      {
+        q: 'mempalace 向量記憶為什麼不能跨機 sync？',
+        a: 'HNSW 向量索引的 segment 是 native binary，跟編譯目標機器綁定。A 機寫到一半的 segment 同步到 B 機，B 機 mempalace 開起來會 segfault。所以 claude-self-sync 預設排除整個 ~/.mempalace/。',
+      },
+      {
+        q: 'pull --force 會把我本機改的東西全部弄掉嗎？',
+        a: '會。所以才預設要 --force。請務必先看 dry-run 列出要刪的檔案清單。每次 --force 之前 tar.gz 備份還是會跑，最壞還可以解 tar 救回。',
+      },
+      {
+        q: '可以用在 Linux 嗎？',
+        a: 'sync.sh 本身在 Linux 該 work（rsync、bash、git 都有）。launchd plist 那段是 macOS-only，會自動 skip。實測過 macOS 15，Linux 沒踩過大坑但歡迎回報。',
+      },
+      {
+        q: 'A 機刪了某個 skill，怎麼讓 B 機也跟著刪？',
+        a: 'push 預設 add-only 不會傳染刪除。正確做法：去 claude-config repo 裡刪那個檔案、commit 到 GitHub，B 機 pull 下來時 delete 預掃會列出它，確認後 pull --force。多兩步，但這是設計就是要逼你「故意」才能跨機刪除。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'how-i-built-claude-self-sync-with-claude',
+    publishDate: '2026-05-07',
+    updateDate: '2026-12-27',
+    title: 'Claude Code 開源工具實錄：把 271 行 slash command 重構成 CLI，踩過的 6 個 bash 坑',
+    excerpt:
+      '把 ~/.claude/commands/sync.md 裡的 271 行 bash 抽成獨立的 sync.sh，再開源到 GitHub。記錄過程踩到的 6 個 macOS、bash、rsync 雷（沒有 flock、全形括號吃掉變數名、ls 配 pipefail、--delete 差點刪掉當天的工作），以及怎麼用 ralph-loop 讓 Claude Code 自己跑到完成。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'claude-self-sync',
+      'Ralph Loop',
+      'bash',
+      'macOS',
+      'AI 協作',
+    ],
+    faqItems: [
+      {
+        q: '為什麼不用 Python 寫 sync.sh，bash 不是很難 maintain？',
+        a: '這個工具的核心 90% 是「呼叫 rsync / git / find」，Python 寫只是把這些指令包在 subprocess.run，沒有任何抽象增益反而多一層依賴。Bash 對這種 shell-orchestration task 是 right tool。500 行內 maintain 沒問題。',
+      },
+      {
+        q: '怎麼決定哪些東西該 wrap、哪些該維持 inline bash？',
+        a: '凡是「有重複呼叫」或「需要過濾輸出」就 wrap（例如 rsync_quiet）。一次性的 inline 就好。函式名用動詞開頭（acquire_lock、clean_repo_garbage、preflight_pull_deletes）讓 grep 出全函式像目錄。',
+      },
+      {
+        q: '為什麼用 ralph-loop 不是直接讓 Claude 一路跑？',
+        a: '直接讓 Claude 一路跑，沒有「重新 prompt」的節點，Claude 會在某個 ambiguous 點停下來問你。ralph-loop 的設計是「相同 prompt 重複觸發」，等於告訴 Claude「這個 prompt 還沒滿足，繼續」，避免他停下來等你確認瑣事。',
+      },
+      {
+        q: '中文全形括號 ） 為什麼會把 bash 變數名吃掉？',
+        a: 'bash 在 parse $VAR 時，會把後面接著的字元當變數名延續，直到遇到明確的非識別字元為止。中文全形 ） 的 UTF-8 編碼包含字節範圍 bash 不認得當作邊界，於是會把它一起算進變數名。修法：所有變數一律寫 ${VAR} 形式，明確邊界。',
+      },
+      {
+        q: '為什麼 ls glob 配 set -o pipefail 會自殺？',
+        a: 'ls 在 glob 沒匹配檔案時 exit 1（不是 0）。set -o pipefail 讓 pipeline 的 exit code 取最後一個非 0 的 stage，於是整個 pipe 被認定失敗，set -e 直接殺掉 script。解法：用 find 取代 ls glob，find 沒匹配時 exit 0。',
+      },
+      {
+        q: '我也想開源自己的 Claude Code 工具，最該注意什麼？',
+        a: '三件事：(1) grep 全檔確認沒有 hardcoded /Users/yourname/ 或 token；(2) README 寫清楚「不適合」的場景，避免使用者誤用；(3) 第一次 push 後立刻看 GitHub renderer 渲染（跟你 IDE 不一樣）。其他 LICENSE / .gitignore 都是 nice-to-have。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'ai-lesson-01-part1',
+    publishDate: '2026-04-22',
+    updateDate: '2026-12-27',
+    title: 'AI 概論初階班 第一堂 Part 1：你只用了 Claude Pro 的 10% 能力',
+    excerpt:
+      '企業內訓第一堂前 10 分鐘的逐字稿整理：Claude Pro 和 Claude Code 差在哪、為什麼 AI 從回答問題走到動手做事、日報從 30 分鐘變 5 分鐘的實際案例。',
+    category: 'AI 教學',
+    tags: [
+      'Claude Code',
+      'Claude Pro',
+      'AI 教學',
+      'AI 概論初階班',
+      '企業內訓',
+      'Anthropic',
+    ],
+    faqItems: [],
+    featured: false,
+  },
+  {
     slug: 'claude-code-pro-class-hub',
     publishDate: '2026-05-24',
-    title:
-      'Claude Code Pro 訂閱初階班完整索引——4 堂 4 小時把 $20/月用回本',
+    updateDate: '2026-12-27',
+    title: 'Claude Code Pro 訂閱初階班完整索引：四堂課從第一個 demo 到接上生態系',
     excerpt:
-      '訂了 Claude Pro($20/月)但不知道怎麼把它用回本?2026/05/16-19 我開了四堂小班,全程錄影 + 整理成文章公開,完整看完約 2 小時、實作約 4-6 小時。四堂順序「看見 → 馴服 → 自動化 → 接生態」:1️⃣ 4 demo + permission mode 4 種 + 邊界、2️⃣ CLAUDE.md 兩層 + 十大 prompt 定義 + Ultra Think、3️⃣ Skill/Subagent/Slash Command + /loop + Hook + Remote、4️⃣ obra superpowers + MCP + GitHub + Headless。這頁是完整索引 + FAQ,適合一次看完或當回顧工具箱。',
+      '訂了 Claude Pro（$20/月）但只拿來聊天？這頁是初階班四堂課的索引，全部讀完約 80 分鐘、照著做約 4 到 6 小時。順序是看見（4 個 demo + 權限模式）、馴服（兩層 CLAUDE.md + 十大 prompt 定義）、自動化（Skill、Subagent、/loop、Hook、Remote Control）、接生態（Superpowers、MCP、GitHub、claude -p）。',
     category: 'AI 教學',
     tags: [
       'Claude Code',
@@ -2674,28 +2783,28 @@ const posts = [
     ],
     faqItems: [
       {
-        q: '四堂課完全沒寫程式經驗的人能跟嗎?',
-        a: '第一堂可以、第二堂可以、第三堂前半可以、第四堂後半(GitHub + Headless)會比較吃力。建議「行政 / 業務 / 內容創作」族群至少看完第一二堂,把 Claude Code 當「會做事的助理」用,先建立信心再接第三四堂。完全沒用過 ChatGPT 的人請先用 Claude.ai 兩週再來。',
+        q: '四堂課完全沒寫程式經驗的人能跟嗎？',
+        a: '第一堂可以、第二堂可以、第三堂前半可以、第四堂後半（GitHub + Headless）會比較吃力。建議「行政 / 業務 / 內容創作」族群至少看完第一二堂，把 Claude Code 當「會做事的助理」用，先建立信心再接第三四堂。',
       },
       {
-        q: '看完四堂需要多久?',
-        a: '文字版每堂約 25-35 分鐘讀完,四堂連續看約 2 小時。如果要照做、跑 demo、設 CLAUDE.md、裝 Superpowers,完整實作約 4-6 小時。建議分四個下午做,每天一堂、立刻上手最有效——不要一次塞完,認知會超載。',
+        q: '看完四堂需要多久？',
+        a: '每篇約 15 到 20 分鐘，四篇連續看約 80 分鐘。照做、寫 CLAUDE.md、裝 Superpowers，約 4 到 6 小時。建議分四天，每天一堂。',
       },
       {
-        q: '訂閱 Claude Pro 一定要訂嗎?有免費版能跟嗎?',
-        a: '不訂無法跟。Claude Code 是 Pro / Team / Enterprise 訂閱才能用,免費版只有對話框 Claude.ai。Pro 是 $20 美元/月——這個小班的核心就是「教你怎麼把這 $20 用回本」。年繳 $200($17/月)再省一點。',
+        q: '一定要訂 Claude Pro 嗎？免費版能跟嗎？',
+        a: '免費版不能用 Claude Code。要 Pro 以上的訂閱（$20/月，年繳 $200），或按量付費的 API key。',
       },
       {
-        q: 'Mac / Windows / Linux 都能跟嗎?',
-        a: 'Mac 跟 WSL2 Ubuntu 最順,Windows 原生 PowerShell 跟 Git Bash 都有坑(CRLF、path 翻譯、缺工具)。如果你是 Windows,建議裝 WSL2 + Ubuntu 跟,跟 Mac 體驗一樣。Linux 原生也順,沒問題。',
+        q: 'Mac / Windows / Linux 都能跟嗎？',
+        a: '都可以。Windows 可以直接裝原生版，不一定要 WSL；裝了 Git for Windows 會用 Git Bash 執行指令，沒裝就用 PowerShell。',
       },
       {
-        q: 'Claude Code 跟 Cursor / Cline / Aider 差在哪?',
-        a: 'Claude Code 是 Anthropic 官方 CLI,直接吃 Pro 訂閱、不需要另外買 API。Cursor / Cline 是 VS Code 插件,要自己接 API。Pro 訂閱者最划算的選擇就是 Claude Code——其他工具好但要另外付錢。如果你想跨工具並用,看 [Hermes Agent 入門](/blog/hermes-agent-intro/) 那篇比較。',
+        q: 'Claude Code 跟 Cursor / Cline 差在哪？',
+        a: 'Claude Code 是 Anthropic 官方的工具，直接用 Claude 訂閱，終端機、VS Code、桌面版和網頁都能用。Cursor 是獨立的編輯器，有自己的訂閱；Cline 是編輯器外掛，要自己接模型的 API。',
       },
       {
-        q: '這個小班的逐字稿/錄影有開放嗎?',
-        a: '錄影在學員社群內部,逐字稿整理成這四篇文章公開。所有公開版的內容都收錄在這 4+1 篇(四堂 + Hub)裡,你不會錯過。文章版反而比錄影更完整——多了 5 分鐘 SEO 自查、長尾關鍵字命中、FAQ JSON-LD 結構化,適合搜尋進來的讀者。',
+        q: '這個小班的逐字稿、錄影有開放嗎？',
+        a: '錄影只在學員社群內部，逐字稿整理成這四篇文章公開。',
       },
     ],
     featured: false,
