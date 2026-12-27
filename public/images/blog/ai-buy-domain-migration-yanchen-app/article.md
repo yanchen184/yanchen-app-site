@@ -3,7 +3,7 @@
 > - 一定要自己做的是刷卡、登入帳號、二次驗證和授權同意，其他都可以交給 AI。
 > - 換 nameserver 之後，不要只查一家 DNS。1.1.1.1 有將近 30 分鐘還回舊資料。
 > - 搬家要顧 SEO：舊網址 301 轉到新網址，canonical、sitemap、JSON-LD 一起換成新網域。
-> - `.app` 網域一年約 NT$ 600（2026 年 5 月的價格）。
+> - `.app` 網域在 Porkbun 第一年 US$8.75（約 NT$ 289），之後每年 US$14.93（約 NT$ 493）。2026-12-27 查價。
 
 ![yanchen.app 上線後實際的 canonical URL 驗證畫面](/images/blog/ai-buy-domain-migration-yanchen-app/social-preview.png)
 
@@ -56,16 +56,23 @@
 
 我給 AI 的指令很短：「我想買 `yanchen` 的個人網域，請查 `.com / .app / .dev / .me` 在 Porkbun 跟 Cloudflare 的價格，給我推薦。」
 
-AI 跑了 `WebFetch` 抓 Porkbun 跟 Cloudflare 的 pricing 頁，給我這張表（2026 年 5 月查的價格）：
+AI 跑了 `WebFetch` 抓 Porkbun 跟 Cloudflare 的 pricing 頁，給我一張比價表。價格會變，下表是 2026-12-27 重查的結果：
 
-| TLD | 第一年 | 續約 | 適合 |
-|-----|-------|------|------|
-| `.com` | 沒空位 | — | 經典首選但通常被搶光 |
-| `.app` | NT$ 600 | NT$ 600 | 強制 HTTPS（瀏覽器 HSTS preload）、適合工程師 |
-| `.dev` | NT$ 480 | NT$ 480 | 開發者圈識別度高 |
-| `.me` | NT$ 750 | NT$ 1200 | 續約變貴，不推 |
+| TLD | Porkbun 第一年 | Porkbun 續約 | Cloudflare 第一年／續約 | 適合 |
+|-----|-------|------|------|------|
+| `.com` | US$11.81（約 NT$ 390） | US$11.81（約 NT$ 390） | US$11.17／11.17 | 經典首選，但好名字常被搶光（`yanchen.com` 就沒空位） |
+| `.app` | US$8.75（約 NT$ 289，首年特價） | US$14.93（約 NT$ 493） | US$8.20／14.20 | 強制 HTTPS（瀏覽器 HSTS preload）、適合工程師 |
+| `.dev` | US$8.75（約 NT$ 289，首年特價） | US$12.87（約 NT$ 425） | US$8.20／12.20 | 同樣強制 HTTPS，開發者圈識別度高 |
+| `.me` | US$17.27（約 NT$ 571） | US$17.27（約 NT$ 571） | US$16.56／16.56 | 四個裡最貴 |
 
-AI 直接給判斷：**「`.app` 雖然比 `.dev` 貴一點，但你身分是『AI 講師』不是純 Coder，`.app` 的辨識度更廣（一般人也聽得懂 app）。Porkbun 跟 Cloudflare 價格一樣，但 Cloudflare 不能用刷卡優惠買、Porkbun 可以。建議 `yanchen.app` + Porkbun。」**
+- Porkbun 是[官方價目表](https://porkbun.com/products/domains)的價格，已含 ICANN 等費用。
+- Cloudflare 的官方文件只寫[按成本價賣、不加價](https://developers.cloudflare.com/registrar/)，沒有列各網域的價格。這一欄取自第三方整理的 [cfdomainpricing.com](https://cfdomainpricing.com/)，實際金額以 Cloudflare 後台為準。
+- 台幣用 1 美元 = 33.03 元換算，沒有算刷卡手續費。
+- 比價時看續約價：`.app` 和 `.dev` 第一年便宜，第二年起就回到原價。
+
+2026 年 5 月買的時候，AI 直接給判斷：**「`.app` 雖然比 `.dev` 貴一點，但你身分是『AI 講師』不是純 Coder，`.app` 的辨識度更廣（一般人也聽得懂 app）。Porkbun 跟 Cloudflare 價格一樣，但 Cloudflare 不能用刷卡優惠買、Porkbun 可以。建議 `yanchen.app` + Porkbun。」**
+
+用現在的價格看，兩家已經不同價：`.app` 續約 Cloudflare 每年便宜 US$0.73。差距很小，選你比較好管理的那家就好。
 
 這種「跨多個來源比較 + 給結論」就是 AI 最划算的場景——你自己手動比要開 5 個分頁，AI 一句話就好。
 

@@ -2,7 +2,7 @@
 > - 醫療建議要讓醫師敢用，每個決策都要查得到依據，模型回答得像樣不夠。
 > - 這套系統把決策拆成四段證據：讀規則、用程式算公式、查文獻、輸出固定格式的 JSON。
 > - 公式一律交給寫好的 Python 函式，模型不准自己心算。
-> - 還沒解決的：同時查 3 份指引時，檢索命中率從 92% 掉到 69%。
+> - 還沒解決的：同時查多份指引時，檢索會撈到別的疾病的段落。
 > - 這是最早的 Hermes 版，後來因為流程不夠可控改用 LangGraph 重寫。
 
 > **先看時間順序**：這篇記錄第一版的設計。為什麼後來換掉，寫在[從 Hermes 換到 LangGraph](/blog/hermes-to-langgraph-migration/)。四段證據的做法兩版都沿用。
@@ -24,9 +24,9 @@
 
 我跟合作醫院做心血管領域的血脂治療 CDSS（臨床決策支援系統）。一句話:**病人後續吃哪種血脂藥、什麼時候回診、要不要升階到 PCSK9i**，這套系統要給醫師一個建議。
 
-第一版用 ChatGPT API 包一層 prompt engineering,3 個月後砍掉重做。原因:
+第一版用 ChatGPT API 包一層 prompt engineering，後來砍掉重做。原因：
 
-- **LLM 算錯數還很有自信** — ASCVD 10 年風險公式 LLM 自己心算，給出像那麼一回事的數字，實際差 5-15 個百分點
+- **LLM 算錯數還很有自信** — ASCVD 10 年風險公式 LLM 自己心算，給出像那麼一回事的數字，跟公式算出來的對不上
 - **沒有引用來源** — 醫師問「你說 LDL < 70 是哪本指引？」,LLM 編一個聽起來合理的頁碼，後來查不到
 - **同樣的病人每次給不同答案** — temperature 0 也救不了，prompt 沒有強制結構就是會飄
 - **不可審計** — 出事不知道是 LLM 哪個 token 想錯，沒辦法 root cause
@@ -43,7 +43,7 @@
 
 | 機制 | 解決什麼問題 |
 |---|:---|
-| **skill 機制（SKILL.md)** | LLM 不需要每次都把整本指引塞 prompt，呼叫 `skill_view(name)` 才拉，token 省 80% |
+| **skill 機制（SKILL.md)** | LLM 不需要每次都把整本指引塞 prompt，呼叫 `skill_view(name)` 才拉，prompt 不用每次都帶全文 |
 | **sandbox `execute_code`** | LLM 不准自己算 — 公式預先寫成 Python module,LLM 只能 `execute_code` 呼叫 |
 | **MCP server 接 RAG** | LLM 自主 `mcp_xxx_search(query)`，拿真實文獻 chunk 回 prompt，不是 LLM 編 |
 | **JSONL session trace** | 每一次 tool call、每一段 LLM 輸出，全寫成 JSONL，出事可以 replay |
@@ -124,7 +124,7 @@ skill_view(name="lipid-secondary")
 execute_code({"code": "from formulas.lipid import ldl_at_goal_extreme, needs_pcsk9i; ..."})
 ```
 
-→ 公式真實回傳:
+→ 公式回傳（範例值）：
 
 ```json
 {
@@ -149,7 +149,7 @@ mcp_rag_search({
 })
 ```
 
-→ RAG 真實回傳（pgvector 真實 chunk):
+→ RAG 回傳的格式（pgvector 的 chunk，範例值）：
 
 ```json
 {
@@ -161,7 +161,7 @@ mcp_rag_search({
 }
 ```
 
-→ 證明 round-trip 完整:FastMCP stdio server → asyncpg → pgvector `chunks` 表 → similarity search → 真實 chunk 內容回到 LLM 上下文。
+→ 這一段的路徑：FastMCP stdio server → asyncpg → pgvector `chunks` 表 → similarity search → chunk 內容回到 LLM 上下文。
 
 ### Step 4 — LLM 最終決策 JSON
 
@@ -246,9 +246,9 @@ skills:
 3. **公式可被臨床 reviewer 看懂** — 醫師看 Python 比看 prompt engineering 容易多了
 4. **trace 看得到參數** — `execute_code({"code": "ldl_at_goal_extreme(75)"})` 入參出參全在 JSONL
 
-這條設計來自一個血淚教訓:**早期版本讓 LLM 自己算 LDL 達標**，跑 100 個案出來，有 4 個 LLM 把 `<` 看成 `≤`。
+這條設計來自早期版本的教訓：**讓 LLM 自己判斷 LDL 達標**，它會把 `<` 當成 `≤`，剛好落在門檻上的病人就判錯。
 
-把 deterministic 算法從 LLM 手上收回來，**錯誤率歸零**。
+把 deterministic 算法從 LLM 手上收回來，**比大小就由程式決定，同樣的輸入每次都得到同樣的結果**。
 
 ## 踩過的坑
 
@@ -260,15 +260,15 @@ skills:
 
 ### 坑 2:RAG 多 PDF aggregate cross-bleed
 
-單份 PDF 的 RAG retrieval 92% 命中（N=64)，但接 3 份 PDF aggregate 之後掉到 69% [53-82%] (N=36)。原因:lipid 跟 DM 的詞彙重疊，query 「LDL 達標」會把 DM 指引的 chunk 也撈上來。
+只接單份 PDF 時，RAG 比較容易撈到對的段落；接了多份 PDF 之後，命中變差。原因：lipid 跟 DM 的詞彙重疊，query 「LDL 達標」會把 DM 指引的 chunk 也撈上來。
 
 **解法**：還沒完美解，目前用 `disease_tags` pre-filter 做粗篩，但真正要解需要 query-side disambiguator。這條開誠布公寫在 README 的「現況限制」表，不假裝沒事。
 
 ### 坑 3:hermes subprocess timeout
 
-hermes -z 預設沒 timeout，跑 RAG + 多輪推理會卡到 300 秒以上。後來在 runner.py 設 90s 上限，timeout 一律 retry 一次，還是不過就 fallback 到 legacy v5 規則引擎（deterministic 但決策粗）。
+hermes -z 預設沒 timeout，跑 RAG + 多輪推理會卡很久。後來在 runner.py 設上限，timeout 一律 retry 一次，還是不過就 fallback 到 legacy v5 規則引擎（deterministic 但決策粗）。
 
-**解法**:`subprocess.run(timeout=90)`,timeout 計入 SLO，超過閾值的單發 alert。
+**解法**:`subprocess.run(..., timeout=上限秒數)`，timeout 計入 SLO，超過閾值的單發 alert。
 
 ## Hermes vs 其他 Agent 框架在醫療場景的差別
 
@@ -291,11 +291,11 @@ hermes -z 預設沒 timeout，跑 RAG + 多輪推理會卡到 300 秒以上。�
 
 ### LLM 算數錯誤怎麼徹底解？
 
-把 deterministic 算法**全部**寫成 module,LLM 只能呼叫不能自算。skill 內明寫「禁止自己算 X」，沙盒不執行算數 = 沒爭議。我做完這層之後算數錯誤率歸零。
+把 deterministic 算法**全部**寫成 module,LLM 只能呼叫不能自算。skill 內明寫「禁止自己算 X」，數字一律來自函式回傳值。LLM 還是可能不照規定呼叫，所以要用 session log 檢查它有沒有真的執行。
 
 ### RAG 為什麼不直接塞 prompt?
 
-塞 prompt 三個問題:(1) token 上限撐不住一整本指引（2) LLM 看 1 萬字會抓重點失誤（3) prompt 變大 latency 跟成本同步爆。讓 LLM 自己 query RAG 才拉相關段落，精準度跟成本同時好。
+塞 prompt 三個問題:(1) token 上限撐不住一整本指引（2) 內容太長，LLM 容易漏掉重點（3) prompt 變大 latency 跟成本同步爆。讓 LLM 自己 query RAG 才拉相關段落，prompt 會短很多。
 
 ### Hermes 跟 Claude Code 在這場景上的差別？
 
@@ -303,7 +303,7 @@ Claude Code 偏開發者 CLI（寫 code、改 repo),[Hermes Agent](/blog/hermes-
 
 ### 這套架構好複製嗎？
 
-skill 庫 + sandbox formula + RAG MCP 三件套要 40 小時左右半手工，但**架構是通用的**，你只要把領域指引換成你的、formula 換成你的算法、PDF 換成你的文獻就能套。我寫了 RECREATE_SOP 在 repo 裡。
+skill 庫 + sandbox formula + RAG MCP 三件套要花不少手工，但**架構是通用的**，你只要把領域指引換成你的、formula 換成你的算法、PDF 換成你的文獻就能套。我寫了 RECREATE_SOP 在 repo 裡。
 
 ### 醫師願意用嗎？
 

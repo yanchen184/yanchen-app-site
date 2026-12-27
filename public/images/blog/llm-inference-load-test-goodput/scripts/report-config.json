@@ -1,0 +1,17 @@
+{
+  "schema_version": 2,
+  "service_name": "我的 LLM 服務",
+  "hardware": "填你的 GPU 與記憶體",
+  "profile_runs": 1,
+  "http_workload": {"adapter": "openai_sse"},
+  "scenario_matrix": [
+    {"name": "smoke", "http": 4, "ws": 0, "http_request_rate": 4, "note": "Poisson 4 req/s"}
+  ],
+  "thresholds": {
+    "success_rate_min": 0.999,
+    "e2e_latency_max_s": 30,
+    "ttft_max_s": 3,
+    "tpot_max_s": 0.08,
+    "zero_oom_restart": true
+  }
+}

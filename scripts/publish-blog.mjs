@@ -253,6 +253,7 @@ const posts = [
       '容量測試',
     ],
     publishDate: '2026-07-29',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '「能撐幾個 client」為什麼不是容量答案?',
@@ -3174,11 +3175,11 @@ const posts = [
       },
       {
         q: 'LLM 算數錯誤怎麼徹底解?',
-        a: '把 deterministic 算法全部寫成 module,LLM 只能呼叫不能自算。skill 內明寫「禁止自己算 X」,沙盒不執行算數 = 沒爭議。我做完這層之後算數錯誤率歸零。早期版本讓 LLM 自己算 LDL 達標,跑 100 個案有 4 個把「<」看成「≤」,差一條命。',
+        a: '把 deterministic 算法全部寫成 module,LLM 只能呼叫不能自算。skill 內明寫「禁止自己算 X」,數字一律來自函式回傳值。LLM 還是可能不照規定呼叫,所以要用 session log 檢查它有沒有真的執行。',
       },
       {
         q: 'RAG 為什麼不直接塞 prompt?',
-        a: '塞 prompt 三個問題:(1) token 上限撐不住一整本指引(2) LLM 看 1 萬字會抓重點失誤(3) prompt 變大 latency 跟成本同步爆。讓 LLM 自己 query RAG 才拉相關段落,精準度跟成本同時好。我們用 bge-m3 1024d HNSW,單份 PDF retrieval 92% 命中。',
+        a: '塞 prompt 三個問題:(1) token 上限撐不住一整本指引(2) 內容太長,LLM 容易漏掉重點(3) prompt 變大 latency 跟成本同步爆。讓 LLM 自己 query RAG 才拉相關段落,prompt 會短很多。',
       },
       {
         q: 'Hermes 跟 Claude Code 在這場景上的差別?',
@@ -3186,7 +3187,7 @@ const posts = [
       },
       {
         q: '這套架構好複製嗎?',
-        a: 'skill 庫 + sandbox formula + RAG MCP 三件套要 40 小時左右半手工,但架構是通用的。你只要把領域指引換成你的、formula 換成你的算法、PDF 換成你的文獻就能套。我寫了 RECREATE_SOP 在 repo 裡。',
+        a: 'skill 庫 + sandbox formula + RAG MCP 三件套要花不少手工,但架構是通用的。你只要把領域指引換成你的、formula 換成你的算法、PDF 換成你的文獻就能套。我寫了 RECREATE_SOP 在 repo 裡。',
       },
       {
         q: '醫師願意用嗎?',
