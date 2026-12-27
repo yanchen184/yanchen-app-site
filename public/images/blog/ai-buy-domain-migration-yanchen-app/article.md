@@ -298,6 +298,6 @@ CI 環境變數設了 `PUBLIC_SITE_URL=https://yanchen.app`，但本地 `npm run
 
 ---
 
-如果你正在猶豫要不要搬，建議：**等你下一篇要寫的文章內容你自己都覺得「URL 太醜不想分享出去」的時候，就是時候了**。網域一年 NT$ 600，比一杯星巴克便宜，買下去就是了。
+如果你正在猶豫要不要搬，建議：**等你下一篇要寫的文章內容你自己都覺得「URL 太醜不想分享出去」的時候，就是時候了**。`.app` 續約一年約 NT$ 493，平均一個月約 NT$ 41。
 
 如果你想看更多「AI 主導、人類補位」的實戰流程，可以看看 [我跟 Claude 一起做 frontend-design plugin](/blog/claude-frontend-design-plugin-guide/)、[用 Claude Code skill 把部落格發文流程自動化](/blog/claude-self-sync-intro/)，都是同樣的協作模式。
