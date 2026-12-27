@@ -102,14 +102,20 @@ def check_edit(page: Page) -> dict:
 
 
 def check_gyro(page: Page) -> bool:
-    """送出合成的 deviceorientation 事件：手機左轉 30 度，視角也要左轉 30 度。"""
-    fire = "([a, b]) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: b, gamma: 0 }))"
+    """像手機一樣持續送出合成的 deviceorientation 事件：手機左轉 30 度，視角也要左轉 30 度。"""
+    page.evaluate("""() => {
+      window.__alpha = 100;
+      window.__sensor = setInterval(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: window.__alpha, beta: 90, gamma: 0 })), 50);
+    }""")
     page.tap("[data-el=gyro]")
-    page.evaluate(fire, [100, 90])
+    page.wait_for_selector("[data-el=gyro][aria-pressed=true]")
+    page.wait_for_timeout(200)
     before = page.evaluate("window.__tour.state.yaw")
-    page.evaluate(fire, [130, 90])
+    page.evaluate("window.__alpha = 130")
+    page.wait_for_timeout(200)
     turned = page.evaluate("window.__tour.state.yaw") - before
     page.tap("[data-el=gyro]")
+    page.evaluate("clearInterval(window.__sensor)")
     return abs(turned - 0.5236) < 0.01
 
 
