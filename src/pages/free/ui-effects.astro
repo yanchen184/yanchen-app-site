@@ -1,0 +1,181 @@
+---
+/**
+ * /free/ui-effects — IG「留言動畫拿清單」的領取頁。
+ * 效果資料在 src/data/uiEffects.json；PDF 與圖片由 scripts/ui-effects-kit/build.py 產生。
+ */
+import fs from 'node:fs';
+import RootLayout from '../../layouts/RootLayout.astro';
+import NavbarNeub from '../../components/NavbarNeub.astro';
+import FooterNeub from '../../components/FooterNeub.astro';
+import { withBase } from '../../lib/url';
+import effects from '../../data/uiEffects.json';
+import { demoHtml } from '../../lib/ui-effects/demos.mjs';
+import '../../lib/ui-effects/demos.css';
+
+const ASSETS = '/free/ui-effects';
+const PDF = `${ASSETS}/ui-effects-20.pdf`;
+const pdfMb = (fs.statSync(`public${PDF}`).size / 1e6).toFixed(1);
+const servicesHref = `${withBase('/services')}?utm_source=free_page&utm_medium=lead_magnet&utm_campaign=ui-effects`;
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://yanchen.app/' },
+    { '@type': 'ListItem', position: 2, name: '20 個網頁動畫效果清單', item: 'https://yanchen.app/free/ui-effects/' },
+  ],
+};
+---
+
+<RootLayout
+  title="20 個網頁動畫效果名稱＋AI 提示詞｜免費 PDF｜陳彥彤 YC"
+  description="邊框流光、水滴黏連、骨架屏、毛玻璃……20 個網頁動畫效果的中英名稱、示意動畫，和可以直接貼給 AI 的提示詞。免費下載 PDF，不用留信箱。"
+  canonical="/free/ui-effects/"
+  ogImage={`${ASSETS}/og.jpg`}
+  jsonLd={[breadcrumbJsonLd]}
+>
+  <NavbarNeub />
+
+  <main class="font-sans text-[#0a0a0a]">
+    <section class="px-6 md:px-10 py-10 md:py-20 border-b-[3px] border-black bg-[var(--color-neub-yellow)]">
+      <div class="max-w-6xl mx-auto grid gap-10 md:grid-cols-[1fr_320px] md:items-center">
+        <div>
+          <h1 class="text-[2.1rem] md:text-6xl font-black leading-[1.15] tracking-tight">
+            20 個網頁動畫效果<br />名稱＋AI 提示詞
+          </h1>
+          <p class="mt-5 text-base md:text-xl font-medium leading-relaxed max-w-xl">
+            看圖找到你要的效果，把那一句貼給 AI。
+          </p>
+          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <a href={withBase(PDF)} download class="lift inline-flex items-center min-h-14 px-7 bg-black text-white text-lg font-black shadow-[4px_4px_0_#fff] border-2 border-black" data-testid="download">
+              免費下載 PDF
+            </a>
+            <a href="#list" class="inline-flex items-center min-h-11 font-bold underline underline-offset-4">先在網頁上看</a>
+          </div>
+          <p class="mt-4 text-sm font-medium">13 頁，{pdfMb} MB。手機可以直接看，不用留信箱。</p>
+        </div>
+        <img src={withBase(`${ASSETS}/cover.webp`)} width="640" height="800" alt="PDF 封面：20 個網頁動畫效果，名稱＋AI 提示詞" class="hidden md:block w-full h-auto border-[3px] border-black shadow-hard-lg" />
+      </div>
+    </section>
+
+    <section id="list" class="px-6 md:px-10 py-12 md:py-16 bg-[var(--color-neub-bg)] scroll-mt-16">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-3">
+          <h2 class="text-2xl md:text-4xl font-black tracking-tight">點一下就能複製提示詞</h2>
+          <button type="button" id="motion-toggle" aria-pressed="false" class="min-h-11 px-4 border-2 border-black bg-white font-bold text-sm">暫停動畫</button>
+        </div>
+        <p class="text-sm md:text-base leading-relaxed text-black/70 max-w-3xl mb-8">
+          標「實測」的 6 個，數字是用「名字＋一句感覺」請 Claude 做 6 頁，做出效果的頁數。其他 14 個是常見效果，提示詞沒有逐一實測。
+        </p>
+
+        <ol class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            effects.map((e, i) => (
+              <li class="fx-card border-2 border-black bg-white shadow-hard">
+                <div class="fx-frame">
+                  <img class="fx-still absolute inset-0 w-full h-full" src={withBase(`${ASSETS}/${e.id}.webp`)} width="720" height="540" loading="lazy" decoding="async" alt={`${e.zh}示意圖`} />
+                  <Fragment set:html={demoHtml(e.id)} />
+                </div>
+                <div class="p-3 sm:p-5 sm:pb-0">
+                  <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                    <h3 class="text-lg sm:text-xl font-black leading-tight">{i + 1}. {e.zh}</h3>
+                    {e.testedHits !== undefined && (
+                      <span class="shrink-0 px-2 py-0.5 text-sm font-bold bg-[var(--color-neub-yellow)]">實測 {e.testedHits}／6</span>
+                    )}
+                  </div>
+                  <p class="mt-1 text-sm font-bold text-[var(--color-ink-60)]">{e.en}</p>
+                  <p class="mt-1.5 sm:mt-3 text-[15px] sm:text-base leading-normal sm:leading-relaxed">{e.plain}</p>
+                </div>
+                <div class="fx-prompt p-3 sm:p-5 sm:pt-3 flex flex-col">
+                  <p class="p-3 bg-[var(--color-sink)] text-[15px] leading-relaxed flex-1" data-prompt>{e.prompt}</p>
+                  <button type="button" data-copy class="mt-3 min-h-11 border-2 border-black bg-white font-black hover:bg-[var(--color-neub-yellow)] active:scale-[0.98] transition-transform duration-100">
+                    複製提示詞<span class="sr-only">：{e.zh}</span>
+                  </button>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p id="copy-status" class="sr-only" role="status"></p>
+      </div>
+    </section>
+
+    <section class="px-6 md:px-10 py-14 md:py-20 bg-black text-white">
+      <div class="max-w-6xl mx-auto">
+        <h2 class="text-3xl md:text-5xl font-black leading-tight tracking-tight">想讓整個團隊都會這樣用 AI？</h2>
+        <p class="mt-5 text-base md:text-lg leading-relaxed max-w-2xl text-white/80">
+          我做 AI 企業內訓與導入顧問，把「怎麼講、怎麼驗」變成團隊的固定流程。可以先約 30 分鐘聊聊，對焦會議免費。
+        </p>
+        <a href={servicesHref} class="mt-8 inline-flex items-center min-h-14 px-7 bg-[var(--color-neub-yellow)] text-black text-lg font-black active:scale-[0.98] transition-transform duration-100" data-testid="services">
+          看合作方式
+        </a>
+        <div class="mt-12 pt-8 border-t border-white/25 grid gap-6 md:grid-cols-2">
+          <a href={withBase('/blog/ui-effect-names-ai-prompt-test')} class="block group">
+            <span class="font-black text-lg underline underline-offset-4 group-hover:text-[var(--color-neub-yellow)]">這份清單怎麼測的</span>
+            <span class="block mt-1 text-white/70">6 種效果、7 種說法、252 頁實測全文</span>
+          </a>
+          <a href={withBase('/blog/ai-ui-prompt-modal-popover-toast')} class="block group">
+            <span class="font-black text-lg underline underline-offset-4 group-hover:text-[var(--color-neub-yellow)]">下一份：20 個 UI 元件怎麼講</span>
+            <span class="block mt-1 text-white/70">Modal、Popover、Toast 怎麼跟 AI 說</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <FooterNeub />
+</RootLayout>
+
+<style is:global>
+  /* 播放中蓋住定格圖；開啟「減少動態」時只留定格圖 */
+  .fx-frame.is-paused *, .motion-off .fx-frame * { animation-play-state: paused !important; }
+  /* 手機：圖在左、名稱在右、提示詞在下；平板以上改成直排卡片 */
+  .fx-card { display: grid; grid-template-columns: 40% 1fr; grid-template-rows: auto 1fr; align-items: start; }
+  .fx-card .fx-frame { border-right: 2px solid #000; border-bottom: 2px solid #000; }
+  .fx-card .fx-prompt { grid-column: 1 / -1; align-self: stretch; }
+  @media (min-width: 640px) {
+    .fx-card { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; }
+    .fx-card .fx-frame { border-right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fx-frame .fx, #motion-toggle { display: none; }
+  }
+</style>
+
+<script>
+  const frames = document.querySelectorAll<HTMLElement>('.fx-frame');
+  const visible = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => entry.target.classList.toggle('is-paused', !entry.isIntersecting));
+  });
+  frames.forEach((frame) => visible.observe(frame));
+
+  const toggle = document.querySelector<HTMLButtonElement>('#motion-toggle');
+  toggle?.addEventListener('click', () => {
+    const off = document.documentElement.classList.toggle('motion-off');
+    toggle.setAttribute('aria-pressed', String(off));
+  });
+
+  const status = document.querySelector<HTMLElement>('#copy-status');
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const original = button.innerHTML;
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const prompt = button.parentElement?.querySelector('[data-prompt]');
+      if (!prompt) return;
+      let message = '已複製';
+      try {
+        await navigator.clipboard.writeText(prompt.textContent ?? '');
+      } catch {
+        getSelection()?.selectAllChildren(prompt);
+        message = '已選取，請按複製';
+      }
+      button.textContent = message;
+      if (status) status.textContent = message;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button.innerHTML = original;
+        if (status) status.textContent = '';
+      }, 1600);
+    });
+  });
+</script>
