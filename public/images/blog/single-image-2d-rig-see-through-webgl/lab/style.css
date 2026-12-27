@@ -11,6 +11,9 @@ h2{font-size:1.1rem;line-height:1.3;margin:1.6rem 0 .6rem}
 canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;-webkit-tap-highlight-color:transparent;user-select:none}
 #back,#front{pointer-events:none}
 #msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:1rem;text-align:center;pointer-events:none}
+#say{position:absolute;left:4%;top:4%;max-width:46%;margin:0;padding:.45rem .8rem;background:var(--card);border:2px solid var(--ink);border-radius:.8rem .8rem 0 .8rem;font-weight:700;line-height:1.4;pointer-events:none;opacity:0;transform:scale(.92);transform-origin:100% 100%;transition:opacity .16s,transform .16s}
+#say.on{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){#say{transform:none}}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .75rem}
 button{font:inherit;font-weight:700;min-height:2.75rem;padding:.4rem 1rem;background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:.4rem;cursor:pointer;touch-action:manipulation}
 button:active{transform:scale(.97)}

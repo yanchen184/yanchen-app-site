@@ -14,7 +14,7 @@
   <header>
     <a class="back" href="/blog/single-image-2d-rig-see-through-webgl/">← 回到文章</a>
     <h1>戳他一下</h1>
-    <p class="lede">點肚子、頭、手，反應都不一樣。他會看著你的游標，左右拖曳可以側轉。</p>
+    <p class="lede">點肚子、頭、手，反應都不一樣，連戳三下會生氣。拖著他走，放手會彈回來；拖旁邊的空白處可以側轉。</p>
   </header>
   <div class="layout">
     <div class="stage" id="stage">
@@ -22,6 +22,7 @@
       <canvas id="leaf" aria-hidden="true"></canvas>
       <canvas id="c" role="img" aria-label="白髮黃圍巾的角色站在公園裡，點擊會有反應"></canvas>
       <canvas id="front" aria-hidden="true"></canvas>
+      <p id="say" role="status"></p>
       <p id="msg">載入中…</p>
     </div>
     <div class="panel">

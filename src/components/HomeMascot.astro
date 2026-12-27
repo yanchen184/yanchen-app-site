@@ -1,0 +1,147 @@
+---
+/**
+ * 首頁吉祥物：從 Hero 底線後面探出頭，捲離後縮進右下角圓窗。
+ * 骨架與個性程式跟文章互動頁共用同一份（public/.../lab/），首頁這邊只管擺放、泡泡與載入時機。
+ */
+import { withBase } from '../lib/url';
+
+interface Props {
+  latest?: { title: string; slug: string };
+}
+const { latest } = Astro.props;
+
+const hasLearn = Object.keys(import.meta.glob('../pages/learn/**/*.{astro,ts}')).length > 0
+  || Object.keys(import.meta.glob('../pages/learn.astro')).length > 0;
+
+const talks = [
+  latest && { text: '最新一篇在寫這個：', label: latest.title, href: withBase(`/blog/${latest.slug}/`) },
+  hasLearn && { text: '不知道從哪裡開始？照順序走就好。', label: '學習路線', href: withBase('/learn/') },
+  { text: '想找講師或顧問，來這裡談。', label: '找我合作', href: withBase('/services/') },
+].filter(Boolean);
+---
+
+<div
+  class="mascot"
+  data-mascot
+  data-lab={withBase('/images/blog/single-image-2d-rig-see-through-webgl/lab/')}
+  data-talks={JSON.stringify(talks)}
+>
+  <div class="mascot-stage" data-mascot-stage>
+    <div class="mascot-actor" data-mascot-actor>
+      <div class="mascot-window"><canvas aria-hidden="true"></canvas></div>
+      <button type="button" class="mascot-hit" aria-label="跟吉祥物打招呼"></button>
+      <div class="mascot-bubble" data-mascot-bubble inert>
+        <p role="status"><span data-mascot-text></span></p>
+        <a href={withBase('/blog/')} hidden></a>
+      </div>
+    </div>
+  </div>
+  <div class="mascot-dock" data-mascot-dock></div>
+</div>
+
+<script>
+  import '../scripts/home-mascot';
+</script>
+
+<style>
+  .mascot-stage {
+    position: absolute;
+    right: clamp(0px, 3vw, 48px);
+    bottom: 0;
+    width: 246px;
+    height: 220px;
+    pointer-events: none;
+  }
+  .mascot-actor { position: relative; width: 100%; height: 100%; opacity: 0; }
+  .mascot[data-state='ready'] .mascot-actor { opacity: 1; }
+  .mascot-window { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+  .mascot-window canvas { display: block; width: 100%; height: 100%; }
+
+  .mascot-hit {
+    position: absolute;
+    z-index: 2;
+    left: 25%;
+    bottom: 0;
+    width: 50%;
+    height: 78%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: none;
+  }
+  .mascot[data-state='ready'] .mascot-hit { pointer-events: auto; }
+  .mascot-hit:active { cursor: grabbing; }
+  .mascot-hit:focus-visible { outline: 3px solid #1f5fbf; outline-offset: -3px; }
+
+  .mascot-bubble {
+    position: absolute;
+    right: 76%;
+    bottom: 84px;
+    width: max-content;
+    max-width: min(250px, calc(100vw - 250px));
+    padding: 10px 14px;
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    border-radius: 14px 14px 0 14px;
+    font-size: 14px;
+    line-height: 1.5;
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: 100% 100%;
+    transition: opacity 0.16s ease-out, transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+    pointer-events: none;
+  }
+  .mascot-bubble[data-open] { opacity: 1; transform: none; pointer-events: auto; }
+  .mascot-bubble p { margin: 0; font-weight: 700; }
+  .mascot-bubble a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin-top: 4px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--color-neub-yellow);
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+  .mascot-bubble a[hidden] { display: none; }
+  .mascot-bubble a:hover { background: var(--color-neub-yellow); }
+  .mascot-bubble a:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+
+  .mascot-dock {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 30;
+    width: 76px;
+    height: 76px;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.7);
+    transition: opacity 0.18s ease-out, transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s 0.2s;
+  }
+  .mascot-dock[data-open] { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+  .mascot-dock .mascot-window {
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-neub-yellow);
+    box-shadow: 3px 3px 0 var(--color-ink);
+  }
+  .mascot-dock .mascot-hit { inset: 0; width: 100%; height: 100%; border-radius: 50%; cursor: pointer; }
+  .mascot-dock .mascot-bubble { right: 0; bottom: calc(100% + 12px); max-width: min(260px, calc(100vw - 32px)); }
+
+  @media (max-width: 767px) {
+    .mascot-stage { right: -28px; }
+    .mascot-bubble { max-width: calc(100vw - 230px); }
+    .mascot-dock { width: 64px; height: 64px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mascot-bubble, .mascot-dock { transform: none; transition: opacity 0.2s ease; }
+  }
+  @media print { .mascot { display: none; } }
+</style>

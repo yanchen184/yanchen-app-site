@@ -5,8 +5,10 @@ const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t
 
 const VERT = `attribute vec2 p;attribute vec2 uv;varying vec2 v;uniform vec4 view;
 void main(){v=uv;gl_Position=vec4((p*view.xy+view.zw)*vec2(1.,-1.),0.,1.);}`;
-const FRAG = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;
-void main(){gl_FragColor=texture2D(t,v)*a;}`;
+const FRAG = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;uniform float blush;
+void main(){vec4 c=texture2D(t,v);
+if(blush>0.){float k=smoothstep(.07,.24,c.r-c.b)*step(.75,c.r)*blush;c.rgb*=mix(vec3(1.),vec3(1.,.72,.72),k);}
+gl_FragColor=c*a;}`;
 // 圖層投在下面圖層上的軟陰影：九點取樣把輪廓糊開，只畫在已經有顏色的地方
 const SHADOW = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;uniform vec2 px;
 void main(){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture2D(t,v+vec2(float(i),float(j))*px).a;
@@ -46,7 +48,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     gl.bindAttribLocation(id, 0, 'p');
     gl.bindAttribLocation(id, 1, 'uv');
     gl.linkProgram(id);
-    return { id, view: gl.getUniformLocation(id, 'view'), a: gl.getUniformLocation(id, 'a'), px: gl.getUniformLocation(id, 'px') };
+    return { id, view: gl.getUniformLocation(id, 'view'), a: gl.getUniformLocation(id, 'a'), px: gl.getUniformLocation(id, 'px'), blush: gl.getUniformLocation(id, 'blush') };
   };
   const paint = program(FRAG), shade = program(SHADOW);
   gl.enableVertexAttribArray(0);
@@ -111,6 +113,10 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       // 眼睛開合：往眼睛中線壓
       if (m.eye) y = m.eye.y + (y - m.eye.y) * (m.eye.min + (1 - m.eye.min) * st.eyeOpen);
       if (m.eye && m.eye.drop) y += st.show.happy * m.eye.drop;
+      // 眉毛內側往下是生氣，往上是驚訝或想睡
+      if (m.name === 'brow') y += (st.brow || 0) * (0.7 - Math.abs(x - T.x) / 100) * 52;
+      // 打哈欠：嘴巴從上緣往下撐開
+      if (m.name === 'mouth_open' && st.gape) { x = T.x + 7 + (x - T.x - 7) * (1 - st.gape * 0.12); y = 476 + (y - 476) * (1 + st.gape * 0.65); }
       if (m.look) { x += st.lookX * m.look; y += st.lookY * m.look; }
       // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
       x = T.x + (x - T.x) * cy + z[i] * sy;
@@ -186,6 +192,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       }
       at(paint, 0, 0);
       gl.uniform1f(paint.a, a);
+      gl.uniform1f(paint.blush, m.name === 'face' ? st.blush || 0 : 0);
       gl.drawElements(gl.TRIANGLES, m.tris.length, gl.UNSIGNED_SHORT, 0);
     }
   };

@@ -1,5 +1,6 @@
 import { createRig, clamp } from './rig.js';
 import { createMotion } from './motion.js';
+import { createMind } from './mind.js';
 import { createScene } from './scene.js';
 
 const $ = (s) => document.querySelector(s);
@@ -9,7 +10,12 @@ const NOTE = {
   'atlas.webp': '頭髮、圍巾、袖子底下原本看不到的地方，由 AI 和程式補上。',
   'atlas-cut.webp': '只留原圖看得到的像素。側轉或揮手，就會露出破洞。',
 };
-let rig, motion, scene, showMesh = false, apart = 0, apartTo = 0, zoom = 0;
+const LINES = {
+  hi: '嗨。', poke: '好癢。', angry: '再戳我要生氣了。摸摸頭才原諒你。', grumpy: '哼。', forgive: '好啦，原諒你。', pat: '嘿嘿。', shy: '別摸了，會害羞。',
+  held: '放我下來。', back: '呼，回來了。', sleep: 'Zzz', wake: '我沒有睡著。', lateWake: '這麼晚還沒睡？',
+};
+const BUBBLE_MS = 2600;
+let rig, motion, mind, scene, bubbleTimer = 0, showMesh = false, apart = 0, apartTo = 0, zoom = 0;
 
 const setYaw = (deg) => {
   const v = Math.round(clamp(deg, -30, 30));
@@ -18,12 +24,19 @@ const setYaw = (deg) => {
 
 const toggle = (el, on) => el.setAttribute('aria-pressed', !!on);
 
-const doFist = () => { const open = motion.act.fist(); toggle($('#fist'), open); $('#fist').textContent = open ? '握起手' : '張開手'; };
+const say = (kind) => {
+  const el = $('#say');
+  el.textContent = LINES[kind] || ''; el.classList.toggle('on', !!LINES[kind]);
+  clearTimeout(bubbleTimer);
+  if (kind !== 'sleep') bubbleTimer = setTimeout(() => el.classList.remove('on'), BUBBLE_MS);
+};
+
+const syncFist = () => { const open = motion.act.isOpen(); toggle($('#fist'), open); $('#fist').textContent = open ? '握起手' : '張開手'; };
 const react = {
-  belly: (x, y) => { const [a, b] = [x ?? rig.data.zones.belly[0], y ?? rig.data.zones.belly[1]]; motion.act.belly(a, b); scene.blow(0.5); },
-  pat: (x, y) => { const [a, b] = [x ?? 640, y ?? 170]; motion.act.pat(a, b); },
-  wave: () => motion.act.wave(),
-  fist: doFist,
+  belly: (x, y) => { const [a, b] = [x ?? rig.data.zones.belly[0], y ?? rig.data.zones.belly[1]]; mind.touch('belly', a, b); scene.blow(0.5); },
+  pat: (x, y) => { const [a, b] = [x ?? 640, y ?? 170]; mind.touch('head', a, b); },
+  wave: () => mind.touch('arm'),
+  fist: () => { mind.touch('hand'); syncFist(); },
 };
 const BY_ZONE = { head: 'pat', hand: 'fist', arm: 'wave', belly: 'belly', body: 'belly' };
 
@@ -57,6 +70,7 @@ function frame(dt) {
 }
 
 function step(dt) {
+  mind.tick(dt);
   const { sway, yaw } = motion.update(dt);
   frame(dt);
   scene.draw(dt, yaw, sway);
@@ -74,18 +88,27 @@ function bindStage() {
   const gaze = (e) => { const r = canvas.getBoundingClientRect(); motion.look([clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 0.7, -1, 1)]); };
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, yaw: +$('#yaw').value, moved: false, hit: rig.hit(e.clientX, e.clientY, motion.st) };
-    if (drag.hit && ['belly', 'body', 'head'].includes(drag.hit.zone)) react[BY_ZONE[drag.hit.zone]](drag.hit.x, drag.hit.y);
+    drag = { x: e.clientX, y: e.clientY, yaw: +$('#yaw').value, moved: false, hit: rig.hit(e.clientX, e.clientY, motion.st) };
+    if (drag.hit) motion.act.press(drag.hit.x, drag.hit.y);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!drag) { if (e.pointerType === 'mouse') { gaze(e); canvas.style.cursor = rig.hit(e.clientX, e.clientY, motion.st) ? 'pointer' : 'default'; } return; }
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 10) drag.moved = true;
-    if (drag.moved) setYaw(drag.yaw + dx * 0.25);
+    if (!drag) {
+      if (e.pointerType !== 'mouse') return;
+      const over = rig.hit(e.clientX, e.clientY, motion.st);
+      gaze(e); mind.near(!!over); canvas.style.cursor = over ? 'grab' : 'ew-resize';
+      return;
+    }
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 10) { drag.moved = true; if (drag.hit) mind.grab(); }
+    if (!drag.moved) return;
+    const k = canvas.width / canvas.getBoundingClientRect().width / rig.view().s;
+    if (drag.hit) motion.pull(dx * k, dy * k); else setYaw(drag.yaw + dx * 0.25);
   });
-  canvas.addEventListener('pointerleave', () => motion.look(null));
+  canvas.addEventListener('pointerleave', () => { motion.look(null); mind.near(false); });
   const end = (e) => {
-    if (drag && !drag.moved && e.type === 'pointerup' && drag.hit && ['hand', 'arm'].includes(drag.hit.zone)) react[BY_ZONE[drag.hit.zone]]();
+    if (!drag) return;
+    if (drag.moved && drag.hit) { motion.drop(); mind.drop(); }
+    if (!drag.moved && e.type === 'pointerup' && drag.hit) react[BY_ZONE[drag.hit.zone]](drag.hit.x, drag.hit.y);
     drag = null;
   };
   canvas.addEventListener('pointerup', end);
@@ -124,12 +147,13 @@ function loop(t) {
 try {
   [rig, scene] = await Promise.all([createRig(canvas, './'), createScene(back, air, './', { calm })]);
   motion = createMotion(rig, { calm });
+  mind = createMind(motion, { say });
   resize(); bindStage(); bindPanel();
   $('#geo').textContent = `${rig.meshes.reduce((n, m) => n + m.z.length, 0)}／${rig.meshes.reduce((n, m) => n + m.tris.length / 3, 0)}`;
   const kb = performance.getEntriesByType('resource').reduce((n, r) => n + r.transferSize, 0);
   $('#kb').textContent = kb ? `${Math.round(kb / 1024)} KB` : '快取中';
   $('#msg').remove();
-  window.RIG = { rig, motion, scene, st: motion.st, sp: motion.sp, act: react, step, setYaw };
+  window.RIG = { rig, motion, mind, scene, st: motion.st, sp: motion.sp, act: react, step, setYaw };
   requestAnimationFrame((t) => { last = mark = t; loop(t); });
 } catch (e) {
   $('#msg').textContent = `載入失敗：${e.message}`;
