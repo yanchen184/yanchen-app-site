@@ -1,4 +1,4 @@
-// 場景：分層背景隨風擺動，跟著側轉做視差；前景有落葉。MIT License.
+// 場景：分層背景隨風擺動，跟著側轉做視差；落葉飄在角色後面。MIT License.
 const VERT = `attribute vec2 p;varying vec2 v;uniform vec4 box;uniform vec4 bend;uniform float t;
 void main(){v=p;vec2 a=p-bend.xy;float d=dot(a,a);
 float s=sin(t*1.3+p.y*2.1+bend.w)*.6+sin(t*2.3+p.x*3.7+bend.w)*.4;
@@ -8,7 +8,7 @@ const N = 14;
 
 const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error(`圖片載入失敗：${src}`)); i.src = src; });
 
-export async function createScene(back, front, base, { calm = 1 } = {}) {
+export async function createScene(back, air, base, { calm = 1 } = {}) {
   const spec = await (await fetch(`${base}scene.json`)).json();
   const gl = back.getContext('webgl', { alpha: false });
   const id = gl.createProgram();
@@ -32,7 +32,7 @@ export async function createScene(back, front, base, { calm = 1 } = {}) {
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     return { ...l, tex, ratio: img.height / img.width };
   }));
-  const leafImg = await load(base + spec.leaf.src), g = front.getContext('2d'), cell = leafImg.width / spec.leaf.count;
+  const leafImg = await load(base + spec.leaf.src), g = air.getContext('2d'), cell = leafImg.width / spec.leaf.count;
   const leaves = Array.from({ length: Math.round(spec.leaf.many * calm) }, (_, i) => ({ x: Math.random(), y: Math.random() * 1.2 - 0.1, s: 0.03 + (i % 4) * 0.011, v: 0.055 + Math.random() * 0.05, k: i % spec.leaf.count, o: Math.random() * 7 }));
 
   let t = 0, gust = 0;
@@ -51,7 +51,7 @@ export async function createScene(back, front, base, { calm = 1 } = {}) {
       gl.bindTexture(gl.TEXTURE_2D, l.tex);
       gl.drawElements(gl.TRIANGLES, tri.length, gl.UNSIGNED_SHORT, 0);
     }
-    g.clearRect(0, 0, front.width, front.height);
+    g.clearRect(0, 0, W, H);
     for (const f of leaves) {
       f.y += f.v * dt * (1 + gust); f.x -= (0.018 + Math.sin(t * 1.1 + f.o) * 0.03) * dt * (1 + gust * 3);
       if (f.y > 1.08) { f.y = -0.08; f.x = Math.random() * 1.2; }

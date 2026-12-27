@@ -3,17 +3,16 @@ import { clamp, smooth, spring, TAU } from './rig.js';
 
 const DEG = Math.PI / 180;
 const still = { x: 0, v: 0 };
-const HAND_STEPS = ['fist', 'half', 'open'];
-const pickHand = (k) => HAND_STEPS[clamp(Math.floor(k * 3), 0, 2)];
+const SWAP = 0.24;                       // 抬到這裡（垂手圖只轉了 20 度）就換成另畫的舉手部件
 const WAVE = 2.9, GIGGLE = 1.9;
 
 export function createMotion(rig, { calm = 1 } = {}) {
   const [bx, by] = rig.data.zones.belly;
   const st = {
     yaw: 0, pitch: 0, eyeOpen: 1, lookX: 0, lookY: 0, jelly: 0, belly: [bx, by], poke: still, pokeAt: [bx, by],
-    hand: { L: 'fist', R: 'fist' }, show: { happy: 0, open: 0, raiseL: 0, raiseR: 0 },
+    hand: { L: 'fist', R: 'fist' }, show: { happy: 0, open: 0, raiseR: 0 },
   };
-  const names = ['yaw', 'pitch', 'lean', 'squash', 'armR', 'armL', 'foreR', 'foreL', 'headR', 'hair', 'ahoge', 'tail', 'tail2', 'front', 'front2', 'jelly', 'lx', 'ly'];
+  const names = ['yaw', 'pitch', 'lean', 'squash', 'armR', 'armL', 'foreR', 'foreL', 'lift', 'sway', 'wrist', 'headR', 'hair', 'ahoge', 'tail', 'tail2', 'front', 'front2', 'jelly', 'lx', 'ly'];
   const sp = Object.fromEntries(names.map((n) => [n, still]));
   const go = (n, target, k, d, dt) => { sp[n] = spring(sp[n], target, k, d, dt); return sp[n].x; };
   const kick = (n, v) => { sp[n] = { ...sp[n], v: sp[n].v + v }; };
@@ -74,17 +73,20 @@ export function createMotion(rig, { calm = 1 } = {}) {
     st.jelly = go('jelly', breath * 0.05 + laugh * 0.1, 300, 4.2, dt);
     st.poke = spring(st.poke, 0, 520, 24, dt);
 
-    // 手臂：揮手先往下蓄力再舉；被戳時縮手護肚子
+    // 手臂：骨頭只轉不縮放。抬過 SWAP 換成舉手部件：手肘先彎著，上臂再抬起來，前臂繞手肘左右揮。手臂放低時肩膀跟著沉
     const dip = waving && w < 0.14;
     const hug = giggling && g < 1.35 && !waving;
     const up = waving && !dip && w < WAVE - 0.45;
     const beat = up ? Math.sin((w - 0.45) * 9.5) * smooth(0.35, 0.6, w) * (1 - smooth(WAVE - 0.8, WAVE - 0.5, w)) : 0;
-    const hang = late * 0.035 + breath * 0.02;
-    const armR = go('armR', dip ? 0.14 : up ? -1.72 + beat * 0.07 : hug ? -0.16 : hang - 0.03, up ? 95 : 80, 11, dt);
-    const foreR = go('foreR', dip ? 0.1 : up ? -0.92 + beat * 0.36 : hug ? 0.46 : later * 0.05, up ? 130 : 85, 11, dt);
-    const armL = go('armL', hug ? 0.16 : waving ? 0.1 : hang + 0.03, 80, 11, dt);
-    const foreL = go('foreL', hug ? -0.46 : later * 0.05, 85, 11, dt);
-    st.show.raiseR = smooth(0.35, 0.8, -armR);
+    const hang = late * 0.03 + breath * 0.015, bend = 0.04 + later * 0.03;
+    const armR = go('armR', dip ? 0.08 : hug ? -0.1 : hang - 0.02, 80, 13, dt);
+    const foreR = clamp(go('foreR', hug ? 0.26 : bend, 85, 13, dt), 0, 2.6);
+    const armL = go('armL', hug ? 0.1 : hang + 0.02, 80, 13, dt);
+    const foreL = clamp(go('foreL', hug ? 0.26 : bend, 85, 13, dt), 0, 2.6);
+    const lift = go('lift', up ? 1 : 0, up ? 110 : 90, up ? 13 : 16, dt);
+    const swing = go('sway', beat, 260, 20, dt), wrist = go('wrist', beat, 120, 12, dt);
+    const raised = lift > SWAP, t = Math.min((lift - SWAP) / (1 - SWAP), 1.12);
+    st.show.raiseR = raised ? 1 : 0;
 
     // 頭與頭髮、圍巾：吃頭和身體的速度，自然慢半拍
     const headR = go('headR', late * 0.03 + (waving ? 0.075 : 0) + (patted ? Math.sin(p * 9) * 0.05 * Math.exp(-p * 1.2) : 0) - yaw * 0.08 + lean * 0.35 + laugh * 0.02, 110, 11, dt);
@@ -106,10 +108,9 @@ export function createMotion(rig, { calm = 1 } = {}) {
     st.show.happy = happy ? 1 : 0;
     st.show.open = surprised || happy ? 1 : 0;
 
-    const held = handOpen ? smooth(0, 0.2, now - handAt) : 1 - smooth(0, 0.2, now - handAt);
-    const k = waving ? smooth(0.12, 0.38, w) * (1 - smooth(WAVE - 0.4, WAVE - 0.15, w)) : surprised ? 1 : held;
-    st.hand.R = pickHand(k * 0.999);
-    st.hand.L = pickHand((surprised ? 1 : held) * 0.999);
+    // 每個手勢只有一張手：握拳或張開。被戳嚇到時張開，笑完才握回去
+    const open = handOpen !== (now - handAt < 0.06) || (giggling && g < 1.35);
+    st.hand.R = st.hand.L = open ? 'open' : 'fist';
 
     rig.solve({
       root: { r: 0, sx: 1 - squash * 0.55, sy: 1 + squash },
@@ -117,8 +118,9 @@ export function createMotion(rig, { calm = 1 } = {}) {
       chest: { sy: 1 + breath * 0.014, sx: 1 + breath * 0.006, r: chestR },
       head: { r: headR, x: late * 2.5, y: breath * -2.6 },
       hair: { r: hair * 0.6 }, ahoge: { r: ahoge },
-      arm_R: { r: armR }, arm_L: { r: armL }, fore_R: { r: foreR }, fore_L: { r: foreL },
-      hand_R: { r: beat * 0.2 - foreR * 0.1 }, hand_L: { r: -foreL * 0.1 },
+      arm_R: { r: armR - Math.max(lift, 0) / SWAP * 0.35 }, arm_L: { r: armL }, fore_R: { r: foreR }, fore_L: { r: -foreL },
+      hand_R: { r: -foreR * 0.2 }, hand_L: { r: foreL * 0.2 },
+      wup_R: { x: (t - 1) * 14, y: (1 - t) * 30, r: (1 - t) * 1.6 + swing * 0.03 }, wfore_R: { r: (t - 1) * 0.9 + swing * 0.24 }, whand_R: { r: (swing - wrist) * 0.3 + swing * 0.06 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front }, scarf_front2: { r: front2 },
     });
     return { sway, yaw };

@@ -3,13 +3,13 @@ import { createMotion } from './motion.js';
 import { createScene } from './scene.js';
 
 const $ = (s) => document.querySelector(s);
-const canvas = $('#c'), back = $('#back'), front = $('#front');
+const canvas = $('#c'), back = $('#back'), air = $('#leaf'), front = $('#front');
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.25 : 1;
 const NOTE = {
   'atlas.webp': '頭髮、圍巾、袖子底下原本看不到的地方，由 AI 和程式補上。',
   'atlas-cut.webp': '只留原圖看得到的像素。側轉或揮手，就會露出破洞。',
 };
-let rig, motion, scene, showMesh = false, apart = 0, apartTo = 0, zoom = 0, sparks = [];
+let rig, motion, scene, showMesh = false, apart = 0, apartTo = 0, zoom = 0;
 
 const setYaw = (deg) => {
   const v = Math.round(clamp(deg, -30, 30));
@@ -19,26 +19,19 @@ const setYaw = (deg) => {
 const toggle = (el, on) => el.setAttribute('aria-pressed', !!on);
 
 const doFist = () => { const open = motion.act.fist(); toggle($('#fist'), open); $('#fist').textContent = open ? '握起手' : '張開手'; };
-const spark = (x, y) => { sparks = [...sparks, { x, y, t: 0 }]; };
 const react = {
-  belly: (x, y) => { const [a, b] = [x ?? rig.data.zones.belly[0], y ?? rig.data.zones.belly[1]]; motion.act.belly(a, b); spark(a, b); scene.blow(0.5); },
-  pat: (x, y) => { const [a, b] = [x ?? 640, y ?? 170]; motion.act.pat(a, b); spark(a, b); },
+  belly: (x, y) => { const [a, b] = [x ?? rig.data.zones.belly[0], y ?? rig.data.zones.belly[1]]; motion.act.belly(a, b); scene.blow(0.5); },
+  pat: (x, y) => { const [a, b] = [x ?? 640, y ?? 170]; motion.act.pat(a, b); },
   wave: () => motion.act.wave(),
   fist: doFist,
 };
 const BY_ZONE = { head: 'pat', hand: 'fist', arm: 'wave', belly: 'belly', body: 'belly' };
 
-/** 角色上層的 2D 圖：點擊時的墨線、網格與骨頭 */
-function drawOverlay(dt) {
+/** 角色上層的 2D 圖：網格與骨頭 */
+function drawOverlay() {
   const g = front.getContext('2d'), { s, ox, oy } = rig.view();
+  g.clearRect(0, 0, front.width, front.height);
   g.save(); g.setTransform(s, 0, 0, s, ox, oy); g.lineCap = 'round';
-  sparks = sparks.map((p) => ({ ...p, t: p.t + dt })).filter((p) => p.t < 0.34);
-  for (const p of sparks) {
-    const k = p.t / 0.34, r = 46 + 62 * (1 - (1 - k) ** 3);
-    g.strokeStyle = '#17150f'; g.lineWidth = 8 * (1 - k); g.beginPath();
-    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; g.moveTo(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r); g.lineTo(p.x + Math.cos(a) * (r + 26 * (1 - k)), p.y + Math.sin(a) * (r + 26 * (1 - k))); }
-    g.stroke();
-  }
   if (showMesh) {
     g.lineWidth = 1 / s; g.strokeStyle = 'rgba(31,95,191,.6)'; g.beginPath();
     for (const m of rig.visible(motion.st)) for (let i = 0; i < m.tris.length; i += 3) {
@@ -68,12 +61,12 @@ function step(dt) {
   frame(dt);
   scene.draw(dt, yaw, sway);
   rig.draw(motion.st);
-  drawOverlay(dt);
+  drawOverlay();
 }
 
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 2), r = canvas.getBoundingClientRect();
-  for (const c of [canvas, back, front]) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  for (const c of [canvas, back, air, front]) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
 }
 
 function bindStage() {
@@ -129,7 +122,7 @@ function loop(t) {
 }
 
 try {
-  [rig, scene] = await Promise.all([createRig(canvas, './'), createScene(back, front, './', { calm })]);
+  [rig, scene] = await Promise.all([createRig(canvas, './'), createScene(back, air, './', { calm })]);
   motion = createMotion(rig, { calm });
   resize(); bindStage(); bindPanel();
   $('#geo').textContent = `${rig.meshes.reduce((n, m) => n + m.z.length, 0)}／${rig.meshes.reduce((n, m) => n + m.tris.length / 3, 0)}`;
