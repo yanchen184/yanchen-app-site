@@ -1,0 +1,14 @@
+[
+{"slug":"postgres-choice","title":"資料庫選型","tldr":"新專案用 PostgreSQL 17，因為要用 JSONB 索引","tags":["database","postgres","jsonb"],"body":"新專案的主資料庫決定用 PostgreSQL 17。理由是訂單欄位會變動，需要 JSONB 加 GIN 索引。MySQL 8 評估過，JSON 欄位只能靠虛擬欄位建索引。"},
+{"slug":"deploy-smoke","title":"部署流程","tldr":"先跑 smoke test，再切流量","tags":["deploy","smoke-test","release"],"body":"上線步驟：先在新版容器跑 smoke test，健康檢查通過後才把流量切過去，舊容器保留三十分鐘以便退回。"},
+{"slug":"jwt-expiry","title":"登入權杖期限","tldr":"存取權杖 15 分鐘，更新權杖 14 天","tags":["auth","jwt","security"],"body":"存取權杖有效 15 分鐘，更新權杖有效 14 天並且每次使用就輪替。使用者改密碼時要讓所有更新權杖失效。"},
+{"slug":"redis-cache","title":"快取策略","tldr":"商品頁快取 5 分鐘，寫入時主動清除","tags":["cache","redis","performance"],"body":"商品頁資料放 Redis，存活時間 5 分鐘。後台修改商品時主動刪除對應的鍵，避免讀到舊價格。"},
+{"slug":"timezone-utc","title":"時間一律存 UTC","tldr":"資料庫存 UTC，畫面才轉台北時間","tags":["timezone","database","convention"],"body":"所有時間欄位存 UTC，前端顯示時才轉成台北時間。曾經混用本地時間，導致跨日報表少算八小時。"},
+{"slug":"email-retry","title":"寄信失敗重試","tldr":"最多重試 3 次，間隔加倍","tags":["email","retry","queue"],"body":"寄信工作放進佇列，失敗最多重試 3 次，間隔 1、2、4 分鐘。三次都失敗就寫進死信佇列並通知值班。"},
+{"slug":"image-webp","title":"圖片格式","tldr":"上傳後轉 WebP，最長邊 1600","tags":["image","webp","frontend"],"body":"使用者上傳的照片轉成 WebP，最長邊縮到 1600 像素，品質 80。原檔保留在冷儲存三十天。"},
+{"slug":"log-masking","title":"日誌遮罩","tldr":"手機與信箱寫進日誌前先遮罩","tags":["logging","privacy","security"],"body":"寫入日誌前要遮掉手機號碼與電子郵件。只留末三碼，方便客服比對，不留完整個資。"},
+{"slug":"db-pool","title":"連線池大小","tldr":"每個服務上限 20 條連線","tags":["database","connection-pool","performance"],"body":"每個服務的資料庫連線池上限設 20。資料庫總上限 200，要預留給維運工具與報表。"},
+{"slug":"branch-rule","title":"分支規則","tldr":"功能分支合進 develop，master 只收發版","tags":["git","workflow","release"],"body":"功能分支從 develop 切出，審查通過後合回 develop。master 只接受發版合併，並且打上標籤。"},
+{"slug":"payment-idempotency","title":"付款防重複","tldr":"付款請求帶冪等鍵，保留 24 小時","tags":["payment","idempotency","api"],"body":"付款 API 要求帶冪等鍵。相同的鍵在 24 小時內重送，直接回傳第一次的結果，避免重複扣款。"},
+{"slug":"backup-restore","title":"備份還原","tldr":"每天備份，每月演練一次還原","tags":["backup","database","operations"],"body":"資料庫每天凌晨兩點備份，保留 30 天。每月第一個週三做一次還原演練，記錄花費時間。"}
+]

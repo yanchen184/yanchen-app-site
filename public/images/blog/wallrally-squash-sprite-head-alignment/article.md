@@ -171,6 +171,18 @@ PR #60 合併後部署為 `a7b2220`，正式站兩個網址的 `version.txt` 都
 2. **穩定度和保真度要一起量**。第一輪頭部擺動 0.94，單看這個數字會以為修好了；同時量每格不透明像素、站姿高度、調色盤色數，才看得出角色被吃掉 29% 的細節。
 3. **AI 重畫是整張重來，代價是畫風**。ControlNet 能把姿勢鎖死，但臉型比例、衣服細節、明暗都由模型重新決定。原本的畫風如果是你要保住的東西，就不要讓 AI 碰它。
 
+### 上傳一張圖就生出整套動作的工具呢？
+
+[PixelMotion AI](https://www.pixelmotion.art/) 這類服務走的是另一條路：給一張靜止的角色圖，選跑步、攻擊等動作，直接產生 Sprite Sheet。它解決的是「還沒有動作圖」，不是「動作圖會抖」。我們沒有付費測過它的穩定度，這裡只整理判斷方式。
+
+| 你手上有什麼 | 建議的路 |
+|---|---|
+| 只有一張角色圖，要快速做原型 | 用生成工具，產出後照本文量法檢查 |
+| 已經有手繪格子，只是會晃 | 平移對齊，不要重畫 |
+| 要能 360° 旋轉的車子、房子 | 改用 [Sprite Stacking](/blog/sprite-stacking-skill-pseudo-3d-pixel-art/) |
+
+生成出來的圖一樣要過三關才放進遊戲：頭部全距、腳底是不是同一列、每格不透明像素有沒有忽多忽少。輸入圖也有差，選背景乾淨、角色完整置中的單人圖，多人合照和雜亂背景容易抓錯主體。
+
 ## 📚 延伸資源
 
 - 迴牆對決正式站：[squash.yanchen.app](https://squash.yanchen.app)
@@ -178,6 +190,6 @@ PR #60 合併後部署為 `a7b2220`，正式站兩個網址的 `version.txt` 都
 - PR #59 回到手繪格子：[yanchen184/wallrally-squash-game#59](https://github.com/yanchen184/wallrally-squash-game/pull/59)
 - PR #60 四位角色全部對齊：[yanchen184/wallrally-squash-game#60](https://github.com/yanchen184/wallrally-squash-game/pull/60)
 - 本機 ComfyUI 跑 Wan 2.2 的設定：[RTX 4070 跑 Wan 2.2 I2V 做循環影片](/blog/rtx-4070-wan22-i2v-loop/)
-- 一張圖生出像素動作的工具：[PixelMotion AI 實測](/blog/pixelmotion-ai-sprite-animation/)
+- 一張圖生出像素動作的工具：[PixelMotion AI](https://www.pixelmotion.art/)
 
 想替遊戲做角色動畫的自動檢查，或把 AI 生成的素材修到能上線，可以看[合作方式](https://yanchen.app/services/)。

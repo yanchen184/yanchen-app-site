@@ -134,7 +134,7 @@ A：錄影只在學員社群內部，逐字稿整理成這四篇文章公開。
   - [CLAUDE.md 怎麼寫？Claude Code 第二堂](/blog/claude-code-lesson-2/) — 馴服篇
   - [Claude Code Skill / Subagent / Slash Command 差在哪？](/blog/claude-code-lesson-3/) — 自動化篇
   - [Superpowers 怎麼裝？Claude Code 第四堂](/blog/claude-code-lesson-4/) — 接生態篇
-  - [Claude Code 兩堂課的 Astro 跟 TaskList 整理](/blog/claude-code-two-lessons-astro-and-tasklist/) — 我自己寫部落格站的踩坑
+  - [網站上線後連結全部 404 怎麼查](/blog/ai-deploy-firebase-custom-domain/) — 子路徑部署和自訂網域的踩坑
   - [Claude Code Remote Control](/blog/claude-code-remote-control/) — 手機觸發桌機的進階玩法
 
 ---

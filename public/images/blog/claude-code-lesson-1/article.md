@@ -182,7 +182,7 @@ Claude：（自己打開檔案、讀上下文、跑測試、看 stack trace）
 - [Astro Quick Start 官方文件](https://docs.astro.build/en/getting-started/) — Demo 4 從零部署網站用的框架
 - 同站延伸：
   - [Hermes Agent 給完全新手看的介紹](/blog/hermes-agent-intro/) — 想試 Claude Code 以外的 AI agent 看這篇
-  - [Astro base path 跟 TaskList 兩個教訓](/blog/claude-code-two-lessons-astro-and-tasklist/) — Demo 4 從零部署網站之後我自己踩的坑
+  - [網站上線後連結全部 404 怎麼查](/blog/ai-deploy-firebase-custom-domain/) — Demo 4 從零部署網站之後我自己踩的坑
 
 ---
 

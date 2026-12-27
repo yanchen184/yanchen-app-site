@@ -864,6 +864,7 @@ const posts = [
       'Gemini 像素動畫',
     ],
     publishDate: '2026-06-20',
+    canonicalSlug: 'wallrally-squash-sprite-head-alignment',
     featured: true,
     faqItems: [
       {
@@ -933,85 +934,69 @@ const posts = [
   },
   {
     slug: 'annsmemory-cognitive-memory-plugin',
-    title: 'ANNsmemory 是什麼？Claude Code 認知記憶外掛完整教學（安裝、四指令與單一寫入架構）',
+    title: 'ANNsmemory 找得到中文筆記嗎？Claude Code 記憶外掛 36 題實測',
     excerpt:
-      'ANNsmemory（外掛名 cognitive-memory）是 Claude Code 的認知記憶外掛，用 Go 寫的 memctl 當唯一寫入者，提供跨專案結構化記憶。本文拆解安裝、recall/remember/consolidate 四指令、episode/semantic/procedural 三種節點與單一寫入架構，附實測踩坑與 FAQ。',
+      'ANNsmemory 是 Claude Code 的記憶外掛，筆記欄位只由 memctl 程式寫入。實測 36 題：英文標籤 12 題全中，英文換說法全部落空，中文提問分數都是 0，主要用中文的人要先想好標籤或換工具。',
     category: 'AI 工具',
-    tags: [
-      'ANNsmemory',
-      'cognitive-memory',
-      'Claude Code 記憶外掛',
-      'Claude Code 跨專案記憶',
-      'memctl',
-      'single-writer',
-      'AI 記憶管理',
-      'Claude Code plugin',
-    ],
+    tags: ['ANNsmemory', 'cognitive-memory', 'Claude Code 記憶外掛', 'Claude Code 跨專案記憶', 'memctl', 'AI 記憶管理', '中文搜尋', 'Claude Code plugin'],
     publishDate: '2026-06-18',
-    featured: true,
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: 'ANNsmemory 跟直接在專案裡放 .md 筆記有什麼不同？',
-        a: '最大差別是「誰能寫」跟「索引怎麼來」。手寫筆記是你自由編、索引手動維護；ANNsmemory 只有 memctl 能寫 frontmatter、索引由程式衍生，所以不會有索引脫鉤、schema 被改壞的問題，recall 也是確定性的（同樣輸入給同樣排序）。',
+        q: 'ANNsmemory 可以用中文提問嗎？',
+        a: '可以輸入，但比對時只留下英文字母、數字和連字號，純中文切不出關鍵字。我們的 12 題中文提問分數全部是 0。',
       },
       {
-        q: '使用 ANNsmemory 需要會寫 Go 嗎？',
-        a: '不用。它 95.5% 是 Go 沒錯，但 binary 已經預編譯 commit 進 repo，marketplace 安裝時不會 build。你只會用到四個 slash 指令，碰不到 Go 原始碼。要自己改才需要 make build（會交叉編譯 darwin/linux × arm64/amd64）。',
+        q: 'ANNsmemory 會自動提交到 git 嗎？',
+        a: '會。外掛預設 auto_commit 是 on，在 session 開始和結束時提交；auto_push 預設是 off。',
       },
       {
-        q: 'ANNsmemory 的記憶存在哪？換電腦會不會不見？',
-        a: '存在 ~/.claude-memory，這是一個你自己掌控的 git repo。換機器就把這個 repo 同步過去即可（它不自動 commit，commit 節奏你自己抓）。每個專案底下的 .memory/ 只是投影（projection），不是另一份真相。',
+        q: 'Windows 能用嗎？',
+        a: '專案只附 macOS 和 Linux 的執行檔。我們在 WSL 的 Ubuntu 裡執行成功，沒有測 Windows 原生環境。',
       },
       {
-        q: 'ANNsmemory 跨專案的記憶會互相污染嗎？',
-        a: '不會無差別污染。節點有 scope：project 範圍的記憶只在原專案吃滿權重；其他專案的記憶以 recall_cross_project_weight（預設 0.4）的背景權重出現——既保留跨專案聯想，又不會喧賓奪主。',
+        q: '標籤要怎麼下才找得到？',
+        a: '用英文小寫，每則 3 到 7 個，並把同義詞都放進去，因為比對必須完全相同。存完用平常會問的說法查一次。',
       },
       {
-        q: '我已經有一堆舊 memory 檔，能直接搬進 ANNsmemory 嗎？',
-        a: '能。用 /cognitive-memory:memory-migrate，預設 dry-run 先給你看搬法。它的 parser 容錯度高：吃得下沒有 frontmatter 的檔、認三種 node_id 命名法、缺 TLDR 會自動補並標記。確認分類正確後再加 --apply 落地。',
+        q: '主要用中文該選什麼？',
+        a: '同一份考卷，MemPalace 換成多語模型後中文 12 題全對。筆記不多的話，手寫 Markdown 讓 Claude 直接搜尋內容也可以。',
       },
     ],
+    featured: true,
   },
   {
     slug: 'pyjianyingdraft-python-jianying-automation',
-    title: 'pyJianYingDraft 教學：用 Python 批量生成剪映草稿，先看 4 個版本限制',
+    title: '用 Python 批次做剪映草稿：pyJianYingDraft 0.3.1 實測，100 份 1.38 秒',
     excerpt:
-      'pyJianYingDraft 是 3.7k star、Apache-2.0 的開源 Python 庫，pip install 後用程式碼排好剪映時間軸、批量產出草稿。模板模式只吃剪映 5.9 以下、批量導出只在 Windows 的剪映 6 以下能跑、Mac 與 Linux 只能生草稿、Python 3.13 會踩依賴雷——動手前先對好版本。',
+      'pyJianYingDraft 讓 Python 直接產生剪映草稿檔。實測 100 份影片加字幕花 1.38 秒，新版剪映多數功能可用；自動匯出仍只支援剪映 6 以下的 Windows 版，適合程式排版、手動匯出。',
     category: '工程實作',
-    tags: [
-      'pyJianYingDraft',
-      '剪映自動化',
-      'Python 剪映',
-      '剪映草稿生成',
-      '批量導出',
-      'CapCut 自動化',
-      '自動剪片',
-      '影片自動化',
-    ],
+    tags: ['pyJianYingDraft', '剪映自動化', 'Python 剪映', '剪映草稿生成', '批量導出', 'CapCut 自動化', '自動剪片', '影片自動化'],
     publishDate: '2026-06-17',
-    featured: false,
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: 'pyJianYingDraft 支援 CapCut 國際版嗎？',
-        a: '本庫針對中國版剪映（JianYing）。國際版 CapCut 請看作者另一個正在開發的倉庫 pyCapCut。兩個是不同倉庫，草稿檔格式有差，別混用。',
+        q: '新版剪映能用 pyJianYingDraft 嗎？',
+        a: '能產生草稿。作者的功能表列到剪映 10.8，多數功能可用；但新版存的草稿通常讀不回來當模板，剪映 7 以後也不能自動匯出。',
       },
       {
-        q: '我的剪映是 7.x，pyJianYingDraft 還能用嗎？',
-        a: '草稿生成可以（5.0+ 全支援）。但模板模式（剪映 6+ 把 draft_content.json 加密）和批量導出（剪映 7+ 隱藏了控件）都用不了。要完整功能請把剪映鎖在 5.9 並關掉自動更新。',
-      },
-      {
-        q: 'Mac 可以用 pyJianYingDraft 全自動產片加導出嗎？',
-        a: '不行。Mac/Linux 只能生草稿和跑模板模式，批量導出依賴 Windows-only 的 uiautomation 庫。生出來的草稿最後仍要拿到 Windows 版剪映才能導出。',
+        q: '為什麼 add_track 會報錯？',
+        a: '0.3 版改成 append_track 和 append_tracks，並用 TrackSpec 指定軌道名稱，舊教學的寫法會出現 AttributeError。',
       },
       {
         q: 'trange 的第二個參數是結束時間嗎？',
-        a: '不是，是持續時長（duration）。trange("4s", "1s") 代表「從 4 秒開始、持續 1 秒」（即 4~5 秒），不是「4 秒到 1 秒」。因為起點 0s 時兩種解讀剛好同值，新手很容易誤判，一律把第二參數當 duration 讀。',
+        a: '不是，是長度。trange("5s", "10s") 代表從第 5 秒開始、長 10 秒，結束在第 15 秒。',
       },
       {
-        q: '批量導出跑到一半卡住不動怎麼辦？',
-        a: '先檢查兩件事：剪映版本是否 ≤ 6（7+ 控件被隱藏用不了）、帳號是否有導出權限。如果模板用了 VIP 才有的特效但帳號沒開 VIP，導出時會跳付費牆，UI 自動化點不過去就無限重試。另外它會佔用滑鼠，跑的時候別動電腦，建議夜間跑。',
+        q: 'Mac 可以用嗎？',
+        a: 'Windows、macOS、Linux 都能產生草稿，自動匯出只能在 Windows。',
+      },
+      {
+        q: '支援 CapCut 國際版嗎？',
+        a: '要看同一位作者的另一個專案 pyCapCut，目前還在開發。',
       },
     ],
+    featured: false,
   },
   {
     slug: 'ponytail-ai-agent-less-code-plugin',
@@ -1453,49 +1438,36 @@ const posts = [
   },
   {
     slug: 'claude-fable-5-pricing-safety-guide',
-    title:
-      'Claude Fable 5 升級指南：1M context、$10/$50 定價與 5% 安全閘門全解',
+    title: 'Claude 該選哪一款？Fable 5.2、Opus 5.6、Sonnet 5.6、Haiku 5.5 價格與同題實測',
     excerpt:
-      'Claude Fable 5 是 Anthropic 在 2026-06-09 公開放出的最強模型（model ID claude-fable-5），預設 1M token context、最高 128k 輸出，定價 $10/$50 per M token 剛好是 Opus 4.8 的兩倍。它跟限定釋出的 Mythos 5 是同一顆底層模型，差別只在安全層——Fable 5 內建 safety classifier，平均 <5% 的 session 會在 cybersecurity/biology 等高風險領域被攔下、改由 Opus 4.8 回答（refusal 回 HTTP 200、不計費、可帶 fallbacks 參數自動重試）。它是 Covered Model，30 天資料保留、不支援 ZDR。這篇拆解規格與定價、安全閘門 fallback 機制、在 Claude Code 用 /model claude-fable-5 怎麼切（只有 adaptive thinking、用 effort 控深度），最後給三種人三種升級決策——長 horizon agentic 工作該升、日常任務 Opus 4.8 才是甜蜜點、有 ZDR 需求別升。',
+      '2026 年底四款 Claude 的價格、拒答收費規則與選法，並用同一段有 4 個錯的程式各審一次。四款都全部找到，費用從 0.001 到 0.031 美元，題目小而明確時不必先買最貴的。',
     category: 'AI 工具',
-    tags: [
-      'Claude Fable 5',
-      'Mythos 5',
-      'Claude Opus 4.8',
-      'Claude Code',
-      'Anthropic',
-      'LLM 模型選型',
-      'AI 應用開發',
-      '模型定價',
-    ],
+    tags: ['Claude Fable 5.2', 'Claude Opus 5.6', 'Claude Sonnet 5.6', 'Claude Haiku 5.5', 'Claude Code', 'Anthropic', 'LLM 模型選型', '模型定價'],
     publishDate: '2026-06-10',
-    featured: true,
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: 'Claude Fable 5 和 Mythos 5 到底差在哪？',
-        a: '同一顆底層模型。Mythos 5 拿掉了 cybersecurity / biology 等領域的安全 classifier，走限定釋出的 Project Glasswing，要透過 Anthropic / AWS / Google Cloud 的 account team 申請。Fable 5 是加了那層安全閘門的版本，一般可用。能力上做正常開發兩者沒差。',
+        q: 'Claude Fable 5 還要用嗎？',
+        a: '可以換成 Fable 5.2。每百萬 token 從輸入 10／輸出 50 美元降到 8／40 美元，快取讀取從 1 美元降到 0.2 美元。',
       },
       {
-        q: '被 Fable 5 的安全閘門攔下會收我錢嗎？',
-        a: '不會。被拒的請求在產生任何輸出前 refused，不計費，Messages API 回 HTTP 200 加 stop_reason: refusal。如果你帶 fallbacks 參數 fallback 到別的模型重試，fallback credit 還會退回 prompt-cache 的切換成本。',
+        q: '不知道選哪一款時，先用哪個？',
+        a: '官方建議從 Opus 5.6 開始。大量分類或擷取欄位先試 Haiku 5.5，最難、要跑很久的工作才試 Fable 5.2。',
       },
       {
-        q: 'Claude Fable 5 比 Opus 4.8 貴多少？',
-        a: '整整兩倍。Fable 5 是 $10 輸入 / $50 輸出 per M token，Opus 4.8 是 $5 / $25。輸出 token 又比輸入貴 5 倍，長對話累積的輸出成本成長很快。',
+        q: 'Claude 拒答會收錢嗎？',
+        a: '看情況。回答到一半才被擋會收費；還沒輸出就被擋，bio、frontier_llm、reasoning_extraction 這三類也會收費。名單會變，寫程式時不要寫死。',
       },
       {
-        q: '我有 zero data retention 需求，能用 Fable 5 嗎？',
-        a: '不能。Fable 5 是 Covered Model，30 天資料保留，不支援 ZDR。有 ZDR 合規要求（處理客戶敏感資料、資料不落地的合約）就得選支援 ZDR 的模型。',
+        q: 'Fable 5.2 和 Opus 5.6 能不留存資料嗎？',
+        a: '兩款都要保留 30 天，除非另外取得授權。要求完全不留存時，改用 Opus 5.5。',
       },
       {
-        q: '在 Claude Code 怎麼切到 Fable 5？',
-        a: '在對話框打 /model claude-fable-5，或打 /model 開互動式選單挑。切完用 /status 確認顯示 claude-fable-5——別只看指令沒報錯就當切好，要 round-trip 確認行為和帳單都對得上。',
-      },
-      {
-        q: 'Fable 5 能關掉 thinking 嗎？',
-        a: '不能。它只有 adaptive thinking，thinking: {"type": "disabled"} 不支援。要控制思考深度改用 effort 參數，不是開關 thinking。另外它的 raw chain-of-thought 預設不回傳（omitted），要看設成 summarized 拿摘要版。',
+        q: '在 Claude Code 怎麼換模型？',
+        a: '輸入 /model 從選單挑，或直接打 /model claude-opus-5-6，再用 /status 確認。最好在新任務開始時換，長對話中途切換會重新寫入快取。',
       },
     ],
+    featured: true,
   },
   {
     slug: 'llm-token-counting-methods',
@@ -2313,6 +2285,7 @@ const posts = [
     slug: 'claude-code-two-lessons-astro-and-tasklist',
     noindex: true,
     publishDate: '2026-05-15',
+    canonicalSlug: 'ai-deploy-firebase-custom-domain',
     title:
       '兩個教訓:Astro base path 不會自動套 markdown 連結、跨多檔案任務該開 TaskList',
     excerpt:
@@ -2479,94 +2452,66 @@ const posts = [
   },
   {
     slug: 'mempalace-3-3-5-claude-p-proxy',
-    publishDate: '2026-05-20',
-    title:
-      'MemPalace 3.3.5 救援實錄:HNSW Quarantine、from-sqlite 重建,與一支 claude -p HTTP proxy',
+    title: 'MemPalace 中文找得到嗎？36 題實測換模型前後，並示範索引壞掉怎麼救',
     excerpt:
-      'chromadb 1.5.x 在 macOS 26.4 ARM64 必 SIGSEGV,所有 mempalace CLI 指令全死、只剩 MCP server 苟活。MemPalace 3.3.5 用兩個機制救回來:HNSW segment quarantine 自動隔離壞索引,repair --mode from-sqlite 從 sqlite3 直接撈 (id, document, metadata) 重灌新 palace。本文記錄完整升級路徑、3.3.5 兩個救命機制原理、外加我寫的 180 行 Python claude-p-openai-proxy.py——把 claude -p CLI 包成 OpenAI 相容 HTTP 端點,讓 mempalace compress 走 Max 訂閱、零 API 成本。',
+      'MemPalace 是跑在自己電腦上的 AI 記憶庫。3.12.1 預設模型的中文提問 12 題只對 5 題，換多語模型後全對；索引壞掉可以用一行指令從 SQLite 重建，832 筆花 34 秒。',
     category: 'AI 工具',
-    tags: [
-      'MemPalace',
-      'ChromaDB',
-      'HNSW',
-      'Claude Code',
-      'Anthropic',
-      'RAG',
-      'vector-db',
-      'Python',
-    ],
+    tags: ['MemPalace', 'ChromaDB', 'HNSW', 'Claude Code', 'AI 記憶', 'RAG', '向量搜尋', '中文搜尋'],
+    publishDate: '2026-05-20',
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: '我也想裝這支 proxy,但我沒 Max 訂閱怎麼辦?',
-        a: '不能用。claude -p 認本機 ~/.claude/ 的訂閱狀態,沒登入會拒跑。OpenAI API key 直連反而簡單,把 proxy 改成轉發給 https://api.openai.com/v1/chat/completions 就好——但這樣就跟直接用 OpenAI 一樣,proxy 沒意義。',
+        q: 'MemPalace 支援中文嗎？',
+        a: '能存中文，但預設的 MiniLM 只用英文訓練，我們的 12 題中文提問只有 5 題第一名正確。換成多語模型後 12 題全對。',
       },
       {
-        q: '為什麼不直接讓 mempalace 內建 claude -p 支援?',
-        a: 'mempalace 上游沒義務支援 Anthropic CLI 的怪招,而且這是個人 Max 訂閱情境,不通用。寫成獨立 proxy 反而更乾淨——任何 OpenAI 相容客戶端都能接,mempalace 端只要設 LLM_ENDPOINT 環境變數。',
+        q: '索引壞掉會不會掉資料？',
+        a: '原文存在 chroma.sqlite3，索引只是加快搜尋用的。只要 SQLite 還在，就能用 repair --mode from-sqlite 重建。',
       },
       {
-        q: 'proxy 安全嗎?要不要綁 auth?',
-        a: '我這支只 bind 127.0.0.1,不暴露公網。LAN 內如果其他人能 ssh 到這台,他能直接跑 claude -p,要 proxy 也只是方便他用 HTTP 而已。不要 bind 0.0.0.0——那等於把 Max 訂閱開放給整個 LAN,違反 Anthropic ToS。',
+        q: '狀態檢查顯示 OK，為什麼搜尋還會閃退？',
+        a: '狀態檢查比對的是筆數，不會讀索引內容。索引檔被寫成亂碼時，它仍然顯示 832／832 可搜尋。',
       },
       {
-        q: 'HNSW quarantine 會不會把好 segment 也誤判隔離?',
-        a: '看 data_level0.bin 跟 chroma.sqlite3 的 mtime 差距判斷。正常運作下 sqlite3 寫入後 HNSW segment 會接著刷新;差距大代表 segment 上次 flush 失敗。不會誤判正常 segment,但會誤判「palace 長期沒進新 drawer」的情境——這時 sqlite3 不動、segment 也不動,差距趨近 0,正常。問題情境是 sqlite3 動了 segment 沒跟上。',
+        q: '換模型之後舊資料要重做嗎？',
+        a: '要。執行 mempalace repair rebuild-index 重新計算向量，否則新舊向量對不起來。',
       },
       {
-        q: '升 3.3.5 要做什麼準備?',
-        a: '備份 ~/.mempalace/ 到 .mempalace.bak.<date>/。然後 pip install -U mempalace。MCP server 重啟一次讓它載新版。如果原本卡在 apply_logs 才需要跑 repair --mode from-sqlite --archive-existing,正常的話 quarantine 自動跑、不用手動干預。',
-      },
-      {
-        q: 'claude -p 為什麼會比 OpenAI API 慢這麼多?',
-        a: '兩個原因。第一,claude -p 每次都是冷啟動,要載 Node.js runtime + CLI ~3-5 秒;第二,subprocess.run 走 stdout/stdin pipe,跟 HTTP API 的 keep-alive 沒得比。對批次壓縮無所謂,但要 chat 級互動延遲就不適合,該用 OpenAI / Anthropic API 直連。',
+        q: '還需要用 claude -p 轉接嗎？',
+        a: '不建議。整理主題可以用本機小模型，gemma3:4b 處理 12 則筆記花 34 秒；對中文搜尋的幫助也遠小於換多語模型。',
       },
     ],
     featured: false,
   },
   {
     slug: 'phone-local-llm-pocketpal',
-    publishDate: '2026-05-20',
-    title:
-      '手機跑本地 LLM 怎麼裝？iPhone 15 Plus / Android 完整教學（PocketPal AI 安裝、模型選擇、踩坑）',
+    title: '手機跑本機 AI 夠用嗎？三顆小模型的中文 8 題實測與 PocketPal 安裝',
     excerpt:
-      '想用手機跑本地 LLM，但不知道要裝什麼 app、能跑多大的模型、能不能進開發工作流？本文拆解 2026 年 5 月最熱門的三個 on-device LLM app（PocketPal AI / LLMFarm / MLC Chat）怎麼選、iPhone 15 Plus 真實能跑哪些模型（1B-2B 是甜蜜點，3B 卡頓、4B+ 跑不動）、PocketPal AI 從 0 開始安裝、5 個踩坑（記憶體爆掉、發燙降頻、context window 太短、token/秒掉到不能用、Apple Intelligence 跟本地 LLM 的關係），最後解釋為什麼「手機算力幫電腦」是死路、什麼情境真的值得在手機跑 LLM。',
+      '手機跑得動的 2B 到 4B 小模型，拿 8 題中文日常任務來考：gemma3 4B 全對，另外兩顆各對 5 題。附記憶體用量表和 PocketPal AI 的安裝步驟，先看記憶體再挑模型。',
     category: 'AI 工具',
-    tags: [
-      'PocketPal AI',
-      '本地 LLM',
-      'iPhone',
-      'Android',
-      'LLMFarm',
-      'MLC Chat',
-      'Apple Intelligence',
-      'on-device AI',
-      'GGUF',
-      'llama.cpp',
-    ],
+    tags: ['PocketPal AI', '本地 LLM', 'iPhone', 'Android', 'LLMFarm', 'gemma3', 'qwen3', 'on-device AI', 'GGUF', '小模型實測'],
+    publishDate: '2026-05-20',
+    updateDate: '2026-12-27',
     faqItems: [
       {
-        q: 'iPhone 15 Plus 真的可以跑 LLM 嗎？跟 iPhone 15 Pro 差多少？',
-        a: 'iPhone 15 Plus 用 A16 Bionic + 6GB RAM，可以跑 1B-2B 量級模型（Qwen2.5 1.5B、Gemma 2 2B、Llama 3.2 1B），3B 會卡頓、4B+ 直接跑不動。iPhone 15 Pro 用 A17 Pro + 8GB RAM，sweet spot 拉高到 3B-4B，而且額外解鎖 Apple Intelligence（內建 ~3B 模型）。差別主要在 RAM 不是 CPU——LLM 推理瓶頸是記憶體頻寬，6GB 跟 8GB 差距比想像中大。',
+        q: '手機跑本機模型要多少記憶體？',
+        a: '只看模型檔不夠，對話長度也會吃記憶體。電腦上量到 gemma3 4B 在長度 2,048 時用 2.89 GB，qwen3 4B 拉到 32,768 時用 7.56 GB。',
       },
       {
-        q: 'PocketPal / LLMFarm / MLC Chat 我該選哪個？',
-        a: 'iOS 新手 → PocketPal AI（介面最友善、HuggingFace 直接抓、內建 benchmark）。iOS 老玩家想搞 LoRA / 多模態 → LLMFarm（彈性高但介面陽春）。Android 用 Snapdragon 旗艦機（S24 Ultra、Pixel 9 Pro）→ MLC Chat（吃 Hexagon NPU，速度比 llama.cpp CPU 快 2-3 倍）。Android 中階機或非高通晶片 → PocketPal AI。Google AI Edge Gallery 還在測試版、模型選擇少，現階段別碰。',
+        q: '第一顆模型該裝哪個？',
+        a: '先裝 1 GB 以下的，例如 Llama 3.2 1B 的 Q4_K_M 版，檔案 0.81 GB。用 PocketPal 內建測速看過自己的手機，再換大一點的。',
       },
       {
-        q: '能不能讓我的 iPhone 餵算力給電腦用？',
-        a: '理論上可以、實務上沒意義。手機 token/秒（5-8）比電腦慢 10 倍，網路傳輸延遲再加 100-300ms，整體比電腦直接跑 Ollama 慢 15 倍以上，還會把手機電池燒到 60°C 觸發降頻。真要用閒置算力，買台二手 Mac mini M1（NT$15k）24/7 開著跑 Ollama，遠比手機方案實用。手機跑 LLM 的真正價值在「離線」「隱私」「便攜」，不是「算力共享」。',
+        q: '為什麼模型轉很久最後沒有回答？',
+        a: '可能是會先思考的模型把長度上限用完了。qwen3 4B 在我們的 8 題裡有兩題因此空白，換不會先思考的模型或調大長度。',
       },
       {
-        q: 'Apple Intelligence 跟 PocketPal 衝突嗎？要選哪個？',
-        a: '不衝突，定位不同。Apple Intelligence 是「系統級隱形 AI」——摘要通知、改寫訊息、Siri 升級，使用者不需要主動「跟 AI 對話」。PocketPal 是「主動式 AI 助手」——你打開 app 跟它聊。Apple Intelligence 限 iPhone 15 Pro 以上（A17 Pro / M1+），iPhone 15 Plus 用不到。如果你是 15 Plus 用戶想要 on-device AI 體驗，PocketPal 是唯一選擇。',
+        q: '手機可以幫電腦分擔運算嗎？',
+        a: '沒有必要。比較實用的是反過來，讓電腦跑模型，手機透過私人網路連回去用。',
       },
       {
-        q: '手機跑 LLM 會不會把電池搞壞？',
-        a: '短期不會、長期有風險。LLM 推理會吃滿 CPU + GPU，連續跑 10 分鐘手機溫度可以飆到 45-50°C 觸發降頻保護。鋰電池長期高溫運作確實會加速老化，但「老化」是 6-12 個月才看得出來的事，偶爾跑 30 分鐘做測試沒問題。日常使用建議：別連續超過 20 分鐘、別邊充電邊跑、夏天注意溫度。',
-      },
-      {
-        q: '什麼情境下手機跑 LLM 真的有用？',
-        a: '三個情境真的值得：(1) 隱私需求重——醫療筆記、敏感對話、客戶資料絕對不能上雲端；(2) 離線環境——出差到飛機上 / 偏遠地區 / 公司內網禁外連，但又需要 AI 幫忙整理筆記；(3) 開發者驗證 on-device 部署可行性——你要做 app 賣給上面兩種人，自己得先跑過。其他情境（日常聊天、寫 code、查資料）老老實實用 ChatGPT / Claude API 划算 10 倍。',
+        q: '用 PocketPal 資料完全不會外傳嗎？',
+        a: '只用本機模型對話時不需要網路。打開網頁搜尋、連到遠端伺服器，或使用會連網的系統語音時，內容就會離開手機。',
       },
     ],
     featured: true,
@@ -8607,6 +8552,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Duet', 'Meta Muse', 'AI agent', 'Anthropic', 'Meta', '個人 AI 助理'],
     publishDate: '2026-12-11',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Claude Duet 要另外付錢嗎？',
@@ -8740,6 +8686,7 @@ const posts = [
   {
     slug: 'blog-create-skill-overview',
     publishDate: '2026-05-07',
+    canonicalSlug: 'claude-code-flagship-skills',
     updateDate: '2026-12-27',
     title: 'blog-create Skill 完整總覽：用 Claude Code 自動寫 SEO + AEO 部落格（P0-P3 升級路線圖）',
     excerpt:
@@ -9262,7 +9209,7 @@ const posts = [
     category: '工作流',
     tags: ['Google Search Console', 'SEO', 'scaled content abuse', 'AI 寫作', '網頁索引', '部落格經營'],
     publishDate: '2027-01-14',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '用 AI 寫文章會違反 Google 規範嗎？',
@@ -9681,6 +9628,7 @@ const posts = [
     category: '工程實作',
     tags: ['像素動畫', 'Sprite Sheet', '遊戲開發', 'ComfyUI', 'ControlNet', 'Python', 'Claude Code', '迴牆對決'],
     publishDate: '2026-12-21',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '像素角色動畫看起來在晃，要先量什麼？',
@@ -9869,6 +9817,39 @@ const posts = [
       {
         q: 'Claude Code attribution header 為什麼會讓 KV cache 失效？',
         a: 'v2.1.181 之前的 Claude Code 接自訂網址時，system prompt 開頭的 attribution 資訊含有每次請求都不同的 token，前綴快取因此對不上，本機模型每次都要從頭讀提示。升級 Claude Code，或設環境變數 CLAUDE_CODE_ATTRIBUTION_HEADER=0。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'kkterm-windows-terminal-ai',
+    title: 'KKTerm 實測：SSH、RDP 收在一個視窗，195 個 MCP 工具安全嗎？',
+    excerpt:
+      'KKTerm 把 SSH、SFTP、RDP、VNC 收進同一個視窗，也能讓 AI 透過 MCP 操作。實際執行 3000.0.31 攜帶版：195 個工具有 64 個標成危險且預設拒絕，但打開後是一次全開。',
+    category: 'AI 工具',
+    tags: ['KKTerm', 'Tauri', 'Windows 終端機', 'SSH', 'RDP', 'MCP', 'Claude Code'],
+    publishDate: '2026-05-31',
+    updateDate: '2026-12-27',
+    faqItems: [
+      {
+        q: 'KKTerm 只有 Windows 版嗎？',
+        a: '不是。3000 系列已經有 Windows、macOS、Linux 版，攜帶版則只有 Windows。',
+      },
+      {
+        q: 'KKTerm 沒有數位簽章，安全嗎？',
+        a: '我們下載的免費版沒有簽章，SHA-256 和官方檔案相同，Defender 沒有發現威脅。這只能證明檔案沒有被換掉，介意的話可以用商店的付費版。',
+      },
+      {
+        q: 'AI 會不會透過 MCP 亂下指令？',
+        a: '名稱含 dangerous 的工具預設會被拒絕。打開 Allow all 之後 64 個全部放行，所以 AI 工具這一側要保留逐次批准。',
+      },
+      {
+        q: '公司可以用嗎？',
+        a: '授權已經從 MIT 改成 MIT 加 Commons Clause，限制把軟體本身拿去販售。使用前請負責的人讀過授權原文。',
+      },
+      {
+        q: '怎麼接到 Claude Code？',
+        a: '先打開 KKTerm，再用 claude mcp add 登記 kkterm-cli 的完整路徑，不需要額外參數。',
       },
     ],
     featured: false,

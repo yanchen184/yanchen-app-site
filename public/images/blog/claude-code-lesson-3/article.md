@@ -252,7 +252,7 @@ curl -s https://api.line.me/v2/bot/message/push \
 - [obra/superpowers-marketplace GitHub repo](https://github.com/obra/superpowers-marketplace) — [Superpowers](https://github.com/obra/superpowers) 作者的 plugin 市集，下一課會用到
 - 同站延伸:
   - [Ralph Loop 實戰踩坑紀錄](/blog/ralph-loop-real-world/) — ralph-wiggum 進階用法
-  - [Claude Code Astro base path 跟 TaskList 兩個教訓](/blog/claude-code-two-lessons-astro-and-tasklist/) — 我自己跑 Subagent 寫文章的踩坑
+  - [網站上線後連結全部 404 怎麼查](/blog/ai-deploy-firebase-custom-domain/) — 子路徑部署和自訂網域的踩坑
 
 ---
 

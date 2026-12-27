@@ -28,39 +28,35 @@ export const topics: TopicConfig[] = [
   {
     slug: 'local-llm-mobile',
     title: '手機跑本地 LLM 完整指南',
-    metaTitle: '手機本地 LLM 完整指南 — PocketPal AI / LLMFarm / MLC Chat 教學',
+    metaTitle: '手機本地 LLM 指南：PocketPal AI 安裝、記憶體與中文實測',
     metaDescription:
-      '想用 iPhone / Android 跑本地 LLM？本頁集合 PocketPal AI 安裝教學、模型選擇、效能實測、踩坑紀錄。涵蓋 iPhone 15 Plus 真實能跑哪些模型、Apple Intelligence 跟本地 LLM 的差別、on-device AI 開發者驗證指南。',
-    h1: '手機跑本地 LLM 完整指南：iPhone / Android 教學與實測',
+      '想用 iPhone 或 Android 跑本地 LLM？本頁整理 PocketPal AI 安裝步驟、記憶體怎麼估、三顆小模型的中文 8 題實測，以及哪些工作適合放在手機上做。',
+    h1: '手機跑本地 LLM 指南：先看記憶體，再挑模型',
     heroParagraph:
-      '2026 年想用手機跑 LLM，主流選項是 PocketPal AI、LLMFarm、MLC Chat。本頁整理我在 iPhone 15 Plus / Android 旗艦機上的實測筆記，包含安裝步驟、模型選擇、效能 benchmark、5 個踩坑、什麼情境真的值得在手機跑。',
+      '手機和電腦可以用同一種模型檔。本頁先用電腦只開 CPU 測三顆 2B 到 4B 小模型的中文能力和記憶體用量，再說明怎麼搬到手機。手機實機的速度、發熱和耗電沒有測。',
     intro: [
-      '**手機真的能跑 LLM 嗎？** 能，但「跑得動」跟「實用」是兩回事。2026 年 5 月的現況：iOS / Android 旗艦機種可以跑 1B-3B 量級模型，速度 5-15 tokens/秒。日常聊天比不上 ChatGPT API，但**隱私需求、離線環境、開發者驗證 on-device 可行性**這三種情境真的值得。',
-      '**該選哪個 app？** PocketPal AI 是 [a-ghorbani/pocketpal-ai](https://github.com/a-ghorbani/pocketpal-ai) 開源 app，iOS / Android 雙平台、HuggingFace 直接抓模型、內建 benchmark，新手最佳入口。iOS 老玩家想搞 LoRA / 多模態走 LLMFarm，Android 旗艦機（Snapdragon）走 MLC Chat 吃 Hexagon NPU 加速。',
-      '**iPhone 15 Plus 跟 15 Pro 差多少？** 差別主要在 RAM 不在 CPU。15 Plus 用 A16 + 6GB RAM 是 1B-2B sweet spot；15 Pro 用 A17 Pro + 8GB RAM 拉高到 3B-4B，還解鎖 Apple Intelligence。LLM 推理瓶頸是記憶體頻寬，6GB 跟 8GB 差距比想像中大。',
+      '**小模型的中文夠用嗎？** 8 題日常任務裡，gemma3 4B 全對，qwen3-vl 2B 和 qwen3 4B 各對 5 題。分類、取出欄位、簡單問答可以用，摘要和簡繁用語轉換要檢查。',
+      '**為什麼先看記憶體？** 對話長度也會吃記憶體。同樣是 4B，對話長度拉到 32,768 時，一顆只用 3.10 GB，另一顆用到 7.56 GB。',
+      '**該選哪個 App？** 第一次試用 [PocketPal AI](https://github.com/a-ghorbani/pocketpal-ai)，開源免費，iPhone 和 Android 都有。想自己調參數看 LLMFarm，想把模型放進自己的 App 看 MLC LLM。',
     ],
     tagMatchers: ['PocketPal AI', '本地 LLM', 'iPhone', 'Android', 'on-device AI', 'LLMFarm', 'MLC Chat', 'Apple Intelligence', 'GGUF', 'llama.cpp'],
     articleSlugs: ['phone-local-llm-pocketpal'],
     faq: [
       {
-        q: 'iPhone 跑 LLM 速度怎麼樣？',
-        a: 'iPhone 15 Plus（A16 + 6GB RAM）跑 Qwen2.5 1.5B 約 12-15 tokens/秒、Gemma 2 2B 約 6-8 tokens/秒、Llama 3.2 3B 已經掉到 3-5 tokens/秒不能用。iPhone 15 Pro（A17 Pro + 8GB）可以多跑一個 size 級距。Pixel 9 Pro / S24 Ultra 走 MLC Chat 吃 Hexagon NPU，3B 也能流暢。',
+        q: '手機跑本地 LLM 的速度怎麼樣？',
+        a: '每支手機差很多，我們沒有實機數字。用 PocketPal 內建的測速功能量自己的手機，或到它的 AI Phone Leaderboard 找同型號的結果。',
       },
       {
-        q: '手機本地 LLM 跟 ChatGPT 比，差在哪？',
-        a: '速度 ChatGPT API 完勝（手機 5-15 tok/s vs API 100+ tok/s），品質也是。手機本地 LLM 的優勢只有三個：絕對隱私、離線可用、零持續成本。日常用 ChatGPT / Claude API 划算 10 倍。手機本地 LLM 是「特殊情境工具」，不是「替代雲端 AI」。',
+        q: '第一顆模型該裝多大的？',
+        a: '從 1 GB 以下的開始，例如 Llama 3.2 1B 的 Q4_K_M 版，檔案 0.81 GB。跑得順再換大一點的。',
       },
       {
-        q: 'on-device AI 開發者該裝哪個 app 測試？',
-        a: '想驗證 GGUF 格式相容性 → PocketPal AI（直接抓 HuggingFace）。想測 NPU 加速效果 → Android + MLC Chat。想自己刻 iOS app 用 llama.cpp → LLMFarm 是最接近的開源參考實作。三個都裝、跑同一個 model 比 benchmark。',
+        q: '用本地模型，資料就完全不會外傳嗎？',
+        a: '只用本機模型對話時不需要網路。打開網頁搜尋、連到遠端伺服器，或使用會連網的系統語音時，內容就會離開手機。',
       },
       {
         q: 'Apple Intelligence 算本地 LLM 嗎？',
-        a: '算，而且是「最被廣泛使用的本地 LLM」。Apple Intelligence 在系統內塞了約 3B 參數的 foundation model，限 iPhone 15 Pro / M1+ Mac 支援。多數人在用 on-device AI 卻不自覺，因為它包裝在「摘要通知、改寫訊息、Siri 升級」這類功能裡。如果你的 iPhone 不支援 Apple Intelligence（iPhone 15 Plus 以下），PocketPal 是唯一選擇。',
-      },
-      {
-        q: '手機跑 LLM 會把電池搞壞嗎？',
-        a: '短期不會、長期有風險。連續跑 10 分鐘手機溫度可飆到 45-50°C 觸發降頻保護，鋰電池長期高溫運作確實會加速老化。日常使用：別連續超過 20 分鐘、別邊充電邊跑、夏天注意溫度。偶爾跑 30 分鐘做測試沒問題。',
+        a: '它有一部分是。Apple 說明系統內建一顆約 3B 的模型，負責通知摘要、改寫文字這些功能，不需要另外裝 App。',
       },
     ],
     keywords: [
@@ -129,16 +125,16 @@ export const topics: TopicConfig[] = [
   {
     slug: 'mempalace',
     title: 'MemPalace 完整指南',
-    metaTitle: 'MemPalace 教學：AI Agent 長期記憶系統安裝、修復與省錢設定',
+    metaTitle: 'MemPalace 教學：中文搜尋設定與壞索引修復實測',
     metaDescription:
-      'MemPalace 是給 Claude Code 等 AI agent 用的長期記憶系統：chromadb 做語意搜尋、sqlite 存原始資料，跨 session 找回討論過的內容。本頁整理安裝、MCP 整合、壞索引修復，與用 claude -p 走訂閱省 API 費的做法。',
+      'MemPalace 是跑在自己電腦上的 AI 記憶庫。本頁整理 3.12.1 版的中文搜尋實測、怎麼換多語模型、索引壞掉怎麼從 SQLite 重建，以及和 Claude Code 的整合方式。',
     h1: 'MemPalace 教學：AI Agent 長期記憶系統實戰',
     heroParagraph:
-      'MemPalace 是給 Claude Code / Hermes Agent 用的長期記憶系統，跨 session 累積知識、自動壓縮、語意搜尋。本頁集合 MemPalace 安裝、3.3.5 救援實錄、HNSW segment quarantine 機制、from-sqlite 重建、claude -p HTTP proxy 省 API 錢的完整教學。',
+      'MemPalace 把筆記和對話存在自己的電腦，讓 Claude Code 這類工具用意思搜尋。本頁集合 3.12.1 版的實測：預設模型的中文表現、換多語模型的做法，以及四種索引損壞的修復結果。',
     intro: [
-      '**MemPalace 是什麼？** 給 AI agent 用的知識管理工具。設計理念：把零散筆記、對話紀錄、技術文件統一塞進 chromadb（向量檢索）+ sqlite（結構化資料），用 LLM 自動壓縮、語意搜尋。Claude Code 跨 session 找「以前討論過的 X」就是靠這個。',
-      '**3.3.5 為什麼重要？** chromadb 1.5.x 在 macOS 26.4 ARM64 必 SIGSEGV，所有 CLI 指令全死、只剩 MCP server 苟活。3.3.5 加了兩個救命機制：HNSW segment quarantine 自動隔離壞索引、`repair --mode from-sqlite` 從 sqlite3 直接撈資料重灌新 palace。',
-      '**claude -p proxy 是什麼？** MemPalace 壓縮階段要呼叫 LLM 燒 API 錢。Bob 寫了 180 行 Python proxy，把 `claude -p` CLI 包成 OpenAI 相容 HTTP 端點，走 Max 訂閱、零 API 成本。延遲 8-10 秒，對批次壓縮無所謂。',
+      '**MemPalace 是什麼？** 給 AI agent 用的本機記憶庫。原文存在 SQLite，另外建一份加快搜尋的索引（HNSW），兩份分開放。',
+      '**中文要先換模型。** 預設的 MiniLM 只用英文訓練，12 題中文提問只有 5 題第一名正確；換成多語模型後 12 題全對。',
+      '**索引壞掉救得回來。** 只要 chroma.sqlite3 還在，就能用 `repair --mode from-sqlite --archive-existing` 重建，832 筆花 34 秒。狀態檢查顯示 OK 不代表索引沒壞。',
     ],
     tagMatchers: ['MemPalace', '知識管理', 'chromadb', 'HNSW', 'claude -p', 'MCP server'],
     articleSlugs: ['mempalace-3-3-5-claude-p-proxy'],
@@ -148,12 +144,12 @@ export const topics: TopicConfig[] = [
         a: 'LLM Wiki 是「給 LLM 看的 markdown 知識庫」，重點在編譯 → 結構化 → human-auditable。MemPalace 是「給 AI agent 用的記憶系統」，重點在跨 session 累積 + 語意搜尋。Wiki 偏靜態知識管理、MemPalace 偏動態記憶。實務上兩個可以併用：Wiki 存「我已經懂的事」，MemPalace 存「跟 AI 討論過的歷程」。',
       },
       {
-        q: '3.3.5 升級要做什麼準備？',
-        a: '備份 ~/.mempalace/ 到 .mempalace.bak.<date>/。然後 pip install -U mempalace。MCP server 重啟一次讓它載新版。如果原本卡在 apply_logs 才需要跑 repair --mode from-sqlite --archive-existing，正常的話 quarantine 自動跑、不用手動干預。',
+        q: '升級或修復前要備份什麼？',
+        a: '至少備份 chroma.sqlite3，最好整個 ~/.mempalace 一起備份。索引壞了可以從 SQLite 重建，SQLite 壞了只能靠備份。修復時加 --archive-existing，舊的記憶庫會改名留著。',
       },
       {
-        q: 'claude -p 為什麼會比 OpenAI API 慢？',
-        a: '兩個原因。第一，claude -p 每次都是冷啟動，要載 Node.js runtime + CLI 約 3-5 秒；第二，subprocess.run 走 stdout/stdin pipe，跟 HTTP API 的 keep-alive 沒得比。對批次壓縮無所謂，但要 chat 級互動延遲就不適合，該用 OpenAI / Anthropic API 直連。',
+        q: '整理主題一定要用付費模型嗎？',
+        a: '不用。本機的 gemma3:4b 就能處理，12 則筆記花 34 秒。整理主題對中文搜尋的幫助有限，先換多語模型比較有效。',
       },
       {
         q: 'MemPalace MCP server 怎麼跟 Claude Code 整合？',
@@ -191,7 +187,7 @@ export const topics: TopicConfig[] = [
       '**進階主題**：Stop Hook 攔截 AI 摸魚（Ralph Loop）、Plugin 開發踩坑、Remote Control 手機操作、本地 LLM 接入、frontend-design plugin 擋紫色問題、Skill 跟 Superpowers 怎麼選。每個主題都有實戰文章。',
     ],
     tagMatchers: ['Claude Code', 'Claude Code CLI', 'Claude Code Plugin', 'Skills', 'Hooks', 'Subagents', '/loop', '/schedule', '/powerup', 'Ralph Loop', 'Stop Hook', 'Plugin', 'CLAUDE.md', 'Superpowers', 'Anthropic', 'Remote Control', 'frontend-design'],
-    articleSlugs: ['ai-lesson-01-part2', 'claude-code-powerup-tutorial', 'claude-code-remote-control', 'claude-code-5hour-limit-schedule-loop', 'claude-code-local-model-with-web-search', 'yc-plugin-youtube-upload', 'yc-plugin-pitfalls', 'zenbu-powers-claude-code-plugin-design', 'superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'claude-self-sync-intro', 'how-i-built-claude-self-sync-with-claude', 'ralph-loop-skill', 'ralph-loop-real-world', 'cli-hidden-settings-strings', 'claude-frontend-design-plugin-guide', 'ai-frontend-purple-problem-explained', 'claude-figma-mcp-diagram-v2', 'claude-code-two-lessons-astro-and-tasklist'],
+    articleSlugs: ['ai-lesson-01-part2', 'claude-code-powerup-tutorial', 'claude-code-remote-control', 'claude-code-5hour-limit-schedule-loop', 'claude-code-local-model-with-web-search', 'yc-plugin-pitfalls', 'zenbu-powers-claude-code-plugin-design', 'superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'claude-self-sync-intro', 'how-i-built-claude-self-sync-with-claude', 'ralph-loop-skill', 'ralph-loop-real-world', 'cli-hidden-settings-strings', 'claude-frontend-design-plugin-guide', 'ai-frontend-purple-problem-explained', 'claude-figma-mcp-diagram-v2', 'ai-deploy-firebase-custom-domain'],
     faq: [
       {
         q: 'Claude Code 跟 ChatGPT 差在哪？我有 ChatGPT 還要裝嗎？',
@@ -344,7 +340,7 @@ export const topics: TopicConfig[] = [
       '**有哪些值得抄的 Skill？** SEO 量化計分（12 條 100 分公式）、Brand Voice Profile（抽自己寫作指紋擋 AI 腔）、Live Search Injection（即時查證防數字過時）、Ralph Loop（Stop Hook 監工）、blog-create（一條龍寫作）。每個都有完整教學文章。',
     ],
     tagMatchers: ['Skills', 'Claude Code', 'Skill', 'Superpowers', 'Brand Voice', 'SEO', 'Content Score', 'Ralph Loop', 'blog-create', 'Fact Check'],
-    articleSlugs: ['superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'seo-content-score', 'brand-voice-profile', 'live-search-injection', 'blog-create-skill-overview', 'ralph-loop-skill', 'ralph-loop-real-world', 'claude-frontend-design-plugin-guide', 'ai-batch-seo-refactor-44-articles', 'sprite-stacking-skill-pseudo-3d-pixel-art'],
+    articleSlugs: ['superpowers-vs-handcrafted-skills', 'karpathy-claude-skills', 'brand-voice-profile', 'live-search-injection', 'blog-create-skill-overview', 'ralph-loop-skill', 'ralph-loop-real-world', 'claude-frontend-design-plugin-guide', 'ai-batch-seo-refactor-44-articles', 'sprite-stacking-skill-pseudo-3d-pixel-art'],
     faq: [
       {
         q: 'Claude Code Skill 跟 Anthropic Plugin 差在哪？',
