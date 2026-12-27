@@ -810,13 +810,12 @@ const posts = [
     title:
       '不用 GPU 跑 31B 開源模型：gemma4:31b-cloud 使用指南',
     excerpt:
-      'Google DeepMind 的 Gemma 4 31B 在 Arena AI 開源模型榜排第 3，AIME 2026 數學推理 89.2%、Codeforces ELO 2150。Ollama 的 gemma4:31b-cloud 把計算搬到雲端——一行 ollama run gemma4:31b-cloud 就能用，不用下載 20GB 模型、不需要 GPU。本文介紹三條使用路線（Ollama Cloud 現在按 token 付費，另有 OpenRouter 免費版與 Google AI Studio）、256K context 與 thinking mode 的用法、以及實際踩過的 4 個坑。',
+      'Google DeepMind 的 Gemma 4 31B 在 Arena AI 開源模型榜排第 3，AIME 2026 數學推理 89.2%、Codeforces ELO 2150。Ollama 的 gemma4:31b-cloud 把計算搬到雲端——一行 ollama run gemma4:31b-cloud 就能用，不用下載 20GB 模型、不需要 GPU，現在按 token 付費。本文介紹三條使用路線（Ollama Cloud、OpenRouter、Google AI Studio）、256K context 與 thinking mode 的用法、以及實際踩過的 4 個坑。',
     category: 'AI 工具',
     tags: [
       'gemma4:31b-cloud',
       'Gemma 4 31B',
       'Ollama Cloud',
-      '免費 AI 模型',
       '開源大型語言模型',
       '無 GPU 跑 AI',
       'Google DeepMind',
@@ -1620,9 +1619,9 @@ const posts = [
   },
   {
     slug: 'huggingface-flux-schnell-free-image-batch',
-    title: '免費生 100 張遊戲卡牌插圖：FLUX.1-schnell + Pollinations 零成本實戰（沒綁信用卡）',
+    title: '批次生 100 張遊戲卡牌插圖：FLUX.1-schnell + Pollinations 實測紀錄（2026-06）',
     excerpt:
-      '一款 Splendor 網頁版要 90 張發展卡 + 10 張貴族卡插圖，預算 $0、手上沒綁信用卡，不能讓任何一步不小心被扣款。最後用 Hugging Face 的 FLUX.1-schnell 當主力（當時免費帳號每月 $0.10 額度，2026-12 重查已取消）、額度用完自動 fallback 到完全免費的 Pollinations，再用 sharp 後製依寶石色染色，100 張圖一次跑完、整副風格一致、總花費 $0。這篇把 token 怎麼拿、額度怎麼算、bash 怎麼封裝、批次 seed 怎麼固定保證可重現、schnell 不吃顏色怎麼用後製補色，全寫清楚，附可直接抄的 bash / Node.js 程式碼。',
+      '2026 年 6 月用 Hugging Face 的 FLUX.1-schnell 加 Pollinations，替 Splendor 網頁版批次生出 100 張卡牌插圖的實測紀錄，附 bash 與 Node.js 程式碼。Hugging Face 免費帳號的每月額度已取消（2026-12-27 查證），現在要先買 credit；固定 seed、壞檔檢查和 sharp 後製染色的做法仍可沿用。',
     category: '工程實作',
     tags: [
       'FLUX.1-schnell',
@@ -3203,7 +3202,7 @@ const posts = [
     title:
       'Ollama Cloud 教學：不用 GPU 跑 Gemma4 31B、接 hermes-agent 與 LangChain，附最新收費',
     excerpt:
-      'Ollama Cloud 用同一支 ollama CLI 與 API，模型在雲端跑、本機不需要 GPU。2026-12-27 查證：原本的 Free 額度已取消，改成按 token 付費，gemma4 每百萬 token 輸入 $0.14、輸出 $0.40。這篇有 gemma4:31b-cloud 實測、hermes-agent 與 LangChain 的接法，以及仍然免費的替代路線。',
+      'Ollama Cloud 用同一支 ollama CLI 與 API，模型在雲端跑、本機不需要 GPU。2026-12-27 查證：現在按 token 付費，gemma4 每百萬 token 輸入 $0.14、輸出 $0.40。這篇有 gemma4:31b-cloud 在 2026 年 5 月的實測、hermes-agent 與 LangChain 的接法，以及其他取得 Gemma 4 31B 的路線。',
     category: 'AI 工具',
     tags: [
       'Ollama Cloud',
