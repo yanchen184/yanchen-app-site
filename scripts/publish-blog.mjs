@@ -2740,7 +2740,7 @@ const posts = [
     updateDate: '2026-12-27',
     title: 'Claude Code /powerup 教學：10 堂內建互動課程逐堂拆解',
     excerpt:
-      '/powerup 是 Claude Code 內建的互動教學，10 堂課掃過最常被忽略的功能：@ 提及檔案、權限模式、還原、背景任務、CLAUDE.md、MCP、skill 與 hook、subagent、跨裝置、切換模型。清單取自 2.1.143 版的本機程式，附指令對照表，全部跑完大約 30 分鐘。',
+      '/powerup 是 Claude Code 內建的互動教學，10 堂課掃過最常被忽略的功能：@ 提及檔案、權限模式、還原、背景任務、CLAUDE.md、MCP、skill 與 hook、subagent、跨裝置、切換模型。清單用 2.1.357 版核對過，附指令對照表，全部跑完大約 30 分鐘。',
     category: 'Claude Code',
     tags: [
       'Claude Code',
@@ -2757,7 +2757,7 @@ const posts = [
       },
       {
         q: '為什麼有些教學文章說 /powerup 是 18 堂？',
-        a: '那是錯的，本文初版也寫錯過。2.1.143 版是 10 堂。用 claude --version 確認版本，再打開 /powerup 看實際清單。',
+        a: '那是錯的，本文初版也寫錯過。2.1.143 和 2.1.357 版都是 10 堂。用 claude --version 確認版本，再打開 /powerup 看實際清單。',
       },
       {
         q: '跑 /powerup 要付錢嗎？',
