@@ -53,6 +53,8 @@ ${[
   link('首頁', '/'),
   link('關於作者', '/about/'),
   link('顧問服務與內訓', '/services/'),
+  link('AI 學習路線（依單元排序的文章）', '/learn/'),
+  link('AI 課程大綱', '/courses/'),
   link('文章列表', '/blog'),
   link('RSS', '/rss.xml'),
   link('全文版 llms-full.txt', '/llms-full.txt'),

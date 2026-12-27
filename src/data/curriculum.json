@@ -1,0 +1,500 @@
+{
+  "stages": [
+    {"name": "先把 Claude Code 用熟", "why": "後面每個單元都用得到，先花時間在這裡最划算。", "units": ["claude-code-basics", "context-memory-token", "skills-hooks-mcp"]},
+    {"name": "讓成果可靠，再放大", "why": "先確定 AI 做得對、不會出事，再讓它跑久一點、開多一點。", "units": ["specs-review-security", "multi-agent", "llm-local-agent-frameworks"]},
+    {"name": "做網站和交付文件", "why": "把前面學的用在真的要交出去的東西上。", "units": ["web-backend-seo", "frontend-animation", "docs-slides-diagrams"]},
+    {"name": "做聲音、影像和遊戲", "why": "照興趣挑著學，四個單元彼此不互相依賴。", "units": ["speech-audio-music", "ai-image-video", "programmatic-video", "games-3d"]},
+    {"name": "判斷值不值得", "why": "用數字檢查一門生意、一則宣稱、一個新工具。", "units": ["cost-fact-check", "github-tools"]}
+  ],
+  "units": [
+    {
+      "slug": "claude-code-basics",
+      "name": "Claude Code 基本功",
+      "line": "會裝、會下指令、會管權限和帳號。",
+      "seoTitle": "Claude Code 教學：安裝、權限到四堂課的學習順序",
+      "seoDescription": "從 macOS／Windows 安裝開始，照順序學會權限模式、CLAUDE.md、Skill、Subagent、MCP 與多機同步。每課都附重點、難度和閱讀時間。",
+      "intro": [
+        "Claude Code 和聊天視窗最大的差別，是它會真的動你的檔案。所以這個單元不急著教技巧，先把它裝好，再用讀 CSV、整理檔案、查 SQLite、部署網站四個任務，看它能動手到什麼程度，以及四種權限模式各放行了什麼。",
+        "接著四堂課依序講規則檔、Skill 與 Subagent 的分工、外掛和 MCP。最後幾課處理用久了才會遇到的事：額度用完怎麼接著聊、好幾台電腦怎麼同步設定、公司方案的後台要管哪些。",
+        "第一次用的人請從第一課照順序走。已經每天在用的人，可以直接跳到講 Skill 與 Subagent 分工的那一課，再回頭補沒看過的。"
+      ],
+      "lessons": [
+        {"slug": "ai-lesson-01-part2", "title": "安裝 Claude Code（macOS／Windows）", "learn": "在 Windows 裝好 Claude Code，並避開 ExecutionPolicy、proxy、企業憑證這幾種常見卡關。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-lesson-1", "title": "第一堂：4 個示範任務與權限模式", "learn": "用讀 CSV、整理檔案、查 SQLite、部署網站四個示範，理解 AI 動手做事的範圍和 4 種權限模式。", "level": 1, "handsOn": "full", "also": ["ai-lesson-01-part1", "claude-code-pro-class-hub"]},
+        {"slug": "claude-code-lesson-2", "title": "第二堂：CLAUDE.md 與提示詞的十種元素", "learn": "會寫全域與專案兩層 CLAUDE.md，知道指令、上下文、約束、範例各管什麼。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-lesson-3", "title": "第三堂：Skill、Subagent、Slash Command 怎麼分", "learn": "分得出三種東西的觸發方式和 context 差別，知道什麼工作該用哪一種。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-lesson-4", "title": "第四堂：裝外掛、接 MCP、無介面執行", "learn": "會用別人寫好的 plugin 與 MCP，並用 headless 模式把 Claude Code 接進腳本。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-powerup-tutorial", "title": "/powerup：內建的 10 堂互動課", "learn": "用內建課程把 subagents、hooks、worktrees 等功能掃過一遍，並學會以本機程式而不是記憶當依據。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-5hour-limit-schedule-loop", "title": "/loop 和 /schedule 怎麼選", "learn": "知道 /loop 綁在開著的 session，/schedule 跑在雲端，電腦關機也會執行。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-remote-control", "title": "用手機遙控電腦上的 Claude Code", "learn": "會開 Remote Control，在手機上接手電腦正在跑的對話。", "level": 1, "handsOn": "partial"},
+        {"slug": "claude-subscription-perks-fact-check", "title": "Claude 訂閱福利查核", "learn": "分得出五項「隱藏福利」目前的真實規則，並知道這類規則幾週就會改。", "level": 1, "handsOn": "partial"},
+        {"slug": "ccs-multi-account-claude-codex-switch", "title": "ccs：額度用完換帳號接著聊", "learn": "理解對話其實是硬碟上的 .jsonl 檔，所以能換帳號接續同一串對話。", "level": 2, "handsOn": "partial"},
+        {"slug": "claude-self-sync-intro", "title": "多台電腦同步 ~/.claude", "learn": "把公開設定和私密資料拆成兩個 git repo，用 push／pull 同步多台機器。", "level": 2, "handsOn": "partial", "also": ["how-i-built-claude-self-sync-with-claude"]},
+        {"slug": "claude-code-teams-owner-management-guide", "title": "Teams 方案：Owner 要會的 4 個後台動作", "learn": "會管座位、集中派送 Skills、收斂工具權限，並知道 ZDR 是什麼。", "level": 2, "handsOn": "partial"},
+        {"slug": "claude-code-teams-plugin-webhook-setup", "title": "Teams 外掛自動更新：Webhook 與版號", "learn": "會設 Plugin Webhook，並理解兩端版號相同時為什麼永遠不更新。", "level": 3, "handsOn": "partial", "also": ["claude-code-teams-plugin-auto-update"]}
+      ]
+    },
+    {
+      "slug": "context-memory-token",
+      "name": "規則、記憶、知識庫與 token",
+      "line": "AI 記不住、帳單變高，都從 context 找原因。",
+      "seoTitle": "CLAUDE.md、AI 記憶與 token 成本：實測學習順序",
+      "seoDescription": "規則檔多長算太長、記憶怎麼整理、token 怎麼算才準。用對照測試一課一課看懂 context 如何影響回答品質和帳單。",
+      "intro": [
+        "用了幾週之後，多半會碰到兩個問題：AI 記不住你講過的規則，帳單又比想像中高。兩件事的根源相同，都是每次請求到底帶了哪些內容進去。",
+        "這個單元先從規則檔量起。800 行的 CLAUDE.md 測下來規則仍守住 47/48，代價是每次請求多 9,857 tokens，所以問題通常在成本，不在遵守率。知道這件事，才有辦法決定哪些規則該留。",
+        "中段講筆記和知識庫：怎麼整理、怎麼量 AI 有沒有翻對那一篇。最後回到錢，說明為什麼 token 變少、帳單卻可能變貴，以及程式碼索引工具在哪些問題上反而輸給 grep。"
+      ],
+      "lessons": [
+        {"slug": "claude-md-too-long-context-audit", "title": "CLAUDE.md 太長會怎樣", "learn": "會實際量規則檔的 token 成本：800 行時規則仍守 47/48，代價是每次請求多 9,857 tokens。", "level": 1, "handsOn": "full"},
+        {"slug": "karpathy-claude-skills", "title": "四條流行規則，哪兩條真的有效", "learn": "知道「先想再寫」和「目標驅動」量得到效果，另外兩條在小任務量不出差別。", "level": 1, "handsOn": "full"},
+        {"slug": "memory-governance-ep2-rules-ai-cant-remember", "title": "把原則改寫成 AI 做得到的步驟", "learn": "會用「觸發條件＋強制動作＋違規判斷」改寫規則，也會清理重疊、互不相連的記憶檔。", "level": 2, "handsOn": "full", "also": ["memory-governance-ep1-claude-bad-notes"]},
+        {"slug": "karpathy-asd-ste100-prompt-test", "title": "用受控中文讓回答更好懂", "learn": "知道寫作規則能讓違規少 91%，但規則最嚴的版本反而比較難照著做。", "level": 2, "handsOn": "full"},
+        {"slug": "llm-token-counting-methods", "title": "token 怎麼算才準", "learn": "分得出估算、本機 tokenizer、官方計數等五種方法，知道中文用估算會差很多。", "level": 2, "handsOn": "full"},
+        {"slug": "personal-knowledge-base-para-code-line-tasks", "title": "個人知識庫入門：CODE、PARA、卡片盒", "learn": "懂三種整理方法的差別，並知道關鍵字分類只能當第一輪。", "level": 1, "handsOn": "full"},
+        {"slug": "personal-knowledge-base-obsidian-claude-code", "title": "讓 AI 回答前自己翻對筆記", "learn": "會量知識庫命中率，並用標題加權和門檻兩個參數把「只記得現象」的題目從 55% 調到 67%。", "level": 2, "handsOn": "full"},
+        {"slug": "llm-wiki-claude-code-obsidian-setup", "title": "LLM Wiki：讓 AI 把文章編成知識庫", "learn": "會建 LLM Wiki，也知道建庫成本高，查詢不一定比直接搜原文便宜。", "level": 2, "handsOn": "partial", "also": ["karpathy-llm-wiki"]},
+        {"slug": "openviking-agent-memory-test", "title": "OpenViking：檔案系統式的 agent 記憶", "learn": "理解分層摘要怎麼幫 agent 決定讀什麼，以及記憶衝突時會不會改寫。", "level": 3, "handsOn": "partial"},
+        {"slug": "honcho-self-hosted-agent-memory-docker", "title": "Honcho：自架的 agent 記憶伺服器", "learn": "會用 Docker 起一套能跨 session 記住偏好的服務，並知道它不能管理 skill。", "level": 3, "handsOn": "partial"},
+        {"slug": "context-mode-claude-code-token-test", "title": "Context Mode：省 token 要看哪種任務", "learn": "知道 README 的 99.4% 換成帳單平均是 43.8%，省的多半來自整份讀大檔的任務。", "level": 2, "handsOn": "full"},
+        {"slug": "tokeneconomizer-claude-code-token-test", "title": "省了 token，帳單為什麼變貴", "learn": "理解快取寫入比讀取貴 40 倍，所以要比成本，不能只比 token 總數。", "level": 2, "handsOn": "full"},
+        {"slug": "codegraph-code-knowledge-graph", "title": "CodeGraph：先建索引再讓 AI 讀程式", "learn": "會替專案建程式碼索引，用來查呼叫者和改動影響範圍。", "level": 2, "handsOn": "full"},
+        {"slug": "graphify-token-savings-benchmark", "title": "程式碼圖譜真的省 token 嗎", "learn": "知道在三個開源 repo 上 grep 反而最省，並會看哪類問題才適合用圖譜。", "level": 3, "handsOn": "full", "also": ["graphify-claude-code-knowledge-graph"]},
+        {"slug": "ai-tool-learning-notes-writing-breakdown", "title": "怎麼寫一份別人信得過的筆記", "learn": "會替筆記標出處、日期與實測狀態，讓讀者知道哪些要重查。", "level": 1, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "skills-hooks-mcp",
+      "name": "擴充 Claude Code：skill、hook、plugin、MCP",
+      "line": "把重複的工作做成工具，也知道哪些不用裝。",
+      "seoTitle": "Claude Code skill、hook、MCP 教學：從挑選到自己寫",
+      "seoDescription": "先學會挑 skill 和裝之前的安全掃描，再弄懂 skill 為什麼叫不到、hook 怎麼擋人，最後自己寫一支 MCP。附對照實測數據。",
+      "intro": [
+        "同一件事交代 AI 三次以上，就值得做成工具。不過多數人是反過來的：先裝了一堆，才發現叫不動，或根本不需要。",
+        "所以這個單元先教挑選。裝之前先掃描，因為靜態掃描只擋下 2/10 支惡意 skill，加上 LLM 複審才擋下 10/10。接著解釋 skill 為什麼叫不到，再拿 13 行手寫版和熱門套件比，看什麼時候手寫就夠。",
+        "後半段開始動手：用 hook 在推上程式後自動確認部署，寫一個會擋人的收工檢查，最後做一支查台股的 MCP。其中收工檢查那課最值得細讀，同一個檢查只改了擋下時的說明文字，AI 真的去跑測試的次數就從 1/5 變成 5/5。"
+      ],
+      "lessons": [
+        {"slug": "claude-code-flagship-skills", "title": "8 支每天在用的 skill", "learn": "看懂一條開發流程可以拆成哪些 skill，以及它們共通的設計。", "level": 1, "handsOn": "full", "also": ["blog-create-skill-overview"]},
+        {"slug": "find-skills-claude-code-skill-search", "title": "讓 Claude 幫你找 skill 可靠嗎", "learn": "會用 find-skills 找工具，並認得灌量帳號這類警訊。", "level": 1, "handsOn": "full"},
+        {"slug": "nvidia-skillspector-claude-code-skill-scan", "title": "裝 skill 前先掃描", "learn": "知道靜態掃描只擋下 2/10 支惡意 skill，加上 LLM 複審才擋下 10/10，但會有誤判。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-skill-not-triggering-description-budget", "title": "skill 為什麼叫不到", "learn": "知道清單預算是 30,000 字，超過後說明會被截短，所以名稱要取得具體。", "level": 2, "handsOn": "full"},
+        {"slug": "superpowers-vs-handcrafted-skills", "title": "Superpowers 和 13 行手寫 skill 比一比", "learn": "知道需求清楚時手寫 13 行就夠，需求含糊時 Superpowers 才值得多付 62%。", "level": 2, "handsOn": "full"},
+        {"slug": "upgrade-screenshot-skill", "title": "把別人的 skill 拆進自己的流程", "learn": "會只借需要的那一塊，並替腳本加上「數量不對就報錯」的檢查。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-i-have-adhd-skill-ab-test", "title": "讓回答變短的 skill 值得裝嗎", "learn": "知道回答短了 38%，但部署教學因為刪掉步驟而輸，短不等於好用。", "level": 1, "handsOn": "full"},
+        {"slug": "voice-builder-claude-skill-writing-voice", "title": "讓 Claude 學你的寫作口吻", "learn": "會用訪談和舊文做出口吻檔，並知道中文使用時要改哪些預設。", "level": 2, "handsOn": "full", "also": ["brand-voice-profile"]},
+        {"slug": "jane-street-socratic-tutor-skill-test", "title": "把 Claude 變成不給答案的家教", "learn": "會用 socratic-tutor 讓 AI 先診斷、一次問一題，適合練到真懂。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-youtube-learn-skill-reads-captions", "title": "讓 Claude 從 YouTube 教學學技能", "learn": "知道講方法的影片讀字幕就夠，新功能操作片要連影格一起讀。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-hook-auto-verify-deploy", "title": "推上去之後自動確認部署結果", "learn": "會用 PostToolUse hook 攔 git push，讓 Claude 自己回頭查 Actions 結果。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-hooks-auto-open-short-videos-windows", "title": "用 hook 做一個自己的小工具", "learn": "會用開始、停止、中斷三種事件寫自動化，並會統計自己每輪等多久。", "level": 2, "handsOn": "full"},
+        {"slug": "zenbu-powers-claude-code-plugin-design", "title": "會擋人的收工檢查怎麼寫", "learn": "知道 hook 擋下時的說明文字決定 AI 會不會真的去跑測試：改寫後從 1/5 變 5/5。", "level": 3, "handsOn": "full"},
+        {"slug": "claude-code-mods-prismantis-flightdeck-usage-guard", "title": "熱門 mod 值不值得裝", "learn": "會從版本相容、開機時間、執行權限三方面評估一個 mod。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-stock-mcp-longbridge-taiwan", "title": "自己寫一支查台股的 MCP", "learn": "會寫小型 MCP server，並理解回傳資料少了日期，AI 就會把舊價格說成現價。", "level": 2, "handsOn": "full"},
+        {"slug": "agent-browser-ai-chrome-automation", "title": "AI 操作瀏覽器該選哪個工具", "learn": "會依任務長短在 agent-browser、Playwright MCP 和 CLI 之間選擇。", "level": 2, "handsOn": "full", "also": ["agent-browser-screenshot-annotate-visual"]},
+        {"slug": "game-development-skill-lessons-checklist", "title": "讓 skill 從教訓中長大", "learn": "會把每次踩坑寫成有出處的清單，並定期核對引用。", "level": 3, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "specs-review-security",
+      "name": "讓 AI 交出對的成果：規格、審查、資安",
+      "line": "先問清楚、再審規格和程式，最後設防線。",
+      "seoTitle": "AI 寫程式怎麼驗收：規格、程式審查與資安防護實測",
+      "seoDescription": "動手前先問清楚、規格先審一輪、讓 AI 抓漏洞、擋住 force push 與 prompt injection。每一課都有測試次數和失敗案例。",
+      "intro": [
+        "工具都會用之後，卡住的地方會換成另外兩個：做出來的東西對不對，以及會不會闖禍。這個單元照一件工作的順序走。",
+        "動手前，先讓 AI 把需求問清楚。測試裡這一步讓做對的規則從 4.5 條升到 8 條以上，但如果每題都按同意，就等於沒問。規格寫好後先審一輪，特別要找對話中途改過、文件卻還留著的舊數字。",
+        "程式寫完，再看 AI 抓漏洞有多準，以及什麼時候才值得花錢跑完整稽核。最後是防線：怎麼真的擋住 force push，怎麼避免 AI 被文件裡藏的指令帶走。要把 AI 用在客戶專案的人，這個單元請不要跳過。"
+      ],
+      "lessons": [
+        {"slug": "balanced-claude-skill-anti-sycophancy", "title": "怎麼讓 AI 不順著你說", "learn": "知道正反各問一次可以測附和，加一句「不要附和我」就有效。", "level": 1, "handsOn": "full"},
+        {"slug": "mattpocock-skills-ai-agent-discipline", "title": "動手前讓 AI 先問清楚", "learn": "知道先問再做能讓做對的規則從 4.5 條升到 8 條以上，但每題都按同意等於沒問。", "level": 1, "handsOn": "full", "also": ["grilling-ai-agent-vs-pm-interview"]},
+        {"slug": "google-egm-elephant-goldfish-spec-review", "title": "規格交給 AI 實作前先審一輪", "learn": "會用四步流程審規格，特別檢查對話中途改過的舊數字。", "level": 2, "handsOn": "full"},
+        {"slug": "ponytail-ai-agent-less-code-plugin", "title": "叫 AI 少寫一點程式", "learn": "知道一句提示就能少寫近一半程式又省錢，外掛的價值在附帶自我檢查。", "level": 1, "handsOn": "full"},
+        {"slug": "claudex-loop-claude-codex-adversarial-review", "title": "讓 Claude 和 Codex 互相審計畫", "learn": "會用一個寫、一個反駁的流程，在動工前抓出驗收條件的漏洞。", "level": 2, "handsOn": "partial"},
+        {"slug": "openai-codex-plugin-claude-code", "title": "在 Claude Code 裡叫 Codex 審程式", "learn": "分得出兩種 review 的差別，並知道 review gate 預設是關的。", "level": 2, "handsOn": "partial", "also": ["claude-code-codex-mcp-collab"]},
+        {"slug": "claude-code-security-review-action", "title": "AI 抓程式漏洞有多準", "learn": "知道 AI 審查能抓到 Semgrep 抓不到的邏輯漏洞，普通提示的抓到率也接近官方提示。", "level": 2, "handsOn": "full"},
+        {"slug": "cloudflare-security-audit-skill-test", "title": "一句話審查和完整稽核差在哪", "learn": "知道平常用一句話審查就夠，上線前才值得花 29 倍費用跑完整稽核。", "level": 2, "handsOn": "partial"},
+        {"slug": "openai-codex-security-cli", "title": "把 Semgrep 結果交給 codex-security", "learn": "會把既有掃描結果匯入，並確認額度用完時 CI 會擋下而不是放行。", "level": 3, "handsOn": "partial"},
+        {"slug": "claude-code-mod-validate-force-push", "title": "怎麼真的擋住 force push", "learn": "知道前綴規則只擋 3/12 種寫法，要先拆 token 再判斷才擋得住 12 種。", "level": 2, "handsOn": "full"},
+        {"slug": "hol-guard-claude-code-codex-runtime-test", "title": "HOL Guard：把危險動作攔在執行前", "learn": "知道它擋下 12/13 個惡意案例，但日常動作也會誤擋 9/15。", "level": 2, "handsOn": "full"},
+        {"slug": "prompt-injection-defense-four-walls", "title": "防 prompt injection 的四道牆", "learn": "會從限制權限、分開資料、檢查輸出、寫成測試四層設計防護。", "level": 2, "handsOn": "full"},
+        {"slug": "devspace-mcp-chatgpt-as-codex", "title": "把本機資料夾開給 ChatGPT 有什麼風險", "learn": "會檢查 OAuth 門口和工具權限，並知道 bash 走得出專案資料夾。", "level": 3, "handsOn": "partial"},
+        {"slug": "rea-reverse-engineer-anything-claude-code", "title": "AI 逆向工程做得到哪裡", "learn": "知道原始碼可以還原 7/7，混淆後掉到 0/7，並了解法律邊界與節點上限。", "level": 3, "handsOn": "full", "also": ["rea-obfuscated-js-dino-speed-rule"]}
+      ]
+    },
+    {
+      "slug": "multi-agent",
+      "name": "多 agent 與無人值守",
+      "line": "一個 agent 先跑穩，再談多開。",
+      "seoTitle": "多 agent 與 AI 無人值守：成本、隔離與交接的學習順序",
+      "seoDescription": "從讓一個 agent 跑完整晚，到多開、隔離工作區、排隊和 token 預算。用實際成本說明什麼時候值得開多個 agent。",
+      "intro": [
+        "一次開十個 agent 看起來很厲害，帳單也會很厲害。同一題直接問 0.62 美元就修完，換成多 agent 模式要 10 到 20 美元，只多抓到一個邊界情況。所以這個單元放在驗收之後：單一 agent 還做不對時，多開只會更快燒錢。",
+        "前兩課先讓一個 agent 安全地跑久一點，靠的是完成條件、次數上限、小步 commit 和失敗回滾。接著才是看板、工作區隔離，以及多 agent 工具的對照測試。",
+        "最後幾課是長期執行的管理問題：怎麼排隊、token 上限設多少、做到一半怎麼換手，還有好幾台電腦之間怎麼互相派工。想讓 AI 在你睡覺時工作的人，從第一課開始。"
+      ],
+      "lessons": [
+        {"slug": "ralph-loop-real-world", "title": "Ralph Loop：不讓 AI 提早收工", "learn": "會寫有完成條件和次數上限的迴圈提示，避免原地打轉。", "level": 2, "handsOn": "full", "also": ["ralph-loop-skill"]},
+        {"slug": "gnhf-autonomous-coding-agent-loop", "title": "gnhf：讓 agent 過夜跑", "learn": "知道小步 commit、失敗回滾、連續失敗中止三種保護各做什麼。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-agents-background-agent-view", "title": "用一個看板管背景 agent", "learn": "會用 agent view 派工、看誰在等你，並知道每一個都照樣吃額度。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-ultrawork-harness-engineering", "title": "多花 10 倍的錢買到什麼", "learn": "知道同一題直接問 0.62 美元就修完，ultracode 要 10 到 20 美元，只多抓到一個邊界情況。", "level": 2, "handsOn": "partial", "also": ["claude-code-ultracode-ultrathink"]},
+        {"slug": "ruflo-multi-agent-claude", "title": "ruflo 的 swarm 值得嗎", "learn": "會用同題對照驗證多 agent 工具，看出貴 5.1 倍卻抓到一樣多 bug。", "level": 2, "handsOn": "full"},
+        {"slug": "herdr-terminal-agent-runtime", "title": "herdr：看得出誰卡住的終端機", "learn": "會用能辨識 agent 狀態的終端機多工器。", "level": 2, "handsOn": "full"},
+        {"slug": "orca-ai-agent-orchestrator", "title": "Orca：一個任務一個工作區", "learn": "理解用 git worktree 隔離後，多個 agent 才不會互相改壞檔案。", "level": 2, "handsOn": "full"},
+        {"slug": "polish-15-board-games-one-ai-worker-each", "title": "一款遊戲一個 worker 的實際成本", "learn": "知道 15 款遊戲平均各用 14.7M token，也知道最有價值的問題來自正式站實玩。", "level": 2, "handsOn": "full"},
+        {"slug": "manage-ai-workers-queue-token-budget-handover", "title": "管 worker：排隊、預算、交接", "learn": "會設 token 上限和交接規則，讓長工作換手不中斷。", "level": 3, "handsOn": "full"},
+        {"slug": "orca-multi-computer-bot-handoff", "title": "讓三台電腦的 bot 互相派工", "learn": "知道配對是單向的，三台兩兩互通要配六次。", "level": 3, "handsOn": "partial"},
+        {"slug": "line-talk-claude-code-line-conversation", "title": "LINE 接 Claude Code 怎麼記得上文", "learn": "理解每則訊息都是新程序，靠 --resume 接回同一個 session。", "level": 3, "handsOn": "partial"}
+      ]
+    },
+    {
+      "slug": "llm-local-agent-frameworks",
+      "name": "LLM 原理、本機模型與 agent 框架",
+      "line": "懂模型怎麼跑、流程怎麼控制，才能選型。",
+      "seoTitle": "本機 LLM、LangGraph 與企業 AI 客服：選型學習順序",
+      "seoDescription": "12GB 顯卡能跑哪些模型、LangChain 和 LangGraph 怎麼選、企業 AI 客服要補齊哪 8 層、容量怎麼估。照順序看懂再選型。",
+      "intro": [
+        "會用成品之後，下一個問題常常是：能不能放在自己的機器上跑？這個單元往下走一層，看模型怎麼佔記憶體、流程怎麼控制，以及上線後怎麼知道它撐不撐得住。",
+        "先從本機模型開始。在 12GB 的 RTX 4070 上測四顆模型，只有 gpt-oss:20b 把工作全部做完，免費，但很慢。接著比較 LangChain 和 LangGraph，寫一條能分流、能重試、會停下來等人批准的流程。",
+        "後半段是企業會問的事。只接模型的客服答對 77/150，補滿八層之後是 147/150，差別都在模型以外。再往後是追蹤每一步、替高風險決策留下證據，以及估算服務能撐多少人。要替公司選型的人，這裡值得花最多時間。"
+      ],
+      "lessons": [
+        {"slug": "dense-vs-moe-llm-architecture", "title": "Dense 和 MoE：省的是算力，不是記憶體", "learn": "會用「總參數量」判斷模型放不放得進顯卡。", "level": 1, "handsOn": "full"},
+        {"slug": "omniroute-claude-code-free-test", "title": "4070 跑本機模型，哪顆做得完事", "learn": "知道四顆本機模型裡只有 gpt-oss:20b 全部通過，能免費但很慢。", "level": 2, "handsOn": "full", "needsGpu": true, "also": ["claude-code-local-model-with-web-search"]},
+        {"slug": "ollama-cloud-hermes-langchain", "title": "Ollama Cloud：不用顯卡跑 31B", "learn": "會用同一套 Ollama 指令切到雲端模型，並知道免費額度的限制。", "level": 1, "handsOn": "partial", "also": ["gemma4-31b-cloud-free-no-gpu"]},
+        {"slug": "strata-qwen3-8-flash-next-local-gpu", "title": "Strata：讓 12GB 顯卡跑 125B", "learn": "理解把 expert 分層放在顯卡、RAM、SSD 的原理。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "hermes-agent-intro", "title": "Hermes Agent：第一次裝開源 agent", "learn": "會裝好並接本機模型，也會學到它說「已修正」時仍要自己驗。", "level": 1, "handsOn": "full", "also": ["hermes-agent-quickstart"]},
+        {"slug": "hermes-agent-sandbox", "title": "agent 的 7 種沙盒怎麼選", "learn": "會依風險在本機、Docker、SSH、雲端之間選執行環境。", "level": 2, "handsOn": "full"},
+        {"slug": "hermes-agent-mac-install", "title": "自家 LLM proxy 為什麼接不上", "learn": "知道「相容 OpenAI」至少要補齊模型清單、usage、串流格式等四件事。", "level": 3, "handsOn": "partial"},
+        {"slug": "langchain-vs-langgraph-2026", "title": "LangChain 和 LangGraph 怎麼選", "learn": "分得出高階 API 和底層流程引擎，會依情境選一個。", "level": 1, "handsOn": "full"},
+        {"slug": "langgraph-state-node-edge", "title": "LangGraph 核心：狀態、節點、分流、人工審核", "learn": "會寫一條能分流、重試、輸出固定格式，並停下來等人批准的流程。", "level": 2, "handsOn": "partial", "also": ["langgraph-conditional-edge-reducer", "langgraph-llm-node-structured-output", "langgraph-full-pipeline-hitl"]},
+        {"slug": "hermes-to-langgraph-migration", "title": "為什麼從 Hermes 換成 LangGraph", "learn": "會用「流程固定或開放」判斷該用通用 agent 還是流程圖。", "level": 2, "handsOn": "read"},
+        {"slug": "free-agentic-ai-courses-2026", "title": "7 門免費 agent 課，先上哪一門", "learn": "知道每門課的現況和建議順序，並在 CPU 上做完第一個單元。", "level": 1, "handsOn": "full"},
+        {"slug": "awesome-agentic-ai-zh-review", "title": "中文 agent 學習地圖能不能照著練", "learn": "會挑出值得做的練習，並知道「測試通過」不代表答案對。", "level": 2, "handsOn": "full"},
+        {"slug": "12-factor-agents-lessons", "title": "12-Factor Agents：拿真實專案逐條對", "learn": "會用可續跑、精簡錯誤訊息、規則測試三件事改善 agent。", "level": 2, "handsOn": "full"},
+        {"slug": "enterprise-ai-8-layers-chloe", "title": "企業 AI 客服的 8 層", "learn": "知道只接模型答對 77/150，補滿 8 層是 147/150，兩個小改動疊加會讓它推薦對手。", "level": 2, "handsOn": "partial"},
+        {"slug": "arize-phoenix-llm-tracing-medical-cdss", "title": "用 Phoenix 看見 agent 每一步", "learn": "會接上 tracing，並把使用者回饋掛回那一次執行。", "level": 3, "handsOn": "full"},
+        {"slug": "hermes-agent-medical-cdss", "title": "高風險決策怎麼留證據鏈", "learn": "理解公式交給程式算、每一步都留下來源的設計。", "level": 3, "handsOn": "read"},
+        {"slug": "llm-inference-load-test-goodput", "title": "AI 服務撐得住多少人", "learn": "會用 goodput 定義容量，而不是只問能接幾條連線。", "level": 3, "handsOn": "partial"},
+        {"slug": "harness2-google-self-improving-agent-harness", "title": "模型不換，只改提示能變多強", "learn": "理解 Propose–Probe–Compose，並知道只改一次提示也拿到同樣分數。", "level": 3, "handsOn": "partial"},
+        {"slug": "google-agentic-architect-certification", "title": "Google Agentic Architect 考什麼", "learn": "知道考綱五大範圍，並會用 ADK 寫評測題，避開 ROUGE 不查事實的坑。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-digital-twin-deep-interview-stanford-test", "title": "AI 分身能代替你回答嗎", "learn": "知道訪談能提高命中率，但仍輸給「猜多數」。", "level": 2, "handsOn": "partial"},
+        {"slug": "mirofish-swarm-intelligence-minifish-poc", "title": "群體模擬能預測輿論嗎", "learn": "會用真實留言回測，看出群體模擬比直接問一次還不準。", "level": 3, "handsOn": "partial"},
+        {"slug": "opensky-voice-control-computer-windows-test", "title": "用講的操作電腦", "learn": "會裝 Opensky 並分辨內建指令、ChatGPT、離線三條路線的能力。", "level": 1, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "web-backend-seo",
+      "name": "網站、後端、部署與搜尋",
+      "line": "從免費網址到搜尋流量，走完一個站。",
+      "seoTitle": "用 AI 架網站：免費網址、部署、後端到 SEO 的學習順序",
+      "seoDescription": "免費網址、買網域、DNS、免費後端、爬蟲、結構化資料到 AI 搜尋健檢。照一個網站從無到有的順序學，附真實流量紀錄。",
+      "intro": [
+        "有一個自己的網站，是把前面學的東西串起來最快的方法。這個單元照一個站長出來的順序排：先拿到有 HTTPS 的免費網址，再談買網域和整站搬家，然後學會確認它真的上線了。最後這件事常被跳過，因為工具顯示部署完成，不代表頁面打得開。",
+        "接著補上後端和資料：用免費額度做登入與儲存、抓公開網頁，再看 5,000 人同時上線時哪裡會先垮。",
+        "後段是搜尋。這裡用的是 yanchen.app 自己的紀錄，包括怎麼整理 44 篇舊文、怎麼加結構化資料，以及 AI 搜尋健檢給中文網站的哪些分數不能直接相信。只想先有個網址的人，做完第一課就能用。"
+      ],
+      "lessons": [
+        {"slug": "firebase-free-web-app-domain", "title": "免費 .web.app 網址", "learn": "會用 Firebase 五步驟拿到有 HTTPS 的免費網址，並知道額度。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-buy-domain-migration-yanchen-app", "title": "買網域與整站搬家", "learn": "知道哪些步驟要人做、哪些能交給 AI，並會處理轉址和搜尋驗證。", "level": 2, "handsOn": "partial"},
+        {"slug": "ai-caught-cloudflare-dns-lying", "title": "DNS 改了沒生效？問四家", "learn": "會用多家 resolver 對照，分辨是設定錯還是快取沒過期。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-deploy-firebase-custom-domain", "title": "怎麼確認真的上線了", "learn": "知道「部署完成」不等於能用，會檢查深層連結、憑證和實際內容。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-cloudflare-workers-free-backend", "title": "Cloudflare Workers 做免費後端", "learn": "會用 Workers 加 D1 做登入與存資料，並看懂免費額度怎麼算。", "level": 2, "handsOn": "partial"},
+        {"slug": "java-interview-questions-tier-list-2026", "title": "Java 面試題：哪些答案過期了", "learn": "知道 23 題裡哪些答案會隨 JDK 版本改變，並看過實跑證據。", "level": 2, "handsOn": "full"},
+        {"slug": "korea-online-temple-sansa-server-sharding", "title": "5,000 人同時上線怎麼撐", "learn": "會比較分片做法，知道單一程序會先垮、拆成 4 個後 p95 是 121 毫秒。", "level": 3, "handsOn": "full"},
+        {"slug": "scrapling-python-web-scraping-test", "title": "Scrapling 抓網頁", "learn": "會用爬蟲抓公開網頁，並加驗證避免網站改版後靜默抓錯。", "level": 2, "handsOn": "full"},
+        {"slug": "threads-restricted-content-og-meta-check", "title": "分辨貼文是被限制還是不存在", "learn": "會只讀 og meta 判斷連結狀態，不必開瀏覽器。", "level": 2, "handsOn": "full"},
+        {"slug": "live-search-injection", "title": "寫文章時怎麼避免數字過期", "learn": "知道版本、價格、星數等五類數字要當下重抓，發文前再掃一次。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-search-faq-jsonld", "title": "FAQ 與結構化資料怎麼做", "learn": "會用 FAQPage JSON-LD 標記問答，並接進 Astro。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-batch-seo-refactor-44-articles", "title": "44 篇舊文怎麼整理", "learn": "會收斂分類和標籤、清重複文章、建主題頁。", "level": 2, "handsOn": "full"},
+        {"slug": "geo-seo-claude-ai-search-audit", "title": "替網站做 AI 搜尋健檢", "learn": "會跑 geo-seo-claude，並知道中文網站哪些分數不能直接信。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-daily-seo-email-bot-howto", "title": "每天早上收到 SEO 解讀信", "learn": "會把 Search Console 數據交給 claude -p 寫成三段摘要再寄出。", "level": 3, "handsOn": "partial", "also": ["ai-daily-seo-email-bot"]},
+        {"slug": "ai-scaled-content-gsc-check", "title": "大量產文有沒有換到流量", "learn": "知道放量後的 116 篇前 28 天零曝光，而內容分數預測不了曝光。", "level": 2, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "frontend-animation",
+      "name": "前端介面與動畫",
+      "line": "先學會把畫面講清楚，再讓 AI 找問題。",
+      "seoTitle": "叫 AI 做網頁介面與動畫：需求怎麼講、問題怎麼找",
+      "seoDescription": "AI 網頁為什麼都長一樣、彈窗要講成什麼、動畫卡在哪裡。用對照實測學會下需求、挑套件、讓 AI 稽核自己做的畫面。",
+      "intro": [
+        "請 AI 做網頁，很容易拿到一片紫色漸層，問題多半出在需求只講了「好看一點」。這個單元前半段都在練怎麼講。光是「高級一點」，做對的次數是 0/36；講出效果的名字再加一句感覺，就有 31/36。",
+        "知道怎麼講之後，再學哪些地方不該有動畫、選單關閉為什麼要比打開快，以及拖曳面板在手機上會出哪些狀況。這些課都短，適合照著改自己手邊的頁面。",
+        "最後讓 AI 回頭檢查成品。它在一個站上找出 33 條問題，逐條重現後只有 12 條成立，所以這裡教的是找完再驗，而不是照單全改。沒有設計背景也能從第一課開始。"
+      ],
+      "lessons": [
+        {"slug": "ai-frontend-purple-problem-explained", "title": "AI 網頁為什麼都是紫色漸層", "learn": "知道原因來自訓練資料的平均值，會用字體、色彩、動畫、空間四方面給方向。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-frontend-design-plugin-guide", "title": "frontend-design 外掛有沒有用", "learn": "知道要點名它才會觸發，點名後漸層標題歸零。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-ui-prompt-modal-popover-toast", "title": "「彈窗」要講成什麼", "learn": "會用「元件名＋一句行為」下需求，讓正確率到 35/36。", "level": 1, "handsOn": "full"},
+        {"slug": "ui-effect-names-ai-prompt-test", "title": "跟 AI 講網頁效果的名字", "learn": "知道只說「高級一點」是 0/36，名字加一句感覺是 31/36。", "level": 1, "handsOn": "full"},
+        {"slug": "motion-prompt-animation-names", "title": "動畫名稱速查", "learn": "會用 264 個動畫名稱取代形容詞，說中想要的手法。", "level": 1, "handsOn": "full", "also": ["animation-vocabulary-skill-claude-code"]},
+        {"slug": "claude-motion-prompt-animation-spec", "title": "「加一點動畫」為什麼停不下來", "learn": "會用四段規格寫動畫需求，並檢查動畫有沒有停。", "level": 1, "handsOn": "full"},
+        {"slug": "animate-skill-claude-code", "title": "哪些操作不該有動畫", "learn": "會依使用頻率判斷，像 Ctrl+K 這種常用操作要立即出現。", "level": 1, "handsOn": "full"},
+        {"slug": "emil-design-eng-skill-claude-code", "title": "選單關閉為什麼要更快", "learn": "知道曲線比時間更影響感覺，並會套用三行 CSS。", "level": 2, "handsOn": "full"},
+        {"slug": "apple-design-skill-claude-code", "title": "拖曳面板為什麼會飛走", "learn": "會用一行 CSS 修掉捲動缺陷，並知道不能只測 Chrome。", "level": 2, "handsOn": "full"},
+        {"slug": "mobile-native-skill-claude-code", "title": "手機網頁不像 App 的 10 個毛病", "learn": "會在實機檢查下拉重整這類問題，並貼上修正版。", "level": 2, "handsOn": "partial"},
+        {"slug": "pick-ui-library-skill-claude-code", "title": "20 種前端需求選哪個套件", "learn": "會依實際體積和下載量選套件。", "level": 1, "handsOn": "full"},
+        {"slug": "ask-sonner-skill-claude-code", "title": "過期的 skill 會寫壞程式", "learn": "會用測試核對 skill 寫的 API 還在不在。", "level": 2, "handsOn": "full"},
+        {"slug": "prototype-skill-claude-code", "title": "一次請 AI 做 5 版介面", "learn": "會用多版本比較選方向，並知道給它截圖工具要多花 2.3 倍費用。", "level": 1, "handsOn": "full"},
+        {"slug": "animation-performance-skill-claude-code", "title": "動畫卡在哪裡，要用量的", "learn": "知道 AI 找得到問題卻排錯輕重，要自己量幀率。", "level": 3, "handsOn": "full"},
+        {"slug": "review-animations-skill-claude-code", "title": "讓 AI 稽核動畫", "learn": "會用審查和「一行一條」的清單，讓便宜模型也能修好大部分問題。", "level": 2, "handsOn": "full", "also": ["find-animation-opportunities-skill-claude-code", "improve-animations-skill-claude-code"]},
+        {"slug": "break-ui-skill-claude-code", "title": "讓 AI 找 UI 破綻，再逐條重現", "learn": "知道 33 條裡只有 12 條成立，修完要用腳本重測。", "level": 2, "handsOn": "full"},
+        {"slug": "screenshot-to-code-self-host", "title": "截圖能不能復刻網站", "learn": "會讓 AI 自己截圖比對後再修，並知道版面相似度怎麼量。", "level": 2, "handsOn": "partial"},
+        {"slug": "animate-expo-skill-claude-code", "title": "手機 App 的輕撥與減少動態", "learn": "會在 Expo 用速度判斷關閉，並正確處理「減少動態」。", "level": 3, "handsOn": "partial"},
+        {"slug": "css-3d-carousel-pop-up-book", "title": "純 CSS 做立體書", "learn": "會用 CSS 3D 變形和三角公式算出不穿出頁面的寬度。", "level": 3, "handsOn": "full"},
+        {"slug": "interactive-wedding-invitation-dodge-button", "title": "會逃跑的按鈕喜帖", "learn": "會寫不擋住另一顆按鈕的隨機移動，並測觸控。", "level": 2, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "docs-slides-diagrams",
+      "name": "文件、簡報、圖表與手冊",
+      "line": "簡報、架構圖、操作手冊，學完當週就能用。",
+      "seoTitle": "用 AI 做簡報、架構圖和操作手冊：工具怎麼選",
+      "seoDescription": "能改字的 PPT、流程圖、用文字管理的架構圖、自動標註的操作手冊。每種做法都說明花多久、哪裡還要自己檢查。",
+      "intro": [
+        "文件是每個工作都躲不掉的部分，也是 AI 最容易馬上省到時間的地方。這個單元不用照順序，先挑這週就要交的那一種。",
+        "要做簡報，從前面幾課開始：222 秒可以做出 8 頁，但版面問題還是得自己看過一遍。要畫圖，看流程圖、架構圖和用文字管理圖的做法，並記得逐條核對連線，因為 AI 畫出來的多半屬實，漏掉的卻更多。",
+        "要交系統操作手冊，看自動標註截圖那一課，寫好腳本之後重拍 5 張只要 29 秒。最後一課談改文章：只說「改自然一點」，AI 會補上原稿沒有的內容，加一句「不准新增」就降到零。"
+      ],
+      "lessons": [
+        {"slug": "claude-code-editable-pptx-skill", "title": "好看又能改的 PPT", "learn": "會用配色、字型層次、版型、配圖四件事提升 AI 做的簡報，並渲染後再驗收。", "level": 1, "handsOn": "full", "also": ["claude-pptx-skill"]},
+        {"slug": "open-slide-ai-agent-presentation-framework", "title": "用 open-slide 寫簡報", "learn": "知道 222 秒能做出 8 頁，但版面問題要自己看。", "level": 1, "handsOn": "full"},
+        {"slug": "last-boring-slide-claude-cinematic-deck-remake", "title": "PPTX 還是 HTML 簡報", "learn": "知道套範本最快，並會修 PowerPoint 開啟後中文變新細明體的問題。", "level": 1, "handsOn": "full", "also": ["popularize-slides-deck"]},
+        {"slug": "claude-figma-mcp-diagram-v2", "title": "一句話在 Figma 畫流程圖", "learn": "會接 Figma MCP，讓 Claude 畫流程圖和循序圖。", "level": 2, "handsOn": "partial"},
+        {"slug": "kroki-self-host-diagram-pipeline", "title": "用文字管理架構圖", "learn": "會自架 Kroki，把 Mermaid 文字在建置時轉成 SVG。", "level": 2, "handsOn": "full"},
+        {"slug": "archify-claude-skill-architecture-diagram", "title": "AI 畫的架構圖對得上程式碼嗎", "learn": "會逐條核對連線，知道畫出來的多半屬實，但漏掉的更多。", "level": 2, "handsOn": "full"},
+        {"slug": "gitdiagram-gitingest-github-url-trick", "title": "貼 GitHub 網址就出架構圖", "learn": "會用 gitdiagram 和 gitingest 快速讀懂 repo，並知道私有專案會送出什麼。", "level": 1, "handsOn": "full"},
+        {"slug": "unlimited-svg-image-to-svg-local-test", "title": "把點陣流程圖還原成可改字的向量", "learn": "會用本機模型把圖轉成 SVG，並知道一張要約 249 秒。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "app-screenshots-claude-code-skill", "title": "標註版操作手冊自動產", "learn": "會讓 AI 產出標註截圖手冊，再用固定腳本 29 秒重拍 5 張。", "level": 2, "handsOn": "full", "also": ["screendoc-claude-code-skill"]},
+        {"slug": "browser-record-claude-code-skill", "title": "錄教學影片時的假游標", "learn": "理解單視窗錄影抓不到游標的原因，會用 Playwright 畫一顆。", "level": 2, "handsOn": "full"},
+        {"slug": "academic-humanizer-claude-skill-test", "title": "叫 AI 改文章會不會亂加料", "learn": "知道只說「改自然」會多出原稿沒有的內容，加一句「不准新增」就降到 0。", "level": 1, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "speech-audio-music",
+      "name": "語音、音效與音樂",
+      "line": "錄音轉文字、分辨誰在說話，多半能離線跑。",
+      "seoTitle": "本機語音轉文字、會議錄音分人與 AI 配音：學習順序",
+      "seoDescription": "Whisper 該選哪個模型、會議錄音怎麼標出誰說了什麼、台語語音準不準、音效怎麼驗收。多數做法可以在自己的電腦離線跑。",
+      "intro": [
+        "開會錄音、課程錄音、影片配音，這些檔案常常不方便上傳到別人的伺服器。好消息是，這個單元多數做法都能在自己的電腦跑完。",
+        "先學聽。中文轉文字選錯模型差很多，base 的字錯率是 15.5%，large-v3-turbo 是 3.5%。多人會議要再標出誰說了什麼，這時設定人數和收音品質，比換更大的模型有用。",
+        "再學說，包括本機配音、台語念得準不準，以及一條不用 API 金鑰的語音晨報。最後是音效和音樂：大量生成很容易，難的是驗收，兩道檢查都過關的只有 47.2%。只想處理會議紀錄的人，看前兩課就夠。"
+      ],
+      "lessons": [
+        {"slug": "whisper-cpp-local-speech-to-text", "title": "本機語音轉文字：先選對模型", "learn": "知道中文字錯率 base 15.5%、small 7.3%、large-v3-turbo 3.5%，並會處理術語和繁簡。", "level": 1, "handsOn": "full", "also": ["whisper-cpp-vs-whisperx"]},
+        {"slug": "whisperx-word-timestamps-diarization", "title": "會議錄音標出誰說了什麼", "learn": "會設定人數或門檻，把分人錯誤率從 68% 降到約 13%，並知道收音比換模型重要。", "level": 2, "handsOn": "full"},
+        {"slug": "nvidia-parakeet-vs-whisper-chinese-broadcast", "title": "中文逐字稿該選 Whisper 還是 Parakeet", "learn": "知道 Parakeet 只支援歐洲語言，中文錯 99.4%。", "level": 1, "handsOn": "full", "needsGpu": true},
+        {"slug": "voicestudio-local-tts-voice-cloning-test", "title": "VoiceStudio：本機配音與複製聲音", "learn": "會在本機做中文語音，知道有無顯卡的速度差、台語限制和授權問題。", "level": 2, "handsOn": "full", "needsGpu": true, "also": ["voicestudio-no-gpu-dubbing-taigi-test"]},
+        {"slug": "taigi-tts-ai-video-mazu-comfyui-wan22", "title": "台語語音念得準嗎", "learn": "會先照辭典改好台羅再合成，把聽錯的音節從 10 個降到 3 個。", "level": 3, "handsOn": "full"},
+        {"slug": "openjarvis-local-voice-briefing-no-api-key", "title": "不用 API 金鑰的語音晨報", "learn": "會把抓新聞、寫稿、念稿串成一條本機流程。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-auto-sound-effects-openverse-earshot", "title": "自動替影片配音效", "learn": "會用程式把音效對到畫面，誤差修到 0，但仍要聽聲音配得對不對。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-sound-effects-stable-audio-3-auto-qc", "title": "大量生成音效要怎麼驗收", "learn": "會用訊號檢查加 AI 聽辨兩道關卡，知道兩關都過只有 47.2%。", "level": 3, "handsOn": "full"},
+        {"slug": "claude-code-mcp-casper-sound-effects-game", "title": "把音效站做成 MCP", "learn": "會設計只有兩個工具的 MCP，並檢查音量落差和開頭空白。", "level": 2, "handsOn": "full"},
+        {"slug": "ace-music-v1-flash-local-song-generation-test", "title": "本機生歌：ACE Music", "learn": "會在 4070 上生背景音樂，並知道冷啟動時間與授權要先看。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "haru-4b-full-duplex-voice-model-rtx-4070-test", "title": "邊聽邊說的語音模型", "learn": "理解全雙工對話的即時門檻，知道目前中文還不能用。", "level": 3, "handsOn": "full", "needsGpu": true}
+      ]
+    },
+    {
+      "slug": "ai-image-video",
+      "name": "AI 生圖與生成影片",
+      "line": "先把角色和畫面固定住，再談動起來。",
+      "seoTitle": "AI 生圖與圖生影片教學：角色一致、運鏡到成本",
+      "seoDescription": "怎麼讓 AI 每次畫出同一個角色、12GB 顯卡如何跑 Wan2.2、哪些運鏡聽得懂、雲端和本機各花多少。附成功率。",
+      "intro": [
+        "生成影片最花的不是錢，是重抽。這個單元的排法就是為了少抽幾次：先固定圖，再固定單一鏡頭，最後才接成一支片。",
+        "第一段是圖。把角色設定圖畫好、色碼寫死，五項穿搭全對的比例就從 4/40 升到 41/41。沒有顯卡的人，學到這裡已經很夠用。",
+        "第二段用 12GB 的 RTX 4070 跑圖生影片，逐一測哪些運鏡模型聽得懂、怎麼讓東西看起來巨大、翻倒的鏡頭要不要拆開拍。每一課都附成功率，方便你決定要不要試。最後把鏡頭串成短劇，再比較雲端和本機各要多少錢。這個單元多數課需要顯卡，單元頁可以篩掉。"
+      ],
+      "lessons": [
+        {"slug": "huggingface-flux-schnell-free-image-batch", "title": "零成本生 100 張卡牌插圖", "learn": "會串免費生圖服務並在額度用完時自動切換。", "level": 1, "handsOn": "partial", "also": ["pollinations-free-image-api-no-signup"]},
+        {"slug": "ai-character-sheet-mascot-consistency", "title": "讓 AI 每次畫出同一個角色", "learn": "會做角色設定圖並寫死色碼，讓五項穿搭全對從 4/40 升到 41/41。", "level": 1, "handsOn": "partial", "also": ["ai-character-sheet-prompt-face-test"]},
+        {"slug": "ai-image-gray-clay-pose-ab-test", "title": "生圖姿勢跑掉怎麼救", "learn": "知道新模型直接給原圖就好，舊模型才需要骨架。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "chatgpt-color-grading-prompt-repaints-photo", "title": "AI 調色其實會重畫照片", "learn": "會只取 AI 的顏色套回原圖，保住人物細節。", "level": 1, "handsOn": "full"},
+        {"slug": "photo-to-riso-symbol-poster-prompt", "title": "照片變拓印海報", "learn": "會比較程式產生和 AI 重畫，並輸出可分色的檔案。", "level": 1, "handsOn": "full"},
+        {"slug": "rtx-4070-wan22-i2v-loop", "title": "4070 跑第一支圖生影片", "learn": "會在 12GB 顯卡上跑 Wan2.2，並做出首尾相接的循環。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-video-camera-movement-terms-wan22-test", "title": "哪些運鏡術語模型聽得懂", "learn": "知道 24 種運鏡裡推軌前進最穩，環繞和變焦等 13 種做不到。", "level": 1, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-giant-animal-video-wan22-rtx-4070", "title": "怎麼讓巨大的東西看起來巨大", "learn": "知道參照物比形容詞重要，人物佔畫面的比例可以量。", "level": 1, "handsOn": "full", "needsGpu": true, "also": ["ai-mythical-beast-short-video-formula"]},
+        {"slug": "ai-cat-night-fishing-reel-phone-footage-prompt-wan22", "title": "讓影片像手機拍的", "learn": "知道只有「很暗」和「第一人稱」有效，手震要用後製補。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-absurd-stunt-reel-corn-volcano-wan22", "title": "先畫關鍵格還是直接生影片", "learn": "知道倒東西這類動作直接文生影片可用 4/5，關鍵格路線只有 2/5。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-cat-reel-character-consistency-wan22-i2v", "title": "同一隻貓連演四個鏡頭", "learn": "會用定裝圖和接最後一格維持角色，並知道各會留下哪種錯。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-cat-fishing-fail-reel-wan22-split-shot", "title": "翻倒鏡頭要不要拆開拍", "learn": "知道拆兩鏡穩定，但會少了被打倒的感覺。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-kpop-dance-video-storyboard-comfyui-wan22", "title": "讓 AI 照編好的動作跳舞", "learn": "會用骨架影片控制動作，手臂準確率從 51% 到 98%。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "one-scene-ten-animation-styles-comfyui-wan22", "title": "換 10 種畫風而主角不亂跑", "learn": "會只在前 3 步開控制，兼顧風格和位置。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "claude-15-animation-styles-ad-skill-starpop", "title": "15 種動畫風格怎麼寫才成功", "learn": "會把材質寫進人物、道具、場所，成功率從 49% 到 96%。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "realistic-ai-pet-short-codex-cli-ffmpeg", "title": "哪些鏡頭才值得開顯卡", "learn": "會比較靜態圖運鏡和圖生影片的動作量與成本。", "level": 1, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-fake-documentary-twist-shorts-wan22", "title": "反轉短片該在第幾秒反轉", "learn": "知道反轉點中位數在 64%，並會用腳本一行做一集。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-pet-body-swap-series-wan22-keyframe-i2v", "title": "一支腳本做完兩集連續劇", "learn": "會把關鍵格、影片、字幕、剪接串成可換劇本的流程。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "ohwx-companion", "title": "在 Windows 訓練角色 LoRA", "learn": "會避開 8 個常見錯誤，在 4070 上約一個半小時訓完。", "level": 3, "handsOn": "full", "needsGpu": true, "also": ["fal-ai-wan22-character-lora-tutorial"]},
+        {"slug": "ai-cyberpunk-reel-seedance-keyframe-workflow", "title": "雲端和本機做短片各要多少錢", "learn": "會用自己的用量算 Seedance 和本機的成本與畫質取捨。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "claude-mcp-ai-video-higgsfield-local-wan22", "title": "用 MCP 做影片要花多少", "learn": "知道免費試用到期會自動付費，並理解影片類 MCP 為何一定要有等待工具。", "level": 2, "handsOn": "full", "needsGpu": true}
+      ]
+    },
+    {
+      "slug": "programmatic-video",
+      "name": "用程式做影片、剪輯與短影音",
+      "line": "畫面由程式算出來，每次輸出都一樣。",
+      "seoTitle": "用程式和 AI 做影片：動態文字、自動剪輯到短影音",
+      "seoDescription": "用程式碼做可重複輸出的動畫、讓 Claude 剪口播、長片切短片，再用數據看短影音的開場與節奏。附時間、成本與可用率。",
+      "intro": [
+        "用程式做的影片，每次輸出都一樣，改一行字就能重出一版。做課程、產品介紹這類內容，通常比生成影片更合適。",
+        "這個單元先讓 AI 看懂影片，因為後面每一步都要靠它檢查。抽 30 張截圖就能和 60 到 80 張一樣滿分，成本少 43%。接著是動畫，從一句話做動態影片，到能換文案的中文字模板，再到怎麼挑影片引擎。",
+        "然後是剪輯：Claude 讀逐字稿剪口播，該刪的 13 處全部刪對，只看音量則一處都沒刪。最後幾課研究短影音的開場、節奏和腳本，結論是評分抓得到爛開場，卻預測不了爆款。"
+      ],
+      "lessons": [
+        {"slug": "youtube-ai-summary-verify-quote-transcript", "title": "AI 影片摘要怎麼查證", "learn": "會要求附逐字原句和秒數，再讓程式回字幕核對。", "level": 1, "handsOn": "full"},
+        {"slug": "watch-video-skill-claude-frames-transcript", "title": "AI 看影片要抽幾張截圖", "learn": "知道抽 30 張就和 60 到 80 張一樣滿分，成本少 43%。", "level": 1, "handsOn": "full"},
+        {"slug": "yt-dlp-chrome-cookie-database-windows", "title": "yt-dlp 讀不到 Chrome cookie", "learn": "會用下載專用的 Chrome 資料夾解決 Windows 的鎖檔問題。", "level": 1, "handsOn": "full"},
+        {"slug": "mosaic-motion-claude-motion-graphics", "title": "一句話做動態影片", "learn": "理解 Canvas、逐格截圖、ffmpeg 三段流程，平均 3 分鐘一支。", "level": 1, "handsOn": "full"},
+        {"slug": "claude-code-remotion-kinetic-typography", "title": "中文文字動畫模板", "learn": "會用 Remotion 做成模板，之後換文案不用再花 AI 費用。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-code-voiceover-animation-short-6-steps", "title": "從一句主題到有配音的短片", "learn": "知道最花時間的是構思與畫圖，且自動檢查會漏掉 10 個要改的地方。", "level": 2, "handsOn": "full"},
+        {"slug": "explainer-video-claude-code-explainer-film-test", "title": "一篇文章變成解說片", "learn": "會用 explainer-video 轉換，並知道介紹實物的題材容易畫錯。", "level": 1, "handsOn": "full"},
+        {"slug": "hyperframes-claude-code-animation-skills", "title": "動畫 skill 有沒有差", "learn": "知道裝 HyperFrames 後初稿 5 次全過檢查，中文字型是關鍵。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-animation-effects-hyperframes-catalog", "title": "積木庫和手寫動畫怎麼選", "learn": "知道套積木 35 秒免費，但要檢查中文有沒有變成問號。", "level": 1, "handsOn": "full"},
+        {"slug": "kinetograph-ai-agent-video-engine", "title": "三套影片引擎誰快", "learn": "會依有無顯卡選引擎，知道沒有顯卡時新引擎反而慢。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-9-animation-styles-threejs-matterjs-to-video", "title": "讓網頁動畫能逐格輸出", "learn": "會要求 AI 留下 renderAt(t)，讓動畫能穩定轉成影片。", "level": 3, "handsOn": "full"},
+        {"slug": "claude-canvas-animation-10-styles-one-volcano", "title": "循環動畫為什麼會跳一下", "learn": "會用假時鐘逐像素檢查接縫，把差異修到 0。", "level": 3, "handsOn": "full"},
+        {"slug": "claude-p5js-animation-claudeanimationbase", "title": "純程式做手繪風短片", "learn": "會用模板和縮圖自審做出 5 秒劇情動畫。", "level": 2, "handsOn": "full"},
+        {"slug": "claude-blender-3d-animation-pdf-storyboard", "title": "用 PDF 分鏡做 Blender 動畫", "learn": "會把分鏡寫到可驗收，並知道 Claude 說通過時還漏了 3 處。", "level": 3, "handsOn": "full"},
+        {"slug": "lemo-opuscar-claude-code-99-film-styles", "title": "99 種電影風格分得出來嗎", "learn": "會用盲測確認風格差異，並算出每支片的成本。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-hand-drawn-animation-englishman-in-new-york", "title": "MV 剪接有沒有對拍", "learn": "會量拍點和切點，並用規劃器排出對拍的鏡表。", "level": 3, "handsOn": "full"},
+        {"slug": "claude-code-reel-auto-edit-pipeline", "title": "讓 Claude 剪口播", "learn": "知道讀逐字稿剪能刪對 13/13 處，只看音量一處都沒刪。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-video-clipping-diy-200-lines", "title": "長片自動切短片", "learn": "會寫切片器並計算可用率：29 段裡 22 段能直接發。", "level": 2, "handsOn": "full"},
+        {"slug": "instagram-agent-skill-chinese-test", "title": "中文腳本估秒數與 AI 腔", "learn": "會用自己的語速校準估時，並知道 AI 偵測抓不到新模型。", "level": 1, "handsOn": "full"},
+        {"slug": "hookace-first-6-seconds-retention", "title": "開場評分能預測觀看數嗎", "learn": "知道評分抓得到爛開場，卻預測不了爆款。", "level": 1, "handsOn": "full", "also": ["instagram-agent-skill-chinese-hook-caption"]},
+        {"slug": "ai-plush-pet-job-micro-drama-storyboard", "title": "短劇幾秒剪一鏡", "learn": "會量鏡長並產生分鏡，也知道剪得快不等於會紅。", "level": 1, "handsOn": "full"},
+        {"slug": "ig-comment-for-tutorial-reel-anatomy", "title": "「留言拿教程」短片在做什麼", "learn": "會逐秒拆解短片，看出素材來源和收益宣稱。", "level": 1, "handsOn": "full"},
+        {"slug": "study-account-ugc-script-detector", "title": "換語言也找得到同一套腳本", "learn": "會用多語語意模型比對腳本，並知道共用音樂不是證據。", "level": 3, "handsOn": "full"},
+        {"slug": "ig-choose-your-path-ai-horror-series-comfyui-wan22", "title": "留言投票式互動劇", "learn": "知道片尾投票能提高留言比，但擋不住讚數逐集下滑。", "level": 2, "handsOn": "full"},
+        {"slug": "superpower-what-if-shorts-story-script-edge-tts", "title": "故事型短片的腳本骨架", "learn": "會套用骨架並一鍵產生有字幕的短片。", "level": 2, "handsOn": "full"},
+        {"slug": "what-if-tilapia-weight-doubling-exponential-shorts", "title": "用計算查證短片裡的數字", "learn": "會逐句重算，找出長度起點沒對齊的錯誤。", "level": 1, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "games-3d",
+      "name": "遊戲、3D 與互動作品",
+      "line": "把前端、生圖和測試湊在一起，做成作品。",
+      "seoTitle": "用 Claude Code 做遊戲與 3D 互動：從規則到手感",
+      "seoDescription": "從零做一款遊戲、調打擊手感、像素角色不晃、平面圖變 3D 看房。每課說明哪些錯看畫面看不出來、要怎麼測。",
+      "intro": [
+        "遊戲很適合拿來練 AI 協作，因為它好不好玩，一玩就知道。但也有很多錯是看畫面看不出來的，這個單元大半都在處理這件事。",
+        "先做一款規則完整的遊戲，把規則和畫面分開，用測試抓 AI 自己看不到的 bug。接著調手感，例如 50 毫秒的打擊停頓，實際上會讓球晚 150 毫秒才走。再來是素材，處理像素角色晃動、樓梯穿模這些老問題。",
+        "後段進到 3D：讓 Claude 操作 Blender、從平面圖讀出房間尺寸，再做成可以走進去看的空間。想做作品集的人，挑一課從頭做到能給朋友玩，比每課都看過更有用。"
+      ],
+      "lessons": [
+        {"slug": "claude-code-build-a-game", "title": "用 Claude Code 從零做一款遊戲", "learn": "會把規則和畫面分開，並用不變量測試抓 AI 看不到的 bug。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-game-map-level-topology", "title": "30 區地圖怎麼排才有意義", "learn": "會先排關卡拓撲，再確認每道鎖都真的擋路。", "level": 3, "handsOn": "full"},
+        {"slug": "pseudo-3d-road-coastal-skateboard-game", "title": "偽 3D 賽車在舊手機也跑得動", "learn": "會量每幀耗時並用快取把 19 毫秒降到 9 毫秒。", "level": 3, "handsOn": "full"},
+        {"slug": "one-button-game-simulated-player-test", "title": "用模擬玩家測單鍵遊戲", "learn": "知道更新率會改變難度，會用時間戳排隊修正輸入。", "level": 3, "handsOn": "full"},
+        {"slug": "baseball-game-camera-hitstop-threejs", "title": "打擊手感與停頓", "learn": "會調 hitstop，並知道 50 毫秒停頓實際讓球晚 150 毫秒。", "level": 3, "handsOn": "full"},
+        {"slug": "fish-kit-cc0-3d-fish-threejs-fishing-game", "title": "用免費魚模型做釣魚遊戲", "learn": "會用 CC0 素材和 three.js 做出手機能玩的小遊戲。", "level": 2, "handsOn": "full"},
+        {"slug": "threejs-low-poly-game-map", "title": "低多邊形地圖的質感從哪來", "learn": "知道哪些渲染設定改變畫面最多，哪些在手機上最貴。", "level": 3, "handsOn": "full"},
+        {"slug": "sprite-stacking-skill-pseudo-3d-pixel-art", "title": "用幾張像素圖疊出 3D", "learn": "會用切片堆疊做偽 3D，並先烤好角度圖提升速度。", "level": 2, "handsOn": "full"},
+        {"slug": "wallrally-squash-sprite-head-alignment", "title": "像素角色一直晃怎麼修", "learn": "知道不重畫、逐格對齊頭部最有效，40 組有 38 組穩定。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "single-image-2d-rig-see-through-webgl", "title": "一張圖變成會動的 2D 角色", "learn": "會用 AI 拆圖層加骨架，並知道 26 個部件約 11 個要補。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "ai-avatar-follow-cursor-wan22", "title": "跟著游標轉頭的頭像", "learn": "會在平順度和載入速度間取捨，比較 95 格和 21 格兩種做法。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "stairs-foot-ik", "title": "角色走樓梯腳不穿模", "learn": "會依地形選腳步 IK 的步驟，把誤差從 4.22 降到 0.32 px。", "level": 3, "handsOn": "full"},
+        {"slug": "code-watercolor-animation-canvas", "title": "程式碼畫水彩", "learn": "理解 5 個 Canvas 演算法，以及不同瀏覽器為何畫得不一樣。", "level": 3, "handsOn": "full"},
+        {"slug": "folia-music-player-lyrics-animation", "title": "歌詞動畫自己做", "learn": "會做逐字歌詞效果，並用敲拍子工具產生時間。", "level": 2, "handsOn": "full"},
+        {"slug": "papercraft-claude-code-pop-up-book-skill", "title": "一段話做出立體書", "learn": "會用 papercraft skill，並知道每次約 3.5 美元、紙卡數會變。", "level": 2, "handsOn": "partial"},
+        {"slug": "blender-mcp-claude-dusk-station", "title": "讓 Claude 直接操作 Blender", "learn": "知道 17 個錯裡有 8 個看圖看不出來，驗收要量測。", "level": 2, "handsOn": "full"},
+        {"slug": "vork-agent-3d-vfx-engine-rtx-4070", "title": "給 agent 用的 3D 引擎 vork", "learn": "知道只用 CPU 能試場景，做動畫仍要顯卡。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "teardown-claude-code-skill-3d-engine-pcx125", "title": "一句話做引擎拆解圖", "learn": "知道同題跑 3 次會有一次數字寫錯，要對原廠規格。", "level": 2, "handsOn": "partial"},
+        {"slug": "claude-vs-chatgpt-floor-plan-to-3d", "title": "Claude 讀平面圖有多準", "learn": "知道 29 間房全對、門窗平均差 2.25 公分，誤差主要來自圖歪。", "level": 2, "handsOn": "full"},
+        {"slug": "floor-plan-to-3d-walkthrough-threejs", "title": "平面圖變 3D 看房", "learn": "會拆解讀圖、長牆、導覽、擺家具四段，並知道 AI 沒解決的部分。", "level": 2, "handsOn": "full"},
+        {"slug": "rgbmocap-video-to-mocap-mediapipe-bvh", "title": "影片轉 3D 動作捕捉", "learn": "會比較 MediaPipe 和 GEM-X，知道兩者都會腳底打滑。", "level": 3, "handsOn": "full", "needsGpu": true},
+        {"slug": "touchdesigner-rfid-arduino-serial", "title": "RFID 互動裝置的防抖", "learn": "會用模擬器調參數，知道漏讀型態比漏讀率更影響誤報。", "level": 3, "handsOn": "partial"},
+        {"slug": "ai-3d-game-sumiro-video2game", "title": "AI 影片當設計稿做 3D 遊戲", "learn": "知道 31 款範例的中位成本 6.13 美元，並會比對成品和參考影片。", "level": 3, "handsOn": "partial"}
+      ]
+    },
+    {
+      "slug": "cost-fact-check",
+      "name": "接案算帳與查證真假",
+      "line": "先算自己的成本，再查別人的宣稱。",
+      "seoTitle": "一人公司成本、分潤稅務與 AI 副業宣稱查證",
+      "seoDescription": "一人公司每月工具費、小額訂閱的手續費、分潤要繳的稅，再用同樣的算法檢查 AI 副業、炫富照和交易截圖。附試算方法。",
+      "intro": [
+        "會做東西之後，要學的是判斷這件事值不值得做。這個單元分成兩半，用的是同一種能力：把話換成數字。",
+        "前半算自己的帳。起步時一人公司每月的工具費是 NT$3,547，每月 60 元的訂閱會被手續費吃掉一成，分潤收入的營業稅看單月、綜所稅看全年。這幾課都有試算方法，可以換成你的數字。",
+        "後半查別人的宣稱。從月入多少回推需要多少觀看數，用真實行情模擬交易截圖，看炫富照還剩下哪些線索。這些課的結論常常是「單靠一種方法判斷不了」，需要幾種線索互相對照。稅務規定會變，實際申報前請再查一次官方資料。"
+      ],
+      "lessons": [
+        {"slug": "solo-company-tool-stack-cost-claude-max", "title": "一人公司每月工具費", "learn": "會用計算器算出起步每月 NT$3,547，並知道免費版在哪裡會不夠用。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-tool-subscription-site-60-unit-economics", "title": "60 元月訂閱划算嗎", "learn": "會算金流抽成、人數和退訂率，知道小額月費被手續費吃掉一成。", "level": 2, "handsOn": "full"},
+        {"slug": "shopee-affiliate-business-tax-threshold", "title": "分潤收入要繳哪些稅", "learn": "會分辨營業稅看單月、綜所稅看全年，並用試算頁估稅。", "level": 1, "handsOn": "full"},
+        {"slug": "nesma-function-points-software-sizing", "title": "用功能點估軟體大小", "learn": "會數資料功能和交易功能，估出和程式語言無關的規模。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-virtual-employee-plumber-ip-short-drama", "title": "小店用 AI 虛擬員工拍片划算嗎", "learn": "會算一支片約 1,904 元，並看出留言多半不是客戶。", "level": 1, "handsOn": "full"},
+        {"slug": "kdp-ai-coloring-book-side-hustle-royalty-math", "title": "AI 著色本能賺多少", "learn": "會照官方公式算版稅，並做出過檢查的印刷檔。", "level": 1, "handsOn": "full"},
+        {"slug": "ai-kids-cartoon-youtube-income-reel-test", "title": "AI 兒童影片月入宣稱怎麼查", "learn": "會從收入回推需要的觀看數，再和真實頻道對照。", "level": 1, "handsOn": "full", "also": ["openart-nursery-rhyme-shorts-557-per-day"]},
+        {"slug": "ig-real-or-ai-reel-comment-dare-breakdown", "title": "看得出影片是 AI 做的嗎", "learn": "知道沒有單一方法能判斷，並有 10 題測驗可直接上課用。", "level": 1, "handsOn": "full"},
+        {"slug": "higgsfield-genjutsu-ai-flex-scam-ela", "title": "炫富照怎麼辨識", "learn": "知道圖片重存一次後 ELA 和 C2PA 幾乎都失效。", "level": 2, "handsOn": "full"},
+        {"slug": "ai-trading-bot-22h-replay-monte-carlo", "title": "交易機器人截圖可信嗎", "learn": "會用真實行情模擬，看出 20 倍槓桿只有 0.73% 做得到。", "level": 2, "handsOn": "full"},
+        {"slug": "tradingagents-install-claude-tsmc", "title": "AI 交易團隊的評等能信嗎", "learn": "知道少一份財報結論就翻盤，所以要先看它讀到什麼。", "level": 2, "handsOn": "partial"},
+        {"slug": "claude-trading-skills-discipline-gate", "title": "交易紀律檢查為什麼漏掉", "learn": "會用情境測試找出時區造成的錯誤判斷。", "level": 2, "handsOn": "full"}
+      ]
+    },
+    {
+      "slug": "github-tools",
+      "name": "評估 GitHub 熱門工具",
+      "line": "看到熱門專案，怎麼決定要不要裝。",
+      "seoTitle": "GitHub 熱門工具實測：怎麼評估一個新工具值不值得裝",
+      "seoDescription": "看到熱門開源專案先別急著裝。這個單元用真實專案練習評估：需求、權限、比較對象和實測，一次一個工具。",
+      "intro": [
+        "GitHub 每週都有專案衝上熱門榜，星數高只代表很多人按了星，不代表它適合你。這個單元一次拿一個熱門專案，走同一套評估流程。",
+        "先寫下它要解決的問題，再看它需要哪些權限、會把資料送到哪裡。接著照說明實際裝起來，用固定的題目跑，能找到對照組就一起比。最後才下結論，寫清楚什麼情況值得裝、什麼情況用原本的工具就好。",
+        "這裡的課不分先後，也不需要先讀完前面的單元，隨時可以插進來。建議讀的時候準備一個你最近想裝的工具，用同一套步驟走一遍。練過幾次之後，看到新工具會先想到要問什麼，而不是先按安裝。"
+      ],
+      "lessons": [
+        {"slug": "argus-windows-task-manager-slow-pc-test", "title": "Argus：回頭查電腦為什麼卡", "learn": "知道短暫卡頓結束後，怎麼找出當時最吃資源的程式。", "level": 1, "handsOn": "full"},
+        {"slug": "cinetic-studio-claude-code-product-film-test", "title": "Cinetic Studio：產品影片 skill", "learn": "知道需求寫清楚時，裝不裝 skill 的成品差別不明顯。", "level": 2, "handsOn": "partial"},
+        {"slug": "anarlog-chinese-meeting-notes-test", "title": "anarlog：本機會議筆記", "learn": "會接上顯卡加速轉錄，並調大上下文避免摘要漏掉開頭。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "claude-code-best-practice-ab-test", "title": "Claude Code 最佳實踐哪些有用", "learn": "知道把規則寫下來最划算，多做規劃和複查只多花錢。", "level": 1, "handsOn": "full"},
+        {"slug": "openai-plugins-codex-presentation-test", "title": "Codex 做簡報該用哪個", "learn": "知道做 PPT 的是內建 presentations，思考強度要調到 high。", "level": 2, "handsOn": "partial"},
+        {"slug": "rusty-teams-unofficial-teams-client-review", "title": "rusty-teams：公司能不能用", "learn": "會讀原始碼檢查權杖和端點，判斷非官方客戶端的風險。", "level": 2, "handsOn": "partial"},
+        {"slug": "openpilot-1-0-simulator-test-wsl2", "title": "openpilot 1.0：看不清楚時會警告嗎", "learn": "會用模擬器測極端情況，知道系統不一定會提醒你。", "level": 3, "handsOn": "full", "needsGpu": true}
+      ]
+    }
+  ],
+  "startHere": [
+    {"slug": "claude-md-too-long-context-audit", "reason": "每次對話都要付規則檔的成本，先知道自己付了多少。"},
+    {"slug": "karpathy-claude-skills", "reason": "90 次對照，直接看出哪兩條規則量得到效果。"},
+    {"slug": "claude-code-skill-not-triggering-description-budget", "reason": "skill 裝多了會撞到清單預算，改名稱就能修好。"},
+    {"slug": "superpowers-vs-handcrafted-skills", "reason": "60 次對照，說明 13 行手寫版什麼時候就夠。"},
+    {"slug": "zenbu-powers-claude-code-plugin-design", "reason": "44 次執行顯示，擋下時怎麼說比有沒有擋更重要。"},
+    {"slug": "mattpocock-skills-ai-agent-discipline", "reason": "做錯多半是因為需求沒問清楚，這課當天就能用。"},
+    {"slug": "google-egm-elephant-goldfish-spec-review", "reason": "90 份實作裡，規格沒審過的大約只有四成合格。"},
+    {"slug": "claude-code-security-review-action", "reason": "交付前自查漏洞的具體做法，附抓到率。"},
+    {"slug": "claude-code-mod-validate-force-push", "reason": "12 種寫法逐一測過，知道哪種規則真的擋得住。"},
+    {"slug": "prompt-injection-defense-four-walls", "reason": "AI 只要會讀外部文件，就需要這幾道防線。"},
+    {"slug": "agent-browser-ai-chrome-automation", "reason": "驗收網站和寫自動化測試，每天都會碰到這個選擇。"},
+    {"slug": "claude-code-ultrawork-harness-engineering", "reason": "同一題三種做法，先看完成本再決定要不要多開。"},
+    {"slug": "12-factor-agents-lessons", "reason": "拿一個真的在用的 AI 助理逐條檢查，附 30 個 bug 的結果。"},
+    {"slug": "enterprise-ai-8-layers-chloe", "reason": "750 筆回答，說明 AI 客服要做到哪裡才能上線。"},
+    {"slug": "personal-knowledge-base-obsidian-claude-code", "reason": "用 1,112 張真實筆記量命中率，方法可以照搬。"},
+    {"slug": "whisper-cpp-local-speech-to-text", "reason": "100 段中文錄音比三個模型，今天就能在自己電腦轉。"},
+    {"slug": "whisperx-word-timestamps-diarization", "reason": "4 場真實中文會議，看出人數設定和收音才是關鍵。"},
+    {"slug": "app-screenshots-claude-code-skill", "reason": "操作手冊的截圖和標註交給腳本，改版時重跑就好。"},
+    {"slug": "ai-ui-prompt-modal-popover-toast", "reason": "150 頁實測，把元件名稱講對就到 35/36。"},
+    {"slug": "break-ui-skill-claude-code", "reason": "33 條問題逐條重現後剩 12 條，學會不要照單全收。"}
+  ],
+  "notInPath": [
+    "chatgpt-image-2",
+    "seo-content-score",
+    "cli-hidden-settings-strings",
+    "yc-plugin-pitfalls",
+    "yc-plugin-youtube-upload",
+    "claude-code-two-lessons-astro-and-tasklist",
+    "hermes-agent-academic",
+    "mempalace-3-3-5-claude-p-proxy",
+    "phone-local-llm-pocketpal",
+    "kkterm-windows-terminal-ai",
+    "claude-fable-5-pricing-safety-guide",
+    "pyjianyingdraft-python-jianying-automation",
+    "annsmemory-cognitive-memory-plugin",
+    "pixelmotion-ai-sprite-animation",
+    "write-swift-skill-claude-code",
+    "grok-bot-what-is-it",
+    "meta-muse-vs-claude-duet"
+  ]
+}

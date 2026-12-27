@@ -1,0 +1,63 @@
+---
+/** 文章正文後面：標成讀過、同單元的上一課與下一課。 */
+import type { LessonPosition } from '../../lib/learning-path';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  position: LessonPosition;
+}
+const { unit, lesson, merged, prev, next } = Astro.props.position;
+const adjacent = [
+  { label: '上一課', target: prev },
+  { label: '下一課', target: next },
+];
+---
+
+<nav class="px-6 md:px-10 py-10 border-t-2 border-black bg-[var(--color-sink)]" aria-label="學習路線">
+  <div class="max-w-5xl mx-auto">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+      <p class="font-black text-lg">
+        <a href={withBase(`/learn/${unit.slug}`)} class="underline underline-offset-4 decoration-2">{unit.name}</a>
+        <span class="font-normal text-base text-[var(--color-ink-60)]">第 {lesson.no} 課，共 {unit.lessons.length} 課</span>
+      </p>
+      {!merged && (
+        <button
+          type="button"
+          class="path-read border-2 border-black bg-white px-4 py-2 font-bold active:scale-[0.97] transition-transform"
+          aria-pressed="false"
+          data-slug={lesson.slug}
+        ><span class="path-unread-label">標成讀過</span><span class="path-read-label">已讀過</span></button>
+      )}
+    </div>
+    <div class="grid md:grid-cols-2 border-2 border-black bg-white">
+      {adjacent.map(({ label, target }, i) => (
+        <div class:list={[i === 1 && 'md:border-t-0 md:border-l-2 border-black', i === 1 && prev && 'border-t-2', !target && 'hidden md:block']}>
+          {target && (
+            <a href={withBase(`/blog/${target.slug}`)} class="block h-full p-4 hover:bg-[var(--color-neub-yellow)]">
+              <span class="block text-sm text-[var(--color-ink-60)]">{label}</span>
+              <span class="font-black">{target.title}</span>
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<style>
+  .path-read-label,
+  .path-read[aria-pressed='true'] .path-unread-label {
+    display: none;
+  }
+  .path-read[aria-pressed='true'] .path-read-label {
+    display: inline;
+  }
+  .path-read[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-neub-yellow);
+  }
+</style>
+
+<script>
+  import '../../scripts/learn/progress';
+</script>

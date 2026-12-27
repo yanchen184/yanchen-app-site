@@ -1,0 +1,17 @@
+---
+/** 文章標題下方：這篇在學習路線的哪個單元。 */
+import type { LessonPosition } from '../../lib/learning-path';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  position: LessonPosition;
+}
+const { unit, lesson } = Astro.props.position;
+---
+
+<p class="mb-5 text-sm font-bold" data-learn-unit={unit.slug}>
+  屬於學習路線：<a
+    href={`${withBase(`/learn/${unit.slug}`)}#${lesson.slug}`}
+    class="underline underline-offset-4 decoration-2 hover:bg-[var(--color-neub-yellow)]"
+  >{unit.name}，第 {lesson.no} 課</a>
+</p>

@@ -1,0 +1,165 @@
+---
+/** /learn/<單元>/ — 單元頁，依序列出已發布的課。 */
+import RootLayout from '../../layouts/RootLayout.astro';
+import NavbarNeub from '../../components/NavbarNeub.astro';
+import FooterNeub from '../../components/FooterNeub.astro';
+import LessonCheck from '../../components/learn/LessonCheck.astro';
+import { courseOutlines } from '../../data/courseOutlines';
+import { getLearningPath, HANDS_ON_LABEL, LEVEL_LABEL, type Unit } from '../../lib/learning-path';
+import { absoluteUrl, breadcrumb } from '../../lib/learn-schema';
+import { personRef } from '../../lib/site-identity';
+import { withBase } from '../../lib/url';
+import '../../styles/learn.css';
+
+export async function getStaticPaths() {
+  const { units } = await getLearningPath();
+  return units.map((unit, i) => ({
+    params: { unit: unit.slug },
+    props: { unit, prev: units[i - 1], next: units[i + 1] },
+  }));
+}
+
+interface Props {
+  unit: Unit;
+  prev?: Unit;
+  next?: Unit;
+}
+
+const { unit, prev, next } = Astro.props;
+const { lessons } = unit;
+const hasLessons = lessons.length > 0;
+const pagePath = `/learn/${unit.slug}`;
+const handsOnCount = lessons.filter((l) => l.handsOn === 'full').length;
+const course = courseOutlines.find((c) => c.relatedUnits.includes(unit.slug));
+const minutesThrough = (index: number): number =>
+  lessons.slice(0, index + 1).reduce((sum, lesson) => sum + lesson.minutes, 0);
+
+const crumbs = breadcrumb(Astro.site, [['首頁', '/'], ['學習路線', '/learn'], [unit.name, pagePath]]);
+const courseSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  name: unit.name,
+  description: unit.seoDescription,
+  url: absoluteUrl(Astro.site, pagePath),
+  inLanguage: 'zh-Hant',
+  isAccessibleForFree: true,
+  provider: personRef(Astro.site),
+  hasCourseInstance: {
+    '@type': 'CourseInstance',
+    courseMode: ['online', 'asynchronous'],
+    courseWorkload: `PT${unit.minutes}M`,
+  },
+  mainEntity: {
+    '@type': 'ItemList',
+    numberOfItems: lessons.length,
+    itemListOrder: 'https://schema.org/ItemListOrderAscending',
+    itemListElement: lessons.map((lesson) => ({
+      '@type': 'ListItem',
+      position: lesson.no,
+      url: absoluteUrl(Astro.site, `/blog/${lesson.slug}`),
+      name: lesson.title,
+    })),
+  },
+};
+---
+
+<RootLayout
+  title={`${unit.seoTitle}｜YC`}
+  description={unit.seoDescription}
+  canonical={pagePath}
+  robots={hasLessons ? undefined : 'noindex, follow'}
+  jsonLd={hasLessons ? [crumbs, courseSchema] : [crumbs]}
+>
+  <NavbarNeub />
+  <main class="learn">
+    <nav class="crumb" aria-label="麵包屑">
+      <a href={withBase('/')}>首頁</a><span>/</span><a href={withBase('/learn')}>學習路線</a><span>/</span><b>{unit.name}</b>
+    </nav>
+    <div class="uhead">
+      <h1>{unit.name}</h1>
+      <div class="ubody">
+        <div class="intro">{unit.intro.map((paragraph) => <p>{paragraph}</p>)}</div>
+        {hasLessons && (
+          <dl class="ufacts">
+            <div><dt>課數</dt><dd class="num">{lessons.length}</dd></div>
+            <div><dt>閱讀時間</dt><dd><span class="num">{unit.minutes}</span> 分</dd></div>
+            <div><dt>可以動手</dt><dd><span class="num">{handsOnCount}</span> 課</dd></div>
+            <div><dt>已讀</dt><dd class="num" id="uread">0 / {lessons.length}</dd></div>
+          </dl>
+        )}
+      </div>
+    </div>
+
+    {hasLessons ? (
+      <section class="lessons">
+        <header>
+          <h2>照這個順序讀</h2>
+          <p>左邊的數字是累計分鐘。讀完按一下捲尺，就會記住進度。</p>
+          {lessons.some((l) => l.needsGpu) && (
+            <button type="button" class="gpu" aria-pressed="false" id="nogpu">隱藏需要顯卡的課</button>
+          )}
+        </header>
+        <ol>
+          {lessons.map((lesson, i) => (
+            <li id={lesson.slug} class:list={{ 'gpu-only': lesson.needsGpu }} style={`--m:${lesson.minutes}`}>
+              <div class="vt">
+                <i class="fill"></i>
+                <LessonCheck slug={lesson.slug} title={lesson.title} />
+                <b class="num" aria-hidden="true">{minutesThrough(i)}</b>
+              </div>
+              <div class="lc">
+                <h3><span class="num">{lesson.no}</span><a href={withBase(`/blog/${lesson.slug}`)}>{lesson.title}</a></h3>
+                <p>{lesson.learn}</p>
+              </div>
+              <p class="tags">
+                <span>{LEVEL_LABEL[lesson.level]}</span>
+                <span class="num">{lesson.minutes} 分</span>
+                <span class:list={{ ho: lesson.handsOn === 'full' }}>{HANDS_ON_LABEL[lesson.handsOn]}</span>
+                {lesson.needsGpu && <span>要顯卡</span>}
+                {lesson.startHere && <span class="star">精選</span>}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ) : (
+      <section class="none">
+        <h2>第一課準備中</h2>
+        <p>文章上線當天會自動出現在這裡。可以先看其他單元。</p>
+        <p class="btns"><a class="btn y" href={`${withBase('/learn')}#units`}>看全部單元</a></p>
+      </section>
+    )}
+
+    <nav class="pn" aria-label="前後單元">
+      {prev ? <a href={withBase(`/learn/${prev.slug}`)}><small>上一單元</small>{prev.name}</a> : <span></span>}
+      {next ? (
+        <a class="nx" href={withBase(`/learn/${next.slug}`)}><small>下一單元</small>{next.name}</a>
+      ) : (
+        <a class="nx" href={withBase('/learn')}><small>最後一個單元</small>回到學習路線</a>
+      )}
+    </nav>
+
+    <section class="cta">
+      {course ? (
+        <div>
+          <h2>這個單元有對應的課程</h2>
+          <p>「{course.name}」有 1、2、3 小時版本，線上或到場都能上。</p>
+        </div>
+      ) : (
+        <div>
+          <h2>想帶整個團隊學？</h2>
+          <p>課程內容可以照你們的工作情境調整。</p>
+        </div>
+      )}
+      <p class="btns">
+        <a class="btn y" href={`${withBase('/courses')}${course ? `#${course.slug}` : ''}`}>看課程大綱</a>
+        <a class="btn" href={withBase('/services')}>洽談企業內訓</a>
+      </p>
+    </section>
+  </main>
+  <FooterNeub />
+
+  <script>
+    import '../../scripts/learn/unit';
+  </script>
+</RootLayout>

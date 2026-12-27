@@ -1,0 +1,9 @@
+---
+interface Props {
+  slug: string;
+  title: string;
+}
+const { slug, title } = Astro.props;
+---
+
+<button class="chk" type="button" aria-pressed="false" data-slug={slug} aria-label={`把「${title}」標成讀過`}><i></i></button>

@@ -12,7 +12,7 @@
  *   - 其他 39 篇：metadata + 短 stub，等排程驗證完後批次補完整內文
  */
 
-import type { K8sLesson } from '../lib/k8s';
+import type { K8sLessonSource } from '../lib/k8s';
 
 /**
  * 產生 stub 內文（尚未撰寫完整文章時用）。
@@ -35,7 +35,7 @@ ${hook}
 繼續學習其他章節，回到 [K8s 教學首頁](/blog#k8s)。
 `;
 
-export const k8sLessons: K8sLesson[] = [
+export const k8sLessons: K8sLessonSource[] = [
   // ====== Group 1: basics — 入門基礎（對應第 4 堂上午）======
   {
     slug: 'kubernetes-intro',
@@ -46,7 +46,6 @@ export const k8sLessons: K8sLesson[] = [
       'K8s（Kubernetes）是什麼？一個容器跑得很順，但十個、一百個怎麼管？這就是 Docker 撐不住、Kubernetes 登場的原因。這篇用最白話的方式講清楚 K8s 解決什麼問題、跟 Docker 是什麼關係，新手第一篇就看這個。',
     publishDate: '2026-04-28',
     tags: ['Kubernetes', '入門', 'Docker', 'K8s 是什麼'],
-    readingTime: 9,
     content: `
 ## 先從一個真實場景開始
 
@@ -192,7 +191,6 @@ StatefulSet← DB 這種有狀態的服務需要固定身份
       'Docker 是打包工具、K8s 是管理工具，兩個不是替代關係，是搭配關係。這篇用最簡單的比喻講清楚：Docker 把應用裝箱、K8s 是貨運公司，兩個一起用才完整。',
     publishDate: '2026-04-29',
     tags: ['Docker', 'Kubernetes', '比較', '差別'],
-    readingTime: 7,
     content: `
 ## 最常被問的問題：Docker 跟 K8s 是不是二選一？
 
@@ -325,7 +323,6 @@ Docker 在 K8s 世界的角色是「**製造 image 的工具 + 開發階段的�
       '一次看懂 K8s 最常出現的 8 個名詞。每個都是因為「上一個解決不了」才出現的，用因果鏈串起來最好記。',
     publishDate: '2026-04-30',
     tags: ['Kubernetes', '概念', 'Pod', 'Service', 'Deployment'],
-    readingTime: 10,
     content: `
 ## 第一次看 K8s 文件，被名詞淹沒？
 
@@ -473,7 +470,6 @@ K8s 的概念不是隨機堆疊的，是「上一個解決不了的問題」催�
       'K8s 是一個叢集（cluster），裡面有兩種角色：Master 負責下指令、Worker 負責跑容器。這篇用「公司組織」比喻講清楚 API Server / Scheduler / Controller / kubelet 各自的職責。',
     publishDate: '2026-05-01',
     tags: ['Kubernetes', '架構', 'Master', 'Worker', 'API Server'],
-    readingTime: 9,
     content: `
 ## 為什麼要懂 K8s 架構？
 
@@ -703,7 +699,6 @@ kubectl get pods -n kube-system
       '想練習 K8s 不用買雲端，本地就能裝。k3d 輕量快、minikube 老牌穩，這篇實測比較給你建議，附完整安裝步驟（macOS / Windows / Linux）。',
     publishDate: '2026-05-02',
     tags: ['Kubernetes', 'k3d', 'minikube', '本地安裝', 'k3s'],
-    readingTime: 8,
     content: `
 ## 學 K8s 不一定要花錢開雲端
 
@@ -935,7 +930,6 @@ kubectl delete pod test-nginx
       'K8s 安裝完，先別急著部署應用，先看叢集本身。kube-system namespace 裡跑的 coredns、kube-proxy、traefik，是 K8s 自己的「五臟六腑」。看懂這些，等於看懂 K8s 怎麼運作。',
     publishDate: '2026-05-03',
     tags: ['Kubernetes', 'kube-system', 'kubectl', 'CoreDNS'],
-    readingTime: 7,
     content: `
 ## K8s 怎麼跑自己的組件？
 
@@ -1183,7 +1177,6 @@ kubectl logs kube-apiserver-minikube -n kube-system | head -20
       'K8s 所有資源都是 YAML 寫的。新手看到一堆 indent 直接放棄？這篇用最簡單的 Pod YAML 拆解四個必備欄位，看完再看任何 K8s YAML 都不會怕。',
     publishDate: '2026-05-04',
     tags: ['Kubernetes', 'YAML', '教學', 'apiVersion'],
-    readingTime: 10,
     content: `
 ## K8s 為什麼要學 YAML？
 
@@ -1436,7 +1429,6 @@ YAML 文法看懂了，下一篇直接動手：[第一個 Pod 完整 CRUD](/blog
       '寫完第一份 Pod YAML，下一步就是 kubectl apply。這篇從零跑出第一個 nginx Pod，學會 get / describe / logs / exec / delete 五個必背指令。',
     publishDate: '2026-05-05',
     tags: ['Kubernetes', 'Pod', 'kubectl', 'CRUD', '教學'],
-    readingTime: 10,
     content: `
 ## 學完概念，動手才是真的
 
@@ -1709,7 +1701,6 @@ kubectl describe pod my-nginx | grep -A 5 Events
       'Pod 不是 Running 就是好的，還有 Pending、CrashLoopBackOff、ImagePullBackOff、Error 一堆狀態。這篇用「故意搞壞」的方式逐個觸發，讓你看到時不會慌。',
     publishDate: '2026-05-06',
     tags: ['Kubernetes', 'Pod', '排錯', 'CrashLoopBackOff', 'ImagePullBackOff'],
-    readingTime: 11,
     content: `
 ## Pod 跑起來了，但狀態不是 Running？
 
@@ -1890,7 +1881,6 @@ kubectl logs crash-pod --previous
       '一個 Pod 通常一個容器，但你也可以放兩個。這個「副駕駛」模式叫 Sidecar，常用來收日誌、抓 metrics、做網路代理。這篇實作一個 nginx + busybox 共享 Volume 的範例。',
     publishDate: '2026-05-07',
     tags: ['Kubernetes', 'Sidecar', 'Pattern', 'Pod', '日誌'],
-    readingTime: 9,
     content: `
 ## 一個 Pod 通常一個容器，但你也可以塞兩個
 
@@ -2069,7 +2059,6 @@ kubectl logs sidecar-pod -c log-reader
       'kubectl 不是只有 get / apply。dry-run 先驗 YAML 對不對、port-forward 連進 Pod、watch 即時看狀態，3 招從新手變熟手。',
     publishDate: '2026-05-08',
     tags: ['kubectl', '進階', 'port-forward', 'dry-run'],
-    readingTime: 8,
     content: `
 ## kubectl 不是只有 get / apply / delete
 
@@ -2287,7 +2276,6 @@ k get deploy,rs,po
       '直接用 docker run mysql 行，但 K8s 上要怎麼傳 MYSQL_ROOT_PASSWORD？env 區塊怎麼寫？這篇從零跑起 MySQL Pod，學會 env / envFrom / valueFrom 三種寫法。',
     publishDate: '2026-05-09',
     tags: ['Kubernetes', 'MySQL', '環境變數', 'env'],
-    readingTime: 9,
     content: `
 ## 直接 docker run mysql 行，K8s 上要怎麼傳密碼？
 
@@ -2528,7 +2516,6 @@ kubectl exec mysql -- env | grep MYSQL
       'K8s Deployment（Kubernetes Deployment）是什麼？Pod 自己掛了不會自動補，刪了就沒了。Deployment 是 Pod 的「保母」：replicas 決定跑幾份、ReplicaSet 掛了自動補回、一行指令擴縮容。附 Deployment 與 Pod YAML 對照和刪 Pod 實驗。',
     publishDate: '2026-05-10',
     tags: ['Kubernetes', 'Deployment', '入門', 'ReplicaSet'],
-    readingTime: 9,
     content: `
 ## 直接建 Pod 有什麼問題？親身體驗一下
 
@@ -2734,7 +2721,6 @@ Deployment = 一個團隊做事
       'kubectl scale deployment 一行指令調整 Pod 副本數，擴容、縮容都不用重啟服務。在 k3s 兩節點叢集示範從 3 擴到 10 個 Pod 並自動分散到各 Node、再縮回 3，附 scale 0 暫停服務、水平與垂直擴縮容對照。',
     publishDate: '2026-05-11',
     tags: ['Kubernetes', 'scale', '擴縮容', 'Deployment'],
-    readingTime: 7,
     content: `
 ## 平常 3 個 Pod 夠用，週年慶流量 10 倍怎麼辦？
 
@@ -2905,7 +2891,6 @@ kubectl describe deployment my-nginx | grep -A 20 Events
       '更新版本不用停機，K8s 一個一個 Pod 換掉。但新版本壞了怎麼辦？kubectl rollout undo 一個指令就退回上一版。這篇實測整段流程。',
     publishDate: '2026-05-12',
     tags: ['Kubernetes', '滾動更新', '回滾', 'rollout'],
-    readingTime: 10,
     content: `
 ## API 有新版本，怎麼把 v1 換成 v2？
 
@@ -3108,7 +3093,6 @@ Docker Compose \`up -d\` 換 Image 就是直接砍舊建新，**有空窗期**�
       '為什麼 delete pod 之後 K8s 自動補一個？因為 Deployment 用 selector 一直在數「我管的 label 有幾個 Pod」，少一個就補一個。這篇用 label 拆穿 K8s 的魔法。',
     publishDate: '2026-05-13',
     tags: ['Kubernetes', '自我修復', 'Labels', 'Selector'],
-    readingTime: 9,
     content: `
 ## Deployment 怎麼知道哪些 Pod 屬於自己？
 
@@ -3330,7 +3314,6 @@ Deployment + Pod 的故事告一段落。但**外面怎麼連到 Pod**？Pod IP 
       'Pod IP 會變、不能寫死。Service 給你一個固定的虛擬 IP（ClusterIP），永遠指向那群 Pod。這篇用 busybox curl nginx-svc 實測叢集內部通訊。',
     publishDate: '2026-05-14',
     tags: ['Kubernetes', 'Service', 'ClusterIP', '網路'],
-    readingTime: 9,
     content: `
 ## Pod 跑起來了，外面怎麼連進去？
 
@@ -3523,7 +3506,6 @@ ClusterIP 解決了**叢集內部**的連線。但**外面的使用者**怎麼�
       'Kubernetes NodePort（node port）是什麼？NodePort 在每個 Node 開一個 30000-32767 的 port，讓外網連進 Pod。用實作講清楚 nodePort、port、targetPort 的差別，附 ClusterIP／NodePort／LoadBalancer 對照表。',
     publishDate: '2026-05-15',
     tags: ['Kubernetes', 'NodePort', 'LoadBalancer', 'Service'],
-    readingTime: 9,
     content: `
 ## ClusterIP 的天花板
 
@@ -3747,7 +3729,6 @@ K8s 內部是怎麼把 \`mysql-svc\` 解析成 IP 的？跨 namespace 又怎麼�
       '叢集內不用記 IP，直接用名字 mysql-svc 連得到。換個 namespace 就要寫 mysql-svc.production。這篇用 nslookup 看 K8s 內部 DNS 怎麼運作。',
     publishDate: '2026-05-16',
     tags: ['Kubernetes', 'DNS', 'Namespace', 'CoreDNS'],
-    readingTime: 8,
     content: `
 ## 為什麼要學 DNS？
 
@@ -3948,7 +3929,6 @@ Docker Compose 也有用名字找服務的能力，但只在同一個 \`docker n
       'DaemonSet = 每個 Node 都要保證跑一份（適合監控、日誌收集）；CronJob = K8s 版的 crontab（定時備份、清檔）。這篇實作兩個常見場景。',
     publishDate: '2026-05-17',
     tags: ['Kubernetes', 'DaemonSet', 'CronJob', 'crontab'],
-    readingTime: 9,
     content: `
 ## Deployment 解不了的兩個問題
 
@@ -4169,7 +4149,6 @@ hello-cron-...              Error       # ← 真的有問題
       'K8s Ingress 怎麼設？把 Pod、Deployment、Service、Ingress 一條龍串起來，寫一份 YAML 從外網一路打進 Pod，附完整實作流程。',
     publishDate: '2026-05-18',
     tags: ['Kubernetes', '完整鏈路', 'Pod', 'Deployment', 'Service', 'Ingress'],
-    readingTime: 12,
     content: `
 ## 為什麼要把它們串起來？
 
@@ -4416,7 +4395,6 @@ K8s 確實比 Compose 囉嗦，但**換來的是對外路由、副本管理、�
       '學完 NodePort 才發現網址長得像 http://192.168.1.100:30080，使用者根本不會用。Ingress 就是 K8s 上的 Nginx 反向代理，讓你用標準 80 port、用路徑或域名分流。這篇從零講清楚 Ingress 跟 Ingress Controller 的差別、怎麼寫第一份 YAML、怎麼用 curl 驗證、新手最常踩的三個坑。',
     publishDate: '2026-05-19',
     tags: ['Kubernetes', 'Ingress', 'Traefik', '網路', '新手入門'],
-    readingTime: 12,
     content: `
 ## 為什麼需要 Ingress？先看 NodePort 的痛
 
@@ -4491,7 +4469,6 @@ Path-based 路由跑通了，但實務上多數網站要走 HTTPS、要管多個
       'Path-based 是 myapp.com/api，Host-based 是 api.myapp.com。實務上微服務通常用 Host-based + TLS。這篇實作 cert-manager 自動申請 Let\'s Encrypt 憑證。',
     publishDate: '2026-05-20',
     tags: ['Kubernetes', 'Ingress', 'TLS', 'HTTPS', 'cert-manager'],
-    readingTime: 11,
     content: `
 ## Path-based 的天花板
 
@@ -4749,7 +4726,6 @@ spec:
       '設定寫死在 Image，每次改都要 build 一次。ConfigMap 把設定獨立出來，env 注入或 Volume 掛載兩種用法，這篇全部教完。',
     publishDate: '2026-05-21',
     tags: ['Kubernetes', 'ConfigMap', '設定', 'env'],
-    readingTime: 9,
     content: `
 ## 設定寫死在 Image 是不行的
 
@@ -5029,7 +5005,6 @@ ConfigMap 解決了一般設定。但**密碼、API Key、TLS 憑證**怎麼辦�
       'ConfigMap 是明文，密碼放進去等於放在街上。Secret 用 base64 編碼存（不是加密），配 RBAC 控誰能看，才是正解。這篇實作 MySQL 密碼用 Secret 注入。',
     publishDate: '2026-05-22',
     tags: ['Kubernetes', 'Secret', '密碼', 'RBAC', 'base64'],
-    readingTime: 10,
     content: `
 ## ConfigMap 的安全死角
 
@@ -5297,7 +5272,6 @@ ConfigMap + Secret 都會了。但工作上常常**兩個一起用** — Ingress
       '前面零件學完，這篇把它們全部串起來：nginx 用 ConfigMap 注入設定、MySQL 用 Secret 拿密碼、Ingress 對外路由。完整實作一個有資料庫的網站。',
     publishDate: '2026-05-23',
     tags: ['Kubernetes', '整合', 'Ingress', 'ConfigMap', 'Secret'],
-    readingTime: 13,
     content: `
 ## 把零件組成一個網站
 
@@ -5616,7 +5590,6 @@ Message: Hello from Staging           # ← 改了
       'K8s PV 和 PVC 是什麼？Pod 重啟資料就消失，PV 是實體儲存、PVC 是申請單，兩個搭配讓資料活在 Pod 之外，附建立流程。',
     publishDate: '2026-05-24',
     tags: ['Kubernetes', 'PV', 'PVC', '儲存', '持久化'],
-    readingTime: 10,
     content: `
 ## Pod 重啟資料就消失
 
@@ -5867,7 +5840,6 @@ PV 是手動建的 — 但工作上資料庫要 5GB、API 服務要 10GB、Cache
       '手動建 PV 太煩，StorageClass 自動佈建。Deployment 不適合跑 DB（Pod 名字會變），StatefulSet 給每個 Pod 固定身份。這篇實作 StatefulSet MySQL。',
     publishDate: '2026-05-25',
     tags: ['Kubernetes', 'StorageClass', 'StatefulSet', 'MySQL', 'DB'],
-    readingTime: 11,
     content: `
 ## 手動建 PV 的痛點
 
@@ -6162,7 +6134,6 @@ $ kubectl scale statefulset mysql --replicas=2
       '一份 MySQL 部署可能要 5 個 YAML（Deployment、Service、Secret、ConfigMap、PVC）。Helm 把它們打包成一個 Chart，helm install 一個指令搞定。',
     publishDate: '2026-05-26',
     tags: ['Kubernetes', 'Helm', 'Chart', '套件管理'],
-    readingTime: 9,
     content: `
 ## 你寫過幾份 YAML？
 
@@ -6375,7 +6346,6 @@ helm rollback my-mysql 2
       'Pod 顯示 Running 不代表服務正常。Probe 是 K8s 的「敲門檢查」：Liveness 看活著沒、Readiness 看能接流量沒、Startup 給慢啟動程式緩衝。',
     publishDate: '2026-05-27',
     tags: ['Kubernetes', 'Probe', 'Liveness', 'Readiness', '健康檢查'],
-    readingTime: 11,
     content: `
 ## Pod Running ≠ 服務正常
 
@@ -6599,7 +6569,6 @@ readinessProbe:
       '一個 Pod 沒設限制，吃光 Node 記憶體，整台機器跟著倒。requests 是「保證有」、limits 是「最多吃」，配出 Guaranteed / Burstable / BestEffort 三種 QoS。',
     publishDate: '2026-05-28',
     tags: ['Kubernetes', 'Resource', 'limits', 'QoS', 'OOMKilled'],
-    readingTime: 10,
     content: `
 ## 一個 Pod 拖垮一整台 Node
 
@@ -6796,7 +6765,6 @@ kubectl describe pod oom-demo-xxx
       '手動 kubectl scale 來不及，HPA 看 CPU / Memory 自動加減 Pod。這篇用 hey 工具壓測 nginx，看著 Pod 從 1 個自動長到 10 個，再自動縮回去。',
     publishDate: '2026-05-29',
     tags: ['Kubernetes', 'HPA', '自動擴縮容', '壓測', 'autoscale'],
-    readingTime: 11,
     content: `
 ## 為什麼需要 HPA？
 
@@ -7016,7 +6984,6 @@ kubectl describe hpa api-hpa   # 看 events 區塊找原因
       'admin 權限給每個工程師太危險。RBAC 用 Role + RoleBinding 把權限綁到使用者：你只能 get pod、不能刪、不能改。這篇實作只讀帳號完整流程。',
     publishDate: '2026-05-30',
     tags: ['Kubernetes', 'RBAC', '權限', 'Role', 'ServiceAccount'],
-    readingTime: 11,
     content: `
 ## 一個共用 admin 帳號的災難
 
@@ -7257,7 +7224,6 @@ kubectl create clusterrolebinding alice-view \\\\
       '預設情況下，K8s 任何 Pod 都能連任何 Pod。生產環境這樣等於沒防火牆。NetworkPolicy 是 K8s 內建的網路 ACL，用 label 控制「誰能連誰」。',
     publishDate: '2026-05-31',
     tags: ['Kubernetes', 'NetworkPolicy', '網路安全', 'ACL'],
-    readingTime: 10,
     content: `
 ## K8s 預設網路全通 — 這是個 bug 不是 feature
 
@@ -7457,7 +7423,6 @@ NetworkPolicy 是 **規範**，但實際執行靠 CNI 外掛：
       '空叢集到一個能跑的網站要做哪些事？這篇給你 12 步驟 SOP 的前 6 步：規劃命名空間 → 寫 Deployment → 開 Service → 設 Ingress → 注入 ConfigMap → 處理 Secret。',
     publishDate: '2026-06-01',
     tags: ['Kubernetes', '從零部署', '完整系統', 'SOP'],
-    readingTime: 14,
     content: `
 ## 學完八大概念，但要怎麼串起來？
 
@@ -7810,7 +7775,6 @@ kubectl get pods -n prod -l app=frontend
       '接續上篇 6 步，這篇做後 6 步：PV/PVC → StatefulSet DB → HPA → Probe → RBAC → NetworkPolicy。完整一套生產級部署。',
     publishDate: '2026-06-02',
     tags: ['Kubernetes', '從零部署', 'StatefulSet', 'HPA', 'Probe'],
-    readingTime: 14,
     content: `
 ## 接續上篇：6 個 Pod 都跑起來了，但...
 
@@ -8158,7 +8122,6 @@ kubectl delete namespace prod
       '部署上線只是開始。用 hey 壓測看 HPA 真的會擴容嗎？故意 kubectl delete pod 看 Deployment 真的會自動補嗎？這篇教你怎麼驗證系統可靠性。',
     publishDate: '2026-06-03',
     tags: ['Kubernetes', '壓測', '故障模擬', 'chaos engineering'],
-    readingTime: 11,
     content: `
 ## 部署成功 ≠ 上線就 OK
 
@@ -8395,7 +8358,6 @@ hey -z 30s -c 100 http://myapp.local/api/shorten -m POST -d '{"url":"https://x"}
       '官方 cheat sheet 太雜，這篇按「查狀態 / 改設定 / 排錯 / 進階」四類整理 50 個最常用指令，新手到熟手都能直接抄。',
     publishDate: '2026-06-04',
     tags: ['kubectl', 'cheatsheet', '指令大全', 'Kubernetes'],
-    readingTime: 8,
     content: `
 ## 為什麼還需要一份 cheatsheet？
 
@@ -8630,7 +8592,6 @@ source <(kubectl completion zsh)
       'Pod / Deployment / Service / Ingress / ConfigMap / Secret / PVC / StatefulSet 八大資源各一份完整 YAML 模板，加註解、可直接改，省下查文件的時間。',
     publishDate: '2026-06-05',
     tags: ['Kubernetes', 'YAML', '範例', '模板'],
-    readingTime: 9,
     content: `
 ## 寫 YAML 還在翻文件？
 
@@ -9064,7 +9025,6 @@ spec:
       '學完這 40 篇文章你已經是中級 K8s 玩家了。下一步要學什麼？這篇給你完整路線：CKA 證照 → Operator → Service Mesh → GitOps → 多叢集。',
     publishDate: '2026-06-06',
     tags: ['Kubernetes', '學習路線', '路線圖', 'CKA', 'Roadmap'],
-    readingTime: 10,
     content: `
 ## 學完 40 篇，你在哪？
 

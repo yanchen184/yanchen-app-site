@@ -1,0 +1,117 @@
+---
+/** 一門課的大綱。HTML 直接輸出 2 小時版，切換由 src/scripts/learn/courses.ts 處理。 */
+import {
+  BREAK_AFTER_LESSON,
+  BREAK_MINUTES,
+  COURSE_HOURS,
+  type CourseLesson,
+  type CourseOutline,
+} from '../../data/courseOutlines';
+import { findLesson } from '../../lib/learning-path';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  course: CourseOutline;
+}
+interface Segment {
+  label: string;
+  minutes: readonly number[];
+  kind?: 'brk' | 'qa';
+}
+
+const DEFAULT_VERSION = 1;
+const { course } = Astro.props;
+
+const qaMinutes = COURSE_HOURS.map(
+  (hours, v) => hours * 60 - BREAK_MINUTES[v]! - course.lessons.reduce((sum, l) => sum + l.minutes[v]!, 0),
+);
+const lessonSegments: Segment[] = course.lessons.map((lesson, i) => ({
+  label: String(i + 1),
+  minutes: lesson.minutes,
+}));
+const segments: Segment[] = [
+  ...lessonSegments.slice(0, BREAK_AFTER_LESSON),
+  { label: '休息', minutes: BREAK_MINUTES, kind: 'brk' },
+  ...lessonSegments.slice(BREAK_AFTER_LESSON),
+  { label: '問答', minutes: qaMinutes, kind: 'qa' },
+];
+const defaultTotal = COURSE_HOURS[DEFAULT_VERSION] * 60;
+const joinNote = (lesson: CourseLesson): string => {
+  const first = lesson.minutes.findIndex((m) => m > 0);
+  return first > 0 ? `${COURSE_HOURS[first]} 小時版加入` : '';
+};
+
+const lessons = await Promise.all(
+  course.lessons.map(async (lesson) => ({
+    ...lesson,
+    current: lesson.minutes[DEFAULT_VERSION],
+    note: joinNote(lesson),
+    links: (await Promise.all(lesson.evidence.map(findLesson))).filter((found) => found !== undefined),
+  })),
+);
+---
+
+<article class="course" id={course.slug}>
+  <header>
+    <h2>{course.name}</h2>
+    <p class="cl">{course.lead}</p>
+    <p class="aud"><b>適合</b>{course.audience}</p>
+  </header>
+  <div class="ctl">
+    <div class="sg" role="group" aria-label="課程長度">
+      {COURSE_HOURS.map((hours, v) => (
+        <button type="button" aria-pressed={v === DEFAULT_VERSION ? 'true' : 'false'} data-len={v}>{hours} 小時</button>
+      ))}
+    </div>
+    <div class="sg" role="group" aria-label="上課方式">
+      <button type="button" aria-pressed="true" data-mode="online">線上</button>
+      <button type="button" aria-pressed="false" data-mode="onsite">到場</button>
+    </div>
+    <button type="button" class="gvb" aria-pressed="false">不用境外雲端</button>
+  </div>
+  <p class="mode" role="status">講師分享畫面示範，練習在共用文件上完成。</p>
+  <p class="gvn" hidden>{course.localOnly}</p>
+  <div class="ct">
+    <div class="ctape" aria-hidden="true" style={`--t:${COURSE_HOURS[DEFAULT_VERSION] / 3}`}>
+      {segments.map((segment) => {
+        const current = segment.minutes[DEFAULT_VERSION]!;
+        return (
+          <i
+            class:list={[segment.kind, { zero: current === 0 }]}
+            data-m={segment.minutes.join(',')}
+            style={`width:${(current / defaultTotal) * 100}%`}
+          ><b class:list={{ num: !segment.kind }}>{segment.label}</b></i>
+        );
+      })}
+    </div>
+    <output class="num">{defaultTotal} 分</output>
+  </div>
+  <div class="cg">
+    <ol class="cls">
+      {lessons.map((lesson, i) => (
+        <li class:list={{ off: lesson.current === 0 }} data-m={lesson.minutes.join(',')}>
+          <span class="rk num">{i + 1}</span>
+          <div>
+            <h4>{lesson.title}<span class="form">{lesson.form}</span>{lesson.preparing && <span class="form">準備中</span>}</h4>
+            <p>{lesson.takeaway}</p>
+            {lesson.localOnly && <p class="gv">不用境外雲端：{lesson.localOnly}</p>}
+            {lesson.links.length > 0 && (
+              <p class="ev">
+                <span>延伸閱讀</span>
+                {lesson.links.map(({ unit, lesson: article }) => (
+                  <a href={`${withBase(`/learn/${unit.slug}`)}#${article.slug}`}>{article.title}</a>
+                ))}
+              </p>
+            )}
+          </div>
+          <span class="lm num" data-note={lesson.note}>{lesson.current ? `${lesson.current} 分` : lesson.note}</span>
+        </li>
+      ))}
+    </ol>
+    <aside>
+      <h3>上完之後能做到</h3>
+      <ul>{course.outcomes.map((outcome) => <li>{outcome}</li>)}</ul>
+      <a class="btn y" href={withBase('/services')}>洽談這門課</a>
+    </aside>
+  </div>
+</article>

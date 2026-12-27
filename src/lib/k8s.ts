@@ -8,7 +8,7 @@
  * 但 /blog 首頁會把它們獨立成一個區塊（與其他文章視覺分開）。
  */
 
-export interface K8sLesson {
+export interface K8sLessonSource {
   /** 短代號，例如 'ingress-intro'。/blog/k8s/[slug] 用這個 */
   slug: string;
   /** 在學習路徑中的順序（1, 2, 3...） */
@@ -28,13 +28,16 @@ export interface K8sLesson {
   publishDate: string;
   updateDate?: string;
   tags: string[];
-  /** 預估閱讀時間（分鐘） */
-  readingTime: number;
   /**
    * 草稿旗標。設為 true 時，無論 publishDate 是何時都不會發布。
    * 用於「寫到一半、還在改、不想被排程意外推上線」的文章。
    */
   draft?: boolean;
+}
+
+export interface K8sLesson extends K8sLessonSource {
+  /** 閱讀時間（分鐘），由 content 計算。 */
+  readingTime: number;
 }
 
 export const groupMeta: Record<K8sLesson['group'], { label: string; color: string; order: number }> = {
@@ -46,6 +49,7 @@ export const groupMeta: Record<K8sLesson['group'], { label: string; color: strin
 };
 
 import { k8sLessons } from '../data/k8sLessons';
+import { readingMinutes } from './reading-time';
 
 /**
  * 今天日期（YYYY-MM-DD，Asia/Taipei 時區，用 ISO 字串比對；K8sLesson.publishDate 也是這個格式）。
@@ -60,7 +64,7 @@ function getToday(): string {
 }
 
 /** 是否該發布：未標 draft 且 publishDate <= 今天 */
-function isPublished(lesson: K8sLesson, today: string): boolean {
+function isPublished(lesson: K8sLessonSource, today: string): boolean {
   if (lesson.draft) return false;
   return lesson.publishDate <= today;
 }
@@ -68,8 +72,9 @@ function isPublished(lesson: K8sLesson, today: string): boolean {
 /** 已發布的文章（前台用）。按 order 排序。 */
 export function getAllK8sLessons(): K8sLesson[] {
   const today = getToday();
-  return [...k8sLessons]
+  return k8sLessons
     .filter((l) => isPublished(l, today))
+    .map((l) => ({ ...l, readingTime: readingMinutes(l.content) }))
     .sort((a, b) => a.order - b.order);
 }
 

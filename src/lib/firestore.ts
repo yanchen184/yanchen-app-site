@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore';
 import { staticPosts } from '../data/staticPosts';
 import { detectCover } from './blog-cover';
+import { readingMinutes } from './reading-time';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk',
@@ -58,6 +59,7 @@ export interface BlogPost {
   updateDate?: string;
   category: string;
   tags: string[];
+  /** 由 content 計算（src/lib/reading-time.ts），不讀 Firestore 的 readingTime 欄位。 */
   readingTime: number;
   featured: boolean;
   defaultStyle?: 'neub' | 'anti';
@@ -102,7 +104,7 @@ const mapDoc = (id: string, data: Record<string, unknown>): BlogPost => ({
   updateDate: (data.updateDate as string) || undefined,
   category: (data.category as string) ?? '',
   tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
-  readingTime: typeof data.readingTime === 'number' ? data.readingTime : 1,
+  readingTime: readingMinutes((data.content as string) ?? ''),
   featured: Boolean(data.featured),
   defaultStyle:
     data.defaultStyle === 'anti' || data.defaultStyle === 'neub'

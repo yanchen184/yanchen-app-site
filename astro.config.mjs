@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
 import { lastmodFor } from './src/lib/sitemap-lastmod';
 import { getAllPublishedPosts, isListed } from './src/lib/firestore';
+import { getLearningPath } from './src/lib/learning-path';
 import coverWebp from './integrations/cover-webp.mjs';
 
 // 自訂網域 yanchen.app（2026-05-20 從 yanchen184.github.io/ai-lecturer-bob 遷移）。
@@ -14,8 +15,12 @@ const base = process.env.PUBLIC_BASE ?? '/';
 
 let unlistedPaths;
 const getUnlistedPaths = () =>
-  (unlistedPaths ??= getAllPublishedPosts().then(
-    (posts) => new Set(posts.filter((p) => !isListed(p)).map((p) => `/blog/${p.slug}/`)),
+  (unlistedPaths ??= Promise.all([getAllPublishedPosts(), getLearningPath()]).then(
+    ([posts, { units }]) =>
+      new Set([
+        ...posts.filter((p) => !isListed(p)).map((p) => `/blog/${p.slug}/`),
+        ...units.filter((u) => u.lessons.length === 0).map((u) => `/learn/${u.slug}/`),
+      ]),
   ));
 
 export default defineConfig({

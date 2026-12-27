@@ -1,0 +1,102 @@
+---
+/** /courses/ — 三門課的大綱。內容在 src/data/courseOutlines.ts 與 src/data/instructor.ts。 */
+import RootLayout from '../layouts/RootLayout.astro';
+import NavbarNeub from '../components/NavbarNeub.astro';
+import FooterNeub from '../components/FooterNeub.astro';
+import CourseOutlineCard from '../components/learn/CourseOutlineCard.astro';
+import { COURSE_HOURS, courseOutlines, type CourseOutline } from '../data/courseOutlines';
+import { instructor } from '../data/instructor';
+import { absoluteUrl, breadcrumb } from '../lib/learn-schema';
+import { personRef } from '../lib/site-identity';
+import { withBase } from '../lib/url';
+import '../styles/learn.css';
+
+const person = personRef(Astro.site);
+
+const courseSchema = (course: CourseOutline) => {
+  const url = `${absoluteUrl(Astro.site, '/courses')}#${course.slug}`;
+  return {
+    '@type': 'Course',
+    '@id': url,
+    url,
+    name: course.name,
+    description: course.lead,
+    inLanguage: 'zh-Hant',
+    provider: person,
+    audience: { '@type': 'Audience', audienceType: course.audience },
+    teaches: course.outcomes,
+    hasCourseInstance: ['online', 'onsite'].flatMap((mode) =>
+      COURSE_HOURS.map((hours) => ({
+        '@type': 'CourseInstance',
+        courseMode: [mode, 'synchronous'],
+        courseWorkload: `PT${hours}H`,
+        instructor: person,
+      })),
+    ),
+  };
+};
+
+const jsonLd = [
+  breadcrumb(Astro.site, [['首頁', '/'], ['課程大綱', '/courses']]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: courseOutlines.map((course, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: courseSchema(course),
+    })),
+  },
+];
+---
+
+<RootLayout
+  title="AI 課程大綱：AI Agent、跨部門協作、Claude Code｜YC"
+  description="三門 1 到 3 小時的 AI 課程大綱：從 Chatbot 到 AI Agent、LLM Wiki × OpenSpec、Claude Code 實務。線上或到場，另有不用境外雲端的機關版本。"
+  canonical="/courses"
+  jsonLd={jsonLd}
+>
+  <NavbarNeub />
+  <main class="learn">
+    <div class="uhead chead">
+      <h1>AI 課程大綱</h1>
+      <p class="lead">三門課，各有 1、2、3 小時版本，線上或到場都能上。</p>
+      <nav class="jump" aria-label="課程">
+        {courseOutlines.map((course) => <a href={`#${course.slug}`}>{course.name}</a>)}
+      </nav>
+    </div>
+
+    {courseOutlines.map((course) => <CourseOutlineCard course={course} />)}
+
+    <section class="bio" id="instructor">
+      <h2>講師經歷</h2>
+      <div class="bg">
+        <div>
+          <h3>{instructor.title}</h3>
+          <p>{instructor.lead}</p>
+          <h4>教學</h4>
+          <ul>{instructor.teaching.map((item) => <li><b>{item.label}</b>：{item.text}</li>)}</ul>
+          <h4>背景</h4>
+          <ul>{instructor.background.map((item) => <li>{item}</li>)}</ul>
+        </div>
+        <dl>{instructor.work.map((item) => <><dt>{item.label}</dt><dd>{item.text}</dd></>)}</dl>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div>
+        <h2>需要別的長度或主題？</h2>
+        <p>半天以上的實作班，或想換成你們自己的案例，從顧問服務頁說明需求就可以。</p>
+      </div>
+      <p class="btns">
+        <a class="btn y" href={withBase('/services')}>洽談企業內訓</a>
+        <a class="btn" href={withBase('/learn')}>先看學習路線</a>
+      </p>
+    </section>
+  </main>
+  <FooterNeub />
+
+  <script>
+    import '../scripts/learn/courses';
+  </script>
+</RootLayout>

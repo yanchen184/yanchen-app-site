@@ -2,6 +2,7 @@
  * sitemap 的 <lastmod>：astro.config.mjs 的 @astrojs/sitemap serialize 呼叫。
  *
  * - 文章、K8s 課程：updateDate，沒有就 publishDate。
+ * - /learn/<單元>/：單元內文章的最新日期。
  * - 列出文章的頁面（/、/blog/、/about/、topic 頁）：列出的文章最新日期與頁面原始檔最後 commit 日期取較晚者。
  * - 其他頁面：頁面原始檔（含它讀的資料檔）最後 commit 日期。
  *
@@ -10,6 +11,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { getListedPosts } from './firestore';
+import { getLearningPath } from './learning-path';
 import { getAllK8sLessons } from './k8s';
 import { topics } from './topics';
 
@@ -28,6 +30,8 @@ const PAGE_DEPENDENCIES: Record<string, string[]> = {
   '/': ['src/components/AboutBio.astro', 'src/data/portfolio.ts', 'src/data/services.ts'],
   '/about/': ['src/components/AboutBio.astro', 'src/data/portfolio.ts'],
   '/services/': ['src/data/services.ts'],
+  '/learn/': ['src/data/curriculum.json'],
+  '/courses/': ['src/data/courseOutlines.ts', 'src/data/instructor.ts'],
   '/blog/topics/': ['src/lib/topics.ts'],
 };
 
@@ -87,6 +91,12 @@ async function buildIndex(): Promise<DateMap> {
       .map((p) => postDate.get(p.slug));
     const date = latest([...matched, topicSource, sourceDate('/blog/topics/x/')]);
     if (date) index.set(`/blog/topics/${topic.slug}/`, date);
+  }
+
+  index.set('/learn/', latest([newestPost, sourceDate('/learn/')])!);
+  for (const unit of (await getLearningPath()).units) {
+    const date = latest(unit.lessons.map((lesson) => postDate.get(lesson.slug)));
+    if (date) index.set(`/learn/${unit.slug}/`, date);
   }
   return index;
 }
