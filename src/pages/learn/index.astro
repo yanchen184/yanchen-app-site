@@ -10,10 +10,8 @@ import { personRef } from '../../lib/site-identity';
 import { withBase } from '../../lib/url';
 import type { OverviewUnit } from '../../scripts/learn/overview';
 import '../../styles/learn.css';
+import '../../styles/learn-overview.css';
 
-const HOUR_MARK_STEP = 5;
-/** 刻度文字往右畫，超過這個比例會跑出捲尺。 */
-const LAST_MARK_RATIO = 0.86;
 const FILTERS = [
   ['lv1', '入門'],
   ['lv2', '進階'],
@@ -23,14 +21,28 @@ const FILTERS = [
   ['unread', '還沒讀'],
 ] as const;
 
+/** 五個階段的線：黃、藍、青綠、粉紅、黑。 */
+const STAGE_COLORS = ['#F5D547', '#5B9BFF', '#3EC5C5', '#FF4FA3', '#0A0A0A'] as const;
+/** 桌機路線，每個階段一段；x 是寬度的千分比，每一層高 100。單數層往右、雙數層往左。 */
+const ROAD = [
+  'M150 0H952L988 35V50',
+  'M988 50V65L952 100H254L218 135V150',
+  'M218 150V165L254 200H952L988 235V250',
+  'M988 250V265L952 300H254L218 335V350',
+  'M218 350V365L254 400H900',
+] as const;
+const ROAD_START = 24;
+const ROAD_END = 97;
+const stationWidth = (count: number): number => (ROAD_END - ROAD_START) / count;
+const stationX = (row: number, index: number, count: number): number => {
+  const column = row % 2 === 0 ? index : count - 1 - index;
+  return ROAD_START + stationWidth(count) * (column + 0.5);
+};
+
 const { units, stages, startHere, lessonCount, minutes } = await getLearningPath();
 const openUnits = units.filter((u) => u.lessons.length > 0);
 const hours = Math.round(minutes / 60);
-const longest = Math.max(...units.map((u) => u.minutes));
 const startMinutes = startHere.reduce((sum, item) => sum + item.lesson.minutes, 0);
-const hourMarks = Array.from({ length: Math.ceil(minutes / 60 / HOUR_MARK_STEP) }, (_, i) => i * HOUR_MARK_STEP).filter(
-  (hour) => (hour * 60) / minutes <= LAST_MARK_RATIO,
-);
 const unitPath = (slug: string) => withBase(`/learn/${slug}`);
 
 const overviewData: OverviewUnit[] = units.map((unit) => ({
@@ -81,41 +93,73 @@ const jsonLd = [
 >
   <NavbarNeub />
   <main class="learn">
-    <div class="hero">
-      <div class="htxt">
+    <header class="hero">
+      <div>
         <h1>AI 學習路線</h1>
-        <p class="lead">從裝好 Claude Code，到能接案交付。{lessonCount} 課、{units.length} 個單元，照順序學。</p>
-        <p class="btns">
-          <a class="btn y" href="#start-here">先學這 {startHere.length} 課</a>
-          <a class="btn" href={unitPath(units[0]!.slug)} data-continue>從第 1 單元開始</a>
+        <p class="lead">從 AI 工具、本機模型、網站、簡報到影片和遊戲，{lessonCount} 課、{units.length} 個單元，約 {hours} 小時，照順序學。</p>
+      </div>
+      <p class="btns">
+        <a class="btn y" href="#start-here">先學這 {startHere.length} 課</a>
+        <a class="btn" href={unitPath(units[0]!.slug)} data-continue>從第 1 單元開始</a>
+      </p>
+    </header>
+
+    <section class="overview" id="units">
+      <h2 class="vh">{units.length} 個單元</h2>
+      <div class="map">
+        <p id="prog" hidden>
+          <b class="num" id="pd"></b>
+          <button type="button" class="lnk" id="reset">清除進度</button>
+        </p>
+        <svg class="road" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+          {ROAD.map((d) => <path d={d} class="edge" />)}
+          {ROAD.map((d, i) => <path d={d} style={`stroke:${STAGE_COLORS[i]}`} />)}
+        </svg>
+        <img class="masc" src={withBase('/images/learn/pointing-mascot.webp')} alt="" width="298" height="300" />
+        {stages.map((stage, row) => (
+          <section class="stage" style={`--c:${STAGE_COLORS[row]}`}>
+            <h3><span>{stage.name}</span></h3>
+            <ol>
+              {stage.units.map((unit, i) => (
+                <li style={`--x:${stationX(row, i, stage.units.length)}%;--w:${stationWidth(stage.units.length)}%`}>
+                  <a class="station" href={unitPath(unit.slug)} data-unit={unit.no}>
+                    <span class="stop num">{unit.no}</span>
+                    <strong>{unit.name}</strong>
+                    <span class="facts">
+                      {unit.lessons.length > 0 ? `${unit.lessons.length} 課　${unit.minutes} 分` : '準備中'}
+                    </span>
+                    <span class="state" data-prog={unit.no}></span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <div class="tools" role="search">
+        <label for="q" class="vh">搜尋課程</label>
+        <input id="q" type="search" placeholder="搜尋課程，例如 MCP、字幕、部署" autocomplete="off" />
+        <div class="chips" role="group" aria-label="篩選">
+          {FILTERS.map(([key, label]) => <button type="button" aria-pressed="false" data-filter={key}>{label}</button>)}
+        </div>
+        <p class="found" id="found" hidden>
+          <span id="count" role="status"></span>
+          <a href="#results" id="to-results">看清單</a>
+          <button type="button" class="lnk" id="clear">清除</button>
         </p>
       </div>
-      <div class="tapewrap">
-        <div class="tape" role="navigation" aria-label={`${units.length} 個單元，寬度代表閱讀時間`}>
-          {openUnits.map((unit) => (
-            <a
-              href={unitPath(unit.slug)}
-              style={`flex:${unit.minutes}`}
-              data-unit={unit.no}
-              aria-label={`第 ${unit.no} 單元 ${unit.name}，${unit.lessons.length} 課`}
-            ><i class="fill"></i><b class="num">{unit.no}</b></a>
-          ))}
-        </div>
-        <div class="marks num" aria-hidden="true">
-          {hourMarks.map((hour) => <span style={`left:${((hour * 60) / minutes) * 100}%`}>{hour} 小時</span>)}
-        </div>
-      </div>
-      <img class="masc" src={withBase('/images/learn/tape-mascot.webp')} alt="" width="668" height="852" />
-    </div>
-    <p class="tapenote">
-      <span id="tapeinfo">整條捲尺是 {hours} 小時的閱讀時間，每一格是一個單元。讀過的會變成黑色。</span>
-      <span id="prog" hidden><b class="num" id="pd"></b> <button type="button" class="lnk" id="reset">清除進度</button></span>
-    </p>
+    </section>
+
+    <section class="results" id="results" hidden>
+      <h2>符合的課</h2>
+      <ol></ol>
+    </section>
 
     <section class="why">
       <h2>為什麼照這個順序</h2>
       <div>
         <p>多數人學 AI 工具的順序是看到什麼學什麼，結果工具裝了很多，卻不知道做出來的東西對不對。這條路線反過來排：先把一個工具用熟，弄懂成本從哪裡來，再學怎麼驗收，最後才談多開和做作品。</p>
+        <dl>{stages.map((stage) => <div><dt>{stage.name}</dt><dd>{stage.why}</dd></div>)}</dl>
         <p>不用註冊，進度存在你的瀏覽器。</p>
       </div>
     </section>
@@ -141,60 +185,6 @@ const jsonLd = [
           </li>
         ))}
       </ol>
-    </section>
-
-    <section class="all" id="units">
-      <header>
-        <h2>{units.length} 個單元</h2>
-        <p>橫條越長，代表要花越多時間。</p>
-      </header>
-      <div class="tools" role="search">
-        <label for="q" class="vh">搜尋課程</label>
-        <input id="q" type="search" placeholder="搜尋課程，例如 MCP、字幕、部署" autocomplete="off" />
-        <div class="chips" role="group" aria-label="篩選">
-          {FILTERS.map(([key, label]) => <button type="button" aria-pressed="false" data-filter={key}>{label}</button>)}
-        </div>
-        <p id="count" role="status"></p>
-      </div>
-      {stages.map((stage) => (
-        <section class="stage">
-          <header>
-            <h3>{stage.name}</h3>
-            <p>{stage.why}</p>
-          </header>
-          <ul>
-            {stage.units.map((unit) => (
-              <li data-unit={unit.no}>
-                <a class="urow" href={unitPath(unit.slug)}>
-                  <span class="no num">{unit.no}</span>
-                  <span class="nm"><strong>{unit.name}</strong><small>{unit.line}</small></span>
-                  <span class="mt">
-                    {unit.lessons.length > 0 ? (
-                      <span class="mini" style={`width:${(unit.minutes / longest) * 100}%`} aria-hidden="true">
-                        {unit.lessons.map((lesson) => <i style={`flex:${lesson.minutes}`} data-slug={lesson.slug}></i>)}
-                      </span>
-                    ) : (
-                      <span class="mini empty" aria-hidden="true"></span>
-                    )}
-                  </span>
-                  {unit.lessons.length > 0 ? (
-                    <span class="facts num">
-                      <b>{unit.lessons.length}</b> 課 <b>{unit.minutes}</b> 分<em data-prog={unit.no}></em>
-                    </span>
-                  ) : (
-                    <span class="facts">準備中</span>
-                  )}
-                </a>
-                <ol class="hits" hidden></ol>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      <div class="none" hidden>
-        <p>沒有符合的課。換個關鍵字，或把篩選拿掉。</p>
-        <button type="button" class="btn" id="clear">清除搜尋和篩選</button>
-      </div>
     </section>
 
     <section class="cta">

@@ -1,4 +1,4 @@
-/** /learn/ 總覽：進度捲尺、接著讀、搜尋與篩選。 */
+/** /learn/ 總覽：路線圖上的進度、接著讀、搜尋與篩選。 */
 import { withBase } from '../../lib/url';
 import { getProgress, isDone, onProgress, setProgress, type Progress } from './progress';
 
@@ -27,7 +27,6 @@ const findAll = <T extends HTMLElement>(selector: string, root: ParentNode = doc
 ];
 
 const units = JSON.parse(find('#learn-data').textContent ?? '[]') as OverviewUnit[];
-const unitByNo = new Map(units.map((unit) => [String(unit.no), unit]));
 const lessons = units.flatMap((unit) => unit.lessons.map((lesson) => ({ ...lesson, unit })));
 
 function setupProgress(): void {
@@ -41,11 +40,10 @@ function setupProgress(): void {
     const read = unit.lessons.filter((lesson) => isDone(lesson.slug));
     const minutes = read.reduce((sum, lesson) => sum + lesson.minutes, 0);
     const share = unit.minutes ? minutes / unit.minutes : 0;
-    const segment = document.querySelector<HTMLElement>(`.tape a[data-unit="${unit.no}"]`);
-    segment?.style.setProperty('--p', String(share));
-    segment?.classList.toggle('full', share === 1);
-    const label = document.querySelector(`[data-prog="${unit.no}"]`);
-    if (label) label.textContent = read.length ? `已讀 ${read.length}` : '';
+    const station = find(`.station[data-unit="${unit.no}"]`);
+    station.style.setProperty('--p', String(share));
+    station.classList.toggle('full', share === 1);
+    find(`[data-prog="${unit.no}"]`).textContent = read.length ? `已讀 ${read.length}` : '';
   };
 
   const paintResume = (readCount: number): void => {
@@ -58,7 +56,6 @@ function setupProgress(): void {
 
   onProgress(() => {
     units.forEach(paintUnit);
-    findAll('.mini i[data-slug]').forEach((tick) => tick.classList.toggle('done', isDone(tick.dataset.slug ?? '')));
     const readCount = lessons.filter((lesson) => isDone(lesson.slug)).length;
     if (readCount && undo) {
       undo = null;
@@ -80,30 +77,13 @@ function setupProgress(): void {
   });
 }
 
-function setupTape(): void {
-  const info = find('#tapeinfo');
-  const tape = find('.tape');
-  const idle = info.textContent;
-  const show = (event: Event): void => {
-    const unit = unitByNo.get((event.target as Element).closest<HTMLElement>('a')?.dataset.unit ?? '');
-    if (unit) info.textContent = `第 ${unit.no} 單元：${unit.name}，${unit.lessons.length} 課，${unit.minutes} 分鐘`;
-  };
-  const hide = (): void => {
-    info.textContent = idle;
-  };
-  tape.addEventListener('pointerover', show);
-  tape.addEventListener('focusin', show);
-  tape.addEventListener('pointerleave', hide);
-  tape.addEventListener('focusout', hide);
-}
-
-function renderHit(lesson: OverviewLesson): HTMLLIElement {
+function renderHit({ unit, ...lesson }: OverviewLesson & { unit: OverviewUnit }): HTMLLIElement {
   const item = document.createElement('li');
   const link = document.createElement('a');
   link.href = withBase(`/blog/${lesson.slug}`);
   link.textContent = lesson.title;
   const meta = document.createElement('span');
-  meta.textContent = `${lesson.levelLabel}　${lesson.minutes} 分`;
+  meta.textContent = `${unit.no}. ${unit.name}　${lesson.levelLabel}　${lesson.minutes} 分`;
   item.append(link, meta);
   return item;
 }
@@ -111,6 +91,10 @@ function renderHit(lesson: OverviewLesson): HTMLLIElement {
 function setupSearch(): void {
   const input = find<HTMLInputElement>('#q');
   const chips = findAll('.chips button');
+  const stations = findAll('.station').map((station) => {
+    const facts = find('.facts', station);
+    return { station, facts, idle: facts.textContent, unitNo: Number(station.dataset.unit) };
+  });
   const filters = new Set<string>();
 
   const matches = (lesson: OverviewLesson, words: string[]): boolean => {
@@ -128,23 +112,18 @@ function setupSearch(): void {
   const run = (): void => {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const active = words.length > 0 || filters.size > 0;
-    let total = 0;
-    findAll('.stage').forEach((stage) => {
-      const rows = findAll('li[data-unit]', stage);
-      rows.forEach((row) => {
-        const hits = active
-          ? (unitByNo.get(row.dataset.unit ?? '')?.lessons ?? []).filter((lesson) => matches(lesson, words))
-          : [];
-        const list = find('.hits', row);
-        list.replaceChildren(...hits.map(renderHit));
-        list.hidden = !hits.length;
-        row.hidden = active && !hits.length;
-        total += hits.length;
-      });
-      stage.hidden = rows.every((row) => row.hidden);
+    const hits = active ? lessons.filter((lesson) => matches(lesson, words)) : [];
+
+    stations.forEach(({ station, facts, idle, unitNo }) => {
+      const count = hits.filter((lesson) => lesson.unit.no === unitNo).length;
+      station.classList.toggle('miss', active && count === 0);
+      facts.textContent = count ? `符合 ${count} 課` : idle;
     });
-    find('#count').textContent = active ? `找到 ${total} 課` : '';
-    find('.none').hidden = !active || total > 0;
+    find('#found').hidden = !active;
+    find('#count').textContent = active ? (hits.length ? `找到 ${hits.length} 課` : '沒有符合的課') : '';
+    find('#to-results').hidden = hits.length === 0;
+    find('#results').hidden = hits.length === 0;
+    find('#results ol').replaceChildren(...hits.map(renderHit));
   };
 
   input.addEventListener('input', run);
@@ -163,8 +142,10 @@ function setupSearch(): void {
     run();
     input.focus();
   });
+  onProgress(() => {
+    if (filters.has('unread')) run();
+  });
 }
 
 setupProgress();
-setupTape();
 setupSearch();
