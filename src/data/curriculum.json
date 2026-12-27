@@ -120,7 +120,7 @@
         {"slug": "openai-codex-plugin-claude-code", "title": "在 Claude Code 裡叫 Codex 審程式", "learn": "分得出兩種 review 的差別，並知道 review gate 預設是關的。", "level": 2, "handsOn": "partial", "also": ["claude-code-codex-mcp-collab"]},
         {"slug": "claude-code-security-review-action", "title": "AI 抓程式漏洞有多準", "learn": "知道 AI 審查能抓到 Semgrep 抓不到的邏輯漏洞，普通提示的抓到率也接近官方提示。", "level": 2, "handsOn": "full"},
         {"slug": "cloudflare-security-audit-skill-test", "title": "一句話審查和完整稽核差在哪", "learn": "知道平常用一句話審查就夠，上線前才值得花 29 倍費用跑完整稽核。", "level": 2, "handsOn": "partial"},
-        {"slug": "openai-codex-security-cli", "title": "把 Semgrep 結果交給 codex-security", "learn": "會把既有掃描結果匯入，並確認額度用完時 CI 會擋下而不是放行。", "level": 3, "handsOn": "partial"},
+        {"slug": "openai-codex-security-cli", "title": "把 Semgrep 結果交給 codex-security", "learn": "會讓 AI 覆核 Semgrep 的結果、排除誤報，並確認掃描失敗時 CI 會擋下而不是放行。", "level": 3, "handsOn": "partial"},
         {"slug": "claude-code-mod-validate-force-push", "title": "怎麼真的擋住 force push", "learn": "知道前綴規則只擋 3/12 種寫法，要先拆 token 再判斷才擋得住 12 種。", "level": 2, "handsOn": "full"},
         {"slug": "hol-guard-claude-code-codex-runtime-test", "title": "HOL Guard：把危險動作攔在執行前", "learn": "知道它擋下 12/13 個惡意案例，但日常動作也會誤擋 9/15。", "level": 2, "handsOn": "full"},
         {"slug": "prompt-injection-defense-four-walls", "title": "防 prompt injection 的四道牆", "learn": "會從限制權限、分開資料、檢查輸出、寫成測試四層設計防護。", "level": 2, "handsOn": "full"},

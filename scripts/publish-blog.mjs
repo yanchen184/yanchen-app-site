@@ -3560,8 +3560,8 @@ const posts = [
   },
   {
     slug: 'openai-codex-security-cli',
-    title: 'codex-security 能接在 Semgrep 後面嗎？0.17 實測：匯入可以，額度用完會擋下 CI',
-    excerpt: '我們拿藏了 12 個漏洞的 App 先跑 Semgrep，再測 codex-security 0.17 能不能接手，結果 9 筆發現全部匯入，還能匯出 SARIF。AI 掃描這次因 ChatGPT 額度用完沒有完成，但也證實中斷時會回傳 exit 2，不會被 CI 當成通過。',
+    title: 'codex-security 能接在 Semgrep 後面嗎？0.17 實測：9 筆覆核成 3 個真漏洞，誤報全排除',
+    excerpt: '我們拿藏了 12 個漏洞的 App 先跑 Semgrep，再交給 codex-security 0.17 的 AI 覆核：9 筆結果留下 3 個真漏洞，4 筆誤報全部排除。完整 AI 掃描則被 OpenAI 的資安風險防護擋下，回傳 exit 2，不會被 CI 當成通過。',
     category: 'AI 工具',
     tags: [
       'codex-security',
@@ -3581,11 +3581,11 @@ const posts = [
       },
       {
         q: 'codex-security 抓漏洞準嗎？',
-        a: '我們這次沒有測到。ChatGPT 方案額度用完，掃描在 51 秒後中斷，付費 API 不在預算內，所以沒有命中率數字。',
+        a: '覆核既有結果很準：Semgrep 的 9 筆，它留下 3 個真漏洞、排除 4 筆誤報，全部正確，但只跑成一次。自己找漏洞的完整掃描被 OpenAI 的防護擋下，沒有命中率數字。',
       },
       {
         q: '掃描失敗時 CI 會誤判成通過嗎？',
-        a: '不會。額度用完那次回傳 exit 2 和 SCAN_FAILED。exit 1 則代表有發現達到你設定的嚴重度門檻，兩者要分開處理。',
+        a: '不會。額度用完、被防護擋下、讀不到檔案，三種失敗都回傳 exit 2 和 SCAN_FAILED。exit 1 則代表有發現達到你設定的嚴重度門檻，兩者要分開處理。',
       },
       {
         q: '明明登入 ChatGPT，為什麼還是用 API 計費？',
@@ -3597,8 +3597,8 @@ const posts = [
       },
     ],
     featured: false,
-    metaDescription: '用藏了 12 個漏洞的 App 測 openai/codex-security 0.17：Semgrep 9 筆結果可匯入並匯出 SARIF，掃描中斷回傳 exit 2。AI 掃描因額度用完未完成。',
-    updateDate: '2026-12-24',
+    metaDescription: '用藏了 12 個漏洞的 App 測 openai/codex-security 0.17：AI 覆核把 Semgrep 9 筆結果收斂成 3 個真漏洞，誤報全排除；完整掃描被 cyber_policy 擋下。',
+    updateDate: '2026-12-27',
   },
   {
     slug: 'claude-code-security-review-action',

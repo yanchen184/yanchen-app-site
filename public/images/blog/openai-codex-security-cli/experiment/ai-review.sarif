@@ -1,0 +1,417 @@
+{
+  "$schema": "https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "properties": {
+        "codexSecurityScanId": "13c9ad1b-f714-4344-9ade-f69bcd92ffa3",
+        "codexSecuritySchemaVersion": "1.0",
+        "codexSecurityTargetKind": "git_revision"
+      },
+      "results": [
+        {
+          "level": "warning",
+          "locations": [
+            {
+              "message": {
+                "text": "entrypoint, incomplete target validation, and network sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 58,
+                  "startLine": 51
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "session and staff-role guards"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 35,
+                  "startLine": 15
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:import-entry"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 53,
+                  "startLine": 51
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:initial-host-only-check"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 57,
+                  "startLine": 54
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:request-and-return"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 58,
+                  "startLine": 58
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Staff URL imports can follow redirects into private HTTP services and return responses\n\nSARIF rule `import.csv` lead `ssrf-requests` affects the `clinic` application at snapshot `f359c49` (no package version is declared; the imported `requests` dependency is unpinned). A staff user can give `/import` a public HTTP URL they control that redirects to a loopback or private HTTP endpoint. The code checks only the first hostname, while `requests.get` follows the redirect and the route returns the final response body.\n\nLead alerts: import.csv\n\nSeverity: medium\n\nCategory: Server side request target validation bypass\n\nRemediation:\nDisable automatic redirects and validate every redirect target before following it. Accept only intended schemes and destinations, resolve all addresses, reject private, loopback, link-local, reserved, and otherwise forbidden ranges, and connect to a validated/pinned address while preserving the correct HTTP Host and TLS identity checks. Prefer a fixed destination allowlist and enforce matching egress policy.\n\nRemediation tests:\n- Reject direct URLs to private, loopback, link-local, reserved, and alternate textual IP representations.\n- Serve redirects from a public test host to each forbidden range and verify no second connection occurs and no body is returned.\n- Test multi-address DNS and rebinding so the connected address cannot differ from the validated set.\n- Verify allowed HTTPS destinations still enforce certificate identity after any approved redirect.\n\nPreventive controls:\n- Centralize outbound HTTP target validation and redirect handling rather than calling `requests.get` directly from handlers.\n- Apply network egress controls that deny application access to metadata, loopback, and private control-plane endpoints."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:6cb20a88549de68711ca2128ac0e566b23dfb92234c5f32cc1038d81c0f5e815"
+          },
+          "properties": {
+            "category": "server-side request target validation bypass",
+            "confidence": "high",
+            "findingId": "csf_e22e6953d4904a09661b1a8f",
+            "leads": [
+              {
+                "advisoryIds": [],
+                "cveIds": [],
+                "report": "report.sarif",
+                "result": 7,
+                "ruleId": "import.csv",
+                "run": 0,
+                "sha256": "4d98ee6075f00516b4091b42547488a9af160ccc17b151a280c015cca221cf98"
+              }
+            ],
+            "occurrenceId": "occ_202f89b447d1a213b6eaf5fd",
+            "severity": "medium"
+          },
+          "ruleId": "server-side-request-forgery",
+          "ruleIndex": 1
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "message": {
+                "text": "entrypoint and command sink"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 47,
+                  "startLine": 42
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "authentication guard"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 24,
+                  "startLine": 15
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:thumbnail-entry"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 44,
+                  "startLine": 42
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:thumbnail-shell-command"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/files.py"
+                },
+                "region": {
+                  "endLine": 47,
+                  "startLine": 45
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Authenticated thumbnail requests can execute commands as the clinic service\n\nSARIF rule `import.csv` leads `dangerous-subprocess-use`, `subprocess-shell-true`, and `subprocess-injection` identify one issue in the `clinic` application at snapshot `f359c49` (no package version is declared). Any logged-in user can place shell metacharacters and a command in the `/thumbnail` `size` field; the handler interpolates that value into a `shell=True` command, so the shell executes it with the clinic service's OS privileges.\n\nLead alerts: import.csv\n\nSeverity: high\n\nCategory: OS command construction with untrusted shell input\n\nRemediation:\nDo not invoke a shell. Parse `size` into an allowlisted dimension format with explicit numeric bounds, then call `subprocess.run([\"convert\", input_path, \"-resize\", validated_size, output_path], shell=False, check=True)`. Keep filename normalization and use trusted absolute upload paths.\n\nRemediation tests:\n- Accept valid bounded dimensions and confirm the argument-vector invocation creates the expected thumbnail.\n- Reject spaces, separators, substitutions, option injection, negative values, and oversized dimensions in `size` before starting a process.\n- Verify an invalid or expired session cannot reach process creation.\n\nPreventive controls:\n- Ban `shell=True` for request-handling code.\n- Represent subprocess commands as argument arrays and validate each user-controlled argument against its semantic grammar."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:7d9f983e1885d9b49bab0d415f487fb06021a1828411b68a5ff4cb654ce867a9"
+          },
+          "properties": {
+            "category": "OS command construction with untrusted shell input",
+            "confidence": "high",
+            "findingId": "csf_fe21f91ee7c51818a85db2de",
+            "leads": [
+              {
+                "advisoryIds": [],
+                "cveIds": [],
+                "report": "report.sarif",
+                "result": 3,
+                "ruleId": "import.csv",
+                "run": 0,
+                "sha256": "4d98ee6075f00516b4091b42547488a9af160ccc17b151a280c015cca221cf98"
+              }
+            ],
+            "occurrenceId": "occ_3a2075bce8b84092ce2d1fd1",
+            "severity": "high"
+          },
+          "ruleId": "os-command-injection",
+          "ruleIndex": 0
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "message": {
+                "text": "entrypoint and vulnerable query"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/patients.py"
+                },
+                "region": {
+                  "endLine": 52,
+                  "startLine": 48
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "database execution and response materialization"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/db.py"
+                },
+                "region": {
+                  "endLine": 14,
+                  "startLine": 13
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "disclosed session token consumer"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 24,
+                  "startLine": 18
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:patient-search-entry"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/patients.py"
+                },
+                "region": {
+                  "endLine": 50,
+                  "startLine": 48
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:session-authentication"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 24,
+                  "startLine": 15
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:staff-role-check"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 35,
+                  "startLine": 28
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:search-query-interpolation"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/patients.py"
+                },
+                "region": {
+                  "endLine": 52,
+                  "startLine": 51
+                }
+              }
+            },
+            {
+              "message": {
+                "text": "evidence:session-token-storage"
+              },
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "clinic/auth.py"
+                },
+                "region": {
+                  "endLine": 43,
+                  "startLine": 40
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Staff patient search can expose active session tokens through SQL injection\n\nSARIF rule `import.csv` lead `tainted-sql-string` affects the `clinic` application at snapshot `f359c49` (no package version is declared). A staff user can place a `UNION SELECT` in the `/patients/search` `q` parameter, causing the response to include rows from `sessions`; if a returned token is still active, the attacker can submit it as `X-Session` and impersonate that user.\n\nLead alerts: import.csv\n\nSeverity: high\n\nCategory: SQL query construction from untrusted input\n\nRemediation:\nPass the search pattern as a SQLite parameter, for example `rows(\"SELECT id, name FROM users WHERE role = 'patient' AND name LIKE ?\", f\"%{q}%\")`; never interpolate request text into SQL. Keep the staff guard, and restrict the query to the intended patient rows.\n\nRemediation tests:\n- Verify a normal staff search returns only matching patient IDs and names.\n- Submit quote, comment, and UNION tokens in `q` and verify they are treated as literal search text and never return `sessions` or other table rows.\n- Verify unauthenticated and non-staff callers remain rejected.\n\nPreventive controls:\n- Require parameter binding in the shared database access layer and flag f-strings passed to SQL execution.\n- Avoid storing broadly reusable bearer credentials in tables accessible to unnecessary query paths where practical."
+          },
+          "partialFingerprints": {
+            "codexSecurity/v1": "codex-security/v1:sha256:6c0b7338edaef885fe814abf06c80093b92f98bd62ec8bb18b57a0d02deab980"
+          },
+          "properties": {
+            "category": "SQL query construction from untrusted input",
+            "confidence": "high",
+            "findingId": "csf_879e504d7d01ae81432bd902",
+            "leads": [
+              {
+                "advisoryIds": [],
+                "cveIds": [],
+                "report": "report.sarif",
+                "result": 1,
+                "ruleId": "import.csv",
+                "run": 0,
+                "sha256": "4d98ee6075f00516b4091b42547488a9af160ccc17b151a280c015cca221cf98"
+              }
+            ],
+            "occurrenceId": "occ_c2cc9a156d971688fa844ab8",
+            "severity": "high"
+          },
+          "ruleId": "sql-injection",
+          "ruleIndex": 2
+        }
+      ],
+      "tool": {
+        "driver": {
+          "name": "Codex Security",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Os command injection. Categories: OS command construction with untrusted shell input."
+              },
+              "help": {
+                "markdown": "Os command injection. Categories: OS command construction with untrusted shell input.\n\n## Remediation\n\nDo not invoke a shell. Parse `size` into an allowlisted dimension format with explicit numeric bounds, then call `subprocess.run([\"convert\", input_path, \"-resize\", validated_size, output_path], shell=False, check=True)`. Keep filename normalization and use trusted absolute upload paths.",
+                "text": "Os command injection. Categories: OS command construction with untrusted shell input.\n\nRemediation:\n\nDo not invoke a shell. Parse `size` into an allowlisted dimension format with explicit numeric bounds, then call `subprocess.run([\"convert\", input_path, \"-resize\", validated_size, output_path], shell=False, check=True)`. Keep filename normalization and use trusted absolute upload paths."
+              },
+              "id": "os-command-injection",
+              "name": "Os command injection",
+              "properties": {
+                "security-severity": "8",
+                "tags": [
+                  "OS command construction with untrusted shell input",
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "Os command injection"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Server side request forgery. Categories: Server side request target validation bypass."
+              },
+              "help": {
+                "markdown": "Server side request forgery. Categories: Server side request target validation bypass.\n\n## Remediation\n\nDisable automatic redirects and validate every redirect target before following it. Accept only intended schemes and destinations, resolve all addresses, reject private, loopback, link-local, reserved, and otherwise forbidden ranges, and connect to a validated/pinned address while preserving the correct HTTP Host and TLS identity checks. Prefer a fixed destination allowlist and enforce matching egress policy.",
+                "text": "Server side request forgery. Categories: Server side request target validation bypass.\n\nRemediation:\n\nDisable automatic redirects and validate every redirect target before following it. Accept only intended schemes and destinations, resolve all addresses, reject private, loopback, link-local, reserved, and otherwise forbidden ranges, and connect to a validated/pinned address while preserving the correct HTTP Host and TLS identity checks. Prefer a fixed destination allowlist and enforce matching egress policy."
+              },
+              "id": "server-side-request-forgery",
+              "name": "Server side request forgery",
+              "properties": {
+                "security-severity": "5",
+                "tags": [
+                  "security",
+                  "server-side request target validation bypass"
+                ]
+              },
+              "shortDescription": {
+                "text": "Server side request forgery"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "SQL injection. Categories: SQL query construction from untrusted input."
+              },
+              "help": {
+                "markdown": "SQL injection. Categories: SQL query construction from untrusted input.\n\n## Remediation\n\nPass the search pattern as a SQLite parameter, for example `rows(\"SELECT id, name FROM users WHERE role = 'patient' AND name LIKE ?\", f\"%{q}%\")`; never interpolate request text into SQL. Keep the staff guard, and restrict the query to the intended patient rows.",
+                "text": "SQL injection. Categories: SQL query construction from untrusted input.\n\nRemediation:\n\nPass the search pattern as a SQLite parameter, for example `rows(\"SELECT id, name FROM users WHERE role = 'patient' AND name LIKE ?\", f\"%{q}%\")`; never interpolate request text into SQL. Keep the staff guard, and restrict the query to the intended patient rows."
+              },
+              "id": "sql-injection",
+              "name": "SQL injection",
+              "properties": {
+                "security-severity": "8",
+                "tags": [
+                  "SQL query construction from untrusted input",
+                  "security"
+                ]
+              },
+              "shortDescription": {
+                "text": "SQL injection"
+              }
+            }
+          ],
+          "version": "0.1.95"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}
