@@ -2269,10 +2269,10 @@ const posts = [
   {
     slug: 'claude-code-lesson-1',
     publishDate: '2026-05-20',
-    title:
-      'Claude Code 入門第一堂:訂了 Claude Pro 之後怎麼開始——4 個 demo + permission mode 4 種 + 邊界',
+    updateDate: '2026-12-27',
+    title: 'Claude Code 入門第一堂：訂了 Claude Pro 之後怎麼開始——4 個 demo + 權限模式 + 邊界',
     excerpt:
-      '訂閱 Claude Pro($20/月)、想裝 Claude Code 但還沒動手?這是我 2026-04-28 第一堂 Pro 版小班的完整紀錄。4 個 demo:一句話讀 CSV、整理 24 個亂檔案、SQLite 查 4 月營收、從零部署網站——每個都 5 分鐘內看到結果。然後拆 4 種 permission mode(default/acceptEdits/plan/bypassPermissions)、`.claudeignore` 防憑證外洩、跟我自創的「Claude 邊界」觀念——不要讓 AI 做你也不懂的事情,它犯錯時會極度自信。',
+      '訂了 Claude Pro（$20/月）、想用 Claude Code 但還沒動手？這是 2026-04-28 第一堂小班的完整紀錄。4 個 demo：一句話讀 CSV、整理 24 個亂檔案、SQLite 查 4 月營收、從零部署網站。接著拆 4 種常用權限模式（default／acceptEdits／plan／bypassPermissions）、怎麼用 permissions.deny 擋住憑證，還有「Claude 邊界」：不要讓 AI 做你也不懂的事，它犯錯時會極度自信。',
     category: 'AI 教學',
     tags: [
       'Claude Code',
@@ -2285,28 +2285,28 @@ const posts = [
     ],
     faqItems: [
       {
-        q: 'Claude Pro $20/月跟免費版 Claude.ai 差在哪?',
-        a: '免費版 Claude.ai 每 5 小時給你 30-40 則訊息,Pro 拉高到 5 倍左右、Sonnet 4.6 / Opus 4.7 都能用、最重要的是 Claude Code CLI 從 Pro 開始才用得起來(免費額度不夠跑互動式 coding)。年繳 $200($17/月)再省一些。我這個小班只收已經自掏腰包訂 Pro 的人——自己花錢才會認真學。',
+        q: 'Claude Pro $20/月跟免費版 Claude.ai 差在哪？',
+        a: '兩個差別。一是 Claude Code 要 Pro 以上才能用，免費版只有網頁和 app 的對話。二是 Pro 的用量比免費版多。年繳 $200，換算約 $17/月。',
       },
       {
-        q: '4 個 demo 我要全部跑過才算學會嗎?',
-        a: '不用,但 Demo 4「從零部署個人網站」是回家作業。前 3 個 demo 是「看見它能做什麼」,Demo 4 是「我也能做到」——這個體驗的落差是第一堂的關鍵。如果你 Demo 4 卡在 GitHub Pages 設定,留言問我,office hour 救你。',
+        q: '4 個 demo 我要全部跑過才算學會嗎？',
+        a: '不用，但 Demo 4「從零部署個人網站」是回家作業。前 3 個 demo 是「看見它能做什麼」,Demo 4 是「我也能做到」——這個體驗的落差是第一堂的關鍵。如果你 Demo 4 卡在 GitHub Pages 設定，留言問我，office hour 救你。',
       },
       {
-        q: 'acceptEdits 跟 bypassPermissions 差在哪?都不問了不是一樣?',
-        a: '差很多。acceptEdits 只自動接受「寫檔」類動作(編輯檔案、mkdir、touch、mv、cp),其他 Bash 指令還是會問你(curl、rm -rf、git push 都會跳對話框)。bypassPermissions 是全部不問,連 `rm -rf ~/Documents` 也直接跑——這就是為什麼它叫 `--dangerously-skip-permissions`,新手前兩週千萬別設這個 alias。',
+        q: 'acceptEdits 跟 bypassPermissions 差在哪？都不問了不是一樣？',
+        a: '差很多。acceptEdits 只自動接受編輯檔案和 mkdir、touch、mv、cp 這類檔案操作，其他指令（curl、git push）還是會問你。bypassPermissions 幾乎全部不問，啟動參數叫 --dangerously-skip-permissions，名字就寫了危險。新手前兩週別用。',
       },
       {
-        q: '為什麼一直強調「Claude 邊界」?它不是很聰明嗎?',
-        a: '聰明跟「不會錯」不同。Claude 寫 Python 寫得比 80% 人類強——前提是你會看結果對不對。如果你不會 Rust、它寫一個會 deadlock 的 mutex,build 過了你以為對了,上線就爆。同樣道理:不懂稅法別讓它寫稅務計算邏輯。它的錯誤是「極度自信地說錯」,不是「猶豫地說錯」,你看不出差別。守住邊界 = 守住你的職業信用。',
+        q: '為什麼一直強調「Claude 邊界」？它不是很聰明嗎？',
+        a: '聰明跟「不會錯」不同。Claude 寫 Python 寫得比 80% 人類強——前提是你會看結果對不對。如果你不會 Rust、它寫一個會 deadlock 的 mutex,build 過了你以為對了，上線就爆。同樣道理：不懂稅法別讓它寫稅務計算邏輯。它的錯誤是「極度自信地說錯」，不是「猶豫地說錯」，你看不出差別。守住邊界 = 守住你的職業信用。',
       },
       {
-        q: '我電腦上要先裝什麼才能跑 Demo?',
-        a: '三樣:Claude Code CLI(走 `claude.com/code` 下載或 npm 裝)、登入你的 Pro 帳號(`claude` 第一次跑會跳瀏覽器 OAuth)、然後 cd 到一個你不介意它動的資料夾(別在桌面 root 跑、別在 Documents root 跑、開一個 `~/workspace/playground/` 之類的)。Demo 4 額外需要 GitHub 帳號跟 gh CLI,但這在第四堂才會 hands-on,第一堂跑不到也沒關係。',
+        q: '我電腦上要先裝什麼才能跑 Demo？',
+        a: '三件事：裝好 Claude Code、第一次執行 claude 時登入你的 Pro 帳號、cd 到一個你不介意它動的資料夾（別在桌面或 Documents 直接跑，開一個 ~/workspace/playground/）。Demo 4 另外需要 GitHub 帳號和 gh CLI，第四堂會帶做，第一堂先看也沒關係。',
       },
       {
-        q: '什麼樣的人不適合來上這個 Pro 版?',
-        a: '三種人不適合:(1) 完全沒用過 ChatGPT 的人——先用 Claude.ai 兩週再來;(2) 公司禁止程式碼上 SaaS 的人——你需要走 self-hosted 路線,看 [Hermes Agent 接內網 LLM](/blog/hermes-agent-mac-install/) 那篇;(3) 期待「我什麼都不用會、AI 全幫我」的人——這個小班的核心觀念是「會 AI 邊界」,要你思考的部分不會比寫 code 少。',
+        q: '什麼樣的人不適合從這堂課開始？',
+        a: '三種人：完全沒用過 AI 聊天工具的人，先用網頁版兩週再來；公司禁止程式碼上雲端的人，需要改走公司內網的模型；期待「我什麼都不用會、AI 全幫我」的人，這套課要你自己定規格、自己驗收。',
       },
     ],
     featured: true,
@@ -2314,10 +2314,10 @@ const posts = [
   {
     slug: 'claude-code-lesson-2',
     publishDate: '2026-05-21',
-    title:
-      'CLAUDE.md 怎麼寫?Claude Code 第二堂——馴服系統提示 + 十大 prompt 定義 + Ultra Think',
+    updateDate: '2026-12-27',
+    title: 'CLAUDE.md 怎麼寫？Claude Code 第二堂——兩層指示檔 + 十大 prompt 定義 + ultrathink',
     excerpt:
-      'Claude Code 預設每次開啟都是失憶的,但只要你寫好 `~/.claude/CLAUDE.md`(全域) + 專案 `CLAUDE.md`,它就會在每次對話開頭把這兩份檔讀進去當作永遠的指令。本文是 2026-05-05 Pro 版第二堂的完整紀錄——十大 prompt 定義對照表(指令/上下文/人設/輸出格式/約束/範例/評估/迭代/護欄/記憶)、`/compact /resume` 救命指令、pwd/ls/cd 在 Claude 內的座標系、Ultra Think 馬力全開、最後用一個「每天早上 7 點 Line 通知前一天踩坑」的 `/schedule` 收尾。',
+      'Claude Code 每次開啟都不記得上次的事，但寫好 ~/.claude/CLAUDE.md（全域）和專案 CLAUDE.md，它每次對話開頭都會載入。這是 2026-05-05 第二堂的完整紀錄：十大 prompt 定義對照表、/compact 和 /resume 救命指令、pwd/ls/cd 的座標系、用 ultrathink 讓它多想一點，最後用 /schedule 設一個每天早上 7 點的排程收尾。',
     category: 'AI 教學',
     tags: [
       'Claude Code',
@@ -2326,32 +2326,32 @@ const posts = [
       '初階班系列',
       'CLAUDE.md',
       'Prompt Engineering',
-      'Ultra Think',
+      'ultrathink',
     ],
     faqItems: [
       {
-        q: '全域 CLAUDE.md 跟專案 CLAUDE.md 要寫什麼不同?',
-        a: '全域寫「你這個人不變的偏好」——人設(資深工程師)、輸出格式(繁體中文簡潔)、約束(不准 commit credentials)、護欄(不准 force push)、memory 索引在哪。專案寫「這個 repo 的技術細節」——用什麼框架版本、test 怎麼跑、business domain 術語對照、這個 repo 特殊紀律(像 popularize 專案我寫「Bob 是企業內訓講師,教材路徑常含中文資料夾」)。兩份檔每次 session 開頭都會被讀,等於兩層 system prompt。',
+        q: '全域 CLAUDE.md 跟專案 CLAUDE.md 要寫什麼不同？',
+        a: '全域寫你這個人不變的偏好：人設、輸出格式（繁體中文、簡潔）、約束（不准 commit 憑證）、護欄（不准 force push）。專案寫這個 repo 的技術細節：框架版本、測試怎麼跑、業務術語對照、特殊紀律。兩份檔每次開 session 都會載入。',
       },
       {
-        q: '十大定義是 Anthropic 官方分類嗎?',
-        a: '不是,是我自己整理的、跟 [Anthropic Prompt Engineering 指南](https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview) 同源但更實用。10 個是:指令(Prompt)、上下文(Context)、人設(Persona)、輸出格式(Output Format)、約束(Constraint)、範例(Few-shot)、評估(Eval)、迭代(Iteration)、護欄(Guardrail)、記憶(Memory)。不要每條都寫,而是「卡住寫不下去時對照看漏了哪幾項」。我自己 CLAUDE.md 重點放在 3、4、5、9、10。',
+        q: '十大定義是 Anthropic 官方分類嗎？',
+        a: '不是，是我自己整理的檢查表。10 個是：指令、上下文、人設、輸出格式、約束、範例、評估、迭代、護欄、記憶。不用每條都寫，卡住寫不下去時對照看漏了哪幾項。',
       },
       {
-        q: 'Ultra Think 那個 Alt+Ctrl+Shift+H 跟官方 Option+T 哪個對?',
-        a: '兩個都試試看。Anthropic 官方文件記載是 macOS Option+T / Windows Alt+T,但我自己上課 demo 用的是 Alt+Ctrl+Shift+H(把 thinking token budget 拉到上限 31,999)。可能是不同版本的 Claude Code CLI 快捷鍵不同,也可能是 terminal(WezTerm / iTerm2)攔截了按鍵。新手兩個都按按看哪個會在 status line 看到 "thinking..." 提示,看到的那個就是有生效。',
+        q: '怎麼讓 Claude 這一次多想一點？',
+        a: '在 prompt 裡打 ultrathink，只影響那一次。要整個 session 都想久一點，用 /effort 調高思考強度。',
       },
       {
-        q: '`/compact` 跟 `/clear` 跟新開 session 差在哪?',
-        a: '三個程度不同。`/compact` 是壓縮,保留摘要扔掉細節,它還記得「我們在做什麼」、但不記得「兩小時前那個 import 路徑」。`/clear` 是清光當前 session,完全重來。新開 session 是另外一個 session,但前一個用 `claude --continue` 還救得回來。我的習慣:長任務每 90 分鐘主動 `/compact`,不等它叫我。`/clear` 只在「真的要從零開始」用。',
+        q: '/compact 跟 /clear 跟新開 session 差在哪？',
+        a: '/compact 是壓縮，保留摘要、丟掉細節，它還記得在做什麼，但不記得兩小時前的某個路徑。/clear 是開一段全新的對話，舊的可以用 /resume 找回來。關掉重開也是新對話，用 claude --continue 可以接回上一次。長任務中途用 /compact，換題目才用 /clear。',
       },
       {
-        q: '`/schedule` 跟 `/loop` 都是定時,差在哪?',
-        a: '`/schedule` 是「定時觸發一次 prompt」(像 cron),`/loop` 是「給目標、它自己連續迭代到滿意」。`/schedule` 適合每天 5:03 寄日報這種事;`/loop` 適合「幫我把 Hermes Agent 那篇文章改到 SEO score ≥100」這種需要多輪。兩個都是 2026 三月推出、最多 50 task/session、7 天過期。第三堂會把 `/loop` 完整 demo。',
+        q: '/schedule 跟 /loop 都是定時，差在哪？',
+        a: '/schedule 在 Anthropic 雲端定時執行，最短間隔 1 小時，電腦關著也會跑；/loop 在你開著的 session 裡重複執行，最短 1 分鐘，session 結束就停。每天固定寄日報用 /schedule，盯一個正在跑的部署用 /loop。',
       },
       {
-        q: '我寫了 CLAUDE.md 但 Claude 還是不照做怎麼辦?',
-        a: '三個常見原因:(1) 你寫得太抽象,改寫成具體規則+理由(「禁開場白:太棒了/這是個好問題」比「請簡潔」有效 5 倍);(2) Claude 4 在 constitutional AI 訓練下會優先尊重「使用者明確要求的拒絕語氣」,所以你要寫成「拒絕做 X」而不是「請做 Y」;(3) 你的 CLAUDE.md 太長(>500 行),被截斷或被忽略,壓到 200 行內。',
+        q: '我寫了 CLAUDE.md 但 Claude 還是不照做怎麼辦？',
+        a: '先檢查三件事：寫得太抽象，改成具體規則（「禁開場白：太棒了」比「請簡潔」有效）；兩條規則互相矛盾；檔案太長，官方建議每份控制在 200 行內，越長遵守率越低。一定要擋住的事，改用 hook 或 permissions.deny。',
       },
     ],
     featured: false,
@@ -2359,10 +2359,10 @@ const posts = [
   {
     slug: 'claude-code-lesson-3',
     publishDate: '2026-05-22',
-    title:
-      'Claude Code Skill / Subagent / Slash Command 差在哪?第三堂自動化實戰 + /loop + Hook + Remote Control',
+    updateDate: '2026-12-27',
+    title: 'Claude Code Skill / Subagent / Slash Command 差在哪？第三堂自動化實戰 + /loop + Hook + Remote Control',
     excerpt:
-      'Skill、Sub-agent、Slash Command 三個東西長得像、其實完全不同:Skill 是觸發式的小教學文件(主 agent 自己決定要不要讀)、Sub-agent 是有獨立 context 的小弟(平行跑、回精簡結論)、Slash Command 是你定義的快捷指令。本文是 2026-05-12 Pro 版第三堂的完整紀錄——加上 `/loop` 連續迭代、Hook 任務跑超 5 分鐘自動 Line 通知、Remote Control 手機掃 QR 操控你電腦、跟 ralph-wiggum 死磕迴圈工具(來自辛普森家庭那個 Ralph)。',
+      'Skill、Subagent、Slash Command 看起來很像，差在誰觸發、有沒有自己的 context。Skill 由 Claude 看描述決定要不要載入，也可以手動叫；Subagent 在獨立 context 裡做完只回結論；自訂 Slash Command 已經併進 Skill。這是 2026-05-12 第三堂的紀錄，加上 /loop 與 /schedule 怎麼分、任務超過 5 分鐘自動推播的 Hook、手機接手電腦的 Remote Control，和沒做完不停的 ralph-loop。',
     category: 'AI 教學',
     tags: [
       'Claude Code',
@@ -2377,28 +2377,28 @@ const posts = [
     ],
     faqItems: [
       {
-        q: 'Skill / Sub-agent / Slash Command 我什麼時候該用哪個?',
-        a: '記三個比喻:Skill = SOP 手冊(你想加紀律、讓主 agent 看到觸發詞就會照 SOP 跑);Sub-agent = 派外包(任務很大、想 parallelize、不想吃主 context);Slash Command = 鍵盤快捷鍵(常用的長 prompt 一鍵跑、可以帶參數)。最常見誤解:「Skill = 函式」錯,它不能被 invoke,是主 agent 自己決定;「Sub-agent = 多視窗」錯,它是另一個獨立 session 沒有共享記憶。',
+        q: 'Skill / Subagent / Slash Command 我什麼時候該用哪個？',
+        a: 'Skill 像 SOP 手冊，想讓 Claude 照固定流程做事時用，它會看描述自動載入，你也可以打 /名稱 直接叫。Subagent 像派外包，任務很大、會產生很多中間結果時用。自訂 Slash Command 是一鍵跑常用 prompt，現在直接寫成 Skill 就好。',
       },
       {
-        q: 'sub-agent 跟主 agent 怎麼分工?',
-        a: '主 agent 做「策略」(這個任務要拆成幾步、誰先做、誰後做),sub-agent 做「執行」(掃 202 個檔案分類、查 50 個 API endpoint 文件、平行寫 5 個 unit test)。設計訣竅:sub-agent 任務的「輸出」要 ≤ 主 agent 的可用 context,不然送回來主 agent 還是會 context 爆掉。經驗值:單個 sub-agent 報告 ≤ 5000 字。',
+        q: 'subagent 跟主 agent 怎麼分工？',
+        a: '主 agent 決定任務拆成幾步、誰先誰後；subagent 負責執行，例如掃 202 個檔案分類、查一批 API 文件。subagent 看不到你跟主 agent 前面聊的內容，要用的資訊得寫在派工的 prompt 裡，並且要求它只回精簡結論。',
       },
       {
-        q: 'Hook 的 PreToolUse / PostToolUse / Stop 什麼時候各用哪個?',
-        a: 'PreToolUse 用在「攔截」——它要跑 `rm -rf` 之前我先 sanity check 一次。PostToolUse 用在「驗收 + 自動修」——它寫完 TypeScript 我自動跑 tsc + prettier 修格式。Stop 用在「總結 + 通知」——任務跑完丟 Line 通知、做 backup、寫 daily summary。新手第一個 hook 建議從 Stop 開始(風險最低、價值高)。',
+        q: 'Hook 的 PreToolUse / PostToolUse / Stop 什麼時候各用哪個？',
+        a: 'PreToolUse 在工具執行前觸發，用來攔截危險指令。PostToolUse 在工具成功執行後觸發，用來跑格式檢查。Stop 在 Claude 每次回完一輪時觸發，用來通知或驗收。第一個 hook 建議從 Stop 通知開始，風險最低。',
       },
       {
-        q: 'Remote Control 安全嗎?手機掃 QR 不會被中間人攔截?',
-        a: '官方文件明寫:Remote Control 的 QR code 是「短時效 device pairing token」,只有同一個 LAN 或經 claude.ai relay 的會話有效、token 約 10 分鐘過期。但風險還是有:你手機如果有惡意 app 掃描你螢幕拍到 QR code、那 10 分鐘內可以接管你 session。建議:在外面用 Remote Control 的時候鎖螢幕、別在咖啡廳大剌剌秀出 QR。Team / Enterprise 預設關閉、admin 要開才能用,個人 Pro 預設開。',
+        q: 'Remote Control 安全嗎？',
+        a: '程式仍然在你的電腦執行，連線走 Anthropic API 加 TLS，電腦不會開對外的連接埠。手機要登入同一個 Claude 帳號才看得到 session，所以要保護的是帳號本身。Team 和 Enterprise 要由 Owner 先打開才能用。',
       },
       {
-        q: 'Pro 額度跑 `/loop` 跟 `/schedule` 會不會爆?',
-        a: '看用法。我自己 `/schedule` 每天 5:03 寄 AI 日報(8K tokens/次)+ 偶爾 `/loop` 跑 SEO 文章迭代(50K tokens/次 × 5 次/週)= 一個月約 1.5M tokens,在 Pro 範圍內。會爆的情境:把 `/loop` 設成 max-iterate=20 跑很大專案、或一天設 10 個 `/schedule`——這時建議切到 Max($100/月)或開 API key 用 pay-as-you-go。2026-06-15 之後 headless `claude -p` 跟 Agent SDK 走獨立額度,情況會更寬鬆。',
+        q: 'Pro 額度跑 /loop 跟 /schedule 會不會爆？',
+        a: '兩個都跟互動模式共用同一份訂閱額度，每次執行都會扣。間隔越短、每次讀的東西越多，扣得越快。先跑一次，用 /usage 看掉了多少，再決定間隔。',
       },
       {
-        q: 'ralph-wiggum 跟 `/loop` 我該用哪個?',
-        a: '`/loop` 是 Anthropic 官方、預設安全、有明確時間/次數上限。ralph-wiggum 是社群 plugin、更死磕、適合「我給你終點、你跑到對為止」的任務(像把 build error 修到全綠、寫 test 寫到覆蓋率 ≥80%)。新手用 `/loop`,進階(裝過 Superpowers 之後)用 ralph-wiggum。注意 v2.6 / v2.7 有 iterate count 重置 bug,看到它跑超過 max 手動 Ctrl+C 然後回報 issue。',
+        q: 'ralph-loop 跟 /loop 我該用哪個？',
+        a: '/loop 是內建功能，照時間間隔重複執行，適合盯進度。ralph-loop 是官方市集裡的 plugin，Claude 想停時會再餵同一段 prompt，直到完成條件成立，適合把測試修到全綠這種有明確終點的任務。它預設沒有次數上限，一定要加 --max-iterations。',
       },
     ],
     featured: false,
@@ -2406,10 +2406,10 @@ const posts = [
   {
     slug: 'claude-code-lesson-4',
     publishDate: '2026-05-23',
-    title:
-      'obra superpowers 怎麼裝?Claude Code 第四堂——MCP + GitHub + Headless 接生態系完整實戰',
+    updateDate: '2026-12-27',
+    title: 'Superpowers 怎麼裝？Claude Code 第四堂——MCP + GitHub + Headless 接生態系完整實戰',
     excerpt:
-      '2026-05-19 Pro 版第四堂——但實際發生跟教學計畫完全不一樣。原本要教 Git 三動作,現場改成「我們自己寫一定不是最優解,要如何使用別人寫的」。實際走了 4 件事:Superpowers plugin 安裝(卡關 3 次:`/plugins` 沒搜到、Skill 沒生效、hook 把 build 卡死)、Twinkle Hub MCP 接政府開放資料(查 2024 國防部決標 12 筆)、GitHub 註冊 + gh CLI auth(CAPTCHA 卡 5 分鐘、學員 chien chang 救場)、headless `claude -p` 半夜跑 100 個檔案翻譯 batch。Pro 訂閱者照做完整路徑。',
+      '2026-05-19 第四堂的紀錄，主題從教 Git 改成「怎麼用別人寫好的東西」。走了 4 件事：裝 Superpowers plugin（課堂上卡 3 次，附現在一行就能裝好的正確做法）、接 Twinkle Hub MCP 查政府標案（10 秒回來 12 筆）、GitHub 註冊加 gh 登入（卡在 CAPTCHA，靠一位學員救場）、用 claude -p 半夜批次翻譯 100 個檔案。安裝指令與額度規則在 2026-12 重新查證。',
     category: 'AI 教學',
     tags: [
       'Claude Code',
@@ -2424,31 +2424,192 @@ const posts = [
     ],
     faqItems: [
       {
-        q: '為什麼第四堂砍掉教學計畫、現場改題?',
-        a: '前三堂的設計是「我教你怎麼指揮 AI 做你不會的事」,第四堂變成「來教你 Git add/commit/push」就是斷裂——學員一半是行政 / 業務,他們對 Git 沒感覺、會說「那我用 Dropbox」。早上 dry-run 的時候 Claude 自己提醒我這個落差,下午我直接改題成「站在巨人肩膀上:plugin / MCP / GitHub / headless 都是用別人的」,跟前三堂延長線完美對齊。文章照實際發生寫、不是計畫版本——這是真實上課素材的價值。',
+        q: '為什麼第四堂砍掉教學計畫、現場改題？',
+        a: '前三堂的設計是「我教你怎麼指揮 AI 做你不會的事」，第四堂變成教 Git add/commit/push 就斷掉了。學員一半是行政和業務，對 Git 沒感覺。所以改成教怎麼用別人寫好的 plugin、MCP 和 GitHub，接得上前三堂。',
       },
       {
-        q: 'Superpowers plugin 為什麼 `/plugins` 搜不到?',
-        a: 'Marketplace 沒 add。要先 `claude /plugin marketplace add obra/superpowers-marketplace`,再 `claude /plugin install superpowers`。少了 marketplace add 那一步就搜不到——這是 README 沒寫清楚的 user trap。解法:把網址 `https://github.com/obra/superpowers` 直接貼給 Claude、叫它「幫我裝這個 plugin」,它讀 GitHub 頁面、找正確 install 指令、跑完。比你自己摸文件快。',
+        q: 'Superpowers plugin 為什麼搜不到？怎麼裝？',
+        a: '市集沒登記就搜不到。現在它已經上架官方市集，在 Claude Code 裡打 /plugin install superpowers@claude-plugins-official 就好。裝完重開 session，再打 /plugin 確認是啟用狀態。',
       },
       {
-        q: 'Twinkle Hub MCP 怎麼裝?要收錢嗎?',
-        a: 'Alpha 階段免費、無 rate limit。裝法走「把 hub.twinkleai.tw 網址貼給 Claude、叫它幫你裝」——它讀 setup instructions、寫進 `~/.claude.json` 的 mcpServers 區塊、重啟 MCP server。裝完可以查 52,960 筆 data.gov.tw 資料 + 立法院議案 + 政府電子採購網。我現場 demo 查 2024 國防部決標 12 筆,10 秒拉出來——比官方 web.pcc.gov.tw 快 100 倍。',
+        q: 'Twinkle Hub MCP 怎麼裝？要收錢嗎？',
+        a: '上課時是 alpha 階段，免費使用，現在的條件以它的網站為準。裝法是把 hub.twinkleai.tw 的網址貼給 Claude，叫它幫你裝。裝完可以查政府開放資料、立法院和政府採購資料，示範查 2024 年國防部決標，10 秒回來 12 筆。',
       },
       {
-        q: 'GitHub 註冊卡 CAPTCHA 怎麼辦?',
-        a: '開無痕視窗 + 新 email 重註冊,通常一次過——這是我學員 chien chang 救我的招。GitHub 對某些 cookie / IP / 瀏覽器指紋有偏見,正常視窗連續挑戰你 5 次也很正常。這件事的教育意義是:AI 不是萬能、CAPTCHA 它幫不了你,身邊懂的人比你會 Claude 還重要。',
+        q: 'GitHub 註冊卡 CAPTCHA 怎麼辦？',
+        a: '開無痕視窗、換一個 email 重新註冊，這是一位學員在現場教我的，一次就過。CAPTCHA 這種事 AI 幫不了你，旁邊懂的人比較有用。',
       },
       {
-        q: 'Headless `claude -p` 跟互動式比起來,Pro 額度怎麼算?',
-        a: '目前(2026-05)`claude -p` 跟互動式共用同一份 Pro 額度。我量過 100 個 markdown 翻譯 batch 耗約 400K input + 200K output tokens、等於 Pro 額度 8%。**2026-06-15 之後**,[官方文件](https://code.claude.com/docs/en/headless) 明寫 `claude -p` 跟 Agent SDK 使用會從新的「Agent SDK credit」扣、跟互動式 Pro 用量分開——對 Pro 訂閱者反而是利多,半夜跑 batch 不再吃光白天額度。',
+        q: 'claude -p 跟互動模式比起來，Pro 額度怎麼算？',
+        a: '用訂閱帳號登入時，兩者共用同一份額度。官方原本公告 2026-06-15 起 claude -p 改扣另一份 Agent SDK 額度，後來暫停了這項變更（2026-12-27 查）。半夜跑批次會影響隔天可用的量，先拿 3 個檔案試跑，看 /usage 掉多少。',
       },
       {
-        q: '這個小班結束之後我該往哪走?',
-        a: '三個方向:(1) 寫自己的 plugin / skill,參考 Jesse Vincent 的 Superpowers 結構;(2) 接公司內網 LLM,看我 [MemPalace + claude -p HTTP proxy](/blog/mempalace-3-3-5-claude-p-proxy/) 那篇是這個方向;(3) Cursor / Cline / Hermes Agent 並用,三家各有強項,看 [Hermes Agent 入門](/blog/hermes-agent-intro/) 做對照。我會繼續開中階班(自己寫 plugin、公司導入)、進階班(多 agent orchestration、production 部署),想接著上的留 email 我下期通知。',
+        q: '這個小班結束之後我該往哪走？',
+        a: '三個方向：寫自己的 plugin 和 skill、接公司內網的模型、跟其他 agent 並用。想讓團隊一起上這套課，看 yanchen.app/services 的課程與合作方式。',
       },
     ],
     featured: false,
+  },
+  {
+    slug: 'ai-lesson-01-part2',
+    publishDate: '2026-04-23',
+    updateDate: '2026-12-27',
+    title: 'Claude Code 安裝教學：macOS / Windows 完整步驟 + 4 個常見踩坑',
+    excerpt:
+      '想裝 Claude Code 但不知道從哪開始？一行指令就能裝好，不用 Node.js、不用 Docker，10 分鐘跑完第一個真實任務。內容從企業內訓現場逐字稿整理，指令在 2026-12 重新查證，附公司網路擋下載、舊版要求 Git for Windows、登入視窗卡住、npm 權限錯誤 4 個坑的解法。',
+    category: 'AI 教學',
+    tags: [
+      'Claude Code',
+      'Claude Code 安裝',
+      'AI 教學',
+      'AI 概論初階班',
+      '企業內訓',
+      'macOS',
+      'Windows',
+    ],
+    faqItems: [
+      {
+        q: '安裝 Claude Code 要先裝 Node.js 嗎？',
+        a: '不用。官方的安裝指令會下載原生執行檔：macOS、Linux、WSL 用 curl，Windows 用 PowerShell 的 irm。只有改用 npm 安裝時才需要 Node.js。',
+      },
+      {
+        q: '免費版 Claude 可以用 Claude Code 嗎？',
+        a: '不行。要 Claude Pro 以上的訂閱，或是按量付費的 API key。',
+      },
+      {
+        q: 'Windows 一定要先裝 Git 嗎？',
+        a: '現在不用。沒裝 Git for Windows 時，Claude Code 會改用 PowerShell 執行指令；裝了 Git 就會用 Git Bash。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'claude-code-powerup-tutorial',
+    publishDate: '2026-05-15',
+    updateDate: '2026-12-27',
+    title: 'Claude Code /powerup 教學：10 堂內建互動課程逐堂拆解',
+    excerpt:
+      '/powerup 是 Claude Code 內建的互動教學，10 堂課掃過最常被忽略的功能：@ 提及檔案、權限模式、還原、背景任務、CLAUDE.md、MCP、skill 與 hook、subagent、跨裝置、切換模型。清單取自 2.1.143 版的本機程式，附指令對照表，全部跑完大約 30 分鐘。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      '/powerup',
+      'Anthropic',
+      '互動教學',
+      'Claude Code CLI',
+      '工程師日常',
+    ],
+    faqItems: [
+      {
+        q: '/powerup 跟 Anthropic 官網的 Claude Code 教學文件有什麼不一樣？',
+        a: '/powerup 是內建的互動課，強調「掃過全貌」。官方文件是完整參考手冊，分主題深入。先用 /powerup 掃廣度，再到文件鑽深度。',
+      },
+      {
+        q: '為什麼有些教學文章說 /powerup 是 18 堂？',
+        a: '那是錯的，本文初版也寫錯過。2.1.143 版是 10 堂。用 claude --version 確認版本，再打開 /powerup 看實際清單。',
+      },
+      {
+        q: '跑 /powerup 要付錢嗎？',
+        a: '指令內建在 Claude Code 裡，不用另外付費。使用 Claude Code 本身需要 Claude 訂閱（Pro 以上，有用量上限）或 API key（按量付費）。',
+      },
+      {
+        q: '跑完 10 堂 /powerup 還能做什麼？',
+        a: '/powerup 只是入門快速覽。看完想深掘的方向：寫自己的 skill（.claude/skills/）、串 MCP server（Slack / DB / browser）、用 subagent 並行任務、用 /remote-control 跨裝置工作流。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'claude-code-5hour-limit-schedule-loop',
+    publishDate: '2026-05-05',
+    updateDate: '2026-12-27',
+    title: 'Claude Code /loop 跟 /schedule 選錯白燒 token：一張表分清楚',
+    excerpt:
+      '兩個指令都像排程，執行的地方不同。/loop 在你開著的 session 裡重複執行，最短 1 分鐘，session 結束就停；/schedule 在雲端定時執行，最短 1 小時，電腦關機照跑。兩個都吃訂閱額度。間隔、上限、適用情境一張表講清楚。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'Claude Code CLI',
+      '/loop',
+      '/schedule',
+      'Routine',
+      'Anthropic',
+    ],
+    faqItems: [
+      {
+        q: '/loop 跟 /schedule 最核心的差別是什麼？',
+        a: '執行環境。/loop 跑在你開著的 Claude Code session 裡，session 結束就停；/schedule 跑在 Anthropic 雲端，電腦關機照跑。',
+      },
+      {
+        q: '/loop 最小間隔多少？/schedule 呢？',
+        a: '/loop 最短 1 分鐘，寫 30s 會進位成 1 分鐘。/schedule 最短 1 小時，更短的 cron 表達式會被拒絕。',
+      },
+      {
+        q: '用 /schedule 能跳過 5 小時用量限制嗎？',
+        a: '不能。排程任務跟互動模式共用同一份訂閱額度。雲端執行只解決「電腦不用開機」，不解決額度限制。',
+      },
+      {
+        q: '/schedule 一天能跑幾次？',
+        a: '排程執行每個帳號每小時最多 100 次，一次性任務也算在內；手動執行和 API 觸發，每個任務每小時 30 次。之前「Pro 一天 5 次」的規則已經不適用。每次執行都會扣訂閱額度。',
+      },
+      {
+        q: '我關電腦了 /loop 還會繼續嗎？',
+        a: '不會。電腦關機、session 結束，/loop 就不會觸發。之後用 claude --resume 接回那個 session，還沒過期的任務會恢復。要關電腦繼續跑，只能用 /schedule。',
+      },
+      {
+        q: '/schedule 設了之後怎麼改？',
+        a: 'CLI：/schedule list 看清單、/schedule update 改設定、/schedule run 立即觸發。網頁：claude.ai/code/routines 可以改全部設定，包含加 API 觸發和 GitHub 觸發。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'claude-code-remote-control',
+    publishDate: '2026-05-08',
+    updateDate: '2026-12-27',
+    title: '用手機控制你的電腦寫程式：Claude Code Remote Control 完整教學（含推播與自動連線設定）',
+    excerpt:
+      '上課中、躺床滑手機，順手叫電腦跑一個任務。Claude Code 的 Remote Control 讓手機接手電腦上的 session，設定只要三步。本文從零教到推播，附每次開啟自動連線的兩個設定、斷線怎麼處理，和 Team 方案怎麼打開。',
+    category: 'Claude Code',
+    tags: [
+      'Claude Code',
+      'Remote Control',
+      'Push 推播',
+      '手機控制',
+      'Anthropic',
+      '工程師日常',
+    ],
+    faqItems: [
+      {
+        q: '免費版 Claude 用得到 Remote Control 嗎？',
+        a: '不行，要 Pro 以上的訂閱。',
+      },
+      {
+        q: 'API key 用戶能用嗎？',
+        a: '不能，要用 claude.ai 帳號登入。環境變數裡有 ANTHROPIC_API_KEY 的話，先移除再 /login。',
+      },
+      {
+        q: '手機掃 QR 之後 app 開了但沒接管 session？',
+        a: 'QR code 只是打開 app 的連結。進 Code tab，找到有電腦圖示的那個 session 點進去。',
+      },
+      {
+        q: '兩台 Mac 都跑 RC 會衝突嗎？',
+        a: '不會。每個 process 註冊獨立 session，手機 list 兩個都會看到。但要記得 --name 加標籤，不然 hostname 都看不出差異。',
+      },
+      {
+        q: '手機端打字傳給 Mac 安全嗎？',
+        a: '通訊走 Anthropic API + TLS，跟你平常用 Claude Code 一樣的 transport。沒有開 inbound port、沒有上雲端執行。',
+      },
+      {
+        q: '可以離線用嗎？',
+        a: '不行。電腦端要有網路（登入和同步都要），手機端也要。電腦斷網時，本機的 session 還在，網路回來會重連。',
+      },
+      {
+        q: 'team / enterprise 帳號怎麼開？',
+        a: 'Owner 要先到 claude.ai/admin-settings/claude-code 打開 Remote Control。選項是灰色的，通常是組織的資料保留政策不相容，要聯絡 Anthropic support。',
+      },
+    ],
+    featured: true,
   },
   {
     slug: 'claude-code-pro-class-hub',
