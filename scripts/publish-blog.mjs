@@ -1397,10 +1397,11 @@ const posts = [
   },
   {
     slug: 'llm-token-counting-methods',
-    title:
-      'LLM token 怎麼算才準？5 種計量方案實測比較（中文差 47% 的坑）',
+    publishDate: '2026-06-09',
+    updateDate: '2026-12-27',
+    title: 'LLM token 怎麼算才準？5 種計量方案實測比較（中文差 47% 的坑）',
     excerpt:
-      'LLM token 計量沒有單一正解，而是一條從輕到重的光譜：啟發式估算（字數÷4）、本機 tokenizer（tiktoken）、provider 官方 count API（Anthropic count_tokens 免費）、跨模型計價庫（liteLLM / tokencost）、線上 observability（Langfuse / Helicone）。關鍵是分清「事前估」還是「事後對帳」——前者用本機 tokenizer，後者直接讀 API response 的 usage。最大的坑是 tokenization 不跨 provider 標準化：我本機實測同一段 66 字中文，GPT-4 的 cl100k_base 算 62 token、GPT-4o 的 o200k_base 只算 42——差 47%。這篇把 5 種方案逐個拆、做成優劣總表與決策流程圖，附本機 tiktoken 實測指令。',
+      '計 token 先分清楚兩件事：送出前的預估，和送出後的對帳。對帳直接讀 API 回應的 usage；預估要用目標模型自己的 tokenizer。實測同一段 66 字中文，GPT-4 的 cl100k_base 算 62、GPT-4o 的 o200k_base 算 42，差 47%。本文比較 5 種方案（字數估算、tiktoken、官方 count API、liteLLM／tokencost、Langfuse／Helicone），附選擇流程圖與指令。',
     category: 'AI 工具',
     tags: [
       'token 計量',
@@ -1412,8 +1413,6 @@ const posts = [
       'liteLLM',
       'AI 應用開發',
     ],
-    publishDate: '2026-06-09',
-    featured: true,
     faqItems: [
       {
         q: '中文一個字到底是幾個 token？',
@@ -1421,7 +1420,7 @@ const posts = [
       },
       {
         q: 'tiktoken 可以拿來算 Claude 或 Gemini 嗎？',
-        a: '只能近似。tiktoken 是 OpenAI 的 BPE，Claude 用 SentencePiece、Gemini 用自有方案。很多庫對非 OpenAI 模型會 fallback 到 cl100k_base 硬估，數字「看起來像」但不是真的。要準就用 Anthropic／Google 各自的 count API。',
+        a: '只能近似。tiktoken 是 OpenAI 的 BPE，Claude 和 Gemini 各有自己的 tokenizer。很多庫對非 OpenAI 模型會 fallback 到 cl100k_base 硬估，數字「看起來像」但不是真的。要準就用 Anthropic／Google 各自的 count API。',
       },
       {
         q: 'Anthropic 的 count_tokens 要錢嗎？',
@@ -1436,6 +1435,7 @@ const posts = [
         a: 'token 數對 OpenAI 精準、對其他家是近似；價目表是第三方維護，可能跟最新官方定價有時間差。拿來做預算告警／量級預估很好用，但要拿去跟帳單對帳前，先抽樣驗一下對不對得上。',
       },
     ],
+    featured: true,
   },
   {
     slug: 'agent-browser-ai-chrome-automation',
@@ -2294,12 +2294,20 @@ const posts = [
   {
     slug: 'karpathy-claude-skills',
     publishDate: '2026-05-03',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     title: 'Karpathy 的 CLAUDE.md 四條規則值得照抄嗎？逐條拿掉跑 90 次：只有兩條量得到效果',
     excerpt:
       '我們把 Karpathy 版 CLAUDE.md 的四條規則逐條拿掉，讓 Claude Opus 5.5 在同一個專案跑 5 個任務、共 90 次。第 1 條讓模糊需求先問清楚的比例從 1/6 升到 11/12；拿掉第 4 條，補測試從 12/12 掉到 3/12；第 2、3 條量不出差別。附可重跑的實驗包。',
     category: 'Claude Code',
-    tags: ['Claude Code', 'CLAUDE.md', 'Karpathy', 'Skills', 'Anthropic', 'AI 工作流', '對照實驗'],
+    tags: [
+      'Claude Code',
+      'CLAUDE.md',
+      'Karpathy',
+      'Skills',
+      'Anthropic',
+      'AI 工作流',
+      '對照實驗',
+    ],
     faqItems: [
       {
         q: 'Karpathy 的 CLAUDE.md 四條規則，哪一條最有用？',
@@ -2952,9 +2960,11 @@ const posts = [
   },
   {
     slug: 'memory-governance-ep1-claude-bad-notes',
+    publishDate: '2026-05-21',
+    updateDate: '2026-12-27',
     title: 'Memory 治理 EP1｜我的 Claude 記了一堆爛筆記',
     excerpt:
-      '用 Claude Code 半年,memory 從 10 個檔長到 76 個,以為自己在養 AI 大腦,結果用 Obsidian Graph View 一打開全是花朵狀:所有檔只連中心的 MEMORY.md,檔跟檔之間幾乎沒連線。三胞胎重疊 70% 的 feedback、9 個全局/專案級同名檔、cross-link 趨近 0。本文拆三個結構性根因:同主題開新檔不擴充既有、寫完不加 [[link]]、全局 vs 專案級沒判準,以及整理之後做的三件事(合併三胞胎、重寫 MEMORY.md 成 cluster、CLAUDE.md 加程序性 SOP)。',
+      '用 Claude Code 半年，memory 從 10 個檔長到 76 個，用 Obsidian Graph View 一打開卻全是花朵狀：所有檔只連中心的 MEMORY.md，檔跟檔之間幾乎沒有連結。本文拆三個根因（同主題開新檔、寫完不加連結、全域和專案級沒判準），以及整理之後做的三件事：合併重複檔、索引依主題分群、在 CLAUDE.md 加寫入前必跑的 SOP。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -2965,36 +2975,37 @@ const posts = [
       'Prompt Engineering',
       'Memory 治理',
     ],
-    publishDate: '2026-05-21',
     faqItems: [
       {
-        q: 'Claude Code memory 跟 CLAUDE.md 有什麼不一樣?',
-        a: 'CLAUDE.md 是你寫給 Claude 的家規,每次 session 全文載入(社群建議控制在 80-120 行)。auto memory 是 Claude 自己抄的筆記,放在 ~/.claude/memory/*.md,需要時 Claude 才會去讀對應檔。兩個搭配用:CLAUDE.md 放紀律跟總綱,memory 放細節跟踩坑。',
+        q: 'Claude Code memory 跟 CLAUDE.md 有什麼不一樣？',
+        a: 'CLAUDE.md 是你寫給 Claude 的家規，每次 session 全文載入，官方建議每份 200 行內。auto memory 是 Claude 自己抄的筆記，放在 ~/.claude/projects/<專案>/memory/，開場只載入索引，其他檔需要時才讀。兩個搭配用：CLAUDE.md 放紀律跟總綱，memory 放細節跟踩坑。',
       },
       {
-        q: '我的 memory 也很亂,要全部砍掉重來嗎?',
-        a: '不用。先用 Obsidian 開 ~/.claude/memory/ 看 Graph View — 如果是花朵狀(所有檔只連中心),代表結構不好但內容可能還可救。先做兩件事:(1) 把同主題的合併,內容好的留下、重複的改 .archived.md 後綴 (2) 每個檔結尾加「## 相關」區塊。光做這兩件事 graph 就會大幅改善。',
+        q: '我的 memory 也很亂，要全部砍掉重來嗎？',
+        a: '不用。先用 Obsidian 開 ~/.claude/memory/ 看 Graph View — 如果是「花朵狀」（所有檔只連中心），代表結構不好但內容可能還可救。先做兩件事:(1) 把同主題的合併，內容好的留下、重複的改 .archived.md 後綴 (2) 每個檔結尾加 ## 相關 區塊。光做這兩件事 graph 就會大幅改善。',
       },
       {
         q: '怎麼判斷該寫到全局 memory 還是專案級 memory?',
-        a: '跨專案行為規範(寫 code 風格、code review 標準、語氣偏好)→ 全局 ~/.claude/memory/。單一專案的細節(專案路徑、DB 連線、特定 bug 踩坑)→ 專案級 ~/.claude/projects/<cwd>/memory/。不確定的時候優先寫全局,以後可以從專案級補對應 link。',
+        a: '單一專案的細節（專案路徑、特定 bug 踩坑）用內建的專案級 memory。跨專案的行為規範（寫 code 風格、review 標準、語氣偏好）放全域：最簡單是寫進 ~/.claude/CLAUDE.md，太多再像我一樣另開資料夾，並在 CLAUDE.md 寫清楚什麼時候要去讀。',
       },
       {
-        q: '為什麼 Obsidian 比直接看資料夾更有用?',
-        a: '資料夾只能告訴你「有什麼檔」,Graph View 告訴你「檔跟檔之間有沒有關係」。memory 系統的價值來自關係(Claude 透過一個檔找到下一個檔),不是來自檔案數量。資料夾 50 個檔 = 看起來很多;Graph 50 個節點沒連線 = 馬上看出問題。',
+        q: '為什麼 Obsidian 比直接看資料夾更有用？',
+        a: '資料夾只能告訴你「有什麼檔」,Graph View 告訴你「檔跟檔之間有沒有關係」。memory 系統的價值來自關係（Claude 透過一個檔找到下一個檔），不是來自檔案數量。資料夾 50 個檔 = 看起來很多；Graph 50 個節點沒連線 = 馬上看出問題。',
       },
       {
-        q: '整理一次要花多久?',
-        a: '51 個全局檔 + 25 個專案級檔,從反思到 commit 完大約 3 小時。最花時間的不是合併,是寫 reflection 找根因。如果你 memory 不到 20 個檔,可能 1 小時內搞定。但整理只是治標,改 CLAUDE.md 加 SOP 才是治本,不然 3 個月後又會長回花朵。',
+        q: '整理一次要花多久？',
+        a: '我這次 51 個全局檔 + 25 個專案級檔，從反思到 commit 完，大約 3 小時。最花時間的不是合併，是寫 reflection 找根因。如果你 memory 不到 20 個檔，可能 1 小時內搞定。但整理只是治標，改 CLAUDE.md 加 SOP 才是治本，不然 3 個月後又會長回花朵。',
       },
     ],
     featured: true,
   },
   {
     slug: 'memory-governance-ep2-rules-ai-cant-remember',
+    publishDate: '2026-05-22',
+    updateDate: '2026-12-27',
     title: 'Memory 治理 EP2｜為什麼 AI 記不住你寫的規則',
     excerpt:
-      '你寫了一堆 CLAUDE.md 原則,Claude 還是每次重蹈覆轍 — 不是它記憶不好,是你寫的規則「沒辦法照著做」。大部分人寫的是「描述性原則」(該做什麼、不該做什麼),但 AI 真正會跟的是「程序性 SOP」(動手前必跑的步驟、自我糾正的條件)。本文拆兩種寫法的差異、給改寫公式 「描述狀態 → 觸發條件 + 強制動作 + 違規判斷」、附 CLAUDE.md before/after 實際 diff,以及解釋為什麼 LLM 對程序性指令反應特別好。',
+      '寫了一堆 CLAUDE.md 原則，Claude 還是重蹈覆轍，常見原因是規則「沒辦法照著做」。多數人寫的是描述性原則，AI 比較跟得上的是程序性 SOP：什麼時候、做什麼動作、怎樣算違規。本文拆兩種寫法的差異，給改寫公式和三組前後對照，並說明規則變長之後怎麼分流到 skill、rules 和 hook。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -3005,27 +3016,26 @@ const posts = [
       'Memory 治理',
       'LLM',
     ],
-    publishDate: '2026-05-22',
     faqItems: [
       {
-        q: '我的 CLAUDE.md 才 50 行,真的需要改成程序性嗎?',
-        a: '50 行剛好。你現在改的成本最低 — 規則少、踩坑少、習慣還沒固化。等到 200 行才改,你會發現一半規則早就互相矛盾,得先做整理才能重寫。短:現在改最划算。',
+        q: '我的 CLAUDE.md 才 50 行，真的需要改成程序性嗎？',
+        a: '50 行剛好。你現在改的成本最低 — 規則少、踩坑少、習慣還沒固化。等到 200 行才改，你會發現一半規則早就互相矛盾，得先做整理才能重寫。短：現在改最划算。',
       },
       {
-        q: '程序性 SOP 是不是會讓 CLAUDE.md 變超長?80-120 行的社群建議不就破了嗎?',
-        a: '會變長,我的 CLAUDE.md 從 180 行長到 330 行。但社群 80-120 行的建議基於「每個 session 全文載入」的 context cost — 這個 cost 真實存在,但比起 AI 反覆違規再來校正的 cost,長一點的 CLAUDE.md 划算。建議:核心規則 SOP 化(占 60-70%),補充原則描述性(30-40%),不要為了短而把所有規則都描述化。',
+        q: '程序性 SOP 是不是會讓 CLAUDE.md 變超長？',
+        a: '會變長，我的從 180 行長到 330 行，超過官方建議的 200 行。每一行都會在每次對話載入，所以要分流：每次都用得到的規則留在 CLAUDE.md，寫成 SOP；只有特定任務才用到的流程移到 skill；只跟某種檔案有關的放 .claude/rules/，加上 paths。',
       },
       {
-        q: '描述性原則就一無是處嗎?',
-        a: '不是。對人寫的東西(README、設計文件、團隊 onboarding)描述性原則比較適合 — 人會用「sense」自己腦補執行流程。對 AI 寫的東西(CLAUDE.md、Skill、Agent prompt)才需要程序化。差別在讀者:人是「理解後執行」,AI 是「pattern match 後執行」。',
+        q: '描述性原則就一無是處嗎？',
+        a: '不是。寫給人看的東西（README、設計文件、團隊 onboarding）描述性原則比較適合，人會自己補上執行流程。寫給 AI 的東西（CLAUDE.md、Skill、Agent prompt）才需要程序化。',
       },
       {
-        q: '我寫了 SOP,Claude 還是會違規,怎麼辦?',
-        a: '兩種可能:(1) 觸發條件寫不夠具體,Claude 沒抓到該動的時機 — 把觸發條件用「禁止短語」「禁止症狀」這種字串比對級的描述補強。(2) 違規判斷沒列「自我罵點」 — 加一條「看到自己 X 就立刻停下糾正」。我用這兩招過去三週違規率降到原本的 1/4。',
+        q: '我寫了 SOP,Claude 還是會違規，怎麼辦？',
+        a: '先看兩件事：（1）觸發條件夠不夠具體，補上「禁止短語」「禁止症狀」這種可以比對字串的描述；（2）有沒有列出怎樣算違規。還是擋不住、又一定不能發生的事，就不要靠 CLAUDE.md，改用 hook 在執行前攔下來，或用 permissions.deny。',
       },
       {
-        q: '那 memory 本身需要寫成程序性嗎?',
-        a: '不需要。memory 是「事實 + 過去踩坑」,本來就是描述性的。程序性適用於行為規範(CLAUDE.md / Skill),描述性適用於知識儲存(memory)。不要把兩者混在一起,memory 該是查得到的字典,不是該照著跑的程式。',
+        q: '那 memory 本身需要寫成程序性嗎？',
+        a: '不需要。memory 是「事實 + 過去踩坑」，本來就是描述性的。程序性適用於行為規範（CLAUDE.md / Skill)，描述性適用於知識儲存（memory)。不要把兩者混在一起，memory 該是查得到的字典，不是該照著跑的程式。',
       },
     ],
     featured: true,
@@ -3412,9 +3422,11 @@ const posts = [
   },
   {
     slug: 'codegraph-code-knowledge-graph',
-    title: 'CodeGraph vs grep：AI 讀 codebase 少 81% 工具呼叫的知識圖譜',
+    publishDate: '2026-06-29',
+    updateDate: '2026-12-27',
+    title: 'CodeGraph 是什麼？讓 AI agent 一次查到呼叫關係的程式碼知識圖譜（安裝、指令、官方數字怎麼看）',
     excerpt:
-      'CodeGraph 把整個 codebase 預先建成一張「程式碼知識圖譜」（symbol 節點 + call 邊），讓 Claude Code、Codex、Cursor 這類 AI agent 不用一個一個檔案爬，一次 codegraph_explore 就拿到相關 source、call path 跟改動波及範圍。官方在 7 個真實開源專案實測：VS Code 少 81% tool call、少 64% token，Alamofire 便宜 40%、快 33%。這篇把它是什麼、三層架構（tree-sitter + SQLite + file watcher）、安裝三件套、跟 grep / LSP 的差別、以及我接的時候要注意的點寫一遍。100% 本機跑、MIT、支援 23 種語言、8 個 agent。',
+      'CodeGraph 把整個 codebase 預先建成程式碼知識圖譜，AI agent 一次查詢就拿到相關原始碼、呼叫路徑與波及範圍。官方 2026-08 重測 7 個專案，平均便宜 44%、少 62% token，但長對話的 context 佔用多約 80%；我們自己 22 題的測試，輸入 token 反而比 grep 多 41%。附三層架構、安裝步驟、指令表、跟 grep 與 LSP 的比較。',
     category: 'AI 工具',
     tags: [
       'CodeGraph',
@@ -3425,32 +3437,30 @@ const posts = [
       'tree-sitter',
       'AI 應用開發',
     ],
-    publishDate: '2026-06-29',
-    metaDescription:
-      'CodeGraph 把整個 codebase 建成程式碼知識圖譜，AI agent 一次查就拿到 call path，少 81% 工具呼叫、64% token。本機跑、支援 23 種語言，安裝指令全附。',
     faqItems: [
       {
         q: 'CodeGraph 會把我的程式碼上傳到雲端嗎？',
         a: '不會。CodeGraph 強調 100% local，圖建在本機 .codegraph/codegraph.db（SQLite），解析與查詢都在你機器上跑，不外送。這對公司內網、有保密需求的 codebase 是關鍵。',
       },
       {
-        q: '用 CodeGraph 一定要先裝 Node.js 嗎？',
+        q: '一定要裝 Node.js 嗎？',
         a: '用官方 install.sh / install.ps1 不用——它自帶 runtime。只有走 npm i -g 安裝、或要把 CodeGraph 當 library 嵌入（需 Node 22.5+）才需要 Node。',
       },
       {
-        q: 'CodeGraph 跟 Claude Code 內建的搜尋有什麼不一樣？',
-        a: 'Claude Code 預設靠 grep + Read 即時爬檔，每次都付探勘成本。CodeGraph 預先把整張呼叫圖建好，agent 透過 MCP 一次查就拿到 call path 與波及範圍，省掉反覆讀檔——官方實測 file read 接近零、tool call 大幅下降。',
+        q: '它跟 Claude Code 內建的搜尋有什麼不一樣？',
+        a: 'Claude Code 預設靠 grep + Read 即時爬檔，每次都付探勘成本。CodeGraph 預先把整張呼叫圖建好，agent 透過 MCP 一次查就拿到呼叫路徑與波及範圍。官方重測時，7 個專案的讀檔次數都降到 0。',
       },
       {
-        q: 'CodeGraph 支援哪些 AI agent？',
-        a: '8 個：Claude Code、Cursor、Codex CLI、opencode、Hermes Agent、Gemini CLI、Antigravity IDE、Kiro。codegraph install 會自動偵測已安裝的並設好 MCP。',
+        q: '支援哪些 AI agent？',
+        a: 'Claude Code、Cursor、Codex、OpenCode、Hermes Agent、Gemini、Antigravity、Kiro、GitHub Copilot 等。codegraph install 會自動偵測已安裝的並設好 MCP。',
       },
       {
-        q: '大專案改一個檔，CodeGraph 的圖會整個重建嗎？',
-        a: '不會。同步是增量的，原生 file watcher 偵測變更後只更新受影響的部分（debounced），所以一般存檔不會卡。',
+        q: '大專案改一個檔，圖會整個重建嗎？',
+        a: '不會。同步是增量的，file watcher 偵測變更後只更新受影響的部分（debounced），所以一般存檔不會卡。',
       },
     ],
     featured: false,
+    metaDescription: 'CodeGraph 把整個 codebase 建成程式碼知識圖譜，AI agent 一次查就拿到 call path，少 81% 工具呼叫、64% token。本機跑、支援 23 種語言，安裝指令全附。',
   },
   {
     slug: 'grilling-ai-agent-vs-pm-interview',
@@ -8114,15 +8124,22 @@ const posts = [
   },
   {
     slug: 'claude-md-too-long-context-audit',
+    publishDate: '2026-11-25',
+    updateDate: '2026-12-27',
     title: 'CLAUDE.md 太長 AI 就不守規則？實測 800 行遵守 47/48，但每次請求多 9,857 tokens',
-    metaDescription:
-      '把 6 支真實 CLAUDE.md 單獨放進空資料夾，用 claude -p 的 usage 量載入成本：5 行多 419 tokens、211 行多 6,644，字數估算低估 1.47～1.96 倍。同一條規則放進 800 行檔案的開頭、中間、結尾各跑 12 次，遵守 47/48。附腳本與原始數據。',
     excerpt:
       '我用 claude -p 的 usage 量 6 支真實 CLAUDE.md 的載入成本，再把同一條規則放進 5 行和 800 行的檔案各跑 12 次。結果：211 行的全域檔每次多 6,644 tokens，字數估算低估約 1.5 倍；800 行遵守率 47/48，代價是每次多 9,857 tokens。',
     category: 'AI 工具',
-    tags: ['Claude Code', 'CLAUDE.md', 'context', 'tokens', 'rules', 'paths', '實測', '體檢腳本'],
-    publishDate: '2026-11-25',
-    updateDate: '2026-12-23',
+    tags: [
+      'Claude Code',
+      'CLAUDE.md',
+      'context',
+      'tokens',
+      'rules',
+      'paths',
+      '實測',
+      '體檢腳本',
+    ],
     faqItems: [
       {
         q: '一支 CLAUDE.md 會讓每次請求多幾個 tokens？',
@@ -8142,10 +8159,11 @@ const posts = [
       },
       {
         q: '規則只跟某種檔案有關，要怎麼避免每次都載入？',
-        a: '寫成 .claude/rules 底下的 md 檔，在 frontmatter 加 paths，例如 **/*.java。Claude 讀寫到符合的檔案時才會載入這支規則。',
+        a: '寫成 .claude/rules 底下的 md 檔，在 frontmatter 加 paths，例如 /*.java。Claude 讀寫到符合的檔案時才會載入這支規則。',
       },
     ],
     featured: false,
+    metaDescription: '把 6 支真實 CLAUDE.md 單獨放進空資料夾，用 claude -p 的 usage 量載入成本：5 行多 419 tokens、211 行多 6,644，字數估算低估 1.47～1.96 倍。同一條規則放進 800 行檔案的開頭、中間、結尾各跑 12 次，遵守 47/48。附腳本與原始數據。',
   },
   {
     slug: 'claude-9-animation-styles-threejs-matterjs-to-video',
