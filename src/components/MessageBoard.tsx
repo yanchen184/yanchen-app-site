@@ -94,7 +94,7 @@ export default function MessageBoard() {
           想說什麼都可以 — 課程問題、合作邀約，或單純打個招呼。
         </p>
 
-        <div className="grid gap-6 lg:gap-8 md:grid-cols-5">
+        <div className="grid grid-cols-1 gap-6 lg:gap-8 md:grid-cols-5">
           {/* Form */}
           <div className="md:col-span-2">
             <form
