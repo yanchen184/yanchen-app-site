@@ -9815,41 +9815,37 @@ const posts = [
   },
   {
     slug: 'claude-code-local-model-with-web-search',
-    title: 'Claude Code 接本地模型還能上網嗎？2026 完整接線圖（Ollama / claude-code-router / Web Search）',
+    title: 'Claude Code 接本機模型怎麼上網搜尋？Ollama 免費實測，少給工具就從 3/6 變 6/6',
     excerpt:
-      'Claude Code 把 backend 從 Anthropic 換成本地 Ollama，三條 env var 搞定。但內建 WebSearch 工具是伺服器端服務，改接本地後直接失效。本文把兩條官方路徑、四種 backend、Web Search 三解法、6 個踩坑、模型選型一次寫完，文章 URL 餵給 Claude Code 它能照著裝。',
+      '用 RTX 4070 12GB 實測 Claude Code 接 Ollama 的 gpt-oss:20b，加上免金鑰的 DuckDuckGo 搜尋 MCP，附完整指令。內建 WebSearch 沒登入 Ollama 只對 1/6；接了搜尋 MCP、再把工具減到只剩讀寫改檔，6 題全對，一題 30 到 149 秒。',
     category: 'Claude Code',
-    tags: ['Claude Code', 'Ollama', '本地 LLM', 'claude-code-router', 'Web Search', 'AI 部署'],
+    tags: ['Claude Code', 'Ollama', '本地 LLM', 'claude-code-router', 'Web Search', 'MCP'],
     publishDate: '2026-05-07',
-    updateDate: '2026-12-27',
+    updateDate: '2026-12-28',
     faqItems: [
       {
-        q: '本地模型寫 code 真的能取代 Sonnet 4.6 嗎？',
-        a: '2026 年中誠實答案：不能取代，但能當輔助。30B qwen3-coder 寫簡單功能、改 typo、寫 unit test 沒問題。但跨檔案重構、debug 複雜 race condition、設計新架構，還是 Sonnet 強。建議混用：日常吃 local，硬骨頭切 Sonnet。',
+        q: 'Claude Code 接本機模型還能用 WebSearch 嗎？',
+        a: '接 Ollama 時，內建 WebSearch 會改用 ollama.com 的搜尋服務，要先登入帳號。我們沒有登入，實測每次都回 unavailable。不想註冊可以改接免金鑰的 DuckDuckGo 搜尋 MCP。',
       },
       {
-        q: 'Ollama 的 :cloud 後綴模型算不算本地？',
-        a: '不算。:cloud 是 Ollama 自家雲端執行（你的資料還是傳到 Ollama 伺服器），優點是可以跑你機器跑不動的模型（300B+）。如果你要的是「資料不出機」，不要用 :cloud 後綴。',
+        q: '本機模型接了搜尋還是不會用，怎麼辦？',
+        a: '先減少工具。用 --tools 只留 Read、Write、Edit，再設 ENABLE_TOOL_SEARCH=false 讓搜尋工具一開始就載入。我們用 gpt-oss:20b 測，答對數從 3/6 變成 6/6。',
       },
       {
-        q: 'claude-code-router 跟 Ollama 直連，普通用戶選哪個？',
-        a: '先 Ollama 直連。理由：少裝一個 proxy、少一層延遲、少一層 debug 表面。你只有「需要接 LM Studio / vLLM」或「想做多模型路由」才升級到 router。',
+        q: '12GB 顯示卡跑得動嗎？',
+        a: '可以。gpt-oss:20b 開 64K context 約佔 14 GB，Ollama 會把一部分放到主記憶體。電腦閒著時每秒產生 34 到 44 個 token。',
       },
       {
-        q: '本地模型沒網路怎麼讓 Claude Code 上網？',
-        a: '你說的「沒網路」如果是「不想被監控」用 SearXNG 自架；如果是「物理上沒網路」那 Web Search 就是不可能，這是物理限制。可以靠預先 cache 一些常用 docs 在本機（用 Context7 MCP 之類）替代部分搜尋需求。',
+        q: 'Ollama 直連和 claude-code-router 選哪個？',
+        a: '只接一個 Ollama 就直連，用 ollama launch claude 最省事。手上有好幾家供應商、想用一個入口切換，再裝 claude-code-router。',
       },
       {
-        q: 'M2 Mac 16GB 能玩嗎？',
-        a: '勉強能。跑 7B 模型（如 qwen2.5-coder:7b）流暢，但 Claude Code 對模型品質要求高，7B 級別 tool calling 不夠穩，常常卡關。個人不建議。要玩請至少 32GB。',
+        q: '搜尋內容會外流嗎？',
+        a: '模型在本機跑，但搜尋關鍵字會送到搜尋引擎，打開的網頁也會看到你的連線。機密內容不要放進問題裡。',
       },
       {
-        q: '本地模型響應速度比較快？',
-        a: '看情境。第一個 token 通常比雲端快（沒網路 RTT），但每秒 token 數雲端通常勝（A100 / H100 vs M3 Max）。長 context 場景雲端優勢更大。短對話、簡單任務本地有感快；長 reasoning 雲端勝。',
-      },
-      {
-        q: 'Claude Code attribution header 為什麼會讓 KV cache 失效？',
-        a: 'v2.1.181 之前的 Claude Code 接自訂網址時，system prompt 開頭的 attribution 資訊含有每次請求都不同的 token，前綴快取因此對不上，本機模型每次都要從頭讀提示。升級 Claude Code，或設環境變數 CLAUDE_CODE_ATTRIBUTION_HEADER=0。',
+        q: 'Ollama 的 :cloud 模型算本機嗎？',
+        a: '不算。名稱帶 :cloud 的模型在 Ollama 的雲端執行，資料會離開你的電腦。',
       },
     ],
     featured: false,
