@@ -1,9 +1,11 @@
-> **TL;DR**
-> - 本文解決：「我想買一個個人網域、把 GitHub Pages 站搬過去」這件事，全程交給 Claude Code 跑，使用者只負責「我做不了的事」——刷卡、OAuth 登入、UI 點按鈕。
-> - 推薦給：手邊有 `xxx.github.io/repo` 子路徑站、想升級成 `yourname.app` 自有網域、但被「DNS、SSL、redirect、SEO 不要爆掉」這四個關鍵字嚇到不敢動的人。
-> - 讀完你會知道：完整 8 步驟、AI 真的能做哪些、哪些一定要你自己做、整個流程大概要多久、SEO 怎麼不會在搬家過程中掉光。
+> **懶人包**
+> - 我把 `yanchen184.github.io/ai-lecturer-bob` 搬到 `yanchen.app`，8 個步驟大多交給 Claude Code 跑：它約花 1.5 小時，我自己動手約 15 分鐘。
+> - 一定要自己做的是刷卡、登入帳號、二次驗證和授權同意，其他都可以交給 AI。
+> - 換 nameserver 之後，不要只查一家 DNS。1.1.1.1 有將近 30 分鐘還回舊資料。
+> - 搬家要顧 SEO：舊網址 301 轉到新網址，canonical、sitemap、JSON-LD 一起換成新網域。
+> - `.app` 網域一年約 NT$ 600（2026 年 5 月的價格）。
 
-![yanchen.app 上線後實際的 canonical URL 驗證畫面](social-preview.png)
+![yanchen.app 上線後實際的 canonical URL 驗證畫面](/images/blog/ai-buy-domain-migration-yanchen-app/social-preview.png)
 
 ## 📌 目錄
 
@@ -24,13 +26,13 @@
 
 ## 為什麼會想搬家
 
-我原本的站長這樣：`https://yanchen.app/`。
+我原本的站長這樣：`https://yanchen184.github.io/ai-lecturer-bob/`。
 
 不要笑，這個 URL 有四個問題：
 
 1. **記不起來**——我自己每次都要打開 GitHub 找 repo 名才會打對
 2. **品牌爛**——名片印不出來，介紹給講座主辦方還要拼字「ai 槓 lecturer 槓 bob」
-3. **SEO 吃虧**——`*.github.io` 子網域共享頂級域名信任度，個人 repo 路徑底下的 URL 在搜尋結果裡權重比自有網域低
+3. **SEO 累積不在自己手上**——連結和搜尋紀錄都掛在 `github.io` 底下，哪天想換主機，網址就得跟著換，累積也要重新轉移
 4. **改不了結構**——子路徑站想做 sitemap、做 robots.txt、做網站根目錄的 SEO 工具，會被 GitHub Pages 的「repo 根 = 子路徑」綁住手腳
 
 所以買網域、搬家。這篇是把整個過程跟 AI 一起跑完之後的覆盤——重點不是「教你註冊網域」，而是**「哪些可以丟給 AI、哪些丟不掉」**。如果你已經被太多「點 Cloudflare 第 1 個按鈕、再點第 2 個按鈕」的 step-by-step 文章弄到頭暈，這篇換個角度看——以 AI 為主角，使用者只負責補位。
@@ -54,7 +56,7 @@
 
 我給 AI 的指令很短：「我想買 `yanchen` 的個人網域，請查 `.com / .app / .dev / .me` 在 Porkbun 跟 Cloudflare 的價格，給我推薦。」
 
-AI 跑了 `WebFetch` 抓 Porkbun 跟 Cloudflare 的 pricing 頁，給我這張表：
+AI 跑了 `WebFetch` 抓 Porkbun 跟 Cloudflare 的 pricing 頁，給我這張表（2026 年 5 月查的價格）：
 
 | TLD | 第一年 | 續約 | 適合 |
 |-----|-------|------|------|
@@ -73,7 +75,7 @@ AI 直接給判斷：**「`.app` 雖然比 `.dev` 貴一點，但你身分是『
 
 這一步**完全不能交給 AI**，三個理由：
 
-1. **金流安全**——Claude Code 的 system prompt 明確禁止它幫你輸入信用卡資訊，這是業界共識的安全紅線
+1. **金流安全**——信用卡號不該貼進對話，也不該讓自動化程式代填。一旦付錯，沒有復原鍵
 2. **帳號歸屬**——Porkbun / Cloudflare 帳號要綁你的 email、未來續約信會寄給你，AI 用自己的帳號買你也拿不回來
 3. **2FA / OTP**——買網域結帳通常要二次驗證，AI 收不到你的簡訊跟 Authenticator code
 
@@ -85,7 +87,7 @@ AI 直接給判斷：**「`.app` 雖然比 `.dev` 貴一點，但你身分是『
 
 買完網域後第一個關鍵決策：**DNS 要不要接 Cloudflare**？
 
-AI 給的判斷：「**接**。Cloudflare 提供免費 CDN、DDoS 防護、Analytics、頁面規則（page rules），最關鍵的是後續要做 redirect（舊網址 → 新網址）的時候，Cloudflare 的 page rules 比 Porkbun 自家 URL forwarding 強很多。」
+AI 給的判斷：「**接**。Cloudflare 提供免費 CDN、DDoS 防護、Analytics、轉址規則，最關鍵的是後續要做 redirect（舊網址 → 新網址）的時候，Cloudflare 的規則比 Porkbun 自家 URL forwarding 強很多。」
 
 實際流程：
 
@@ -96,7 +98,7 @@ AI 給的判斷：「**接**。Cloudflare 提供免費 CDN、DDoS 防護、Analy
 AI 在這步做的事：
 
 - 自動跑 `dig +short yanchen.app NS @1.1.1.1` 確認 NS 切換
-- 跑 `dig` 對多個 resolver（1.1.1.1 / 8.8.8.8 / OpenDNS）——這很重要，因為**單一 resolver 可能有 stale cache**（我們就遇到 1.1.1.1 緩存 Porkbun 舊 NS 將近 30 分鐘，差點誤判 NS 切換失敗）
+- 跑 `dig` 對多個 resolver（1.1.1.1 / 8.8.8.8 / OpenDNS）——這很重要，因為**單一 resolver 可能有 stale cache**（我們就遇到 1.1.1.1 緩存 Porkbun 舊 NS 將近 30 分鐘，差點誤判 NS 切換失敗，[完整經過寫在這篇](/blog/ai-caught-cloudflare-dns-lying/)）
 - 自動驗證 A 紀錄、AAAA 紀錄、CAA 紀錄都對
 
 你要做的事：**登入 Porkbun + 改 nameserver 那 4 個按鈕**——AI 沒辦法登入你的 Porkbun 帳號（同樣 2FA / OTP 問題）。
@@ -121,7 +123,7 @@ gh api repos/yanchen184/ai-lecturer-bob/pages \
 
 ## Step 5：站台程式碼批次改 URL（AI 全包）
 
-我的站裡共有 **17 個檔案**硬編碼了舊 URL `https://yanchen.app/`：
+我的站裡共有 **17 個檔案**硬編碼了舊 URL `https://yanchen184.github.io/ai-lecturer-bob`：
 
 - `astro.config.mjs` 的 `site:` 設定
 - `.github/workflows/deploy.yml` 的 `PUBLIC_SITE_URL` 環境變數
@@ -255,7 +257,7 @@ CI 環境變數設了 `PUBLIC_SITE_URL=https://yanchen.app`，但本地 `npm run
 
 **Q2：一定要用 Cloudflare 嗎？Porkbun 自己也能管 DNS。**
 
-不一定。Porkbun 自家 DNS 設 A record / CNAME 也能跑 GitHub Pages。但 Cloudflare 多了：免費 CDN（東南亞讀者載入速度差 200-500ms）、page rules（之後想做 `/old-path → /new-path` redirect 一個 UI 點完）、Analytics（不用塞 GA 也能看流量）。**如果你完全不打算做 redirect 跟 CDN，Porkbun 就夠了。**
+不一定。Porkbun 自家 DNS 設 A record / CNAME 也能跑 GitHub Pages。但 Cloudflare 多了：免費 CDN、轉址規則（之後想做 `/old-path → /new-path`，在 Redirect Rules 點一點就好）、Analytics（不用塞 GA 也能看流量）。**如果你完全不打算做 redirect 跟 CDN，Porkbun 就夠了。**
 
 **Q3：舊網址 SEO 排名會掉嗎？**
 

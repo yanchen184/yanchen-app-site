@@ -675,9 +675,10 @@ const posts = [
   },
   {
     slug: 'ai-cloudflare-workers-free-backend',
-    title: '我想要一個自己的後端:用 AI 協作把 Cloudflare Workers 免費方案架起來(附免費額度怎麼算)',
+    updateDate: '2026-12-27',
+    title: '我想要一個自己的後端：用 AI 協作把 Cloudflare Workers 免費方案架起來（附免費額度怎麼算）',
     excerpt:
-      '想在純靜態部落格旁加一個「自己的後端」——能存資料、能驗身分,又不想養 server、不想付月費。最後選了 Cloudflare Workers + D1,全程用 AI 協作從零架到線上。這篇只記三件事:怎麼一個下午搭好骨架並部署、workerd 沒有 Node 怎麼用 WebCrypto 手刻密碼與 JWT、以及最實用的——Cloudflare 免費方案額度怎麼算、什麼時候撞牆(Workers 每天 10 萬請求、D1 每天讀 500 萬列寫 10 萬列、5GB 儲存)。',
+      '想在純靜態部落格旁加一個「自己的後端」——能存資料、能驗身分，又不想養 server、不想付月費。最後選了 Cloudflare Workers + D1,全程用 AI 協作從零架到線上。這篇只記三件事：怎麼一個下午搭好骨架並部署、workerd 沒有 Node 怎麼用 WebCrypto 手刻密碼與 JWT、以及最實用的——Cloudflare 免費方案額度怎麼算、什麼時候撞牆（Workers 每天 10 萬請求、D1 每天讀 500 萬列寫 10 萬列、5GB 儲存）。',
     category: '工程實作',
     tags: [
       'Cloudflare Workers',
@@ -693,24 +694,24 @@ const posts = [
     featured: true,
     faqItems: [
       {
-        q: 'Cloudflare Workers 免費方案一天能撐多少請求?',
-        a: '每天 100,000 requests(UTC 午夜重置),每次呼叫最多 10ms CPU 時間(I/O 等待不算)。對個人專案、小工具、會員站,這額度幾乎不可能用完——換算下來大約是每秒平均 1 個請求持續一整天。',
+        q: 'Cloudflare Workers 免費方案一天能撐多少請求？',
+        a: '每天 100,000 次請求（UTC 午夜重置），每次呼叫最多 10 ms CPU 時間（I/O 等待不算）。對個人專案和小工具，這額度幾乎不可能用完——換算下來大約是每秒平均 1 個請求持續一整天。',
       },
       {
-        q: 'D1 免費方案的「讀 500 萬列」是怎麼算的?',
-        a: 'D1 算的是「列數」不是「查詢數」。一個 SELECT 掃 100 列就算 100 reads,不是 1。所以要留意的是有沒有寫出會掃全表的爛查詢——加對索引、別 SELECT * 撈整張表,500 萬列/天 對小站綽綽有餘。免費寫入是每天 10 萬列、儲存共 5GB。',
+        q: 'D1 免費方案的「讀 500 萬列」是怎麼算的？',
+        a: 'D1 算的是「列數」不是「查詢數」。一個 SELECT 掃 100 列就算 100 reads,不是 1。所以要留意的是有沒有寫出會掃全表的爛查詢——加對索引、別 SELECT * 撈整張表,500 萬列/天 對小站綽綽有餘。免費寫入是每天 10 萬列；儲存是單一資料庫 500 MB、整個帳號 5 GB。',
       },
       {
-        q: 'Workers 不是 Node.js,密碼雜湊怎麼做?',
-        a: 'Workers 跑在 workerd runtime,沒有 Node 的 crypto 模組、也不能 npm install bcrypt。要用瀏覽器標準的 WebCrypto API(crypto.subtle)自己刻 PBKDF2。workerd 限制 PBKDF2 迭代不能超過 10 萬次,而 10 萬次正好落在免費版每次 10ms CPU 的預算內,用 100k 剛剛好。',
+        q: 'Workers 不是 Node.js,密碼雜湊怎麼做？',
+        a: '可以用瀏覽器標準的 WebCrypto API（crypto.subtle）做 PBKDF2，不用任何設定；開啟 nodejs_compat 之後也能用 node:crypto。要注意兩個限制：workerd 預設最多 10 萬次迭代，免費方案每次呼叫只有 10 ms CPU。我在自己的電腦上跑 10 萬次約 20 ms，所以上線前要先量 CPU 時間，或改用現成的登入服務。',
       },
       {
-        q: '本地測試時資料寫進去卻查不到,是 bug 嗎?',
-        a: '不是你的 bug。wrangler dev 跟 wrangler d1 execute --local 在 wrangler v4 用了各自獨立的本地 persistence 目錄,你往 A 寫、B 讀不到。本地驗資料對不上時先懷疑這個,別懷疑自己的 SQL。',
+        q: '本地測試時資料寫進去卻查不到，是 bug 嗎？',
+        a: '先檢查兩個指令是不是用到同一份本地資料。目前的 wrangler 4 預設都放在 .wrangler/state，2026-12-27 實測寫入後查得到。對不上時，看看是不是在不同資料夾執行、只有其中一個加了 --persist-to，或 database_id 中途換過。',
       },
       {
-        q: '機密(JWT secret、token)要放哪?',
-        a: '只能走 wrangler secret put(存在 Cloudflare 端,程式用 env.X 拿),絕不能寫進 wrangler.toml——那個檔會進版控,等於把鑰匙 commit 進 git。非機密的設定(像 CORS 白名單)才放 wrangler.toml 的 [vars]。',
+        q: '機密（JWT secret、token）要放哪？',
+        a: '只能走 wrangler secret put(存在 Cloudflare 端，程式用 env.X 拿),絕不能寫進 wrangler.toml——那個檔會進版控，等於把鑰匙 commit 進 git。非機密的設定（像 CORS 白名單）才放 wrangler.toml 的 [vars]。',
       },
     ],
   },
@@ -1040,7 +1041,45 @@ const posts = [
     updateDate: '2026-12-24',
   },
   {
+    slug: 'ai-buy-domain-migration-yanchen-app',
+    title: 'AI 自動買網域 + 整站搬家完整流程：Cloudflare DNS、GitHub Pages、Astro（15 分鐘 8 步驟）',
+    excerpt:
+      '我把舊站 yanchen184.github.io/ai-lecturer-bob 搬到自有網域 yanchen.app，整個流程交給 Claude Code 跑。人類負責的事只有 15 分鐘：刷卡、改 nameserver、按 GSC verify、按 Bing 匯入。AI 負責的 1.5 小時包含：跨來源比價、17 個檔案批次改 URL、跑 CI/CD 自我除錯、寫 SEO 設定、監看 SSL 簽發。本文拆解 8 步驟、AI 該做 vs 你該做對照表、整個流程踩到的 5 個坑（1.1.1.1 stale cache、GSC Change of Address 灰掉的真相⋯⋯），給「想搬家但被 DNS / SSL / redirect / SEO 嚇到」的人一條完整路徑。',
+    category: 'AI 部署',
+    tags: ['Claude Code', 'AI 協作', '網域註冊', 'GitHub Pages', 'Cloudflare', 'SEO', 'DNS', 'Porkbun', 'GSC', 'Bing Webmaster', 'CI/CD', 'Astro'],
+    publishDate: '2026-05-20',
+    updateDate: '2026-12-27',
+    featured: true,
+    faqItems: [
+      {
+        q: '整個流程多久？',
+        a: '第一次跑大概 1.5 小時，但你實際只動 15-20 分鐘（刷卡、改 NS、貼 DNS、按 GSC verify、按 Bing import）。AI 在等 DNS propagate、等 SSL 簽發的時候你可以去做別的事。網域生效到 SEO 完整轉移要 1-2 週，但你站從第一天就能用。',
+      },
+      {
+        q: '一定要用 Cloudflare 嗎？Porkbun 自己也能管 DNS。',
+        a: '不一定。Porkbun 自家 DNS 設 A record / CNAME 也能跑 GitHub Pages。但 Cloudflare 多了：免費 CDN、轉址規則（之後想做舊路徑→新路徑，在 Redirect Rules 點一點就好）、Analytics（不用塞 GA 也能看流量）。如果你完全不打算做 redirect 跟 CDN，Porkbun 就夠了。',
+      },
+      {
+        q: '舊網址 SEO 排名會掉嗎？',
+        a: '短期會「分散」、長期會「轉移」。Google 看到舊網址 301 redirect 到新網址會把排名權重慢慢轉過去，通常 2-4 週完成。期間搜尋結果裡舊新網址會並存。關鍵是 301 必須穩定回應 24/7——別把 GitHub Pages 設定亂改、別把 CNAME 檔案刪掉。',
+      },
+      {
+        q: 'AI 為什麼弄了這麼久？步驟感覺很單純啊。',
+        a: '主因是「等」：等 DNS propagate（多次重試 dig）、等 SSL 簽發（重複 curl 拿 HTTP 200）、等 GSC verify（DNS TXT 紀錄要 Google 自己跑 cron 才會驗）、等 Google crawl 舊網址確認 301（這就吃掉 24-48 小時）。AI 真正在「做事」的時間大概 30 分鐘，剩下都在 polling。這是基礎設施類任務的本質，不是 AI 慢。',
+      },
+      {
+        q: '可以一邊跑這流程一邊讓站線上嗎？',
+        a: '可以。整個遷移過程中你舊站完全不會掛——舊網址照常服務，等新網址生效後變成 301 自動跳轉。使用者完全感受不到搬家。',
+      },
+      {
+        q: '我用的不是 GitHub Pages，用 Vercel / Netlify / Cloudflare Pages 可以套這套流程嗎？',
+        a: '可以，差別只在 Step 4 的綁定方式：Vercel / Netlify 後台貼網域、自動發 cert；Cloudflare Pages 同一帳號內網域跟 hosting 同公司一個下拉選單綁定。其他 7 步（買網域、改 NS、改 site config、改 SEO、GSC 驗證、Bing 匯入、等收割）完全一樣。',
+      },
+    ],
+  },
+  {
     slug: 'firebase-free-web-app-domain',
+    updateDate: '2026-12-27',
     title: 'Firebase .web.app 免費網域：5 步驟申請，一個帳號能開幾個',
     excerpt:
       'Firebase 的 .web.app 是免費內建網域，連 HTTPS 憑證都自動簽好。本文用 5 個步驟教你從零申請，並回答一個帳號到底能開幾個（單一專案最多 36 個 site）。',
@@ -1060,7 +1099,7 @@ const posts = [
     faqItems: [
       {
         q: '.web.app 網域真的完全免費嗎？會不會哪天開始收錢？',
-        a: '是免費的，且不需綁信用卡。官方文件明寫「at no cost」。它屬於 Firebase Hosting 的免費 Spark 方案，你只在「儲存超過 10 GB」或「月傳輸超過 10 GB」時才會被要求升級付費——對小專案幾乎不會發生。',
+        a: '是免費的，且不需綁信用卡。官方文件明寫「at no cost」。它屬於 Firebase Hosting 的免費 Spark 方案，儲存 10 GB、每月傳輸 10 GB 以內都不用錢；傳輸超過時不會扣款，而是網站停用到下個月，或升級付費方案立刻恢復。小專案很少用到這個量。',
       },
       {
         q: '.web.app 跟 .firebaseapp.com 我該用哪個？',
@@ -3041,9 +3080,10 @@ const posts = [
   },
   {
     slug: 'ai-deploy-firebase-custom-domain',
-    title: '我讓 AI 把遊戲部署上自己的網域:難的不是 deploy,是怎麼確認真的上線',
+    updateDate: '2026-12-27',
+    title: '我讓 AI 把遊戲部署上自己的網域：難的不是 deploy,是怎麼確認真的上線',
     excerpt:
-      '我讓 Claude Code 一條龍把一個 React 遊戲(戰旗 J7 Reborn)部署上 Firebase Hosting、再接自己的網域 j7.yanchen.app,全程只下一句「上架到這個網域」。關鍵不是 `firebase deploy` 那 30 秒,是「怎麼判斷真的上線了」:Deploy complete!、Console 顯示「已連結」、單次 curl 回 200,三個都不算數。這篇把 build → deploy → 接 custom domain → DNS → 等 SSL → round-trip 驗證整條寫透,重點放在那個卡了幾小時的坑:custom domain 顯示「已連結」卻一直 404 —— 以及為什麼那其實不是設定錯,是邊緣節點內容還沒收斂,該等不該動。附 openssl 驗 SAN、curl 連打、SPA rewrite 的實際做法。',
+      '我讓 Claude Code 一條龍把一個 React 遊戲（戰旗 J7 Reborn）部署上 Firebase Hosting、再接自己的網域 j7.yanchen.app,全程只下一句「上架到這個網域」。關鍵不是 `firebase deploy` 那 30 秒，是「怎麼判斷真的上線了」:Deploy complete!、Console 顯示「已連結」、單次 curl 回 200,三個都不算數。這篇把 build → deploy → 接 custom domain → DNS → 等 SSL → round-trip 驗證整條寫透，重點放在那個卡了幾小時的坑:custom domain 顯示「已連結」卻一直 404 —— 以及為什麼那其實不是設定錯，是邊緣節點內容還沒收斂，該等不該動。附 openssl 驗 SAN、curl 連打、SPA rewrite 的實際做法。',
     category: '工程實作',
     tags: [
       'Firebase Hosting',
@@ -3059,23 +3099,23 @@ const posts = [
     publishDate: '2026-06-08',
     faqItems: [
       {
-        q: '`firebase deploy` 印了 Deploy complete!,為什麼網站還是打不開?',
-        a: 'Deploy complete! 只代表檔案上傳完成(handshake),不代表你打的網址已能正確回應。預設 web.app 網址通常很快活;剛接好的 custom domain 可能還在邊緣節點內容同步、會 flapping。先 curl 預設 web.app 確認部署本身 OK,再分開看 custom domain。',
+        q: '`firebase deploy` 印了 Deploy complete!,為什麼網站還是打不開？',
+        a: 'Deploy complete! 只代表檔案上傳完成（handshake）,不代表你打的網址已能正確回應。預設 web.app 網址通常很快活；剛接好的 custom domain 可能還在邊緣節點內容同步、會 flapping。先 curl 預設 web.app 確認部署本身 OK,再分開看 custom domain。',
       },
       {
-        q: 'custom domain 顯示「已連結」但一直 404,是我設定錯了嗎?',
-        a: '先用 openssl 看 SSL 憑證 SAN 有沒有命中你的網域。有命中 = 設定正確,404 是 Firebase 邊緣內容同步還沒收斂,會 flap 數小時到近一天,不要動設定、等就好。SAN 沒命中 = 那才是真的 DNS/設定問題,回去查 DNS 紀錄與 Console 網域狀態。',
+        q: 'custom domain 顯示「已連結」但一直 404,是我設定錯了嗎？',
+        a: '先用 openssl 看 SSL 憑證 SAN 有沒有命中你的網域。有命中 = 設定正確,404 是 Firebase 邊緣內容同步還沒收斂，會 flap 數小時到近一天，不要動設定、等就好。SAN 沒命中 = 那才是真的 DNS/設定問題，回去查 DNS 紀錄與 Console 網域狀態。',
       },
       {
-        q: 'SSL 憑證的 SAN 裡有一堆別人的網域,是被駭了嗎?',
-        a: '不是。Firebase Hosting 用 multi-SAN 共用憑證,把很多客戶網域包在同一張憑證裡,是正常的成本優化。你只要確認清單裡有自己的 DNS:你的網域 就對了,其他不相干的網域不用管。',
+        q: 'SSL 憑證的 SAN 裡有一堆別人的網域，是被駭了嗎？',
+        a: '不是。Firebase Hosting 用 multi-SAN 共用憑證，把很多客戶網域包在同一張憑證裡，是正常的成本優化。你只要確認清單裡有自己的 DNS:你的網域 就對了，其他不相干的網域不用管。',
       },
       {
-        q: '首頁能開,但分享出去的深連結(像 /battle/c1-1)打不開?',
+        q: '首頁能開，但分享出去的深連結（像 /battle/c1-1）打不開？',
         a: '你少了 SPA rewrite。在 firebase.json 的 hosting 加 "rewrites": [{ "source": "**", "destination": "/index.html" }],讓所有路徑都回 index.html、由前端 router 接手解析。重 deploy 一次即可。',
       },
       {
-        q: '怎麼知道部署「真的」成功,而不是看起來成功?',
+        q: '怎麼知道部署「真的」成功，而不是看起來成功？',
         a: '做 round-trip,不要只看 handshake。最低標準:curl 連打數次都穩定 200(單次會被 flapping 騙)+ 回傳 HTML 的 <title> 是你的站 + 真的開瀏覽器點一下確認畫面正常。三者皆過才算上線。',
       },
     ],
@@ -9114,21 +9154,21 @@ const posts = [
     featured: false,
   },
   {
-    slug: "ai-caught-cloudflare-dns-lying",
+    slug: 'ai-caught-cloudflare-dns-lying',
     title: "Cloudflare 換 NS 後 1.1.1.1 還查到舊的？用 4 家 DNS resolver 對驗切換有沒有生效",
     excerpt: "網域 NS 從 Porkbun 切到 Cloudflare 後，dig @1.1.1.1 連續 30 分鐘回舊 NS，同一時間 8.8.8.8、9.9.9.9、208.67.222.222 三家都已回新 NS——切換其實早就生效，是 1.1.1.1 的快取還沒過期。文內附一次打 4 家 resolver 的 dig 迴圈與判讀規則，以及用 dig +trace、直接問權威 NS 確認的做法。",
     category: "AI 部署",
     tags: ["DNS", "Cloudflare", "1.1.1.1", "AI 協作", "Claude Code", "網域註冊", "SRE", "DevOps", "DNS 多解析器"],
     publishDate: "2026-05-21",
-    updateDate: "2026-12-20",
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: "我可以直接設 TTL 很短來避免這問題嗎？",
         a: "可以但有副作用。把 TTL 設成 60 秒，cache 失效快、切換驗證輕鬆，但 DNS 查詢量會暴漲、終端使用者的瀏覽延遲也會增加。建議只在「準備切換的前 24 小時」把 TTL 暫時降到 60-300 秒，切完再調回正常的 3600-86400。",
       },
       {
-        q: "為什麼 Cloudflare 1.1.1.1 cache 這麼激進？",
-        a: "因為 Cloudflare 主推「全球最快的 resolver」這個賣點。激進 cache 是達成「最快」的手段之一，trade-off 就是「切 DNS 的時候會看到舊資料比較久」。對一般人是優點，對在做 DNS 切換的人是惡夢。Cloudflare 沒做錯什麼，是 cache 策略選擇的問題。",
+        q: "為什麼只有 1.1.1.1 回舊的？",
+        a: "因為我在切換前後一直問它。第一次查的時候，它把舊的 NS 紀錄存了起來，這份紀錄要等 TTL 到期才會更新。其他三家我之前沒問過，第一次查就拿到新的。所以這不是哪一家特別差，是「誰手上剛好有舊答案」的問題。想提早清掉，可以用 Cloudflare 官方的 1.1.1.1 Purge Cache 頁面。",
       },
       {
         q: "如果四家 resolver 都不一致怎麼辦？",
@@ -9140,7 +9180,7 @@ const posts = [
       },
       {
         q: "那我以後就不用 1.1.1.1 了嗎？",
-        a: "不用為了這件事換 resolver。日常瀏覽 1.1.1.1 真的最快，繼續用。但做 DNS 切換的時候多開幾個對驗，就好。",
+        a: "不用為了這件事換 resolver。日常瀏覽繼續用就好，做 DNS 切換的時候多問幾家。",
       },
       {
         q: "AI 怎麼知道要打多家？是它聰明還是它被訓練過？",

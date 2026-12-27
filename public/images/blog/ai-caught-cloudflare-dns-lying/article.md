@@ -1,14 +1,17 @@
-# 我以為 DNS 設錯了，結果是 AI 抓到 Cloudflare 1.1.1.1 在騙我 30 分鐘
+> **懶人包**
+> - 換完 nameserver，`dig @1.1.1.1` 連續 30 分鐘都回舊的，其實早就切好了。
+> - 同一時間問 8.8.8.8、9.9.9.9、208.67.222.222，三家都回新的 nameserver。
+> - 原因是 1.1.1.1 手上還留著我先前查到的舊紀錄，要等 TTL 到期才會更新。
+> - 驗證 DNS 切換，一次問四家，或用 `dig +trace` 從根伺服器一路查下去。
+> - 不想等，可以到 Cloudflare 的 [Purge Cache 頁面](https://one.one.one.one/purge-cache/) 清掉 1.1.1.1 的舊紀錄。
 
-> 這是「我把買網域+整站搬家交給 AI 跑」系列的第 2 篇。主文：[我把買網域+整站搬家交給 AI 跑：人類只花 15 分鐘的 8 步驟流程](/blog/ai-buy-domain-migration-yanchen-app/)
-
-## TL;DR
+這篇接在[買網域和整站搬家的 8 個步驟](/blog/ai-buy-domain-migration-yanchen-app/)後面，把其中「換 nameserver」那一步的坑講完整。
 
 我把 NS 從 Porkbun 切到 Cloudflare 之後，用 `dig @1.1.1.1 yanchen.app NS` 查 — Cloudflare 自己的 1.1.1.1 resolver 跟我說「還沒生效」，整整 30 分鐘。我差點就以為 NS 沒切成功，準備回 Porkbun 重新檢查。
 
-是 AI（Claude Code）多打了三家 — `8.8.8.8`、`9.9.9.9`、`208.67.222.222` — 同時對驗才抓到：**三家都回新 NS，只有 1.1.1.1 還抱著舊的 cache**。也就是說 NS 早就切過去了，1.1.1.1 自己 stale cache 騙了我。
+是 AI（Claude Code）多打了三家 — `8.8.8.8`、`9.9.9.9`、`208.67.222.222` — 同時對驗才抓到：**三家都回新 NS，只有 1.1.1.1 還抱著舊的 cache**。也就是說 NS 早就切過去了，是 1.1.1.1 手上的舊快取讓我誤判。
 
-教訓：**DNS 驗證不能只信一家 resolver**，而 AI 工程師（願意一次打四家做交叉比對）剛好在這件事上比人類強，因為人類懶得多打。
+教訓：**DNS 驗證不能只信一家 resolver**。
 
 ## 目錄
 
@@ -59,7 +62,7 @@ dig @208.67.222.222 yanchen.app NS +short # → anirban.ns.cloudflare.com.
 
 回想我自己過去搞 DNS 是怎麼除錯的：
 
-```
+```text
 打 → 失敗 → 看到失敗 → 緊張 → 回後台檢查 → 沒問題 → 再打 → 失敗 → 更緊張
 ```
 
@@ -67,7 +70,7 @@ dig @208.67.222.222 yanchen.app NS +short # → anirban.ns.cloudflare.com.
 
 而 AI 的心裡模型是：
 
-```
+```text
 打 1.1.1.1 → 結果 X
 打 8.8.8.8 → 結果 Y
 打 9.9.9.9 → 結果 Z
@@ -80,23 +83,19 @@ dig @208.67.222.222 yanchen.app NS +short # → anirban.ns.cloudflare.com.
 
 ## 3. 為什麼 1.1.1.1 會騙人
 
-技術上的解釋很無聊但要交代一下，不然這篇變成情緒勒索文。
-
-DNS resolver 會把查到的紀錄**快取到 TTL 到期**。這是一般的正向快取，不是 negative cache（negative cache 指的是把「查無此紀錄」的結果也快取起來）。當你在 NS 還沒切換的時候打 `1.1.1.1`，它會去問 root server → TLD server → 取得當時的 NS 紀錄（Porkbun 的）→ 依紀錄的 TTL 快取一段時間（可能 1 小時或更長）。
+DNS resolver 會把查到的紀錄**快取到 TTL 到期**。這是一般的正向快取，不是 negative cache（negative cache 指的是把「查無此紀錄」的結果也快取起來）。當你在 NS 還沒切換的時候打 `1.1.1.1`，它會去問 root server → TLD server → 取得當時的 NS 紀錄（Porkbun 的）→ 依紀錄的 TTL 快取一段時間（NS 紀錄的 TTL 常見是幾小時到一兩天）。
 
 然後你切了 NS。但 `1.1.1.1` 不會主動去 refetch — 它要等自己的 cache TTL 到期才會去重抓。
 
-問題是 **Cloudflare 的 1.1.1.1 用的是非常激進的 cache 策略**，目的是降低查詢延遲。對一般使用者來說這是優點，對「正在切 DNS 的工程師」來說這是惡夢。
+為什麼只有 1.1.1.1 是舊的？因為**我從 00:02 開始就一直只問它**，它手上有舊答案；另外三家我是第一次問，它們去上層查到的就是新的。換句話說，如果我一開始問的是 8.8.8.8，回舊答案的很可能就是 8.8.8.8。
 
-| Resolver | TTL 行為 | 適合用來 |
+| 查法 | 會不會拿到舊答案 | 適合用來 |
 |---|---|---|
-| 1.1.1.1 (Cloudflare) | 激進 cache，stale 比較久 | 一般瀏覽（快） |
-| 8.8.8.8 (Google) | 中等 | 一般瀏覽 |
-| 9.9.9.9 (Quad9) | 偏短，有過濾惡意網域 | 一般瀏覽 + 安全 |
-| 208.67.222.222 (OpenDNS) | 中等 | 一般瀏覽 |
-| `dig +trace`（不指定 resolver） | 從 root 開始追，無 cache | **DNS 切換驗證** |
+| 剛才問過的那一家 resolver | 會，要等 TTL 到期 | 一般瀏覽 |
+| 沒問過的 resolver | 機會較低，但別人可能問過 | 交叉比對 |
+| `dig +trace`（從根伺服器往下查） | 不經過 resolver 的快取 | **DNS 切換驗證** |
 
-最後一個 `dig +trace` 才是真正可靠的驗證方式，但語法長、輸出冗、人類懶得用。AI 不會懶。
+`dig +trace` 最可靠，只是輸出很長。要讓 1.1.1.1 早點更新，可以到 [Purge Cache 頁面](https://one.one.one.one/purge-cache/) 輸入網域、選 NS 清掉；Google 也有[同樣的頁面](https://developers.google.com/speed/public-dns/cache)。
 
 ## 4. 多 resolver 對驗 SOP
 
@@ -114,14 +113,21 @@ done
 
 判讀方式：
 - **四家都一樣** → 信
-- **三家一樣、一家不同** → 那一家在 cache，DNS 其實已經對了
-- **四家都不一樣** → 真的有問題，回後台檢查
+- **有的新、有的舊** → 回舊答案的那幾家還沒到期，再等一下或清快取
+- **四家都是舊的** → 用 `dig +trace` 看上層；上層也是舊的，才回後台檢查
+
+Windows 沒有內建 `dig`，用 `nslookup` 一樣能指定要問哪一家：
+
+```powershell
+nslookup -type=NS yanchen.app 1.1.1.1
+nslookup -type=NS yanchen.app 8.8.8.8
+```
 
 ### 4.2 給 AI 用的完整版
 
 如果你跟我一樣讓 AI 跑這件事，叫它跑這個 prompt：
 
-```
+```text
 驗證 yanchen.app 的 NS 切換狀態：
 1. 同時打 1.1.1.1 / 8.8.8.8 / 9.9.9.9 / 208.67.222.222
 2. 比對四家結果是否一致
@@ -169,7 +175,7 @@ dig @carrera.ns.cloudflare.com yanchen.app NS +short
 
 不是 AI 比較聰明 — 是 **AI 沒有「我已經做完了，不想再驗一次」這個情緒**。它願意把同一件事打四次，人類不會。
 
-DNS 是 infra 工作裡最容易踩這種坑的領域：你看不到、摸不到、它有 cache、它有 propagation、它的失敗訊息很模糊。**這是 AI 工程師主場**。
+DNS 特別容易踩到這種坑：它有快取、要等生效，失敗訊息又很模糊。這種「同一件事換幾個地方再查一次」的工作，很適合交給 AI。
 
 ## 7. FAQ
 
@@ -177,9 +183,9 @@ DNS 是 infra 工作裡最容易踩這種坑的領域：你看不到、摸不到
 
 A: 可以但有副作用。把 TTL 設成 60 秒，cache 失效快、切換驗證輕鬆，但 DNS 查詢量會暴漲、終端使用者的瀏覽延遲也會增加。建議只在「準備切換的前 24 小時」把 TTL 暫時降到 60-300 秒，切完再調回正常的 3600-86400。
 
-**Q2: 為什麼 Cloudflare 1.1.1.1 cache 這麼激進？**
+**Q2: 為什麼只有 1.1.1.1 回舊的？**
 
-A: 因為 Cloudflare 主推「全球最快的 resolver」這個賣點。激進 cache 是達成「最快」的手段之一，trade-off 就是「切 DNS 的時候會看到舊資料比較久」。對一般人是優點，對在做 DNS 切換的人是惡夢。Cloudflare 沒做錯什麼，是 cache 策略選擇的問題。
+A: 因為我在切換前後一直問它。第一次查的時候，它把舊的 NS 紀錄存了起來，這份紀錄要等 TTL 到期才會更新。其他三家我之前沒問過，第一次查就拿到新的。所以這不是哪一家特別差，是「誰手上剛好有舊答案」的問題。想提早清掉，可以用 Cloudflare 官方的 1.1.1.1 Purge Cache 頁面。
 
 **Q3: 如果四家 resolver 都不一致怎麼辦？**
 
@@ -191,7 +197,7 @@ A: 「同一個事實，問多個來源交叉驗證」這件事在很多 infra d
 
 **Q5: 那我以後就不用 1.1.1.1 了嗎？**
 
-A: 不用為了這件事換 resolver。日常瀏覽 1.1.1.1 真的最快，繼續用。但**做 DNS 切換的時候多開幾個對驗**，就好。
+A: 不用為了這件事換 resolver。日常瀏覽繼續用就好，**做 DNS 切換的時候多問幾家**。
 
 **Q6: AI 怎麼知道要打多家？是它聰明還是它被訓練過？**
 
@@ -200,11 +206,11 @@ A: 兩者都有，但更接近後者。Claude / GPT 這類 LLM 在訓練資料�
 ## 延伸資源
 
 - 主文：[我把買網域+整站搬家交給 AI 跑](/blog/ai-buy-domain-migration-yanchen-app/)
-- 系列下一篇：[我請 AI 每天早上 9 點寄 SEO 報告給我](/blog/ai-daily-seo-email-bot/)
+- 搬完家之後：[讓 Claude 每天早上寫一封 SEO 解讀信](/blog/ai-daily-seo-email-bot-howto/)（[第一版的做法](/blog/ai-daily-seo-email-bot/)）
 - Cloudflare 1.1.1.1 官方文件：https://developers.cloudflare.com/1.1.1.1/
 - `dig` 完整 man page：`man dig`（macOS / Linux 本機就有）
 - DNS Checker（多 resolver 對驗）：https://dnschecker.org
 
 ---
 
-下一篇要講的是怎麼讓 AI 幫我搭一個每天早上自己寄 SEO 報告到信箱的 launchd cron + GSC API pipeline。從「想到」到「能用」我花 1 小時，AI 寫 90% 的 code，包括我自己沒打算學的 SMTP TLS 設定。
+DNS 確認生效之後，接著要處理的是網站本身有沒有真的上線。這部分寫在[用 AI 把遊戲部署上自己的網域](/blog/ai-deploy-firebase-custom-domain/)，會碰到另一個很像的狀況：後台顯示「已連結」，打開卻是 404。
