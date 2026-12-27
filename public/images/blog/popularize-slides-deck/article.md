@@ -306,7 +306,7 @@ YAGNI 原則：當我有第 8 堂課、共用樣式真的吵到我之前，不�
 
 我自己寫文字內容、用 Claude Code 寫 HTML/CSS/JS。
 
-文字部分（標題、痛點、口語、口號）我自己定，Claude 只是把我的 outline 變成 markup。我會在 prompt 裡明確說「不要用 AI 腔、不要寫『顛覆性』『革命性』、不要寫『超棒』『神器』」—— 跟我[寫部落格的 SoT 規範](https://yanchen.app/blog/ai-scaled-content-gsc-check/)同一套。
+文字部分（標題、痛點、口語、口號）我自己定，Claude 只是把我的 outline 變成 markup。我會在 prompt 裡明確說「不要用 AI 腔、不要寫『顛覆性』『革命性』、不要寫『超棒』『神器』」—— 跟我[寫部落格的 SoT 規範](https://yanchen.app/blog/seo-content-score/)同一套。
 
 實作部分（CSS 動畫、鍵盤事件、進度條）Claude 寫得比我親手寫快很多。**這就是分工**：我管「教什麼、要什麼感覺」，AI 管「把 HTML/CSS 寫出來」。
 
