@@ -9530,6 +9530,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'cloudflare-free-tier-full-stack-app',
+    title: 'Cloudflare 免費額度哪個先用完？0 元上架一個完整服務的實作與實測',
+    metaDescription:
+      '用 Cloudflare 免費方案組出有前端、API、資料庫、圖片上傳和防機器人的服務，附完整程式。實測 D1 沒索引讀 20 筆算 20,000 列、連打 30 次擋下 25 次，並算出哪個額度最先用完。',
+    excerpt:
+      '這是一面用 Cloudflare 免費方案組成的「許願牆」，網頁、API、資料庫、圖片、佇列和防機器人都有，附完整程式，在本機就能跑。最先用完的是寄信，一天 100 封；資料庫沒加索引時，首頁打開 250 次就用掉一天的讀取額度，加了索引可以撐 25 萬次。',
+    category: '工程實作',
+    tags: ['Cloudflare', 'Cloudflare Workers', 'Cloudflare D1', 'Cloudflare R2', 'Turnstile', '免費額度', 'wrangler', '實測'],
+    publishDate: '2027-02-05',
+    faqItems: [
+      {
+        q: 'Cloudflare 免費方案超過額度會被收費嗎？',
+        a: 'Workers、D1、KV 的免費方案用完會回錯誤，不會收費，每天台灣早上 8 點重置。R2 不同，開通時要走結帳流程，超過免費額度會開始收費。',
+      },
+      {
+        q: '新專案要用 Cloudflare Pages 還是 Workers？',
+        a: '用 Workers。官方文件建議新的靜態網站和全端專案從 Workers 開始，網頁檔案的請求一樣免費且不限次數。Pages 仍可繼續使用。',
+      },
+      {
+        q: 'D1 為什麼讀 20 筆資料會算成 20,000 列？',
+        a: 'D1 算的是掃過幾列。一萬列的表沒有索引時，要整張掃過再排序，我們量到 20,000 列；在排序欄位加索引後只算 20 列。',
+      },
+      {
+        q: '沒有 Cloudflare 帳號可以先試嗎？',
+        a: '可以。wrangler 會在本機模擬 D1、R2、佇列和限流，Turnstile 也有官方公開的測試金鑰。部署到正式環境時才需要帳號。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'openspec-spec-driven-development-test',
     title: 'OpenSpec 實測：會議紀錄變規格、提案到歸檔，validate 擋得住什麼',
     metaDescription:

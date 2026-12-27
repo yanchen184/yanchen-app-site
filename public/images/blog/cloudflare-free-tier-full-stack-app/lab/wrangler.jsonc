@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wish-wall",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/files/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "wish-wall", "database_id": "local-only", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "wish-wall-files" }],
+  "ratelimits": [
+    { "name": "POST_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "wish-wall-jobs" }],
+    "consumers": [{ "queue": "wish-wall-jobs", "max_batch_size": 10, "max_batch_timeout": 2 }]
+  }
+}

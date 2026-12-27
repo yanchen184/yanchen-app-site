@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>許願牆</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+body{font:17px/1.6 system-ui,"Microsoft JhengHei",sans-serif;max-width:640px;margin:40px auto;padding:0 20px;background:#faf7f0;color:#1a1a1a}
+textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:12px;border:2px solid #1a1a1a;border-radius:8px;background:#fff}
+button{background:#ffd43b;font-weight:700;cursor:pointer}form{display:grid;gap:12px}
+li{padding:12px 0;border-bottom:1px solid #ddd;list-style:none}ul{padding:0}img{max-width:160px;display:block;border-radius:8px;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>許願牆</h1>
+<form id="f">
+<textarea name="body" maxlength="200" required placeholder="你想要什麼功能？"></textarea>
+<input type="file" name="file" accept="image/png,image/jpeg,image/webp">
+<div class="cf-turnstile" data-sitekey="1x00000000000000000000AA"></div>
+<button>送出</button><p id="msg" role="status"></p>
+</form>
+<ul id="list"></ul>
+<script>
+const $ = (id) => document.getElementById(id)
+const item = (r) => {
+  const li = document.createElement('li'); li.textContent = r.body
+  if (r.file_key) { const i = new Image(); i.src = '/files/' + r.file_key; i.alt = '附圖'; li.append(i) }
+  return li
+}
+const render = (rows) => $('list').replaceChildren(...rows.map(item))
+const load = async () => render(await (await fetch('/api/wishes')).json())
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const res = await fetch('/api/wishes', { method: 'POST', body: new FormData(e.target) })
+  const data = await res.json()
+  $('msg').textContent = res.ok ? `收到了，編號 ${data.id}` : data.error
+  if (res.ok) { e.target.reset(); $('list').prepend(item(data)) }
+  window.turnstile?.reset()
+})
+load()
+</script>
+</body>
+</html>
