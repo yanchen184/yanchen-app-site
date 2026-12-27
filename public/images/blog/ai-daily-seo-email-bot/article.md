@@ -1,8 +1,11 @@
-# 我請 AI 每天早上 9 點寄 SEO 報告給我，從想到能用花了 1 小時
+> **懶人包**
+> - 每天早上 9 點，信箱自動收到昨天的 SEO 狀況：UV／PV、GSC 單日表現、近 7 天和近 28 天的熱門查詢。
+> - 流程是 launchd → bash → GSC API＋Firestore → Python 組信 → SMTP 寄到 Gmail，不用月費。
+> - Claude Code 花 1 小時寫完，我只做三件事：建應用程式密碼、載入排程、手動跑一次確認。
+> - GSC 資料晚 3～4 天，單日查詢要往前推，不然會一直看到「無曝光數據」。
+> - 這是第一版的紀錄。會幫你解讀數字的新版在[這篇](/blog/ai-daily-seo-email-bot-howto/)，直接照新版做就好。
 
-> 這是「我把買網域+整站搬家交給 AI 跑」系列的第 3 篇。主文：[我把買網域+整站搬家交給 AI 跑：人類只花 15 分鐘的 8 步驟流程](/blog/ai-buy-domain-migration-yanchen-app/)，前一篇：[AI 抓到 Cloudflare 1.1.1.1 在騙我 30 分鐘](/blog/ai-caught-cloudflare-dns-lying/)。
-
-## TL;DR
+這篇接在[買網域和整站搬家的 8 個步驟](/blog/ai-buy-domain-migration-yanchen-app/)和[1.1.1.1 還回舊資料的 30 分鐘](/blog/ai-caught-cloudflare-dns-lying/)後面。
 
 把 yanchen.app 搬完家之後，我有了一個新需求：**每天早上想看一眼昨天的 SEO 狀況**。
 
@@ -41,7 +44,7 @@
 
 ## 2. 一張圖看整個 pipeline
 
-```
+```text
    ┌────────────────────┐
    │  macOS launchd     │ 每天 09:00 Asia/Taipei 觸發
    │  com.bob.daily-    │
@@ -73,7 +76,7 @@
               │ Gmail App Password │
               └─────────┬──────────┘
                         ▼
-              📬 bobchen184@gmail.com
+              📬 you@gmail.com
 ```
 
 整個東西是一支 213 行的 bash 檔，每天 09:00 跑一次，跑完寫 log 到 `~/.claude/logs/daily-seo-email-YYYYMMDD-HHMMSS.log`。
@@ -91,7 +94,7 @@
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
-    <string>/Users/yanchen/.claude/scripts/daily-seo-email.sh</string>
+    <string>/Users/你的帳號/.claude/scripts/daily-seo-email.sh</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
@@ -100,9 +103,9 @@
   </dict>
   <key>RunAtLoad</key><false/>
   <key>StandardOutPath</key>
-  <string>/Users/yanchen/.claude/logs/daily-seo-email-launchd.log</string>
+  <string>/Users/你的帳號/.claude/logs/daily-seo-email-launchd.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/yanchen/.claude/logs/daily-seo-email-launchd.err</string>
+  <string>/Users/你的帳號/.claude/logs/daily-seo-email-launchd.err</string>
 </dict>
 </plist>
 ```
@@ -209,7 +212,7 @@ macOS 還是支援 cron 但官方說 deprecated。AI 預設走 launchd，這在 
 | `GSC_SITE_ENC` | `sc-domain%3Ayanchen.app` | `sc-domain%3A你的網域` |
 | `FB` URL | `forbidden-beauty` Firestore project | 你的 project ID + API key（如果沒用 Firestore 就刪掉這段） |
 | `GMAIL_USER` / `GMAIL_PASS` / `TO` | 我的 | 你自己的 |
-| plist 路徑 `/Users/yanchen/...` | 我的 | 你 `$HOME` 路徑 |
+| plist 路徑 `/Users/你的帳號/...` | 我的 | 你 `$HOME` 路徑 |
 
 把 `daily-seo-email.sh` 跟對應 plist 抄到你機器，改完 5 個變數，跑一次 `bash ./daily-seo-email.sh` 看有沒有信，有了就 `launchctl bootstrap` 進去。
 
@@ -227,7 +230,7 @@ A: launchd 在電腦睡覺時不會「漏跑」— 如果 09:00 你電腦在睡�
 
 **Q3: 我不會 GSC API，這個門檻會不會太高？**
 
-A: 不會。OAuth credential 設一次就一輩子能用，AI 帶著走 10 分鐘可以走完。最大的門檻其實是 **Google Cloud Console 介面太複雜**（開 project → 開 API → 建 OAuth client → 加 test user → 拿 refresh token）— 但有 AI 邊看邊指路就還好。
+A: 不會。OAuth 憑證設定一次就好，AI 帶著走 10 分鐘可以走完。比較麻煩的是 Google Cloud Console 的介面（開 project → 開 API → 建 OAuth client → 加 test user → 拿 refresh token）。注意：OAuth 同意畫面如果停在「測試中」，refresh token 7 天就失效，要改成「正式版」才能長期使用。
 
 **Q4: 為什麼要把 GSC 跟 Firestore 兩邊資料合起來？**
 
@@ -235,7 +238,7 @@ A: 兩個視角不同：（1）Firestore 是「**真的有人來看**」的記�
 
 **Q5: SMTP App Password 安全嗎？**
 
-A: 比直接放主密碼安全得多 — App Password 只能用來寄信，不能登入帳號、不能改密碼。如果外洩你直接到 Google 帳號設定 revoke 那組就好，10 秒。**但別 commit 到 git**。我放在 `~/.claude/credentials.md`（git 忽略）+ 腳本內 hardcode（腳本也只放本機）。
+A: 比直接放主密碼好，但它不是只能寄信：拿到應用程式密碼的人，可以用郵件軟體的方式登入你的 Gmail 收信和寄信。好處是可以單獨撤銷，外洩時到 Google 帳號設定刪掉那一組就好，不用改主密碼。**不要 commit 到 git**，也不要直接寫在腳本裡，放在 git 忽略的檔案或 macOS 鑰匙圈，執行時再讀。
 
 **Q6: 信寄不到怎麼除錯？**
 
@@ -243,7 +246,7 @@ A: 看 log。`~/.claude/logs/daily-seo-email-YYYYMMDD-HHMMSS.log` 裡會有每�
 
 **Q7: 整個 pipeline 我可以全部交給 AI 跑 + 維護嗎？**
 
-A: 可以。Bob 的做法：（1）需求變了就跟 Claude Code 說「在報告裡加上 X」，它去改 `daily-seo-email.sh`；（2）報告壞了 paste log 給 AI 自己分析；（3）GSC API 改了直接讓 AI 看官方 doc 改 query。**我自己不維護，AI 維護**。
+A: 可以。我的做法：（1）需求變了就跟 Claude Code 說「在報告裡加上 X」，它去改 `daily-seo-email.sh`；（2）報告壞了 paste log 給 AI 自己分析；（3）GSC API 改了直接讓 AI 看官方 doc 改 query。**我自己不維護，AI 維護**。
 
 ## 延伸資源
 
@@ -256,6 +259,4 @@ A: 可以。Bob 的做法：（1）需求變了就跟 Claude Code 說「在報�
 
 ---
 
-兩篇衛星文寫完了。主文 + 兩篇衛星文，整個系列的訊息很單純：**現在這個時間點，一個人 + AI 可以做出去年要小團隊才做得出來的東西**。買網域、切 DNS、搬整站、寫每天的監測 pipeline — 加起來幾小時、$ 0 月費。
-
-如果你也想試試看，從主文那 8 步驟開始抄。
+下一步是讓信自己會解讀：[讓 Claude 每天早上寫一封 SEO 解讀信](/blog/ai-daily-seo-email-bot-howto/)，在這套流程中間多接一段 `claude -p`。

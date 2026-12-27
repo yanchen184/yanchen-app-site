@@ -1,7 +1,7 @@
 > **懶人包**
 > - 舊版每天寄一封 SEO 數字信（UV、PV、GSC Top 查詢），**看了但沒人解讀**，信看完就關掉。
 > - 新版在寄信前把昨天的 GSC＋Firestore 數字丟給 `claude -p`，要它用繁體中文寫三段：一句總評、需要注意、今天可以做，整段 ≤ 250 字。
-> - 成本 **0 元**：走 Claude Code Max 訂閱的 stateless `claude -p` 模式；原本 213 行 bash 只加 35 行，整個 round-trip 32 秒。
+> - 有 Claude 訂閱就不用另外付 API 費用（用的是訂閱額度，2026-12-27 查證）；原本 213 行 bash 只加 35 行，整個流程約 32 秒。
 > - 底層 raw 數據 pipeline 是 launchd → bash → GSC API＋Firestore runQuery → Python 組信 → SMTP_SSL 465，第 3 節一次講完，連同 5 個踩坑（GSC 延遲 3～4 天、`sc-domain%3A` 編碼、`+08:00` 時區、`certifi`、`launchctl bootstrap`）。
 > - Claude 分析這層（prompt＋stateless＋fallback）可以套到任何「raw 數字 → 想要 LLM 解讀」的場景。
 
@@ -26,7 +26,7 @@
 
 舊版信長這樣：
 
-```
+```text
 ai-lecturer-bob 每日 SEO 報告
 資料日期：2026-05-21（GSC 數據點：2026-05-18，有 3-4 天延遲）
 
@@ -57,7 +57,7 @@ UV：17 人  PV：4 次
 
 **舊 pipeline（5 步）**：
 
-```
+```text
 launchd 07:07
    │
    ▼
@@ -73,14 +73,14 @@ launchd 07:07
 
 **新 pipeline（多一步，6 步）**：
 
-```
+```text
 launchd 07:07
    │
    ▼
 [1] 算日期變數
 [2] GSC API 抓四個 query
 [3] Firestore 抓 PV/UV
-[4] ★ 把所有數字組成 prompt，丟給 claude -p stateless 跑分析（60-90 秒）
+[4] ★ 把所有數字組成 prompt，丟給 claude -p stateless 跑分析（約 20 秒）
 [5] 組 BODY：Claude 分析放上面、raw 數字放下面
 [6] SMTP TLS 寄出
    │
@@ -94,8 +94,8 @@ launchd 07:07
 
 這套 raw 數據 pipeline 是 Claude Code 花 1 小時寫完的，我自己只做三件事：建 Gmail 應用程式密碼（要登入＋2FA，AI 不能代做）、把 plist 放進 LaunchAgents 並 bootstrap、手動跑一次確認信有寄到。
 
-```
-macOS launchd（每天 09:00 Asia/Taipei）
+```text
+macOS launchd（每天 07:07 Asia/Taipei）
   → daily-seo-email.sh（bash，213 行）
       ├─ curl GSC Search Analytics API（OAuth refresh token 換 access token）
       └─ curl Firestore runQuery（bob_visitors / bob_post_views 數昨天的 UV / PV）
@@ -270,7 +270,7 @@ fi
 | 設計 | 為什麼 |
 |---|---|
 | `env -u CLAUDECODE` | 從 Claude Code session 內生 child claude 進程時要清掉 `CLAUDECODE` 環境變數，不然會卡住或行為怪。CLAUDE.md 紀錄過 |
-| `timeout 90` | Claude 偶爾抽風會掛 30 秒以上，給 90 秒上限、超時當失敗 |
+| `timeout 90` | Claude 偶爾會拖到 60 秒以上，給 90 秒上限、超時當失敗。macOS 沒有內建 `timeout`，要先 `brew install coreutils` |
 | `command -v claude` | 先確認 CLI 存在，沒裝就 fallback 不擋寄信 |
 | FAILED_STEPS 追蹤 | 跟原本一致：分析失敗信還是寄、信末附「失敗步驟」讓我知道 |
 | 不擋寄信 | 分析掛了 raw 數據還是要寄 — **信寄不出去比信沒分析糟糕** |
@@ -308,7 +308,7 @@ MAILEOF
 
 改完後**手動跑一次**確認真的 work：
 
-```bash
+```console
 $ env -u CLAUDECODE bash ~/.claude/scripts/daily-seo-email.sh
 [1] YESTERDAY=2026-05-21 GSC_DATE=2026-05-18
 [2] GSC done
@@ -350,11 +350,11 @@ $ env -u CLAUDECODE bash ~/.claude/scripts/daily-seo-email.sh
 
 **教訓**：寄純文字信時，**明寫「不要 markdown」**。要 markdown 渲染要走 `MIMEText(..., 'html', 'utf-8')` 改 HTML 版本，太多副作用，懶得改。
 
-### 7.4 timeout 90 不夠
+### 7.4 timeout 60 秒不夠
 
 第一版我給 60 秒 timeout，某次 Claude 拖到 67 秒，被 kill。改 90 秒之後沒再炸過。
 
-**教訓**：本機 `claude -p` 平均 8-15 秒，但 Anthropic API 偶爾延遲，給 90 秒比較穩。如果你網路慢可以給 120 秒。
+**教訓**：本機跑這段分析通常二十秒上下，但偶爾會延遲，給 90 秒比較穩。如果你網路慢可以給 120 秒。
 
 ### 7.5 失敗 fallback 一定要有
 
@@ -372,8 +372,8 @@ $ env -u CLAUDECODE bash ~/.claude/scripts/daily-seo-email.sh
 | 你的數據區塊 | prompt 中段 `【⋯】` 那幾段 — 你的 raw 數字塞進去 |
 | 輸出格式 | prompt 後半（總評 / 注意 / 今天可以做） |
 | `daily-seo-email.sh` 路徑 | 你自己的腳本路徑 |
-| `claude` CLI | 確保有裝（`brew install claude` 或從 [claude.com/code](https://claude.com/code)） |
-| 訂閱方案 | Claude Max 或 Pro。`claude -p` 走訂閱不算 API 費用 |
+| `claude` CLI | 確保有裝（`brew install --cask claude-code` 或從 [claude.com/code](https://claude.com/code)） |
+| 訂閱方案 | Claude Pro 或 Max。`claude -p` 目前從訂閱額度扣（見 Q2） |
 
 如果你不用 Claude Code、想走 Anthropic API：把 `claude -p "$PROMPT"` 改成 `curl https://api.anthropic.com/v1/messages -H "x-api-key: $KEY" ⋯`，邏輯一樣，差別是要 API key、要算 token 費用。
 
@@ -386,10 +386,10 @@ $ env -u CLAUDECODE bash ~/.claude/scripts/daily-seo-email.sh
 | 入口 | claude.ai → Settings → Connectors | macOS launchd |
 | 用途 | 在 claude.ai 對話時讓 Claude **讀** Gmail 信 | 每天定時**寄** SEO 信 |
 | 寄信機制 | Gmail OAuth | Gmail SMTP TLS + App Password |
-| 觸發方式 | 你在網頁聊天時 Claude 主動呼叫 | macOS cron 自動觸發 |
+| 觸發方式 | 你在網頁聊天時 Claude 主動呼叫 | macOS launchd 自動觸發 |
 | 需要 Claude Code CLI 嗎 | 不用 | 要（Step 4 那段） |
 
-**簡單講**：connector 是「讓 Claude 看到你信箱」，這套是「自動寄信給你」。同樣是 Gmail，但根本不同的協議（OAuth vs SMTP）、不同的方向（讀 vs 寫）、不同的觸發者（人 vs cron）。
+**簡單講**：connector 是「讓 Claude 看到你信箱」，這套是「自動寄信給你」。同樣是 Gmail，但根本不同的協議（OAuth vs SMTP）、不同的方向（讀 vs 寫）、不同的觸發者（人 vs 系統排程）。
 
 如果你想做的是「**Claude 看完我信箱自動回信**」 → 那是 claude.ai connector 那條路。如果你想做的是「**讓 Claude 每天自動生一份報告寄給我**」 → 是這篇講的這條路。
 
@@ -401,11 +401,11 @@ A：Claude Code 沒有「主動排程跑」的能力 — 它是 session-based、
 
 **Q2：`claude -p` 真的免費嗎？**
 
-A：**對 Max / Pro 訂閱者來說 0 額外成本**。`claude -p` 走的是你機器登入的訂閱 quota，跟你在 Claude Code 裡聊天用的是同一份額度。Max $200/月 給的額度幾乎用不完（除非你瘋狂跑大批次）。Pro $20/月 也夠用，每天分析一次 250 字輸出，月用量微不足道。**但如果你不是訂閱戶、要走 Anthropic API**，每次分析會花 ~$0.001-0.005，每月還是不到 $1。
+A：訂閱戶不用另外付 API 費用。`claude -p` 用的是你登入的 Claude 方案額度，跟平常在 Claude Code 裡用的是同一份。Anthropic 曾宣布要把這類用量改成另外計算，2026 年 6 月 15 日暫停，2026-12-27 查[官方說明](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan)仍是從訂閱額度扣，之後可能再變。沒有訂閱、走 Anthropic API 的話，就依 token 計費。
 
 **Q3：Claude 分析會不會出錯誤建議？**
 
-A：會。LLM 不會看真實情境，只會看數字。它可能建議「為某 query 補文章」但那 query 已經有文章 — 因為它不知道。**所以我把它定位成「方向參考」不是「執行命令」**。每天看一眼，覺得 make sense 就做，不 make sense 就忽略。LLM 提案 + 人類過濾 = 平均 30% 有用、70% 不重要，這個比率對我 ROI 已經很高 — 因為**每天 5 分鐘的提案門檻太低**，30% 有用就賺了。
+A：會。LLM 不會看真實情境，只會看數字。它可能建議「為某 query 補文章」但那 query 已經有文章 — 因為它不知道。**所以我把它定位成「方向參考」不是「執行命令」**。每天看一眼，覺得 make sense 就做，不 make sense 就忽略。大部分建議看過就算了，偶爾有一條值得動手，每天花幾十秒讀就划算。
 
 **Q4：可以改成每週一次嗎？**
 
@@ -438,16 +438,14 @@ A：技術上可以 — `claude -p` 配 MCP server 接 GSC API，讓 Claude 自�
 - Claude Code stateless mode（`claude -p`）官方說明：https://docs.claude.com/en/docs/claude-code/cli-reference
 - `env -u` 變數清除（macOS / Linux）：`man env`
 - macOS launchd 教學：https://www.launchd.info/
-- 前篇講的 GSC API + Firestore + SMTP TLS 全套，這篇 build on top
+- 第一版（只有數字、沒有解讀）的完整紀錄：[我請 AI 每天早上寄 SEO 報告給我](/blog/ai-daily-seo-email-bot/)
+- 想知道網站本身有沒有問題：[替網站做一次 AI 搜尋健檢](/blog/geo-seo-claude-ai-search-audit/)
 
 ---
 
-兩篇湊起來，這個系列的 message 很單純：
+整套拆成兩個階段：
 
-**第 1 階段（前篇）**：把 cron + GSC + SMTP 串起來，得到「每天有信」 — 解決「我去找它」的動線問題。
+- **第 1 階段（第 3 節）**：把排程、GSC、寄信串起來，每天有信，不用自己去開後台。
+- **第 2 階段（第 4、5 節）**：把 Claude 插在中間，數字變成「今天可以做什麼」。
 
-**第 2 階段（本篇）**：把 Claude 插到 cron 跟信箱中間，得到「信會解讀」 — 解決「raw 數據需要我自己腦補」的判斷成本問題。
-
-階段 1 把資料從「儀表板」搬到「信箱」、階段 2 把資料從「數字」翻譯成「動作建議」。**每一步都是把人從『多想 10 分鐘』裡解放出來** — 真正的 AI 自動化，是讓你**不用想**，不是讓你「看 AI 想了什麼很驚奇」。
-
-如果你也想做，從前篇的 8 步驟開始抄，抄完套用本篇的 Step 4（35 行 bash）就有 Claude 分析了。整個改造 30 分鐘，**之後每天 30 秒讀信**。
+先做第 1 階段，確定每天收得到信，再加第 2 階段那 35 行 bash。

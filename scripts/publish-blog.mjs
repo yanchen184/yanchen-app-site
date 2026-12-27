@@ -1080,6 +1080,147 @@ const posts = [
     ],
   },
   {
+    slug: 'live-search-injection',
+    title: 'Live Search Injection：寫文章時讓 Claude Code 即時查證每個數字（防過時 SEO 死亡）',
+    excerpt:
+      '寫文章引用的版本號、價格、GitHub 星數很快就過期。做法是兩道檢查：寫到數字當場用 WebFetch 查官方頁，發文前再用 grep 掃全文逐個對照。附五種必查數字、grep 指令，以及同一個 repo 七個月內從 10.8 萬星變 24.3 萬星的實例。',
+    category: 'AI 工作流',
+    tags: ['Claude Code', 'Skills', 'Fact Check', '部落格寫作', 'WebFetch', 'AI 工作流'],
+    publishDate: '2026-05-05',
+    updateDate: '2026-12-27',
+    featured: false,
+    faqItems: [
+      {
+        q: '每個數字都當下重查不會打斷打字節奏嗎？',
+        a: '會，但成本可控。我的做法：標題、TL;DR、第一段這些「核心數字」當下查（10 個之內），內文細節數字寫完後 batch grep 重查。完整篇大概多 5-10 分鐘，換掉「文章半年後過時」絕對划算。',
+      },
+      {
+        q: 'Live Search 跟一般 fact-check 有什麼不一樣？',
+        a: 'Fact-check 通常是發文後或 review 階段才做，Live Search 是寫的當下就驗證。差別在「錯誤是否會進入草稿」——寫進去再改成本高得多，因為周邊邏輯可能也跟著錯。',
+      },
+      {
+        q: '沒有 Claude Code 的人怎麼做 Live Search？',
+        a: '開兩個視窗：左邊寫文章，右邊瀏覽器打開官網 / GitHub repo。寫到具體數字按 Cmd+Tab 切過去查、改完切回來。方法很土，但有效。',
+      },
+      {
+        q: 'Static site 沒有真實時間怎麼辦？',
+        a: '寫死「YYYY-MM-DD 查證」就好。讀者知道你那天查的是準確的，半年後過時是讀者責任不是你的。比起寫一個沒日期的數字（永遠錯）好太多。',
+      },
+      {
+        q: '可以用 cron 定期回頭重查所有舊文嗎？',
+        a: '理論上可以但通常不值得。我的策略：只回頭更新流量前 5 名的文章。其他舊文的數字過時是長尾的代價，不值得花時間維護。除非該數字會誤導讀者做錯誤決策（例：價錢、安裝指令），那種要立刻補。',
+      },
+    ],
+  },
+  {
+    slug: 'ai-search-faq-jsonld',
+    title: 'AEO 入門：FAQ 與 JSON-LD 結構化資料怎麼做，AI 搜尋會看嗎？（Astro 實作）',
+    excerpt:
+      'FAQ 段值得寫，FAQPage 結構化資料卻不是流量開關：Google 2026 年 5 月起不再顯示 FAQ 複合式結果，也明說生成式搜尋不需要特別標記。本文講 FAQ 怎麼寫才有用、JSON-LD 怎麼接進 Astro、資料怎麼存，以及三個踩過的坑。',
+    category: 'AI 工作流',
+    tags: ['AEO', 'SEO', 'JSON-LD', 'FAQ Schema', '結構化資料', 'Astro', 'AI 搜尋優化'],
+    publishDate: '2026-05-04',
+    updateDate: '2026-12-27',
+    featured: false,
+    faqItems: [
+      {
+        q: 'FAQ 段在文章哪個位置最有效？',
+        a: '放在正文講完之後、延伸資源之前。讀到這裡的人已經了解主題，FAQ 正好補上沒講到的問題。',
+      },
+      {
+        q: 'FAQPage schema 一定要 4 題以上嗎？',
+        a: '沒有。Google 已經不再顯示 FAQ 複合式結果，題數不影響搜尋版面。題數照讀者真正會問的來定，通常 4 到 6 題就夠；沒有人會問的題目，寫再多也沒用。',
+      },
+      {
+        q: 'Astro markdown parser 為什麼擋 <script>？',
+        a: '預設安全策略（避免內容注入），不是 Astro 特有，幾乎所有 markdown parser 都這樣。要插 script 必須走 layout 的 <head>，或自己改 parser 把 sanitize 關掉（不推薦，會引入 XSS 風險）。',
+      },
+      {
+        q: '已經發過的舊文要回頭補 FAQ 嗎？',
+        a: '先看讀者有沒有真的在問。挑流量高、常被問同樣問題的舊文補，其他不急。補的時候把問答寫進正文，結構化資料只是跟著輸出。',
+      },
+      {
+        q: '怎麼驗證 FAQPage schema 真的有生效？',
+        a: '用 Schema Markup Validator（validator.schema.org）貼網址，確認有列出 FAQPage、沒有語法錯誤。Google 已經不支援 FAQ 複合式結果，所以不用再等 Search Console 的 FAQ 報表。另外要自己核對：標記裡的每一題，頁面上都看得到。',
+      },
+    ],
+  },
+  {
+    slug: 'ai-batch-seo-refactor-44-articles',
+    title: '我請 AI 幫我把 44 篇舊文重做 SEO：批次 PATCH Firestore、IA 重整、4 個 topic hub 完整覆盤',
+    excerpt:
+      '部落格累積到 44 篇後，每篇單獨 SEO 都做了，GSC 曝光卻一直撞牆。盤點才發現 28/44 都歸類在「AI 工具」、tags 一團亂、系列文沒 topic hub。本文覆盤這次「狠狠改一次」的全過程：6 個 category 收斂、tags 受控詞彙、17 個 duplicate 清理、批次 PATCH Firestore 踩到 timestampValue schema 雷、開 4 個 topic hub。AI 跑 1.5 小時，我花約 25 分鐘討論和驗收。',
+    category: 'AI 工作流',
+    tags: ['SEO', 'AEO', 'JSON-LD', 'FAQ Schema', '部落格寫作', 'GSC', 'Firestore', 'Astro', 'Claude Code', 'AI 工作流'],
+    publishDate: '2026-05-20',
+    updateDate: '2026-12-27',
+    featured: true,
+    faqItems: [
+      {
+        q: '我的部落格才 10 篇，需要做這種整理嗎？',
+        a: '不用。這套整理在 30 篇以上才開始有意義。10 篇的時候你的 IA 還沒成型、tags 也沒亂、topic 也撐不起來 — 這時候應該專注寫新文章，不要過度設計。整理是「累積到一定量、開始覺得亂」的時候才做。',
+      },
+      {
+        q: '我不用 Firestore，用 WordPress / Ghost / Notion，這套還適用嗎？',
+        a: '核心概念全部適用，只有「批次 PATCH」這步不同。WordPress 用 WP CLI 或 REST API 批次改 category；Ghost 用 Ghost Admin API；Notion 用 Notion API。受控詞彙表、6 個 category、topic hub 這三個概念是 SEO 通用 best practice。',
+      },
+      {
+        q: 'Topic hub 在 Astro 之外怎麼做？',
+        a: 'WordPress 用 category archive page 本身就是 topic hub（記得加自訂 intro paragraph + FAQ）；Ghost 有 tag page；Hugo 有 taxonomy template。重點不在框架，在「這個 hub page 有沒有 metadata、intro、FAQ、tagMatchers 設計」。',
+      },
+      {
+        q: '改完之後多久看得到 SEO 效果？',
+        a: 'Google 要重新抓取整站、重新整理索引，快的幾天，慢的要好幾週。這次改造我沒有留下可以前後對照的數據，所以不敢說漲了多少。看的指標是 GSC 的「曝光」和「點擊」，改完一個禮拜沒變化不用急著改回去。',
+      },
+      {
+        q: '我擔心改 title / excerpt 會把原本排到的關鍵字弄丟，怎麼辦？',
+        a: '兩個保護機制：(1) 改之前去 GSC 撈該篇近 30 天的 query，有曝光的關鍵字必須保留在新 title / excerpt 裡；(2) 改的時候用 git commit 保留版本。這次跑的 30 篇 title rewrite 都是「加上主關鍵字」而不是「換掉主關鍵字」 — 加法比減法安全。',
+      },
+    ],
+  },
+  {
+    slug: 'ai-daily-seo-email-bot',
+    title: 'AI 每天早上自動寄 SEO 報告：launchd + GSC API + Firestore + SMTP TLS pipeline（1 小時打造）',
+    excerpt:
+      '想每天早上打開信箱就看到昨天的 SEO 狀況？跟 Claude Code 講一段話，1 小時後我收到第一封信。完整 pipeline：launchd cron → bash → GSC API + Firestore → Python 組信 → SMTP TLS → Gmail。人類只做 3 件事：建 Gmail App Password、貼一行 launchctl、第一次手動跑驗證。本文公開完整腳本。',
+    category: 'AI 工作流',
+    tags: ['SEO', 'Google Search Console', 'GSC API', 'launchd', 'macOS', 'AI 協作', 'Claude Code', 'Firestore', 'SMTP', '自動化'],
+    publishDate: '2026-05-22',
+    updateDate: '2026-12-27',
+    featured: false,
+    canonicalSlug: 'ai-daily-seo-email-bot-howto',
+    faqItems: [
+      {
+        q: '為什麼不用現成工具像 Looker Studio / Mailchimp / Zapier？',
+        a: '三個原因。Looker Studio 要登入才能看，違背「打開信箱就看到」原則；Mailchimp / Zapier 都要錢，每月 $20-50，這個 pipeline 我自己跑 $0；我寫一次能改一輩子，需求變了改 5 分鐘，不用等廠商更新。AI 寫程式碼之後，「自己 host」的成本大幅下降。',
+      },
+      {
+        q: 'launchd 跟 cron 比有什麼好處？',
+        a: 'launchd 在電腦睡覺時不會「漏跑」— 如果 09:00 你電腦在睡，醒來後它會補跑。cron 直接跳過那次。對筆電使用者特別重要。但缺點：plist XML 寫起來比 crontab 一行噁心，不過反正 AI 寫。',
+      },
+      {
+        q: '我不會 GSC API，這個門檻會不會太高？',
+        a: '不會。OAuth 憑證設定一次就好，AI 帶著走 10 分鐘可以走完。比較麻煩的是 Google Cloud Console 的介面（開 project → 開 API → 建 OAuth client → 加 test user → 拿 refresh token）。注意：OAuth 同意畫面如果停在「測試中」，refresh token 7 天就失效，要改成「正式版」才能長期使用。',
+      },
+      {
+        q: '為什麼要把 GSC 跟 Firestore 兩邊資料合起來？',
+        a: '兩個視角不同：Firestore 是「真的有人來看」的記錄，0 延遲，但只有我網站內的資料；GSC 是「Google 搜尋層的曝光/點擊」，有 3-4 天延遲，但可以看到我網站外的 demand。合起來才完整 — 流量沒進來可能是 GSC 曝光太低、也可能是來了但 Firestore 沒打點。',
+      },
+      {
+        q: 'SMTP App Password 安全嗎？',
+        a: '比直接放主密碼好，但它不是只能寄信：拿到應用程式密碼的人，可以用郵件軟體的方式登入你的 Gmail 收信和寄信。好處是可以單獨撤銷，外洩時到 Google 帳號設定刪掉那一組就好，不用改主密碼。不要 commit 到 git，也不要直接寫在腳本裡，放在 git 忽略的檔案或 macOS 鑰匙圈，執行時再讀。',
+      },
+      {
+        q: '信寄不到怎麼除錯？',
+        a: '看 log。~/.claude/logs/daily-seo-email-YYYYMMDD-HHMMSS.log 裡會有每一步 [1] [2] [3] 的標記，跟最後 [5] EMAIL OK 或 [5] EMAIL FAIL: <reason>。AI 寫的時候已經想好這件事，所以失敗訊息很清楚 — 不會是「就掛了」這種垃圾訊息。',
+      },
+      {
+        q: '整個 pipeline 我可以全部交給 AI 跑 + 維護嗎？',
+        a: '可以。我的做法：需求變了就跟 Claude Code 說「在報告裡加上 X」，它去改腳本；報告壞了 paste log 給 AI 自己分析；GSC API 改了直接讓 AI 看官方 doc 改 query。我自己不維護，AI 維護。',
+      },
+    ],
+  },
+  {
     slug: 'firebase-free-web-app-domain',
     updateDate: '2026-12-27',
     title: 'Firebase .web.app 免費網域：5 步驟申請，一個帳號能開幾個',
@@ -2891,9 +3032,10 @@ const posts = [
   },
   {
     slug: 'ai-daily-seo-email-bot-howto',
+    updateDate: '2026-12-27',
     title: '讓 Claude 每天早上幫你寫一封 SEO 解讀信：cron + claude -p stateless 走 Max 訂閱 0 元 pipeline',
     excerpt:
-      '上週寫過「我請 AI 每天早上 9 點寄 SEO 報告給我」 — 但信內容是 raw 數字,我每天還是要花 10 分鐘自己腦補解讀。這篇是第二階段:在原本 cron 腳本裡加 35 行 bash,用 claude -p stateless 模式呼叫 Claude(走 Max 訂閱 0 額外成本),把昨天的 GSC + Firestore 數字翻成「總評 / 需要注意 / 今天可以做」三段繁體中文解讀,放在信最上面。完整實作 + prompt 設計關鍵點 + 5 個踩坑 + 抄回家自己用 + 順手澄清「這跟 claude.ai 接 Gmail connector 完全不同」常見誤會。',
+      '每天自動寄 SEO 數字到信箱還不夠，我還是要花 10 分鐘自己解讀。這篇先講怎麼把 GSC 數據寄到信箱，再加 35 行 bash，用 claude -p 呼叫 Claude（從訂閱額度扣，不另外付 API 費用），把昨天的 GSC + Firestore 數字翻成「總評 / 需要注意 / 今天可以做」三段繁體中文解讀，放在信最上面。完整實作 + prompt 設計關鍵點 + 5 個踩坑 + 抄回家自己用 + 順手澄清「這跟 claude.ai 接 Gmail connector 完全不同」常見誤會。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -2909,32 +3051,32 @@ const posts = [
     publishDate: '2026-05-22',
     faqItems: [
       {
-        q: '為什麼不直接讓 Claude Code 寄信?',
-        a: 'Claude Code 沒有「主動排程跑」的能力 — 它是 session-based、要有人開啟 CLI 才會跑。要每天 07:07 自動跑就得靠系統層的 cron / launchd / systemd-timer。所以這套設計是:系統排程觸發 bash → bash 呼叫 claude -p 跑一次性分析 → bash 寄信。Claude 在這套裡是「批次任務 worker」,不是「主控者」。',
+        q: '為什麼不直接讓 Claude Code 寄信？',
+        a: 'Claude Code 沒有「主動排程跑」的能力 — 它是 session-based、要有人開啟 CLI 才會跑。要每天 07:07 自動跑就得靠系統層的 cron / launchd / systemd-timer。所以這套設計是：系統排程觸發 bash → bash 呼叫 claude -p 跑一次性分析 → bash 寄信。Claude 在這套裡是「批次任務 worker」，不是「主控者」。',
       },
       {
-        q: 'claude -p 真的免費嗎?',
-        a: '對 Max / Pro 訂閱者來說 0 額外成本。claude -p 走的是你機器登入的訂閱 quota,跟你在 Claude Code 裡聊天用的是同一份額度。Max $200/月 給的額度幾乎用不完。Pro $20/月 也夠用,每天分析一次 250 字輸出月用量微不足道。如果走 Anthropic API 每次 ~$0.001-0.005,每月仍不到 $1。',
+        q: 'claude -p 真的免費嗎？',
+        a: '訂閱戶不用另外付 API 費用。claude -p 用的是你登入的 Claude 方案額度，跟平常在 Claude Code 裡用的是同一份。Anthropic 曾宣布要改成另外計算，2026 年 6 月 15 日暫停，2026-12-27 查官方說明仍是從訂閱額度扣。沒有訂閱、走 Anthropic API 的話，就依 token 計費。',
       },
       {
-        q: 'Claude 分析會不會給錯建議?',
-        a: '會。LLM 不會看真實情境,只看數字。它可能建議「為某 query 補文章」但那 query 已經有文章。所以定位成「方向參考」不是「執行命令」 — 每天看一眼,make sense 就做、不 make sense 就忽略。LLM 提案 + 人類過濾 = 平均 30% 有用、70% 不重要,因為「每天 5 分鐘的提案門檻太低」,30% 有用就賺了。',
+        q: 'Claude 分析會不會給錯建議？',
+        a: '會。LLM 不會看真實情境，只看數字。它可能建議「為某 query 補文章」但那 query 已經有文章。所以定位成「方向參考」不是「執行命令」 — 每天看一眼,make sense 就做、不 make sense 就忽略。大部分建議看過就算了，偶爾有一條值得動手，每天花幾十秒讀就划算。',
       },
       {
-        q: '可以改成每週一次嗎?',
-        a: '可以但不推薦。launchd plist 把 StartCalendarInterval 改成 Weekday=1 就只有週一觸發。但每週一次的問題是「訊號太弱」 — 週一看完信,週二三四五都不會想起來。每天一次反而養成習慣:raw 數據五分鐘看完、Claude 分析 30 秒讀完、沒事就略過,這個節奏最舒服。',
+        q: '可以改成每週一次嗎？',
+        a: '可以但不推薦。launchd plist 把 StartCalendarInterval 改成 Weekday=1 就只有週一觸發。但每週一次的問題是「訊號太弱」 — 週一看完信，週二三四五都不會想起來。每天一次反而養成習慣:raw 數據五分鐘看完、Claude 分析 30 秒讀完、沒事就略過，這個節奏最舒服。',
       },
       {
-        q: 'prompt 怎麼進化?',
-        a: '跑一陣子會發現 Claude 重複講同樣的事(例如老是叫你「更新 sitemap」),那就在 prompt 加一條「不要重複建議過去 7 天提過的事」。或發現它太樂觀,加「只關注壞消息」。Prompt 是可演化的東西,不是寫一次就不動。',
+        q: 'prompt 怎麼進化？',
+        a: '跑一陣子會發現 Claude 重複講同樣的事（例如老是叫你「更新 sitemap」）,那就在 prompt 加一條「不要重複建議過去 7 天提過的事」。或發現它太樂觀，加「只關注壞消息」。Prompt 是可演化的東西，不是寫一次就不動。',
       },
       {
-        q: '可以接到 Slack 不寄 Gmail 嗎?',
-        a: '可以。把 Step 6 寄信改成 Slack webhook:curl -X POST -H Content-Type:application/json -d {text:$BODY} https://hooks.slack.com/services/YOUR/WEBHOOK。Slack 有 markdown 渲染,可以把 prompt 「不要 markdown」改成「用 Slack mrkdwn 格式」。',
+        q: '可以接到 Slack 不寄 Gmail 嗎？',
+        a: '可以。把 Step 6 寄信改成 Slack webhook:curl -X POST -H Content-Type:application/json -d {text:$BODY} https://hooks.slack.com/services/YOUR/WEBHOOK。Slack 有 markdown 渲染，可以把 prompt 「不要 markdown」改成「用 Slack mrkdwn 格式」。',
       },
       {
-        q: '為什麼不讓 Claude 直接 GSC OAuth 自己抓資料?',
-        a: '技術上可以 — claude -p 配 MCP server 接 GSC API,讓 Claude 自己查、自己分析、自己寫信。但複雜度爆炸。MCP server 要寫、要除錯、要管 OAuth state。90% 的場景 bash + Python 已經夠 — bash 抓資料、Claude 分析資料、bash 寄信,三件事各自簡單。過度設計是寫程式的最大原罪,YAGNI 優先。',
+        q: '為什麼不讓 Claude 直接 GSC OAuth 自己抓資料？',
+        a: '技術上可以 — claude -p 配 MCP server 接 GSC API,讓 Claude 自己查、自己分析、自己寫信。但複雜度爆炸。MCP server 要寫、要除錯、要管 OAuth state。90% 的場景 bash + Python 已經夠 — bash 抓資料、Claude 分析資料、bash 寄信，三件事各自簡單。過度設計是寫程式的最大原罪,YAGNI 優先。',
       },
     ],
     featured: true,
@@ -8412,6 +8554,7 @@ const posts = [
   },
   {
     slug: 'geo-seo-claude-ai-search-audit',
+    updateDate: '2026-12-27',
     title: 'geo-seo-claude 教學：用 Claude Code 健檢網站的 AI 搜尋能見度，實測 yanchen.app 拿 58 分',
     metaDescription:
       'geo-seo-claude 是 MIT 授權的 Claude Code GEO 健檢 skill（12,302 星）。實測 yanchen.app：AI 爬蟲全放行、綜合 58 分，抓出 sameAs、FAQ schema、sitemap 問題，並說明中文頁面 citability 分數為何偏低。',
