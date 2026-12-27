@@ -144,7 +144,7 @@ if member:
 - 說修好的，用一筆知道答案的資料重算。
 - 整理出來的清單，跟原文逐項比對。
 
-如果工作需要執行系統指令，再考慮把它關進隔離環境。官方內建六種執行位置：直接在本機、Docker、SSH、Modal、Daytona 和 Vercel Sandbox。選法寫在[沙盒篇](https://yanchen.app/blog/hermes-agent-sandbox/)。
+如果工作需要執行系統指令，再考慮把它關進隔離環境。官方內建六種執行位置：直接在本機、Docker、SSH、Modal、Daytona 和 Vercel Sandbox；Singularity 改成外掛。選法寫在[沙盒篇](https://yanchen.app/blog/hermes-agent-sandbox/)。
 
 ## 它跟 Claude Code 差在哪？
 

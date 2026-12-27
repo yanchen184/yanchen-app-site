@@ -1,5 +1,6 @@
 > **懶人包**
-> - Hermes Agent 是 NousResearch 開源的 CLI agent，可以想成 provider-agnostic 的 Claude Code；Mac 上用 uv 裝，5 分鐘能跑。
+> - Hermes Agent 是 NousResearch 開源的 CLI agent，可以想成 provider-agnostic 的 Claude Code；Mac 上用官方安裝指令或 uv 裝。
+> - PyPI 上的套件名是 `hermes-agent`。`hermes-cli` 是 2019 年另一位作者的無關套件，不要裝錯；這篇舊版寫錯，2026-12-27 已更正。
 > - 沒有內網 LLM 的新手：公開 API 三選一，Anthropic（最穩）、OpenAI、本機 Ollama（免費、資料不出電腦），第 3 節有比較表和移除步驟。
 > - 接內網「號稱 OpenAI-compatible」的 wrapper 會撞牆：`hermes -z` exit 0 但 stdout 全空，沒錯誤、沒 log。
 > - 根因是半套相容；寫一支 proxy 補齊四件事後跑通，再用 launchd 開機自啟動。
@@ -9,7 +10,7 @@
 
 > **📚 Hermes Agent 系列：這是第 3 篇 / 共 3 篇**
 >
-> 1. [入門篇](/blog/hermes-agent-intro/)：這 AI 工具到底在幹嘛，以及它為什麼擠進 OpenRouter 應用榜第 2
+> 1. [入門篇](/blog/hermes-agent-intro/)：在 Windows 從零安裝，交給它三件小事看結果
 > 2. [沙盒篇](/blog/hermes-agent-sandbox/)：怎麼讓它不弄壞電腦
 > 3. **👉 Mac 安裝實戰（你在這）：公開 API 最簡安裝＋接公司內網 LLM**
 >
@@ -25,7 +26,7 @@
 
 這篇是我從 0 把它裝起來、發現問題、寫 proxy 補洞、最後跑通的完整紀錄。如果你也想接「**不是 OpenAI 也不是 Anthropic、但號稱 OpenAI-compatible**」的後端，這篇省你兩天。
 
-<img src="/images/blog/hermes-agent-mac-install/hermes-github-repo.png" alt="NousResearch/hermes-agent GitHub repo 主頁，6k stars、24k forks、1.5k contributors、Python 為主" style="border-radius: 8px; margin: 1rem 0; width: 100%;" />
+<img src="/images/blog/hermes-agent-mac-install/hermes-github-repo.png" alt="NousResearch/hermes-agent GitHub repo 主頁" style="border-radius: 8px; margin: 1rem 0; width: 100%;" />
 
 ## 📌 目錄
 
@@ -43,7 +44,7 @@
 
 ## 🧠 Hermes Agent 是什麼
 
-[Hermes Agent](https://github.com/NousResearch/hermes-agent) 是 **NousResearch** 維護的開源 CLI agent，2026 年 5 月剛發 v0.13.0 (`The Tenacity Release`)，6k stars、24k forks、社群極為活躍（1.5k contributors）。
+[Hermes Agent](https://github.com/NousResearch/hermes-agent) 是 **NousResearch** 維護的開源 CLI agent，本文實測的是 2026 年 5 月的 v0.13.0（`The Tenacity Release`）。2026-12-27 再查，GitHub 有 276,560 顆星，最新版是 1.1.1。
 
 它的定位是 **CLI 上的 universal agent**：
 
@@ -63,14 +64,14 @@ v0.13.0 一次塞進來的東西包括：multi-agent delegation、provider 自�
 | 特徵 | Hermes Agent | Claude Code | Cursor |
 |------|:---:|:---:|:---:|
 | Open source | ✓ | ✗ | ✗ |
-| 自架 LLM 後端 | ✓ | ✗ | ✗ |
-| Provider 數量 | 9+ | 1 (Anthropic) | 多家但綁定服務 |
+| 自架 LLM 後端 | ✓ | △ 要自己接相容端點 | ✗ |
+| Provider 數量 | 9+ | 官方只支援 Claude | 多家但綁定服務 |
 | CLI / REPL | ✓ | ✓ | ✗ （IDE 為主） |
 | Session 結構化 JSON | ✓ | ✓ | △ |
 | MCP 支援 | ✓ | ✓ | ✓ |
-| 適合場景 | 多 provider、離線、自架 | Anthropic only、生產級 CLI | IDE-first 開發 |
+| 適合場景 | 多 provider、離線、自架 | 主要用 Claude 寫程式 | IDE-first 開發 |
 
-**對我的場景**：內網 Breeze2 是免費 + 不可外連的。Claude Code 直接出局（強制連 Anthropic API）。Cursor 不是 CLI，不算同類。Hermes Agent 是少數**真的 provider-agnostic** 的選擇。
+**對我的場景**：內網 Breeze2 是免費 + 不可外連的。Claude Code 也能[改接本機模型](/blog/omniroute-claude-code-free-test/)，但官方不支援非 Claude 模型，出問題要自己處理。Cursor 不是 CLI，不算同類。Hermes Agent 是少數**真的 provider-agnostic** 的選擇。
 
 順帶一提，**Hermes Agent 在 OpenRouter Apps 排行榜上是 #2**（僅次於 OpenAI 自家的 ChatGPT），但這個位置背後的意義另一篇講，這篇只管裝起來。
 
@@ -79,13 +80,13 @@ v0.13.0 一次塞進來的東西包括：multi-agent delegation、provider 自�
 整體流程拆三步：
 
 ```
-brew → uvx 安裝 hermes-cli → 設 config + .env
+安裝 uv → 用 uvx 跑 hermes-agent → 設 config + .env
 ```
 
 ### 步驟 1：確認 Python 與 uv
 
 ```bash
-# 需要 Python ≥ 3.10
+# PyPI 版需要 Python 3.11 到 3.13
 python3 --version
 # Python 3.12.6
 
@@ -96,20 +97,19 @@ brew install uv
 ### 步驟 2：用 uvx 安裝 hermes-agent
 
 ```bash
-uvx --from hermes-cli hermes --version
-# Hermes Agent v0.13.0
+uvx --from hermes-agent hermes --version
 ```
 
-第一次跑會自動把 `hermes-cli` 拉下來 cache 在 `~/.cache/uv/`。後續直接：
+第一次跑會自動把 `hermes-agent` 拉下來，cache 在 `~/.cache/uv/`。PyPI 上最新是 0.19.0，要拿 1.x 請改用官方安裝指令：
 
 ```bash
-hermes -z "hello"
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
-如果你想 alias 起來不要每次打 `uvx --from`，在 `~/.zshrc` 加：
+用 uvx 的人，在 `~/.zshrc` 加一行 alias，之後就能直接打 `hermes -z "hello"`：
 
 ```bash
-alias hermes='uvx --from hermes-cli hermes'
+alias hermes='uvx --from hermes-agent hermes'
 ```
 
 ### 步驟 3：設 config 與 env
@@ -148,7 +148,7 @@ hermes -z "say hi"
 只是想試水溫的話，不必走後面的 proxy。用 `uv tool install` 裝成全域指令（跟上面的 `uvx` 擇一即可）：
 
 ```bash
-uv tool install hermes-cli
+uv tool install hermes-agent
 hermes --version
 ```
 
@@ -187,7 +187,7 @@ export OPENAI_BASE_URL="http://localhost:11434/v1"
 試完不想要，這樣移除：
 
 ```bash
-uv tool uninstall hermes-cli
+uv tool uninstall hermes-agent
 rm -rf ~/.hermes            # 設定檔與 .env
 # 再把 ~/.zshrc 裡 export 的 API key 那行刪掉
 ```
@@ -518,7 +518,7 @@ LiteLLM 是 Python library 加 server，**它自己也吃 OpenAI strict 協定**
 ## 📚 延伸資源
 
 - [NousResearch/hermes-agent GitHub](https://github.com/NousResearch/hermes-agent)
-- [Hermes Agent v0.13.0 Release Notes](https://github.com/NousResearch/hermes-agent/releases/tag/v0.13.0)
+- [Hermes Agent Release Notes](https://github.com/NousResearch/hermes-agent/releases)
 - [Apple Developer — Daemons and Services Programming Guide](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html)
 - [OpenAI API — Chat Completions Reference](https://platform.openai.com/docs/api-reference/chat)
-- 姊妹文：[Hermes Agent 入門篇](/blog/hermes-agent-intro/)，含它為什麼擠進 OpenRouter 應用榜前段班
+- 姊妹文：[Hermes Agent 入門篇](/blog/hermes-agent-intro/)，含三題實測結果；為什麼它在 OpenRouter 用量這麼高，見[用量分析](/blog/hermes-agent-academic/)

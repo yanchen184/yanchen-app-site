@@ -806,9 +806,10 @@ const posts = [
   {
     slug: 'gemma4-31b-cloud-free-no-gpu',
     canonicalSlug: 'ollama-cloud-hermes-langchain',
-    title: '不用 GPU，免費跑 31B 開源模型：gemma4:31b-cloud 完整使用指南',
+    title:
+      '不用 GPU 跑 31B 開源模型：gemma4:31b-cloud 使用指南',
     excerpt:
-      'Google DeepMind 的 Gemma 4 31B 在 Arena AI 開源模型榜排第 3，AIME 2026 數學推理 89.2%、Codeforces ELO 2150。Ollama 的 gemma4:31b-cloud 把計算搬到雲端——一行 ollama run gemma4:31b-cloud 就能用，不用下載 20GB 模型、不需要 GPU。本文完整介紹三條免費取得路線（Ollama Cloud、Google AI Studio、OpenRouter）、256K context 與 thinking mode 的用法、以及實際踩過的 4 個坑。',
+      'Google DeepMind 的 Gemma 4 31B 在 Arena AI 開源模型榜排第 3，AIME 2026 數學推理 89.2%、Codeforces ELO 2150。Ollama 的 gemma4:31b-cloud 把計算搬到雲端——一行 ollama run gemma4:31b-cloud 就能用，不用下載 20GB 模型、不需要 GPU。本文介紹三條使用路線（Ollama Cloud 現在按 token 付費，另有 OpenRouter 免費版與 Google AI Studio）、256K context 與 thinking mode 的用法、以及實際踩過的 4 個坑。',
     category: 'AI 工具',
     tags: [
       'gemma4:31b-cloud',
@@ -821,11 +822,12 @@ const posts = [
       'thinking mode',
     ],
     publishDate: '2026-06-22',
+    updateDate: '2026-12-27',
     featured: true,
     faqItems: [
       {
         q: 'gemma4:31b-cloud 完全免費嗎？有額度限制嗎？',
-        a: 'Ollama Cloud 提供免費方案，gemma4:31b-cloud 在免費額度內可用。OpenRouter 的 google/gemma-4-31b-it:free 是 $0/M token，但有速率限制。Google AI Studio 也有免費 playground 和 API。超量或高頻使用場景建議看各平台的付費方案。',
+        a: '現在不是。Ollama Cloud 已改成按 token 付費，gemma4 每百萬 token 輸入 $0.14、輸出 $0.40（2026-12-27 查）。OpenRouter 的 google/gemma-4-31b-it:free 仍是 $0，但有速率限制。',
       },
       {
         q: 'privacy 怎麼看？prompt 會被 Ollama 存嗎？',
@@ -1589,6 +1591,7 @@ const posts = [
       'AI 應用開發',
     ],
     publishDate: '2026-06-05',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Arize Phoenix 是免費的嗎?',
@@ -1596,7 +1599,7 @@ const posts = [
       },
       {
         q: 'Phoenix 跟 Langfuse 我該選哪個?',
-        a: '要框架無關、要透明 volume-based 計價就選 Langfuse。要全開源 + 單容器好自架 + eval 嚴謹(尤其受監管 / 高準確度要求的場景)就選 Phoenix。我做醫療 CDSS 選 Phoenix,主因是單容器自架 + 資料不外傳。',
+        a: '要框架無關、要透明 volume-based 計價就選 Langfuse。要單容器好自架 + eval 嚴謹(尤其受監管 / 高準確度要求的場景)就選 Phoenix。我做醫療 CDSS 選 Phoenix,主因是單容器自架 + 資料不外傳。',
       },
       {
         q: '一定要用 LangChain / LangGraph 才能接嗎?',
@@ -1868,6 +1871,7 @@ const posts = [
       'Python',
     ],
     publishDate: '2026-05-27',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'LangChain 跟 LangGraph 可以混用嗎?',
@@ -1909,6 +1913,7 @@ const posts = [
       'AI 應用開發',
     ],
     publishDate: '2026-05-28',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'LangGraph 的 State 一定要用 TypedDict 嗎?',
@@ -2035,6 +2040,7 @@ const posts = [
       'AI 應用開發',
     ],
     publishDate: '2026-05-31',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'LangGraph interrupt() 之後 graph 真的停住嗎?會占資源嗎?',
@@ -2140,6 +2146,7 @@ const posts = [
   {
     slug: 'hermes-agent-sandbox',
     publishDate: '2026-05-15',
+    updateDate: '2026-12-27',
     title:
       'Hermes Agent 的沙盒(Sandbox)詳解:7 種隔離環境怎麼選?',
     excerpt:
@@ -2182,10 +2189,11 @@ const posts = [
     slug: 'hermes-agent-quickstart',
     canonicalSlug: 'hermes-agent-mac-install',
     publishDate: '2026-05-15',
+    updateDate: '2026-12-27',
     title:
       'Hermes Agent 最簡安裝指南:5 分鐘新手版(macOS/Linux/Windows)',
     excerpt:
-      '不用懂 Python、不用買 GPU、不用 Docker。三步驟:裝 uv → 裝 hermes-cli → 給它一把 API key。本文是 Hermes Agent 最簡安裝路徑,專為「完全沒裝過 AI CLI 工具」的新手寫,附 Anthropic / OpenAI / Ollama 三家 provider 比較、API key 取得步驟、第一句話 hermes -z 範例,15 分鐘從 0 跑起來。想接公司內網 LLM 看實戰篇,這篇先學會「能跑」。',
+      '不用懂 Python、不用買 GPU、不用 Docker。三步驟:裝 uv → 裝 hermes-agent → 給它一把 API key。本文是 Hermes Agent 最簡安裝路徑,專為「完全沒裝過 AI CLI 工具」的新手寫,附 Anthropic / OpenAI / Ollama 三家 provider 比較、API key 取得步驟、第一句話 hermes -z 範例,15 分鐘從 0 跑起來。想接公司內網 LLM 看實戰篇,這篇先學會「能跑」。',
     category: 'AI 工具',
     tags: [
       'Hermes Agent',
@@ -2200,7 +2208,7 @@ const posts = [
     faqItems: [
       {
         q: '為什麼用 uv 不用 pip?',
-        a: 'uv 是 Rust 寫的 Python 套件管理器,比 pip 快 10-100 倍、自帶獨立環境管理。`uv tool install hermes-cli` 把 hermes 裝成全域 CLI 又不污染你其他 Python 環境。pip install 在新系統上常常會跟系統 Python 打架,uv 完全沒這問題。',
+        a: 'uv 是 Rust 寫的 Python 套件管理器,比 pip 快 10-100 倍、自帶獨立環境管理。`uv tool install hermes-agent` 把 hermes 裝成全域 CLI 又不污染你其他 Python 環境。pip install 在新系統上常常會跟系統 Python 打架,uv 完全沒這問題。',
       },
       {
         q: '一定要付錢嗎?',
@@ -2220,7 +2228,7 @@ const posts = [
       },
       {
         q: '裝完發現不喜歡怎麼移除?',
-        a: '一句 `uv tool uninstall hermes-cli` 移掉 hermes,再 `rm -rf ~/.config/hermes ~/.cache/hermes` 清設定。要連 uv 一起拿掉:`rm -rf ~/.local/share/uv ~/.local/bin/uv`。最後編輯 `~/.zshrc` 把 export 那行刪掉。完全沒殘留。',
+        a: '一句 `uv tool uninstall hermes-agent` 移掉 hermes,再 `rm -rf ~/.hermes` 清設定。要連 uv 一起拿掉:`rm -rf ~/.local/share/uv ~/.local/bin/uv`。最後編輯 `~/.zshrc` 把 export 那行刪掉。完全沒殘留。',
       },
     ],
     featured: false,
@@ -2228,10 +2236,11 @@ const posts = [
   {
     slug: 'hermes-agent-mac-install',
     publishDate: '2026-05-15',
+    updateDate: '2026-12-27',
     title:
-      'Mac 裝 Hermes Agent 接內網 LLM：踩了 4 個洞才接通',
+      'Hermes Agent Mac 安裝教學：接內網 LLM proxy 踩了 4 個洞才接通',
     excerpt:
-      '想在 Mac 上裝 Hermes Agent 接自家內網 LLM,結果 hermes -z 跑完 exit 0、stdout 完全空白?本文記錄從 0 安裝 Hermes、發現 OpenAI-compatible wrapper 缺 4 件事 (/v1/models、usage、SSE streaming、system_fingerprint) 導致 silent fail,寫 FastAPI proxy 一次補齊,最後掛 launchd 開機自啟動的完整路徑。附完整可複製 proxy.py、踩坑清單、排查心法。',
+      'Hermes Agent 在 Mac 的完整安裝與內網 LLM proxy 接法。hermes -z 跑完 exit 0、stdout 完全空白？根因是 OpenAI-compatible wrapper 缺 4 件事：/v1/models、usage 欄位、SSE streaming 格式、system_fingerprint。本文從 0 安裝 Hermes 到真正接通，每個坑附症狀與修法，最後附完整 wrapper 檢查清單。',
     category: 'AI 工具',
     tags: [
       'Hermes Agent',
@@ -3195,6 +3204,7 @@ const posts = [
   {
     slug: 'hermes-agent-medical-cdss',
     publishDate: '2026-05-25',
+    updateDate: '2026-12-27',
     title:
       '如何用 Hermes Agent 把 AI 接到高風險醫療決策?血脂治療二級預防 CDSS 完整 round-trip 拆解',
     excerpt:
@@ -3241,11 +3251,12 @@ const posts = [
   },
   {
     slug: 'ollama-cloud-hermes-langchain',
-    publishDate: '2026-05-26',
+    publishDate: '2026-05-25',
+    updateDate: '2026-12-27',
     title:
-      'Ollama Cloud 教學：免費跑 Gemma4 31B、接 hermes-agent 與 LangChain，不用 GPU',
+      'Ollama Cloud 教學：不用 GPU 跑 Gemma4 31B、接 hermes-agent 與 LangChain，附最新收費',
     excerpt:
-      'Ollama Cloud 是 Ollama 官方的雲端推理服務：同一支 ollama CLI 與 API，模型在雲端跑、本機不需要 GPU，Free 方案 0 元，有 5 小時 session 額度與每週上限。我實測 gemma4:31b-cloud，hermes-agent 去掉 .env 註解填 key 就切過去，LangChain 既有專案用 ChatOpenAI 只改 base_url 與 api_key 兩欄。',
+      'Ollama Cloud 用同一支 ollama CLI 與 API，模型在雲端跑、本機不需要 GPU。2026-12-27 查證：原本的 Free 額度已取消，改成按 token 付費，gemma4 每百萬 token 輸入 $0.14、輸出 $0.40。這篇有 gemma4:31b-cloud 實測、hermes-agent 與 LangChain 的接法，以及仍然免費的替代路線。',
     category: 'AI 工具',
     tags: [
       'Ollama Cloud',
@@ -3260,11 +3271,11 @@ const posts = [
     faqItems: [
       {
         q: 'Ollama Cloud 是什麼?跟本機 Ollama 有什麼不一樣?',
-        a: 'Ollama Cloud 是 Ollama 官方的雲端推理服務,你用同一個 `ollama` CLI、同一個 API,但模型(像 `gemma4:31b-cloud`)在 Ollama 雲端跑、你本機完全不需要 GPU 或下載權重。本機版要自己備硬體、自己下載 model;cloud 版開帳號就用,還有 Free 額度。',
+        a: 'Ollama Cloud 是 Ollama 官方的雲端推理服務，用同一個 ollama CLI、同一個 API，但模型在雲端跑，本機不需要 GPU 也不用下載權重。本機版要自己備硬體、自己下載模型；cloud 版開帳號就用，按 token 付費。',
       },
       {
         q: '用 Ollama Cloud 接 hermes-agent 要付錢嗎?',
-        a: '不用。hermes-agent 本身完全免費開源,Ollama Cloud Free 方案也是 0 元,只有 5 小時 session 額度跟每週上限。對個人 dev / agent 試驗綽綽有餘。要付費的是 Ollama Pro($20/月 50x 額度)或 Max($100/月),純粹看你跑的量。',
+        a: '要，但單價不高。hermes-agent 本身免費開源；Ollama Cloud 現在按 token 收費，gemma4 每百萬 token 輸入 $0.14、輸出 $0.40（2026-12-27 查）。想完全不花錢，改接 OpenRouter 的 google/gemma-4-31b-it:free 或本機 Ollama。',
       },
       {
         q: 'LangChain 接 Ollama Cloud 該用 ChatOpenAI 還是 ChatOllama?',
@@ -3276,11 +3287,11 @@ const posts = [
       },
       {
         q: 'Ollama Cloud 適合做生產嗎?',
-        a: '看任務性質。latency 敏感 / 高並發 / SLA 要保證 → 還是 Claude / OpenAI;Internal tool / agent dev / 試新模型 / 試 RAG flow → Ollama Cloud Free 完全夠,還能用最新開源 model(Gemma4、DeepSeek V4)而不用自己架 GPU。',
+        a: '看任務性質。延遲敏感、高並發、要保證 SLA 的服務，選 Claude 或 OpenAI。內部工具、開發 agent、試新模型或試 RAG 流程，Ollama Cloud 夠用，還能直接用最新的開源模型，不用自己架 GPU。',
       },
       {
         q: '我已經有 Claude Max 訂閱還需要 Ollama Cloud 嗎?',
-        a: '主要看你想不想試開源 model。Claude Max 已經夠跑大部分任務,Ollama Cloud 的價值是:(1) 試 Gemma4 / Qwen / DeepSeek 等開源 model 不用自架,(2) hermes / langchain 多一個免費 fallback provider,(3) 隱私限制比較寬鬆的場景可以走 Ollama 而不是把資料丟 Anthropic。我自己兩個並用。',
+        a: '看你想不想試開源模型。Claude Max 已經夠跑大部分任務，Ollama Cloud 的價值是試 Gemma、Qwen、DeepSeek 不用自架，也讓 hermes 和 LangChain 多一個備援 provider。',
       },
     ],
     featured: true,
@@ -3502,6 +3513,7 @@ const posts = [
       'AI 應用開發',
     ],
     publishDate: '2026-06-09',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'MoE 比 Dense 厲害嗎?',
@@ -3971,6 +3983,7 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-10-16',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Strata 要錢嗎？可以商用嗎？',
@@ -9815,6 +9828,47 @@ const posts = [
       {
         q: '多 agent 還值得學嗎？',
         a: '值得，但先用 Claude Code 內建的子代理：把任務切成互不相依的幾塊、替便宜的工作指定便宜的模型，再量一次成本。量過還需要更多協調功能，再考慮 ruflo。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'claude-code-local-model-with-web-search',
+    title: 'Claude Code 接本地模型還能上網嗎？2026 完整接線圖（Ollama / claude-code-router / Web Search）',
+    excerpt:
+      'Claude Code 把 backend 從 Anthropic 換成本地 Ollama，三條 env var 搞定。但內建 WebSearch 工具是伺服器端服務，改接本地後直接失效。本文把兩條官方路徑、四種 backend、Web Search 三解法、6 個踩坑、模型選型一次寫完，文章 URL 餵給 Claude Code 它能照著裝。',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'Ollama', '本地 LLM', 'claude-code-router', 'Web Search', 'AI 部署'],
+    publishDate: '2026-05-07',
+    updateDate: '2026-12-27',
+    faqItems: [
+      {
+        q: '本地模型寫 code 真的能取代 Sonnet 4.6 嗎？',
+        a: '2026 年中誠實答案：不能取代，但能當輔助。30B qwen3-coder 寫簡單功能、改 typo、寫 unit test 沒問題。但跨檔案重構、debug 複雜 race condition、設計新架構，還是 Sonnet 強。建議混用：日常吃 local，硬骨頭切 Sonnet。',
+      },
+      {
+        q: 'Ollama 的 :cloud 後綴模型算不算本地？',
+        a: '不算。:cloud 是 Ollama 自家雲端執行（你的資料還是傳到 Ollama 伺服器），優點是可以跑你機器跑不動的模型（300B+）。如果你要的是「資料不出機」，不要用 :cloud 後綴。',
+      },
+      {
+        q: 'claude-code-router 跟 Ollama 直連，普通用戶選哪個？',
+        a: '先 Ollama 直連。理由：少裝一個 proxy、少一層延遲、少一層 debug 表面。你只有「需要接 LM Studio / vLLM」或「想做多模型路由」才升級到 router。',
+      },
+      {
+        q: '本地模型沒網路怎麼讓 Claude Code 上網？',
+        a: '你說的「沒網路」如果是「不想被監控」用 SearXNG 自架；如果是「物理上沒網路」那 Web Search 就是不可能，這是物理限制。可以靠預先 cache 一些常用 docs 在本機（用 Context7 MCP 之類）替代部分搜尋需求。',
+      },
+      {
+        q: 'M2 Mac 16GB 能玩嗎？',
+        a: '勉強能。跑 7B 模型（如 qwen2.5-coder:7b）流暢，但 Claude Code 對模型品質要求高，7B 級別 tool calling 不夠穩，常常卡關。個人不建議。要玩請至少 32GB。',
+      },
+      {
+        q: '本地模型響應速度比較快？',
+        a: '看情境。第一個 token 通常比雲端快（沒網路 RTT），但每秒 token 數雲端通常勝（A100 / H100 vs M3 Max）。長 context 場景雲端優勢更大。短對話、簡單任務本地有感快；長 reasoning 雲端勝。',
+      },
+      {
+        q: 'Claude Code attribution header 為什麼會讓 KV cache 失效？',
+        a: 'v2.1.181 之前的 Claude Code 接自訂網址時，system prompt 開頭的 attribution 資訊含有每次請求都不同的 token，前綴快取因此對不上，本機模型每次都要從頭讀提示。升級 Claude Code，或設環境變數 CLAUDE_CODE_ATTRIBUTION_HEADER=0。',
       },
     ],
     featured: false,
