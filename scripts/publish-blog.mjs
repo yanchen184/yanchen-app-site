@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { homedir } from 'node:os'
 import { execSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
+import { findDuplicateDocs, formatDuplicateWarning } from './lib/duplicate-docs.mjs'
 
 const PROJECT_ID = 'forbidden-beauty'
 const API_KEY = 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk'
@@ -2951,6 +2952,7 @@ const posts = [
   },
   {
     slug: 'ai-lesson-01-part1',
+    canonicalSlug: 'claude-code-lesson-1',
     publishDate: '2026-04-22',
     updateDate: '2026-12-27',
     title: 'AI 概論初階班 第一堂 Part 1：你只用了 Claude Pro 的 10% 能力',
@@ -8685,6 +8687,7 @@ const posts = [
   },
   {
     slug: 'blog-create-skill-overview',
+    canonicalSlug: 'claude-code-flagship-skills',
     publishDate: '2026-05-07',
     canonicalSlug: 'claude-code-flagship-skills',
     updateDate: '2026-12-27',
@@ -10093,13 +10096,23 @@ await main()
 }
 
 async function main() {
-const onlySlugs = process.argv.slice(2)
+const args = process.argv.slice(2)
+const allowDuplicates = args.includes('--allow-duplicates')
+const onlySlugs = args.filter((a) => !a.startsWith('--'))
 const targets = onlySlugs.length
   ? posts.filter((p) => onlySlugs.includes(p.slug))
   : posts
 if (onlySlugs.length && !targets.length) {
   console.error('No matching slug:', onlySlugs)
   process.exit(1)
+}
+
+if (!allowDuplicates) {
+  const duplicates = await findDuplicateDocs(targets.map((p) => p.slug))
+  if (duplicates.length) {
+    console.error(formatDuplicateWarning(duplicates))
+    process.exit(1)
+  }
 }
 
 // docId = slug 做 upsert,避免雙胞胎 doc。
