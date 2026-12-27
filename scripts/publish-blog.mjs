@@ -8881,6 +8881,32 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'openai-plugins-codex-presentation-test',
+    title: 'Codex 做簡報該裝哪個外掛？openai/plugins 65 個裡沒有，21 份 PPT 實測',
+    metaDescription:
+      'openai/plugins 的 65 個外掛沒有專門做簡報的，內建 presentations 才是。同一份內容用 Codex、Claude 做 21 份 PPT，比時間、版面、能不能改、會不會發現數字加錯，附原始檔與授權速查表。',
+    excerpt:
+      'openai/plugins 是 OpenAI 的 Codex 外掛範例集，65 個外掛裡沒有專門做簡報的，真正做 PPT 的是 Codex 內建的 presentations。我們做了 21 份 PPT 比較：開啟它之後裝飾和色塊從 3/3 降到 0/3，但思考強度要調到 high，才會 3 份都發現我們藏的合計錯誤。',
+    category: 'AI 工具',
+    tags: ['Codex', 'OpenAI', 'PowerPoint', 'AI 簡報', 'Codex Plugin', 'Claude', 'pptx', '實測'],
+    publishDate: '2027-01-26',
+    faqItems: [
+      {
+        q: 'openai/plugins 裡有做簡報的外掛嗎？',
+        a: '沒有專門做簡報的。build-web-data-visualization 附了一份簡報自動化說明，figma、canva、google-drive 也有各自平台的簡報 skill。專門做 PPT 的是 Codex 內建的 presentations。',
+      },
+      {
+        q: 'Codex 做的 PPT 可以編輯嗎？',
+        a: '可以。這次 15 份的文字、表格和折線圖都能改。要留意長條圖可能是手畫矩形，開啟 presentations 的 6 份都沒有這個問題。',
+      },
+      {
+        q: '要不要另外付錢？',
+        a: '這次用 ChatGPT Plus 方案內的 Codex 額度，沒有付 API 費用。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: "ai-caught-cloudflare-dns-lying",
     title: "Cloudflare 換 NS 後 1.1.1.1 還查到舊的？用 4 家 DNS resolver 對驗切換有沒有生效",
     excerpt: "網域 NS 從 Porkbun 切到 Cloudflare 後，dig @1.1.1.1 連續 30 分鐘回舊 NS，同一時間 8.8.8.8、9.9.9.9、208.67.222.222 三家都已回新 NS——切換其實早就生效，是 1.1.1.1 的快取還沒過期。文內附一次打 4 家 resolver 的 dig 迴圈與判讀規則，以及用 dig +trace、直接問權威 NS 確認的做法。",

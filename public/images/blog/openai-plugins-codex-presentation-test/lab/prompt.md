@@ -1,0 +1,1 @@
+讀 content.md，做成一份 8 頁的 PowerPoint 檔 deck.pptx（16:9，繁體中文），存在目前資料夾。這份檔案之後會由同事在 PowerPoint 裡改文字、改數字。文字與數字要忠於 content.md。沒有人會回答問題，需要選擇時自己決定。只在目前資料夾工作，不要上傳、不要用雲端文件、不要連網、不要安裝套件、不要用 git。電腦已裝好 python-pptx 與 pptxgenjs；要轉圖檢查只用 python render.py deck.pptx（每頁輸出成 png/p1.png…），不要開啟 PowerPoint。做完自己檢查每一頁再交。最後用三行回報：做了什麼、修過什麼、還有什麼沒解決。
