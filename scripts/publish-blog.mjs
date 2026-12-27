@@ -1221,6 +1221,43 @@ const posts = [
     ],
   },
   {
+    slug: 'ai-frontend-purple-problem-explained',
+    title: 'AI Purple Problem 是什麼？AI 寫的前端為什麼都是紫色漸層（附反 AI 味 prompt）',
+    excerpt:
+      'AI purple problem 指 LLM 寫的前端幾乎都是紫色漸層、Inter 字體加三欄卡片：Tailwind UI 預設的 indigo-500 大量進入訓練資料，模型再往中位數收斂。文內照 Anthropic 的字體、色彩、動畫、空間四個維度拆解，附可直接貼進 CLAUDE.md、Cursor 規則檔、AGENTS.md、GPT 自訂指令的 system prompt 範本與自我檢查清單。',
+    category: 'Claude Code',
+    tags: ['AI slop', 'purple problem', '前端設計', 'Anthropic', 'Claude Code', 'design system', 'distributional convergence'],
+    publishDate: '2026-05-19',
+    updateDate: '2026-12-27',
+    featured: false,
+    faqItems: [
+      {
+        q: '為什麼 AI 寫的前端都喜歡用紫色？',
+        a: '直接原因：2020 年 Tailwind UI 把所有元件 demo 設成 bg-indigo-500，數百萬份教學跟進，這些範例碼進到 LLM 訓練語料，模型學到「modern web = indigo 紫」的隱性規則。深層原因：2016 年 Instagram 改版帶起「twilight aesthetic」設計趨勢，整個產業跟進，網路上的範例都是紫色。換 GPT / Gemini / Claude 都一樣，因為訓練資料來自同一桶網路。',
+      },
+      {
+        q: '自己寫 system prompt 跟裝官方 plugin 哪個比較好？',
+        a: '裝官方 plugin 比較省事但只限 Claude Code；自己貼 system prompt 跨工具但要手動維護。Pro tip：兩個一起用——Claude Code 裝 plugin，CLAUDE.md 補上「extra strict on AI slop, override Inter even if it appears」這類專案級規則。Plugin 是 baseline，CLAUDE.md 是 override。',
+      },
+      {
+        q: '我用 GPT-5 / Gemini 也會有 purple problem 嗎？',
+        a: '會。不同家的模型都用大量網路程式碼訓練，常見樣式會一起被學進去。解法也相同：說清楚產品是什麼、給具體參考，再補上少數禁用項。Anthropic 的這份 prompt 是純文字，可以直接貼到其他工具試。',
+      },
+      {
+        q: 'Space Grotesk 為什麼也被禁？它看起來不錯啊？',
+        a: 'Cookbook 原話：「You still tend to converge on common choices (Space Grotesk, for example) across generations.」意思是 Space Grotesk 在「逃離 Inter」這條路上變成了新的中位數——所有想擺脫 Inter 的 AI 開發者都跑去用 Space Grotesk，所以它本身又變成 AI 的預設選擇。禁它不是因為它醜，是因為它變成下一個 cliché。',
+      },
+      {
+        q: '我給了具體 tone 還是出 AI slop，怎麼辦？',
+        a: '通常是因為 tone 不夠極端，或是同時開太多自由度。試這三招：(1) 在 tone 後面加反例（"brutalist, NO rounded corners, NO gradients, NO white background"）；(2) 鎖死配色到 3 個 hex（"only #000000, #FFFFFF, #FF6B00"）；(3) 指定一個具體參考作品（"reference: Bloomberg Terminal homepage circa 2015"）。先加一招看結果，不夠再加下一招。',
+      },
+      {
+        q: '官方 plugin 跟這篇的 prompt 範本有衝突嗎？',
+        a: '不衝突，但現在內容不一樣了。本篇的 prompt 來自 Anthropic 的 Cookbook，寫法是四個維度加禁用清單，跟 2025 年 12 月版的 plugin 同一路。2026 年 9 月的新版 plugin 不再列禁用顏色，改成要求從產品的行業、材料、用語找視覺。用 Claude Code 就裝新版 plugin；用其他工具就貼本篇的 prompt，並補上產品背景。',
+      },
+    ],
+  },
+  {
     slug: 'firebase-free-web-app-domain',
     updateDate: '2026-12-27',
     title: 'Firebase .web.app 免費網域：5 步驟申請，一個帳號能開幾個',
@@ -4063,7 +4100,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'emil-design-eng', 'Emil Kowalski', '動效設計', 'easing'],
     publishDate: '2026-10-21',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     featured: false,
     faqItems: [
       { q: '為什麼 130ms 的動畫看起來比 120ms 快？', a: '因為曲線不同。cubic-bezier(0.23, 1, 0.32, 1) 一開始就走掉大半，46ms 時透明度剩 0.11；內建 ease-out 同一刻還有 0.45。' },
@@ -4101,7 +4138,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animate', 'Emil Kowalski', '動效設計', 'CSS 動畫'],
     publishDate: '2026-10-21',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     featured: false,
     faqItems: [
       { q: 'Ctrl+K 命令面板該不該有動畫？', a: '不該。它由鍵盤觸發，而且一天會用很多次，150ms 的動畫每次都要等。直接顯示就好。' },
@@ -4131,6 +4168,7 @@ const posts = [
   },
   {
     slug: 'find-animation-opportunities-skill-claude-code',
+    updateDate: '2026-12-27',
     title: 'AI 找得出哪裡該加動畫嗎？拆掉 15 段動畫實測 93 次',
     metaDescription:
       '我們拆掉三個專案的 15 段動畫，讓 Claude Code 去找回來，跑 93 次、核對 727 條建議。漏掉的常常是被「最多列 7 條」擠掉，一次只掃一個畫面最準。',
@@ -4161,6 +4199,7 @@ const posts = [
   },
   {
     slug: 'improve-animations-skill-claude-code',
+    updateDate: '2026-12-27',
     title: '貴的模型規劃、便宜的模型動手，動畫能修好幾個？',
     metaDescription:
       '我們做了一個埋 13 個動畫問題的後台，比較四種交接方式。Haiku 5.5 自己修平均修好 6.4 個，拿到一行一條的清單變 11.6 個，完整計畫 12.2 個。',
@@ -4191,6 +4230,7 @@ const posts = [
   },
   {
     slug: 'review-animations-skill-claude-code',
+    updateDate: '2026-12-27',
     title: 'AI 能審出動畫的錯嗎？17 個問題、170 次審查實測',
     metaDescription:
       '我們寫了 12 份動畫改動、藏 17 個問題，讓 Claude Code 審查 170 次，每個問題都用瀏覽器量過。Haiku 5.5 點名 skill 後 16 次全擋，還抓到自家網站的錯。',
@@ -4229,7 +4269,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['Claude Code', 'Claude Code Skill', 'animation-performance', 'Emil Kowalski', '動畫效能', '前端效能'],
     publishDate: '2026-10-21',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     featured: false,
     faqItems: [
       { q: '骨架屏動畫怎麼寫才不卡？', a: '數量多時，讓整個列表共用一個 opacity 呼吸動畫。240 份各自用 transform 流光，圖層從 9 增加到 73，閒置只剩 17 FPS。' },
