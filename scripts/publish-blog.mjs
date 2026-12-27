@@ -1301,6 +1301,8 @@ const posts = [
   },
   {
     slug: 'agent-browser-screenshot-annotate-visual',
+    publishDate: '2026-06-12',
+    updateDate: '2026-12-27',
     title: 'agent-browser 截圖標註：3 招讓 AI 看著畫面操作',
     excerpt:
       'agent-browser 能在截圖上畫圖、寫字——不是給人塗鴉的小畫家，而是自動把 AI 看得懂的標記畫進截圖像素裡。這篇接續上一篇純文字流，實測它在截圖上畫東西的三種畫法——screenshot --annotate（在每個可互動元素上畫編號 [1][2][3] 並寫出對照清單，每個對應 @eN ref，截完可直接 click @e2）、highlight（在指定元素外畫高亮框做聚焦驗證）、diff screenshot（把畫面差異畫成像素級比對圖，抓「長相變了」，配合 diff snapshot 抓「結構變了」）——把只能讀純文字 snapshot（一頁 200-400 tokens）的 agent 升級成「看著畫面操作」，補上 icon 按鈕、canvas、純視覺狀態這些純文字抓不到的盲區。核心是 annotate 把視覺感知跟動作指令對齊：畫上去的 @eN 編號文字流跟視覺流共用同一套 ref，多模態模型看圖推理完直接產生跟純文字流一樣的指令。踩坑含 annotate 只支援 CDP 後端（Chrome/Lightpanda）Safari 不行、ref 會過期、diff threshold 不調會一直假警報。版本 v0.27.2，全程 Mac 實測。',
@@ -1315,8 +1317,6 @@ const posts = [
       '瀏覽器自動化',
       'Vercel Labs',
     ],
-    publishDate: '2026-06-12',
-    featured: false,
     faqItems: [
       {
         q: 'agent-browser 可以在截圖上畫圖、寫字嗎？',
@@ -1339,6 +1339,7 @@ const posts = [
         a: '適合。跟前一篇的純文字流一樣，這三招都是 CLI 指令，可以用「薄存根 + CLI 動態供給」的方式接進 Claude Code 直接調用。多模態場景（要 AI 看圖操作）特別適合用 annotate 當輸入。',
       },
     ],
+    featured: false,
   },
   {
     slug: 'ccs-multi-account-claude-codex-switch',
@@ -3294,11 +3295,11 @@ const posts = [
   },
   {
     slug: 'claude-code-hook-auto-verify-deploy',
-    title:
-      'Claude Code Hook 怎麼用？git push 後自動驗 GitHub Actions 部署（PostToolUse 實戰）',
+    publishDate: '2026-05-27',
+    updateDate: '2026-12-27',
+    title: 'Claude Code Hook 怎麼用？git push 後自動驗 GitHub Actions 部署（PostToolUse 實戰）',
     excerpt:
       '每次 git push 完都要手動切到 GitHub Actions 頁面盯著部署跑完，綠了放心、紅了回來修——這件事重複到讓人煩。我用 Claude Code 的 PostToolUse hook 把它自動化：hook 攔到 git push 成功就注入一段任務指示，叫 Claude 排程約 70 秒後查 Actions 結果，全綠回報、紅了抓 log 修。關鍵是一次性驗證（ScheduleWakeup 而非無限輪詢），而且改版後不綁特定 workflow 名、用 commit SHA 對齊，任何有 push-triggered Actions 的 repo 都通用。本文把實作三段、additionalContext 機制、從寫死 deploy.yml 到通用的兩刀改法，以及踩到的欄位名坑（tool_response 才是對的）全寫下來。',
-    publishDate: '2026-05-27',
     category: '工作流',
     tags: [
       'Claude Code',
@@ -4049,16 +4050,24 @@ const posts = [
 
   {
     slug: 'claude-code-flagship-skills',
+    publishDate: '2026-10-20',
+    updateDate: '2026-12-27',
     title: '8 支 Claude Code 旗艦 skill：從開案到發文一條龍',
     excerpt:
-      '我把每天反覆在做的工作流寫成 8 支 Claude Code 旗艦 skill：開案的 /wez-cms-scaffold、/springboot-init，開發的 /spec-flow、/plan、/review-and-clean，驗收部署的 /screenshot-review、/jenkins-docker，還有發文的 /blog-create。共通點是完成要從輸出端驗、沒驗過就標沒驗過——想要可以寫信跟我拿。',
+      '我把每天反覆在做的工作流寫成 8 支 Claude Code 旗艦 skill：開案的 /wez-cms-scaffold、/springboot-init，開發的 /spec-flow、/plan、/review-and-clean，驗收部署的 /screenshot-review、/jenkins-docker，還有發文的 /blog-create。共通點是完成要從輸出端驗，沒驗過就標沒驗過。',
     category: '工作流',
-    tags: ['Claude Code', 'Claude Code Skill', '工作流', 'TDD', 'round-trip', 'AI Agent'],
-    publishDate: '2026-10-20',
+    tags: [
+      'Claude Code',
+      'Claude Code Skill',
+      '工作流',
+      'TDD',
+      'round-trip',
+      'AI Agent',
+    ],
     faqItems: [
       {
         q: '這些 skill 可以直接裝來用嗎？',
-        a: '部分可以。/plan、/review-and-clean、/screenshot-review、/blog-create 的流程與 gate 跟專案無關；/wez-cms-scaffold、/springboot-init、/jenkins-docker 綁著我公司的範本、共用模組與部署環境，拿去要改設定才能跑。想要的話用頁尾的聯絡信箱寫信跟我要。',
+        a: '部分可以。/plan、/review-and-clean、/screenshot-review、/blog-create 的流程與 gate 跟專案無關；/wez-cms-scaffold、/springboot-init、/jenkins-docker 綁著我公司的範本、共用模組與部署環境，拿去要改設定才能跑。想把這套做法帶進團隊，可以看 yanchen.app 的服務頁。',
       },
       {
         q: '什麼樣的 skill 才算旗艦？',
@@ -8609,6 +8618,92 @@ const posts = [
       },
     ],
     featured: false,
+  },
+  {
+    slug: 'brand-voice-profile',
+    publishDate: '2026-05-06',
+    updateDate: '2026-12-27',
+    title: 'Brand Voice Profile 完整教學：抽自己寫作指紋擋 AI 腔（Claude Code Skill）',
+    excerpt:
+      'AI 寫的文章一眼看穿？Brand Voice Profile 是一個 Claude Code Skill：用禁用詞表擋詞、voice profile 擋句。從舊文抽 6 個維度的個人指紋（句長、開頭模式、口語比例⋯⋯），寫完新文章對照打 voice match 分數，< 70 分必重寫。',
+    category: 'AI 工作流',
+    tags: [
+      'Claude Code',
+      'Skills',
+      'Brand Voice',
+      '寫作風格',
+      'Stylometry',
+      '部落格寫作',
+      'AI 腔',
+    ],
+    faqItems: [
+      {
+        q: '我才剛開始寫部落格沒舊文，怎麼抽 voice profile？',
+        a: '兩條路：(1) 用你寫過的非部落格文章——FB 長貼文、LinkedIn、聊天訊息都行，只要是你自己寫的；(2) 先寫 5 篇文章再抽，不要急著建 voice profile。沒樣本硬抽不如不抽。',
+      },
+      {
+        q: '用 LLM 輔助寫作會污染 voice profile 嗎？',
+        a: '會，所以 voice profile 的樣本要選你親手敲過、最後沒被 LLM 大改的文章。如果你的舊文 80% 都是 LLM 寫的，那抽出來的 voice profile 就是 LLM 腔——這時候要先回頭手寫幾篇純人工版重建樣本。',
+      },
+      {
+        q: '跟「文風分析」（stylometry）有什麼不一樣？',
+        a: 'Stylometry 是學術領域的作者識別方法，特徵更細（字頻、標點密度、停用詞分布），目的是「鑑定作者身份」。Voice profile 簡化版本，目的只是「自我對照避免漂移」。Stylometry 是 1.0 學術版，voice profile 是 0.5 實用版。',
+      },
+      {
+        q: 'Voice profile 要分享給其他作者嗎？',
+        a: '不要。Voice profile 是個人指紋，分享出來別人可以模仿你的風格——這對 SEO 沒幫助但對「冒充身份」有幫助。如果你要分享，分享的是「voice profile 怎麼建立」這個方法論，不是 profile 本身。',
+      },
+      {
+        q: '一定要存成 markdown 嗎？JSON 不行嗎？',
+        a: '格式無所謂，重點是自己看得懂、能 diff 比對版本變化。Markdown 比 JSON 對人類友善，又能用 git 追蹤歷史變化，所以我選 markdown。JSON 也可以但要自己寫 viewer。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'blog-create-skill-overview',
+    publishDate: '2026-05-07',
+    updateDate: '2026-12-27',
+    title: 'blog-create Skill 完整總覽：用 Claude Code 自動寫 SEO + AEO 部落格（P0-P3 升級路線圖）',
+    excerpt:
+      '我把部落格寫作流程做成 blog-create skill，再分四次補強：P0 量化驗收、P1 FAQ 結構化資料、P2 即時查證數字、P3 風格對照。這篇是系列導讀：四個升級的優先順序、彼此怎麼互補，以及寫滿幾篇該補哪一個。',
+    category: 'AI 工作流',
+    tags: [
+      'Claude Code',
+      'Skills',
+      'SEO',
+      'AEO',
+      '部落格寫作',
+      'blog-create',
+      '系列導讀',
+    ],
+    faqItems: [
+      {
+        q: '應該照 P0 → P1 → P2 → P3 順序讀嗎？',
+        a: '對。順序就是優先級，也是相依關係：P0 是「能不能發」的閘門、P1 是「內容好不好被引用」的整理、P2 是「引用的內容會不會過時」的保險、P3 是「自己風格會不會被 AI 同化」的長期防禦。',
+      },
+      {
+        q: '只挑一個做，挑哪個？',
+        a: 'P0。沒有量化驗收，其他三個都會被「自我感覺良好」覆蓋掉。只挑兩個就 P0 加 P1，只挑三個就再加 P2。',
+      },
+      {
+        q: '我才剛開始寫部落格，全做完了會不會 over-engineering？',
+        a: '第一個月不要全做。1-3 篇先把寫作習慣建起來、4-10 篇補 P0、10-20 篇補 P1、20+ 篇再補 P2 + P3。太早 over-engineer 會讓寫文章變成「先過 4 道閘」，節奏被殺光不想寫了。',
+      },
+      {
+        q: '不用 Astro / Firestore 也適用嗎？',
+        a: 'P0 完全適用（12 條計分表跟你的 stack 無關）。P1 概念適用（FAQ 段必寫不變，JSON-LD 注入方式換成你自己 stack 的等價作法）。P2 / P3 完全適用（流程習慣，跟技術 stack 無關）。整套裡只有 P1 的「Astro layout 注入」這段是 stack-specific。',
+      },
+      {
+        q: '跟 Surfer SEO / Frase / Jasper 比，這套有什麼差別？',
+        a: '商業工具要月費，優勢是動態抓搜尋結果前 20 名來算，對打競爭激烈的商業主題有用。我這套是把核心檢查寫成可以重複跑的 skill，對單人經營技術部落格夠用、零月費。',
+      },
+      {
+        q: '多久回頭重做一次 skill 升級？',
+        a: '每半年回看一次。AI 搜尋引擎的演算法在變、Schema.org 規格在變、工具生態在變。我自己的節奏：每半年盤點一次寫作流程的「最弱環節在哪」，然後升級那一環。',
+      },
+    ],
+    featured: true,
   },
   {
     slug: 'geo-seo-claude-ai-search-audit',
