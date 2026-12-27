@@ -279,29 +279,29 @@ export const topics: TopicConfig[] = [
     title: 'AI 影片生成完整指南',
     metaTitle: 'AI 影片生成教學：ComfyUI + Wan 2.2 在 RTX 4070 本機實測',
     metaDescription:
-      '想用 AI 生影片但不知道從哪開始？本頁集合 Wan 2.2 影片模型、fal.ai 雲端 LoRA 訓練、RTX 4070 本地 ComfyUI 跑 I2V、musubi-tuner Windows 訓 LoRA 的完整實戰。從雲端到本地、從圖到影片。',
+      '想用 AI 生影片但不知道從哪開始？本頁集合 Wan 2.2 影片模型、RTX 4070 本地 ComfyUI 跑 I2V、musubi-tuner 在 Windows 訓練角色 LoRA 的完整實戰，以及 fal.ai 雲端訓練的 2026 年 5 月紀錄。',
     h1: 'AI 影片生成教學：ComfyUI + Wan 2.2 本機實測、短片拆解與 LoRA 訓練',
     heroParagraph:
-      'AI 影片怎麼在自己的電腦上做？本頁整理我在 RTX 4070 12GB 上用 ComfyUI 跑 Wan 2.2 的實測：寫實貓、萌寵短劇、K-pop 跳舞、運鏡術語各怎麼做，哪些鏡頭會變形。要固定角色，另有 fal.ai 雲端（$9、131 分鐘）與 musubi-tuner 本機兩種 LoRA 訓練紀錄。',
+      'AI 影片怎麼在自己的電腦上做？本頁整理我在 RTX 4070 12GB 上用 ComfyUI 跑 Wan 2.2 的實測：寫實貓、萌寵短劇、K-pop 跳舞、運鏡術語各怎麼做，哪些鏡頭會變形。要固定角色，可以照 musubi-tuner 本機 LoRA 訓練那篇做；fal.ai 雲端訓練那篇是 2026 年 5 月的紀錄，當時用的 trainer 已停用。',
     intro: [
       '**Wan 2.2 是什麼？** 阿里巴巴開源的影片生成模型，2026 年最熱的開源 video diffusion model 之一。雙 transformer 架構、支援 I2V / T2V、社群 LoRA 生態豐富。品質接近 Sora，但你可以自己跑、自己訓。',
-      '**該選雲端還本地？** 想試水溫、不想搞硬體 → fal.ai 雲端 LoRA 訓練（$9 / 131 分鐘）。想自己控、長期算成本划算 → 本地 ComfyUI + RTX 4070 12GB 跑得動 14B 模型（用 lightx2v 4-step LoRA 加速）。',
-      '**LoRA 訓練要踩多少坑？** 訓自己角色 LoRA 我用 musubi-tuner 在 Windows 上踩了 19 次失敗、5 次 BSOD、8 個 Windows-specific 雷區才跑通。雲端走 fal.ai 比較順但要懂 dataset 準備（15 張截圖 → 商用 .safetensors）。',
+      '**該選雲端還本地？** 目前建議走本地：ComfyUI + RTX 4070 12GB 跑得動 14B 模型（用 lightx2v 4-step LoRA 加速），角色 LoRA 用 [musubi-tuner 在本機訓練](/blog/ohwx-companion/)。我在 2026 年 5 月用過的 fal.ai 雲端 trainer 已停用（2026-12-27 查證），[當時的紀錄](/blog/fal-ai-wan22-character-lora-tutorial/)只適合參考資料準備和 caption 寫法。',
+      '**LoRA 訓練要踩多少坑？** 訓自己角色 LoRA 我用 musubi-tuner 在 Windows 上踩了 19 次失敗、5 次 BSOD、8 個 Windows-specific 雷區才跑通。跑通之後，在 RTX 4070 上約一個半小時訓完一顆。',
     ],
     tagMatchers: ['Wan 2.2', 'Wan2.2', 'LoRA', 'LoRA 訓練', 'fal.ai', 'AI 影片', 'I2V', 'ComfyUI', 'musubi-tuner', 'lightx2v', 'RTX 4070'],
     articleSlugs: ['fal-ai-wan22-character-lora-tutorial', 'rtx-4070-wan22-i2v-loop', 'ohwx-companion'],
     faq: [
       {
         q: 'Wan 2.2 跟 Sora、Runway 比品質差多少？',
-        a: '單看 cherry-pick 樣本：Sora > Wan 2.2 > Runway Gen-3。但 Wan 2.2 開源、可以自訓 LoRA、本地跑零月費，這三點 Sora / Runway 都做不到。實務上：商業用、品質第一 → Sora / Runway 訂閱。要訓角色、要私有資料、要長期算成本 → Wan 2.2 + 自家 GPU 或 fal.ai。',
+        a: '單看 cherry-pick 樣本：Sora > Wan 2.2 > Runway Gen-3。但 Wan 2.2 開源、可以自訓 LoRA、本地跑零月費，這三點 Sora / Runway 都做不到。實務上：商業用、品質第一 → Sora / Runway 訂閱。要訓角色、要私有資料、要長期算成本 → Wan 2.2 + 自家 GPU。',
       },
       {
         q: 'RTX 4070 12GB 真的跑得動 Wan 2.2 嗎？',
         a: '跑得動 14B 模型，但要技巧。直接跑會 OOM；用 ComfyUI + lightx2v 4-step LoRA + fp8 量化可以把 VRAM 壓到 11GB 內、5 分鐘出 8 秒影片。完整實戰見 [RTX 4070 12GB 在家跑 Wan 2.2 I2V]，含從 OOM 到無縫 Loop 的全紀錄。',
       },
       {
-        q: 'fal.ai 訓 LoRA 一次多少錢？',
-        a: '我用 15 張截圖訓 Wan 2.2 角色 LoRA 花 $9、耗時 131 分鐘。雲端訓練優勢：不用買 GPU、不用搞 Windows / Linux 環境、結果可直接商用。完整步驟、dataset 準備、踩坑見 [fal.ai 訓練 Wan 2.2 角色 LoRA 教學]。',
+        q: 'fal.ai 還能訓練 Wan 2.2 角色 LoRA 嗎？',
+        a: '我用過的 fal-ai/wan-22-image-trainer 已被 fal.ai 標為停用（2026-12-27 查證），步驟不能照抄。2026 年 5 月實測時，15 張截圖花 $9、耗時 131 分鐘，紀錄見 [用 fal.ai 訓練 Wan 2.2 角色 LoRA]。現在要訓練，建議看本機做法 [ohwx-companion 訓練實錄]。',
       },
       {
         q: 'musubi-tuner Windows 上會踩什麼坑？',
