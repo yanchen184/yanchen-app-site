@@ -1,7 +1,9 @@
-> **TL;DR**
-> - 本文解決：手上只有 RTX 4070 12GB，到底能不能在家跑 Wan 2.2 14B I2V 影片、還做出無縫 loop？
-> - 推薦給：被 LoRA 訓練搞到崩潰、想直接用社群現成 4-step 蒸餾 LoRA 出片的人
-> - 讀完你會知道：12GB 跑 14B 的關鍵設定、`WanFirstLastFrameToVideo` 怎麼接、用 SSIM 量化 loop 接合度、五個 Windows 踩坑實錄。
+> **懶人包**
+> - RTX 4070 12GB 跑得動 Wan 2.2 14B I2V：fp8 量化加 ComfyUI 的 `--lowvram`，8 秒影片約 5 分鐘。
+> - 快的原因是 lightx2v 4-step LoRA，把 50 多步的取樣壓到 4 步。
+> - 做 loop：改用 `WanFirstLastFrameToVideo`，首幀和尾幀接同一張圖。
+> - 接合度用 SSIM 量：翻書 0.886，幾乎看不到跳動；走路 0.612，接不起來。
+> - 文末附完整腳本和 workflow 檔，另有五個 Windows 踩坑。
 
 <img src="/images/blog/rtx-4070-wan22-i2v-loop/cover.png" alt="Wan 2.2 I2V loop 首末幀對照 — 翻書動作 SSIM 0.89 接合度高" style="border-radius: 8px; margin: 1rem 0; width: 100%;" />
 
@@ -28,7 +30,9 @@
 | Windows dataloader deadlock | 訓練 ~120 step 卡死、VRAM 滿、process 還活著 | `--max_data_loader_n_workers 0` |
 | VRAM 12GB 上限 | `--blocks_to_swap 30` 接近極限（11.9GB） | 改 35 比較穩 |
 
-撞了快一天之後我認清現實：**12GB VRAM + Windows 跑 Wan2.2 14B LoRA 訓練本來就是極限作業**，與其自己訓練，不如直接用社群已經調好的 4-step lightx2v LoRA + I2V workflow，把生成模型當服務用。
+斷斷續續試到第三天，我認清現實：**12GB VRAM + Windows 跑 Wan2.2 14B LoRA 訓練本來就是極限作業**，與其自己訓練，不如直接用社群已經調好的 4-step lightx2v LoRA + I2V workflow，把生成模型當服務用。
+
+（幾天後我還是把訓練跑通了，過程寫在 [musubi-tuner 教學：Windows + RTX 4070 訓練 Wan 2.2 LoRA](/blog/ohwx-companion/)。）
 
 最後成品兩支：
 
@@ -80,7 +84,7 @@ D:/ComfyUI/models/vae/
 
 ## 🎬 兩支基本影片：5 分鐘出片
 
-我直接拿了 [spec-kit](https://github.com/Bob-Chen-fans/spec-kit) 專案的 `wan2.2-i2v-api.json` 當 workflow 模板，用 Python 改了三個欄位：
+我拿手邊專案的 [`wan2.2-i2v-api.json`](/images/blog/rtx-4070-wan22-i2v-loop/wan2.2-i2v-api.json) 當 workflow 模板，用 Python 改了四個欄位：
 
 ```python
 wf["1"]["inputs"]["image"]   = image_name        # LoadImage
@@ -193,24 +197,41 @@ curl -sS -X POST 'https://api.line.me/v2/bot/message/push' \
 
 ## 📝 完整 runner script
 
+把這支腳本和 workflow 放在同一個資料夾，兩張起始幀放進 ComfyUI 的 `input/`，再用 `python run_two_videos_loop.py` 執行。檔案可以直接下載：[run_two_videos_loop.py](/images/blog/rtx-4070-wan22-i2v-loop/run_two_videos_loop.py)、[wan2.2-i2v-api.json](/images/blog/rtx-4070-wan22-i2v-loop/wan2.2-i2v-api.json)。這版由當時出片的腳本精簡而來，提交和輪詢用模擬的 API 測過，沒有重新出片。
+
 ```python
 # run_two_videos_loop.py
-import json, time, urllib.request
+import json
+import time
+import urllib.request
 from pathlib import Path
 
 API = "http://127.0.0.1:8188"
-WORKFLOW_PATH = Path("D:/spec-kit/backend/workflows/wan2.2-i2v-api.json")
+WORKFLOW_PATH = Path(__file__).with_name("wan2.2-i2v-api.json")
 
 JOBS = [
     {"name": "walking_loop", "image": "ohwx_walking_start.png",
-     "prompt": "anime style, ..., walking in a smooth circular motion and "
-               "returning to the starting pose, ..., seamless loop",
+     "prompt": "anime style, white-haired young man wearing a brown scarf and "
+               "white jacket with a star, walking in a smooth circular motion "
+               "and returning to the starting pose, hands in pockets, "
+               "scarf gently swaying, soft daylight, cinematic, seamless loop",
      "seed": 42},
     {"name": "reading_loop", "image": "ohwx_reading_start.png",
-     "prompt": "anime style, ..., turning a page and turning it back, "
-               "returning hand to original position, ..., seamless loop",
+     "prompt": "anime style, white-haired young man wearing a brown scarf and "
+               "white jacket with a star, sitting at a desk reading a book, "
+               "turning a page and turning it back, returning hand to original position, "
+               "warm indoor light from a window, cinematic, seamless loop",
      "seed": 123},
 ]
+
+
+def call(path, data=None):
+    body = None if data is None else json.dumps(data).encode("utf-8")
+    req = urllib.request.Request(f"{API}{path}", data=body,
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.loads(r.read())
+
 
 def build(image, prompt, seed):
     wf = json.loads(WORKFLOW_PATH.read_text(encoding="utf-8"))
@@ -228,15 +249,38 @@ def build(image, prompt, seed):
     }
     return wf
 
+
 def submit(job):
-    body = json.dumps({
+    return call("/prompt", {
         "prompt": build(job["image"], job["prompt"], job["seed"]),
         "client_id": f"cli-{job['name']}",
-    }).encode()
-    req = urllib.request.Request(f"{API}/prompt", data=body,
-        headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req) as r:
-        return json.loads(r.read())["prompt_id"]
+    })["prompt_id"]
+
+
+def wait_for(prompt_id, name, timeout_sec=1800):
+    start = time.time()
+    while time.time() - start < timeout_sec:
+        entry = call(f"/history/{prompt_id}").get(prompt_id)
+        if entry:
+            status = entry["status"]["status_str"]
+            if status == "error":
+                raise RuntimeError(f"[{name}] {entry['status']}")
+            if status == "success":
+                return [f"{item.get('subfolder', '')}/{item['filename']}".lstrip("/")
+                        for out in entry["outputs"].values()
+                        for key in ("images", "videos", "gifs")
+                        for item in out.get(key, [])]
+        running = [q[1] for q in call("/queue")["queue_running"]]
+        state = "running" if prompt_id in running else "pending"
+        print(f"[{name}] {state} {int(time.time() - start)}s", flush=True)
+        time.sleep(8)
+    raise TimeoutError(f"[{name}] 超過 {timeout_sec} 秒")
+
+
+if __name__ == "__main__":
+    queued = [(job["name"], submit(job)) for job in JOBS]
+    for name, prompt_id in queued:
+        print(f"[{name}] 完成：{wait_for(prompt_id, name)}", flush=True)
 ```
 
 ## 📚 延伸資源
@@ -249,3 +293,5 @@ def submit(job):
 ---
 
 下次想試「短到 4 秒、原地擺動」的走路 loop，看 SSIM 能不能拉到 0.85 以上。
+
+想把這類本機生圖、生影片流程接進自己的內容製作，可以看[合作方式](https://yanchen.app/services/)。

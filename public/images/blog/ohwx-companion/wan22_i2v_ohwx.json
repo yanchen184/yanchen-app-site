@@ -1,0 +1,208 @@
+{
+  "1": {
+    "inputs": {
+      "image": "ohwx_test_body_01.png",
+      "upload": "image"
+    },
+    "class_type": "LoadImage"
+  },
+  "2": {
+    "inputs": {
+      "device": "default",
+      "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+      "type": "wan"
+    },
+    "class_type": "CLIPLoader"
+  },
+  "3": {
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    },
+    "class_type": "VAELoader"
+  },
+  "4": {
+    "inputs": {
+      "weight_dtype": "default",
+      "unet_name": "wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors"
+    },
+    "class_type": "UNETLoader"
+  },
+  "5": {
+    "inputs": {
+      "weight_dtype": "default",
+      "unet_name": "wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors"
+    },
+    "class_type": "UNETLoader"
+  },
+  "7b": {
+    "inputs": {
+      "strength_model": 1.0,
+      "model": [
+        "5",
+        0
+      ],
+      "lora_name": "ohwx_character_wan22_v3-000004.safetensors"
+    },
+    "class_type": "LoraLoaderModelOnly"
+  },
+  "8": {
+    "inputs": {
+      "model": [
+        "4",
+        0
+      ],
+      "shift": 5.0
+    },
+    "class_type": "ModelSamplingSD3"
+  },
+  "9": {
+    "inputs": {
+      "model": [
+        "7b",
+        0
+      ],
+      "shift": 5.0
+    },
+    "class_type": "ModelSamplingSD3"
+  },
+  "10": {
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "ohwx_character full body standing, waving right hand at camera energetically, big friendly smile, slight bounce, looking at viewer, anime line art, white background"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "11": {
+    "inputs": {
+      "clip": [
+        "2",
+        0
+      ],
+      "text": "blurry, deformed, static image, frozen, no motion, chibi, big round eyes"
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "12": {
+    "inputs": {
+      "batch_size": 1,
+      "width": 480,
+      "length": 49,
+      "vae": [
+        "3",
+        0
+      ],
+      "height": 832,
+      "negative": [
+        "11",
+        0
+      ],
+      "positive": [
+        "10",
+        0
+      ],
+      "start_image": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "WanImageToVideo"
+  },
+  "13": {
+    "inputs": {
+      "sampler_name": "euler",
+      "cfg": 5.0,
+      "model": [
+        "8",
+        0
+      ],
+      "end_at_step": 15,
+      "return_with_leftover_noise": "enable",
+      "negative": [
+        "12",
+        1
+      ],
+      "start_at_step": 0,
+      "steps": 30,
+      "scheduler": "simple",
+      "latent_image": [
+        "12",
+        2
+      ],
+      "noise_seed": 42,
+      "positive": [
+        "12",
+        0
+      ],
+      "add_noise": "enable"
+    },
+    "class_type": "KSamplerAdvanced"
+  },
+  "14": {
+    "inputs": {
+      "sampler_name": "euler",
+      "cfg": 5.0,
+      "model": [
+        "9",
+        0
+      ],
+      "end_at_step": 30,
+      "return_with_leftover_noise": "disable",
+      "negative": [
+        "12",
+        1
+      ],
+      "start_at_step": 15,
+      "steps": 30,
+      "scheduler": "simple",
+      "latent_image": [
+        "13",
+        0
+      ],
+      "noise_seed": 0,
+      "positive": [
+        "12",
+        0
+      ],
+      "add_noise": "disable"
+    },
+    "class_type": "KSamplerAdvanced"
+  },
+  "15": {
+    "inputs": {
+      "samples": [
+        "14",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "VAEDecode"
+  },
+  "16": {
+    "inputs": {
+      "images": [
+        "15",
+        0
+      ],
+      "fps": 16.0
+    },
+    "class_type": "CreateVideo"
+  },
+  "17": {
+    "inputs": {
+      "format": "mp4",
+      "codec": "h264",
+      "filename_prefix": "site_hero_wave",
+      "video": [
+        "16",
+        0
+      ]
+    },
+    "class_type": "SaveVideo"
+  }
+}
