@@ -99,6 +99,8 @@ const posts = [
       'spotlighting',
       'AI 工具',
     ],
+    publishDate: '2026-09-02',
+    updateDate: '2026-12-24',
     faqItems: [
       {
         q: 'Prompt injection 有辦法完全防住嗎？',
@@ -122,7 +124,6 @@ const posts = [
       },
     ],
     metaDescription: '用 30 種 prompt injection 打自製衛教機器人 559 次。資料邊界讓 Claude 從 12% 降到 0%，對 gemma3:4b 幾乎沒用；輸出守門把 47% 壓到 10%。附攻防表。',
-    updateDate: '2026-12-24',
   },
   {
     slug: 'whisper-cpp-vs-whisperx',
@@ -287,6 +288,8 @@ const posts = [
       'parallel agents',
       'AI 工具',
     ],
+    publishDate: '2026-07-15',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'agent view 到底幫我解決什麼?',
@@ -331,7 +334,7 @@ const posts = [
       'ralph-loop',
     ],
     publishDate: '2026-07-13',
-    updateDate: '2026-12-24',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'gnhf 是一個新的 AI coding agent 嗎?',
@@ -343,7 +346,7 @@ const posts = [
       },
       {
         q: '我從 npm 裝到的版本是最新的嗎?',
-        a: '不一定。查證時(2026-07-13)npm registry 上 gnhf 套件的 latest 是 0.1.41(發布於 2026-05-07),但 GitHub 上的最新 release tag 是 gnhf-v0.1.42(2026-05-13)——GitHub 的 tag 比 npm 能裝到的新一版。要 0.1.42 可能得從 source 裝。本文所有實測都在 0.1.41 上跑。',
+        a: '2026-12-27 查證時，npm 與 GitHub 的最新版都是 0.1.55，直接從 npm 裝就是最新。本文的實測是在 2026-07-13 用 0.1.41 跑的，那時 GitHub 的 tag 比 npm 新一版；新版行為可能不同，裝完先用小任務試一輪。',
       },
       {
         q: 'gnhf 跟自己寫 while 迴圈狂叫 agent(ralph-loop)差在哪?',
@@ -1524,7 +1527,7 @@ const posts = [
     title:
       'ultracode vs ultrathink:不是想更久,是派 16 隻 agent',
     excerpt:
-      'ultracode 跟 ultrathink 名字像、做的事完全不同。ultrathink 是 prompt 關鍵字,只讓模型這一回合想更深(最高 31999 thinking token);ultracode 是 /effort 設定,把整個 session 切成 xhigh 推理 + 自動 dynamic workflow 編排,替每個任務派出一隊 agent(最多 16 並行 / 單次上限 1000)。附本機 Claude Code binary 實測字串為證。',
+      'ultracode 跟 ultrathink 名字像、做的事完全不同。ultrathink 是 prompt 關鍵字,只讓模型這一回合想更深(最高 31999 thinking token);ultracode 用 /effort 開啟，讓整個 session 自動編排 dynamic workflow，替每個任務派出一隊 agent(最多 16 並行 / 單次上限 1000)。附本機 Claude Code binary 實測字串為證。',
     category: 'AI 工具',
     tags: [
       'Claude Code',
@@ -1536,18 +1539,19 @@ const posts = [
       'Anthropic',
     ],
     publishDate: '2026-05-29',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'ultracode 跟 ultrathink 可以一起用嗎?',
-        a: '可以但通常沒必要。ultracode 已把 effort 固定在 xhigh,session 內每個任務都深度推理;ultrathink 是單 turn 加深,疊在 xhigh 上邊際效益很小。日常用 /effort high + 臨時 ultrathink,大工程直接 ultracode,不需要兩個一起。',
+        a: '可以但通常沒必要。ultracode 管的是要不要派多個 agent，ultrathink 只管這一回合想多深。v2.1.284 起 ultracode 不再順便把推理調到 xhigh，強度照你選的檔位。日常用 /effort high 加臨時 ultrathink，大工程直接 ultracode。',
       },
       {
         q: '開 ultracode 會很燒 token 嗎?',
-        a: '會而且明顯。每個正經任務都 xhigh + 可能開 workflow,一條 workflow 動輒派數十到上百個 agent,全算進你方案用量與 rate limit。官方明講每個請求都比低 effort 花更多 token、更久。高風險、要徹底、不在乎成本時才開,做完 /effort high 退回。',
+        a: '會而且明顯。每個正經任務都可能開 workflow，一條 workflow 動輒派數十到上百個 agent，全算進你方案用量與 rate limit。高風險、要徹底、不在乎成本時才開，做完用 /effort ultracode off 關掉（v2.1.284 之前用 /effort high 退回）。',
       },
       {
         q: '我沒看到 /effort ultracode 這個選項?',
-        a: '檢查三件事:claude --version 是否 ≥ 2.1.154;/config 裡 Dynamic workflows 有沒有開;/model 是不是支援 xhigh 的模型(如 Opus 4.8)。任一沒過選單就不列 ultracode,這是 binary 寫死的條件,不是壞掉。',
+        a: '檢查三件事：claude --version 是否 ≥ 2.1.154；/config 裡 Dynamic workflows 有沒有開；/model 是不是支援 xhigh 的模型（如 Opus 4.8）。v2.1.284 起它不在檔位清單裡，要在 /effort 畫面按 Tab 切換 Ultracode 開關。',
       },
       {
         q: 'dynamic workflow 跟一般 subagent 差在哪?',
@@ -2844,6 +2848,7 @@ const posts = [
       'Anthropic',
     ],
     publishDate: '2026-06-01',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'Claude Code 真的能直接呼叫 Codex 嗎?',
@@ -3126,6 +3131,7 @@ const posts = [
       'AI Agent',
     ],
     publishDate: '2026-08-03',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: '這真的是 OpenAI 官方的外掛嗎？',
@@ -3171,6 +3177,7 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-09-20',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'claudex-loop 是什麼？跟直接叫 AI 審查有什麼不同？',
@@ -7793,6 +7800,7 @@ const posts = [
     category: 'AI 工具',
     tags: ['HOL Guard', 'Claude Code', 'AI Agent 資安', 'Prompt Injection', 'Hooks', 'SkillSpector'],
     publishDate: '2026-11-30',
+    updateDate: '2026-12-27',
     faqItems: [
       {
         q: 'HOL Guard 和 SkillSpector 要擇一嗎？',
@@ -7971,6 +7979,7 @@ const posts = [
     category: '工作流',
     tags: ['Orca', 'Claude Code', 'AI agent', 'token 預算', 'worker 交接', '工作流'],
     publishDate: '2026-12-10',
+    updateDate: '2026-12-21',
     faqItems: [
       {
         q: '為什麼不讓同一個 worker 一路做完所有遊戲？',
@@ -9064,6 +9073,72 @@ const posts = [
       {
         q: '這個方法什麼時候會失敗？',
         a: 'AI 裁切或移動主體、只改局部顏色，或原圖已經過曝時會失準。AI 新畫的夕陽和光線也拿不回來。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'ralph-loop-real-world',
+    title: 'Ralph Loop 實戰：6 個 README 沒講的 Claude Code Stop Hook 踩坑（含 TDD 收斂 prompt 模板）',
+    excerpt:
+      'Ralph Loop 不是新模型也不是黑科技，本質就是 Claude Code Stop hook 攔住 exit + 同 prompt 重餵。本文拆解機制、實戰場景、4 個踩坑、2 個進階組合，以及一份可複製貼上的 TDD 收斂 prompt 模板。配合 ralph-loop-skill 那篇一起讀。',
+    category: 'Claude Code',
+    tags: ['Claude Code', 'Ralph Loop', 'Stop Hook', 'TDD', 'Hooks', '踩坑筆記'],
+    publishDate: '2026-05-11',
+    updateDate: '2026-12-27',
+    faqItems: [
+      {
+        q: 'Ralph Loop 跟 Claude Code 內建的 agent 模式差在哪？',
+        a: 'Agent 模式是「分派一個任務給子 agent，等它回來」，子 agent 自己決定何時結束。Ralph Loop 是「攔住主 session 的 exit，逼它繼續」。Agent 適合「我清楚這事可以一次做完」，Ralph 適合「這事需要多輪迭代收斂」。兩個可以組合（在 ralph-loop 的 prompt 裡呼叫 sub-agent）。',
+      },
+      {
+        q: '跑到一半想停怎麼辦？',
+        a: '跑 /cancel-ralph 會刪掉 .claude/ralph-loop.local.md 狀態檔，Stop hook 下次就放行。但如果 Claude 正在思考中得等它這輪結束才會觸發 Stop。最快是 Ctrl+C 中斷當前輪 + /cancel-ralph 二連發。',
+      },
+      {
+        q: 'Claude 為了脫身亂講 promise 怎麼防？',
+        a: '三招齊下：(1) completion-promise 設成可驗證事實陳述，例如「ALL TESTS PASS WITH ZERO FAILURES」而非「DONE」；(2) prompt 裡明寫驗收腳本路徑，退出碼 0 才能 promise；(3) 給 Claude 一條正當退出路徑（寫 status.md 然後不輸出 promise，讓迴圈自然停）。三招都做才不會被 Claude 騙。',
+      },
+      {
+        q: 'max-iterations 該設多少？',
+        a: '修 1-2 個測試設 10-15、修整個模組設 20-30、重構大改設 30-50。永遠不要用 --max-iterations 0（無限），除非你親眼盯著。實測有過 promise 字串對不上導致 80 輪空轉燒 24 鎂的案例。',
+      },
+      {
+        q: 'Ralph Loop 適合 production debug 嗎？',
+        a: '不適合。Ralph 缺 production 上下文（log、流量模式、使用者狀態），會亂改一通。Production debug 該用 targeted debugging：撈 log → 定位 → 單點修復。Ralph 的甜蜜點是「規格固定 + 驗收客觀 + 操作重複」三件齊備的場景。',
+      },
+    ],
+    featured: false,
+  },
+  {
+    slug: 'ruflo-multi-agent-claude',
+    title: '「60 個 agent、省 75%」的 ruflo 實測：同一題各跑 3 次，swarm 貴 5.1 倍、抓到的 bug 一樣多',
+    excerpt:
+      '我們拿 ruflo 3.88.1 官方 README 的第一個任務，在埋了 3 個 bug 的小專案裡和單一 Claude Code 各跑 3 次。兩組都抓到 3/3 個 bug，ruflo 平均 $0.517、90 秒，單一 agent $0.102、35 秒。init 預設只裝 17 個 agent，登記成 Haiku 的 agent 實際由 Sonnet 子代理執行。',
+    category: 'AI Agent',
+    tags: ['Multi-Agent', 'ruflo', 'Claude Code', 'AI Agent', '成本實測', '對照實驗'],
+    publishDate: '2026-05-09',
+    updateDate: '2026-12-23',
+    faqItems: [
+      {
+        q: 'ruflo 裝完真的有 60 個 agent 嗎？',
+        a: '3.88.1 版預設 init 只寫進 17 個 agent 定義檔，加 --all-agents 是 89 個。README 寫 98 或 100+，社群貼文寫 60，都和實際安裝不同。',
+      },
+      {
+        q: 'ruflo 能省 75% 的 API 費用嗎？',
+        a: '在我們照 README 第一個任務跑的 3 次裡，它比單一 Claude Code 貴 5.1 倍（平均 $0.517 對 $0.102）。75% 出自社群推廣文，官方 README 沒有；Haiku 分流要走 agent_execute 加 ANTHROPIC_API_KEY 才會發生，用訂閱登入時不會。',
+      },
+      {
+        q: 'ruflo swarm 的品質比單一 agent 好嗎？',
+        a: '這個實驗裡打平。兩組 6 次全部抓到 3/3 個埋好的 bug，ruflo 多寫了 2 到 5 個測試，但沒有多抓到 bug。',
+      },
+      {
+        q: 'ruflo init 會不會動到我電腦其他地方？',
+        a: '預設會在 ~/.claude/CLAUDE.md 加一段，也會嘗試安裝 plugin、跑 npx skills add。加上 --no-global --no-plugin-install --no-skills-sh --no-codex-detect --no-signup 可以只寫專案資料夾。',
+      },
+      {
+        q: '多 agent 還值得學嗎？',
+        a: '值得，但先用 Claude Code 內建的子代理：把任務切成互不相依的幾塊、替便宜的工作指定便宜的模型，再量一次成本。量過還需要更多協調功能，再考慮 ruflo。',
       },
     ],
     featured: false,

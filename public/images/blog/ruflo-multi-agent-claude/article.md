@@ -192,6 +192,8 @@ A：值得，但先用 Claude Code 內建的子代理。把任務切成互不相
 
 環境：Windows 11 + Git Bash、Node v24.22.3、Python 3.11、pytest 9.0.1、Claude Code 2.1.357。
 
+要自己同時開好幾個 agent，先解決「看得出誰卡住」：[herdr 終端機多工器實測](/blog/herdr-terminal-agent-runtime/)。
+
 如果你的團隊也在評估要不要導入多 agent 架構，想先量清楚成本和效果，可以參考我們的[AI 工具導入評估與內訓](https://yanchen.app/services/)。
 
 ## 🔗 研究起點、來源與延伸資源
