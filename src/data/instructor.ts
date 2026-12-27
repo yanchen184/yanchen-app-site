@@ -1,4 +1,4 @@
-/** /courses/ 的講師經歷。 */
+/** 講師經歷：/courses/、首頁 #about 與 /about/ 共用。 */
 export const instructor = {
   title: '陳彥彤 YC｜AI 研發技術經理・企業 AI 內訓講師',
   lead: '我在威進國際資訊擔任 AI 研發技術經理、開發組組長，專門把生成式 AI 從概念驗證一路推上醫療與公部門的正式戰場，打造真正每天在運轉的 AI 系統。',

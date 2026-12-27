@@ -27,8 +27,8 @@ const latest = (dates: readonly (string | undefined)[]): string | undefined =>
 
 /** 頁面除了自己的 .astro 之外還讀了哪些原始檔（內容改了也算頁面更新）。 */
 const PAGE_DEPENDENCIES: Record<string, string[]> = {
-  '/': ['src/components/AboutBio.astro', 'src/data/portfolio.ts', 'src/data/services.ts'],
-  '/about/': ['src/components/AboutBio.astro', 'src/data/portfolio.ts'],
+  '/': ['src/components/AboutBio.astro', 'src/data/instructor.ts', 'src/data/portfolio.ts', 'src/data/services.ts'],
+  '/about/': ['src/components/AboutBio.astro', 'src/data/instructor.ts', 'src/data/portfolio.ts'],
   '/services/': ['src/data/services.ts'],
   '/learn/': ['src/data/curriculum.json'],
   '/courses/': ['src/data/courseOutlines.ts', 'src/data/instructor.ts'],
