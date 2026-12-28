@@ -3917,9 +3917,9 @@ const posts = [
   },
   {
     slug: 'strata-qwen3-8-flash-next-local-gpu',
-    title: 'Strata 是什麼？12GB 顯卡跑 125B 的 Qwen3.8-Flash-Next，門檻與原理拆解',
+    title: 'Strata 是什麼？12GB 顯卡跑 125B 的 Qwen3.8-Flash-Next，RTX 4070 實測約 45 tok/s',
     excerpt:
-      'Strata 是 Niko1221 在 2026-09-24 開源的 MIT 推論引擎，靠把 24,576 個 expert 分層放在顯卡、RAM 和 SSD，讓 12GB 顯卡加 32GB 以上 RAM 就能跑 125B 的 Qwen3.8-Flash-Next，並開出 OpenAI／Anthropic 相容 API。三週 2.5 萬星、已發到 0.1.44.1，幾乎天天出版——能用但還在快速變動，Mac 版更是 10/12 才加進來的新功能。',
+      'Strata 是 MIT 授權的推論引擎，把 24,576 個 expert 分層放在顯卡、RAM 和 SSD，讓 12GB 顯卡跑 125B 的 Qwen3.8-Flash-Next。我用 RTX 4070 加 64GB RAM 實測 0.2.44 版：預設值卡在 Windows 認可記憶體上限載不進去，加一個參數後生成約 45 tok/s，接 Claude Code 也能改程式。',
     category: 'AI 工具',
     tags: [
       'Strata',
@@ -3930,7 +3930,7 @@ const posts = [
       'AI 工具',
     ],
     publishDate: '2026-10-16',
-    updateDate: '2026-12-27',
+    updateDate: '2026-12-28',
     faqItems: [
       {
         q: 'Strata 要錢嗎？可以商用嗎？',
@@ -3938,15 +3938,15 @@ const posts = [
       },
       {
         q: '跑 Strata 最少要多少 RAM？',
-        a: '官方最低需求是 12GB VRAM 顯卡加 32GB RAM，但 32GB 只能選砍掉一半 expert 的 Coder 版，中文表現較弱。64GB 所有量化大小都能跑。',
+        a: 'RAM 要裝得下全部 expert，再加約 10GB。32GB 主要選砍掉一半 expert 的 Coder 版，中文較弱；48GB 可以跑 Q2_0 和 IQ2_XS；64GB 所有大小都放得下。Windows 還要看分頁檔：我的 64GB 電腦只有 16GB 分頁檔，IQ2_XS 用預設值載不進去，加 --set resident-budget-gib=24 才能跑。',
       },
       {
         q: 'Mac 可以跑 Strata 嗎？',
-        a: '可以，但屬實驗性支援，Metal 版 2026-10-12 才加入，需要 Apple Silicon 與 macOS 15 以上。官方只實測過 128GB M5 Max 和 32GB M4 Mac mini；我在 8GB M2 跑 ./setup.sh --check 會通過，但那只代表能編譯啟動，記憶體不足時會改成從 SSD 串流，速度有限。',
+        a: '可以，需要 Apple Silicon 與 macOS 15 以上。官方實測過 128GB M5 Max、32GB M4 Mac mini 和一台 M1 Max；記憶體放不下模型時會改成從 SSD 串流，速度慢很多。我在 8GB M2 用 0.1.44.1 版跑過硬體檢查，會通過，但那只代表能啟動。',
       },
       {
         q: 'Strata 怎麼接 Claude Code？',
-        a: 'Strata 0.1.17 以上在 http://127.0.0.1:8080 開 Anthropic Messages 相容端點。設 ANTHROPIC_BASE_URL=http://127.0.0.1:8080、ANTHROPIC_AUTH_TOKEN 隨便填、ANTHROPIC_MODEL 填 Claude Code 認得的模型名，再執行 claude 即可。',
+        a: '啟動模型後執行 strata connect claude-code，它會印出整組環境變數，貼上後執行 claude 即可。重點是 ANTHROPIC_BASE_URL=http://127.0.0.1:8080、ANTHROPIC_MODEL=strata，並把 CLAUDE_CODE_MAX_CONTEXT_TOKENS 設成跟啟動時的 context 一樣。我用 Claude Code 2.1.357 實測，34 秒修好一支有兩個錯的小程式。',
       },
     ],
     featured: false,
