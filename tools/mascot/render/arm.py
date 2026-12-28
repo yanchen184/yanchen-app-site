@@ -11,22 +11,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from export import serve  # noqa: E402
 
 # 只畫袖子（關掉其他部件），在中心線的法線方向取樣不透明的長度；手肘彎曲區與肩膀不量。
-# 前臂用畫在圍巾前面的那一段網格量，折起來時才不會量到疊在底下的上臂；這時上臂被蓋住，不量
+# 前臂用畫在圍巾前面的那一段網格量，折起來時才不會量到疊在底下的上臂；這時上臂被蓋住，不量。
+# 前臂朝鏡頭伸出時畫面上會變短（reach 小於 1），長度先還原再比，最短的比例另外印出來
 JS = '''(clip)=>{const {rig,actor,film}=MASCOT,gl=rig.gl,c=gl.canvas,rows=[];const n=film.begin({action:clip});
 const px=new Uint8Array(c.width*c.height*4);
 for(let f=0;f<n;f++){film.next(false);for(const side of ['L','R']){
- const shoot=(name)=>{rig.draw(actor.st,(m)=>m.name===name);gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px)};
+ const part=(m,role)=>m.limb===side&&m.role===role&&!m.fold,pose=actor.st.arm[side],{limb}=rig.data;
+ const shoot=(role)=>{rig.draw(actor.st,(m)=>part(m,role));gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px)};
  const v=rig.view(),F=rig.limbFrame(side,rig.meshes.find(m=>m.name==='arm_'+side).z0,actor.st);
  const at=(p)=>{const x=Math.round(p[0]*v.s+v.ox),y=c.height-1-Math.round(p[1]*v.s+v.oy);return x<0||y<0||x>=c.width||y>=c.height?0:px[(y*c.width+x)*4+3]};
  const wide=(s)=>{let w=0;for(let d=-70;d<=70;d+=.5)if(at(F.sleeve(s,d,true))>127)w+=.5;return w};
  let len=0,p=F.sleeve(0,0);for(let s=3;s<=rig.data.limb.length;s+=3){const q=F.sleeve(s,0);len+=Math.hypot(q[0]-p[0],q[1]-p[1]);p=q}
- rig.draw(actor.st,(m)=>m.side===side&&(m.hand||m.name==='arm_'+side));gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);
+ rig.draw(actor.st,(m)=>m.limb===side&&(m.hand||part(m,'sleeve')));gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,px);
  const holes=[];for(let s=-6;s<=16;s+=1)for(const d of [-12,0,12])if(at(F.hand(s,d))<128)holes.push([s,d]);
  const cuff=F.sleeve(rig.data.limb.length,0),hand=F.hand(0,0);
+ len+=(1-pose.reach)*(limb.length-limb.elbow-limb.arc);
  const folded=Math.abs(actor.st.arm[side].bend)>1.4;
  const shown=rig.visible(actor.st).filter(m=>m.hand&&m.side===side).length;
- shoot('arm_'+side+'_front');const fore=wide(225),cuffWide=wide(270);shoot('arm_'+side);
- rows.push({f,side,fore,cuff:cuffWide,up:folded?null:wide(90),len,gap:Math.hypot(cuff[0]-hand[0],cuff[1]-hand[1]),shown,holes})}}
+ shoot(rig.visible(actor.st).some(m=>part(m,'front'))?'front':'sleeve');const fore=wide(225),cuffWide=wide(270);shoot('sleeve');
+ rows.push({f,side,fore,cuff:cuffWide,up:folded?null:wide(90),len,reach:pose.reach,gap:Math.hypot(cuff[0]-hand[0],cuff[1]-hand[1]),shown,holes})}}
 return rows}'''
 
 
@@ -64,6 +67,7 @@ def main() -> None:
             wrong += [(r['f'], r['side'], '手腕破洞', r['holes']) for r in rows if r['holes']]
             wrong += [(r['f'], r['side'], '手掌', r['shown']) for r in rows if r['shown'] != 1 or r['gap'] > 1]
             bad += len(wrong)
+            out.append(f"前臂最短 {min(r['reach'] for r in rows):.2f}")
             print(f"  {clip:6s} {len(rows) // 2:3d} 幀　{'　'.join(out)}　超出 {len(wrong)}", wrong[:6] or '')
     raise SystemExit(1 if bad else 0)
 

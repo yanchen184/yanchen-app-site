@@ -36,7 +36,16 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 ## 手臂
 
 - 每隻手臂是一條攤平的袖子，`rig.js` 沿中心線彎曲，長度與寬度固定；換動作只換手掌。
-- 姿勢角度在 `public/mascot/actor.js` 的 `ARM`：`up` 上臂、`bend` 手肘、`hand` 手腕，單位是度。
+- 皺褶與陰影由 `skin/limb.py` 的 `folds()` 畫成五層：垂手、抬起、往內折、往外折、折到底。`rig.js` 的 `FOLD` 依角度決定顯示哪一層。
+- 姿勢在 `public/mascot/actor.js` 的 `ARM`，角度單位是度：
+
+| 欄位 | 意思 |
+|---|---|
+| `up` `bend` `hand` | 上臂、手肘、手腕的角度 |
+| `slide` | 肩膀的位移 |
+| `depth` | 抬到一半時前臂朝鏡頭伸出的角度，畫面上前臂會短暫變短 |
+| `curl` | 抬到一半時手腕多往上翻的角度 |
+
 - 改完跑 `python tools/mascot/render/arm.py`。
 
 ## 檔案

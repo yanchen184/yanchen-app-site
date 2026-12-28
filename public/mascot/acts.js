@@ -25,7 +25,7 @@ export const ACTS = {
   thumb: { name: '比讚', dur: 3 },
 };
 
-const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, open: { L: 0, R: 0 } };
+const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, turn: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, open: { L: 0, R: 0 } };
 const FACE = { smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0, look: [0, 0] };
 
 /** 手臂類的動作：上臂、前臂、手掌各慢一點，畫出來的路徑才是弧線 */
@@ -51,8 +51,9 @@ const acts = {
   },
   walk(t) {
     const p = t / WALK_CYCLE, c = Math.cos(p * TAU), late = Math.cos((p - 0.09) * TAU), hand = Math.cos((p - 0.17) * TAU);
-    return [{ lean: 0.04 + 0.012 * Math.cos(p * 2 * TAU), twist: -0.02 * c, yaw: 0.40 + 0.05 * c, headR: -0.02 + 0.018 * Math.cos((p - 0.08) * 2 * TAU), headX: 1.5 * Math.sin(p * 2 * TAU),
-      armL: 0.05 + 0.30 * c, foreL: 0.20 - 0.17 * late, handL: 0.10 * hand, armR: -0.22 + 0.24 * c, foreR: -0.20 + 0.12 * late, handR: 0.10 * hand },
+    // c 為 1 時近側腳在前：近側手往後、遠側手往前，肩膀跟骨盆反方向轉
+    return [{ lean: 0.045 + 0.014 * Math.cos(p * 2 * TAU), twist: -0.03 * c, turn: 0.15 * late, yaw: 0.40 + 0.03 * c, headR: -0.02 + 0.026 * Math.cos((p - 0.08) * 2 * TAU), headX: 2 * Math.sin(p * 2 * TAU),
+      armL: -0.16 + 0.52 * c, foreL: 0.30 - 0.32 * late, handL: 0.12 * hand, armR: 0.20 - 0.50 * c, foreR: -0.48 - 0.32 * late, handR: -0.12 * hand },
     { grin: 0.5, look: [0.3, 0] }];
   },
   jump(t) {
@@ -71,13 +72,13 @@ const acts = {
   },
   think(t) {
     const up = chain((s) => reach(s, 0.35, 4.72, 0.42, 0.45, 0.7), t), w = windup(t, 0.35), idea = span(t, 3.55, 4.7, 0.16), hum = span(t, 0.8, 3.6, 0.35), tap = [1.5, 1.8, 2.75, 3.05].reduce((a, k) => a + bump(t, k, k + 0.24), 0);
-    return [{ think: up, tap, hipX: 13 * hum - 4 * w, twist: 0.025 * hum, lean: 0.02 * hum, headR: -0.085 * hum + 0.03 * idea, headX: -3 * hum, headY: -3 * bump(t, 3.5, 3.95), pitch: -0.09 * hum, yaw: -0.10 * hum + 0.04 * idea, squash: 0.02 * bump(t, 3.38, 3.62) - 0.02 * bump(t, 3.6, 3.95), armL: 0.05 * hum },
+    return [{ think: up, tap, hipX: 13 * hum - 4 * w, twist: 0.025 * hum, lean: 0.02 * hum, headR: 0.10 * hum - 0.06 * idea, headX: 8 * hum, headY: -3 * bump(t, 3.5, 3.95), pitch: -0.09 * hum, yaw: 0.16 * hum - 0.04 * idea, squash: 0.02 * bump(t, 3.38, 3.62) - 0.02 * bump(t, 3.6, 3.95), armL: 0.05 * hum },
       { look: [-0.9 * span(t, 0.9, 2.15, 0.14) + 0.9 * span(t, 2.2, 3.4, 0.14), -1.3 * hum], brow: -0.35 * hum + 1.0 * idea, wow: 0.35 * bump(t, 3.5, 4), grin: 0.05 + 0.9 * idea, mouth: 0.55 * idea, blush: 0.55 + 0.2 * idea }];
   },
   clap(t) {
-    const up = chain((s) => reach(s, 0.24, 2.85, 0.32, 0.4, 0.5), t), on = span(t, 0.5, 2.55, 0.18), RATE = 3.6, hit = (s) => { const q = (((s - 0.62) * RATE) % 1 + 1) % 1; return q < 0.35 ? 1 - ease(0, 0.35, q) : ease(0.55, 1, q); }, shut = 1 - on * (1 - hit(t)), kick = on * hit(t - 0.03);
+    const up = chain((s) => reach(s, 0.24, 2.85, 0.42, 0.45, 0.5), t), on = span(t, 0.62, 2.5, 0.18), RATE = 3.6, hit = (s) => { const q = (((s - 0.62) * RATE) % 1 + 1) % 1; return q < 0.35 ? 1 - ease(0, 0.35, q) : ease(0.55, 1, q); }, shut = 1 - on * (1 - hit(t)), kick = on * hit(t - 0.03);
     return [{ clap: up, shut: [shut, 1 - on * (1 - hit(t - 0.02)), 1 - on * (1 - hit(t - 0.045))], hipY: 5 * kick * on, squash: 0.014 * kick * on, headR: 0.045 * Math.sin((t - 0.6) * TAU * RATE / 4) * on, hipX: 8 * Math.sin((t - 0.6) * TAU * RATE / 4) * on, twist: -0.012 * Math.sin((t - 0.6) * TAU * RATE / 4) * on, headY: 4 * kick * on },
-      { smile: span(t, 0.5, 2.6, 0.16), mouth: 0.8 * on, grin: 0.25 + 0.75 * on, brow: 0.5 * on, blush: 0.55 + 0.4 * on }];
+      { smile: span(t, 0.56, 2.55, 0.16), mouth: 0.8 * on, grin: 0.25 + 0.75 * on, brow: 0.5 * on, blush: 0.55 + 0.4 * on }];
   },
   thumb(t) {
     const out = chain((s) => reach(s, 0.36, 2.8, 0.34, 0.42, 1.6), t), w = windup(t, 0.36), k = out[1], punch = bump(t, 0.62, 0.95);

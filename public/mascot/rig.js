@@ -73,7 +73,14 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   setTexture(image);
 
-  const meshes = data.meshes.map((m) => {
+  /** copy 的部件共用另一個部件的網格，只換貼圖位置與範圍 */
+  const expand = (m) => {
+    if (!m.copy) return m;
+    const src = data.meshes.find((o) => o.name === m.copy), [du, dv] = m.shift || [0, 0], { start } = m;
+    const tris = start === undefined ? src.tris : src.tris.filter((_, i) => [0, 1, 2].every((k) => src.xy[src.tris[i - i % 3 + k] * 2] >= start));
+    return { ...src, ...m, tris, uv: src.uv.map((v, i) => v + (i % 2 ? dv : du)) };
+  };
+  const meshes = data.meshes.map(expand).map((m) => {
     const uvBuf = gl.createBuffer(), posBuf = gl.createBuffer(), idx = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv), gl.STATIC_DRAW);
@@ -109,33 +116,36 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
-  const limb = data.limb, chestBone = data.bones.findIndex((b) => b.name === 'chest');
+  const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest');
   /**
    * 手臂的中心線：上臂直線 → 手肘一段圓弧 → 前臂直線，總長固定。
+   * slide 是肩膀的位移，reach 是前臂朝鏡頭伸出時看起來縮短的比例。
    * 角度以右手為準：0 朝下、π/2 往外平伸、π 朝上。回傳 (s, d) → 畫面座標的函式，d 是離中心線的距離。
    */
   const limbFrame = (side, z0, st) => {
-    const { up, bend } = st.arm[side], { shoulder, mirror, length, elbow, arc } = limb, flip = side === 'L' ? -1 : 1;
+    const { up, bend, reach = 1, slide = [0, 0] } = st.arm[side], { shoulder, mirror, length, elbow, arc } = limb, flip = side === 'L' ? -1 : 1;
     const b = world[chestBone], n = Math.hypot(b[0], b[1]) || 1, cr = b[0] / n, sr = b[1] / n;
-    const yaw = st.yaw * 0.45, sx = (side === 'L' ? 2 * mirror - shoulder[0] : shoulder[0]) - pivot.body.x;
+    const yaw = st.yaw * 0.45 + (st.turn || 0), sx = (side === 'L' ? 2 * mirror - shoulder[0] : shoulder[0]) - pivot.body.x;
     const px = pivot.body.x + sx * Math.cos(yaw) + z0 * Math.sin(yaw), py = shoulder[1];
     const ox = b[0] * px + b[2] * py + b[4], oy = b[1] * px + b[3] * py + b[5];
     const a0 = elbow - arc, span = 2 * arc, k = Math.abs(bend) < 1e-3 ? 1e-3 / span : bend / span, r = 1 / Math.abs(k);
     const center = (s) => {
-      const q = clamp(s - a0, 0, span), a = up + k * q, head = Math.min(s, a0), tail = Math.max(s - a0 - span, 0);
+      const q = clamp(s - a0, 0, span), a = up + k * q, head = Math.min(s, a0), tail = Math.max(s - a0 - span, 0) * reach;
       return [Math.sin(up) * head + (Math.cos(up) - Math.cos(a)) / k + Math.sin(a) * tail, Math.cos(up) * head + (Math.sin(a) - Math.sin(up)) / k + Math.cos(a) * tail, a];
     };
-    const place = (x, y) => [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)];
-    const [wx, wy, wa] = center(length);
+    const place = (u, v) => { const x = u + slide[0], y = v + slide[1]; return [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)]; };
+    const [wx, wy, wa] = center(length), joint = Math.min(1, Math.abs(bend) / 1.2), palm = 1 - (1 - reach) * 0.6;
     return {
-      /** 彎的內側最多縮到圓心，布料擠在一起但不會翻面；free 是量測用，不縮 */
+      /** 彎的內側等比縮到圓心以內，布料擠在一起但不會翻面；free 是量測用，不縮 */
       sleeve: (s, d, free) => {
         const [x, y, a] = center(s), away = Math.max(a0 - s, s - a0 - span, 0), room = r * 0.96 + away * 1.2;
-        const e = free ? d : k > 0 ? Math.min(d, room) : Math.max(d, -room);
+        // 手肘彎起來時外側頂出肘尖，內側往裡夾
+        const near = joint * Math.exp(-(((s - elbow) / 21) ** 2)), inside = d * k > 0;
+        const e = free ? d : d * (inside ? Math.min(1 - 0.10 * near, room / wide) : 1 + 0.17 * near);
         return place(x + Math.cos(a) * e, y - Math.sin(a) * e);
       },
-      hand: (s, d) => {
-        const a = wa + st.arm[side].hand;
+      hand: (along, d) => {
+        const a = wa + st.arm[side].hand, s = along * palm;
         return place(wx + Math.sin(a) * s + Math.cos(a) * d, wy + Math.cos(a) * s - Math.sin(a) * d);
       },
     };
@@ -154,7 +164,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     if (m.limb) { deformLimb(m, st); return; }
     const { xy, z, bones, w, out } = m;
     const T = m.part === 'head' ? pivot.head : pivot.body;
-    const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45;
+    const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45 + (st.turn || 0);
     const pitch = m.part === 'head' ? st.pitch : 0;
     const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
     for (let i = 0, n = z.length; i < n; i++) {
@@ -213,7 +223,15 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     return { s, ox: canvas.width / 2 - (vx + vw / 2) * s, oy: canvas.height / 2 - (vy + vh / 2) * s };
   };
 
-  const alphaOf = (m, st) => (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
+  /** 皺褶圖層的濃淡：跟著上臂抬起與手肘彎曲的程度 */
+  const FOLD = {
+    rest: ({ up, bend }) => (1 - smooth(0.46, 0.56, Math.abs(bend))) * (1 - smooth(0.95, 1.1, up)),
+    lift: ({ up }) => smooth(0.95, 1.1, up),
+    in: ({ bend }) => smooth(0.48, 0.58, -bend) * (1 - smooth(2.2, 2.35, -bend)),
+    out: ({ bend }) => smooth(0.48, 0.58, bend),
+    deep: ({ bend }) => smooth(2.2, 2.35, -bend),
+  };
+  const alphaOf = (m, st) => (m.fold ? FOLD[m.fold](st.arm[m.side]) : 1) * (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
     * (m.show ? st.show[m.show] || 0 : 1) * [m.hide || []].flat().reduce((a, h) => a * (1 - (st.show[h] || 0)), 1);
 
   const bind = (m) => {

@@ -7,13 +7,14 @@ import { spring } from './rig.js';
 const TAU = Math.PI * 2;
 const GRIP = 0.3;                                                   // 前臂抬到這個程度時換手掌
 // 手臂姿勢，單位是度：上臂 up（0 朝下、90 往外平伸、180 朝上）、手肘 bend（正的往外折、負的往身體內側折）、手腕 hand；
-// swing 是抬到一半時手肘多往外撐的角度，前臂才不會掃過另一隻手
+// slide 是肩膀的位移；depth 是抬到一半時前臂朝鏡頭伸出的角度，手才會從身側直接到胸前，不用繞到外面；
+// curl 是抬到一半時手腕多往上翻的角度
 const ARM = {
-  wave: { up: 98, bend: 58, hand: 0, swing: 0 },
-  point: { up: 100, bend: 6, hand: 0, swing: 0 },
-  thumb: { up: 72, bend: 62, hand: 0, swing: 0 },
-  think: { up: 58, bend: -208, hand: 10, swing: 14 },
-  clap: { up: 30, bend: -170, hand: -22, swing: 36 },
+  wave: { up: 98, bend: 58, hand: 0, slide: [0, -6], depth: 0 },
+  point: { up: 100, bend: 6, hand: 0, slide: [4, -4], depth: 0 },
+  thumb: { up: 72, bend: 62, hand: 0, slide: [2, -3], depth: 0 },
+  think: { up: 45, bend: -198, hand: 12, slide: [-32, -17], depth: 58 },
+  clap: { up: 30, bend: -170, hand: -22, slide: [0, 0], depth: 64, curl: -42 },
 };
 const RAD = Math.PI / 180;
 const GROUND = 1242, FRONT_LEG = 242;                               // 地面高度；正面腿從髖到腳踝的長度
@@ -74,12 +75,19 @@ export function createActor(rig) {
   };
 
   const [restUp, restBend] = rig.data.limb.rest;
+  /** 前臂朝鏡頭轉 depth 之後，畫面上看到的手肘角度與長度比例 */
+  const toward = (bend, depth) => {
+    const x = Math.sin(bend) * Math.cos(depth), y = Math.cos(bend), seen = Math.atan2(x, y);
+    return { bend: seen + TAU * Math.round((bend - seen) / TAU), reach: Math.hypot(x, y) };
+  };
   /** 手臂角度：垂手與動作姿勢之間內插，再加上細部擺動。poses 是 [動作, [上臂, 前臂, 手掌的程度]] */
   const armOf = (moves, poses) => {
     const part = (key, i, rest) => rest * (1 - poses.reduce((n, [, k]) => n + k[i], 0))
       + poses.reduce((n, [name, k]) => n + ARM[name][key] * RAD * k[i], 0) + moves.reduce((n, m) => n + m[key], 0);
-    const swing = poses.reduce((n, [name, k]) => n + ARM[name].swing * RAD * 4 * Math.max(0, k[1] * (1 - k[1])), 0);
-    return { up: part('up', 0, restUp) + swing, bend: part('bend', 1, restBend), hand: part('hand', 2, 0) };
+    const depth = poses.reduce((n, [name, k]) => n + ARM[name].depth * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
+    const curl = poses.reduce((n, [name, k]) => n + (ARM[name].curl || 0) * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
+    const slide = [0, 1].map((i) => poses.reduce((n, [name, k]) => n + ARM[name].slide[i] * k[0], 0));
+    return { up: part('up', 0, restUp), hand: part('hand', 2, 0) + curl, slide, ...toward(part('bend', 1, restBend), depth) };
   };
 
   const legs = (b, hx, hy) => {
@@ -104,7 +112,7 @@ export function createActor(rig) {
     const f = withMood({ ...face, eye: lidAt(line.blinks, tt) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO;
     st.show = { side: walking ? 1 : 0 };
     express(f);
-    st.yaw = go('yaw', b.yaw, 700, 42, dt); st.pitch = b.pitch + 0.03 * extra;
+    st.yaw = go('yaw', b.yaw, 700, 42, dt); st.turn = b.turn; st.pitch = b.pitch + 0.03 * extra;
     st.lookX = go('lx', f.look[0] * 5, 420, 34, dt); st.lookY = go('ly', f.look[1] * 4, 420, 34, dt);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
@@ -129,14 +137,14 @@ export function createActor(rig) {
     // 垂著的手臂：手肘和手掌被上臂拖著走
     const swayL = b.armL + 0.02 + 0.02 * br, swayR = -b.armR + 0.02 + 0.02 * br, lagL = swayL - go('armL', swayL, 240, 20, dt), lagR = swayR - go('armR', swayR, 240, 20, dt);
     // 動作中的細部：揮手的左右擺、講話時點手、拍手的開合、思考時點下巴
-    const apart = shut.map((v) => 1 - v), tap = b.tap || 0, wag = { up: beat[0] * 0.05, bend: -beat[1] * 0.3, hand: -beat[2] * 0.2 };
+    const apart = shut.map((v) => 1 - v), tap = b.tap || 0, wag = { up: beat[0] * 0.05, bend: -beat[1] * 0.3, hand: -beat[2] * 0.2 }, still = { up: 0, bend: 0, hand: 0 };
     const clapOpen = { up: 0.10 * apart[0], bend: -0.22 * apart[1], hand: 0.10 * apart[2] };
     const poses = {
       L: [['wave', lift.L], ['clap', clap]],
       R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap]],
     };
     st.arm = {
-      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, wag, clapOpen], poses.L),
+      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, lift.L[1] ? wag : still, clapOpen], poses.L),
       R: armOf([{ up: swayR, bend: -b.foreR - lagR * 0.7, hand: -b.handR - lagR * 0.6 }, wag, clapOpen, { up: 0.02 * nod[0], bend: 0.05 * nod[1], hand: 0.08 * nod[2] - 0.10 * tap }], poses.R),
     };
     for (const s of ['L', 'R']) st.hand[s] = (poses[s].find(([, k]) => k[1] > GRIP) || [b.open[s] ? 'open' : 'fist'])[0];
@@ -145,8 +153,8 @@ export function createActor(rig) {
       ...legs(b, hx, hy), ...(side ? side.bones : {}),
       root: { y: b.rootY, sx: 1 + b.squash * 0.6, sy: 1 - b.squash }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
       chest: { r: chestR, sy: 1 + br * 0.013, sx: 1 + br * 0.006 },
-      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra + (walking ? 2.5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 0) }, hair: { r: hair }, ahoge: { r: 0 },
-      scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front }, scarf_front2: { r: front2 },
+      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra + (walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 0) }, hair: { r: hair }, ahoge: { r: 0 },
+      scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };
 

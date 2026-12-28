@@ -2,6 +2,7 @@
 用法：python build2d.py <基本骨架資料夾> <姿勢圖資料夾> <輸出資料夾> [skin.json]"""
 import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -10,12 +11,12 @@ from PIL import Image, ImageFilter
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'skin'))
 from arms import BENT, bent_arm  # noqa: E402
-from limb import FRONT, HAND_SCALE, HANDS, LIMB, flank, local, palm, sleeve  # noqa: E402
+from limb import FOLDS, FRONT, HAND_SCALE, HANDS, LIMB, flank, folds, local, palm, sleeve  # noqa: E402
 
 SRC, POSES, OUT = (Path(a) for a in sys.argv[1:4])
 # 側面腿：hem 是 [畫出來的褲口 y, 要拉到的 y]，widen 是褲管加寬倍率；front 是正面兩腿的左右邊界，
-# pelvis 是側面時褲頭的下緣，crotch 是褲襠的 y（短褲才需要：兩腿張開時補在中間）
-LEG = {'hem': None, 'widen': 1.26, 'front': [518, 822], 'pelvis': 885, 'crotch': None, **(json.loads(Path(sys.argv[4]).read_text(encoding='utf8')).get('side_leg', {}) if len(sys.argv) > 4 else {})}
+# pelvis 是側面時褲頭的下緣，crotch 是褲襠的 y（短褲才需要：兩腿張開時補在中間），split 是兩條褲管分開處的 x
+LEG = {'hem': None, 'widen': 1.26, 'front': [518, 822], 'pelvis': 885, 'crotch': None, 'split': 669, **(json.loads(Path(sys.argv[4]).read_text(encoding='utf8')).get('side_leg', {}) if len(sys.argv) > 4 else {})}
 PX = 1.5                      # 圖集每個骨架單位的像素數
 MID = 669                     # 兩腿中線
 LEG_K = 0.58                  # 補畫圖縮到骨架單位的比例
@@ -77,6 +78,17 @@ palms = {k: palm(art, at, k, TONE) for k, (art, at) in arts.items()}
 sleeve_art, sleeve_box = sleeve(CREAM, PX)
 mx, my = (float(np.median(np.array(chest['uv'][i::2]) * s - np.array(chest['xy'][i::2]) * PX)) for i, s in ((0, old.width), (1, old_h)))
 old = Image.fromarray(flank(np.array(old), lambda x, y: (round(x * PX + mx), round(y * PX + my)), PX, 668))
+trim = {'scarf_tail': lambda x, y: (y > 584) & (x > 534 - np.maximum(y - 606, 0) * .42)}                                          # 貼圖裡補色的方角，尾端甩開時會露出來
+for name, cut in trim.items():
+    m = next((m for m in rig['meshes'] if m['name'] == name), None)
+    if m:
+        xy, at = (np.array(m[k]).reshape(-1, 2) for k in ('xy', 'uv'))
+        off = np.median(at * (old.width, old_h) - xy * PX, 0)
+        (x0, y0), (x1, y1) = xy.min(0), xy.max(0)
+        gy, gx = np.mgrid[round(y0 * PX + off[1]):round(y1 * PX + off[1]), round(x0 * PX + off[0]):round(x1 * PX + off[0])]
+        art = np.array(old)
+        art[gy, gx, 3] = np.where(cut((gx - off[0]) / PX, (gy - off[1]) / PX), 0, art[gy, gx, 3])
+        old = Image.fromarray(art)
 sheet = Image.new('RGBA', (old.width, old_h + 1160))
 sheet.paste(old, (0, 0))
 Y0 = old_h + 8
@@ -84,10 +96,33 @@ put(sheet, leg, (8, Y0), LEG_K)
 put(sheet, leg, (380, Y0), LEG_K, 0.72)
 SLEEVE_AT = (760, Y0)
 sheet.paste(Image.fromarray(sleeve_art), SLEEVE_AT)
+LAYER = sleeve_art.shape[0] + 4                                                    # 皺褶圖層疊在袖子底圖下方，間隔相同
+for i, kind in enumerate(FOLDS, 1):
+    sheet.paste(Image.fromarray(folds(CREAM, PX, kind)), (SLEEVE_AT[0], SLEEVE_AT[1] + LAYER * i))
 palm_at, u = {}, 8
 for k, (art, _) in palms.items():
     palm_at[k] = (u, old_h + 700)
     u += put(sheet, art, palm_at[k], 1.0)[0] + 8
+def backing(name, box, at, tone, bright=0):
+    """用某個部件的代表色畫一塊橢圓，墊在後面擋住背景"""
+    m = next(m for m in rig['meshes'] if m['name'] == name)
+    mu, mv = (np.array(m['uv'][i::2]) * s for i, s in ((0, old.width), (1, old_h)))
+    art = np.array(old)[int(mv.min()):int(mv.max()), int(mu.min()):int(mu.max())]
+    color = np.median(art[(art[..., 3] > 200) & (art[..., :3].max(-1) > bright)][:, :3], 0) * tone
+    w, h = (round((box[i + 2] - box[i]) * PX) for i in (0, 1))
+    y, x = np.mgrid[:h, :w]
+    oval = np.clip((1 - np.hypot((x - w / 2) / (w / 2 - 3), (y - h / 2) / (h / 2 - 3))) * 40, 0, 1)
+    sheet.paste(Image.fromarray(np.dstack([*(np.full((h, w), c) for c in color), oval * 255]).astype(np.uint8)), at)
+
+
+# 頭歪或側轉時，下巴旁邊會露出後面：圍巾內圈的暗面，有脖子的角色再墊一塊後面的頭髮
+NECK = any(m['name'] == 'neck' for m in rig['meshes'])
+BACK_X = SLEEVE_AT[0] + sleeve_art.shape[1] + 8
+COLLAR, COLLAR_AT = (526, 478, 796, 566), (BACK_X, Y0)
+NAPE, NAPE_AT = (538, 452, 786, 580), (BACK_X, Y0 + 150)
+backing('scarf_loop', COLLAR, COLLAR_AT, .36, 150)
+if NECK:
+    backing('hair_back', NAPE, NAPE_AT, 1, 60)
 alpha = np.array(sheet)[..., 3]
 
 ARM_BONES = {f'{n}_{s}' for n in ('arm', 'fore', 'hand', 'wup', 'wfore', 'whand') for s in 'LR'}       # 手臂不用骨頭，由 limb 擺
@@ -165,7 +200,7 @@ def sheet_at(name, x, y):
 
 X0, X1 = LEG['front']
 new = {}
-for s, (a, b) in {'L': (X0, MID), 'R': (MID, X1)}.items():
+for s, (a, b) in {'L': (X0, LEG['split']), 'R': (LEG['split'], X1)}.items():
     st = [('hips', 905, 26), (f'thigh_{s}', 1000, 34), (f'calf_{s}', 1122, 9), (f'foot_{s}', 0, 0)]
     new[f'leg_{s}'] = grid(f'leg_{s}', (a, 815, b, 1150), sheet_at('pants', a, 815), lambda x, y, st=st: chain(y, st), hide='side')
     c = (504, MID) if s == 'L' else (MID, 835)
@@ -174,6 +209,11 @@ new['pelvis'] = grid('pelvis', (X0, 815, X1, LEG['pelvis']), sheet_at('pants', X
                      warp=lambda x, y: (MID + (x - MID) * 0.80, y))
 if LEG['crotch']:
     new['crotch'] = grid('crotch', (MID - 70, 815, MID + 70, LEG['crotch']), sheet_at('pants', MID - 70, 815), lambda x, y: (ix['hips'], ix['hips'], 1.0), step=20, hide='side')
+new['collar'] = grid('collar', COLLAR, COLLAR_AT, lambda x, y: (ix['chest'], ix['chest'], 1.0), step=45)
+new['collar']['z'] = [105] * len(new['collar']['z'])
+if NECK:
+    new['nape'] = grid('nape', NAPE, NAPE_AT, lambda x, y: (ix['chest'], ix['chest'], 1.0), step=45)
+    new['nape']['z'] = [105] * len(new['nape']['z'])
 for s, cx, u in (('N', NEAR, 8), ('F', FAR, 380)):
     ox, oy = cx - (330 - 215) * LEG_K, 1242 - (950 - 180) * LEG_K
     st = [(f'sthigh_{s}', 988, 40), (f'sshin_{s}', 1112, 8), (f'sfoot_{s}', 0, 0)]
@@ -188,28 +228,36 @@ def limb_mesh(name, side, art_box, at, to_local, step, **extra):
     return {**m, 'part': 'body', 'limb': side, 'side': side, 'bones': [], 'w': [], 'xy': q.round(2).ravel().tolist()}
 
 
-def nearest(m, s0):
-    """只留 s 大於 s0 的三角形"""
-    s = np.array(m['xy'])[::2]
-    t = np.array(m['tris']).reshape(-1, 3)
-    return t[s[t].min(1) >= s0].ravel().tolist()
+def like(name, src, **extra):
+    """跟 src 同一份網格的部件，rig.js 載入時展開。shift 是貼圖座標的位移，start 只留 s 大於它的三角形"""
+    return {'name': name, 'copy': src, **extra}
 
 
-arms_back, arms_front = [], []
+def dressed(side, name, z, folds_on, **extra):
+    """一段袖子加上疊在上面的皺褶"""
+    return [like(name, 'arm_R', limb=side, side=side, z0=z, **extra),
+            *(like(f'{name}_{k}', 'arm_R', limb=side, side=side, z0=z, fold=k, shift=[0, round(LAYER * (FOLDS.index(k) + 1) / sheet.height, 6)], **{**extra, 'cast': None}) for k in folds_on)]
+
+
+arms_far, arms_back, arms_front = [], [], []
+depth = {s: float(np.median(next(m for m in rig['meshes'] if m['name'] == f'arm_{s}')['z'])) for s in 'LR'}
+whole = limb_mesh('arm_R', 'R', sleeve_box, SLEEVE_AT, lambda p: p, (4.5, 10), z0=depth['R'], zone='arm', soft=.4, role='sleeve', cast=[-7, 5, .2], hide='side')
+arms_back += [whole, *dressed('R', 'arm_R', depth['R'], FOLDS, role='sleeve', hide='side')[1:], *dressed('L', 'arm_L', depth['L'], FOLDS, role='sleeve', cast=[7, 5, .2], hide='side')]
 for side in 'LR':
-    z = float(np.median(next(m for m in rig['meshes'] if m['name'] == f'arm_{side}')['z']))
-    base = limb_mesh(f'arm_{side}', side, sleeve_box, SLEEVE_AT, lambda p: p, (4.5, 10), z0=z, zone='arm', soft=.4, cast=[7 if side == 'L' else -7, 5, .2])
-    arms_back.append(base)
+    z, far = depth[side], {'hide': 'side'} if side == 'R' else {'hide': None}
     for v in ('fist', 'open'):
         src = next(m for m in rig['meshes'] if m['name'] == f'hand_R_{v}')
         q = local(np.array(src['xy']).reshape(-1, 2), (847, 869), (.17, .985))
-        arms_front.append({**src, 'name': f'hand_{side}_{v}', 'limb': side, 'hand': True, 'z0': z, 'z': [0] * len(q), 'side': side, 'hide': [], 'bones': [], 'w': [], 'xy': q.round(2).ravel().tolist()})
+        arms_front.append({**src, 'name': f'hand_{side}_{v}', 'limb': side, 'hand': True, 'z0': z, 'z': [0] * len(q), 'side': side, **far, 'bones': [], 'w': [], 'xy': q.round(2).ravel().tolist()})
     q = local(np.array(wave['xy']).reshape(-1, 2), (951, 406), (.17, -.985), HAND_SCALE)
     arms_front.append({**{k: v for k, v in wave.items() if k != 'show'}, 'name': f'hand_{side}_wave', 'limb': side, 'hand': True, 'z0': z, 'side': side, 'variant': 'wave', 'bones': [], 'w': [], 'xy': q.round(2).ravel().tolist()})
     for k, (art, o) in palms.items():
         h = HANDS[k]
         arms_front.append(limb_mesh(f'hand_{side}_{k}', side, scaled(o, art, 1), palm_at[k], lambda p, h=h: local(p, h['wrist'], h['axis'], HAND_SCALE), 14, hand=True, z0=z, zone='hand', variant=k))
-    arms_front.append({**{k: v for k, v in base.items() if k != 'cast'}, 'name': f'arm_{side}_front', 'tris': nearest(base, FRONT)})
+    arms_front += dressed(side, f'arm_{side}_front', z, ('rest', 'in', 'out', 'deep'), role='front', start=FRONT, cast=None, **far)
+# 走路時遠側的手臂在身體與腿後面，近側的在垂下的圍巾前面
+arms_far = [like('hand_R_far', 'hand_R_fist', hide=None, show='side'), *dressed('R', 'arm_R_far', depth['R'], ('rest', 'in', 'out'), role='sleeve', cast=None, hide=None, show='side')]
+arms_near = dressed('L', 'arm_L_near', depth['L'], ('rest', 'in', 'out'), role='sleeve', cast=[7, 5, .2], hide=None, show='side')
 
 # 軟的地方：越靠近末端晃得越多。anchor 是不動的 y，tip 是晃最多的 y
 FLOW = {'hair_back': [('hair', 330, 538), ('ahoge', 150, 37)], 'hair_front': [('hair', 330, 464)], 'torso': [('hem', 740, 868)]}
@@ -219,23 +267,28 @@ for m in rig['meshes']:
     if n == 'pants' or n.startswith(('hand_', 'arm_', 'wave_')):
         continue
     if n == 'shoes':
+        meshes += arms_far
         meshes += [new[k] for k in ('side_F', 'pelvis', 'side_N', 'shoe_L', 'shoe_R', 'leg_L', 'leg_R', 'crotch') if k in new]
         continue
+    if n == ('neck' if NECK else 'torso'):
+        meshes += [new[k] for k in ('nape', 'collar') if k in new]
     if n == 'scarf_front':
         meshes += arms_back
     m = {**m, 'bones': [ix[rig['bones'][b]['name']] for b in m['bones']]}
     if n in FLOW:
         m['flow'] = FLOW[n]
     meshes.append(m)
-    if n == 'scarf_loop':
-        meshes += arms_front
+    if n == 'scarf_front':
+        meshes += arms_near
+meshes += arms_front
 # 基本骨架的貼圖座標換算到加高後的圖集
 fresh = {id(m) for m in new.values()} | {id(m) for m in arms_back + arms_front if m['name'].split('_')[-1] not in ('fist', 'open', 'wave')}
-meshes = [m if id(m) in fresh else {**m, 'uv': [v * old_h / sheet.height if i % 2 else v for i, v in enumerate(m['uv'])]} for m in meshes]
+meshes = [m if id(m) in fresh or 'copy' in m else {**m, 'uv': [v * old_h / sheet.height if i % 2 else v for i, v in enumerate(m['uv'])]} for m in meshes]
 
 rig.update(bones=bones, meshes=meshes, limb=LIMB, view=[30, -253, 1263, 1579])
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'rig.json').write_text(json.dumps(rig, separators=(',', ':')), encoding='utf8')
-sheet.save(OUT / 'atlas.webp', quality=92, method=4)
-sheet.resize((round(sheet.width * 0.4), round(sheet.height * 0.4)), Image.LANCZOS).save(OUT / 'atlas-small.webp', quality=86, method=6)     # 網站角落用
+small = sheet.resize((round(sheet.width * 0.4), round(sheet.height * 0.4)), Image.LANCZOS)     # 網站角落用
+with ThreadPoolExecutor(2) as pool:
+    list(pool.map(lambda job: job[0].save(OUT / job[1], quality=job[2], method=job[3]), ((sheet, 'atlas.webp', 92, 4), (small, 'atlas-small.webp', 86, 6))))
 print(len(meshes), 'meshes', len(bones), 'bones', sheet.size, sum((OUT / f).stat().st_size for f in ('rig.json', 'atlas.webp')) // 1024, 'KB')
