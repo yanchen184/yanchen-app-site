@@ -33,6 +33,12 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 4. `python tools/mascot/skin/reskin.py mint`
 5. `python tools/mascot/export.py --skin mint --action all --out <資料夾>`
 
+## 手臂
+
+- 每隻手臂是一條攤平的袖子，`rig.js` 沿中心線彎曲，長度與寬度固定；換動作只換手掌。
+- 姿勢角度在 `public/mascot/actor.js` 的 `ARM`：`up` 上臂、`bend` 手肘、`hand` 手腕，單位是度。
+- 改完跑 `python tools/mascot/render/arm.py`。
+
 ## 檔案
 
 | 位置 | 內容 |
@@ -41,7 +47,8 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
 | `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
-| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`template/` 範本 |
+| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`template/` 範本 |
+| `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
 | `render/compare.py` | 兩組影格的並排影片 |

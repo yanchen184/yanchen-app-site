@@ -109,7 +109,49 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
+  const limb = data.limb, chestBone = data.bones.findIndex((b) => b.name === 'chest');
+  /**
+   * 手臂的中心線：上臂直線 → 手肘一段圓弧 → 前臂直線，總長固定。
+   * 角度以右手為準：0 朝下、π/2 往外平伸、π 朝上。回傳 (s, d) → 畫面座標的函式，d 是離中心線的距離。
+   */
+  const limbFrame = (side, z0, st) => {
+    const { up, bend } = st.arm[side], { shoulder, mirror, length, elbow, arc } = limb, flip = side === 'L' ? -1 : 1;
+    const b = world[chestBone], n = Math.hypot(b[0], b[1]) || 1, cr = b[0] / n, sr = b[1] / n;
+    const yaw = st.yaw * 0.45, sx = (side === 'L' ? 2 * mirror - shoulder[0] : shoulder[0]) - pivot.body.x;
+    const px = pivot.body.x + sx * Math.cos(yaw) + z0 * Math.sin(yaw), py = shoulder[1];
+    const ox = b[0] * px + b[2] * py + b[4], oy = b[1] * px + b[3] * py + b[5];
+    const a0 = elbow - arc, span = 2 * arc, k = Math.abs(bend) < 1e-3 ? 1e-3 / span : bend / span, r = 1 / Math.abs(k);
+    const center = (s) => {
+      const q = clamp(s - a0, 0, span), a = up + k * q, head = Math.min(s, a0), tail = Math.max(s - a0 - span, 0);
+      return [Math.sin(up) * head + (Math.cos(up) - Math.cos(a)) / k + Math.sin(a) * tail, Math.cos(up) * head + (Math.sin(a) - Math.sin(up)) / k + Math.cos(a) * tail, a];
+    };
+    const place = (x, y) => [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)];
+    const [wx, wy, wa] = center(length);
+    return {
+      /** 彎的內側最多縮到圓心，布料擠在一起但不會翻面；free 是量測用，不縮 */
+      sleeve: (s, d, free) => {
+        const [x, y, a] = center(s), away = Math.max(a0 - s, s - a0 - span, 0), room = r * 0.96 + away * 1.2;
+        const e = free ? d : k > 0 ? Math.min(d, room) : Math.max(d, -room);
+        return place(x + Math.cos(a) * e, y - Math.sin(a) * e);
+      },
+      hand: (s, d) => {
+        const a = wa + st.arm[side].hand;
+        return place(wx + Math.sin(a) * s + Math.cos(a) * d, wy + Math.cos(a) * s - Math.sin(a) * d);
+      },
+    };
+  };
+
+  const deformLimb = (m, st) => {
+    const frame = limbFrame(m.limb, m.z0, st), at = m.hand ? frame.hand : frame.sleeve;
+    for (let i = 0; i < m.xy.length; i += 2) {
+      const [x, y] = at(m.xy[i], m.xy[i + 1]);
+      m.out[i] = x + (m.apart ? m.apart[0] * spread : 0);
+      m.out[i + 1] = y + (m.apart ? m.apart[1] * spread : 0);
+    }
+  };
+
   const deform = (m, st) => {
+    if (m.limb) { deformLimb(m, st); return; }
     const { xy, z, bones, w, out } = m;
     const T = m.part === 'head' ? pivot.head : pivot.body;
     const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45;
@@ -183,7 +225,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.idx);
   };
 
-  const draw = (st) => {
+  /** only：只畫符合條件的部件，量測用 */
+  const draw = (st, only) => {
     const { s, ox, oy } = view();
     const at = (p, dx, dy) => {
       gl.useProgram(p.id);
@@ -194,7 +237,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     for (const m of meshes) {
       const a = alphaOf(m, st);
-      if (a <= 0) continue;
+      if (a <= 0 || (only && !only(m))) continue;
       deform(m, st);
       bind(m);
       const dark = m.cast ? m.cast[2] * a * (1 - Math.min(1, spread * 4)) * (st.shadow ?? 1) : 0;
@@ -243,7 +286,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   };
 
   return {
-    data, meshes, solve, draw, hit, useAtlas, joints, view, gl,
+    data, meshes, solve, draw, hit, useAtlas, joints, limbFrame, view, gl,
     visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
     explode: (k) => { spread = k; },
     setView: (v) => { [vx, vy, vw, vh] = v; },

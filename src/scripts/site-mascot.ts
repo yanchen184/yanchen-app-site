@@ -15,7 +15,7 @@ interface Modules {
 }
 
 const OFF_KEY = 'site-mascot-off', SEEN_KEY = 'site-mascot-seen';
-const VIEW = [215, -180, 910, 1434] as const;      // 骨架座標裡要畫的範圍，留給跳起來與舉手
+const VIEW = [160, -221, 1020, 1475] as const;     // 骨架座標裡要畫的範圍，留給跳起來與舉手；改了要一起改 SiteMascot.astro 的 canvas 尺寸
 const STAY_MS = 5000;                              // 底下有正文時，最多站這麼久
 const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, figure, input, textarea, button, a';
 const IDLE_MS = 1000 / 30;

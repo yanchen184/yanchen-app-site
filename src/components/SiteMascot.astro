@@ -28,7 +28,8 @@ import { withBase } from '../lib/url';
   }
   .site-mascot[hidden] { display: none; }
   .site-mascot[data-open] { opacity: 1; transform: none; }
-  .site-mascot canvas { display: block; width: 100%; height: 100%; }
+  /* 外框對應骨架座標 910×1434，canvas 依 site-mascot.ts 的 VIEW 往左右和上方多出一圈 */
+  .site-mascot canvas { position: absolute; left: calc(100% * -55 / 910); bottom: 0; width: calc(100% * 1020 / 910); max-width: none; height: calc(100% * 1475 / 1434); }
   .site-mascot button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .site-mascot[data-open] button { pointer-events: auto; }
   .site-mascot button:focus-visible { outline: 3px solid #1f5fbf; outline-offset: -2px; }
