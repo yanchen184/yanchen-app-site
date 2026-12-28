@@ -1,26 +1,47 @@
 # 全身吉祥物
 
-同一條動作時間軸（`shared/clips.js`）驅動兩個版本：2D 手繪骨架與 3D 公仔，瀏覽器即時播放，也能逐格輸出透明影片。
+一副 2D 骨架，換圖就換角色；網站即時播放，也能一個指令輸出透明影片。
 
-`shared/clips.js` → `2d/` 或 `3d/` 的 `actor.js` → 畫布 → `render/film.py` 透明 PNG → `render/pack.py` WebM
+角色圖 → `skin/` 切圖層、套骨架 → `public/mascot/skins/<名稱>/` → 網站元件或 `export.py` 透明 WebM
+
+## 輸出影片
+
+需要 Python 的 `playwright`、`pillow`，以及 PATH 裡的 `ffmpeg`。
+
+```bash
+python tools/mascot/export.py --list
+python tools/mascot/export.py --action wave --mood happy --seconds 3 --out wave.webm
+python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料夾>
+```
+
+| 參數 | 說明 |
+|---|---|
+| `--action` | `idle` `wave` `walk` `point` `jump` `nod` `shake` `think` `clap` `thumb`，可用逗號列多個，`all` 是全部 |
+| `--mood` | `auto` 跟著動作、`normal`、`happy`、`surprised`、`talk` |
+| `--seconds` | 省略時是動作一輪。低於下限會報錯並印出下限；比整數輪多出來的時間接待機 |
+| `--skin` | `yanchen`（預設）、`mint` |
+| `--size` | 預設 `1080x1350` |
+| `--seed` | 換一組眨眼與嘴型 |
+
+## 換一個角色
+
+需要 ComfyUI 與 FLUX.2 klein 4B，環境變數 `COMFYUI_DIR` 指到 ComfyUI 資料夾。以 `mint` 為例：
+
+1. 建 `skin/characters/mint/skin.json`，用英文寫 `look`、`sleeve`、`leg`
+2. `python tools/mascot/skin/klein.py character tools/mascot/skin/characters/mint`，從 `work/` 挑一張存成 `char.png`
+3. `python tools/mascot/skin/klein.py poses tools/mascot/skin/characters/mint`，每個姿勢挑一張存到 `pose/`
+4. `python tools/mascot/skin/reskin.py mint`
+5. `python tools/mascot/export.py --skin mint --action all --out <資料夾>`
 
 ## 檔案
 
 | 位置 | 內容 |
 |---|---|
-| `shared/clips.js` | 五個動作的秒數、節拍、表情 |
-| `2d/` | 2D 引擎、動作、頁面；`build/build2d.py` 產生 `rig.json` 與 `atlas.webp` |
-| `3d/` | three.js 動作、表情畫布、描線、頁面；`build/` 是模型上色、綁骨、壓縮 |
-| `render/film.py` | 頁面 → 1080×1350 透明 PNG |
-| `render/pack.py` | PNG → 透明 WebM、A／C 並排影片 |
+| `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、表情 `face.js`、姿勢與彈簧 `actor.js` |
+| `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp` |
+| `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
+| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`template/` 範本 |
+| `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
-| `render/phone.py` | 模擬手機量 FPS |
-
-## 輸出 2D 版
-
-1. `python tools/mascot/2d/build/build2d.py <頁面資料夾>`
-2. 用 esbuild 把 `2d/main.js` 打包成 `<頁面資料夾>/app.min.js`（ESM、target es2022），並複製 `2d/index.html` 過去
-3. `python tools/mascot/render/film.py <頁面資料夾> <影格資料夾> idle,wave,walk,point,jump`
-4. `python tools/mascot/render/pack.py webm A=<影格資料夾> <輸出資料夾>`
-
-3D 版步驟相同，頁面資料夾改放 `3d/` 打包後的 `app.min.js`、`3d/index.html` 和 `3d/mascot.glb`，不用跑第 1 步。
+| `render/compare.py` | 兩組影格的並排影片 |
+| `3d/` | three.js 公仔版，共用 `public/mascot/clips.js` |

@@ -1,6 +1,6 @@
 // 每個動作在 t 秒的姿勢與表情。全部頭尾接得起來，可以循環。
 // 節奏：先往反方向蓄力 → 出手快、收尾過頭一點再停住；重心先走，肩、肘、手依序慢半拍。
-import { WALK_CYCLE, breathAt, clamp, ease, hopAt, span } from '../shared/clips.js';
+import { WALK_CYCLE, breathAt, clamp, ease, hopAt, span } from './clips.js';
 
 const TAU = Math.PI * 2;
 const bump = (t, a, b) => (t > a && t < b ? Math.sin(Math.PI * (t - a) / (b - a)) ** 2 : 0);

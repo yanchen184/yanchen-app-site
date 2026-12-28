@@ -1,6 +1,6 @@
 // 表情：眨眼、講話嘴型、四種基本表情。動作自己的表情在 acts.js，這裡負責疊上去。
-import { clamp, ease } from '../shared/clips.js';
-import { seeded } from '../shared/random.js';
+import { clamp, ease } from './clips.js';
+import { seeded } from './random.js';
 
 export const MOODS = { auto: '跟著動作', normal: '平常', happy: '開心', surprised: '驚訝', talk: '講話' };
 

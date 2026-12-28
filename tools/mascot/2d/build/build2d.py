@@ -1,5 +1,5 @@
 """把部落格 2D 骨架擴充成全身版：正面兩腿各自綁骨、側面腿、指向／思考／比讚／拍手的手臂、左手也能舉。
-用法（在 repo 根目錄）：python tools/mascot/2d/build/build2d.py <輸出資料夾>"""
+用法：python build2d.py <基本骨架資料夾> <姿勢圖資料夾> <輸出資料夾> [skin.json]"""
 import json
 import sys
 from pathlib import Path
@@ -8,9 +8,15 @@ import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
-HERE = Path(__file__).parent
-SRC = Path('public/images/blog/single-image-2d-rig-see-through-webgl/lab')
-OUT = Path(sys.argv[1])
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / 'skin'))
+from arms import BENT, area, bent_arm  # noqa: E402
+from cut import recolor  # noqa: E402
+
+SRC, POSES, OUT = (Path(a) for a in sys.argv[1:4])
+# 側面腿：hem 是 [畫出來的褲口 y, 要拉到的 y]，widen 是褲管加寬倍率；front 是正面兩腿的左右邊界，
+# pelvis 是側面時褲頭的下緣，crotch 是褲襠的 y（短褲才需要：兩腿張開時補在中間）
+LEG = {'hem': None, 'widen': 1.26, 'front': [518, 822], 'pelvis': 885, 'crotch': None, **(json.loads(Path(sys.argv[4]).read_text(encoding='utf8')).get('side_leg', {}) if len(sys.argv) > 4 else {})}
 PX = 1.5                      # 圖集每個骨架單位的像素數
 MID = 669                     # 兩腿中線
 SHOULDER = (795, 590)
@@ -20,7 +26,9 @@ NEAR, FAR = 628, 702          # 側面兩腿的 x
 rig = json.loads((SRC / 'rig.json').read_text(encoding='utf8'))
 old = Image.open(SRC / 'atlas.webp').convert('RGBA')
 old_h = old.height
-CREAM = np.median(np.array(old)[200:260, 1500:1580, :3].reshape(-1, 3), 0)     # 毛衣的底色
+chest = next(m for m in rig['meshes'] if m['name'] == 'torso')
+cu, cv = (int(np.mean(chest['uv'][i::2]) * s) for i, s in ((0, old.width), (1, old.height)))
+CREAM = np.median(np.array(old)[cv - 60:cv + 60, cu - 60:cu + 60, :3].reshape(-1, 3), 0)     # 衣服的底色，取身體正中央
 
 
 def keyed(path):
@@ -37,14 +45,19 @@ def keyed(path):
 
 def side_leg():
     """側面腿：切掉上緣反摺，褲管加寬。"""
-    a = keyed(HERE / 'leg.png')
+    a = keyed(POSES / 'leg.png')
     a[:186] = 0
+    if LEG['hem']:
+        top, (hem, goal), end = 186, LEG['hem'], 820
+        rows = np.arange(top, end)
+        back = np.interp(rows, [top, goal, end], [top + 20, hem, end])
+        a[top:end] = a[back.round().astype(int)]
     return a[180:960, 215:625]
 
 
 def point_arm():
     """指向手臂：只留袖子和手，圍巾蓋到的地方補布色。"""
-    a = keyed(HERE / 'arm.png')
+    a = keyed(POSES / 'point.png')
     y, x = np.mgrid[:a.shape[0], :a.shape[1]]
     x = x + 120
     tone = np.median(a[540:580, 930:960, :3].reshape(-1, 3), 0)
@@ -52,7 +65,7 @@ def point_arm():
     low = np.interp(x[0], [770, 803, 870], [690, 694, 760])
     keep = (x > 778) & (y > np.where(x < 870, top, 0)) & (y < low) & ~((x < 900) & (y < 500)) & (y < 720)
     cover = keep & (x < 846) & (y > 540) & (y < 655)
-    sleeve = (x < 1132) & (a[..., :3].min(-1) > 150)
+    sleeve = (x < 1132) & (np.abs(a[..., :3].astype(int) - tone).max(-1) < 60)
     a[sleeve, :3] = np.clip(a[sleeve, :3] * (CREAM / tone), 0, 255).astype(np.uint8)
     a[cover, :3] = CREAM
     a[cover, 3] = 255
@@ -60,48 +73,6 @@ def point_arm():
     fade = np.clip((x - 780) / 16, 0, 1)
     a[..., 3] = (a[..., 3] * fade).astype(np.uint8)
     return a[405:705, 655:1180]
-
-
-# 彎起來的手臂：外框是姿勢圖上的粗略多邊形，實際邊緣停在墨線。shift 是放進骨架時的平移，front 是要畫在圍巾前面的範圍（姿勢圖座標）
-BENT = {
-    'think': {'shift': (120, 0), 'joints': [(690, 580), (758, 668), (652, 556)],
-              'poly': [(700, 540), (738, 566), (772, 590), (800, 630), (790, 690), (742, 712), (700, 706), (660, 660), (626, 606), (614, 580), (592, 562), (568, 530), (562, 496), (574, 456), (592, 456), (618, 486), (644, 500), (668, 532)],
-              'clean': [(761, 588), (782, 588), (782, 642), (766, 642)],
-              'front': [(560, 440), (672, 520), (700, 545), (690, 620), (650, 650), (600, 600), (560, 560)]},
-    'thumb': {'shift': (120, 0), 'joints': [(675, 590), (768, 640), (842, 566)],
-              'poly': [(676, 572), (764, 558), (812, 505), (826, 486), (832, 426), (866, 422), (880, 474), (922, 482), (928, 566), (894, 584), (874, 624), (820, 688), (762, 704), (690, 684), (672, 678), (650, 676), (650, 572)]},
-    'clap': {'shift': (48, 0), 'joints': [(716, 576), (764, 684), (664, 634)],
-             'poly': [(690, 566), (716, 546), (734, 566), (762, 580), (800, 624), (816, 680), (800, 726), (758, 734), (706, 722), (664, 676), (640, 640), (640, 620), (626, 600), (622, 520), (642, 502), (672, 506), (688, 530), (690, 568)],
-             'inside': [(650, 600), (655, 545)],
-             'front': [(610, 490), (690, 500), (692, 580), (722, 602), (712, 640), (680, 690), (610, 660)]},
-}
-IMG_Y, IMG_X = np.mgrid[:960, :1344]
-
-
-def area(poly):
-    m = np.zeros((960, 1344), np.uint8)
-    cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
-    return m > 0
-
-
-def bent_arm(name):
-    """從姿勢圖取出彎起來的手臂。多邊形外緣到墨線之間的底色、圍巾、衣服都去掉。"""
-    a = np.array(Image.open(HERE / f'{name}.png').convert('RGB'))
-    inside = area(BENT[name]['poly'])
-    pale = (a.max(-1) > 105) & inside
-    _, lab = cv2.connectedComponents(pale.astype(np.uint8), connectivity=4)
-    rim = inside & ~cv2.erode(inside.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-    keep_from = [lab[int(y), int(x)] for x, y in BENT[name]['joints'][1:] + BENT[name].get('inside', [])]
-    drop = np.isin(lab, [i for i in np.unique(lab[rim]) if i and i not in keep_from])
-    if 'clean' in BENT[name]:                                  # 袖子上的零碎線條補回布色
-        a[area(BENT[name]['clean'])] = np.median(a[600:660, 700:750].reshape(-1, 3), 0)
-    solid = cv2.morphologyEx((inside & ~drop).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
-    n, lab, st, _ = cv2.connectedComponentsWithStats(solid)
-    solid = (lab == 1 + st[1:, 4].argmax()).astype(np.uint8) * 255
-    alpha = cv2.GaussianBlur(cv2.erode(solid, np.ones((3, 3), np.uint8)), (0, 0), 0.8)
-    ys, xs = np.nonzero(alpha)
-    box = (xs.min() - 4, ys.min() - 4, xs.max() + 5, ys.max() + 5)
-    return np.dstack([a, alpha])[box[1]:box[3], box[0]:box[2]], box
 
 
 def put(sheet, art, at, scale, dark=1.0):
@@ -116,7 +87,9 @@ def put(sheet, art, at, scale, dark=1.0):
 
 
 leg, arm = side_leg(), point_arm()
-bent = {k: bent_arm(k) for k in BENT}
+bent = {k: bent_arm(POSES / f'{k}.png', k) for k in BENT}
+if len(sys.argv) > 4:                                      # 換皮：另畫的袖子換成跟衣服同一個底色
+    bent = {k: (recolor(art[..., [2, 1, 0, 3]], CREAM[::-1])[..., [2, 1, 0, 3]], box) for k, (art, box) in bent.items()}
 sheet = Image.new('RGBA', (old.width, old_h + 1160))
 sheet.paste(old, (0, 0))
 Y0 = old_h + 8
@@ -224,18 +197,27 @@ def scaled(box, art, k):
     return (box[0], box[1], box[0] + art.shape[1] * k, box[1] + art.shape[0] * k)
 
 
+def sheet_at(name, x, y):
+    """部件上 (x, y) 這一點在圖集的像素位置"""
+    m = next(m for m in rig['meshes'] if m['name'] == name)
+    return tuple(round(m['uv'][i] * s + (v - m['xy'][i]) * PX) for i, s, v in ((0, old.width, x), (1, old_h, y)))
+
+
+X0, X1 = LEG['front']
 new = {}
-for s, (a, b) in {'L': (518, MID), 'R': (MID, 822)}.items():
+for s, (a, b) in {'L': (X0, MID), 'R': (MID, X1)}.items():
     st = [('hips', 905, 26), (f'thigh_{s}', 1000, 34), (f'calf_{s}', 1122, 9), (f'foot_{s}', 0, 0)]
-    new[f'leg_{s}'] = grid(f'leg_{s}', (a, 815, b, 1150), (834 + (a - 518) * PX, 5), lambda x, y, st=st: chain(y, st), hide='side')
+    new[f'leg_{s}'] = grid(f'leg_{s}', (a, 815, b, 1150), sheet_at('pants', a, 815), lambda x, y, st=st: chain(y, st), hide='side')
     c = (504, MID) if s == 'L' else (MID, 835)
-    new[f'shoe_{s}'] = grid(f'shoe_{s}', (c[0], 1113, c[1], 1242), (696 + (c[0] - 504) * PX, 1241), lambda x, y, s=s: (ix[f'foot_{s}'], ix[f'foot_{s}'], 1.0), step=30, hide='side')
-new['pelvis'] = grid('pelvis', (518, 815, 822, 885), (834, 5), lambda x, y: (ix['hips'], ix['hips'], 1.0), step=30, show='side',
+    new[f'shoe_{s}'] = grid(f'shoe_{s}', (c[0], 1113, c[1], 1242), sheet_at('shoes', c[0], 1113), lambda x, y, s=s: (ix[f'foot_{s}'], ix[f'foot_{s}'], 1.0), step=30, hide='side')
+new['pelvis'] = grid('pelvis', (X0, 815, X1, LEG['pelvis']), sheet_at('pants', X0, 815), lambda x, y: (ix['hips'], ix['hips'], 1.0), step=30, show='side',
                      warp=lambda x, y: (MID + (x - MID) * 0.80, y))
+if LEG['crotch']:
+    new['crotch'] = grid('crotch', (MID - 70, 815, MID + 70, LEG['crotch']), sheet_at('pants', MID - 70, 815), lambda x, y: (ix['hips'], ix['hips'], 1.0), step=20, hide='side')
 for s, cx, u in (('N', NEAR, 8), ('F', FAR, 380)):
     ox, oy = cx - (330 - 215) * LEG_K, 1242 - (950 - 180) * LEG_K
     st = [(f'sthigh_{s}', 988, 40), (f'sshin_{s}', 1112, 8), (f'sfoot_{s}', 0, 0)]
-    wide = lambda x, y, cx=cx: (cx + (x - cx) * (1.26 if y < 1080 else 1.0 if y > 1112 else 1.26 - 0.26 * (y - 1080) / 32), y)
+    wide = lambda x, y, cx=cx: (cx + (x - cx) * np.interp(y, [1080, 1112], [LEG['widen'], 1.0]), y)
     new[f'side_{s}'] = grid(f'side_{s}', scaled((ox, oy), leg, LEG_K), (u, Y0), lambda x, y, st=st: chain(y, st), show='side', warp=wide)
 ax, ay = at(655 + 120, 405)
 el, wr = at(955, 0)[0], at(1128, 0)[0]
@@ -265,7 +247,7 @@ for m in rig['meshes']:
     if n == 'pants':
         continue
     if n == 'shoes':
-        meshes += [new[k] for k in ('side_F', 'pelvis', 'side_N', 'shoe_L', 'shoe_R', 'leg_L', 'leg_R')]
+        meshes += [new[k] for k in ('side_F', 'pelvis', 'side_N', 'shoe_L', 'shoe_R', 'leg_L', 'leg_R', 'crotch') if k in new]
         continue
     if m.get('hide') == 'raiseR':
         m['hide'] = ['raiseR', 'pointR', 'think', 'thumb', 'clap']

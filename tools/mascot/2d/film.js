@@ -1,6 +1,6 @@
 // 逐格輸出：把「動作＋表情＋秒數」排成一格一格的時間。
-import { ACTS } from './acts.js';
-import { MOODS } from './face.js';
+import { ACTS } from '/mascot/acts.js';
+import { MOODS } from '/mascot/face.js';
 
 const FPS = 30, SLOW = 0.8, FAST = 1.25;
 

@@ -1,5 +1,5 @@
 // 2D 全身角色：acts.js 的姿勢 → 骨頭角度。頭髮、呆毛、圍巾、衣襬用彈簧，被身體帶著慢半拍跟上。
-import { WALK_CYCLE, clamp, ease } from '../shared/clips.js';
+import { WALK_CYCLE, clamp, ease } from './clips.js';
 import { ACTS, actAt } from './acts.js';
 import { blinkTimes, lidAt, speech, talkAt, withMood } from './face.js';
 import { spring } from './rig.js';
@@ -27,6 +27,7 @@ const reachOf = ({ thigh, knee, foot }) => {
 };
 
 export function createActor(rig) {
+  const smile = rig.data.mouth?.smile;
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
   let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
 
@@ -57,7 +58,7 @@ export function createActor(rig) {
     st.show.open = f.mouth > 0.06 ? 1 : 0;
     st.gape = mix(-1.35, 0.15, clamp(f.mouth)) + 1.5 * f.wow;
     st.gapeX = mix(mix(0.62, 1.08, clamp(f.mouth)) * f.wide, 0.92, f.wow);
-    st.mouthY = 1 - 2 * ease(0.26, 0.46, f.grin);
+    st.mouthY = smile ? mix(0.8, 1.25, clamp(f.grin)) : 1 - 2 * ease(0.26, 0.46, f.grin);   // 畫出來的嘴：微笑直接用，下彎的翻過來
     st.brow = -0.45 * f.brow;
     st.blush = clamp((f.blush - 0.55) * 1.6);
   };

@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { OutlineEffect } from 'three/examples/jsm/effects/OutlineEffect.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createActor } from './actor.js';
-import { CLIPS } from '../shared/clips.js';
+import { CLIPS } from '../../../public/mascot/clips.js';
 
 /** 每個動作的站向（弧度）：走路朝畫面右邊，其餘正面略帶角度 */
 const YAW = { idle: 0.12, wave: -0.08, walk: 0.85, point: 0.05, jump: 0.1 };

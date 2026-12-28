@@ -1,6 +1,6 @@
 // 3D 吉祥物：現成動作（待機、走路）當底，手臂、頭、跳躍由程式疊上去，圍巾與呆毛用彈簧。
 import { AnimationMixer, DataTexture, MeshBasicMaterial, MeshToonMaterial, NearestFilter, Quaternion, RedFormat, Vector3, Mesh, CapsuleGeometry, DoubleSide } from 'three';
-import { CLIPS, WALK_CYCLE, breathAt, ease, faceAt, hopAt, pointAt, span, waveAt } from '../shared/clips.js';
+import { CLIPS, WALK_CYCLE, breathAt, ease, faceAt, hopAt, pointAt, span, waveAt } from '../../../public/mascot/clips.js';
 import { createFace } from './face.js';
 
 const v3 = (x, y, z) => new Vector3(x, y, z), UP = v3(0, 1, 0), RIGHT = v3(1, 0, 0), FWD = v3(0, 0, 1);

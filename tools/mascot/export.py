@@ -20,11 +20,17 @@ from pathlib import Path
 from playwright.sync_api import Error, sync_playwright
 
 ROOT = Path(__file__).resolve().parent
+RUNTIME = ROOT.parents[1] / 'public/mascot'            # 引擎、動作、皮：跟網站共用
 FPS = 30
 BATCH = 6
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path: str) -> str:
+        if path.startswith('/mascot/'):
+            return str(RUNTIME / path.split('?')[0].removeprefix('/mascot/'))
+        return super().translate_path(path)
+
     def log_message(self, *_args: object) -> None:
         pass
 
@@ -91,7 +97,7 @@ def main() -> None:
     ap.add_argument('--action', help='動作，可用逗號列多個，all 是全部')
     ap.add_argument('--mood', default='auto', help='auto、normal、happy、surprised、talk')
     ap.add_argument('--seconds', type=float, help='長度，預設是動作一輪的秒數')
-    ap.add_argument('--skin', default='yanchen', help='2d/skins/ 底下的資料夾名')
+    ap.add_argument('--skin', default='yanchen', help='public/mascot/skins/ 底下的資料夾名')
     ap.add_argument('--out', default='.', help='輸出檔（.webm）或資料夾')
     ap.add_argument('--size', default='1080x1350')
     ap.add_argument('--seed', type=int, default=1, help='換一組眨眼與嘴型')
@@ -101,7 +107,7 @@ def main() -> None:
     ap.add_argument('--no-video', action='store_true', help='只存 PNG')
     ap.add_argument('--list', action='store_true')
     args = ap.parse_args()
-    if not (ROOT / '2d/skins' / args.skin / 'rig.json').exists():
+    if not (RUNTIME / 'skins' / args.skin / 'rig.json').exists():
         raise SystemExit(f'沒有這個角色：{args.skin}')
     w, h = args.size.split('x')
     url = f'http://127.0.0.1:{serve()}/2d/index.html?film=1&skin={args.skin}&w={w}&h={h}'

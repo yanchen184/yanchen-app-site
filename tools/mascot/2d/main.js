@@ -1,11 +1,11 @@
-import { ACTS } from './acts.js';
-import { createActor } from './actor.js';
-import { MOODS } from './face.js';
+import { ACTS } from '/mascot/acts.js';
+import { createActor } from '/mascot/actor.js';
+import { MOODS } from '/mascot/face.js';
 import { createFilm } from './film.js';
-import { createRig } from './rig.js';
+import { createRig } from '/mascot/rig.js';
 
 const q = new URLSearchParams(location.search), canvas = document.querySelector('canvas');
-const rig = await createRig(canvas, `./skins/${q.get('skin') || 'yanchen'}/`), actor = createActor(rig);
+const rig = await createRig(canvas, `/mascot/skins/${q.get('skin') || 'yanchen'}/`), actor = createActor(rig);
 const film = createFilm(actor, () => rig.draw(actor.st));
 window.MASCOT = { ACTS, MOODS, actor, rig, film };
 
