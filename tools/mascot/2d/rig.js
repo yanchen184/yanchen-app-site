@@ -29,6 +29,12 @@ const loadImage = (src) => new Promise((ok, no) => {
   i.src = src;
 });
 
+/** 單眼眨：先閉上，過半後眼珠收掉、睫毛彎成笑眼 */
+const winking = (eye, st) => {
+  const k = Math.abs(1 - 2 * st.wink) * st.eyeOpen;
+  return st.wink > 0.5 && !eye.drop ? 0 : eye.min + (1 - eye.min) * k;
+};
+
 /** 半隱式彈簧，回傳新狀態。 */
 const spring = (s, target, k, damp, dt) => {
   const v = (s.v + (target - s.x) * k * dt) * Math.exp(-damp * dt);
@@ -111,7 +117,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     for (let i = 0, n = z.length; i < n; i++) {
       let x = xy[i * 2], y = xy[i * 2 + 1];
       // 眼睛開合：往眼睛中線壓
-      if (m.eye) y = m.eye.y + (y - m.eye.y) * (m.eye.min + (1 - m.eye.min) * st.eyeOpen);
+      if (m.eye) y = m.eye.y + (y - m.eye.y) * (x > T.x && st.wink ? winking(m.eye, st) : m.eye.min + (1 - m.eye.min) * st.eyeOpen);
       if (m.eye && m.eye.drop) y += st.show.happy * m.eye.drop;
       // 眉毛內側往下是生氣，往上是驚訝或想睡
       if (m.name === 'brow') y += (st.brow || 0) * (0.7 - Math.abs(x - T.x) / 100) * 52;
@@ -122,6 +128,14 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
       x = T.x + (x - T.x) * cy + z[i] * sy;
       y += z[i] * sp;
+      // 柔軟的末端：離根部越遠晃越多，而且越晚跟上
+      if (m.flow) for (const [key, root, tip] of m.flow) {
+        const u = clamp((xy[i * 2 + 1] - root) / (tip - root), 0, 1), f = st.flow && st.flow[key];
+        if (u <= 0 || !f) continue;
+        const k = u * (f.length - 1), a = Math.min(f.length - 2, Math.floor(k)), q = k - a, amp = u * u;
+        x += (f[a][0] * (1 - q) + f[a + 1][0] * q) * amp;
+        y += (f[a][1] * (1 - q) + f[a + 1][1] * q) * amp;
+      }
       let X = 0, Y = 0;
       for (let k = 0; k < 2; k++) {
         const wt = k ? 1 - w[i] : w[i];

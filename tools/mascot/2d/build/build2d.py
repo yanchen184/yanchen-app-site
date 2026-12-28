@@ -1,9 +1,10 @@
-"""把部落格 2D 骨架擴充成全身版：正面兩腿各自綁骨、側面腿、指向手臂、左手也能舉。
+"""把部落格 2D 骨架擴充成全身版：正面兩腿各自綁骨、側面腿、指向／思考／比讚／拍手的手臂、左手也能舉。
 用法（在 repo 根目錄）：python tools/mascot/2d/build/build2d.py <輸出資料夾>"""
 import json
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -61,6 +62,48 @@ def point_arm():
     return a[405:705, 655:1180]
 
 
+# 彎起來的手臂：外框是姿勢圖上的粗略多邊形，實際邊緣停在墨線。shift 是放進骨架時的平移，front 是要畫在圍巾前面的範圍（姿勢圖座標）
+BENT = {
+    'think': {'shift': (120, 0), 'joints': [(690, 580), (758, 668), (652, 556)],
+              'poly': [(700, 540), (738, 566), (772, 590), (800, 630), (790, 690), (742, 712), (700, 706), (660, 660), (626, 606), (614, 580), (592, 562), (568, 530), (562, 496), (574, 456), (592, 456), (618, 486), (644, 500), (668, 532)],
+              'clean': [(761, 588), (782, 588), (782, 642), (766, 642)],
+              'front': [(560, 440), (672, 520), (700, 545), (690, 620), (650, 650), (600, 600), (560, 560)]},
+    'thumb': {'shift': (120, 0), 'joints': [(675, 590), (768, 640), (842, 566)],
+              'poly': [(676, 572), (764, 558), (812, 505), (826, 486), (832, 426), (866, 422), (880, 474), (922, 482), (928, 566), (894, 584), (874, 624), (820, 688), (762, 704), (690, 684), (672, 678), (650, 676), (650, 572)]},
+    'clap': {'shift': (48, 0), 'joints': [(716, 576), (764, 684), (664, 634)],
+             'poly': [(690, 566), (716, 546), (734, 566), (762, 580), (800, 624), (816, 680), (800, 726), (758, 734), (706, 722), (664, 676), (640, 640), (640, 620), (626, 600), (622, 520), (642, 502), (672, 506), (688, 530), (690, 568)],
+             'inside': [(650, 600), (655, 545)],
+             'front': [(610, 490), (690, 500), (692, 580), (722, 602), (712, 640), (680, 690), (610, 660)]},
+}
+IMG_Y, IMG_X = np.mgrid[:960, :1344]
+
+
+def area(poly):
+    m = np.zeros((960, 1344), np.uint8)
+    cv2.fillPoly(m, [np.array(poly, np.int32)], 1)
+    return m > 0
+
+
+def bent_arm(name):
+    """從姿勢圖取出彎起來的手臂。多邊形外緣到墨線之間的底色、圍巾、衣服都去掉。"""
+    a = np.array(Image.open(HERE / f'{name}.png').convert('RGB'))
+    inside = area(BENT[name]['poly'])
+    pale = (a.max(-1) > 105) & inside
+    _, lab = cv2.connectedComponents(pale.astype(np.uint8), connectivity=4)
+    rim = inside & ~cv2.erode(inside.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    keep_from = [lab[int(y), int(x)] for x, y in BENT[name]['joints'][1:] + BENT[name].get('inside', [])]
+    drop = np.isin(lab, [i for i in np.unique(lab[rim]) if i and i not in keep_from])
+    if 'clean' in BENT[name]:                                  # 袖子上的零碎線條補回布色
+        a[area(BENT[name]['clean'])] = np.median(a[600:660, 700:750].reshape(-1, 3), 0)
+    solid = cv2.morphologyEx((inside & ~drop).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+    n, lab, st, _ = cv2.connectedComponentsWithStats(solid)
+    solid = (lab == 1 + st[1:, 4].argmax()).astype(np.uint8) * 255
+    alpha = cv2.GaussianBlur(cv2.erode(solid, np.ones((3, 3), np.uint8)), (0, 0), 0.8)
+    ys, xs = np.nonzero(alpha)
+    box = (xs.min() - 4, ys.min() - 4, xs.max() + 5, ys.max() + 5)
+    return np.dstack([a, alpha])[box[1]:box[3], box[0]:box[2]], box
+
+
 def put(sheet, art, at, scale, dark=1.0):
     im = Image.fromarray(art)
     im = im.resize((round(im.width * scale * PX), round(im.height * scale * PX)), Image.LANCZOS)
@@ -73,12 +116,17 @@ def put(sheet, art, at, scale, dark=1.0):
 
 
 leg, arm = side_leg(), point_arm()
-sheet = Image.new('RGBA', (old.width, old_h + 700))
+bent = {k: bent_arm(k) for k in BENT}
+sheet = Image.new('RGBA', (old.width, old_h + 1160))
 sheet.paste(old, (0, 0))
 Y0 = old_h + 8
 put(sheet, leg, (8, Y0), LEG_K)
 put(sheet, leg, (380, Y0), LEG_K, 0.72)
 put(sheet, arm, (760, Y0), ARM_K)
+bent_at, u = {}, 8
+for k, (art, _) in bent.items():
+    bent_at[k] = (u, old_h + 700)
+    u += put(sheet, art, bent_at[k], 1.0)[0] + 8
 alpha = np.array(sheet)[..., 3]
 
 bones = [dict(b) for b in rig['bones']]
@@ -105,7 +153,29 @@ MX = (542 + 795) / 2
 for r, l in W.items():
     b = next(b for b in bones if b['name'] == r)
     bone(l, 'chest' if r == 'wup_R' else {'wfore_R': 'wup_L', 'whand_R': 'wfore_L'}[r], 2 * MX - b['x'], b['y'])
+BENT_BONES = {'think': 'think', 'thumb': 'thumb', 'clap': 'clap_R'}
+for k, tag in BENT_BONES.items():
+    for part, parent, (x, y) in zip(('up', 'fore', 'hand'), ('chest', f'{tag}_up', f'{tag}_fore'), BENT[k]['joints']):
+        bone(f'{tag}_{part}', parent, x + BENT[k]['shift'][0], y + BENT[k]['shift'][1])
+        if k == 'clap':                                        # 左手＝右手鏡射
+            bone(f'clap_L_{part}', parent.replace('_R_', '_L_'), 2 * MID - x - BENT[k]['shift'][0], y + BENT[k]['shift'][1])
 ix = {b['name']: i for i, b in enumerate(bones)}
+
+
+def bend(tag, r=26, wrist=10):
+    """彎曲手臂的權重：手肘以角平分線分界，手腕以前臂方向分界。"""
+    s, e, h = (np.array([bones[ix[f'{tag}_{p}']][c] for c in 'xy'], float) for p in ('up', 'fore', 'hand'))
+    unit = lambda v: v / np.hypot(*v)
+    fold, along = unit(unit(e - s) + unit(h - e)), unit(h - e)
+    soft = lambda d, k: float((lambda t: t * t * (3 - 2 * t))(np.clip(d / (2 * k) + 0.5, 0, 1)))
+
+    def weight(x, y):
+        p = np.array([x, y], float)
+        past = (p - h) @ along
+        if past > -wrist:
+            return ix[f'{tag}_fore'], ix[f'{tag}_hand'], 1 - soft(past, wrist)
+        return ix[f'{tag}_up'], ix[f'{tag}_fore'], 1 - soft((p - e) @ fold, r)
+    return weight
 
 
 def chain(y, stops):
@@ -117,7 +187,7 @@ def chain(y, stops):
             return ix[stops[k][0]], ix[stops[k + 1][0]], float(t * t * (3 - 2 * t))
 
 
-def grid(name, box, uv0, weight, step=15, warp=None, uvk=1.0, **extra):
+def grid(name, box, uv0, weight, step=15, warp=None, only=None, **extra):
     """在 box 範圍鋪格子，只留有圖的格子。uv0 是 box 左上角在圖集的像素位置。"""
     x0, y0, x1, y1 = box
     xs = np.linspace(x0, x1, max(2, round((x1 - x0) / step) + 1))
@@ -142,6 +212,8 @@ def grid(name, box, uv0, weight, step=15, warp=None, uvk=1.0, **extra):
         for i in range(len(xs) - 1):
             a, b = px(xs[i], ys[j]), px(xs[i + 1], ys[j + 1])
             if alpha[int(a[1]):int(b[1]) + 1, int(a[0]):int(b[0]) + 1].max(initial=0) < 8:
+                continue
+            if only is not None and not only[int((ys[j] + ys[j + 1]) / 2), int((xs[i] + xs[i + 1]) / 2)]:
                 continue
             p, q, r, s = vert(i, j), vert(i + 1, j), vert(i, j + 1), vert(i + 1, j + 1)
             tris.extend([p, q, r, q, s, r])
@@ -169,7 +241,23 @@ ax, ay = at(655 + 120, 405)
 el, wr = at(955, 0)[0], at(1128, 0)[0]
 new['point_arm'] = grid('point_arm', scaled((ax, ay), arm, ARM_K), (760, Y0),
                         lambda x, y: chain(x, [('pup_R', el, 34), ('pfore_R', wr, 7), ('phand_R', 0, 0)]), show='pointR', cast=[-7, 5, 0.2])
+for k, tag in BENT_BONES.items():
+    _, b = bent[k]
+    dx, dy = BENT[k]['shift']
+    front = None
+    if 'front' in BENT[k]:
+        front = cv2.warpAffine(area(BENT[k]['front']).astype(np.uint8), np.float32([[1, 0, dx], [0, 1, dy]]), (1344, 960)) > 0
+    for suffix, only in (('', None), ('_front', front)):
+        if suffix and front is None:
+            continue
+        m = grid(f'{k}_arm{suffix}', (b[0] + dx, b[1] + dy, b[2] + dx, b[3] + dy), bent_at[k], bend(tag), step=12, only=only, show=k, **({} if suffix else {'cast': [-5, 6, 0.2]}))
+        new[m['name']] = m
+        if k == 'clap':
+            new[f'clap_arm_L{suffix}'] = {**m, 'name': f'clap_arm_L{suffix}', 'xy': [round(2 * MID - v, 2) if i % 2 == 0 else v for i, v in enumerate(m['xy'])],
+                                          'bones': [ix[bones[i]['name'].replace('_R_', '_L_')] for i in m['bones']], **({} if suffix else {'cast': [5, 6, 0.2]})}
 
+# 軟的地方：越靠近末端晃得越多。anchor 是不動的 y，tip 是晃最多的 y
+FLOW = {'hair_back': [('hair', 330, 538), ('ahoge', 150, 37)], 'hair_front': [('hair', 330, 464)], 'torso': [('hem', 740, 868)]}
 meshes, left_hand = [], []
 for m in rig['meshes']:
     m = {**m, 'uv': [v * old_h / sheet.height if i % 2 else v for i, v in enumerate(m['uv'])]}
@@ -180,9 +268,11 @@ for m in rig['meshes']:
         meshes += [new[k] for k in ('side_F', 'pelvis', 'side_N', 'shoe_L', 'shoe_R', 'leg_L', 'leg_R')]
         continue
     if m.get('hide') == 'raiseR':
-        m['hide'] = ['raiseR', 'pointR']
+        m['hide'] = ['raiseR', 'pointR', 'think', 'thumb', 'clap']
     elif n == 'arm_L' or m.get('side') == 'L':
-        m['hide'] = 'raiseL'
+        m['hide'] = ['raiseL', 'clap']
+    if n in FLOW:
+        m['flow'] = FLOW[n]
     if n.startswith('wave_'):
         flip = {**m, 'name': n + '_L', 'show': 'raiseL', 'xy': [2 * MX - v if i % 2 == 0 else v for i, v in enumerate(m['xy'])],
                 'bones': [ix[W[bones[b]['name']]] if bones[b]['name'] in W else b for b in m['bones']]}
@@ -196,7 +286,11 @@ for m in rig['meshes']:
         meshes += left_hand
     meshes.append(m)
     if n == 'wave_arm':
-        meshes.append(new['point_arm'])
+        meshes += [new['point_arm'], new['thumb_arm']]
+    if n == 'scarf_front':
+        meshes += [new[k] for k in ('think_arm', 'clap_arm_L', 'clap_arm')]
+    if n == 'scarf_loop':
+        meshes += [new[k] for k in ('think_arm_front', 'clap_arm_L_front', 'clap_arm_front')]
 
 rig.update(bones=bones, meshes=meshes, view=[30, -253, 1263, 1579])
 OUT.mkdir(parents=True, exist_ok=True)
