@@ -71,7 +71,7 @@ const SECTION_QUIPS: Record<string, Quip[]> = {
     { text: 'K8s 教材中文圈最完整的之一,我自己寫的。' },
   ],
   about: [
-    { text: '8 年電商 + AI 雙棧,不是換跑道,是疊上去。' },
+    { text: '4 年半電商後端 + AI,不是換跑道,是疊上去。' },
     { text: '我寫 Java 也寫 Python,前端 TS 也碰。' },
   ],
   skills: [

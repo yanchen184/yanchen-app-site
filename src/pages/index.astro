@@ -11,6 +11,7 @@ import FooterNeub from '../components/FooterNeub.astro';
 import MessageBoard from '../components/MessageBoard.tsx';
 import HomeMascot from '../components/HomeMascot.astro';
 import { getListedPosts } from '../lib/firestore';
+import { PREVIOUS_JOB } from '../data/instructor';
 import { withBase } from '../lib/url';
 import { personRef } from '../lib/site-identity';
 import AboutBio from '../components/AboutBio.astro';
@@ -22,19 +23,12 @@ const latest = posts.slice(0, 3);
 const formatDate = (d: string) => d.replaceAll('-', '/');
 
 // 首頁內容最後更新日——改首頁內容時手動更新（不用 build 時間：daily cron 每天重 build 會讓日期失真）
-const HOME_UPDATED = '2026-12-27';
-
-const stats = [
-  { number: '8 年', label: '電商核心系統實戰' },
-  { number: '10-50', label: '場企業內訓' },
-  { number: 'Java + AI', label: '雙棧背景' },
-  { number: 'AZ-900', label: 'Azure 認證' },
-];
+const HOME_UPDATED = '2026-12-28';
 
 const productionCases = [
   {
     domain: '電商 · 高併發',
-    title: '電商核心系統 8 年實戰',
+    title: '電商核心系統 4 年半實戰',
     body: '電商雙 11 級流量、跨境訂單、跨團隊整合、線上事故處理。倉儲 / 訂單 / 商品多系統協同的架構設計與穩定性工程——AI 上線最缺的不是模型，是把它接進真實系統的人。',
     fitFor: '電商、金流、會員系統、需要扛流量與穩定性的團隊',
     color: '#00ffd1',
@@ -154,7 +148,7 @@ const skills = [
 
 <RootLayout
   title="陳彥彤 YC｜AI 企業內訓講師 · Claude Code / Kubernetes / AI Agent 教學"
-  description="陳彥彤（Bob Chen），工程師教工程師的 AI 企業內訓與導入顧問。電商核心系統 8 年高併發實戰、近年主導醫療 AI 看診輔助平台 6-repo 全棧落地。Claude Code、AI Agent、Kubernetes、Java 高併發內訓主力，課程內容就是 production 在跑的同一套工具。產業人才投資方案 Kubernetes 實務班專任講師。"
+  description={`陳彥彤（Bob Chen），工程師教工程師的 AI 企業內訓與導入顧問。現任 AI 研發技術經理，前一份工作：${PREVIOUS_JOB}。Claude Code、AI Agent、Kubernetes、Java 高併發內訓主力，課程內容就是 production 在跑的同一套工具。產業人才投資方案 Kubernetes 實務班專任講師。`}
   canonical="/"
   jsonLd={structuredDataJsonLd}
 >

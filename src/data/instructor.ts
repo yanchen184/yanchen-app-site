@@ -1,3 +1,6 @@
+/** 前一份工作：自介、頁尾、文章作者欄與 meta 共用。 */
+export const PREVIOUS_JOB = '電商公司資深後端工程師 4 年半';
+
 /** 講師經歷：/courses/、首頁 #about 與 /about/ 共用。 */
 export const instructor = {
   title: '陳彥彤 YC｜AI 研發技術經理・企業 AI 內訓講師',
@@ -14,7 +17,7 @@ export const instructor = {
     { label: '線上課程', text: '與合作講師共同開設 Orca AI bot 應用實戰課程。' },
   ],
   background: [
-    '前一份工作：電商公司資深後端工程師 4 年半，負責訂單、倉儲、庫存核心系統；倉儲系統每天上萬筆 API、平均回應低於 200 毫秒。',
+    `前一份工作：${PREVIOUS_JOB}，負責訂單、倉儲、庫存核心系統；倉儲系統每天上萬筆 API、平均回應低於 200 毫秒。`,
     '輔仁大學統計資訊學系；Microsoft Azure AZ-900。',
   ],
 } as const;

@@ -13,6 +13,7 @@ import ConsultCTA from '../../components/ConsultCTA.astro';
 import TerminalCover from '../../components/TerminalCover.astro';
 import { getAllPublishedPosts, isListed, type BlogPost } from '../../lib/firestore';
 import { renderMarkdown, inlineKrokiImages, stripManualTableOfContents } from '../../lib/markdown';
+import { PREVIOUS_JOB } from '../../data/instructor';
 import { withBase } from '../../lib/url';
 import { coverWebpVariant } from '../../lib/blog-cover';
 import { isSiteOwner, personRef } from '../../lib/site-identity';
@@ -529,7 +530,7 @@ const jsonLdSchemas = faqSchema
             <div>
               <div class="font-black">{post.author}</div>
               <p class="text-sm opacity-70 leading-relaxed">
-                AI 工程師 · AI 顧問。Java 後端 8 年、AI 工程師 2 年。AI 內訓 · AI 導入顧問 · 前後端與雲端培訓。
+                AI 研發技術經理 · AI 顧問。前一份工作：{PREVIOUS_JOB}。AI 內訓 · AI 導入顧問 · 前後端與雲端培訓。
               </p>
             </div>
           </div>

@@ -12,6 +12,7 @@
  *   </RootLayout>
  */
 import '../styles/global.css';
+import { PREVIOUS_JOB } from '../data/instructor';
 import EventTicker from '../components/EventTicker.astro';
 
 // Cloudflare Web Analytics site token（公開值，會出現在每頁 HTML）
@@ -102,7 +103,7 @@ const personSchema = {
   alternateName: PERSON_ALTERNATE_NAMES,
   jobTitle: 'AI 企業內訓講師 · AI 顧問 · 資深 Java 後端工程師',
   description:
-    '工程師教工程師的 AI 企業內訓與導入顧問。電商核心系統 8 年高併發實戰、近年主導醫療 AI 看診輔助平台落地。Claude Code、AI Agent、Kubernetes、Java 高併發內訓主力。',
+    `工程師教工程師的 AI 企業內訓與導入顧問。現任 AI 研發技術經理，前一份工作：${PREVIOUS_JOB}。Claude Code、AI Agent、Kubernetes、Java 高併發內訓主力。`,
   url: aboutUrl(Astro.site),
   mainEntityOfPage: aboutUrl(Astro.site),
   sameAs: PERSON_SAME_AS,

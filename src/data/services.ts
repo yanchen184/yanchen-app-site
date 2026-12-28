@@ -2,6 +2,7 @@
  * 顧問服務 / 企業內訓共用資料。
  * 首頁（index.astro）與服務頁（services.astro）共用同一份，改一處兩頁同步。
  */
+import { PREVIOUS_JOB } from './instructor';
 
 export const CONTACT_EMAIL = 'bobchen184@gmail.com';
 
@@ -122,7 +123,7 @@ export function ctaVariantFor(category: string, tags: string[]): BlogCtaVariant 
   return {
     eyebrow: 'ai 內訓 · 導入顧問',
     heading: '你的團隊也在想怎麼用好 AI？',
-    body: '我是邊做 production 邊教書的工程師——電商高併發 8 年、醫療 AI 平台從零到上線。企業內訓與導入顧問都做，教材就是我自己系統在跑的同一套 code。把這篇轉給決策的人，或直接寄信聊聊。',
+    body: `我是邊做 production 邊教書的工程師——現在主導醫療 AI 平台，前一份工作是${PREVIOUS_JOB}。企業內訓與導入顧問都做，教材就是我自己系統在跑的同一套 code。把這篇轉給決策的人，或直接寄信聊聊。`,
     mailSubject: '[顧問服務] 看了你的文章想聊聊',
   };
 }
