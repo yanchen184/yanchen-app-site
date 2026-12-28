@@ -2480,5 +2480,50 @@
     "indexingRequestedDate": "2026-12-27",
     "result": null,
     "resultNote": "coverageState 為 2026-12-27 05:11 URL Inspection API 原始輸出。GSC 網頁 05:20 左右（要求建立索引前）顯示相反：line-talk「Google 無法辨識的網址」、ccs「已找到 - 目前尚未建立索引」。05:22 用 API 各重查 3 次，兩頁都在這兩種狀態間跳動（line-talk 2 次已找到、1 次無法辨識；ccs 2 次無法辨識、1 次已找到）。兩種都是未收錄；indexingMethod 裡這兩類的篇數是單次查詢的快照，分配可能浮動。"
+  },
+  {
+    "date": "2026-12-28",
+    "type": "a_indexing",
+    "status": "1 篇來源頁於 2026-12-28 17:19（台北）寫入 Firestore，隨本筆 push 部署上線",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 305 個 /blog/ 網址（不含 /blog/ 列表頁）重查，185 已提交並建立索引、66 Google 無法辨識的網址、47 已找到-目前尚未建立索引、6 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除；未收錄合計 120，與 12-27 相同",
+    "targets": [
+      {
+        "page": "/blog/graphify-claude-code-knowledge-graph/",
+        "url": "https://yanchen.app/blog/graphify-claude-code-knowledge-graph/",
+        "coverageState": "已找到 - 目前尚未建立索引",
+        "targetQuery": "graphify / graphify claude code / 程式碼知識圖譜",
+        "whySelected": "在 hono 上用 8 題結構查詢與 10 題理解題實測 Graphify、CodeGraph、rg，1 張圖；沒有任何已收錄文章連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-28",
+            "end": "2026-12-25",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-25 此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/openviking-agent-memory-test/",
+            "url": "https://yanchen.app/blog/openviking-agent-memory-test/",
+            "field": "content（Firestore）",
+            "before": "「知識庫大的話，匯入成本要先估」段無站內連結",
+            "after": "段末加一句，錨文字「Graphify 實測」 → /blog/graphify-claude-code-knowledge-graph/"
+          }
+        ],
+        "linksNote": "只補 1 篇：12-23～12-27 大批舊文補強後，查到的其他非 k8s 已收錄文章不是 14 天內改過，就是在觀察期"
+      }
+    ],
+    "publishMethod": "patch-article-content.mjs 試跑後 --apply，updateMask 只含 content、updateDate，寫後讀回比對；標題、描述與其他欄位未動",
+    "skipped": "3 個站內 404（popularize-slides-deck、k8s/k8s-learning-roadmap、memory-governance-ep2-rules-ai-cant-remember）本輪不修，與補連結二選一",
+    "reviewDate": "2027-01-11",
+    "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": "coverageState 為 2026-12-28 URL Inspection API 查詢結果；同時重查 3 次，2 次「已找到」、1 次「Google 無法辨識的網址」，都是未收錄。"
   }
 ]
