@@ -41,6 +41,7 @@ async function load(base: string, canvas: HTMLCanvasElement): Promise<{ rig: Rig
   ]);
   const rig = await createRig(canvas, `${base}skins/yanchen/`, { atlasName: 'atlas-small.webp' });
   rig.setView(VIEW);
+  await new Promise(requestAnimationFrame);
   return { rig, actor: createActor(rig), acts: ACTS };
 }
 
@@ -138,7 +139,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', resize);
 
-  actor.play('idle');
+  actor.play('idle', { soft: true });
   actor.pose(0);
   resize();
   rig.draw(actor.st);

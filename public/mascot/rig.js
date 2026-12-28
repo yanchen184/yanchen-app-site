@@ -24,7 +24,7 @@ const compile = (gl, type, src) => {
 
 const loadImage = (src) => new Promise((ok, no) => {
   const i = new Image();
-  i.onload = () => ok(i);
+  i.onload = () => i.decode().then(() => ok(i), () => ok(i));
   i.onerror = () => no(new Error(`圖片載入失敗：${src}`));
   i.src = src;
 });
