@@ -2525,5 +2525,51 @@
     "indexingRequestedDate": "2026-12-28",
     "result": null,
     "resultNote": "coverageState 為 2026-12-28 URL Inspection API 查詢結果；同時重查 3 次，2 次「已找到」、1 次「Google 無法辨識的網址」，都是未收錄。"
+  },
+  {
+    "date": "2026-12-29",
+    "type": "a_indexing",
+    "status": "1 篇來源頁於 2026-12-29 05:17（台北）寫入 Firestore，隨本筆 push 部署上線",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 306 個 /blog/ 網址（不含 /blog/ 列表頁）重查，187 已提交並建立索引、70 已找到-目前尚未建立索引、43 Google 無法辨識的網址、5 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除；未收錄合計 119，12-28 為 120（少的 2 篇是 graphify-claude-code-knowledge-graph、unlimited-svg-image-to-svg-local-test 轉為已收錄，多的 1 篇是 sitemap 新增的 jane-street-socratic-tutor-skill-test）",
+    "targets": [
+      {
+        "page": "/blog/karpathy-asd-ste100-prompt-test/",
+        "url": "https://yanchen.app/blog/karpathy-asd-ste100-prompt-test/",
+        "coverageState": "Google 無法辨識的網址",
+        "targetQuery": "ASD-STE100 / ASD-STE100 prompt 中文 / 受控中文寫作規則",
+        "whySelected": "5 題中文技術問題、4 種 system prompt 各跑 3 次共 60 份有效回答，附檢查器與盲評結果，1 張圖；已收錄文章有 karpathy-claude-skills、memory-governance-ep2-rules-ai-cant-remember 2 篇連過去",
+        "baseline": {
+          "window28d": {
+            "start": "2026-11-29",
+            "end": "2026-12-26",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 0,
+            "clicks": 0,
+            "note": "GSC Search Analytics API 2025-09-01～2026-12-26 此頁 0 曝光"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/voice-builder-claude-skill-writing-voice/",
+            "url": "https://yanchen.app/blog/voice-builder-claude-skill-writing-voice/",
+            "field": "content（Firestore）",
+            "before": "「Academic Humanizer 實測」對照段只連到 academic-humanizer-claude-skill-test",
+            "after": "段末加一句，錨文字「ASD-STE100 中文 prompt 實測」 → /blog/karpathy-asd-ste100-prompt-test/"
+          }
+        ],
+        "linksNote": "只補 1 篇：以 Firestore updateTime 判斷 14 天內是否改過，並排除觀察期中的頁後，符合條件的非 k8s 已收錄文章只剩 voice-builder-claude-skill-writing-voice",
+        "topicPage": "/blog/topics/llm-wiki/ 已列出此文，topics.ts 不改"
+      }
+    ],
+    "publishMethod": "patch-article-content.mjs 試跑後 --apply（暫存副本，updateDate 改取台北日期；repo 版取 UTC 日期，台北 08:00 前會寫成前一天），updateMask 只含 content、updateDate，寫後讀回比對；來源文件原本沒有 updateDate 欄位，這次新增；標題、描述與其他欄位未動",
+    "skipped": "3 個站內 404（popularize-slides-deck、k8s/k8s-learning-roadmap、memory-governance-ep2-rules-ai-cant-remember）本輪不修，與補連結二選一",
+    "reviewDate": "2027-01-12",
+    "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": "coverageState 為 2026-12-29 URL Inspection API 全量查詢結果；同時另查 3 次，2 次「Google 無法辨識的網址」、1 次「已找到」，都是未收錄。"
   }
 ]
