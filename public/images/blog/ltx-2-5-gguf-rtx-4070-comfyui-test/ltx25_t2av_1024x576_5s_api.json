@@ -1,0 +1,330 @@
+{
+ "unet": {
+  "class_type": "UnetLoaderGGUF",
+  "inputs": {
+   "unet_name": "ltx-2.5-22b-distilled-UD-Q4_K_XL.gguf"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "gemma4-12b-with-proj-ltx-2.5-bf16.safetensors",
+   "type": "ltxv",
+   "device": "default"
+  }
+ },
+ "vvae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "ltx-2.5-video-vae-conv-bf16.safetensors"
+  }
+ },
+ "avae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "ltx-2.5-audio-vae-bf16.safetensors"
+  }
+ },
+ "ups": {
+  "class_type": "LatentUpscaleModelLoader",
+  "inputs": {
+   "model_name": "ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "A cozy home desk at night, warm lamp light. A glowing computer monitor shows soft blue light on the desk, a mug of tea and a small plant beside the keyboard. A fluffy orange tabby cat walks slowly from left to right across the desk in front of the glowing monitor, its tail swaying, pausing briefly to look at the screen before continuing. The camera is static at desk height, shallow depth of field. Soft ambient sound: quiet room tone, the gentle hum of the computer, faint rain outside the window, the soft pad of the cat's paws on the wooden desk."
+  }
+ },
+ "neg": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "pc game, console game, video game, cartoon, childish, ugly"
+  }
+ },
+ "cond": {
+  "class_type": "LTXVConditioning",
+  "inputs": {
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "frame_rate": 24.0
+  }
+ },
+ "evid": {
+  "class_type": "EmptyLTXVLatentVideo",
+  "inputs": {
+   "width": 512,
+   "height": 288,
+   "length": 121,
+   "batch_size": 1
+  }
+ },
+ "eaud": {
+  "class_type": "LTXVEmptyLatentAudio",
+  "inputs": {
+   "frames_number": 121,
+   "frame_rate": 24,
+   "batch_size": 1,
+   "audio_vae": [
+    "avae",
+    0
+   ]
+  }
+ },
+ "cat1": {
+  "class_type": "LTXVConcatAVLatent",
+  "inputs": {
+   "video_latent": [
+    "evid",
+    0
+   ],
+   "audio_latent": [
+    "eaud",
+    0
+   ]
+  }
+ },
+ "g1": {
+  "class_type": "LTXVDualCFGGuider",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "cond",
+    0
+   ],
+   "negative": [
+    "cond",
+    1
+   ],
+   "video_cfg": 1.0,
+   "audio_cfg": 1.0
+  }
+ },
+ "n1": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 42
+  }
+ },
+ "s1": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler_ancestral"
+  }
+ },
+ "sig1": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "1.0, 0.99375, 0.9875, 0.98125, 0.975, 0.909375, 0.725, 0.421875, 0.0"
+  }
+ },
+ "k1": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "n1",
+    0
+   ],
+   "guider": [
+    "g1",
+    0
+   ],
+   "sampler": [
+    "s1",
+    0
+   ],
+   "sigmas": [
+    "sig1",
+    0
+   ],
+   "latent_image": [
+    "cat1",
+    0
+   ]
+  }
+ },
+ "sep1": {
+  "class_type": "LTXVSeparateAVLatent",
+  "inputs": {
+   "av_latent": [
+    "k1",
+    0
+   ]
+  }
+ },
+ "up": {
+  "class_type": "LTXVLatentUpsampler",
+  "inputs": {
+   "samples": [
+    "sep1",
+    0
+   ],
+   "upscale_model": [
+    "ups",
+    0
+   ],
+   "vae": [
+    "vvae",
+    0
+   ]
+  }
+ },
+ "cat2": {
+  "class_type": "LTXVConcatAVLatent",
+  "inputs": {
+   "video_latent": [
+    "up",
+    0
+   ],
+   "audio_latent": [
+    "sep1",
+    1
+   ]
+  }
+ },
+ "g2": {
+  "class_type": "LTXVDualCFGGuider",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "positive": [
+    "cond",
+    0
+   ],
+   "negative": [
+    "cond",
+    1
+   ],
+   "video_cfg": 1.0,
+   "audio_cfg": 1.0
+  }
+ },
+ "n2": {
+  "class_type": "RandomNoise",
+  "inputs": {
+   "noise_seed": 42
+  }
+ },
+ "s2": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler_ancestral"
+  }
+ },
+ "sig2": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "0.85, 0.7250, 0.4219, 0.0"
+  }
+ },
+ "k2": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "n2",
+    0
+   ],
+   "guider": [
+    "g2",
+    0
+   ],
+   "sampler": [
+    "s2",
+    0
+   ],
+   "sigmas": [
+    "sig2",
+    0
+   ],
+   "latent_image": [
+    "cat2",
+    0
+   ]
+  }
+ },
+ "sep2": {
+  "class_type": "LTXVSeparateAVLatent",
+  "inputs": {
+   "av_latent": [
+    "k2",
+    0
+   ]
+  }
+ },
+ "vdec": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "sep2",
+    0
+   ],
+   "vae": [
+    "vvae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 64,
+   "temporal_size": 64,
+   "temporal_overlap": 16
+  }
+ },
+ "adec": {
+  "class_type": "LTXVAudioVAEDecode",
+  "inputs": {
+   "samples": [
+    "sep2",
+    1
+   ],
+   "audio_vae": [
+    "avae",
+    0
+   ]
+  }
+ },
+ "mk": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "vdec",
+    0
+   ],
+   "audio": [
+    "adec",
+    0
+   ],
+   "fps": 24.0
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "mk",
+    0
+   ],
+   "filename_prefix": "eval-2026-12/ltx25_cat_desk_1024x576_5s_safe",
+   "format": "auto",
+   "format.codec": "auto"
+  }
+ }
+}

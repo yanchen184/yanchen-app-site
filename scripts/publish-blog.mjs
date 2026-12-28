@@ -9560,6 +9560,40 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'ltx-2-5-gguf-rtx-4070-comfyui-test',
+    title: 'LTX-2.5 實測：12GB 顯卡生 5 秒有聲影片，畫質贏 Wan2.2 但很吃 RAM',
+    metaDescription:
+      'RTX 4070 12GB 用 LTX-2.5 GGUF 生出 1024×576、5 秒有聲影片，花 199 秒。同 prompt 比 Wan2.2 5B，附 ComfyUI workflow、記憶體保護腳本、聲音放大和授權重點。',
+    excerpt:
+      'LTX-2.5 是 Lightricks 公開的影片模型，畫面和聲音一起生成，12 GB 的 RTX 4070 用 GGUF 版跑 5 秒影片花 199 秒。貓的畫面比 Wan2.2 5B 清楚，但 64 GB RAM 最低只剩 2.7 GB，3 次有 2 次被看門狗停掉，要先清出記憶體再跑。',
+    category: 'AI 工具',
+    tags: ['LTX-2.5', 'ComfyUI', 'GGUF', 'RTX 4070', 'Wan2.2', 'AI 影片', '本機部署', '實測'],
+    publishDate: '2027-02-07',
+    faqItems: [
+      {
+        q: 'LTX-2.5 用 12 GB 顯卡跑得動嗎？',
+        a: '可以。RTX 4070 12 GB 用 UD-Q4_K_XL GGUF，1024×576、5 秒的有聲影片花 199 秒。要注意的是 RAM，64 GB 的電腦最低只剩 2.7 GB 可用。',
+      },
+      {
+        q: 'LTX-2.5 和 Wan2.2 5B 要選哪個？',
+        a: '要主角清楚、有聲音，選 LTX-2.5。RAM 不夠、要邊跑邊工作或一次排很多支，選 Wan2.2 5B，它跑的時候還剩 22 GB 可用 RAM。',
+      },
+      {
+        q: 'LTX-2.5 可以免費商用嗎？',
+        a: '年營收未滿 1,000 萬美元可以，關係企業的營收要合併計算。公開內容要標明是機器生成，也不能拿來做和 Lightricks 直接競爭的產品。',
+      },
+      {
+        q: 'LTX-2.5 生成的聲音很小聲怎麼辦？',
+        a: '用 ffmpeg 的 volume 濾鏡放大。這次原始檔平均 −56.1 dB，放大 30 dB 後是 −26.1 dB，最大值 −5.8 dB，沒有爆音。',
+      },
+      {
+        q: 'ComfyUI 吃光記憶體，怎麼避免電腦當機？',
+        a: '用 Windows Job Object 限制整組程式的記憶體，再用看門狗盯可用 RAM，低於 4 GB 持續 30 秒就停掉。文章附了可以直接用的 safe_run.py。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'openspec-spec-driven-development-test',
     title: 'OpenSpec 實測：會議紀錄變規格、提案到歸檔，validate 擋得住什麼',
     metaDescription:

@@ -1,0 +1,132 @@
+{
+ "unet": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "wan2.2_ti2v_5B_fp8_e4m3fn.safetensors",
+   "weight_dtype": "default"
+  }
+ },
+ "ms": {
+  "class_type": "ModelSamplingSD3",
+  "inputs": {
+   "model": [
+    "unet",
+    0
+   ],
+   "shift": 8.0
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan2.2_vae.safetensors"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "A cozy home desk at night, warm lamp light. A glowing computer monitor shows soft blue light on the desk, a mug of tea and a small plant beside the keyboard. A fluffy orange tabby cat walks slowly from left to right across the desk in front of the glowing monitor, its tail swaying, pausing briefly to look at the screen before continuing. The camera is static at desk height, shallow depth of field."
+  }
+ },
+ "neg": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "blurry, low quality, distorted, deformed cat, extra legs, text, watermark, static frame"
+  }
+ },
+ "lat": {
+  "class_type": "Wan22ImageToVideoLatent",
+  "inputs": {
+   "vae": [
+    "vae",
+    0
+   ],
+   "width": 1024,
+   "height": 576,
+   "length": 121,
+   "batch_size": 1
+  }
+ },
+ "ks": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "ms",
+    0
+   ],
+   "positive": [
+    "pos",
+    0
+   ],
+   "negative": [
+    "neg",
+    0
+   ],
+   "latent_image": [
+    "lat",
+    0
+   ],
+   "seed": 42,
+   "steps": 20,
+   "cfg": 5.0,
+   "sampler_name": "uni_pc",
+   "scheduler": "simple",
+   "denoise": 1.0
+  }
+ },
+ "dec": {
+  "class_type": "VAEDecodeTiled",
+  "inputs": {
+   "samples": [
+    "ks",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "tile_size": 512,
+   "overlap": 64,
+   "temporal_size": 64,
+   "temporal_overlap": 8
+  }
+ },
+ "mk": {
+  "class_type": "CreateVideo",
+  "inputs": {
+   "images": [
+    "dec",
+    0
+   ],
+   "fps": 24.0
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "mk",
+    0
+   ],
+   "filename_prefix": "eval-2026-12/wan22_5b_cat_desk_1024x576_5s_safe",
+   "format": "auto",
+   "format.codec": "auto"
+  }
+ }
+}
