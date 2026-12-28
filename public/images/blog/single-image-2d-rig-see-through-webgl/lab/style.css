@@ -29,4 +29,10 @@ output,dd{font-variant-numeric:tabular-nums}
 .stats div{border-top:1px solid var(--grid);padding-top:.4rem}
 dt{color:var(--sub);font-size:.88rem}
 dd{margin:0;font-weight:700}
+.body{margin-top:2.5rem;border-top:2px solid var(--ink);padding-top:1.5rem}
+.body h2{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .3rem}
+h3{font-size:1rem;margin:0 0 .5rem}
+.stage.full{aspect-ratio:4/5}
+#fullmsg{position:absolute;inset:0;display:grid;place-items:center;margin:0;pointer-events:none}
+#fullmsg[hidden]{display:none}
 @media(max-width:46rem){.layout{grid-template-columns:1fr;gap:1rem}.stage{position:relative;aspect-ratio:5/6;background:#e9eee6;border:2px solid var(--ink);border-radius:.5rem;overflow:hidden}}

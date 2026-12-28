@@ -53,7 +53,27 @@
       <p class="note"><a href="rig-source.zip" download>下載原始檔與腳本</a>（圖層 PNG、骨架 JSON、每一步的 Python、測試數據）</p>
     </div>
   </div>
+  <section class="body" aria-labelledby="body-title">
+    <h2 id="body-title">全身版：同一副骨架，換圖就換角色</h2>
+    <p class="lede">十個動作、五種表情。按「薄荷短髮」會換成另一張圖，骨架和動作程式都沒有改。</p>
+    <div class="layout">
+      <div class="stage full" id="fullstage">
+        <canvas id="full" role="img" aria-label="全身角色，按下方的按鈕會做動作"></canvas>
+        <p id="fullmsg">載入中…</p>
+      </div>
+      <div class="panel">
+        <h3>動作</h3>
+        <div class="row" role="group" aria-label="全身動作" id="acts"></div>
+        <h3>表情</h3>
+        <div class="row" role="group" aria-label="表情" id="moods"></div>
+        <h3>角色</h3>
+        <div class="row" role="group" aria-label="角色" id="skins"></div>
+        <p class="note">新角色是用 FLUX.2 klein 照著範本畫的原創插畫，再由程式切成 22 個圖層。</p>
+      </div>
+    </div>
+  </section>
 </main>
 <script type="module" src="app.js"></script>
+<script type="module" src="body.js"></script>
 </body>
 </html>

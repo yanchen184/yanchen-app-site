@@ -1,0 +1,83 @@
+// 全身版：動作、表情、換角色。引擎與素材在 /mascot/，捲到附近才載入。
+import { ACTS } from '/mascot/acts.js';
+import { createActor } from '/mascot/actor.js';
+import { MOODS } from '/mascot/face.js';
+import { createRig } from '/mascot/rig.js';
+
+const $ = (s) => document.querySelector(s);
+const NAMES = { idle: '待機', wave: '揮手', walk: '走路', point: '指向', jump: '跳', nod: '點頭', shake: '搖頭', think: '思考', clap: '拍手', thumb: '比讚' };
+const SKINS = { yanchen: '白髮黃圍巾', mint: '薄荷短髮' };
+const VIEW = [130, -190, 1163, 1454];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STILL_AT = { idle: 0, wave: 1.2, walk: 0.5, point: 2, jump: 0.5, nod: 0.45, shake: 0.8, think: 2.5, clap: 1.5, thumb: 1.5 };
+const stage = $('#fullstage'), msg = $('#fullmsg');
+let canvas = $('#full'), rig, actor, act = 'wave', mood = 'auto', at = 0, last = 0, frame = 0, seen = false, turn = 0;
+
+const mark = (group, key) => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.key === key));
+
+const size = () => {
+  if (!rig) return;
+  const d = Math.min(devicePixelRatio, 2);
+  canvas.width = canvas.clientWidth * d; canvas.height = canvas.clientHeight * d;
+  rig.draw(actor.st);
+};
+
+const tick = (now) => {
+  const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
+  last = now;
+  actor.pose(at, dt); rig.draw(actor.st);
+  at += dt;
+  frame = requestAnimationFrame(tick);
+};
+
+const run = () => {
+  const on = seen && rig && !still && !document.hidden;
+  if (on && !frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+  if (!on && frame) { cancelAnimationFrame(frame); frame = 0; }
+};
+
+const play = () => {
+  if (!actor) return;
+  at = still ? STILL_AT[act] : 0;
+  actor.play(act, { mood, soft: !still });
+  actor.pose(at); rig.draw(actor.st);
+};
+
+/** 每個角色用一張新畫布：WebGL 的貼圖與網格跟著舊畫布一起釋放 */
+const wear = async (skin) => {
+  const mine = ++turn;
+  msg.textContent = '載入中…'; msg.hidden = false;
+  const next = canvas.cloneNode();
+  try {
+    const made = await createRig(next, `/mascot/skins/${skin}/`);
+    if (mine !== turn) return;
+    if (rig) rig.gl.getExtension('WEBGL_lose_context')?.loseContext();
+    canvas.replaceWith(next);
+    canvas = next; rig = made; rig.setView(VIEW); actor = createActor(rig);
+    msg.hidden = true;
+    play(); size(); run(); mark($('#skins'), skin);
+  } catch (e) {
+    if (mine === turn) msg.textContent = `載入失敗：${e.message}`;
+  }
+};
+
+const buttons = (group, names, pick, first) => {
+  for (const [key, name] of Object.entries(names)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = name; b.dataset.key = key;
+    b.addEventListener('click', () => pick(key));
+    group.append(b);
+  }
+  mark(group, first);
+};
+buttons($('#acts'), Object.fromEntries(Object.keys(ACTS).map((k) => [k, NAMES[k]])), (k) => { act = k; mark($('#acts'), k); play(); }, act);
+buttons($('#moods'), MOODS, (k) => { mood = k; mark($('#moods'), k); play(); }, mood);
+buttons($('#skins'), SKINS, wear, 'yanchen');
+
+new IntersectionObserver(([e]) => {
+  seen = e.isIntersecting;
+  if (seen && !turn) wear('yanchen');
+  run();
+}, { rootMargin: '300px' }).observe(stage);
+addEventListener('resize', size);
+document.addEventListener('visibilitychange', run);

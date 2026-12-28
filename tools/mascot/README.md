@@ -38,7 +38,8 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | 位置 | 內容 |
 |---|---|
 | `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、表情 `face.js`、姿勢與彈簧 `actor.js` |
-| `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp` |
+| `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
+| `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
 | `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`template/` 範本 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |

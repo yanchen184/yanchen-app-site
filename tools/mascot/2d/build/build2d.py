@@ -278,4 +278,5 @@ rig.update(bones=bones, meshes=meshes, view=[30, -253, 1263, 1579])
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'rig.json').write_text(json.dumps(rig, separators=(',', ':')), encoding='utf8')
 sheet.save(OUT / 'atlas.webp', quality=92, method=4)
+sheet.resize((round(sheet.width * 0.4), round(sheet.height * 0.4)), Image.LANCZOS).save(OUT / 'atlas-small.webp', quality=86, method=6)     # 網站角落用
 print(len(meshes), 'meshes', len(bones), 'bones', sheet.size, sum((OUT / f).stat().st_size for f in ('rig.json', 'atlas.webp')) // 1024, 'KB')
