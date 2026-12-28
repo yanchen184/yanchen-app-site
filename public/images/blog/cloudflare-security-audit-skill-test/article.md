@@ -34,7 +34,7 @@
 | 官方 Action 的提示詞 | 取 [claude-code-security-review](https://github.com/anthropics/claude-code-security-review) 的審查提示詞，把整份程式當成一個 PR | `a036246` |
 | Cloudflare 稽核 skill | [security-audit-skill](https://github.com/cloudflare/security-audit-skill) 的預設完整稽核 | `ff8913c` |
 
-三種都用同一個模型 Opus 5.6。原本還要測 OpenAI 的 [codex-security](https://github.com/openai/codex-security)，這次沒有測：ChatGPT 方案的額度用完了，要到 12 月 27 日才恢復，付費 API 這次也沒有核准使用。
+三種都用同一個模型 Opus 5.6。原本還要測 OpenAI 的 [codex-security](https://github.com/openai/codex-security)，但這張表沒有它的數字。12 月 27 日我們拿另一個自製的診所 App 試跑完整掃描，4 秒後就被 OpenAI 的資安風險防護擋下（`cyber_policy`），要先申請權限才能用。我們決定不申請，所以不列入比較，過程寫在 [codex-security 實測](/blog/openai-codex-security-cli/)。
 
 我們在 10 月測過一次 Cloudflare 的舊版，那時的網站是自己寫的，只埋了 11 個洞。這兩個月它整個改版，所以換成更大的靶子重做。網路上與 README 的說法，逐條查證如下：
 
