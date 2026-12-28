@@ -9624,6 +9624,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'longcat-video-avatar-1-6-rtx-4070-latentsync-test',
+    title: 'LongCat-Video-Avatar 1.6 實測：12GB 顯卡讓照片開口講中文，對比 LatentSync',
+    metaDescription:
+      'RTX 4070 12GB 實跑 LongCat-Video-Avatar 1.6：一張照片加 8.6 秒中文語音，384×512 花 313 秒，512×768 爆顯存。附 ComfyUI 設定、workflow 下載，以及和 LatentSync 1.5／1.6 的同臉同音對比。',
+    excerpt:
+      'LongCat-Video-Avatar 1.6 是美團開源的 MIT 授權模型，用一張照片加一段語音生出說話影片，眼睛、頭和肩膀都會動。RTX 4070 12GB 跑 8.6 秒中文要 313 秒，解析度得壓在 384×512；LatentSync 1.5 比較快、畫質也高，但只有嘴巴在動。',
+    category: 'AI 工具',
+    tags: ['LongCat-Video-Avatar', 'LatentSync', 'ComfyUI', '數位分身', 'RTX 4070', '12GB 顯存', 'AI 影片', '實測'],
+    publishDate: '2027-02-09',
+    faqItems: [
+      {
+        q: 'LongCat-Video-Avatar 1.6 在 12GB 顯卡跑得動嗎？',
+        a: '跑得動。RTX 4070 12GB 用 int8 量化版、384×512，8.6 秒的影片花 313 秒。512×768 會在第 2 段爆顯存。',
+      },
+      {
+        q: 'LongCat 和 LatentSync 差在哪？',
+        a: 'LongCat 從一張照片重新生成整個畫面，眼睛、頭、肩膀都會動。LatentSync 是在既有影片上只改嘴巴，其他部位不變，所以適合已經有本人講話影片的情況。',
+      },
+      {
+        q: 'LatentSync 1.6 為什麼在 12GB 顯卡特別慢？',
+        a: '官方寫的最低推論顯存是 18GB。在 12GB 卡上會溢出到共享記憶體，我們跑 9 秒左右的影片，推論花了約 42 分鐘；1.5 版只要 127 秒。',
+      },
+      {
+        q: 'LongCat-Video-Avatar 1.6 可以商用嗎？',
+        a: '可以，模型權重和官方程式都是 MIT 授權，但不包含美團的商標和專利權。ComfyUI 節點是 GPL-3.0。使用真人的照片或聲音，還要另外取得本人同意。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'openai-plugins-codex-presentation-test',
     title: 'Codex 做簡報該裝哪個外掛？openai/plugins 65 個裡沒有，21 份 PPT 實測',
     metaDescription:

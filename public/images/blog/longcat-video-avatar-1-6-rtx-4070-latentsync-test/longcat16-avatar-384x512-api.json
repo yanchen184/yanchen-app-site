@@ -1,0 +1,115 @@
+{
+ "model": {
+  "class_type": "LongCatAvatarModelLoader",
+  "inputs": {
+   "unet_name": "longcat-video-avatar\\longcat_video_avatar_1.6_int8_convrot.safetensors"
+  }
+ },
+ "clip": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+   "type": "wan",
+   "device": "default"
+  }
+ },
+ "pos": {
+  "class_type": "CLIPTextEncode",
+  "inputs": {
+   "clip": [
+    "clip",
+    0
+   ],
+   "text": "A young East Asian woman with shoulder-length black hair and a light grey knit sweater sits at a cozy home desk in front of a bookshelf, looking at the camera and speaking naturally in Mandarin Chinese, friendly expression, small natural head movements, soft warm window light."
+  }
+ },
+ "vae": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "wan_2.1_vae.safetensors"
+  }
+ },
+ "img": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "portrait.png"
+  }
+ },
+ "aud": {
+  "class_type": "LoadAudio",
+  "inputs": {
+   "audio": "speech.wav"
+  }
+ },
+ "aenc": {
+  "class_type": "AudioEncoderLoader",
+  "inputs": {
+   "audio_encoder_name": "whisper_large_v3_encoder_fp16.safetensors"
+  }
+ },
+ "feat": {
+  "class_type": "LongCatAvatarAudioEncode",
+  "inputs": {
+   "audio_encoder": [
+    "aenc",
+    0
+   ],
+   "audio": [
+    "aud",
+    0
+   ]
+  }
+ },
+ "vid": {
+  "class_type": "LongCatAvatarVideo",
+  "inputs": {
+   "model": [
+    "model",
+    0
+   ],
+   "positive": [
+    "pos",
+    0
+   ],
+   "vae": [
+    "vae",
+    0
+   ],
+   "audio_features": [
+    "feat",
+    0
+   ],
+   "audio": [
+    "aud",
+    0
+   ],
+   "start_image": [
+    "img",
+    0
+   ],
+   "dmd_lora": "longcat-video-avatar\\longcat_video_avatar_1.6_dmd_lora_bf16.safetensors",
+   "opsd_lora": "longcat-video-avatar\\longcat_video_avatar_1.6_opsd_lora_bf16.safetensors",
+   "seed": 42,
+   "width": 384,
+   "height": 512,
+   "max_segments": 0,
+   "sampler_name": "euler",
+   "mix_steps": 4,
+   "mix_alpha": 1.0,
+   "ref_img_index": 10,
+   "encoder": "auto"
+  }
+ },
+ "save": {
+  "class_type": "SaveVideo",
+  "inputs": {
+   "video": [
+    "vid",
+    0
+   ],
+   "filename_prefix": "longcat16_384x512",
+   "format": "auto",
+   "format.codec": "auto"
+  }
+ }
+}
