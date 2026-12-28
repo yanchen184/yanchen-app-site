@@ -54,7 +54,7 @@ def classify(tx,P):
     k[arm]='sweater'; k[(arm|up)&yellow&(y>.33)&(y<.66)]='scarf'; k[arm&skin&(ax>.235)&(S>.2)]='skin'
     k[(y<=.31)&(y>.09)]='pants'; k[(y<=.31)&(y>.09)&(V<.45)&(y<.165)]='cuff'; k[(y<=.13)&(V>.55)]='sock'; k[(y<=.31)&(y>.16)&(V>.6)]='sweater'
     k[y<=.095]='boot'; k[(y<=.095)&(y>.06)&(V>.55)]='sock'; k[y<.014]='sole'
-    neck=(y>.55)&(y<.675)&(z>.0)&(ax<.125)&~yellow; k[neck]='skin'
+    front=(z>.0)&(ax<.125)&~yellow; k[front&(y>.612)&(y<.675)]='skin'; k[front&(y>.55)&(y<=.612)]='scarf'
     return k
 def curvature(u,wf):
     n=np.zeros_like(u); fn=np.cross(u[wf[:,1]]-u[wf[:,0]],u[wf[:,2]]-u[wf[:,0]]); [np.add.at(n,wf[:,q],fn) for q in range(3)]; n/=np.linalg.norm(n,axis=1,keepdims=True)+1e-12
