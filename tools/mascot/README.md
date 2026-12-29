@@ -45,6 +45,8 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `slide` | 肩膀的位移 |
 | `depth` | 抬到一半時前臂朝鏡頭伸出的角度，畫面上前臂會短暫變短 |
 | `curl` | 抬到一半時手腕多往上翻的角度 |
+| `direct` | 手腕走直線到定位，前臂在中途短暫變短 |
+| `grow` | 換上動作手掌時由小變大 |
 
 - 改完跑 `python tools/mascot/render/arm.py`。
 

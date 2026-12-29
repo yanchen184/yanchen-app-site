@@ -145,8 +145,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
         return place(x + Math.cos(a) * e, y - Math.sin(a) * e);
       },
       hand: (along, d) => {
-        const a = wa + st.arm[side].hand, s = along * palm;
-        return place(wx + Math.sin(a) * s + Math.cos(a) * d, wy + Math.cos(a) * s - Math.sin(a) * d);
+        const { hand: turn, size = 1 } = st.arm[side], a = wa + turn, s = along * palm * size, q = d * size;
+        return place(wx + Math.sin(a) * s + Math.cos(a) * q, wy + Math.cos(a) * s - Math.sin(a) * q);
       },
     };
   };

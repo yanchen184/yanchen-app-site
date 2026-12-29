@@ -56,10 +56,9 @@ import { withBase } from '../lib/url';
     .site-mascot:hover .site-mascot-close span, .site-mascot-close:focus-visible span { opacity: 1; }
   }
   @media (max-width: 767px) {
-    /* 身體寬度小於正文右邊的留白，腳踩在底部導覽列（高 58px）上緣 */
-    .site-mascot { right: -7px; bottom: calc(58px + env(safe-area-inset-bottom)); width: 36px; height: 57px; }
-    .site-mascot .site-mascot-close { left: 6px; top: -22px; width: 24px; height: 28px; }
-    .site-mascot-close span { width: 20px; height: 20px; font-size: 10px; }
+    /* 桌機的一半，腳踩在底部導覽列（高 58px）上緣 */
+    .site-mascot { right: 0; bottom: calc(58px + env(safe-area-inset-bottom)); width: 66px; height: 104px; }
+    .site-mascot .site-mascot-close { left: -14px; top: -18px; }
   }
   @media (max-height: 480px) { .site-mascot { display: none; } }
   @media (prefers-reduced-motion: reduce) {

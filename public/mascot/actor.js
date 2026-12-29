@@ -8,13 +8,13 @@ const TAU = Math.PI * 2;
 const GRIP = 0.3;                                                   // 前臂抬到這個程度時換手掌
 // 手臂姿勢，單位是度：上臂 up（0 朝下、90 往外平伸、180 朝上）、手肘 bend（正的往外折、負的往身體內側折）、手腕 hand；
 // slide 是肩膀的位移；depth 是抬到一半時前臂朝鏡頭伸出的角度，手才會從身側直接到胸前，不用繞到外面；
-// curl 是抬到一半時手腕多往上翻的角度
+// curl 是抬到一半時手腕多往上翻的角度；direct 是手腕走直線到定位，前臂因此短暫朝鏡頭縮短；grow 是手掌由小變大
 const ARM = {
   wave: { up: 98, bend: 58, hand: 0, slide: [0, -6], depth: 0 },
   point: { up: 100, bend: 6, hand: 0, slide: [4, -4], depth: 0 },
   thumb: { up: 72, bend: 62, hand: 0, slide: [2, -3], depth: 0 },
-  think: { up: 18, bend: -180, hand: 22, slide: [10, 5], depth: 50 },
-  hold: { up: 6, bend: -90, hand: -14, slide: [0, 4], depth: 0 },
+  think: { up: 18, bend: -180, hand: 22, slide: [10, 5], depth: 62, grow: true },
+  hold: { up: 6, bend: -90, hand: -14, slide: [0, 4], depth: 0, direct: true, grow: true },
   clap: { up: 30, bend: -170, hand: -22, slide: [0, 0], depth: 64, curl: -42 },
 };
 const RAD = Math.PI / 180;
@@ -81,6 +81,11 @@ export function createActor(rig) {
     const x = Math.sin(bend) * Math.cos(depth), y = Math.cos(bend), seen = Math.atan2(x, y);
     return { bend: seen + TAU * Math.round((bend - seen) / TAU), reach: Math.hypot(x, y) };
   };
+  /** 手腕從角度 a 直線移到角度 b，走到 k 時的手肘角度與長度比例 */
+  const between = (a, b, k) => {
+    const x = mix(Math.sin(a), Math.sin(b), k), y = mix(Math.cos(a), Math.cos(b), k);
+    return { bend: Math.atan2(x, y), reach: Math.min(1, Math.hypot(x, y)) };
+  };
   /** 手臂角度：垂手與動作姿勢之間內插，再加上細部擺動。poses 是 [動作, [上臂, 前臂, 手掌的程度]] */
   const armOf = (moves, poses) => {
     const part = (key, i, rest) => rest * (1 - poses.reduce((n, [, k]) => n + k[i], 0))
@@ -88,7 +93,11 @@ export function createActor(rig) {
     const depth = poses.reduce((n, [name, k]) => n + ARM[name].depth * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
     const curl = poses.reduce((n, [name, k]) => n + (ARM[name].curl || 0) * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
     const slide = [0, 1].map((i) => poses.reduce((n, [name, k]) => n + ARM[name].slide[i] * k[0], 0));
-    return { up: part('up', 0, restUp), hand: part('hand', 2, 0) + curl, slide, ...toward(part('bend', 1, restBend), depth) };
+    const [line, along] = poses.find(([name, k]) => ARM[name].direct && k[1] > 0) || [], from = restBend + moves.reduce((n, m) => n + m.bend, 0);
+    const fore = line ? between(from, ARM[line].bend * RAD, along[1]) : toward(part('bend', 1, restBend), depth);
+    // 換成動作的手掌時由小變大，跟垂手的拳頭接得起來
+    const size = mix(0.62, 1, ease(GRIP, 0.8, Math.max(0, ...poses.map(([, k]) => k[1]))));
+    return { up: part('up', 0, restUp), hand: part('hand', 2, 0) + curl, slide, size: poses.some(([name, k]) => ARM[name].grow && k[1] > GRIP) ? size : 1, ...fore };
   };
 
   const legs = (b, hx, hy) => {
