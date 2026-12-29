@@ -16,17 +16,11 @@ const ARM = {
   think: { up: 18, bend: -180, hand: 22, slide: [10, 5], depth: 62, grow: true },
   hold: { up: 6, bend: -90, hand: -14, slide: [0, 4], depth: 0, direct: true, grow: true },
   clap: { up: 30, bend: -170, hand: -22, slide: [0, 0], depth: 64, curl: -42 },
-  beckon: { up: 78, bend: 74, hand: -4, slide: [0, -4], depth: 40, grow: true, palm: 'cover' },
   above: { up: 100, bend: 54, hand: 20, slide: [2, -8], depth: 0, grow: true, palm: 'point' },
   below: { up: 56, bend: -50, hand: -12, slide: [2, 0], depth: 0, grow: true, palm: 'point' },
-  ok: { up: 72, bend: 78, hand: 0, slide: [2, -3], depth: 40, grow: true },
-  guard: { up: 46, bend: 112, hand: 8, slide: [0, -6], depth: 58, grow: true, palm: 'wave' },
-  pump: { up: 108, bend: 66, hand: 0, slide: [0, -8], depth: 50, grow: true },
-  stretch: { up: 130, bend: 34, hand: 0, slide: [0, -14], depth: 50, grow: true, palm: 'pump' },
-  cover: { up: 56, bend: 156, hand: -12, slide: [-34, -14], depth: 72, grow: true },
 };
 const RAD = Math.PI / 180;
-const GROUND = 1242, FRONT_LEG = 242;                               // 地面高度；正面腿從髖到腳踝的長度
+const GROUND = 1242, FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                               // 地面高度；正面腿從髖到腳踝的長度
 const SIDE = { hip: 872, knee: 988, ankle: 1118, heel: -58, toe: 98 };
 const mix = (a, b, k) => a + (b - a) * k;
 const ZERO = [0, 0, 0];
@@ -113,8 +107,8 @@ export function createActor(rig) {
     if (clip === 'walk') return {};
     // 腳釘在地上，髖部左右移或下沉時由大腿角度和長度補回來
     return Object.fromEntries([['L', 1], ['R', -1]].flatMap(([s, k]) => {
-      const len = Math.hypot(FRONT_LEG - hy, hx), a = Math.atan2(hx, FRONT_LEG - hy), bow = 0.16 * b.crouch * k + b.spread * k, bend = -0.5 * b.spread * k - 0.32 * b.crouch * k, sy = (len / FRONT_LEG) * (1 - 0.10 * b.air);
-      return [[`thigh_${s}`, { r: a + bow, sy }], [`calf_${s}`, { r: bend }], [`foot_${s}`, { r: -(a + bow + bend) + 0.30 * b.air * k, sy: 1 / sy }]];
+      const len = Math.hypot(FRONT_LEG - hy, hx), a = Math.atan2(hx, FRONT_LEG - hy), bow = 0.16 * b.crouch * k + b.spread * k, bend = -0.5 * b.spread * k - 0.32 * b.crouch * k, sy = (len / FRONT_LEG) * (1 - 0.10 * b.air), tall = 1 + TIPTOE * b.toe / (GROUND - ANKLE);
+      return [[`thigh_${s}`, { r: a + bow, sy }], [`calf_${s}`, { r: bend }], [`foot_${s}`, { r: -(a + bow + bend) + 0.30 * b.air * k, sy: tall / sy }]];
     }));
   };
   const walkLegs = (tt) => {
@@ -126,16 +120,16 @@ export function createActor(rig) {
   /** 擺出目前動作在 t 秒的姿勢 */
   const pose = (t, dt = 1 / 30) => {
     const { dur } = ACTS[clip], loop = Math.floor(t / dur + 1e-6), tt = Math.max(0, t - loop * dur), line = lineFor(loop), talk = talkAt(line.words, tt), walking = clip === 'walk';
-    const { body: b, face } = actAt(clip, tt, talk), br = b.breath, side = walking ? walkLegs(tt) : null;
+    const { body: b, face } = actAt(clip, tt, talk, rig.data.limb), br = b.breath, side = walking ? walkLegs(tt) : null;
     const hx = b.hipX, hy = side ? side.hy : b.hipY, extra = mood === 'talk' && clip !== 'point' ? talk.stress : 0;
-    const f = withMood({ ...face, eye: lidAt(line.blinks, tt) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO, arms = b.arms || {};
+    const f = withMood({ ...face, eye: Math.max(lidAt(line.blinks, tt), face.stare || 0) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO, more = b.poses || {}, limbs = b.limbs || {};
     st.show = { side: walking ? 1 : 0 };
     express(f);
     st.yaw = go('yaw', b.yaw, 700, 42, dt); st.turn = b.turn; st.pitch = b.pitch + 0.03 * extra;
     st.lookX = go('lx', f.look[0] * 5, 420, 34, dt); st.lookY = go('ly', f.look[1] * 4, 420, 34, dt);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
-    const dip = 1 - (b.bow || 0) * 0.16, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
+    const dip = 1 - b.bow * 0.06, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
     const next = { head: headR, yaw: st.yaw, y: b.rootY + hy, x: hx, chest: chestR, pitch: b.headY };
     const v = (n) => (prev ? (next[n] - prev[n]) / dt : 0);
     const headV = v('head'), yawV = v('yaw'), bodyV = v('y'), hipV = v('x'), chestV = v('chest'), nodV = v('pitch'), step = walking ? Math.sin(tt / WALK_CYCLE * 2 * TAU) : 0;
@@ -159,25 +153,30 @@ export function createActor(rig) {
     const apart = shut.map((v) => 1 - v), tap = b.tap || 0, wag = { up: beat[0] * 0.05, bend: -beat[1] * 0.3, hand: -beat[2] * 0.2 }, still = { up: 0, bend: 0, hand: 0 };
     const clapOpen = { up: 0.10 * apart[0], bend: -0.22 * apart[1], hand: 0.10 * apart[2] };
     const poses = {
-      L: [['wave', lift.L], ['clap', clap], ['hold', hold], ...(arms.L || [])],
-      R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap], ...(arms.R || [])],
+      L: [['wave', lift.L], ['clap', clap], ['hold', hold], ...(more.L || [])],
+      R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap], ...(more.R || [])],
     };
     st.arm = {
-      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, lift.L[1] ? wag : still, clapOpen, b.wagL || still], poses.L),
+      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, lift.L[1] ? wag : still, clapOpen], poses.L),
       R: armOf([{ up: swayR, bend: -b.foreR - lagR * 0.7, hand: -b.handR - lagR * 0.6 }, wag, clapOpen, { up: 0.02 * nod[0], bend: 0.05 * nod[1], hand: 0.08 * nod[2] - 0.10 * tap }, b.wagR || still], poses.R),
     };
     for (const s of ['L', 'R']) {
-      const [name] = poses[s].find(([, k]) => k[1] > GRIP) || [b.open[s] ? 'open' : 'fist'];
-      st.hand[s] = ARM[name]?.palm || name;
+      const [name] = poses[s].find(([, k]) => k[1] > GRIP) || [b.open[s] ? 'open' : 'fist'], own = limbs[s];
+      st.hand[s] = own?.palm || ARM[name]?.palm || name;
+      // 自己指定路徑的手臂：垂手時的晃動照樣疊上去
+      if (own) st.arm[s] = { slide: [0, 0], ...own, up: own.up + (s === 'L' ? swayL : swayR), size: own.palm ? own.size : 1 };
       st.arm[s].flap = b.flap || 0;
+      st.show[`high_${s}`] = own && own.up > 1.75 ? 1 : 0;
     }
+    if (b.hook) st.hand.R = 'hook';
+    st.over = b.bow > 0.45;
     st.signs = b.signs || {};
 
     rig.solve({
       ...legs(b, hx, hy), ...(side ? side.bones : {}),
-      root: { y: b.rootY, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
-      chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 30 * (b.bow || 0), sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
-      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sy: 1 / dip }, hair: { r: hair }, ahoge: { r: 0 },
+      root: { y: b.rootY - TIPTOE * b.toe, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
+      chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 12 * b.bow, sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
+      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sx: 1 + 0.07 * b.bow, sy: (1 + 0.07 * b.bow) / dip }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };

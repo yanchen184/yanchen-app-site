@@ -76,8 +76,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   /** copy 的部件共用另一個部件的網格，只換貼圖位置與範圍 */
   const expand = (m) => {
     if (!m.copy) return m;
-    const src = data.meshes.find((o) => o.name === m.copy), [du, dv] = m.shift || [0, 0], { start } = m;
-    const tris = start === undefined ? src.tris : src.tris.filter((_, i) => [0, 1, 2].every((k) => src.xy[src.tris[i - i % 3 + k] * 2] >= start));
+    const src = data.meshes.find((o) => o.name === m.copy), [du, dv] = m.shift || [0, 0], { start = -Infinity, end = Infinity } = m, inside = (v) => src.xy[v * 2] >= start && src.xy[v * 2] <= end;
+    const tris = src.tris.filter((_, i) => [0, 1, 2].every((k) => inside(src.tris[i - i % 3 + k])));
     return { ...src, ...m, tris, uv: src.uv.map((v, i) => v + (i % 2 ? dv : du)) };
   };
   const meshes = data.meshes.map(expand).map((m) => {
@@ -89,6 +89,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     return { ...m, uvBuf, posBuf, idx, out: new Float32Array(m.xy.length) };
   });
 
+  // 鞠躬時頭在圍巾與胸口前面
+  const isHead = (m) => m.part === 'head', bowed = [...meshes.filter((m) => !isHead(m) && !m.hand && m.role !== 'front'), ...meshes.filter(isHead), ...meshes.filter((m) => m.hand || m.role === 'front')];
   let [vx, vy, vw, vh] = data.view;
   const mouthY = data.mouth?.y ?? 484, gape = data.mouth?.gape ?? 0.65;
   const pivot = data.turn;            // 頭與身體的側轉中心與半徑
@@ -270,7 +272,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    for (const m of meshes) {
+    for (const m of st.over ? bowed : meshes) {
       const a = alphaOf(m, st);
       if (a <= 0 || (only && !only(m))) continue;
       deform(m, st);

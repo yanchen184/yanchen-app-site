@@ -23,7 +23,7 @@ PX = 1.5                      # 圖集每個骨架單位的像素數
 MID = 669                     # 兩腿中線
 LEG_K = 0.58                  # 補畫圖縮到骨架單位的比例
 NEAR, FAR = 628, 702          # 側面兩腿的 x
-HIGH = 98                     # 手舉過頭時，袖子從這裡開始畫在頭髮前面
+HIGH = 4                      # 手舉過頭時，袖子從這裡開始畫在頭髮前面
 CHIN = 530                    # 圍巾在這個高度以上完全跟著頭
 TUCK = SKIN.get('tuck', 13)   # 圍巾上緣往上抬，蓋住下巴的邊線
 
@@ -96,6 +96,16 @@ for name, cut in trim.items():
         art = np.array(old)
         art[gy, gx, 3] = np.where(cut((gx - off[0]) / PX, (gy - off[1]) / PX), 0, art[gy, gx, 3])
         old = Image.fromarray(art)
+if not SKIN:                                                       # 後面頭髮的內部填成髮色，轉頭低頭時露出來才不會有灰塊
+    m = next(m for m in rig['meshes'] if m['name'] == 'hair_back')
+    uv, art = np.array(m['uv']).reshape(-1, 2) * (old.width, old_h), np.array(old)
+    (x0, y0), (x1, y1) = uv.min(0).astype(int), uv.max(0).astype(int)
+    part = art[y0:y1, x0:x1]
+    rgb = part[..., :3].astype(int)
+    flat = (np.ptp(rgb, -1) < 5) & (np.abs(rgb.mean(-1) - 234) < 5) & (part[..., 3] > 128)
+    white = (part[..., 3] > 200) & (rgb.min(-1) > 243)
+    part[flat, :3] = np.median(rgb[white], 0)
+    old = Image.fromarray(art)
 sheet = Image.new('RGBA', (old.width, old_h + 1160))
 sheet.paste(old, (0, 0))
 Y0 = old_h + 8
@@ -248,7 +258,7 @@ def limb_mesh(name, side, art_box, at, to_local, step, **extra):
 
 
 def like(name, src, **extra):
-    """跟 src 同一份網格的部件，rig.js 載入時展開。shift 是貼圖座標的位移，start 只留 s 大於它的三角形"""
+    """跟 src 同一份網格的部件，rig.js 載入時展開。shift 是貼圖座標的位移，start、end 只留橫座標在範圍內的三角形"""
     return {'name': name, 'copy': src, **extra}
 
 
@@ -273,7 +283,7 @@ def chin_depth():
     return round(float(np.mean(found)), 1)
 
 
-arms_far, arms_back, arms_front = [], [], []
+arms_far, arms_back, arms_high, arms_front = [], [], [], []
 depth = {s: float(np.median(next(m for m in rig['meshes'] if m['name'] == f'arm_{s}')['z'])) for s in 'LR'}
 whole = limb_mesh('arm_R', 'R', sleeve_box, SLEEVE_AT, lambda p: p, (4.5, 10), z0=depth['R'], zone='arm', soft=.4, role='sleeve', cast=[-7, 5, .2], hide='side')
 arms_back += [whole, *dressed('R', 'arm_R', depth['R'], FOLDS, role='sleeve', hide='side')[1:], *dressed('L', 'arm_L', depth['L'], FOLDS, role='sleeve', cast=[7, 5, .2], hide='side')]
@@ -291,7 +301,8 @@ for side in 'LR':
     for k, (_, box) in gestures.items():
         arms_front.append(limb_mesh(f'hand_{side}_{k}', side, box, extra_at[k], lambda p: np.stack([-p[:, 1], -p[:, 0]], 1), 14, hand=True, z0=z, zone='hand', variant=k))
     arms_front += dressed(side, f'arm_{side}_front', z, ('rest', 'in', 'out', 'deep'), role='front', start=FRONT, cast=None, **far)
-    arms_front += dressed(side, f'arm_{side}_high', z, ('rest', 'lift', 'in', 'out'), role='high', start=HIGH, cast=None, variant='pump')      # 握拳舉過頭：上臂也畫在頭髮前面
+    arms_high += dressed(side, f'arm_{side}_high', z, ('rest', 'lift', 'in', 'out'), role='high', start=HIGH, cast=None, show=f'high_{side}')      # 手舉過頭：上臂畫在頭髮前面
+    arms_high.append(like(f'scarf_{side}_high', 'scarf_loop', cast=None, show=f'high_{side}', **({'start': MID} if side == 'R' else {'end': MID})))      # 那一側的圍巾再蓋住袖子根部
 # 托著另一隻手的手肘：手掌疊在那隻袖子上面，自己的袖口再蓋住手腕
 arms_front += [like('hand_L_hold', 'hand_L_think', variant='hold'), like('arm_L_cuff', 'arm_R', limb='L', side='L', z0=depth['L'], role='cuff', start=CUFF - 4, cast=None, variant='hold')]
 # 漫畫符號：xy 以自己的中心為原點，actor.js 給位置
@@ -327,7 +338,7 @@ for m in rig['meshes']:
     meshes.append(m)
     if n == 'scarf_front':
         meshes += arms_near
-meshes += arms_front + signs
+meshes += arms_high + arms_front + signs
 # 基本骨架的貼圖座標換算到加高後的圖集
 fresh = {id(m) for m in new.values()} | {id(m) for m in signs} | {id(m) for m in arms_back + arms_front if m['name'].split('_')[-1] not in ('fist', 'open', 'wave')}
 meshes = [m if id(m) in fresh or 'copy' in m else {**m, 'uv': [v * old_h / sheet.height if i % 2 else v for i, v in enumerate(m['uv'])]} for m in meshes]

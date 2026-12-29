@@ -1,4 +1,4 @@
-"""逐幀量下巴與圍巾的距離：下巴和圍巾上緣在原圖同一點的三個位置，動起來之後上下差多少。
+"""逐幀量下巴與圍巾的距離：下巴和圍巾上緣在原圖同一點的三個位置，動起來之後沿圍巾的法線差多少。
 用法：python neck.py [角色,角色] [--limit 3]    正的是拉開（露縫）、負的是下巴壓進圍巾；超過容許範圍就以 1 結束。"""
 import argparse
 import sys
@@ -15,7 +15,8 @@ const find=(name,x,y)=>{const m=rig.meshes.find(m=>m.name===name),p=m.xy,t=m.tri
  const d=(p[b+1]-p[c+1])*(p[a]-p[c])+(p[c]-p[b])*(p[a+1]-p[c+1]),u=((p[b+1]-p[c+1])*(x-p[c])+(p[c]-p[b])*(y-p[c+1]))/d,v=((p[c+1]-p[a+1])*(x-p[c])+(p[a]-p[c])*(y-p[c+1]))/d;
  if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6)return ()=>{const o=m.out,w=1-u-v;return [0,1].map(k=>u*o[a+k]+v*o[b+k]+w*o[c+k])}}return null};
 const pairs=[610,661,712].map(x=>{for(let y=512;y>470;y-=2){const a=find('face',x,y),b=find('scarf_loop',x,y);if(a&&b)return [a,b]}return null}).filter(Boolean);
-for(let f=0;f<n;f++){film.next(true);rows.push(pairs.map(([a,b])=>b()[1]-a()[1]))}
+for(let f=0;f<n;f++){film.next(true);const at=pairs.map(([a,b])=>[a(),b()]),p=at[0][1],q=at[at.length-1][1],w=Math.hypot(q[0]-p[0],q[1]-p[1]);
+ rows.push(at.map(([a,b])=>((b[1]-a[1])*(q[0]-p[0])-(b[0]-a[0])*(q[1]-p[1]))/w))}
 return rows}'''
 
 

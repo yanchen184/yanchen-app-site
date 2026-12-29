@@ -49,19 +49,21 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `grow` | 換上動作手掌時由小變大 |
 | `palm` | 用哪一張手掌圖，省略時跟動作同名 |
 
+- 手要走自己的路徑時，在 `public/mascot/gestures.js` 用關鍵格指定，`moves.js` 的 `armPath` 反算手肘角度。每格是 `[秒, 上臂角度, 手腕 x, 手腕 y, 手指朝向]`，位置從肩膀算起（x 往外、y 往下），只寫秒數的格子是垂手；`outward: true` 讓手肘往外折。
+- 手腕離手肘太近時，前臂會縮短、手疊在袖子上；中間補一格繞開。
 - 改完跑 `python tools/mascot/render/arm.py`。
 
 ## 檔案
 
 | 位置 | 內容 |
 |---|---|
-| `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、表情 `face.js`、姿勢與彈簧 `actor.js` |
+| `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、手勢 `gestures.js`、時間曲線與手臂路徑 `moves.js`、表情 `face.js`、姿勢與彈簧 `actor.js` |
 | `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
 | `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
-| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`gesture.py` 用向量畫 OK、握拳、捂臉的手掌和漫畫符號、`template/` 範本 |
+| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`gesture.py` 用向量畫 OK、握拳、捂臉、勾手指的手掌和漫畫符號、`template/` 範本 |
 | `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |
-| `render/neck.py` | 逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗 |
+| `render/neck.py` | 沿圍巾的法線逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
 | `render/compare.py` | 兩組影格的並排影片 |
