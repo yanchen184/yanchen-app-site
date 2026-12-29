@@ -10,9 +10,11 @@ void main(){vec4 c=texture2D(t,v);
 if(blush>0.){float k=smoothstep(.07,.24,c.r-c.b)*step(.75,c.r)*blush;c.rgb*=mix(vec3(1.),vec3(1.,.72,.72),k);}
 gl_FragColor=c*a;}`;
 // 圖層投在下面圖層上的軟陰影：九點取樣把輪廓糊開，只畫在已經有顏色的地方
-const SHADOW = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;uniform vec2 px;
+const SHADOW = `precision mediump float;varying vec2 v;uniform sampler2D t;uniform float a;uniform vec2 px;uniform vec3 ink;
 void main(){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture2D(t,v+vec2(float(i),float(j))*px).a;
-s*=a/9.;gl_FragColor=vec4(vec3(.36,.22,.20)*s,s);}`;
+s*=a/9.;gl_FragColor=vec4(ink*s,s);}`;
+
+const SHADE = [0.36, 0.22, 0.20], LINE = [0.05, 0.04, 0.05];      // 影子與描線的顏色
 
 const compile = (gl, type, src) => {
   const s = gl.createShader(type);
@@ -54,7 +56,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     gl.bindAttribLocation(id, 0, 'p');
     gl.bindAttribLocation(id, 1, 'uv');
     gl.linkProgram(id);
-    return { id, view: gl.getUniformLocation(id, 'view'), a: gl.getUniformLocation(id, 'a'), px: gl.getUniformLocation(id, 'px'), blush: gl.getUniformLocation(id, 'blush') };
+    return { id, view: gl.getUniformLocation(id, 'view'), a: gl.getUniformLocation(id, 'a'), px: gl.getUniformLocation(id, 'px'), ink: gl.getUniformLocation(id, 'ink'), blush: gl.getUniformLocation(id, 'blush') };
   };
   const paint = program(FRAG), shade = program(SHADOW);
   gl.enableVertexAttribArray(0);
@@ -118,6 +120,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
+  const CROWN = 140, CHIN = 513;      // 頭頂與下巴的 y
+  const CHIN_LINE = [[0, 6], [-4, 5], [4, 5], [-6, 2], [6, 2]];
   const KNUCKLE = 58;                 // 指根離手腕的距離
   const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest'), headBone = data.bones.findIndex((b) => b.name === 'head');
   /**
@@ -176,6 +180,12 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
+  /** 正面低頭：頭往前往下蓋過領口，頭頂拉長放寬，五官往下巴擠、收窄，橫線的兩側往上彎 */
+  const tipped = (dx, y, k) => {
+    const u = clamp((y - CROWN) / (CHIN - CROWN), 0, 1), side = Math.min(1, Math.abs(dx) / 160) ** 2;
+    return [dx * (1 + k * (0.07 - 0.25 * u * u)), y + k * ((CHIN - CROWN) * 0.72 * u * (1 - u) + 112 - 46 * u * side)];
+  };
+
   const deform = (m, st) => {
     if (m.limb) { deformLimb(m, st); return; }
     if (m.prop) { deformSign(m, st); return; }
@@ -196,6 +206,11 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       if (m.name === 'mouth_open' && st.gape) { x = T.x + 7 + (x - T.x - 7) * (st.gapeX ?? 1); y = 476 + (y - 476) * (1 + st.gape * gape); }
       if (m.name === 'mouth') y = mouthY + (y - mouthY) * (st.mouthY ?? 1);   // 嘴角上下翻
       if (m.look) { x += st.lookX * m.look; y += st.lookY * m.look; }
+      if (st.crown && m.part === 'head') {
+        if (m.name === 'hair_back') y -= Math.max(0, y - 440) * 0.65 * Math.min(1, st.crown * 12);      // 後面的頭髮收到下巴後面
+        const [dx, dy] = tipped(x - T.x, y, st.crown);
+        x = T.x + dx; y = dy;
+      }
       // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
       const h = byHead(i), own = m.part === 'head' || !h, turn = own ? 0 : yaw + (st.yaw - yaw) * h * 0.5;
       x = T.x + (x - T.x) * (own ? cy : Math.cos(turn)) + z[i] * (own ? sy : Math.sin(turn));
@@ -278,14 +293,18 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       deform(m, st);
       bind(m);
       const dark = m.cast ? m.cast[2] * a * (1 - Math.min(1, spread * 4)) * (st.shadow ?? 1) : 0;
-      if (dark > 0.01) {
-        at(shade, m.cast[0], m.cast[1]);
-        gl.uniform1f(shade.a, dark);
-        gl.uniform2f(shade.px, 5 / texSize[0], 5 / texSize[1]);
+      const cast = (dx, dy, alpha, blur, ink) => {
+        at(shade, dx, dy);
+        gl.uniform1f(shade.a, alpha);
+        gl.uniform3fv(shade.ink, ink);
+        gl.uniform2f(shade.px, blur / texSize[0], blur / texSize[1]);
         gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
         gl.drawElements(gl.TRIANGLES, m.tris.length, gl.UNSIGNED_SHORT, 0);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      }
+      };
+      if (dark > 0.01) cast(m.cast[0], m.cast[1], dark, 5, SHADE);
+      // 鞠躬時下巴在胸口前面，原圖被圍巾蓋住的下巴線在這裡補上
+      if (st.crown && m.name === 'face') for (const [dx, dy] of CHIN_LINE) cast(dx, dy, Math.min(1, st.crown * 5), 0.5, LINE);
       at(paint, 0, 0);
       gl.uniform1f(paint.a, a);
       gl.uniform1f(paint.blush, m.name === 'face' ? st.blush || 0 : 0);

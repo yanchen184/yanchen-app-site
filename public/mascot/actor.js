@@ -129,7 +129,7 @@ export function createActor(rig) {
     st.lookX = go('lx', f.look[0] * 5, 420, 34, dt); st.lookY = go('ly', f.look[1] * 4, 420, 34, dt);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
-    const dip = 1 - b.bow * 0.06, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
+    const dip = 1 - b.bow * 0.30, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
     const next = { head: headR, yaw: st.yaw, y: b.rootY + hy, x: hx, chest: chestR, pitch: b.headY };
     const v = (n) => (prev ? (next[n] - prev[n]) / dt : 0);
     const headV = v('head'), yawV = v('yaw'), bodyV = v('y'), hipV = v('x'), chestV = v('chest'), nodV = v('pitch'), step = walking ? Math.sin(tt / WALK_CYCLE * 2 * TAU) : 0;
@@ -169,14 +169,14 @@ export function createActor(rig) {
       st.show[`high_${s}`] = own && own.up > 1.75 ? 1 : 0;
     }
     if (b.hook) st.hand.R = 'hook';
-    st.over = b.bow > 0.45;
+    st.over = b.bow > 0.02; st.crown = b.bow;
     st.signs = b.signs || {};
 
     rig.solve({
       ...legs(b, hx, hy), ...(side ? side.bones : {}),
       root: { y: b.rootY - TIPTOE * b.toe, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
       chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 12 * b.bow, sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
-      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sx: 1 + 0.07 * b.bow, sy: (1 + 0.07 * b.bow) / dip }, hair: { r: hair }, ahoge: { r: 0 },
+      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sx: 1 + 0.10 * b.bow, sy: (1 + 0.02 * b.bow) / dip }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };

@@ -22,12 +22,11 @@ const twoHops = (t, hops) => ({
 
 export const gestures = {
   bow(t, dur, talk, limb) {
-    // 先轉向側前方，上半身從腰往前倒，頭跟著低下去；屁股往後留住重心
-    const face = curve([[0.1, 0], [0.5, 1], [2.45, 1], [2.9, 0]], t), down = (s) => curve([[0.4, 0], [1.0, 1], [1.8, 1], [2.45, 0]], s), d = down(t), head = down(t - 0.06);
-    const keys = [[0.3], [0.8, 11, 48, 285, 6], [2.0, 11, 48, 285, 6], [2.5]], L = arm(limb, t, keys, null, [9, 9]);
-    const R = arm(limb, t, keys.map(([at, up, ...rest]) => (up === undefined ? [at] : [at, 2, -8, ...rest.slice(1)])), null, [9, 9]);
-    return [{ bow: d, turn: 0.42 * face, yaw: 0.47 * face, lean: 1.0 * d, pitch: 0.37 * head, headR: 0.22 * head, headX: -14 * head, headY: 8 * head, hipX: -58 * d, hipY: 6 * d, limbs: { L, R } },
-      { smile: span(t, 0.6, 2.1, 0.16), grin: 0.3 + 0.6 * span(t, 2.1, 2.9, 0.2), blush: 0.6 }];
+    // 正面鞠躬：身體朝前，上半身往鏡頭倒，畫面上軀幹變短、頭往下露出頭頂；腿不動
+    const down = (s) => curve([[0.35, 0], [0.95, 1], [1.95, 1], [2.6, 0]], s), d = down(t);
+    const hands = arm(limb, t, [[0.3], [0.9, 12, 34, 288, -4], [2.0, 12, 34, 288, -4], [2.6]], null, [9, 9]);
+    return [{ bow: d, limbs: { L: hands, R: hands } },
+      { smile: span(t, 0.55, 2.42, 0.16), grin: 0.3 + 0.6 * span(t, 2.2, 2.9, 0.2), blush: 0.6 }];
   },
   beckon(t, dur, talk, limb) {
     const CALLS = [0.8, 1.32, 1.84], pull = (s) => CALLS.reduce((n, a) => n + curve([[a, 0], [a + 0.2, 1], [a + 0.27, 1], [a + 0.5, 0]], s), 0), c = pull(t), on = span(t, 0.55, 2.5, 0.2), k = curve([[0.25, 0], [0.7, 1], [2.4, 1], [2.85, 0]], t);
