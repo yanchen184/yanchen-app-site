@@ -126,7 +126,14 @@ SHORT_DONE
 `--spec-type draft-simple`，`-c 6144 -np 1`。
 
 ```text
-(未執行)
+{"label": "g3-base", "concurrency": 1, "per_request_tok_s": 53.2, "total_tok_s": 48.0, "avg_out": 268, "avg_latency_s": 5.58, "accept_rate": null}
+vram_mib 8808
+{"label": "g3-1b-2", "concurrency": 1, "per_request_tok_s": 60.3, "total_tok_s": 53.5, "avg_out": 279, "avg_latency_s": 5.22, "accept_rate": 0.669}
+vram_mib 9882
+{"label": "g3-1b-4", "concurrency": 1, "per_request_tok_s": 66.2, "total_tok_s": 57.6, "avg_out": 261, "avg_latency_s": 4.53, "accept_rate": 0.539}
+vram_mib 9927
+others_after 0
+Q5_DONE
 ```
 
 ## 8. 答案文字比對（6 題中一字不差的題數）
@@ -134,6 +141,32 @@ SHORT_DONE
 - base 重跑一次：6／6；mtp4 重跑一次：6／6
 - base 對 mtp4：2／6
 - base（1 個併發位）對 c-base（4 個併發位，都沒開草稿）：1／6
+
+## 9. 25 秒拆解（時間軸）
+
+12 段參考資料，輸入約 2580 token，串流接收，3 題。`ttft` 是送出到第一個字，換算公式：合計 = ttft + 230 ÷ 每秒 token。
+
+```bash
+python bench_timeline.py --help   # 參數
+# full：-ngl 99；full-mtp4：再加 draft-mtp 猜 4 個；slow：-ngl 20；slow-mtp2：-ngl 20 加 draft-mtp 猜 2 個
+```
+
+```text
+{"label": "full", "mean": {"prompt_n": 2580.0, "out_n": 209.0, "ttft_s": 1.14, "decode_s": 4.02, "total_s": 5.16, "tok_s": 51.67}, "rows": [{"prompt_n": 2582, "out_n": 231, "ttft_s": 1.12, "decode_s": 4.45, "total_s": 5.58, "tok_s": 51.7}, {"prompt_n": 2582, "out_n": 222, "ttft_s": 1.15, "decode_s": 4.27, "total_s": 5.42, "tok_s": 51.7}, {"prompt_n": 2576, "out_n": 174, "ttft_s": 1.14, "decode_s": 3.35, "total_s": 4.49, "tok_s": 51.6}]}
+{"label": "full-mtp4", "mean": {"prompt_n": 2580.0, "out_n": 195.33, "ttft_s": 1.11, "decode_s": 2.28, "total_s": 3.39, "tok_s": 85.4}, "rows": [{"prompt_n": 2582, "out_n": 231, "ttft_s": 1.1, "decode_s": 2.57, "total_s": 3.67, "tok_s": 89.6}, {"prompt_n": 2582, "out_n": 175, "ttft_s": 1.13, "decode_s": 1.94, "total_s": 3.07, "tok_s": 89.6}, {"prompt_n": 2576, "out_n": 180, "ttft_s": 1.11, "decode_s": 2.33, "total_s": 3.44, "tok_s": 77.0}]}
+{"label": "slow", "mean": {"prompt_n": 2580.0, "out_n": 215.33, "ttft_s": 4.99, "decode_s": 24.25, "total_s": 29.24, "tok_s": 8.87}, "rows": [{"prompt_n": 2582, "out_n": 235, "ttft_s": 4.51, "decode_s": 27.51, "total_s": 32.02, "tok_s": 8.5}, {"prompt_n": 2582, "out_n": 207, "ttft_s": 5.62, "decode_s": 23.19, "total_s": 28.81, "tok_s": 8.9}, {"prompt_n": 2576, "out_n": 204, "ttft_s": 4.83, "decode_s": 22.05, "total_s": 26.88, "tok_s": 9.2}]}
+{"label": "slow-mtp2", "mean": {"prompt_n": 2580.0, "out_n": 186.67, "ttft_s": 4.88, "decode_s": 12.79, "total_s": 17.66, "tok_s": 14.47}, "rows": [{"prompt_n": 2582, "out_n": 236, "ttft_s": 5.1, "decode_s": 15.97, "total_s": 21.06, "tok_s": 14.7}, {"prompt_n": 2582, "out_n": 175, "ttft_s": 4.81, "decode_s": 11.73, "total_s": 16.54, "tok_s": 14.8}, {"prompt_n": 2576, "out_n": 149, "ttft_s": 4.72, "decode_s": 10.67, "total_s": 15.38, "tok_s": 13.9}]}
+```
+
+量測期間其他程式的 CPU 使用率：slow 平均 9%、最高 19%；slow-mtp2 平均 7%、最高 20%。full 兩組全部在 GPU 上跑，取自前一輪。
+
+記憶體頻寬上限（公開規格換算，不是實測）：
+
+- RTX 4070：504GB/s ÷ 7.4GB = 68 token/s
+- GB10 跑 31B NVFP4：273GB/s ÷ 32.6GB = 8.4 token/s
+- GB10 跑 31B AWQ 4-bit：273GB/s ÷ 20.9GB = 13.1 token/s
+
+客服那台主機沒有量過。
 
 ## 作廢與不採用的數據
 
@@ -145,4 +178,6 @@ SHORT_DONE
 ```
 
 - 有一輪因為舊程序沒停乾淨，兩個伺服器搶同一張 GPU，整輪作廢重測。
+- 時間軸的 slow、slow-mtp2 第一輪是 7.53、13.23 token/s，當時其他程式在吃 CPU，作廢重測。
+- Gemma 3 第一輪是 53.1／58.4／44.3 token/s，猜 4 個那組與第二輪（66.2）差很多，命中率相同。第二輪全程記錄其他程式 CPU 平均 6%、最高 17%，採用第二輪；第一輪沒有同樣的 CPU 紀錄。
 - vLLM 沒有在本機跑，文章裡的 vLLM 段落只引用官方文件。
