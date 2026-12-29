@@ -16,13 +16,16 @@ import gesture  # noqa: E402
 from limb import CUFF, FOLDS, FRONT, HAND_SCALE, HANDS, LIMB, drawn, flank, folds, local, palm, sleeve  # noqa: E402
 
 SRC, POSES, OUT = (Path(a) for a in sys.argv[1:4])
-# 側面腿：top 是從姿勢圖的哪一列開始用，太高的話大腿轉動時會從腰後面露出來；hem 是 [畫出來的褲口 y, 要拉到的 y]，widen 是褲管加寬倍率；front 是正面兩腿的左右邊界，
+# 側面腿：top 是從姿勢圖的哪一列開始用，再往下由 round_hip 收成圓弧；hem 是 [畫出來的褲口 y, 要拉到的 y]，widen 是褲管加寬倍率；front 是正面兩腿的左右邊界，
 # pelvis 是側面時褲頭的下緣，crotch 是褲襠的 y（短褲才需要：兩腿張開時補在中間），split 是兩條褲管分開處的 x
 SKIN = json.loads(Path(sys.argv[4]).read_text(encoding='utf8')) if len(sys.argv) > 4 else {}
-LEG = {'top': 186, 'hem': None, 'widen': 1.26, 'front': [518, 822], 'pelvis': 885, 'crotch': None, 'split': 669, **SKIN.get('side_leg', {})}
+LEG = {'top': 186, 'hem': None, 'widen': 1.26, 'front': [518, 822], 'pelvis': 864, 'crotch': None, 'split': 669, **SKIN.get('side_leg', {})}
 PX = 1.5                      # 圖集每個骨架單位的像素數
 MID = 669                     # 兩腿中線
 LEG_K = 0.58                  # 補畫圖縮到骨架單位的比例
+LEG_TOP = 1242 - (950 - 180) * LEG_K      # 側面腿的圖，上緣在骨架的 y
+HIP, HIP_LINE = 872, 9        # 髖關節的 y；大腿上端描邊的粗細（補畫圖的像素）
+FAR_DARK, FAR_SKIN = .72, (.92, .81, .73)      # 遠側腿壓暗的倍率：衣服與鞋襪、皮膚（偏暖）
 NEAR, FAR = 628, 702          # 側面兩腿的 x
 HIGH = 4                      # 手舉過頭時，袖子從這裡開始畫在頭髮前面
 CHIN = 530                    # 圍巾在這個高度以上完全跟著頭
@@ -57,7 +60,20 @@ def side_leg():
         rows = np.arange(top, end)
         back = np.interp(rows, [top, goal, end], [top + 20, hem, end])
         a[top:end] = a[back.round().astype(int)]
-    return a[180:960, 215:625]
+    return round_hip(a)[180:960, 215:625]
+
+
+def round_hip(a):
+    """大腿上端改成繞著髖關節的半圓並描邊，大腿轉到哪個角度，露出來的都是圓弧。寬度會再乘 widen，所以在圖上是直的橢圓。"""
+    row = round(180 + (HIP - LEG_TOP) / LEG_K)
+    x = np.flatnonzero(a[row, :, 3] > 127)
+    mid, half = (x[0] + x[-1]) / 2, (x[-1] - x[0]) / 2
+    Y, X = np.mgrid[:a.shape[0], :a.shape[1]]
+    out = np.hypot(X - mid, (Y - row) / LEG['widen']) - half        # 離圓弧多遠，外面是正的
+    ink, edge = (np.clip(k, 0, 1) * (Y < row) for k in (out + HIP_LINE + .5, .5 - out))
+    rgb = a[..., :3] * (1 - ink[..., None]) + 16 * ink[..., None]
+    alpha = np.where(Y < row, a[..., 3] * edge, a[..., 3])
+    return np.dstack([rgb, alpha]).astype(np.uint8)
 
 
 def put(sheet, art, at, scale, dark=1.0):
@@ -65,7 +81,9 @@ def put(sheet, art, at, scale, dark=1.0):
     im = im.resize((round(im.width * scale * PX), round(im.height * scale * PX)), Image.LANCZOS)
     if dark < 1:
         v = np.array(im)
-        v[..., :3] = (v[..., :3] * dark).astype(np.uint8)
+        red, blue = v[..., 0].astype(float), v[..., 2].astype(float)
+        skin = (np.clip((red - blue - 6) / 12, 0, 1) * np.clip((red - 190) / 30, 0, 1))[..., None]
+        v[..., :3] = (v[..., :3] * (dark * (1 - skin) + np.array(FAR_SKIN) * skin)).astype(np.uint8)
         im = Image.fromarray(v)
     sheet.paste(im, at)
     return im.size
@@ -122,7 +140,7 @@ sheet = Image.new('RGBA', (old.width, old_h + 1160 + max((a.shape[0] + 8 for a, 
 sheet.paste(old, (0, 0))
 Y0 = old_h + 8
 put(sheet, leg, (8, Y0), LEG_K)
-put(sheet, leg, (380, Y0), LEG_K, 0.72)
+put(sheet, leg, (380, Y0), LEG_K, FAR_DARK)
 SLEEVE_AT = (760, Y0)
 sheet.paste(Image.fromarray(sleeve_art), SLEEVE_AT)
 LAYER = sleeve_art.shape[0] + 4                                                    # 皺褶圖層疊在袖子底圖下方，間隔相同
@@ -184,7 +202,7 @@ for s, x in (('L', 592), ('R', 748)):
     bone(f'calf_{s}', f'thigh_{s}', x, 1000)
     bone(f'foot_{s}', f'calf_{s}', x, 1122)
 for s, x in (('N', NEAR), ('F', FAR)):
-    bone(f'sthigh_{s}', 'hips', x, 872)
+    bone(f'sthigh_{s}', 'hips', x, HIP)
     bone(f'sshin_{s}', f'sthigh_{s}', x, 988)
     bone(f'sfoot_{s}', f'sshin_{s}', x, 1118)
 if HAIR:                                                           # 背後那片上端跟頭、下端跟身體；胸前兩束各兩節
@@ -287,7 +305,7 @@ if NECK:
     new['nape'] = grid('nape', NAPE, NAPE_AT, BY_HEAD, step=45)
     new['nape']['z'] = [105] * len(new['nape']['z'])
 for s, cx, u in (('N', NEAR, 8), ('F', FAR, 380)):
-    ox, oy = cx - (330 - 215) * LEG_K, 1242 - (950 - 180) * LEG_K
+    ox, oy = cx - (330 - 215) * LEG_K, LEG_TOP
     st = [(f'sthigh_{s}', 988, 40), (f'sshin_{s}', 1112, 8), (f'sfoot_{s}', 0, 0)]
     wide = lambda x, y, cx=cx: (cx + (x - cx) * np.interp(y, [1080, 1112], [LEG['widen'], 1.0]), y)
     new[f'side_{s}'] = grid(f'side_{s}', scaled((ox, oy), leg, LEG_K), (u, Y0), lambda x, y, st=st: chain(y, st), show='side', warp=wide)
@@ -331,7 +349,7 @@ depth = {s: float(np.median(next(m for m in rig['meshes'] if m['name'] == f'arm_
 whole = limb_mesh('arm_R', 'R', sleeve_box, SLEEVE_AT, lambda p: p, (4.5, 10), z0=depth['R'], zone='arm', soft=.4, role='sleeve', cast=[-7, 5, .2], hide='side')
 arms_back += [whole, *dressed('R', 'arm_R', depth['R'], FOLDS, role='sleeve', hide='side')[1:], *dressed('L', 'arm_L', depth['L'], FOLDS, role='sleeve', cast=[7, 5, .2], hide='side')]
 for side in 'LR':
-    z, far = depth[side], {'hide': 'side'} if side == 'R' else {'hide': None}
+    z, far = depth[side], {'hide': {'L': 'left', 'R': 'right'}[side]}      # 側面時，遠側手臂的前臂留在身體後面
     for v in ('fist', 'open'):
         src = next(m for m in rig['meshes'] if m['name'] == f'hand_R_{v}')
         q = local(np.array(src['xy']).reshape(-1, 2), (847, 869), (.17, .985))
@@ -346,8 +364,8 @@ for side in 'LR':
     if HAIR:
         arms_over += dressed(side, f'arm_{side}_over', z, ('rest', 'lift', 'in', 'out', 'deep'), role='over', cast=None, show=f'over_{side}')
     arms_front += dressed(side, f'arm_{side}_front', z, ('rest', 'in', 'out', 'deep'), role='front', start=FRONT, cast=None, **far)
-    # 前臂前層不畫的時候（側面、長髮垂手），袖口還是要蓋住手腕
-    arms_front.append(like(f'arm_{side}_wrist', 'arm_R', limb=side, side=side, z0=z, role='cuff', start=CUFF - 4, cast=None, hide={'L': 'left', 'R': 'right'}[side]))
+    if HAIR:                                                       # 長髮垂手時前臂前層不畫，袖口還是要蓋住手腕
+        arms_front.append(like(f'arm_{side}_wrist', 'arm_R', limb=side, side=side, z0=z, role='cuff', start=CUFF - 4, cast=None, **far))
     arms_high += dressed(side, f'arm_{side}_high', z, ('rest', 'lift', 'in', 'out'), role='high', start=HIGH, cast=None, show=f'high_{side}')      # 手舉過頭：上臂畫在頭髮前面
     arms_high.append(like(f'scarf_{side}_high', 'scarf_loop', cast=None, show=f'high_{side}', **({'start': MID} if side == 'R' else {'end': MID})))      # 那一側的圍巾再蓋住袖子根部
 # 托著另一隻手的手肘：手掌疊在那隻袖子上面，自己的袖口再蓋住手腕

@@ -19,4 +19,5 @@ if __name__ == '__main__':
     if len(sys.argv) < 3:
         run(HERE / 'cut.py', folder, layers)
     run(HERE / 'rig.py', folder, layers, work / 'base')
-    run(HERE.parent / '2d/build/build2d.py', work / 'base', folder / 'pose', HERE.parents[2] / 'public/mascot/skins' / name, folder / 'skin.json')
+    live = HERE.parents[2] / 'public/mascot/skins' / name      # 已經在網站上的才寫回 public，其他的留在工具資料夾
+    run(HERE.parent / '2d/build/build2d.py', work / 'base', folder / 'pose', live if live.exists() else HERE.parent / 'skins' / name, folder / 'skin.json')

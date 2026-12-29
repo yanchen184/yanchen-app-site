@@ -2,7 +2,7 @@
 
 一副 2D 骨架，換圖就換角色；網站即時播放，也能一個指令輸出透明影片。
 
-角色圖 → `skin/` 切圖層、套骨架 → `public/mascot/skins/<名稱>/` → 網站元件或 `export.py` 透明 WebM
+角色圖 → `skin/` 切圖層、套骨架 → `skins/<名稱>/`（上網站的在 `public/mascot/skins/<名稱>/`）→ 網站元件或 `export.py` 透明 WebM
 
 ## 輸出影片
 
@@ -47,7 +47,7 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `hair_bottom` | 頭部頭髮切到哪個高度，以下交給 `long_hair` |
 | `nape` | 短髮後腦勺的下緣，補成圓弧並描邊 |
 | `trim_hem` | 清掉衣襬下面沾到的褲子或裙子顏色 |
-| `side_leg` | 側面的腿：`top` 大腿從哪個高度開始、`widen` 加寬倍率、`front` `split` 從正面哪一段取圖 |
+| `side_leg` | 側面的腿：`top` 大腿從哪個高度開始（裙子用，藏在裙腰下）、`widen` 加寬倍率、`front` `split` 從正面哪一段取圖、`pelvis` 褲頭下緣 |
 | `depth.hair_back` | 後髮轉頭時的位移比例 |
 
 ## 長髮與裙子
@@ -59,6 +59,14 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | 裙子 | 長度固定的扇形，左右張角取「自然擺動」與「蓋住兩條大腿」較大的一個 | `cloth.js` 的 `drape`、`coverAngle` |
 
 動作不用為長髮或裙子另外寫。
+
+## 重建 yanchen
+
+`yanchen` 的基本骨架是部落格文章的成品，不經過 `reskin.py`：
+
+```bash
+python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-see-through-webgl/lab tools/mascot/skin/template public/mascot/skins/yanchen
+```
 
 ## 手臂
 
@@ -96,7 +104,8 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | 位置 | 內容 |
 |---|---|
 | `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、手勢 `gestures.js`、時間曲線與手臂路徑 `moves.js`、表情 `face.js`、姿勢與彈簧 `actor.js`、戳部位的反應 `pokes.js`、腳步與腿的 IK `gait.js`、長髮與裙子 `cloth.js`、按住與戳的判斷 `touch.js` |
-| `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
+| `public/mascot/skins/<名稱>/` | 會跟著網站發布的角色（`yanchen`、`mint`）：`rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
+| `skins/<名稱>/` | 不上網站的角色（`nagi`、`hana`），檔案相同。`reskin.py` 只有在 `public/` 已有同名資料夾時才寫到 `public/` |
 | `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts`，移動與踩邊在 `src/scripts/mascot-move.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
 | `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`cloth.py` 畫後髮與髮束、`gesture.py` 用向量畫 OK、握拳、捂臉、勾手指的手掌和漫畫符號、`template/` 範本 |
