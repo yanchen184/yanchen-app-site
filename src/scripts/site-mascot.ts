@@ -157,7 +157,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (Math.abs(motion.vel.x) / unit > 60) way = Math.sign(motion.vel.x);
     if (act === 'walk' && speed > RUN_ABOVE) play('run'); else if (act === 'run' && speed < WALK_BELOW) play('walk');
     actor.drive((motion.pos.x - before.x) / unit, (motion.pos.y - before.y) / unit, way);
-    if (Math.hypot(to.x - motion.pos.x, to.y - motion.pos.y) < 0.6 && speed < 40 && actor.steps.settled()) arrive();
+    if (Math.hypot(to.x - motion.pos.x, to.y - motion.pos.y) < 1 && speed < 40 && actor.steps.settled()) arrive();
   };
   const arrive = (): void => {
     const { ledge, then } = goal!;

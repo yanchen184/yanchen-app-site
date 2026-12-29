@@ -16,7 +16,8 @@ const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖
 const STAND = 78;                                       // 正面站著時腳離中線的距離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
 const SQUAT = 90;                                       // 骨盆最多往下沉多少，急轉彎時才不會整個蹲下去
-const HOLD = 1.7;                                       // 停下來時把腳步收完的步頻
+const SETTLED = 26;                                     // 腳離站姿多近就算站好了
+const HOLD = 2.8;                                       // 停下來時把腳步收完的步頻
 const SHIFTS = [['N', 0], ['F', 0.5]];                  // 兩隻腳差半輪
 const mix = (a, b, k) => a + (b - a) * k;
 
@@ -99,7 +100,7 @@ export function createSteps() {
     return Math.hypot(x, y) < LEG - 1;
   };
   /** 兩隻腳都站好了 */
-  const settled = () => ['N', 'F'].every((s) => !feet[s].air && Math.hypot(body[0] + dir * home(s) - feet[s].at[0], body[1] - feet[s].at[1]) < 12);
+  const settled = () => ['N', 'F'].every((s) => !feet[s].air && Math.hypot(body[0] + dir * home(s) - feet[s].at[0], body[1] - feet[s].at[1]) < SETTLED);
 
   /** 側面腿的骨頭角度與骨盆高度。左右朝向由 rig 鏡射，這裡一律以朝右計算 */
   const legs = () => {
