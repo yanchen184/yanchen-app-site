@@ -72,8 +72,8 @@ const acts = {
   },
   think(t) {
     const up = chain((s) => reach(s, 0.35, 4.72, 0.42, 0.45, 0.7), t), w = windup(t, 0.35), idea = span(t, 3.55, 4.7, 0.16), hum = span(t, 0.8, 3.6, 0.35), tap = [1.5, 1.8, 2.75, 3.05].reduce((a, k) => a + bump(t, k, k + 0.24), 0);
-    return [{ think: up, tap, hipX: 13 * hum - 4 * w, twist: 0.025 * hum, lean: 0.02 * hum, headR: 0.10 * hum - 0.06 * idea, headX: 8 * hum, headY: -3 * bump(t, 3.5, 3.95), pitch: -0.09 * hum, yaw: 0.16 * hum - 0.04 * idea, squash: 0.02 * bump(t, 3.38, 3.62) - 0.02 * bump(t, 3.6, 3.95), armL: 0.05 * hum },
-      { look: [-0.9 * span(t, 0.9, 2.15, 0.14) + 0.9 * span(t, 2.2, 3.4, 0.14), -1.3 * hum], brow: -0.35 * hum + 1.0 * idea, wow: 0.35 * bump(t, 3.5, 4), grin: 0.05 + 0.9 * idea, mouth: 0.55 * idea, blush: 0.55 + 0.2 * idea }];
+    return [{ think: up, hold: chain((s) => reach(s, 0.42, 4.66, 0.42, 0.45, 0.4), t), tap, hipX: 13 * hum - 4 * w, twist: 0.025 * hum, lean: 0.02 * hum, headR: 0.10 * hum - 0.06 * idea, headX: 8 * hum, headY: -3 * bump(t, 3.5, 3.95), pitch: -0.09 * hum, yaw: 0.16 * hum - 0.04 * idea, squash: 0.02 * bump(t, 3.38, 3.62) - 0.02 * bump(t, 3.6, 3.95), armL: 0.05 * hum },
+      { look: [-0.9 * span(t, 0.9, 2.15, 0.14) + 0.9 * span(t, 2.2, 3.4, 0.14), -2.4 * hum], brow: -0.35 * hum + 1.0 * idea, wow: 0.35 * bump(t, 3.5, 4), grin: 0.05 + 0.9 * idea, mouth: 0.55 * idea, blush: 0.55 + 0.2 * idea }];
   },
   clap(t) {
     const up = chain((s) => reach(s, 0.24, 2.85, 0.42, 0.45, 0.5), t), on = span(t, 0.62, 2.5, 0.18), RATE = 3.6, hit = (s) => { const q = (((s - 0.62) * RATE) % 1 + 1) % 1; return q < 0.35 ? 1 - ease(0, 0.35, q) : ease(0.55, 1, q); }, shut = 1 - on * (1 - hit(t)), kick = on * hit(t - 0.03);

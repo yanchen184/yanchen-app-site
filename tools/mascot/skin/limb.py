@@ -9,15 +9,17 @@ LIMB = {
     'rest': [0.349, -0.175],                      # 垂手時上臂角度（0 朝下、正的往外抬）、手肘彎曲角度
 }
 HALF, CUFF, CAP, INK = 45, 247, 42, 7             # 半寬、袖口起點、肩膀往內延伸、墨線粗細
-FRONT = 172                                       # 從這裡開始的前臂要畫在頭髮與圍巾前面
+FRONT = 158                                       # 從這裡開始的前臂要畫在頭髮與圍巾前面
 FOLDS = ('rest', 'lift', 'in', 'out', 'deep')     # 皺褶圖層：垂手、抬起、往身體內側折、往外側折、折到底。rig.js 依角度淡入
 
-# 手掌：fist 是把伸出的食指收起來（top 是新的指節外緣，base 以下保留原圖）；poly 是姿勢圖上圈住手掌的範圍（外緣寬鬆、手腕處貼著袖口），wrist 是手腕中心，axis 是手掌朝向
+# 手掌：rim、lines 是照描好的線畫的手（grow 是放大倍率，頭尾伸進袖口，shade 是陰影）；poly 是姿勢圖上圈住手掌的範圍（外緣寬鬆、手腕處貼著袖口），wrist 是手腕中心，axis 是手掌朝向
 HANDS = {
     'point': {'wrist': (1021, 503), 'axis': (1, -.30), 'poly': [(1012, 484), (1026, 462), (1070, 440), (1160, 405), (1185, 425), (1170, 460), (1125, 495), (1128, 540), (1100, 565), (1055, 575), (1050, 546), (1030, 544), (1012, 538)]},
     'thumb': {'wrist': (858, 552), 'axis': (.75, -.66), 'poly': [(829, 516), (832, 480), (834, 425), (880, 425), (880, 478), (930, 478), (930, 570), (902, 584), (882, 579), (866, 572), (852, 555), (838, 536)]},
-    'think': {'wrist': (642, 552), 'axis': (-.72, -.69), 'poly': [(662, 536), (646, 505), (612, 478), (580, 450), (560, 460), (560, 545), (585, 566), (606, 560), (631, 566)],
-              'fist': {'top': [(573, 499), (577, 490), (588, 483), (602, 479), (616, 480), (628, 486), (640, 498)], 'base': [(634, 502), (616, 499), (604, 493), (580, 493)]}},
+    'think': {'wrist': (648, 562), 'axis': (-.79, -.61), 'grow': 1.15,
+              'rim': [(676, 562), (662, 541), (650, 520), (640, 505), (628, 491), (612, 479), (601, 473), (593, 472), (585, 474), (574, 481), (566, 489), (564, 500), (564, 512), (564, 525), (561, 533), (561, 541), (566, 549), (574, 556), (585, 558), (590, 560), (600, 567), (610, 573), (622, 577), (632, 581), (646, 592)],
+              'lines': [([(566, 497), (582, 495), (597, 489)], 6), ([(566, 514), (577, 510), (587, 506)], 5.5), ([(565, 528), (574, 522), (583, 517)], 5.5), ([(588, 558), (583, 550), (574, 543)], 4.5)],
+              'shade': [(590, 556), (604, 562), (622, 570), (640, 574), (628, 556), (606, 548)]},
     'clap': {'wrist': (661, 606), 'axis': (-.05, -1), 'poly': [(620, 495), (690, 495), (688, 585), (679, 606), (663, 624), (645, 630), (632, 604), (618, 580)]},
 }
 HAND_SCALE = 1.0
@@ -152,25 +154,35 @@ def folds(cloth, px, kind):
     return c.done()
 
 
-def curl(art, origin, fist, tone, over=4):
-    """把伸出的食指收成指節：top 以上清掉，top 到 base 之間填膚色，再沿 top 補墨線"""
-    t = np.linspace(0, 1, 60)
-    knots = np.array(fist['top'], float) - origin
-    at = np.linspace(0, 1, len(knots))
-    top = np.stack([cv2.GaussianBlur(np.interp(t, at, knots[:, i]).reshape(1, -1), (0, 0), 3, borderType=cv2.BORDER_REPLICATE)[0] for i in (0, 1)], 1)
-    base = np.array(fist['base'], float) - origin
-    h, w = art.shape[:2]
-    pts = lambda p: [np.round(np.asarray(p) * over * 16).astype(np.int32)]
-    shrink = lambda m: cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
-    big = lambda: np.zeros((h * over, w * over), np.uint8)
-    above = shrink(cv2.fillPoly(big(), pts([*top, (top[-1][0], -60), (-60, -60), (-60, top[0][1])]), 255, shift=4))
-    fill = shrink(cv2.fillPoly(big(), pts([*top, *base]), 255, shift=4))
-    ink = shrink(cv2.polylines(big(), pts(top), False, 255, 7 * over, cv2.LINE_AA, 4))
-    out = art.astype(np.float32)
-    out[..., 3:] *= 1 - above
-    out = out * (1 - fill) + np.array([*tone, 255], np.float32) * fill
-    out = out * (1 - ink) + np.array([12, 12, 12, 255], np.float32) * ink
-    return out.clip(0, 255).astype(np.uint8)
+def smooth(points, n=240):
+    """通過這些點的平滑曲線"""
+    p = np.array(points, float)
+    at = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(p, axis=0).T))])
+    t = np.linspace(0, at[-1], n)
+    return np.stack([cv2.GaussianBlur(np.interp(t, at, p[:, i]).reshape(1, -1), (0, 0), 3.5, borderType=cv2.BORDER_REPLICATE)[0] for i in (0, 1)], 1)
+
+
+def drawn(name, tone, over=6):
+    """照描好的線畫一隻手，墨線粗細跟袖子一樣。回傳跟 palm 相同：RGBA 與左上角座標"""
+    h = HANDS[name]
+    grow = lambda q: np.array(h['wrist']) + (np.asarray(q, float) - h['wrist']) * h['grow']
+    rim = grow(smooth(h['rim']))
+    body = rim
+    origin = np.floor(body.min(0)) - 8
+    w, ht = (np.ceil(body.max(0)) + 8 - origin).astype(int)
+    pts = lambda q: [np.round((np.asarray(q) - origin) * over * 16).astype(np.int32)]
+    small = lambda m: cv2.resize(m, (int(w), int(ht)), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+    blank = lambda: np.zeros((ht * over, w * over), np.uint8)
+    fill = cv2.fillPoly(blank(), pts(body), 255, shift=4)
+    ink = cv2.polylines(blank(), pts(rim), False, 255, INK * over, cv2.LINE_AA, 4)
+    for line, wide in h['lines']:
+        for i, q in enumerate(path := grow(smooth(line, 60))):                                  # 起筆粗、收筆細
+            cv2.circle(ink, tuple(pts([q])[0][0].tolist()), round(wide / 2 * (1 - .55 * i / len(path)) * over * 16), 255, -1, cv2.LINE_AA, 4)
+    shade = cv2.GaussianBlur(cv2.fillPoly(blank(), pts(grow(h['shade'])), 255, shift=4), (0, 0), 4 * over)
+    f, k, s = small(fill), small(ink), small(shade) * .5
+    rgb = np.array(tone, np.float32) * (1 - s) + np.array(tone, np.float32) * np.array([1, .87, .80]) * s
+    rgb = rgb * (1 - k) + 12 * k
+    return np.dstack([rgb, np.maximum(f, k) * 255]).clip(0, 255).round().astype(np.uint8), (int(origin[0]), int(origin[1]))
 
 
 def palm(art, origin, name, tone):
@@ -185,8 +197,6 @@ def palm(art, origin, name, tone):
     v = out[..., :3].astype(np.float32)
     fade = np.clip((v.min(-1) - 120) / 70, 0, 1)[..., None]
     out[..., :3] = (v * (1 + (ratio - 1) * fade)).clip(0, 255).astype(np.uint8)
-    if 'fist' in h:
-        out = curl(out, origin, h['fist'], tone)
     ys, xs = np.nonzero(out[..., 3] > 4)
     x0, y0, x1, y1 = xs.min() - 2, ys.min() - 2, xs.max() + 3, ys.max() + 3
     x0, y0 = max(x0, 0), max(y0, 0)

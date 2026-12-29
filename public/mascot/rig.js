@@ -116,7 +116,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
-  const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest');
+  const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest'), headBone = data.bones.findIndex((b) => b.name === 'head');
   /**
    * 手臂的中心線：上臂直線 → 手肘一段圓弧 → 前臂直線，總長固定。
    * slide 是肩膀的位移，reach 是前臂朝鏡頭伸出時看起來縮短的比例。
@@ -165,8 +165,9 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     const { xy, z, bones, w, out } = m;
     const T = m.part === 'head' ? pivot.head : pivot.body;
     const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45 + (st.turn || 0);
-    const pitch = m.part === 'head' ? st.pitch : 0;
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(pitch);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(st.pitch);
+    // 跟著頭轉的程度：頭是 1，圍巾上緣依頭骨的權重
+    const byHead = (i) => (m.part === 'head' ? 1 : (bones[i * 2] === headBone ? w[i] : 0) + (bones[i * 2 + 1] === headBone ? 1 - w[i] : 0));
     for (let i = 0, n = z.length; i < n; i++) {
       let x = xy[i * 2], y = xy[i * 2 + 1];
       // 眼睛開合：往眼睛中線壓
@@ -179,8 +180,9 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       if (m.name === 'mouth') y = mouthY + (y - mouthY) * (st.mouthY ?? 1);   // 嘴角上下翻
       if (m.look) { x += st.lookX * m.look; y += st.lookY * m.look; }
       // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
-      x = T.x + (x - T.x) * cy + z[i] * sy;
-      y += z[i] * sp;
+      const h = byHead(i), own = m.part === 'head' || !h, turn = own ? 0 : yaw + (st.yaw - yaw) * h * 0.5;
+      x = T.x + (x - T.x) * (own ? cy : Math.cos(turn)) + z[i] * (own ? sy : Math.sin(turn));
+      y += (m.part === 'head' ? z[i] : data.chin) * sp * h;
       // 柔軟的末端：離根部越遠晃越多，而且越晚跟上
       if (m.flow) for (const [key, root, tip] of m.flow) {
         const u = clamp((xy[i * 2 + 1] - root) / (tip - root), 0, 1), f = st.flow && st.flow[key];

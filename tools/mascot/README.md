@@ -58,6 +58,7 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
 | `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`template/` 範本 |
 | `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |
+| `render/neck.py` | 逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
 | `render/compare.py` | 兩組影格的並排影片 |

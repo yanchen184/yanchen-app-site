@@ -21,6 +21,8 @@ const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, 
 const IDLE_MS = 1000 / 30;
 const WALK_IN_S = 1.4;
 const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think'] as const;
+const SMALL_TRICKS = ['clap', 'nod', 'think'] as const;       // 手機站在正文旁的留白，只播手臂不往外伸的動作
+const narrow = matchMedia('(max-width: 767px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const remember = (store: () => Storage, key: string, value: string | null): void => {
@@ -56,7 +58,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let open = false, closed = false, lastY = scrollY, stay = 0;
 
   const resize = (): void => {
-    const d = Math.min(devicePixelRatio, 2);
+    const d = Math.min(devicePixelRatio, 2) * (narrow.matches ? 2 : 1);     // 手機上縮得很小，畫大一倍再縮，線條才乾淨
     canvas.width = Math.round(canvas.clientWidth * d);
     canvas.height = Math.round(canvas.clientHeight * d);
     if (still) rig.draw(actor.st);
@@ -83,16 +85,18 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   /** 角色站的位置底下有沒有正文 */
   const covers = (): boolean => {
-    const r = root.getBoundingClientRect();
+    const { offsetLeft: left, offsetTop: top, offsetWidth: width, offsetHeight: height } = root;     // 收起來時有位移，不能用畫面上的位置
     return [0.3, 0.5, 0.7].some((u) => [0.3, 0.5, 0.7, 0.95].some((v) => document
-      .elementsFromPoint(r.right - r.width * u, r.top + r.height * v)
+      .elementsFromPoint(left + width * u, top + height * v)
       .some((el) => !root.contains(el) && el.closest(CONTENT) !== null)));
   };
   const leaveSoon = (): void => {
     clearTimeout(stay);
     stay = window.setTimeout(() => { if (act !== 'idle') leaveSoon(); else if (!atEnd() && covers()) show(false); }, STAY_MS);
   };
-  const show = (on: boolean): void => {
+  const blocked = (): boolean => narrow.matches && covers();
+  const show = (wanted: boolean): void => {
+    const on = wanted && !blocked();
     if (on === open || (on && (closed || lost))) return;
     open = on;
     root.toggleAttribute('data-open', on);
@@ -108,7 +112,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     const step = canvas.animate([{ transform: 'translateX(100%) scaleX(-1)' }, { transform: 'translateX(0) scaleX(-1)' }], { duration: WALK_IN_S * 1000, easing: 'linear' });
     await step.finished;
     walking = false;
-    play('wave', 'happy');
+    play(narrow.matches ? 'clap' : 'wave', 'happy');
     canvas.animate([{ transform: 'scaleX(-1)' }, { transform: 'scaleX(1)' }], { duration: 160, easing: 'ease-out' });
   };
 
@@ -124,9 +128,10 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
 
   hit.addEventListener('click', () => {
     if (still || walking) return;
-    play(TRICKS[trick]);
+    const tricks = narrow.matches ? SMALL_TRICKS : TRICKS;
+    play(tricks[trick % tricks.length]);
     leaveSoon();
-    trick = (trick + 1) % TRICKS.length;
+    trick += 1;
   });
   if (still) hit.remove();
   root.querySelector('[data-close]')!.addEventListener('click', () => {
@@ -150,7 +155,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     open: () => {
       closed = false;
       show(true);
-      if (!still) play('wave', 'happy');
+      if (!still) play(narrow.matches ? 'clap' : 'wave', 'happy');
     },
   };
 }
