@@ -1,6 +1,8 @@
 /** 吉祥物在畫面上的移動：速度有上限的臨界阻尼彈簧、放手慣性、停在哪個邊上。 */
 export interface Point { x: number; y: number }
 export interface Motion { pos: Point; vel: Point }
+/** 最高速度與最大加速度，px 與秒 */
+export interface Limits { speed: number; push: number }
 /** 腳可以踩的邊：元素上緣往下 inset px 的那條線，left 與 right 是能站的範圍 */
 export interface Ledge { el: Element; inset: number; left: number; right: number }
 
@@ -11,10 +13,11 @@ const NEAR_ABOVE = 14, NEAR_BELOW = 64;        // 指的位置離邊緣這麼近
 const SIDE_ROOM = 12;                          // 腳離邊緣兩端至少留這麼多 px
 
 /** 走一格。速度沿用上一格，目標中途改變時會順順轉過去 */
-export function advance({ pos, vel }: Motion, target: Point, maxSpeed: number, dt: number): Motion {
+export function advance({ pos, vel }: Motion, target: Point, { speed: maxSpeed, push }: Limits, dt: number): Motion {
   const want = { x: (target.x - pos.x) * OMEGA / 2, y: (target.y - pos.y) * OMEGA / 2 };
   const limit = Math.min(1, maxSpeed / Math.max(Math.hypot(want.x, want.y), 1e-6)), keep = Math.exp(-2 * OMEGA * dt);
-  const next = { x: want.x * limit + (vel.x - want.x * limit) * keep, y: want.y * limit + (vel.y - want.y * limit) * keep };
+  const change = { x: (want.x * limit - vel.x) * (1 - keep), y: (want.y * limit - vel.y) * (1 - keep) }, gain = Math.min(1, push * dt / Math.max(Math.hypot(change.x, change.y), 1e-6));
+  const next = { x: vel.x + change.x * gain, y: vel.y + change.y * gain };
   return { pos: { x: pos.x + next.x * dt, y: pos.y + next.y * dt }, vel: next };
 }
 

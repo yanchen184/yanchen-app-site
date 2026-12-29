@@ -23,8 +23,8 @@ const ARM = {
 const RAD = Math.PI / 180;
 const FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                    // 正面腿從髖到腳踝的長度
 const BLEND = 0.18;                                                 // 換動作時從目前姿勢接過去的秒數
-// 跟著游標看：頭最多左右轉 0.5、往下 0.26、往上 0.24 弧度；眼睛另外再移動幾個單位
-const LOOK = { yaw: 0.5, down: 0.26, up: 0.24, eyeX: 7, eyeY: 8 };
+// 跟著游標看：頭最多左右轉 0.5、往下 0.26、往上 0.34 弧度；眼睛另外再移動幾個單位
+const LOOK = { yaw: 0.5, down: 0.26, up: 0.34, eyeX: 7, eyeY: 8 };
 const mix = (a, b, k) => a + (b - a) * k;
 const ZERO = [0, 0, 0];
 
@@ -34,9 +34,9 @@ const boneRest = (n) => (n === 'sx' || n === 'sy' ? 1 : 0);
 
 /** 朝右的走跑姿勢換成朝向 d（1 朝右、-1 朝左，中間是轉身途中）。左右手互換，amp 是擺動幅度 */
 const facing = (b, d, amp) => {
-  const right = (1 + d) / 2, side = (own, other) => amp * (own * right - other * (1 - right)), turned = (v) => v * d * mix(0.5, 1, amp);
+  const right = (1 + d) / 2, side = (own, other, flip = -1) => amp * (own * right + flip * other * (1 - right)), turned = (v) => v * d * mix(0.5, 1, amp);
   return { ...b, lean: turned(b.lean), twist: turned(b.twist), turn: turned(b.turn), yaw: b.yaw * d, headR: turned(b.headR), headX: turned(b.headX),
-    armL: side(b.armL, b.armR), armR: side(b.armR, b.armL), foreL: side(b.foreL, b.foreR), foreR: side(b.foreR, b.foreL), handL: side(b.handL, b.handR), handR: side(b.handR, b.handL) };
+    armL: side(b.armL, b.armR), armR: side(b.armR, b.armL), foreL: side(b.foreL, b.foreR, 1), foreR: side(b.foreR, b.foreL, 1), handL: side(b.handL, b.handR), handR: side(b.handR, b.handL) };
 };
 
 export function createActor(rig) {

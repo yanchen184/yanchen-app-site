@@ -12,6 +12,7 @@ const HIP = 872, THIGH = 116, SHIN = 130, LEG = THIGH + SHIN, SOLE = 124, HEEL =
 const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖關節，以朝右為準
 const STAND = 78;                                       // 正面站著時腳離中線的距離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
+const SQUAT = 90;                                       // 骨盆最多往下沉多少，急轉彎時才不會整個蹲下去
 const HOLD = 1.7;                                       // 停下來時把腳步收完的步頻
 const mix = (a, b, k) => a + (b - a) * k;
 
@@ -38,7 +39,7 @@ export function createSteps() {
     gait = GAITS[name]; dir = facing; body = [0, 0]; pace = at === undefined ? 0 : 1; phase = at === undefined ? gait.duty - 0.04 : (at + 1) % 1;
     feet = Object.fromEntries([['N', 0], ['F', 0.5]].map(([s, shift]) => {
       const q = (phase + shift) % 1, x = dir * (home(s) + (pace ? (gait.duty / 2 - Math.min(q, gait.duty)) * gait.stride : 0));
-      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, from: { x, y: -SOLE, pitch: 0 }, ankle: [x, -SOLE] }];
+      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, q, early: false, from: { x, y: -SOLE, pitch: 0, q: gait.duty }, ankle: [x, -SOLE] }];
     }));
   };
 
@@ -59,13 +60,17 @@ export function createSteps() {
     phase = (phase + rate * dt) % 1;
 
     for (const [s, shift] of [['N', 0], ['F', 0.5]]) {
-      const f = feet[s], q = (phase + shift) % 1, air = q >= gait.duty;
+      const f = feet[s], q = (phase + shift) % 1;
+      if (q < f.q) f.early = false;
+      if (!f.air && q > 0.02 && !reaches(s)) f.early = true;       // 骨盆沉到底也踩不到了，提早跨下一步
+      const air = q >= gait.duty || f.early;
+      f.q = q;
       const land = (ahead) => [body[0] + dir * home(s) + ux * (half + ahead * stride), body[1] + uy * (half + ahead * stride)];
-      if (air && !f.air) f.from = { x: f.ankle[0], y: f.ankle[1], pitch: f.pitch };
+      if (air && !f.air) f.from = { x: f.ankle[0], y: f.ankle[1], pitch: f.pitch, q: Math.min(q, gait.duty) };
       if (!air && f.air) f.at = land(-q);
       f.air = air;
       if (air) {
-        const u = (q - gait.duty) / (1 - gait.duty), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
+        const u = (q - (f.early ? f.from.q : gait.duty)) / (1 - (f.early ? f.from.q : gait.duty)), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
         f.pitch = mix(f.from.pitch, gait.heel * pace, ease(0, 1, u)) + gait.tuck * pace * Math.sin(Math.PI * u) ** 2;
         f.ankle = [mix(f.from.x, to[0] + dir * rx, k), mix(f.from.y, to[1] + ry, k) - gait.lift * Math.max(0.35, pace) * Math.sin(Math.PI * u ** 0.85)];
       } else {
@@ -77,6 +82,11 @@ export function createSteps() {
     }
   };
 
+  /** 踩住的這隻腳，骨盆往下沉到底時還伸不伸得到 */
+  const reaches = (s) => {
+    const f = feet[s], x = CENTER + dir * (f.ankle[0] - body[0]) - HIPS[s], y = GROUND + f.ankle[1] - body[1] - HIP - SQUAT;
+    return Math.hypot(x, y) < LEG - 1;
+  };
   /** 兩隻腳都站好了 */
   const settled = () => ['N', 'F'].every((s) => !feet[s].air && Math.hypot(body[0] + dir * home(s) - feet[s].at[0], body[1] - feet[s].at[1]) < 12);
 
@@ -85,7 +95,8 @@ export function createSteps() {
     const seen = ['N', 'F'].map((s) => ({ s, f: feet[s], x: CENTER + dir * (feet[s].ankle[0] - body[0]) - HIPS[s], y: GROUND + feet[s].ankle[1] - body[1] - HIP }));
     const bounce = pace * (gait.sink + gait.bob * Math.cos((phase - gait.duty / 2) * 2 * TAU));
     // 支撐腳伸不到地時，骨盆往下沉到伸得到為止
-    const hy = Math.max(bounce, ...seen.filter(({ f }) => !f.air).map(({ x, y }) => y - Math.sqrt(Math.max(0, (LEG - 0.5) ** 2 - x * x))));
+    const need = Math.max(...seen.filter(({ f }) => !f.air).map(({ x, y }) => y - Math.sqrt(Math.max(0, (LEG - 0.5) ** 2 - x * x))));
+    const hy = Math.max(bounce, Math.min(SQUAT, need));
     const bones = {};
     for (const { s, f, x, y } of seen) {
       const { thigh, knee } = solveLeg(x, y - hy);

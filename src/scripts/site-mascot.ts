@@ -38,8 +38,8 @@ const STAY_MS = 5000;                              // 底下有正文時，最�
 const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, figure, input, textarea, button, a';
 const IDLE_MS = 1000 / 30;
 const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think', 'bow', 'beckon', 'up', 'down', 'ask', 'gasp', 'cheer', 'thumbs', 'ok', 'shy', 'stretch', 'doze'] as const;
-// 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、拖多遠放開才會走過去
-const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, CALL_FROM = 1.5;
+// 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、最大加速度（每秒平方）、拖多遠放開才會走過去
+const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12, CALL_FROM = 1.5;
 const RUN_ABOVE = 900, WALK_BELOW = 700;           // 換步態的速度，骨架單位／秒
 const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊的寬度比例、離底邊的距離對寬度的比例
 const AWAY_MS = 700;                               // 站著的地方捲出畫面多久後回到角落
@@ -150,7 +150,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   const travel = (dt: number): void => {
     if (!goal && Math.hypot(motion.vel.x, motion.vel.y) < 1) return;
     const before = motion.pos, to = goal ? goal.at() : { x: before.x + motion.vel.x * 0.05, y: before.y + motion.vel.y * 0.05 };
-    motion = advance(motion, to, goal ? goal.speed : Infinity, dt);
+    motion = advance(motion, to, { speed: goal ? goal.speed : Infinity, push: size.w * PUSH }, dt);
     apply();
     if (!goal || !marching()) return;
     const unit = size.w / 910, speed = Math.hypot(motion.vel.x, motion.vel.y) / unit;
@@ -360,7 +360,8 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   else if (first && !still) {
     motion = { pos: { x: home.x + size.w * 1.1, y: home.y }, vel: { x: 0, y: 0 } };
     apply();
-    set(() => home, null, () => play('wave', 'happy'));
+    root.style.transition = 'none';      // 走進來時外框不另外滑入，腳才踩得準
+    set(() => home, null, () => { root.style.transition = ''; play('wave', 'happy'); });
   }
   show(true);
   remember(session, SEEN_KEY, '1');
