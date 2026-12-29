@@ -1,7 +1,8 @@
 // 2D 全身角色：acts.js 的姿勢 → 骨頭角度。頭髮、呆毛、圍巾、衣襬用彈簧，被身體帶著慢半拍跟上。
-import { WALK_CYCLE, clamp, ease } from './clips.js';
+import { clamp, ease } from './clips.js';
 import { ACTS, actAt } from './acts.js';
 import { blinkTimes, lidAt, speech, talkAt, withMood } from './face.js';
+import { GAITS, GROUND, createSteps } from './gait.js';
 import { spring } from './rig.js';
 
 const TAU = Math.PI * 2;
@@ -20,29 +21,29 @@ const ARM = {
   below: { up: 56, bend: -50, hand: -12, slide: [2, 0], depth: 0, grow: true, palm: 'point' },
 };
 const RAD = Math.PI / 180;
-const GROUND = 1242, FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                               // 地面高度；正面腿從髖到腳踝的長度
-const SIDE = { hip: 872, knee: 988, ankle: 1118, heel: -58, toe: 98 };
+const FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                    // 正面腿從髖到腳踝的長度
+const BLEND = 0.18;                                                 // 換動作時從目前姿勢接過去的秒數
+// 跟著游標看：頭最多左右轉 0.5、往下 0.26、往上 0.24 弧度；眼睛另外再移動幾個單位
+const LOOK = { yaw: 0.5, down: 0.26, up: 0.24, eyeX: 7, eyeY: 8 };
 const mix = (a, b, k) => a + (b - a) * k;
 const ZERO = [0, 0, 0];
 
-/** 側面腿在步伐相位 p 的角度。順時針為正，往畫面右邊走 */
-const stride = (p) => {
-  const a = p * TAU, swing = clamp((p - 0.5) / 0.5);
-  const thigh = -0.05 - 0.44 * Math.cos(a);
-  const knee = 0.08 + 0.10 * Math.sin(clamp(p / 0.4) * Math.PI) + 0.92 * Math.sin(Math.PI * ease(0, 1, swing ** 0.8)) * (p > 0.5 ? 1 : 0) + 0.25 * ease(0.36, 0.5, p) * (1 - ease(0.5, 0.62, p));
-  // 腳掌對地面的角度：落地腳跟先著地，離地腳尖朝下，空中收平
-  const foot = -0.26 * (1 - ease(0, 0.13, p)) + 0.5 * ease(0.34, 0.52, p) * (1 - ease(0.58, 0.85, p)) - 0.26 * ease(0.86, 1, p);
-  return { thigh, knee, foot };
-};
-/** 腳底最低點離髖關節多遠 */
-const reachOf = ({ thigh, knee, foot }) => {
-  const y = Math.cos(thigh) * (SIDE.knee - SIDE.hip) + Math.cos(thigh + knee) * (SIDE.ankle - SIDE.knee), sole = GROUND - SIDE.ankle;
-  return y + Math.max(...[SIDE.heel, SIDE.toe].map((x) => Math.sin(foot) * x + Math.cos(foot) * sole));
+/** 兩組數值之間內插，缺的欄位以 rest 補 */
+const blend = (a = {}, b = {}, k, rest) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((n) => [n, mix(a[n] ?? rest(n), b[n] ?? rest(n), k)]));
+const boneRest = (n) => (n === 'sx' || n === 'sy' ? 1 : 0);
+
+/** 朝右的走跑姿勢換成朝向 d（1 朝右、-1 朝左，中間是轉身途中）。左右手互換，amp 是擺動幅度 */
+const facing = (b, d, amp) => {
+  const right = (1 + d) / 2, side = (own, other) => amp * (own * right - other * (1 - right)), turned = (v) => v * d * mix(0.5, 1, amp);
+  return { ...b, lean: turned(b.lean), twist: turned(b.twist), turn: turned(b.turn), yaw: b.yaw * d, headR: turned(b.headR), headX: turned(b.headX),
+    armL: side(b.armL, b.armR), armR: side(b.armR, b.armL), foreL: side(b.foreL, b.foreR), foreR: side(b.foreR, b.foreL), handL: side(b.handL, b.handR), handR: side(b.handR, b.handL) };
 };
 
 export function createActor(rig) {
   const smile = rig.data.mouth?.smile;
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, arm: { L: { up: 0, bend: 0, hand: 0 }, R: { up: 0, bend: 0, hand: 0 } }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
+  const steps = createSteps(), look = { x: 0, y: 0, on: 0 };
+  let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
   let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
 
   const go = (n, to, k, d, dt) => { sp[n] = spring(sp[n] || { x: to, v: 0 }, to, k, d, dt); return sp[n].x; };
@@ -104,35 +105,47 @@ export function createActor(rig) {
   };
 
   const legs = (b, hx, hy) => {
-    if (clip === 'walk') return {};
     // 腳釘在地上，髖部左右移或下沉時由大腿角度和長度補回來
     return Object.fromEntries([['L', 1], ['R', -1]].flatMap(([s, k]) => {
-      const len = Math.hypot(FRONT_LEG - hy, hx), a = Math.atan2(hx, FRONT_LEG - hy), bow = 0.16 * b.crouch * k + b.spread * k, bend = -0.5 * b.spread * k - 0.32 * b.crouch * k, sy = (len / FRONT_LEG) * (1 - 0.10 * b.air), tall = 1 + TIPTOE * b.toe / (GROUND - ANKLE);
+      const len = Math.hypot(FRONT_LEG - hy, hx), a = Math.atan2(hx, FRONT_LEG - hy), bow = 0.16 * b.crouch * k + b.spread * k, bend = -0.5 * b.spread * k - 0.32 * b.crouch * k, sy = (len / FRONT_LEG) * (1 - 0.10 * b.air) * (1 - 0.24 * b.knee[s]), tall = 1 + TIPTOE * b.toe / (GROUND - ANKLE);
       return [[`thigh_${s}`, { r: a + bow, sy }], [`calf_${s}`, { r: bend }], [`foot_${s}`, { r: -(a + bow + bend) + 0.30 * b.air * k, sy: tall / sy }]];
     }));
   };
-  const walkLegs = (tt) => {
-    const p = (tt / WALK_CYCLE) % 1, N = stride(p), F = stride((p + 0.5) % 1), out = {};
-    for (const [s, l] of [['N', N], ['F', F]]) { out[`sthigh_${s}`] = { r: l.thigh }; out[`sshin_${s}`] = { r: l.knee }; out[`sfoot_${s}`] = { r: l.foot - l.thigh - l.knee }; }
-    return { bones: out, hy: GROUND - Math.max(reachOf(N), reachOf(F)) - SIDE.hip };
+  /** 走跑時走一格。網站會先用 drive 告訴它身體實際移動多少，沒有的話就照標準速度原地走 */
+  const march = (dt) => {
+    const { stride, cycle } = GAITS[clip], move = ride || { dx: dir * stride / cycle * dt, dy: 0, facing: dir };
+    dir = move.facing; ride = null;
+    face = spring(face, dir, 520, 40, dt);
+    steps.step(clip, move.dx, move.dy, dt, dir);
+    return steps.legs();
+  };
+  /** 眼睛先到、頭後到，放開後兩者一起回正 */
+  const follow = (dt) => {
+    const chase = (n, to, k, d) => { gaze[n] = spring(gaze[n] || { x: 0, v: 0 }, to, k, d, dt); return gaze[n].x; };
+    return { on: chase('on', look.on, 180, 27), x: chase('x', look.x, 160, 25), y: chase('y', look.y, 160, 25), ex: chase('ex', look.x, 620, 50), ey: chase('ey', look.y, 620, 50) };
   };
 
   /** 擺出目前動作在 t 秒的姿勢 */
   const pose = (t, dt = 1 / 30) => {
-    const { dur } = ACTS[clip], loop = Math.floor(t / dur + 1e-6), tt = Math.max(0, t - loop * dur), line = lineFor(loop), talk = talkAt(line.words, tt), walking = clip === 'walk';
-    const { body: b, face } = actAt(clip, tt, talk, rig.data.limb), br = b.breath, side = walking ? walkLegs(tt) : null;
-    const hx = b.hipX, hy = side ? side.hy : b.hipY, extra = mood === 'talk' && clip !== 'point' ? talk.stress : 0;
-    const f = withMood({ ...face, eye: Math.max(lidAt(line.blinks, tt), face.stare || 0) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO, more = b.poses || {}, limbs = b.limbs || {};
-    st.show = { side: walking ? 1 : 0 };
+    const { dur } = ACTS[clip], loop = Math.floor(t / dur + 1e-6), tt = Math.max(0, t - loop * dur), line = lineFor(loop), talk = talkAt(line.words, tt), gait = GAITS[clip], side = gait ? march(dt) : null;
+    const { body: own, face: mien } = actAt(clip, gait ? steps.phase * gait.cycle : tt, talk, rig.data.limb), b = gait ? facing(own, face.x, Math.max(0.3, steps.pace)) : own, br = b.breath, eyes = follow(dt);
+    since += dt;
+    const k = from ? ease(0, BLEND, since) : 1, hx = mix(from?.hx ?? 0, b.hipX, k), hy = mix(from?.hy ?? 0, side ? side.hy : b.hipY, side ? 1 : k), extra = mood === 'talk' && clip !== 'point' ? talk.stress : 0;
+    const f = withMood({ ...mien, eye: Math.max(lidAt(line.blinks, tt), mien.stare || 0) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO, more = b.poses || {}, limbs = b.limbs || {};
+    // 轉身經過正面的那一小段用正面的腿
+    const seen = side && Math.abs(face.x) > 0.3 ? 1 : 0;
+    st.show = { side: seen, right: seen && face.x > 0 ? 1 : 0, left: seen && face.x < 0 ? 1 : 0 }; st.mirror = seen && face.x < 0;
+    if (eyes.on > 1e-3) { f.brow = mix(f.brow, 0.25 - 0.45 * eyes.y, eyes.on); f.grin = mix(f.grin, 0.45, eyes.on); }
     express(f);
-    st.yaw = go('yaw', b.yaw, 700, 42, dt); st.turn = b.turn; st.pitch = b.pitch + 0.03 * extra;
-    st.lookX = go('lx', f.look[0] * 5, 420, 34, dt); st.lookY = go('ly', f.look[1] * 4, 420, 34, dt);
+    const tilt = eyes.y * (eyes.y > 0 ? LOOK.down : LOOK.up);
+    st.yaw = go('yaw', mix(b.yaw, eyes.x * LOOK.yaw, eyes.on), 700, 42, dt); st.turn = b.turn; st.pitch = mix(b.pitch + 0.03 * extra, tilt, eyes.on);
+    st.lookX = mix(go('lx', f.look[0] * 5, 420, 34, dt), eyes.ex * LOOK.eyeX, eyes.on); st.lookY = mix(go('ly', f.look[1] * 4, 420, 34, dt), eyes.ey * LOOK.eyeY, eyes.on);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
-    const dip = 1 - b.bow * 0.30, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
+    const dip = 1 - b.bow * 0.30, bend = eyes.x * eyes.on, chestR = b.lean * 0.5 + b.twist + 0.004 * br + 0.025 * bend, headR = b.headR + 0.03 * extra + 0.03 * bend;
     const next = { head: headR, yaw: st.yaw, y: b.rootY + hy, x: hx, chest: chestR, pitch: b.headY };
     const v = (n) => (prev ? (next[n] - prev[n]) / dt : 0);
-    const headV = v('head'), yawV = v('yaw'), bodyV = v('y'), hipV = v('x'), chestV = v('chest'), nodV = v('pitch'), step = walking ? Math.sin(tt / WALK_CYCLE * 2 * TAU) : 0;
+    const headV = v('head'), yawV = v('yaw'), bodyV = v('y'), hipV = v('x'), chestV = v('chest'), nodV = v('pitch'), step = side ? Math.sin(steps.phase * 2 * TAU) * steps.pace : 0, trailing = side ? face.x * steps.pace : 0;
     prev = next;
     const wind = (o) => Math.sin(tt / dur * TAU * Math.max(1, Math.round(dur / 2)) + o) * 0.6 + Math.sin(tt / dur * TAU + o * 2.1) * 0.4;
 
@@ -144,8 +157,8 @@ export function createActor(rig) {
       hem: trail('hem', clamp(-hipV * 0.10 - chestV * 30, -16, 16) + 1.4 * wind(1.1) + 3 * step, clamp(-bodyV * 0.02, -13, 13), 210, 12, dt),
     };
     const hair = go('hair', -headV * 0.05 - yawV * 0.015, 95, 8, dt);
-    const tail = go('tail', 0.08 * wind(0.8) - chestV * 0.35 - hipV * 0.0012 + clamp(bodyV * 0.0009, -0.55, 0.35) + (walking ? 0.12 + 0.09 * step : 0), 60, 6, dt), tail2 = go('tail2', tail * 0.75 + 0.09 * wind(1.9), 62, 5.5, dt);
-    const front = go('front', 0.035 * wind(1.2) - chestR - chestV * 0.3 - hipV * 0.0011 - yawV * 0.02 + (walking ? 0.10 + 0.07 * step : 0), 70, 6, dt), front2 = go('front2', front * 0.9 + 0.06 * wind(2.1) + 0.06 * step, 72, 5.5, dt);
+    const tail = go('tail', 0.08 * wind(0.8) - chestV * 0.35 - hipV * 0.0012 + clamp(bodyV * 0.0009, -0.55, 0.35) + (trailing > 0 ? 0.12 : 0.5) * trailing + 0.09 * step, 60, 6, dt), tail2 = go('tail2', tail * 0.75 + 0.09 * wind(1.9), 62, 5.5, dt);
+    const front = go('front', 0.035 * wind(1.2) - chestR - chestV * 0.3 - hipV * 0.0011 - yawV * 0.02 + 0.10 * trailing + 0.07 * step, 70, 6, dt), front2 = go('front2', front * 0.9 + 0.06 * wind(2.1) + 0.06 * step, 72, 5.5, dt);
 
     // 垂著的手臂：手肘和手掌被上臂拖著走
     const swayL = b.armL + 0.02 + 0.02 * br, swayR = -b.armR + 0.02 + 0.02 * br, lagL = swayL - go('armL', swayL, 240, 20, dt), lagR = swayR - go('armR', swayR, 240, 20, dt);
@@ -172,19 +185,46 @@ export function createActor(rig) {
     st.over = b.bow > 0.02; st.crown = b.bow;
     st.signs = b.signs || {};
 
+    const bones = {
+      root: { y: b.rootY - TIPTOE * b.toe, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { r: side ? 0 : -b.twist * 0.6 },
+      chest: { r: chestR, y: side ? 5 * Math.cos((steps.phase - 0.06) * 2 * TAU) * steps.pace : 12 * b.bow, sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
+      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sx: 1 + 0.10 * b.bow, sy: (1 + 0.02 * b.bow) / dip },
+    };
+    if (from) {
+      if (k >= 1) from = null;
+      else {
+        for (const n of Object.keys(bones)) bones[n] = blend(from.bones[n], bones[n], k, boneRest);
+        for (const s of ['L', 'R']) { const { slide, palm, ...arm } = st.arm[s], { slide: last, palm: held, ...was } = from.arm[s]; st.arm[s] = { ...blend(was, arm, k, (n) => (n === 'reach' || n === 'size' ? 1 : 0)), size: arm.size, slide: slide.map((v, i) => mix(last[i], v, k)) }; }
+        st.pitch = mix(from.pitch, st.pitch, k); st.turn = mix(from.turn, st.turn, k);
+      }
+    }
+    now = { hx, hy, bones, arm: st.arm, pitch: st.pitch, turn: st.turn };
+    if (pressed.x || pressed.v) { pressed = spring(pressed, 0, 420, 13, dt); if (Math.abs(pressed.x) + Math.abs(pressed.v) < 1e-3) pressed = { x: 0, v: 0 }; st.poke = { x: pressed.x }; }
+
     rig.solve({
-      ...legs(b, hx, hy), ...(side ? side.bones : {}),
-      root: { y: b.rootY - TIPTOE * b.toe, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
-      chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 12 * b.bow, sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
-      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sx: 1 + 0.10 * b.bow, sy: (1 + 0.02 * b.bow) / dip }, hair: { r: hair }, ahoge: { r: 0 },
+      ...legs(b, hx, hy), ...(side ? side.bones : {}), ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };
 
-  /** 換動作。先空跑一輪，讓彈簧進入循環狀態 */
-  const play = (name, options = {}) => {
-    clip = name; mood = options.mood || 'auto'; seed = options.seed || 1; lines = {}; sp = {}; prev = null;
-    if (!options.soft) for (let i = -Math.round(ACTS[name].dur * 30); i < 0; i++) pose(i / 30);
+  /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */
+  const play = (name, { mood: tone = 'auto', seed: n = 1, soft = false, facing: way = 1 } = {}) => {
+    const moving = GAITS[clip] && GAITS[name] && soft;
+    clip = name; mood = tone; seed = n; lines = {}; prev = null; since = 0;
+    from = soft ? now : null;
+    if (!soft) sp = {};
+    if (GAITS[name] && !moving) { dir = way; face = { x: soft ? 0 : way, v: 0 }; steps.reset(name, way, soft ? undefined : -1 / 30 / GAITS[name].cycle); }
+    if (!soft) for (let i = -Math.round(ACTS[name].dur * 30); i < 0; i++) pose(i / 30);
   };
-  return { st, pose, play, get clip() { return clip; } };
+  return {
+    st, pose, play, steps,
+    /** 看向哪裡：x、y 是 -1～1，on 為 false 時回正 */
+    look: (x, y, on = true) => { if (on) { look.x = x; look.y = y; } look.on = on ? 1 : 0; },
+    /** 手指按下的地方凹一下，座標是骨架座標 */
+    press: (x, y) => { st.pokeAt = [x, y]; pressed = { x: 0.12, v: 9 }; },
+    /** 走跑時，這一格身體實際移動的距離（骨架單位）與朝向 */
+    drive: (dx, dy, way) => { ride = { dx, dy, facing: way }; },
+    get clip() { return clip; },
+    get busy() { return look.on > 0 || (gaze.on?.x || 0) > 0.004 || pressed.x !== 0; },
+  };
 }

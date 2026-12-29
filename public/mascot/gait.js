@@ -1,0 +1,99 @@
+// 走路與跑步的腳步：先算下一步的落點，著地就釘住，膝蓋用兩段骨 IK 解，骨盆跟著支撐腳上下。
+import { clamp, ease } from './clips.js';
+
+const TAU = Math.PI * 2;
+/** cycle 是走一輪的秒數、stride 是一輪前進的距離、duty 是一隻腳著地的比例；其餘是抬腳高度、骨盆高低、腳跟著地與腳尖離地的角度、空中腳尖朝下的角度 */
+export const GAITS = {
+  walk: { cycle: 1, stride: 440, duty: 0.58, lift: 24, sink: 4, bob: -4, heel: -0.24, push: 0.42, tuck: 0.12 },
+  run: { cycle: 0.6, stride: 1020, duty: 0.34, lift: 52, sink: 12, bob: 26, heel: -0.08, push: 0.75, tuck: 0.95 },
+};
+export const GROUND = 1242;
+const HIP = 872, THIGH = 116, SHIN = 130, LEG = THIGH + SHIN, SOLE = 124, HEEL = -58, BALL = 62;
+const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖關節，以朝右為準
+const STAND = 78;                                       // 正面站著時腳離中線的距離
+const STEP = 18;                                        // 走起來之後左右腳離中線的距離
+const HOLD = 1.7;                                       // 停下來時把腳步收完的步頻
+const mix = (a, b, k) => a + (b - a) * k;
+
+/** 餘弦定理：已知髖到踝的方向與距離，算大腿角度與膝蓋彎曲。距離夾在腿長以內，膝蓋只往前彎 */
+export function solveLeg(dx, dy) {
+  const d = clamp(Math.hypot(dx, dy), 40, LEG - 0.01), base = Math.atan2(-dx, dy);
+  const hip = Math.acos(clamp((THIGH * THIGH + d * d - SHIN * SHIN) / (2 * THIGH * d), -1, 1));
+  const knee = Math.PI - Math.acos(clamp((THIGH * THIGH + SHIN * SHIN - d * d) / (2 * THIGH * SHIN), -1, 1));
+  return { thigh: base - hip, knee };
+}
+
+/** 腳繞著腳跟（角度為負）或腳掌前端（角度為正）轉時，踝相對於平放位置的位移；支點不動 */
+const roll = (a) => {
+  const p = a < 0 ? HEEL : BALL;
+  return [p - p * Math.cos(a) + SOLE * Math.sin(a), -p * Math.sin(a) - SOLE * Math.cos(a)];
+};
+
+export function createSteps() {
+  let feet, body, phase, dir, gait, pace;
+
+  const home = (s) => (s === 'N' ? -1 : 1) * mix(STAND, STEP, pace);
+  /** at 是起始相位，給了就從標準速度的那一格開始；省略時從站著起步，後面那隻腳先抬 */
+  const reset = (name = 'walk', facing = 1, at) => {
+    gait = GAITS[name]; dir = facing; body = [0, 0]; pace = at === undefined ? 0 : 1; phase = at === undefined ? gait.duty - 0.04 : (at + 1) % 1;
+    feet = Object.fromEntries([['N', 0], ['F', 0.5]].map(([s, shift]) => {
+      const q = (phase + shift) % 1, x = dir * (home(s) + (pace ? (gait.duty / 2 - Math.min(q, gait.duty)) * gait.stride : 0));
+      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, from: { x, y: -SOLE, pitch: 0 }, ankle: [x, -SOLE] }];
+    }));
+  };
+
+  /** 身體在這一格移動了 dx、dy，腳跟著踩 */
+  const step = (name, dx, dy, dt, facing) => {
+    if (gait !== GAITS[name]) {
+      // 換步態時對齊到同一段著地或騰空，腳不會突然換邊
+      const q = phase % 1, was = gait.duty; gait = GAITS[name];
+      phase = q < was ? q / was * gait.duty : gait.duty + (q - was) / (1 - was) * (1 - gait.duty);
+    }
+    dir = facing;
+    body = [body[0] + dx, body[1] + dy];
+    const speed = Math.hypot(dx, dy) / dt, ratio = speed * gait.cycle / gait.stride, stride = gait.stride * Math.min(1.12, Math.sqrt(ratio));
+    pace = Math.min(1, stride / gait.stride);
+    const [ux, uy] = speed > 1 ? [dx / dt / speed, dy / dt / speed] : [dir, 0], half = gait.duty * stride / 2;
+    const behind = Math.max(0, ...Object.values(feet).filter((f) => !f.air).map((f) => (body[0] - f.at[0]) * ux + (body[1] - f.at[1]) * uy - half - 60));
+    const rate = Math.max(speed / Math.max(stride, 1), settled() ? 0 : HOLD * (1 - pace)) * (1 + Math.min(1.5, behind / 80));
+    phase = (phase + rate * dt) % 1;
+
+    for (const [s, shift] of [['N', 0], ['F', 0.5]]) {
+      const f = feet[s], q = (phase + shift) % 1, air = q >= gait.duty;
+      const land = (ahead) => [body[0] + dir * home(s) + ux * (half + ahead * stride), body[1] + uy * (half + ahead * stride)];
+      if (air && !f.air) f.from = { x: f.ankle[0], y: f.ankle[1], pitch: f.pitch };
+      if (!air && f.air) f.at = land(-q);
+      f.air = air;
+      if (air) {
+        const u = (q - gait.duty) / (1 - gait.duty), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
+        f.pitch = mix(f.from.pitch, gait.heel * pace, ease(0, 1, u)) + gait.tuck * pace * Math.sin(Math.PI * u) ** 2;
+        f.ankle = [mix(f.from.x, to[0] + dir * rx, k), mix(f.from.y, to[1] + ry, k) - gait.lift * Math.max(0.35, pace) * Math.sin(Math.PI * u ** 0.85)];
+      } else {
+        const p = q / gait.duty;
+        f.pitch = pace * (gait.heel * (1 - ease(0, 0.2, p)) + gait.push * ease(0.62, 1, p));
+        const [rx, ry] = roll(f.pitch);
+        f.ankle = [f.at[0] + dir * rx, f.at[1] + ry];
+      }
+    }
+  };
+
+  /** 兩隻腳都站好了 */
+  const settled = () => ['N', 'F'].every((s) => !feet[s].air && Math.hypot(body[0] + dir * home(s) - feet[s].at[0], body[1] - feet[s].at[1]) < 12);
+
+  /** 側面腿的骨頭角度與骨盆高度。左右朝向由 rig 鏡射，這裡一律以朝右計算 */
+  const legs = () => {
+    const seen = ['N', 'F'].map((s) => ({ s, f: feet[s], x: CENTER + dir * (feet[s].ankle[0] - body[0]) - HIPS[s], y: GROUND + feet[s].ankle[1] - body[1] - HIP }));
+    const bounce = pace * (gait.sink + gait.bob * Math.cos((phase - gait.duty / 2) * 2 * TAU));
+    // 支撐腳伸不到地時，骨盆往下沉到伸得到為止
+    const hy = Math.max(bounce, ...seen.filter(({ f }) => !f.air).map(({ x, y }) => y - Math.sqrt(Math.max(0, (LEG - 0.5) ** 2 - x * x))));
+    const bones = {};
+    for (const { s, f, x, y } of seen) {
+      const { thigh, knee } = solveLeg(x, y - hy);
+      bones[`sthigh_${s}`] = { r: thigh }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: f.pitch - thigh - knee };
+    }
+    return { bones, hy };
+  };
+
+  reset();
+  return { reset, step, legs, settled, get phase() { return phase; }, get pace() { return pace; }, get feet() { return feet; } };
+}

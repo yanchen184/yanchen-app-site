@@ -5,9 +5,10 @@ import { withBase } from '../lib/url';
 
 <div class="site-mascot" data-site-mascot data-base={withBase('/mascot/')} hidden>
   <canvas aria-hidden="true"></canvas>
-  <button type="button" class="site-mascot-hit" data-hit aria-label="跟吉祥物打招呼"></button>
+  <button type="button" class="site-mascot-hit" data-hit aria-label="跟吉祥物打招呼" title="戳我、按住拖曳，或雙擊空白處叫我過去"></button>
   <button type="button" class="site-mascot-close" data-close aria-label="關閉吉祥物"><span aria-hidden="true">✕</span></button>
 </div>
+<span class="site-mascot-mark" data-mascot-mark aria-hidden="true"></span>
 
 <script>
   import '../scripts/site-mascot';
@@ -33,7 +34,26 @@ import { withBase } from '../lib/url';
   .site-mascot button { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .site-mascot[data-open] button { pointer-events: auto; }
   .site-mascot button:focus-visible { outline: 3px solid #1f5fbf; outline-offset: -2px; }
-  .site-mascot-hit { left: 20%; bottom: 0; width: 60%; height: 80%; }
+  .site-mascot-hit { left: 18%; bottom: 0; width: 62%; height: 86%; user-select: none; -webkit-touch-callout: none; }
+  .site-mascot .site-mascot-hit { cursor: grab; }
+  .site-mascot .site-mascot-hit:active { cursor: grabbing; }
+  /* 放開後會走到的位置 */
+  .site-mascot-mark {
+    position: fixed;
+    left: -17px;
+    top: -6px;
+    z-index: 29;
+    width: 34px;
+    height: 12px;
+    border: 2px dashed var(--color-ink);
+    border-radius: 50%;
+    background: rgb(255 201 40 / 0.55);
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.6;
+    transition: opacity 0.16s ease-out, scale 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .site-mascot-mark[data-on] { opacity: 1; scale: 1; }
   .site-mascot .site-mascot-close { left: 0; top: 0; width: 44px; height: 44px; }
   .site-mascot-close span {
     display: grid;
@@ -52,6 +72,7 @@ import { withBase } from '../lib/url';
   }
   .site-mascot-close:active span { transform: scale(0.92); }
   @media (hover: hover) {
+    .site-mascot .site-mascot-close { width: 36px; height: 36px; }
     .site-mascot-close span { opacity: 0; }
     .site-mascot:hover .site-mascot-close span, .site-mascot-close:focus-visible span { opacity: 1; }
   }
@@ -63,6 +84,7 @@ import { withBase } from '../lib/url';
   @media (max-height: 480px) { .site-mascot { display: none; } }
   @media (prefers-reduced-motion: reduce) {
     .site-mascot { transform: none; transition: opacity 0.2s ease; }
+    .site-mascot-mark { scale: 1; transition: opacity 0.2s ease; }
   }
-  @media print { .site-mascot { display: none; } }
+  @media print { .site-mascot, .site-mascot-mark { display: none; } }
 </style>

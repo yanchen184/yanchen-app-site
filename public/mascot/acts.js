@@ -1,8 +1,10 @@
 // 每個動作在 t 秒的姿勢與表情。全部頭尾接得起來，可以循環。
 // 節奏：先往反方向蓄力 → 出手快、收尾過頭一點再停住；重心先走，肩、肘、手依序慢半拍。
 import { WALK_CYCLE, breathAt, ease, hopAt, span } from './clips.js';
+import { GAITS } from './gait.js';
 import { gestures } from './gestures.js';
 import { bump, chain, reach, windup } from './moves.js';
+import { pokes } from './pokes.js';
 
 const TAU = Math.PI * 2;
 export const ACTS = {
@@ -28,9 +30,16 @@ export const ACTS = {
   shy: { name: '害羞捂臉', dur: 4 },
   stretch: { name: '伸懶腰', dur: 4.3 },
   doze: { name: '打瞌睡', dur: 4 },
+  run: { name: '跑步', dur: 2.4 },
+  pokeL: { name: '左手被戳', dur: 1.6, poke: true },
+  pokeR: { name: '右手被戳', dur: 1.6, poke: true },
+  pokeHead: { name: '頭被戳', dur: 1.5, poke: true },
+  pokeBelly: { name: '肚子被戳', dur: 1.9, poke: true },
+  stompL: { name: '左腳被戳', dur: 1.3, poke: true },
+  stompR: { name: '右腳被戳', dur: 1.3, poke: true },
 };
 
-const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, turn: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, bow: 0, away: 0, flap: 0, toe: 0, open: { L: 0, R: 0 } };
+const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, turn: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, bow: 0, away: 0, flap: 0, toe: 0, knee: { L: 0, R: 0 }, open: { L: 0, R: 0 } };
 const FACE = { smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0, doze: 0, look: [0, 0] };
 
 const acts = {
@@ -57,6 +66,13 @@ const acts = {
     return [{ lean: 0.045 + 0.014 * Math.cos(p * 2 * TAU), twist: -0.03 * c, turn: 0.15 * late, yaw: 0.40 + 0.03 * c, headR: -0.02 + 0.026 * Math.cos((p - 0.08) * 2 * TAU), headX: 2 * Math.sin(p * 2 * TAU),
       armL: -0.16 + 0.52 * c, foreL: 0.30 - 0.32 * late, handL: 0.12 * hand, armR: 0.20 - 0.50 * c, foreR: -0.48 - 0.32 * late, handR: -0.12 * hand },
     { grin: 0.5, look: [0.3, 0] }];
+  },
+  run(t) {
+    const p = t / GAITS.run.cycle, c = Math.cos(p * TAU), late = Math.cos((p - 0.07) * TAU), bob = Math.cos((p - 0.17) * 2 * TAU);
+    // 手肘彎著前後擺，跟同側的腳相反；身體往前傾
+    return [{ lean: 0.15 + 0.015 * bob, twist: -0.05 * c, turn: 0.18 * late, yaw: 0.42 + 0.03 * c, headR: -0.09 + 0.02 * bob, headY: 4 * bob,
+      armL: -0.10 + 0.80 * c, foreL: 1.45 - 0.35 * late, handL: 0.1, armR: 0.12 - 0.80 * c, foreR: -1.45 - 0.35 * late, handR: -0.1 },
+    { grin: 0.75, mouth: 0.42, look: [0.35, 0], brow: 0.25, blush: 0.75 }];
   },
   jump(t) {
     const h = hopAt(t), late = hopAt(t - 0.05), hand = hopAt(t - 0.09), wow = span(t, 0.14, 0.74, 0.1), fun = span(t, 0.74, 2.88, 0.14), back = Math.max(h.crouch * 0.7, h.air);
@@ -88,6 +104,7 @@ const acts = {
       { wink: span(t, 0.78, 1.75, 0.1), grin: 0.2 + 0.8 * span(t, 0.5, 2.6, 0.18), mouth: 0.6 * span(t, 0.55, 2.55, 0.16), brow: 0.6 * k, blush: 0.55 + 0.3 * k, look: [0.25 * k, 0] }];
   },
   ...gestures,
+  ...pokes,
 };
 
 /** limb 是角色的手臂尺寸 */

@@ -82,7 +82,16 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     const tris = src.tris.filter((_, i) => [0, 1, 2].every((k) => inside(src.tris[i - i % 3 + k])));
     return { ...src, ...m, tris, uv: src.uv.map((v, i) => v + (i % 2 ? dv : du)) };
   };
-  const meshes = data.meshes.map(expand).map((m) => {
+  // 側面朝左時左右手的前後對調：遠側與近側的手臂各補一份另一手的
+  const other = { L: 'R', R: 'L' }, NEAR = /^(arm|hand)_([LR])_(far|near)/;
+  const depthOf = Object.fromEntries(data.meshes.filter((m) => m.limb && !m.copy || m.name === 'arm_L').map((m) => [m.side, m.z0]));
+  const bothWays = (m) => {
+    const [, kind, side] = NEAR.exec(m.name) || [];
+    if (!side) return [m.hand ? { ...m, hide: m.side === 'R' ? 'right' : [m.hide || [], 'left'].flat() } : m];
+    const to = other[side], swap = { ...m, name: m.name.replace(`_${side}_`, `_${to}_`), show: 'left' };
+    return [{ ...m, show: 'right' }, kind === 'hand' ? { ...swap, copy: m.copy.replace(`_${side}_`, `_${to}_`) } : { ...swap, limb: to, side: to, z0: depthOf[to], cast: m.cast && [-m.cast[0], m.cast[1], m.cast[2]] }];
+  };
+  const meshes = data.meshes.flatMap(bothWays).map(expand).map((m) => {
     const uvBuf = gl.createBuffer(), posBuf = gl.createBuffer(), idx = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.uv), gl.STATIC_DRAW);
@@ -189,7 +198,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   const deform = (m, st) => {
     if (m.limb) { deformLimb(m, st); return; }
     if (m.prop) { deformSign(m, st); return; }
-    const { xy, z, bones, w, out } = m;
+    const { xy, z, bones, w, out } = m, flip = st.mirror && m.show === 'side';
     const T = m.part === 'head' ? pivot.head : pivot.body;
     const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45 + (st.turn || 0);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(st.pitch);
@@ -247,6 +256,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
           Y -= dy * q * 0.45;
         }
       }
+      if (flip) X = 2 * pivot.body.x - X;
       out[i * 2] = X + (m.apart ? m.apart[0] * spread : 0);
       out[i * 2 + 1] = Y + (m.apart ? m.apart[1] * spread : 0);
     }
@@ -324,10 +334,16 @@ export async function createRig(canvas, base, { atlasName } = {}) {
         const a = t[i] * 2, b = t[i + 1] * 2, c = t[i + 2] * 2;
         const f = (u, v) => (o[v] - o[u]) * (py - o[u + 1]) - (o[v + 1] - o[u + 1]) * (px - o[u]);
         const d = f(a, b), e = f(b, c), g = f(c, a);
-        if ((d >= 0 && e >= 0 && g >= 0) || (d <= 0 && e <= 0 && g <= 0)) return { name: m.name, zone: m.zone, x: px, y: py };
+        if ((d >= 0 && e >= 0 && g >= 0) || (d <= 0 && e <= 0 && g <= 0)) return { name: m.name, zone: m.zone, part: m.part, limb: m.limb, x: px, y: py };
       }
     }
     return null;
+  };
+
+  /** 骨架座標 → 畫面座標，scale 是一個單位在畫面上的長度 */
+  const locate = (x, y) => {
+    const r = canvas.getBoundingClientRect(), { s, ox, oy } = view(), k = r.width / canvas.width;
+    return { x: r.left + (x * s + ox) * k, y: r.top + (y * s + oy) * k, scale: s * k };
   };
 
   const cache = { [data.atlas]: image };
@@ -342,7 +358,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   };
 
   return {
-    data, meshes, solve, draw, hit, useAtlas, joints, limbFrame, view, gl,
+    data, meshes, solve, draw, hit, locate, useAtlas, joints, limbFrame, view, gl,
     visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
     explode: (k) => { spread = k; },
     setView: (v) => { [vx, vy, vw, vh] = v; },

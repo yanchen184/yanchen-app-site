@@ -3,17 +3,18 @@ import { ACTS } from '/mascot/acts.js';
 import { createActor } from '/mascot/actor.js';
 import { MOODS } from '/mascot/face.js';
 import { createRig } from '/mascot/rig.js';
+import { attachTouch } from '/mascot/touch.js';
 
 const $ = (s) => document.querySelector(s);
 const NAMES = { idle: '待機', wave: '揮手', walk: '走路', point: '指向', jump: '跳', nod: '點頭', shake: '搖頭', think: '思考', clap: '拍手', thumb: '比讚',
-  bow: '鞠躬', beckon: '招手', up: '指上面', down: '指下面', ask: '疑問', gasp: '驚訝', cheer: '慶祝', thumbs: '雙手讚', ok: 'OK', shy: '捂臉', stretch: '伸懶腰', doze: '打瞌睡' };
+  bow: '鞠躬', beckon: '招手', up: '指上面', down: '指下面', ask: '疑問', gasp: '驚訝', cheer: '慶祝', thumbs: '雙手讚', ok: 'OK', shy: '捂臉', stretch: '伸懶腰', doze: '打瞌睡', run: '跑步' };
 const SKINS = { yanchen: '白髮黃圍巾', mint: '薄荷短髮' };
 const VIEW = [130, -190, 1163, 1454];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STILL_AT = { idle: 0, wave: 1.2, walk: 0.5, point: 2, jump: 0.5, nod: 0.45, shake: 0.8, think: 2.5, clap: 1.5, thumb: 1.5,
-  bow: 1.3, beckon: 1, up: 2, down: 2, ask: 2, gasp: 1.2, cheer: 0.95, thumbs: 1.5, ok: 1, shy: 2, stretch: 2, doze: 2 };
+  bow: 1.3, beckon: 1, up: 2, down: 2, ask: 2, gasp: 1.2, cheer: 0.95, thumbs: 1.5, ok: 1, shy: 2, stretch: 2, doze: 2, run: 0.1 };
 const stage = $('#fullstage'), msg = $('#fullmsg');
-let canvas = $('#full'), rig, actor, act = 'wave', mood = 'auto', at = 0, last = 0, frame = 0, seen = false, turn = 0;
+let canvas = $('#full'), rig, actor, act = 'wave', mood = 'auto', at = 0, last = 0, frame = 0, seen = false, turn = 0, poked = null, trick = null;
 
 const mark = (group, key) => group.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.key === key));
 
@@ -27,6 +28,7 @@ const size = () => {
 const tick = (now) => {
   const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
   last = now;
+  if (poked && at >= ACTS[poked].dur) { poked = null; at = 0; actor.play(act, { mood, soft: true }); }
   actor.pose(at, dt); rig.draw(actor.st);
   at += dt;
   frame = requestAnimationFrame(tick);
@@ -40,6 +42,7 @@ const run = () => {
 
 const play = () => {
   if (!actor) return;
+  poked = null;
   at = still ? STILL_AT[act] : 0;
   actor.play(act, { mood, soft: !still });
   actor.pose(at); rig.draw(actor.st);
@@ -63,6 +66,19 @@ const wear = async (skin) => {
   }
 };
 
+/** 戳到部位就播那個部位的反應，沒有定義的地方隨機換一個動作；播完回到原本選的動作 */
+const poke = (name) => {
+  const tricks = Object.keys(ACTS).filter((k) => !ACTS[k].poke && !['idle', 'walk', 'run', trick].includes(k));
+  poked = name || (trick = tricks[Math.floor(Math.random() * tricks.length)]);
+  at = still ? ACTS[poked].dur * 0.35 : 0;
+  actor.play(poked, { soft: !still }); actor.pose(at); rig.draw(actor.st);
+};
+attachTouch(stage, {
+  target: () => (actor ? { rig, actor } : null),
+  onGrab: () => { if (!still && act !== 'idle') { act = 'idle'; mark($('#acts'), act); actor.play(act, { mood, soft: true }); at = 0; } poked = null; },
+  onPoke: poke,
+});
+
 const buttons = (group, names, pick, first) => {
   for (const [key, name] of Object.entries(names)) {
     const b = document.createElement('button');
@@ -72,7 +88,7 @@ const buttons = (group, names, pick, first) => {
   }
   mark(group, first);
 };
-buttons($('#acts'), Object.fromEntries(Object.keys(ACTS).map((k) => [k, NAMES[k]])), (k) => { act = k; mark($('#acts'), k); play(); }, act);
+buttons($('#acts'), Object.fromEntries(Object.keys(ACTS).filter((k) => !ACTS[k].poke).map((k) => [k, NAMES[k]])), (k) => { act = k; mark($('#acts'), k); play(); }, act);
 buttons($('#moods'), MOODS, (k) => { mood = k; mark($('#moods'), k); play(); }, mood);
 buttons($('#skins'), SKINS, wear, 'yanchen');
 
