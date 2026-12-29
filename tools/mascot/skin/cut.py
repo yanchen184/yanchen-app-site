@@ -13,6 +13,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import pose  # noqa: E402
+from cloth import skirt_point  # noqa: E402
 
 Y, X = np.mgrid[:1280, :1280]
 MID = 669
@@ -118,6 +119,28 @@ def recolor(im: np.ndarray, tone: np.ndarray, sleeve_only: bool = False) -> np.n
     return out
 
 
+def skirt(img: np.ndarray, body: np.ndarray, cloth: np.ndarray, ink: np.ndarray, spec: dict, tone: np.ndarray) -> tuple[np.ndarray, int]:
+    """裙子圖層與裙襬下緣的 y。形狀用骨架的裙片公式框出來，跟執行時的網格對得上"""
+    c, t = np.linspace(0, 1, 200), np.linspace(0, 1.025, 80)
+    edge = lambda k: np.vstack([skirt_point(spec, np.full(80, k), t)])
+    outline = np.vstack([edge(0.), skirt_point(spec, c, np.full(200, 1.025)), edge(1.)[::-1]])
+    shape = cv2.fillPoly(np.zeros(img.shape[:2], np.uint8), [outline.round().astype(np.int32)], 1) > 0
+    seen = close(sizable(body & cloth & ~ink & (Y > spec['y'] - 10), 400), 25) & shape
+    seen = (grow(seen, 9) & (seen | ink)) & shape
+    rgb = np.where(seen[..., None], img, tone).astype(np.uint8)
+    side = np.minimum(np.abs(X - np.interp(Y, edge(0.)[:, 1], edge(0.)[:, 0])), np.abs(X - np.interp(Y, edge(1.)[:, 1], edge(1.)[:, 0]))) < 24
+    rgb[side & (Y < spec['y'] + 60)] = tone                                  # 拳頭靠在這裡
+    for k in (0., 1.):
+        cv2.polylines(rgb, [(edge(k) * 16).round().astype(np.int32)], False, (12, 12, 12), 9, cv2.LINE_AA, 4)
+    hem = skirt_point(spec, c, np.full(200, 1.0))
+    cv2.polylines(rgb, [(hem * 16).round().astype(np.int32)], False, (12, 12, 12), 8, cv2.LINE_AA, 4)
+    row = int(spec['y']) + 8
+    up = shape[row][None] & (Y >= 800) & (Y < row)
+    rgb = np.where(up[..., None], rgb[row][None], rgb)
+    below = body & ~cloth & (Y > hem[:, 1].min() + 4)
+    return layer(rgb, shape & (Y >= row) | up), int(np.nonzero((below & (X > 560) & (X < 620)).sum(1) > 40)[0].min()) + 8
+
+
 def cut(folder: Path, out: Path) -> dict:
     skin = json.loads((folder / 'skin.json').read_text(encoding='utf8'))
     img = cv2.resize(cv2.imread(str(folder / 'char.png')), (1280, 1280), interpolation=cv2.INTER_AREA)
@@ -140,7 +163,8 @@ def cut(folder: Path, out: Path) -> dict:
     scarf = close(scarf & ~(Y < 485) | (scarf & (Y >= 485)), 13)
     scarf_full = body & (scarf | (grow(scarf, 8) & ink))
     # ---- 頭髮 ----
-    hair = body & ~ink & (Y < 540) & (near('hair') < np.minimum(near('skin'), near('neckwear'))) & (n[..., 2] < n[..., 0] + 60)
+    hair = body & ~ink & (Y < skin.get('hair_bottom', 540)) & (near('hair') < np.minimum(near('skin'), near('neckwear'))) & (n[..., 2] < n[..., 0] + 60)
+    hair |= body & ~ink & (Y < 330) & ((n[..., 1] < 190) | (n.min(-1) > 244)) if tone['hair'][1] < 150 else False          # 亮部比髮色淺很多，也算頭髮
     hair = sizable(hair, 300)
     hair_full = body & (hair | (grow(hair, 8) & ink)) & ~(scarf & ~grow(hair, 3))
     hair_full = close(hair_full, 5) & body
@@ -149,6 +173,9 @@ def cut(folder: Path, out: Path) -> dict:
     skull = span(hair_full) & (Y > 200) & (Y < 498)
     back = fill_from(img, hair & ~grow(ink, 4), skull & ~hair_full)
     back = (back * 0.86).astype(np.uint8) * (~hair_full)[..., None] + img * hair_full[..., None]
+    if 'nape' in skin:                                                # 短髮：後腦在這個高度收圓並描邊，轉頭時露得出來
+        skull = cv2.morphologyEx((skull & (Y < skin['nape'])).astype(np.uint8), cv2.MORPH_OPEN, ellipse(51)) > 0
+        back[edge_ink(skull | hair_full, 7) & ~hair_full] = (12, 10, 10)
     parts['hair_back'] = layer(back.astype(np.uint8), (skull | hair_full) & (Y > int(np.nonzero(hair_full.sum(1) > 120)[0].min())))
     # ---- 臉 ----
     dark = body & (n.sum(-1) < 420) & ~grow(hair_full, 4) & (Y > 340) & (Y < 505)
@@ -178,9 +205,12 @@ def cut(folder: Path, out: Path) -> dict:
     navy = body & ~ink & (near('bottom') < 60) & (Y > 840) & (Y < 1000)
     navy = close(biggest(cv2.morphologyEx(navy.astype(np.uint8), cv2.MORPH_OPEN, ellipse(9)) > 0, 2), 25)
     legs_top = int(np.nonzero(navy.sum(1) > 150)[0].min())
-    hips = np.nonzero(navy.any(0))[0]
+    hips = np.nonzero(navy.any(0))[0] if 'skirt' not in skin else np.arange(skin['skirt']['x0'], skin['skirt']['x1'])
     tuck_in = np.where(Y < 638, 14, 0)                            # 肩膀處往手臂底下多留一點，舉手時不露縫
     torso = cloth & (X > sL - 4 - tuck_in) & (X < sR + 4 + tuck_in) & (Y < legs_top + 3) | (tpl['torso'] & (Y < 640))
+    if skin.get('trim_hem'):                                            # 衣襬下緣沾到的褲子或裙子顏色
+        torso &= ~grow(sizable(body & ~ink & (near('bottom') < 90) & (Y > 840), 60), 2)
+        torso = cv2.morphologyEx(torso.astype(np.uint8), cv2.MORPH_OPEN, ellipse(19)) > 0         # 去掉衣襬兩角的線頭
     shade = fill_from(img, cloth_seen & ~grow(ink, 3), torso & grow(scarf_full, 6))
     shade[torso & (Y > 645) & ((np.abs(X - sL) < 4) | (np.abs(X - sR) < 4))] = (12, 10, 10)
     parts['torso'] = layer(shade, torso)
@@ -198,16 +228,26 @@ def cut(folder: Path, out: Path) -> dict:
     flap = scarf_full & box(FLAP)
     parts['scarf_front'] = layer(img, flap)
     parts['scarf_loop'] = layer(img, scarf_full & ~(flap & (Y > FLAP[1] + 7)))
+    # ---- 裙子：左右緣照 skin.json 的角度補墨線，手遮到的地方補布色 ----
+    if 'skirt' in skin:
+        parts['skirt'], legs_top = skirt(img, body, near('bottom') < 90, ink, skin['skirt'], tone['bottom'])
+        lower = biggest(body & (Y > legs_top) & (Y < 1150) & (X > 520) & (X < 810), 2)
+        dots = lower & ink & ~sizable(ink, 90)                          # 腿上的零星墨點
+        img = np.where(grow(dots, 3)[..., None], tone['skin'], img).astype(np.uint8)
     # ---- 褲子與鞋：上緣往衣服裡延伸 ----
     shoe_y = skin.get('shoe_top', 1116)
     shorts = grow(navy, 9) & body & ((navy | ink))
     shorts &= (X > hips.min() - 10) & (X < hips.max() + 10)
-    lower = biggest(shorts | body & (Y > int(np.nonzero(navy.any(1))[0].max()) - 6) & (Y < 1150), 2) & (Y >= legs_top)
-    row = legs_top + 8
+    lower = lower if 'skirt' in skin else biggest(shorts | body & (Y > int(np.nonzero(navy.any(1))[0].max()) - 6) & (Y < 1150), 2) & (Y >= legs_top)
+    row = legs_top + (18 if skin.get('trim_hem') else 8)
     up = lower[row][None] & (Y >= 815) & (Y < row)
     pants = np.where(up[..., None], img[row][None], img).astype(np.uint8)
     parts['pants'] = layer(pants, lower & (Y >= row) | up)
     parts['shoes'] = layer(img, biggest(body & (Y >= shoe_y), 2))
+    # ---- 露在頭髮外面的耳朵 ----
+    ears = sizable(body & ~ink & ~hair_full & ~scarf_full & ~grow(tpl['face'], 2) & (near('skin') < 120) & (Y > 390) & (Y < 500), 200)
+    if ears.any():
+        parts['ears'] = layer(img, close(ears | grow(ears, 9) & body & ~hair & ~scarf & (n.sum(-1) < 520), 5))
     # ---- 另畫的手 ----
     parts['wave_arm'], parts['wave_hand'] = pose.wave(str(folder / 'pose'))
     parts['wave_arm'] = recolor(parts['wave_arm'], tone['top'], sleeve_only=True)

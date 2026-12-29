@@ -28,7 +28,8 @@ for(let f=0;f<n;f++){film.next(false);for(const side of ['L','R']){
  len+=(1-pose.reach)*(limb.length-limb.elbow-limb.arc);
  const folded=Math.abs(actor.st.arm[side].bend)>1.4;
  const shown=rig.visible(actor.st).filter(m=>m.hand&&m.side===side).length;
- shoot(rig.visible(actor.st).some(m=>part(m,'front'))?'front':'sleeve');const fore=wide(225),cuffWide=wide(270);shoot('sleeve');
+ const opaque=(actor.st.front?.[side]??1)>.55;
+ shoot(opaque&&rig.visible(actor.st).some(m=>part(m,'front'))?'front':'sleeve');const fore=wide(225),cuffWide=wide(270);shoot('sleeve');
  rows.push({f,side,fore,cuff:cuffWide,up:folded?null:wide(90),len,reach:pose.reach,gap:Math.hypot(cuff[0]-hand[0],cuff[1]-hand[1]),shown,holes})}}
 return rows}'''
 

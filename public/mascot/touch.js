@@ -9,8 +9,8 @@ const FACE = [661, 380], HEAD_WIDTH = 450;           // 臉的中心與頭寬，
 const REACT = { handL: 'pokeL', handR: 'pokeR', head: 'pokeHead', belly: 'pokeBelly', footL: 'stompL', footR: 'stompR' };
 const partOf = ({ name, part, limb }) => {
   if (limb) return `hand${limb}`;
-  if (part === 'head') return 'head';
-  if (name === 'torso' || name === 'scarf_front') return 'belly';
+  if (part === 'head' || name === 'hair_long') return 'head';
+  if (name === 'torso' || name === 'scarf_front' || name === 'skirt') return 'belly';
   const leg = /^(leg|shoe)_([LR])$/.exec(name);
   return leg ? `foot${leg[2]}` : null;
 };

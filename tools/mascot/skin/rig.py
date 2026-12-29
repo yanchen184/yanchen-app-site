@@ -15,6 +15,7 @@ from parts import PARTS  # noqa: E402
 
 BASE = HERE.parents[2] / 'public/images/blog/single-image-2d-rig-see-through-webgl/lab/rig.json'
 PX, PAD, WIDTH = 1.5, 4, 1536           # 圖集每單位像素、部件間距、圖集寬（單位）
+ROOM = {'torso': 28}                     # build2d.py 會在衣身兩側補邊，左右多留的距離
 KEEP = ('variant', 'side', 'show', 'hide', 'look', 'eye', 'apart', 'cast')
 smooth = lambda t: t * t * (3 - 2 * t)
 
@@ -94,10 +95,11 @@ def build(folder: Path, src: Path, out: Path) -> str:
     place, x, y, row = {}, 0, 0, 0
     for k in sorted(crops, key=lambda k: -crops[k][2].shape[0]):
         h, w = crops[k][2].shape[:2]
-        if x + w + PAD > WIDTH:
+        room = ROOM.get(k, 0)
+        if x + w + 2 * room + PAD > WIDTH:
             x, y, row = 0, y + row, 0
-        place[k] = (x, y)
-        x, row = x + w + PAD, max(row, h + PAD)
+        place[k] = (x + room, y)
+        x, row = x + w + 2 * room + PAD, max(row, h + PAD)
     height = y + row
     atlas = np.zeros((round(height * PX), round(WIDTH * PX), 4), np.uint8)
     meshes, eye_y = [], iris[1] + (iris[3] - iris[1]) * .62

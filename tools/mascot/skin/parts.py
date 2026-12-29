@@ -15,6 +15,7 @@ PARTS = [
     body('scarf_tail', .3, (('scarf_tail', .15), ('scarf_tail2', .8)), step=34, apart=[-90, 60]),
     body('shoes', .35, (('root', 0),), apart=[0, 28]),
     body('pants', .45, (('hips', .15), ('root', .9)), apart=[0, 12], soft=.3),
+    body('skirt', .45, (('hips', 0),)),
     *(body(f'hand_{k}_{v}', .42, ((f'hand_{k}', 0),), 'hand', variant=v, **({'hide': 'raiseR'} if k == 'R' else {}), side=k, step=22, apart=[x * 1.35, 60])
       for k, x in (('L', -140), ('R', 140)) for v in ('fist', 'open')),
     body('neck', .3, (('head', 0), ('chest', 1)), apart=[330, -120]),

@@ -1,6 +1,7 @@
 // 2D 全身角色：acts.js 的姿勢 → 骨頭角度。頭髮、呆毛、圍巾、衣襬用彈簧，被身體帶著慢半拍跟上。
 import { clamp, ease } from './clips.js';
 import { ACTS, actAt } from './acts.js';
+import { drape, hangHair } from './cloth.js';
 import { blinkTimes, lidAt, speech, talkAt, withMood } from './face.js';
 import { GAITS, GROUND, createSteps } from './gait.js';
 import { spring } from './rig.js';
@@ -40,7 +41,7 @@ const facing = (b, d, amp) => {
 };
 
 export function createActor(rig) {
-  const smile = rig.data.mouth?.smile;
+  const smile = rig.data.mouth?.smile, { skirt } = rig.data, long = rig.data.bones.some((b) => b.name === 'long1');
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, arm: { L: { up: 0, bend: 0, hand: 0 }, R: { up: 0, bend: 0, hand: 0 } }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
   const steps = createSteps(), look = { x: 0, y: 0, on: 0 };
   let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
@@ -201,8 +202,21 @@ export function createActor(rig) {
     now = { hx, hy, bones, arm: st.arm, pitch: st.pitch, turn: st.turn };
     if (pressed.x || pressed.v) { pressed = spring(pressed, 0, 420, 13, dt); if (Math.abs(pressed.x) + Math.abs(pressed.v) < 1e-3) pressed = { x: 0, v: 0 }; st.poke = { x: pressed.x }; }
 
+    const limbsBelow = { ...legs(b, hx, hy), ...(side ? side.bones : {}) };
+    if (skirt) st.skirt = drape(skirt, { bones: limbsBelow, side: seen, bodyV, hipV, trailing: Math.abs(trailing), step, wind: wind(0.4), phase: steps.phase * TAU, dt }, go, (n, x) => { sp[n] = { x, v: 0 }; });
+    // 走跑時整條手臂都在側髮後面
+    const rush = trailing * (clip === 'run' ? 1 : 0.4);
+    if (long) st.front = Object.fromEntries(['L', 'R'].map((s) => [s, side ? 0 : Math.max(ease(0.4, 0.75, Math.abs(st.arm[s].bend)), ease(0.7, 1, st.arm[s].up))]));
+    if (long) for (const s of ['L', 'R']) st.show[`over_${s}`] = st.show[`high_${s}`] ? 0 : st.front[s];
+    const strands = long ? hangHair({ chest: chestR, tilt: chestR + bones.head.r, headV, yawV, hipV, chestV, rush, step, wind, dt }, go) : { bones: {} };
+    if (long) {
+      const lift = clamp(-(bodyV + nodV) * 0.07, -70, 26);
+      st.flow.long = trail('long', strands.sway, lift - Math.abs(strands.sway) * 0.2, 130, 9, dt);
+      st.flow.lock = trail('lock', 0, lift, 130, 9, dt);
+    }
+
     rig.solve({
-      ...legs(b, hx, hy), ...(side ? side.bones : {}), ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
+      ...limbsBelow, ...strands.bones, ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };

@@ -1,4 +1,6 @@
 // 2D 骨架執行環境：網格蒙皮、側轉視差、彈簧、戳一下的凹陷。沒有外部相依。MIT License.
+import { skirtPoint } from './cloth.js';
+
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -101,7 +103,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   });
 
   // 鞠躬時頭在圍巾與胸口前面
-  const isHead = (m) => m.part === 'head', bowed = [...meshes.filter((m) => !isHead(m) && !m.hand && m.role !== 'front'), ...meshes.filter(isHead), ...meshes.filter((m) => m.hand || m.role === 'front')];
+  const isHead = (m) => m.part === 'head', atop = (m) => m.role === 'front' || m.role === 'cuff', bowed = [...meshes.filter((m) => !isHead(m) && !m.hand && !atop(m)), ...meshes.filter(isHead), ...meshes.filter((m) => m.hand || atop(m))];
   let [vx, vy, vw, vh] = data.view;
   const mouthY = data.mouth?.y ?? 484, gape = data.mouth?.gape ?? 0.65;
   const pivot = data.turn;            // 頭與身體的側轉中心與半徑
@@ -132,7 +134,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   const CROWN = 140, CHIN = 513;      // 頭頂與下巴的 y
   const CHIN_LINE = [[0, 6], [-4, 5], [4, 5], [-6, 2], [6, 2]];
   const KNUCKLE = 58;                 // 指根離手腕的距離
-  const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest'), headBone = data.bones.findIndex((b) => b.name === 'head');
+  const limb = data.limb, wide = 42, chestBone = data.bones.findIndex((b) => b.name === 'chest'), headBone = data.bones.findIndex((b) => b.name === 'head'), hipsBone = data.bones.findIndex((b) => b.name === 'hips');
   /**
    * 手臂的中心線：上臂直線 → 手肘一段圓弧 → 前臂直線，總長固定。
    * slide 是肩膀的位移，reach 是前臂朝鏡頭伸出時看起來縮短的比例。
@@ -189,6 +191,16 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     }
   };
 
+  /** 裙子：依 actor 給的張開角度擺放，跟著骨盆 */
+  const deformSkirt = (m, st) => {
+    const b = world[hipsBone];
+    for (let i = 0; i < m.xy.length; i += 2) {
+      const [x, y] = skirtPoint(st.skirt, m.xy[i], m.xy[i + 1]), X = b[0] * x + b[2] * y + b[4];
+      m.out[i] = (st.mirror ? 2 * pivot.body.x - X : X) + (m.apart ? m.apart[0] * spread : 0);
+      m.out[i + 1] = b[1] * x + b[3] * y + b[5] + (m.apart ? m.apart[1] * spread : 0);
+    }
+  };
+
   /** 正面低頭：頭往前往下蓋過領口，頭頂拉長放寬，五官往下巴擠、收窄，橫線的兩側往上彎 */
   const tipped = (dx, y, k) => {
     const u = clamp((y - CROWN) / (CHIN - CROWN), 0, 1), side = Math.min(1, Math.abs(dx) / 160) ** 2;
@@ -198,11 +210,14 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   const deform = (m, st) => {
     if (m.limb) { deformLimb(m, st); return; }
     if (m.prop) { deformSign(m, st); return; }
+    if (m.skirt) { deformSkirt(m, st); return; }
     const { xy, z, bones, w, out } = m, flip = st.mirror && m.show === 'side';
     const T = m.part === 'head' ? pivot.head : pivot.body;
     const yaw = m.part === 'head' ? st.yaw : st.yaw * 0.45 + (st.turn || 0);
     const cy = Math.cos(yaw), sy = Math.sin(yaw), sp = Math.sin(st.pitch);
     // 跟著頭轉的程度：頭是 1，圍巾上緣依頭骨的權重
+    // 長髮：低頭時髮根跟著頭往下，背後那片的髮尾留在背上；越往下越跟著身體轉
+    const { hang } = m, sunk = hang && st.crown ? tipped(hang.x - T.x, hang.root, st.crown) : null, low = st.yaw * 0.45 + (st.turn || 0);
     const byHead = (i) => (m.part === 'head' ? 1 : (bones[i * 2] === headBone ? w[i] : 0) + (bones[i * 2 + 1] === headBone ? 1 - w[i] : 0));
     for (let i = 0, n = z.length; i < n; i++) {
       let x = xy[i * 2], y = xy[i * 2 + 1];
@@ -215,15 +230,19 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       if (m.name === 'mouth_open' && st.gape) { x = T.x + 7 + (x - T.x - 7) * (st.gapeX ?? 1); y = 476 + (y - 476) * (1 + st.gape * gape); }
       if (m.name === 'mouth') y = mouthY + (y - mouthY) * (st.mouthY ?? 1);   // 嘴角上下翻
       if (m.look) { x += st.lookX * m.look; y += st.lookY * m.look; }
-      if (st.crown && m.part === 'head') {
+      const down = hang ? clamp((y - hang.root) / (hang.tip - hang.root), 0, 1) : 0;
+      if (sunk) {
+        if (hang.back) x += (sunk[0] - hang.x + T.x) * (1 - down);
+        y += (sunk[1] - hang.root) * (hang.back ? 1 - down : 1);
+      } else if (st.crown && m.part === 'head') {
         if (m.name === 'hair_back') y -= Math.max(0, y - 440) * 0.65 * Math.min(1, st.crown * 12);      // 後面的頭髮收到下巴後面
         const [dx, dy] = tipped(x - T.x, y, st.crown);
         x = T.x + dx; y = dy;
       }
       // 側轉：把每個頂點當成立體上的一點繞垂直軸轉
-      const h = byHead(i), own = m.part === 'head' || !h, turn = own ? 0 : yaw + (st.yaw - yaw) * h * 0.5;
+      const h = hang ? 1 - down : byHead(i), own = !hang && (m.part === 'head' || !h), turn = own ? 0 : hang ? low + (st.yaw - low) * h : yaw + (st.yaw - yaw) * h * 0.5;
       x = T.x + (x - T.x) * (own ? cy : Math.cos(turn)) + z[i] * (own ? sy : Math.sin(turn));
-      y += (m.part === 'head' ? z[i] : data.chin) * sp * h;
+      y += (m.part === 'head' ? z[i] : hang ? 0 : data.chin) * sp * h;
       // 柔軟的末端：離根部越遠晃越多，而且越晚跟上
       if (m.flow) for (const [key, root, tip] of m.flow) {
         const u = clamp((xy[i * 2 + 1] - root) / (tip - root), 0, 1), f = st.flow && st.flow[key];
@@ -275,7 +294,8 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     out: ({ bend }) => smooth(0.48, 0.58, bend),
     deep: ({ bend }) => smooth(2.2, 2.35, -bend),
   };
-  const alphaOf = (m, st) => (m.prop ? st.signs?.[m.prop]?.a || 0 : 1) * (m.fold ? FOLD[m.fold](st.arm[m.side]) : 1) * (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
+  // front 是長髮角色手臂垂著時的前臂前層：不畫，胸前的頭髮才會蓋過整條手臂
+  const alphaOf = (m, st) => (m.role === 'front' ? st.front?.[m.side] ?? 1 : 1) * (m.prop ? st.signs?.[m.prop]?.a || 0 : 1) * (m.fold ? FOLD[m.fold](st.arm[m.side]) : 1) * (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
     * (m.show ? st.show[m.show] || 0 : 1) * [m.hide || []].flat().reduce((a, h) => a * (1 - (st.show[h] || 0)), 1);
 
   const bind = (m) => {
