@@ -14,6 +14,7 @@ const STAND = 78;                                       // 正面站著時腳離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
 const SQUAT = 90;                                       // 骨盆最多往下沉多少，急轉彎時才不會整個蹲下去
 const HOLD = 1.7;                                       // 停下來時把腳步收完的步頻
+const SHIFTS = [['N', 0], ['F', 0.5]];                  // 兩隻腳差半輪
 const mix = (a, b, k) => a + (b - a) * k;
 
 /** 餘弦定理：已知髖到踝的方向與距離，算大腿角度與膝蓋彎曲。距離夾在腿長以內，膝蓋只往前彎 */
@@ -30,6 +31,9 @@ const roll = (a) => {
   return [p - p * Math.cos(a) + SOLE * Math.sin(a), -p * Math.sin(a) - SOLE * Math.cos(a)];
 };
 
+/** 空中的腳擺到幾成 */
+const swing = (f) => clamp((f.q - f.from.q) / (1 - f.from.q));
+
 export function createSteps() {
   let feet, body, phase, dir, gait, pace;
 
@@ -37,9 +41,9 @@ export function createSteps() {
   /** at 是起始相位，給了就從標準速度的那一格開始；省略時從站著起步，後面那隻腳先抬 */
   const reset = (name = 'walk', facing = 1, at) => {
     gait = GAITS[name]; dir = facing; body = [0, 0]; pace = at === undefined ? 0 : 1; phase = at === undefined ? gait.duty - 0.04 : (at + 1) % 1;
-    feet = Object.fromEntries([['N', 0], ['F', 0.5]].map(([s, shift]) => {
+    feet = Object.fromEntries(SHIFTS.map(([s, shift]) => {
       const q = (phase + shift) % 1, x = dir * (home(s) + (pace ? (gait.duty / 2 - Math.min(q, gait.duty)) * gait.stride : 0));
-      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, q, early: false, from: { x, y: -SOLE, pitch: 0, q: gait.duty }, ankle: [x, -SOLE] }];
+      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, q, from: { x, y: -SOLE, pitch: 0, q: gait.duty }, ankle: [x, -SOLE] }];
     }));
   };
 
@@ -49,6 +53,10 @@ export function createSteps() {
       // 換步態時對齊到同一段著地或騰空，腳不會突然換邊
       const q = phase % 1, was = gait.duty; gait = GAITS[name];
       phase = q < was ? q / was * gait.duty : gait.duty + (q - was) / (1 - was) * (1 - gait.duty);
+      for (const [s, shift] of SHIFTS) {
+        const f = feet[s], u = Math.min(0.98, swing(f)); f.q = (phase + shift) % 1;
+        if (f.air) f.from.q = (f.q - u) / (1 - u);        // 空中的腳接著擺，擺到幾成就從幾成繼續
+      }
     }
     dir = facing;
     body = [body[0] + dx, body[1] + dy];
@@ -59,18 +67,17 @@ export function createSteps() {
     const rate = Math.max(speed / Math.max(stride, 1), settled() ? 0 : HOLD * (1 - pace)) * (1 + Math.min(1.5, behind / 80));
     phase = (phase + rate * dt) % 1;
 
-    for (const [s, shift] of [['N', 0], ['F', 0.5]]) {
+    for (const [s, shift] of SHIFTS) {
       const f = feet[s], q = (phase + shift) % 1;
-      if (q < f.q) f.early = false;
-      if (!f.air && q > 0.02 && !reaches(s)) f.early = true;       // 骨盆沉到底也踩不到了，提早跨下一步
-      const air = q >= gait.duty || f.early;
+      const again = q < f.q, lost = !f.air && q > 0.02 && !reaches(s);   // lost：骨盆沉到底也踩不到了，提早跨下一步
+      const air = q >= gait.duty || lost || (f.air && !again);     // 離地後要等下一輪開始才落地
       f.q = q;
       const land = (ahead) => [body[0] + dir * home(s) + ux * (half + ahead * stride), body[1] + uy * (half + ahead * stride)];
       if (air && !f.air) f.from = { x: f.ankle[0], y: f.ankle[1], pitch: f.pitch, q: Math.min(q, gait.duty) };
       if (!air && f.air) f.at = land(-q);
       f.air = air;
       if (air) {
-        const u = (q - (f.early ? f.from.q : gait.duty)) / (1 - (f.early ? f.from.q : gait.duty)), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
+        const u = swing(f), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
         f.pitch = mix(f.from.pitch, gait.heel * pace, ease(0, 1, u)) + gait.tuck * pace * Math.sin(Math.PI * u) ** 2;
         f.ankle = [mix(f.from.x, to[0] + dir * rx, k), mix(f.from.y, to[1] + ry, k) - gait.lift * Math.max(0.35, pace) * Math.sin(Math.PI * u ** 0.85)];
       } else {

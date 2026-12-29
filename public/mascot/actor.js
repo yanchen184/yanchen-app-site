@@ -116,7 +116,7 @@ export function createActor(rig) {
     const { stride, cycle } = GAITS[clip], move = ride || { dx: dir * stride / cycle * dt, dy: 0, facing: dir };
     dir = move.facing; ride = null;
     face = spring(face, dir, 520, 40, dt);
-    steps.step(clip, move.dx, move.dy, dt, dir);
+    steps.step(clip, move.dx, move.dy, dt, face.x < 0 ? -1 : 1);     // 跟畫面的鏡射同一格換邊
     return steps.legs();
   };
   /** 眼睛先到、頭後到，放開後兩者一起回正 */
