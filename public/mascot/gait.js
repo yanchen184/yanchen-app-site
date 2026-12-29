@@ -4,11 +4,14 @@ import { clamp, ease } from './clips.js';
 const TAU = Math.PI * 2;
 /** cycle 是走一輪的秒數、stride 是一輪前進的距離、duty 是一隻腳著地的比例；其餘是抬腳高度、骨盆高低、腳跟著地與腳尖離地的角度、空中腳尖朝下的角度 */
 export const GAITS = {
-  walk: { cycle: 1, stride: 440, duty: 0.58, lift: 24, sink: 4, bob: -4, heel: -0.24, push: 0.42, tuck: 0.12 },
-  run: { cycle: 0.6, stride: 1020, duty: 0.34, lift: 52, sink: 12, bob: 26, heel: -0.08, push: 0.75, tuck: 0.95 },
+  walk: { cycle: 1, stride: 440, duty: 0.58, lift: 24, sink: 4, bob: -4, heel: -0.24, push: 0.36, tuck: 0.12 },
+  run: { cycle: 0.6, stride: 1020, duty: 0.34, lift: 52, sink: 12, bob: 26, heel: -0.08, push: 0.55, tuck: 0.95 },
 };
 export const GROUND = 1242;
-const HIP = 872, THIGH = 116, SHIN = 130, LEG = THIGH + SHIN, SOLE = 124, HEEL = -58, BALL = 62;
+const HIP = 872, THIGH = 116, SHIN = 130, LEG = THIGH + SHIN, SOLE = 124;
+// 鞋底的三個支點，相對於踝：腳跟、平底的前緣、往上翹的鞋尖
+const HEEL = { x: -58, y: SOLE, on: -58 }, TOE = { x: 124, y: SOLE, on: 124 }, TIP = { x: 168, y: 112, on: 124 + Math.hypot(44, 12) };
+const TIP_FROM = Math.atan2(TOE.y - TIP.y, TIP.x - TOE.x);   // 腳跟抬到這個角度，支點就從平底前緣換到鞋尖
 const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖關節，以朝右為準
 const STAND = 78;                                       // 正面站著時腳離中線的距離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
@@ -25,10 +28,10 @@ export function solveLeg(dx, dy) {
   return { thigh: base - hip, knee };
 }
 
-/** 腳繞著腳跟（角度為負）或腳掌前端（角度為正）轉時，踝相對於平放位置的位移；支點不動 */
+/** 鞋底貼著地面滾動時，踝相對於平放位置的位移。角度為負繞腳跟，為正先繞平底前緣、再繞鞋尖；支點不滑動 */
 const roll = (a) => {
-  const p = a < 0 ? HEEL : BALL;
-  return [p - p * Math.cos(a) + SOLE * Math.sin(a), -p * Math.sin(a) - SOLE * Math.cos(a)];
+  const p = a < 0 ? HEEL : a < TIP_FROM ? TOE : TIP;
+  return [p.on - p.x * Math.cos(a) + p.y * Math.sin(a), -p.x * Math.sin(a) - p.y * Math.cos(a)];
 };
 
 /** 空中的腳擺到幾成 */
@@ -79,7 +82,8 @@ export function createSteps() {
       if (air) {
         const u = swing(f), k = mix(u, ease(0, 1, u), 0.7), to = land(1 - q), [rx, ry] = roll(gait.heel * pace);
         f.pitch = mix(f.from.pitch, gait.heel * pace, ease(0, 1, u)) + gait.tuck * pace * Math.sin(Math.PI * u) ** 2;
-        f.ankle = [mix(f.from.x, to[0] + dir * rx, k), mix(f.from.y, to[1] + ry, k) - gait.lift * Math.max(0.35, pace) * Math.sin(Math.PI * u ** 0.85)];
+        const rise = gait.lift * Math.max(0.35, pace) * Math.sin(Math.PI * u ** 0.85), low = mix(f.at[1], to[1], k) + roll(f.pitch)[1];
+        f.ankle = [mix(f.from.x, to[0] + dir * rx, k), Math.min(mix(f.from.y, to[1] + ry, k) - rise, low - rise * 0.3)];     // 腳尖朝下時也不低於地面
       } else {
         const p = q / gait.duty;
         f.pitch = pace * (gait.heel * (1 - ease(0, 0.2, p)) + gait.push * ease(0.62, 1, p));
