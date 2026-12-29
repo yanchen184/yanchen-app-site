@@ -10,6 +10,7 @@ import argparse
 import base64
 import functools
 import http.server
+import re
 import subprocess
 import sys
 import threading
@@ -37,6 +38,11 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128                                    # 預設 5，幾個分頁同時載入模組會被拒絕連線
+
+
+def actions() -> list[str]:
+    """acts.js 列出的動作名"""
+    return re.findall(r"^  (\w+): \{ name:", (RUNTIME / 'acts.js').read_text(encoding='utf8'), re.M)
 
 
 def serve() -> int:

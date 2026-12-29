@@ -23,13 +23,34 @@ export const ACTS = {
   think: { name: '思考', dur: 5 },
   clap: { name: '拍手', dur: 3 },
   thumb: { name: '比讚', dur: 3 },
+  bow: { name: '鞠躬', dur: 3 },
+  beckon: { name: '招手叫人', dur: 3 },
+  up: { name: '指向上方', dur: 3.5 },
+  down: { name: '指向下方', dur: 3.5 },
+  ask: { name: '歪頭疑問', dur: 3.5 },
+  gasp: { name: '驚訝', dur: 3 },
+  cheer: { name: '握拳慶祝', dur: 3 },
+  thumbs: { name: '雙手比讚', dur: 3 },
+  ok: { name: '比 OK', dur: 3 },
+  shy: { name: '害羞捂臉', dur: 4 },
+  stretch: { name: '伸懶腰', dur: 4 },
+  doze: { name: '打瞌睡', dur: 4 },
 };
 
-const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, turn: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, open: { L: 0, R: 0 } };
-const FACE = { smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0, look: [0, 0] };
+const REST = { hipX: 0, hipY: 0, rootY: 0, lean: 0, twist: 0, turn: 0, headR: 0, headX: 0, headY: 0, yaw: 0, pitch: 0, squash: 0, air: 0, crouch: 0, spread: 0, armL: 0, armR: 0, foreL: 0, foreR: 0, handL: 0, handR: 0, bow: 0, away: 0, flap: 0, open: { L: 0, R: 0 } };
+const FACE = { smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0, doze: 0, look: [0, 0] };
 
 /** 手臂類的動作：上臂、前臂、手掌各慢一點，畫出來的路徑才是弧線 */
 const chain = (f, t, lag = 0.05) => [f(t), f(t - lag), f(t - lag * 2)];
+
+const both = (name, k) => ({ L: [[name, k]], R: [[name, k]] });
+/** 漫畫符號：彈出來、停住、縮回去。x、y 是離下巴的距離 */
+const pop = (t, a, b, x, y, r = 0) => {
+  const k = reach(t, a, b, 0.3, 0.2, 2.2);
+  return { x, y, r: r + 0.06 * Math.sin((t - a) * 5), k: Math.max(0.01, k), a: k > 0.02 ? 1 : 0 };
+};
+/** 飄起來的 Z：越飄越大，頭尾淡出 */
+const drift = (p, on) => ({ x: 205 + 80 * p + 10 * Math.sin(p * TAU), y: -165 - 185 * p, r: 0.14 * Math.sin(p * TAU), k: 0.55 + 0.75 * p, a: on * clamp(p / 0.15) * clamp((1 - p) / 0.25) });
 
 const acts = {
   idle(t, dur) {
@@ -84,6 +105,71 @@ const acts = {
     const out = chain((s) => reach(s, 0.36, 2.8, 0.34, 0.42, 1.6), t), w = windup(t, 0.36), k = out[1], punch = bump(t, 0.62, 0.95);
     return [{ thumb: out, hipX: 13 * k - 9 * w, lean: 0.04 * k - 0.03 * w, twist: -0.015 * k, hipY: 8 * w, squash: 0.02 * w - 0.012 * punch, headR: 0.075 * k - 0.04 * w, headX: 3 * k, yaw: 0.10 * k, armL: 0.10 * k, foreL: 0.12 * k },
       { wink: span(t, 0.78, 1.75, 0.1), grin: 0.2 + 0.8 * span(t, 0.5, 2.6, 0.18), mouth: 0.6 * span(t, 0.55, 2.55, 0.16), brow: 0.6 * k, blush: 0.55 + 0.3 * k, look: [0.25 * k, 0] }];
+  },
+  bow(t) {
+    const down = (s) => reach(s, 0.42, 2.0, 0.5, 0.6, 0.25), d = down(t), w = windup(t, 0.42), arm = down(t - 0.07);
+    return [{ bow: d, pitch: 0.34 * d - 0.07 * w, headY: 8 * d - 3 * w, hipY: 28 * d, armL: -0.10 * arm, armR: 0.10 * arm, foreL: 0.30 * arm, foreR: 0.30 * arm, squash: 0.01 * d },
+      { doze: span(t, 0.55, 2.0, 0.14), grin: 0.3 + 0.6 * span(t, 2.0, 2.8, 0.2), blush: 0.6, look: [0, 0.8 * d] }];
+  },
+  beckon(t) {
+    const up = chain((s) => reach(s, 0.26, 2.78, 0.36, 0.42), t), on = span(t, 0.6, 2.4, 0.2), w = windup(t, 0.26);
+    const call = (s) => (0.5 - 0.5 * Math.cos((s - 0.62) * TAU * 1.7)) * (s > 0.62 && s < 2.385 ? 1 : 0), c = call(t);
+    return [{ arms: { R: [['beckon', up]] }, wagR: { up: 0.02 * c, bend: 0.26 * c, hand: 0.34 * call(t - 0.04) }, flap: 0.6 * call(t - 0.03), hipX: -10 * up[1] + 6 * w, lean: 0.04 * up[1], headR: 0.07 * up[1] + 0.03 * c, headY: 4 * c, yaw: 0.10 * up[1], hipY: 6 * w, armL: 0.08 * up[1], foreL: 0.10 * up[1] },
+      { smile: span(t, 1.5, 2.45, 0.16), mouth: 0.7 * on, grin: 0.25 + 0.75 * on, brow: 0.6 * on, blush: 0.55 + 0.3 * on }];
+  },
+  up(t) {
+    const out = chain((s) => reach(s, 0.38, 3.2, 0.38, 0.45), t), w = windup(t, 0.38), k = out[1], jab = (s) => bump(s, 1.0, 1.4) + bump(s, 1.5, 1.9), j = jab(t);
+    return [{ arms: { R: [['above', out]] }, wagR: { up: 0.07 * j, bend: -0.05 * j, hand: 0.03 * jab(t - 0.03) }, hipX: -10 * k + 7 * w, hipY: 7 * w - 4 * j, lean: -0.03 * k, headR: 0.06 * k, pitch: -0.10 * k, yaw: 0.16 * k, squash: 0.014 * w - 0.012 * j, armL: 0.10 * k, foreL: 0.12 * k },
+      { look: [0.9 * span(t, 0.3, 2.0, 0.14), -2.2 * span(t, 0.3, 2.0, 0.14)], mouth: 0.6 * span(t, 0.6, 3.0, 0.18), grin: 0.3 + 0.6 * k, brow: 0.7 * k, blush: 0.55 + 0.2 * k }];
+  },
+  down(t) {
+    const out = chain((s) => reach(s, 0.38, 3.2, 0.38, 0.45), t), w = windup(t, 0.38), k = out[1], jab = (s) => bump(s, 1.0, 1.4) + bump(s, 1.5, 1.9), j = jab(t);
+    return [{ arms: { R: [['below', out]] }, wagR: { up: -0.10 * j, bend: 0.06 * j, hand: 0.03 * jab(t - 0.03) }, hipX: 10 * k - 7 * w, hipY: 5 * w + 6 * j, lean: 0.04 * k, headR: 0.06 * k, pitch: 0.12 * k + 0.04 * j, headY: 6 * k + 3 * j, yaw: 0.14 * k, armL: 0.08 * k, foreL: 0.10 * k },
+      { look: [0.7 * span(t, 0.3, 2.0, 0.14), 1.6 * span(t, 0.3, 2.0, 0.14)], mouth: 0.6 * span(t, 0.6, 3.0, 0.18), grin: 0.3 + 0.6 * k, brow: 0.4 * k, blush: 0.55 + 0.2 * k }];
+  },
+  ask(t) {
+    const tilt = (s) => reach(s, 0.35, 3.1, 0.42, 0.45, 1.3), k = tilt(t), w = windup(t, 0.35), late = tilt(t - 0.08), hum = span(t, 0.8, 3.0, 0.3);
+    return [{ headR: 0.19 * k - 0.04 * w + 0.015 * Math.sin((t - 0.8) * TAU * 0.9) * hum, headX: 13 * k, yaw: 0.06 * k, hipX: -9 * late, twist: 0.02 * late, lean: -0.012 * late, armL: 0.05 * late, armR: -0.04 * late, signs: { ask: pop(t, 0.62, 3.02, 236, -290, 0.16) } },
+      { brow: 0.75 * k, look: [0.5 * hum, -1.2 * hum], grin: -0.1, wow: 0.22 * hum, mouth: 0.22 * hum }];
+  },
+  gasp(t) {
+    const back = (s) => reach(s, 0.3, 2.5, 0.2, 0.5, 2.4), k = chain(back, t, 0.03), hop = bump(t, 0.3, 0.62), w = windup(t, 0.3), shake = Math.sin(t * TAU * 7) * span(t, 0.55, 1.2, 0.2);
+    return [{ arms: both('guard', k), away: 0.05 * k[1], rootY: -34 * hop, air: 0.25 * hop, squash: 0.02 * w - 0.03 * hop + 0.022 * k[1], hipY: 8 * w + 7 * k[1], hipX: -14 * k[1] + 1.5 * shake, lean: -0.05 * k[1], headX: -9 * k[1], headY: -5 * hop, pitch: -0.10 * k[1], headR: -0.04 * k[1], signs: { gasp: pop(t, 0.36, 2.3, 236, -262, 0.12) } },
+      { wow: span(t, 0.3, 2.45, 0.1), mouth: 0.5 * span(t, 0.3, 2.4, 0.1), brow: span(t, 0.3, 2.5, 0.12), grin: 0.2 }];
+  },
+  cheer(t) {
+    // 舉拳之後跳兩下，每一下都先蹲
+    const HOPS = [[0.72, 1.22], [1.42, 1.92]], fly = (s) => HOPS.reduce((n, [a, b]) => { const p = clamp((s - a) / (b - a)); return n + 4 * p * (1 - p); }, 0), h = fly(t);
+    const low = bump(t, 0.46, 0.80) + bump(t, 1.16, 1.50) + 0.8 * bump(t, 1.86, 2.2), up = chain((s) => reach(s, 0.3, 2.75, 0.34, 0.45, 1.2), t), on = span(t, 0.5, 2.7, 0.16), pump = fly(t - 0.04) - 0.8 * low;
+    return [{ arms: both('pump', up), wagL: { up: 0.14 * pump, bend: -0.10 * pump, hand: 0 }, wagR: { up: 0.14 * pump, bend: -0.10 * pump, hand: 0 }, rootY: -95 * h, air: 0.7 * h, crouch: 0.75 * low, hipY: 26 * low, squash: 0.045 * low - 0.03 * h, spread: 0.10 * h, headY: 6 * low, pitch: 0.06 * low - 0.05 * h, headR: 0.03 * Math.sin((t - 0.72) * TAU / 1.4) * on },
+      { smile: on, mouth: 0.9 * on, grin: 0.25 + 0.75 * on, brow: 0.6 * on, blush: 0.55 + 0.4 * on }];
+  },
+  thumbs(t) {
+    const out = chain((s) => reach(s, 0.36, 2.8, 0.34, 0.42, 1.6), t), w = windup(t, 0.36), k = out[1], punch = bump(t, 0.62, 0.95), beat = bump(t, 1.35, 1.75);
+    return [{ arms: both('thumb', out), wagL: { up: 0.07 * beat, bend: 0.05 * beat, hand: 0 }, wagR: { up: 0.07 * beat, bend: 0.05 * beat, hand: 0 }, hipY: 9 * w + 5 * beat, squash: 0.024 * w - 0.014 * punch + 0.01 * beat, headY: 4 * beat, headR: 0.05 * Math.sin((t - 0.4) * TAU / 2.4) * k, pitch: -0.03 * k },
+      { smile: span(t, 0.7, 2.5, 0.14), grin: 0.2 + 0.8 * span(t, 0.5, 2.6, 0.18), mouth: 0.75 * span(t, 0.55, 2.55, 0.16), brow: 0.6 * k, blush: 0.55 + 0.4 * k }];
+  },
+  ok(t) {
+    const out = chain((s) => reach(s, 0.36, 2.8, 0.34, 0.42, 1.4), t), w = windup(t, 0.36), k = out[1], beat = bump(t, 1.2, 1.6);
+    return [{ arms: { R: [['ok', out]] }, wagR: { up: 0.04 * beat, bend: 0.05 * beat, hand: -0.06 * beat }, hipX: 12 * k - 8 * w, lean: 0.035 * k - 0.025 * w, hipY: 8 * w, squash: 0.018 * w, headR: 0.075 * k - 0.03 * w, headX: 3 * k, headY: 4 * beat, yaw: 0.10 * k, armL: 0.10 * k, foreL: 0.12 * k },
+      { wink: span(t, 1.05, 1.95, 0.1), grin: 0.2 + 0.8 * span(t, 0.5, 2.6, 0.18), mouth: 0.6 * span(t, 0.55, 2.55, 0.16), brow: 0.6 * k, blush: 0.55 + 0.3 * k, look: [0.25 * k, 0] }];
+  },
+  shy(t) {
+    const up = chain((s) => reach(s, 0.4, 3.55, 0.45, 0.5, 0.4), t), k = up[1], sway = Math.sin((t - 0.8) * TAU * 0.9) * span(t, 0.8, 3.3, 0.4);
+    return [{ arms: both('cover', up), headR: 0.05 * k + 0.05 * sway, headX: 4 * sway, pitch: 0.14 * k, headY: 9 * k, hipX: 9 * sway, twist: 0.03 * sway, hipY: 7 * k, squash: 0.014 * k + 0.004 * sway },
+      { smile: span(t, 0.62, 3.4, 0.2), mouth: 0, grin: 0.6 * k + 0.2, blush: 0.55 + 0.6 * span(t, 0.2, 3.8, 0.3), brow: -0.3 * k }];
+  },
+  stretch(t) {
+    const up = chain((s) => reach(s, 0.4, 3.0, 0.7, 0.55, 0.3), t, 0.07), k = up[1], pull = span(t, 1.1, 2.9, 0.5), w = windup(t, 0.4), sway = Math.sin((t - 1.1) * TAU / 1.8) * pull, sigh = bump(t, 3.0, 3.7);
+    return [{ arms: both('stretch', up), wagL: { up: 0.10 * pull - 0.05 * sway, bend: 0, hand: 0 }, wagR: { up: 0.10 * pull + 0.05 * sway, bend: 0, hand: 0 }, squash: -0.035 * pull + 0.02 * w + 0.022 * sigh, hipX: 7 * sway, twist: 0.035 * sway, headR: 0.04 * sway, pitch: -0.12 * k + 0.05 * sigh, headY: -4 * pull + 5 * sigh, hipY: 7 * w + 6 * sigh },
+      { doze: span(t, 0.6, 3.0, 0.2), wow: 0.75 * pull, mouth: 0.8 * pull, brow: 0.5 * pull, grin: 0.2 + 0.7 * span(t, 3.0, 3.8, 0.2), smile: 0 }];
+  },
+  doze(t) {
+    // 頭慢慢往下掉，掉到底驚一下抬回來
+    const CYCLE = 1.8, on = span(t, 0.1, 3.75, 0.25), nap = (s) => { const p = clamp((s - 0.15) / CYCLE, 0, 2) % 1; return ease(0, 0.72, p) * (1 - ease(0.76, 0.94, p)); }, d = nap(t), late = nap(t - 0.1);
+    const float = (i) => drift(((t - 0.4) / 1.6 + i / 3 + 1) % 1, span(t, 0.4, 3.75, 0.3));
+    return [{ pitch: 0.24 * d, headY: 15 * d, headR: 0.11 * d + 0.03 * on, headX: 5 * d, hipX: 6 * late, hipY: 6 * late, lean: 0.018 * late, squash: 0.012 * late, armL: 0.02 * late, armR: -0.02 * late, signs: { zzz: float(0), zzz2: float(1), zzz3: float(2) } },
+      { doze: on, wow: 0.18 * d, mouth: 0.16 * on, grin: 0.1, blush: 0.6 }];
   },
 };
 

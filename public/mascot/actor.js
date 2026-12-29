@@ -8,7 +8,7 @@ const TAU = Math.PI * 2;
 const GRIP = 0.3;                                                   // 前臂抬到這個程度時換手掌
 // 手臂姿勢，單位是度：上臂 up（0 朝下、90 往外平伸、180 朝上）、手肘 bend（正的往外折、負的往身體內側折）、手腕 hand；
 // slide 是肩膀的位移；depth 是抬到一半時前臂朝鏡頭伸出的角度，手才會從身側直接到胸前，不用繞到外面；
-// curl 是抬到一半時手腕多往上翻的角度；direct 是手腕走直線到定位，前臂因此短暫朝鏡頭縮短；grow 是手掌由小變大
+// curl 是抬到一半時手腕多往上翻的角度；direct 是手腕走直線到定位，前臂因此短暫朝鏡頭縮短；grow 是手掌由小變大；palm 是手掌圖，省略時跟動作同名
 const ARM = {
   wave: { up: 98, bend: 58, hand: 0, slide: [0, -6], depth: 0 },
   point: { up: 100, bend: 6, hand: 0, slide: [4, -4], depth: 0 },
@@ -16,6 +16,14 @@ const ARM = {
   think: { up: 18, bend: -180, hand: 22, slide: [10, 5], depth: 62, grow: true },
   hold: { up: 6, bend: -90, hand: -14, slide: [0, 4], depth: 0, direct: true, grow: true },
   clap: { up: 30, bend: -170, hand: -22, slide: [0, 0], depth: 64, curl: -42 },
+  beckon: { up: 78, bend: 74, hand: -4, slide: [0, -4], depth: 40, grow: true, palm: 'cover' },
+  above: { up: 100, bend: 54, hand: 20, slide: [2, -8], depth: 0, grow: true, palm: 'point' },
+  below: { up: 56, bend: -50, hand: -12, slide: [2, 0], depth: 0, grow: true, palm: 'point' },
+  ok: { up: 72, bend: 78, hand: 0, slide: [2, -3], depth: 40, grow: true },
+  guard: { up: 46, bend: 112, hand: 8, slide: [0, -6], depth: 58, grow: true, palm: 'wave' },
+  pump: { up: 108, bend: 66, hand: 0, slide: [0, -8], depth: 50, grow: true },
+  stretch: { up: 130, bend: 34, hand: 0, slide: [0, -14], depth: 50, grow: true, palm: 'pump' },
+  cover: { up: 56, bend: 156, hand: -12, slide: [-34, -14], depth: 72, grow: true },
 };
 const RAD = Math.PI / 180;
 const GROUND = 1242, FRONT_LEG = 242;                               // 地面高度；正面腿從髖到腳踝的長度
@@ -65,6 +73,7 @@ export function createActor(rig) {
     // 笑眼先閉上再換成彎彎的線，中間不跳格
     const happy = f.smile >= 0.5, shut = happy ? ease(0.5, 1, f.smile) : 1 - ease(0, 0.5, f.smile);
     st.eyeOpen = happy ? shut : f.eye * shut * (1 + 0.16 * f.wow);
+    st.eyeOpen *= 1 - (f.doze || 0);
     st.wink = f.wink;
     st.show.happy = happy ? 1 : 0;
     st.show.open = f.mouth > 0.06 ? 1 : 0;
@@ -119,14 +128,14 @@ export function createActor(rig) {
     const { dur } = ACTS[clip], loop = Math.floor(t / dur + 1e-6), tt = Math.max(0, t - loop * dur), line = lineFor(loop), talk = talkAt(line.words, tt), walking = clip === 'walk';
     const { body: b, face } = actAt(clip, tt, talk), br = b.breath, side = walking ? walkLegs(tt) : null;
     const hx = b.hipX, hy = side ? side.hy : b.hipY, extra = mood === 'talk' && clip !== 'point' ? talk.stress : 0;
-    const f = withMood({ ...face, eye: lidAt(line.blinks, tt) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO;
+    const f = withMood({ ...face, eye: lidAt(line.blinks, tt) }, mood, talk), lift = b.lift || { L: ZERO, R: ZERO }, beat = b.beat || ZERO, point = b.point || ZERO, nod = b.nod || ZERO, think = b.think || ZERO, hold = b.hold || ZERO, clap = b.clap || ZERO, shut = b.shut || [1, 1, 1], thumb = b.thumb || ZERO, arms = b.arms || {};
     st.show = { side: walking ? 1 : 0 };
     express(f);
     st.yaw = go('yaw', b.yaw, 700, 42, dt); st.turn = b.turn; st.pitch = b.pitch + 0.03 * extra;
     st.lookX = go('lx', f.look[0] * 5, 420, 34, dt); st.lookY = go('ly', f.look[1] * 4, 420, 34, dt);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
-    const chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
+    const dip = 1 - (b.bow || 0) * 0.16, chestR = b.lean * 0.5 + b.twist + 0.004 * br, headR = b.headR + 0.03 * extra;
     const next = { head: headR, yaw: st.yaw, y: b.rootY + hy, x: hx, chest: chestR, pitch: b.headY };
     const v = (n) => (prev ? (next[n] - prev[n]) / dt : 0);
     const headV = v('head'), yawV = v('yaw'), bodyV = v('y'), hipV = v('x'), chestV = v('chest'), nodV = v('pitch'), step = walking ? Math.sin(tt / WALK_CYCLE * 2 * TAU) : 0;
@@ -150,20 +159,25 @@ export function createActor(rig) {
     const apart = shut.map((v) => 1 - v), tap = b.tap || 0, wag = { up: beat[0] * 0.05, bend: -beat[1] * 0.3, hand: -beat[2] * 0.2 }, still = { up: 0, bend: 0, hand: 0 };
     const clapOpen = { up: 0.10 * apart[0], bend: -0.22 * apart[1], hand: 0.10 * apart[2] };
     const poses = {
-      L: [['wave', lift.L], ['clap', clap], ['hold', hold]],
-      R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap]],
+      L: [['wave', lift.L], ['clap', clap], ['hold', hold], ...(arms.L || [])],
+      R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap], ...(arms.R || [])],
     };
     st.arm = {
-      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, lift.L[1] ? wag : still, clapOpen], poses.L),
-      R: armOf([{ up: swayR, bend: -b.foreR - lagR * 0.7, hand: -b.handR - lagR * 0.6 }, wag, clapOpen, { up: 0.02 * nod[0], bend: 0.05 * nod[1], hand: 0.08 * nod[2] - 0.10 * tap }], poses.R),
+      L: armOf([{ up: swayL, bend: -b.foreL - lagL * 0.7, hand: b.handL - lagL * 0.6 }, lift.L[1] ? wag : still, clapOpen, b.wagL || still], poses.L),
+      R: armOf([{ up: swayR, bend: -b.foreR - lagR * 0.7, hand: -b.handR - lagR * 0.6 }, wag, clapOpen, { up: 0.02 * nod[0], bend: 0.05 * nod[1], hand: 0.08 * nod[2] - 0.10 * tap }, b.wagR || still], poses.R),
     };
-    for (const s of ['L', 'R']) st.hand[s] = (poses[s].find(([, k]) => k[1] > GRIP) || [b.open[s] ? 'open' : 'fist'])[0];
+    for (const s of ['L', 'R']) {
+      const [name] = poses[s].find(([, k]) => k[1] > GRIP) || [b.open[s] ? 'open' : 'fist'];
+      st.hand[s] = ARM[name]?.palm || name;
+      st.arm[s].flap = b.flap || 0;
+    }
+    st.signs = b.signs || {};
 
     rig.solve({
       ...legs(b, hx, hy), ...(side ? side.bones : {}),
-      root: { y: b.rootY, sx: 1 + b.squash * 0.6, sy: 1 - b.squash }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
-      chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 0, sy: 1 + br * 0.013, sx: 1 + br * 0.006 },
-      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra }, hair: { r: hair }, ahoge: { r: 0 },
+      root: { y: b.rootY, sx: (1 + b.squash * 0.6) * (1 - b.away), sy: (1 - b.squash) * (1 - b.away) }, hips: { x: hx, y: hy, r: -b.twist * 0.6 },
+      chest: { r: chestR, y: walking ? 5 * Math.cos((tt / WALK_CYCLE - 0.06) * 2 * TAU) : 30 * (b.bow || 0), sy: (1 + br * 0.013) * dip, sx: 1 + br * 0.006 },
+      head: { r: headR - st.yaw * 0.08 + b.lean * 0.3 - chestR * 0.45, x: b.headX, y: br * -2.6 + b.headY + 3 * extra, sy: 1 / dip }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     });
   };

@@ -8,9 +8,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from export import serve  # noqa: E402
+from export import actions, serve  # noqa: E402
 
-CLIPS = 'idle wave walk point jump nod shake think clap thumb'.split()
 JS = '''(clip)=>{const {rig,actor,film}=MASCOT,n=film.begin({action:clip}),rows=[];
 const find=(name,x,y)=>{const m=rig.meshes.find(m=>m.name===name),p=m.xy,t=m.tris;for(let i=0;i<t.length;i+=3){const [a,b,c]=[t[i]*2,t[i+1]*2,t[i+2]*2];
  const d=(p[b+1]-p[c+1])*(p[a]-p[c])+(p[c]-p[b])*(p[a+1]-p[c+1]),u=((p[b+1]-p[c+1])*(x-p[c])+(p[c]-p[b])*(y-p[c+1]))/d,v=((p[c+1]-p[a+1])*(x-p[c])+(p[a]-p[c])*(y-p[c+1]))/d;
@@ -41,7 +40,7 @@ def main() -> None:
     for skin in a.skins.split(','):
         url = f'http://127.0.0.1:{port}/2d/index.html?film=1&skin={skin}&w=216&h=270'
         with ThreadPoolExecutor(5) as ex:
-            got = dict(ex.map(lambda c: measure(url, c), CLIPS))
+            got = dict(ex.map(lambda c: measure(url, c), actions()))
         for clip, rows in got.items():
             flat = [(v, f) for f, r in enumerate(rows) for v in r]
             (lo, at_lo), (hi, at_hi) = min(flat), max(flat)

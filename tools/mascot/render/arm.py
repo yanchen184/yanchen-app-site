@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from export import serve  # noqa: E402
+from export import actions, serve  # noqa: E402
 
 # 只畫袖子（關掉其他部件），在中心線的法線方向取樣不透明的長度；手肘彎曲區與肩膀不量。
 # 前臂用畫在圍巾前面的那一段網格量，折起來時才不會量到疊在底下的上臂；這時上臂被蓋住，不量。
@@ -53,9 +53,8 @@ def main() -> None:
     port, bad = serve(), 0
     for skin in a.skins.split(','):
         url = f'http://127.0.0.1:{port}/2d/index.html?film=1&skin={skin}&w=432&h=540'
-        clips = 'idle wave walk point jump nod shake think clap thumb'.split()
         with ThreadPoolExecutor(5) as ex:
-            got = dict(ex.map(lambda c: measure(url, c), clips))
+            got = dict(ex.map(lambda c: measure(url, c), actions()))
         ref = got['idle'][0]
         print(f"{skin}　基準（垂手第 0 幀）：上臂 {ref['up']}　前臂 {ref['fore']}　袖口 {ref['cuff']}　長度 {ref['len']:.0f}")
         for clip, rows in got.items():

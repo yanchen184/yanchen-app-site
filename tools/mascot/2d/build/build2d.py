@@ -11,6 +11,7 @@ from PIL import Image, ImageFilter
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'skin'))
 from arms import BENT, bent_arm  # noqa: E402
+import gesture  # noqa: E402
 from limb import CUFF, FOLDS, FRONT, HAND_SCALE, HANDS, LIMB, drawn, flank, folds, local, palm, sleeve  # noqa: E402
 
 SRC, POSES, OUT = (Path(a) for a in sys.argv[1:4])
@@ -22,6 +23,7 @@ PX = 1.5                      # 圖集每個骨架單位的像素數
 MID = 669                     # 兩腿中線
 LEG_K = 0.58                  # 補畫圖縮到骨架單位的比例
 NEAR, FAR = 628, 702          # 側面兩腿的 x
+HIGH = 98                     # 手舉過頭時，袖子從這裡開始畫在頭髮前面
 CHIN = 530                    # 圍巾在這個高度以上完全跟著頭
 TUCK = SKIN.get('tuck', 13)   # 圍巾上緣往上抬，蓋住下巴的邊線
 
@@ -108,6 +110,17 @@ palm_at, u = {}, 8
 for k, (art, _) in palms.items():
     palm_at[k] = (u, old_h + 700)
     u += put(sheet, art, palm_at[k], 1.0)[0] + 8
+extra_at = {}
+gestures = {k: gesture.gesture(k, TONE, PX) for k in gesture.HANDS}
+props = {k: gesture.prop(k, PX) for k in gesture.PROPS}
+for row, group in ((400, gestures), (700, props)):
+    u = SLEEVE_AT[0] + sleeve_art.shape[1] + 8
+    for k, (art, _) in group.items():
+        extra_at[k] = (u, old_h + row)
+        sheet.paste(Image.fromarray(art), extra_at[k])
+        u += art.shape[1] + 8
+
+
 def backing(name, box, at, tone, bright=0):
     """用某個部件的代表色畫一塊橢圓，墊在後面擋住背景"""
     m = next(m for m in rig['meshes'] if m['name'] == name)
@@ -275,9 +288,15 @@ for side in 'LR':
     for k, (art, o) in palms.items():
         h = HANDS[k]
         arms_front.append(limb_mesh(f'hand_{side}_{k}', side, scaled(o, art, 1), palm_at[k], lambda p, h=h: local(p, h['wrist'], h['axis'], HAND_SCALE), 14, hand=True, z0=z, zone='hand', variant=k))
+    for k, (_, box) in gestures.items():
+        arms_front.append(limb_mesh(f'hand_{side}_{k}', side, box, extra_at[k], lambda p: np.stack([-p[:, 1], -p[:, 0]], 1), 14, hand=True, z0=z, zone='hand', variant=k))
     arms_front += dressed(side, f'arm_{side}_front', z, ('rest', 'in', 'out', 'deep'), role='front', start=FRONT, cast=None, **far)
+    arms_front += dressed(side, f'arm_{side}_high', z, ('rest', 'lift', 'in', 'out'), role='high', start=HIGH, cast=None, variant='pump')      # 握拳舉過頭：上臂也畫在頭髮前面
 # 托著另一隻手的手肘：手掌疊在那隻袖子上面，自己的袖口再蓋住手腕
 arms_front += [like('hand_L_hold', 'hand_L_think', variant='hold'), like('arm_L_cuff', 'arm_R', limb='L', side='L', z0=depth['L'], role='cuff', start=CUFF - 4, cast=None, variant='hold')]
+# 漫畫符號：xy 以自己的中心為原點，actor.js 給位置
+signs = [grid(k, box, extra_at[k], lambda x, y: (0, 0, 1.0), step=30, prop=k) for k, (_, box) in props.items()]
+signs += [like(f'zzz{i}', 'zzz', prop=f'zzz{i}') for i in (2, 3)]
 # 走路時遠側的手臂在身體與腿後面，近側的在垂下的圍巾前面
 arms_far = [like('hand_R_far', 'hand_R_fist', hide=None, show='side'), *dressed('R', 'arm_R_far', depth['R'], ('rest', 'in', 'out'), role='sleeve', cast=None, hide=None, show='side')]
 arms_near = dressed('L', 'arm_L_near', depth['L'], ('rest', 'in', 'out'), role='sleeve', cast=[7, 5, .2], hide=None, show='side')
@@ -308,9 +327,9 @@ for m in rig['meshes']:
     meshes.append(m)
     if n == 'scarf_front':
         meshes += arms_near
-meshes += arms_front
+meshes += arms_front + signs
 # 基本骨架的貼圖座標換算到加高後的圖集
-fresh = {id(m) for m in new.values()} | {id(m) for m in arms_back + arms_front if m['name'].split('_')[-1] not in ('fist', 'open', 'wave')}
+fresh = {id(m) for m in new.values()} | {id(m) for m in signs} | {id(m) for m in arms_back + arms_front if m['name'].split('_')[-1] not in ('fist', 'open', 'wave')}
 meshes = [m if id(m) in fresh or 'copy' in m else {**m, 'uv': [v * old_h / sheet.height if i % 2 else v for i, v in enumerate(m['uv'])]} for m in meshes]
 
 rig.update(bones=bones, meshes=meshes, limb=LIMB, chin=chin_depth(), view=[30, -253, 1263, 1579])

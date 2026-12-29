@@ -5,11 +5,13 @@ import { MOODS } from '/mascot/face.js';
 import { createRig } from '/mascot/rig.js';
 
 const $ = (s) => document.querySelector(s);
-const NAMES = { idle: '待機', wave: '揮手', walk: '走路', point: '指向', jump: '跳', nod: '點頭', shake: '搖頭', think: '思考', clap: '拍手', thumb: '比讚' };
+const NAMES = { idle: '待機', wave: '揮手', walk: '走路', point: '指向', jump: '跳', nod: '點頭', shake: '搖頭', think: '思考', clap: '拍手', thumb: '比讚',
+  bow: '鞠躬', beckon: '招手', up: '指上面', down: '指下面', ask: '疑問', gasp: '驚訝', cheer: '慶祝', thumbs: '雙手讚', ok: 'OK', shy: '捂臉', stretch: '伸懶腰', doze: '打瞌睡' };
 const SKINS = { yanchen: '白髮黃圍巾', mint: '薄荷短髮' };
 const VIEW = [130, -190, 1163, 1454];
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const STILL_AT = { idle: 0, wave: 1.2, walk: 0.5, point: 2, jump: 0.5, nod: 0.45, shake: 0.8, think: 2.5, clap: 1.5, thumb: 1.5 };
+const STILL_AT = { idle: 0, wave: 1.2, walk: 0.5, point: 2, jump: 0.5, nod: 0.45, shake: 0.8, think: 2.5, clap: 1.5, thumb: 1.5,
+  bow: 1.3, beckon: 1, up: 2, down: 2, ask: 2, gasp: 1.2, cheer: 0.95, thumbs: 1.5, ok: 1, shy: 2, stretch: 2, doze: 2 };
 const stage = $('#fullstage'), msg = $('#fullmsg');
 let canvas = $('#full'), rig, actor, act = 'wave', mood = 'auto', at = 0, last = 0, frame = 0, seen = false, turn = 0;
 

@@ -58,9 +58,9 @@ export function talkAt(words, t) {
 
 /** 指定表情時蓋掉動作自己的表情，眨眼與視線保留 */
 export function withMood(f, mood, talk) {
-  if (mood === 'normal') return { ...f, smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0 };
-  if (mood === 'happy') return { ...f, smile: 1, mouth: 0.75, grin: 1, wow: 0, brow: 0.5, blush: 0.92, wide: 1, wink: 0 };
-  if (mood === 'surprised') return { ...f, smile: 0, mouth: 0.45, grin: 0.25, wow: 1, brow: 1, blush: 0.55, wide: 1, wink: 0 };
-  if (mood === 'talk') return { ...f, smile: 0, mouth: talk.open, grin: 0.45, wow: 0, brow: 0.25 + 0.6 * talk.stress, blush: 0.6, wide: talk.wide, wink: 0 };
+  if (mood === 'normal') return { ...f, doze: 0, smile: 0, mouth: 0, grin: 0.2, wow: 0, brow: 0, blush: 0.55, wide: 1, wink: 0 };
+  if (mood === 'happy') return { ...f, doze: 0, smile: 1, mouth: 0.75, grin: 1, wow: 0, brow: 0.5, blush: 0.92, wide: 1, wink: 0 };
+  if (mood === 'surprised') return { ...f, doze: 0, smile: 0, mouth: 0.45, grin: 0.25, wow: 1, brow: 1, blush: 0.55, wide: 1, wink: 0 };
+  if (mood === 'talk') return { ...f, doze: 0, smile: 0, mouth: talk.open, grin: 0.45, wow: 0, brow: 0.25 + 0.6 * talk.stress, blush: 0.6, wide: talk.wide, wink: 0 };
   return f;
 }

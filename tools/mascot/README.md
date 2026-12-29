@@ -16,7 +16,7 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 
 | 參數 | 說明 |
 |---|---|
-| `--action` | `idle` `wave` `walk` `point` `jump` `nod` `shake` `think` `clap` `thumb`，可用逗號列多個，`all` 是全部 |
+| `--action` | `idle` `wave` `walk` `point` `jump` `nod` `shake` `think` `clap` `thumb` `bow` `beckon` `up` `down` `ask` `gasp` `cheer` `thumbs` `ok` `shy` `stretch` `doze`，可用逗號列多個，`all` 是全部 |
 | `--mood` | `auto` 跟著動作、`normal`、`happy`、`surprised`、`talk` |
 | `--seconds` | 省略時是動作一輪。低於下限會報錯並印出下限；比整數輪多出來的時間接待機 |
 | `--skin` | `yanchen`（預設）、`mint` |
@@ -47,6 +47,7 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `curl` | 抬到一半時手腕多往上翻的角度 |
 | `direct` | 手腕走直線到定位，前臂在中途短暫變短 |
 | `grow` | 換上動作手掌時由小變大 |
+| `palm` | 用哪一張手掌圖，省略時跟動作同名 |
 
 - 改完跑 `python tools/mascot/render/arm.py`。
 
@@ -58,7 +59,7 @@ python tools/mascot/export.py --skin mint --action idle,wave,walk --out <資料�
 | `public/mascot/skins/<名稱>/` | 每個角色的 `rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
 | `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
-| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`template/` 範本 |
+| `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`gesture.py` 用向量畫 OK、握拳、捂臉的手掌和漫畫符號、`template/` 範本 |
 | `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |
 | `render/neck.py` | 逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
