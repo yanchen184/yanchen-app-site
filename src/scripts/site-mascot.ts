@@ -106,20 +106,25 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   /** 腳站在 feet 時，左上角在哪裡；以及反過來 */
   const fromFeet = (p: Point): Point => ({ x: p.x - size.w * FOOT.x, y: p.y - size.h + size.w * FOOT.y });
   const toFeet = (p: Point): Point => ({ x: p.x + size.w * FOOT.x, y: p.y + size.h - size.w * FOOT.y });
+  /** 外框左上角在畫面上的位置，不含收起時往旁邊滑開的位移 */
+  const corner = (): Point => {
+    const { left, top } = root.getBoundingClientRect(), slide = new DOMMatrix(getComputedStyle(root).transform);
+    return { x: left - slide.e, y: top - slide.f };
+  };
   /** 踩在元素的邊上時，跟著元素一起捲動，位置由瀏覽器處理 */
   const stand = (ledge: Ledge): void => {
     standing = ledge;
     Object.assign(root.style, { position: 'absolute', right: 'auto', bottom: 'auto', left: '0px', top: '0px', translate: 'none' });
-    const zero = root.getBoundingClientRect();
-    root.style.left = `${motion.pos.x - zero.left}px`;
-    root.style.top = `${motion.pos.y - zero.top}px`;
+    const zero = corner();
+    root.style.left = `${motion.pos.x - zero.x}px`;
+    root.style.top = `${motion.pos.y - zero.y}px`;
   };
   const leaveLedge = (): void => {
     if (!standing) return;
-    const { left, top } = root.getBoundingClientRect();
+    const pos = corner();
     standing = null;
     Object.assign(root.style, { position: '', right: '', bottom: '', left: '', top: '' });
-    motion = { pos: { x: left, y: top }, vel: { x: 0, y: 0 } };
+    motion = { pos, vel: { x: 0, y: 0 } };
     apply();
   };
   const settle = (): void => {
