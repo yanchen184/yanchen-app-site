@@ -310,7 +310,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     onPoke: (name) => react(name ?? pickTrick()),
     onAim: (at) => showMark(far(at) ? toFeet(inside(fromFeet(at))) : null),
     onDrop: (at) => {
-      if (!at || !far(at)) { showMark(null); return; }
+      if (!at || !far(at)) { showMark(null); if (!placed) leaveSoon(); return; }
       goTo({ x: at.x + project(at.vx), y: at.y + project(at.vy) });
     },
   });
