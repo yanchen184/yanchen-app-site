@@ -50,6 +50,9 @@ def main():
             out = run(HERE / "minihub.py", "hook", data=body.encode("utf-8"))
             return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out else ""
 
+        r = subprocess.run([sys.executable, "-I", HERE / "minihub.py", "search", "部署"],
+                           env=env, capture_output=True)
+        check("沒有索引時查詢只提示、不建檔", r.returncode == 1 and not (root / "m.db").exists())
         print(run(HERE / "make_demo.py", root, "--bulk", 11000))
         t = time.perf_counter()
         first = run(HERE / "minihub.py", "ingest")
