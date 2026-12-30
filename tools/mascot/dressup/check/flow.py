@@ -21,6 +21,7 @@ def wait(g: Page) -> None:
 
 
 def pixels(g: Page) -> np.ndarray:
+    g.evaluate('scrollTo(0, 0)')
     return np.asarray(Image.open(io.BytesIO(g.locator('#doll').screenshot())).convert('RGB')).astype(int)
 
 

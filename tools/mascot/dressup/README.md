@@ -42,3 +42,4 @@
 | `python tools/mascot/dressup/check/frames.py <輸出資料夾>` | 12 套造型走路、跳、鞠躬、揮手的 30fps 逐格圖 |
 | `python tools/mascot/dressup/check/edges.py` | 最高的頭飾與每套預設造型做所有動作，有沒有超出畫面 |
 | `python tools/mascot/dressup/check/flow.py <網址> <輸出資料夾>` | 桌機與手機從頭點到尾，需要先開 `npx astro dev` |
+| `python tools/mascot/dressup/check/pinned.py <網址> <輸出資料夾>` | 手機往下捲、角色固定時，每個動作的頭頂離頂欄至少 8px，零件列與動作按鈕沒有被蓋住 |

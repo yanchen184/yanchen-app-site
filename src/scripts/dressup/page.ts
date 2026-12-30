@@ -255,7 +255,10 @@ function bind(): void {
     }
   }
   all<HTMLButtonElement>('[data-preset]').forEach((b) => b.addEventListener('click', () => wearPreset(b.dataset.preset ?? '')));
-  all<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => stage.play(b.dataset.act ?? 'idle')));
+  all<HTMLButtonElement>('[data-act]').forEach((b) => b.addEventListener('click', () => {
+    stage.play(b.dataset.act ?? 'idle');
+    b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });      // 被固定的角色區蓋住一部分時，捲到整顆看得到
+  }));
   all<HTMLButtonElement>('[data-tool]').forEach((b) => b.addEventListener('click', () => {
     Promise.resolve(TOOLS[b.dataset.tool ?? '']()).catch((error: unknown) => {
       console.error(error);
