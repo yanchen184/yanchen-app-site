@@ -4,7 +4,10 @@ const LIFT_MS = 260, STEADY = 8;                     // 按著不動這麼久（
 const RUB = { path: 46, turns: 3 };                  // 還沒拎起來之前，來回幾次、總共移動多少 px 算搓
 const REACH = { mouse: 3, touch: 14, pen: 8 };       // 沒點準時，往外找最近部位的半徑（px）
 const HOLD_MS = 350;                                 // 按住超過這個時間，放開也不算戳
-const RECENT_MS = 100;                               // 放手速度取最後這段時間的移動
+const TRAIL = 40;                                    // 最多記幾筆移動
+const RECENT_MS = 100;                               // 放手速度看最後這段時間
+const RUN_MS = 40;                                   // 一截至少這麼長
+const STILL_MS = 100;                                // 最後一次移動到放手超過這麼久，就是停住了
 const FACE = [661, 380], HEAD_WIDTH = 450;           // 臉的中心與頭寬，骨架座標
 
 /** 戳到這些部位時播放的反應 */
@@ -49,10 +52,12 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
     target()?.actor.look(0, 0, false);
     onLift?.({ x: press.trail.at(-1).x, y: press.trail.at(-1).y, kind: press.kind });
   };
-  const speed = () => {
-    const last = press.trail.at(-1), first = press.trail.find((p) => last.t - p.t <= RECENT_MS) || last, dt = (last.t - first.t) / 1000;
-    // 停住一會才放手就沒有慣性
-    return dt > 0 && performance.now() - last.t < 60 ? { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt } : { vx: 0, vy: 0 };
+  /** 放手的速度：最後 RECENT_MS 裡最快的一截，放手前手慢下來一下也算數。停住一會才放手就沒有慣性 */
+  const speed = (now) => {
+    const { trail } = press, last = trail.at(-1), near = trail.findIndex((p) => last.t - p.t <= RECENT_MS), from = trail.slice(Math.max(0, near - 1));
+    if (now - last.t > STILL_MS) return { vx: 0, vy: 0 };
+    const runs = from.flatMap((a, i) => from.slice(i + 1).filter((z) => z.t - a.t >= RUN_MS && z.t - a.t <= RECENT_MS * 2).map((z) => ({ vx: (z.x - a.x) * 1000 / (z.t - a.t), vy: (z.y - a.y) * 1000 / (z.t - a.t) })));
+    return runs.reduce((best, v) => (Math.hypot(v.vx, v.vy) > Math.hypot(best.vx, best.vy) ? v : best), { vx: 0, vy: 0 });
   };
 
   const down = (e) => {
@@ -68,7 +73,9 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
   const move = (e) => {
     if (press?.id !== e.pointerId) return;
     const last = press.trail.at(-1), dx = e.clientX - last.x, dy = e.clientY - last.y, step = Math.hypot(dx, dy);
-    press.trail = [...press.trail.slice(-12), { x: e.clientX, y: e.clientY, t: e.timeStamp }];
+    // 頁面忙的時候瀏覽器會把好幾筆移動併成一筆，拆開來放手速度才準
+    const passed = e.getCoalescedEvents?.() ?? [];
+    press.trail = [...press.trail, ...(passed.length ? passed : [e]).map((q) => ({ x: q.clientX, y: q.clientY, t: q.timeStamp }))].slice(-TRAIL);
     press.path += step;
     if (press.lifted) { onCarry?.({ x: e.clientX, y: e.clientY }); return; }
     if (step > 1.5) { if (dx * press.way[0] + dy * press.way[1] < 0) press.turns += 1; press.way = [dx, dy]; }
@@ -79,7 +86,7 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
   const end = (e) => {
     if (press?.id !== e.pointerId) return;
     clearTimeout(timer);
-    const { lifted, rubbed, hit, at } = press, { vx, vy } = speed(), dropped = e.type === 'pointerup';
+    const { lifted, rubbed, hit, at } = press, { vx, vy } = speed(e.timeStamp), dropped = e.type === 'pointerup';
     press = null; tapped = performance.now();
     target()?.actor.look(0, 0, false);
     if (lifted) onRelease?.(dropped ? { x: e.clientX, y: e.clientY, vx, vy } : null);

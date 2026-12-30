@@ -41,9 +41,9 @@ const ACTS = {
 /** 一隻手停在固定的位置。格式同 armPath 的一格 */
 const hold = (limb, up, x, y, aim, palm = null, options) => ({ ...armPath(limb, 1, [[0, up, x, y, aim], [2, up, x, y, aim]], options), palm, size: 1 });
 const both = (own) => ({ L: own, R: own });
-/** 朝右的姿勢換成朝左：左右手互換，偏轉反過來 */
+/** 朝右的姿勢換成朝左：左右手互換，偏轉反過來。側身時遠的那隻手（R）只有握拳的圖，open 要是 0 */
 const facing = (b, dir) => (dir > 0 ? b : {
-  ...b, ...Object.fromEntries(['lean', 'twist', 'turn', 'yaw', 'headR', 'headX', 'hipX'].map((n) => [n, -(b[n] || 0)])), limbs: b.limbs && { L: b.limbs.R, R: b.limbs.L },
+  ...b, ...Object.fromEntries(['lean', 'twist', 'turn', 'yaw', 'headR', 'headX', 'hipX'].map((n) => [n, -(b[n] || 0)])), limbs: b.limbs && { L: b.limbs.R, R: b.limbs.L }, ...(b.open && { open: { L: b.open.R, R: b.open.L } }),
 });
 /** 側面的一條腿：腳踝放在 (x, y)，pitch 是鞋子的角度 */
 const planted = (s, x, y, hipX, hipY, pitch = 0) => {
@@ -82,7 +82,7 @@ const poses = {
   },
   fly(t, dur, talk, limb) {
     const wave = Math.sin(t * TAU * 3) * 6;
-    return [{ stage: { r: cue.spin, pivot: [669, 760], snap: true, legs: { L: [0.42, 0.25, 0.1, 0.92], R: [-0.42, -0.25, -0.1, 0.92] } }, limbs: { L: hold(limb, 84 + wave, 232, 20, 92), R: hold(limb, 84 - wave, 232, 20, 92) }, open: { L: 1, R: 1 }, fx: cue.woozy >= 1 ? { swirl: 1 } : null },
+    return [{ stage: { r: cue.spin, pivot: [669, 760], snap: true, legs: { L: [0.42, 0.25, 0.1, 0.92], R: [-0.42, -0.25, -0.1, 0.92] } }, limbs: { L: hold(limb, 84 + wave, 278, 20, 92), R: hold(limb, 84 - wave, 278, 20, 92) }, open: { L: 1, R: 1 }, fx: cue.woozy >= 1 ? { swirl: 1 } : null },
       cue.woozy >= 1 ? dizzyFace : { wow: 1, mouth: 0.6, brow: 1, stare: 1 }];
   },
   drop(t, dur, talk, limb) {
@@ -96,8 +96,8 @@ const poses = {
   },
   flop(t, dur, talk, limb) {
     const hit = bump(t, -0.1, 0.22), twitch = bump(t, 0.42, 0.58);
-    const far = hold(limb, 122, 206, -112, 124, null, { outward: true }), near = hold(limb, 14, 74, 262, 16);
-    return [facing({ stage: { ...PRONE, r: PRONE.r * cue.dir, y: PRONE.y + 6 * hit, side: { dir: cue.dir, ...prone([0.25 * hit + 0.3 * twitch, 0.35 * hit]) } }, limbs: { L: near, R: far }, yaw: 0.42, headR: -0.05 + 0.05 * hit, squash: 0.05 * hit, open: { L: 1, R: 1 }, fx: { puff: t, ...(cue.woozy >= 1 ? { swirl: 1, stars: 1 } : {}) } }, cue.dir),
+    const far = hold(limb, 135, 212, -184, 131, null, { outward: true }), near = hold(limb, 14, 74, 262, 16);
+    return [facing({ stage: { ...PRONE, r: PRONE.r * cue.dir, y: PRONE.y + 6 * hit, side: { dir: cue.dir, ...prone([0.25 * hit + 0.3 * twitch, 0.35 * hit]) } }, limbs: { L: near, R: far }, yaw: 0.42, headR: -0.05 + 0.05 * hit, squash: 0.05 * hit, open: { L: 1, R: 0 }, fx: { puff: t, ...(cue.woozy >= 1 ? { swirl: 1, stars: 1 } : {}) } }, cue.dir),
       { doze: 1, brow: -0.5, grin: -0.5, mouth: 0.2, blush: 0.75 }];
   },
   getup(t, dur, talk, limb) {
@@ -107,8 +107,8 @@ const poses = {
     const N = leg(key([0, 1.57], [0.34, 0.45], [0.66, 0.02], [0.94, -1.12], [1.42, 0]), key([0, 0], [0.34, 1.12], [0.66, 1.5], [0.94, 1.22], [1.42, 0]), key([0, 2.5], [0.34, 1.5], [0.66, 1.45], [0.94, 0], [1.42, 0]));
     const F = leg(key([0, 1.50], [0.34, 0.35], [0.66, -0.05], [0.94, 0.12], [1.42, 0]), key([0, 0], [0.34, 1.2], [0.66, 1.52], [0.94, 1.3], [1.42, 0]), key([0, 2.45], [0.34, 1.5], [0.66, 1.4], [0.94, 1.1], [1.42, 0]));
     const y = mix(PRONE.y, GROUND - Math.max(lowest('N', N, r), lowest('F', F, r)), on), free = { palm: null, size: 1 };
-    const far = { ...armPath(limb, t, [[0, 122, 206, -112, 124], [0.34, 66, 176, 118, 40], [0.66, 40, 128, 186, 20], [0.94, 22, 60, 214, -24], [1.38]], { outward: true }), ...free }, near = { ...armPath(limb, t, [[0, 14, 74, 262, 16], [0.34, -20, -64, 232, -20], [0.94, 10, 40, 256, 0], [1.38]]), ...free };
-    return [facing({ stage: { r: r * cue.dir, pivot: [669, 872], x: key([0, 0], [0.66, -40], [1.42, 0]) * cue.dir, y, tail: -0.7 * (1 - ease(0.2, 1, t)), side: { dir: cue.dir, N, F } }, limbs: { L: near, R: far }, yaw: 0.42 - 0.12 * ease(0.9, 1.42, t), headR: 0.08 * span(t, 0.2, 1.2, 0.3), open: { L: 0, R: t < 0.6 ? 1 : 0 }, fx: cue.woozy >= 1 ? { swirl: 1, stars: 1 } : null }, cue.dir),
+    const far = { ...armPath(limb, t, [[0, 135, 212, -184, 131], [0.34, 66, 176, 118, 40], [0.66, 40, 128, 186, 20], [0.94, 22, 60, 214, -24], [1.38]], { outward: true }), ...free }, near = { ...armPath(limb, t, [[0, 14, 74, 262, 16], [0.34, -20, -64, 232, -20], [0.94, 10, 40, 256, 0], [1.38]]), ...free };
+    return [facing({ stage: { r: r * cue.dir, pivot: [669, 872], x: key([0, 0], [0.66, -40], [1.42, 0]) * cue.dir, y, tail: -0.7 * (1 - ease(0.2, 1, t)), side: { dir: cue.dir, N, F } }, limbs: { L: near, R: far }, yaw: 0.42 - 0.12 * ease(0.9, 1.42, t), headR: 0.08 * span(t, 0.2, 1.2, 0.3), open: { L: 0, R: 0 }, fx: cue.woozy >= 1 ? { swirl: 1, stars: 1 } : null }, cue.dir),
       { doze: 1 - ease(0.25, 0.45, t), brow: -0.4, grin: -0.2, blush: 0.7 }];
   },
   dizzy(t, dur, talk, limb) {
@@ -130,14 +130,14 @@ const poses = {
       { brow: -0.5 * low, grin: 0.7, look: [0.9 * cue.dir, -0.2], stare: 1, blush: 0.75 }];
   },
   pounce(t, dur, talk, limb) {
-    const p = clamp(t / dur), up = ease(0, 0.3, p), far = hold(limb, 108, 228, -84, 112, null, { outward: true }), near = hold(limb, -44, -196, 66, -74);
-    return [facing({ stage: { r: mix(0.45, PRONE.r, ease(0.2, 1, p)) * cue.dir, pivot: [669, 872], y: PRONE.y * ease(0.3, 1, p), side: { dir: cue.dir, N: [0.5 * up, 0.35 * up, 0.8], F: [0.2 * up, 0.5 * up, 0.8] } }, limbs: { L: near, R: far }, open: { L: 1, R: 1 }, yaw: 0.44, headR: -0.3, squash: -0.05 * Math.sin(p * Math.PI) }, cue.dir),
+    const p = clamp(t / dur), up = ease(0, 0.3, p), far = hold(limb, 120, 246, -136, 119, null, { outward: true }), near = hold(limb, -44, -196, 66, -74);
+    return [facing({ stage: { r: mix(0.45, PRONE.r, ease(0.2, 1, p)) * cue.dir, pivot: [669, 872], y: PRONE.y * ease(0.3, 1, p), side: { dir: cue.dir, N: [0.5 * up, 0.35 * up, 0.8], F: [0.2 * up, 0.5 * up, 0.8] } }, limbs: { L: near, R: far }, open: { L: 1, R: 0 }, yaw: 0.44, headR: -0.3, squash: -0.05 * Math.sin(p * Math.PI) }, cue.dir),
       { mouth: 0.9, grin: 1, brow: 0.3, stare: 1, blush: 0.8, look: [0.6 * cue.dir, 0] }];
   },
   caught(t, dur, talk, limb) {
     // 趴著用兩手罩住，小腿在後面交替踢
-    const hit = bump(t, -0.1, 0.2), pat = Math.sin(t * TAU * 2.6) * span(t, 0.2, 1.4, 0.15), leg = (o) => 0.95 + 0.55 * Math.sin(t * TAU * 1.5 + o), far = hold(limb, 118, 214, -108 + 9 * pat, 124, null, { outward: true }), near = hold(limb, -50, -200, 48 - 9 * pat, -78);
-    return [facing({ stage: { ...PRONE, r: PRONE.r * cue.dir, y: PRONE.y + 5 * hit, side: { dir: cue.dir, ...prone([leg(0) * ease(0.05, 0.3, t), leg(Math.PI) * ease(0.05, 0.3, t)]) } }, limbs: { L: near, R: far }, open: { L: 1, R: 1 }, yaw: 0.42, headR: -0.16 + 0.04 * pat, squash: 0.04 * hit, fx: { puff: t } }, cue.dir),
+    const hit = bump(t, -0.1, 0.2), pat = Math.sin(t * TAU * 2.6) * span(t, 0.2, 1.4, 0.15), leg = (o) => 0.95 + 0.55 * Math.sin(t * TAU * 1.5 + o), far = hold(limb, 132, 214, -180 + 9 * pat, 130, null, { outward: true }), near = hold(limb, -50, -200, 48 - 9 * pat, -78);
+    return [facing({ stage: { ...PRONE, r: PRONE.r * cue.dir, y: PRONE.y + 5 * hit, side: { dir: cue.dir, ...prone([leg(0) * ease(0.05, 0.3, t), leg(Math.PI) * ease(0.05, 0.3, t)]) } }, limbs: { L: near, R: far }, open: { L: 1, R: 0 }, yaw: 0.42, headR: -0.16 + 0.04 * pat, squash: 0.04 * hit, fx: { puff: t } }, cue.dir),
       { smile: span(t, 0.15, 1.6, 0.12), mouth: 0.8 * span(t, 0.12, 1.6, 0.12), grin: 1, brow: 0.5, blush: 0.95 }];
   },
   angry(t, dur, talk, limb) {

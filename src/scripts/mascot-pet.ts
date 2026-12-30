@@ -69,7 +69,7 @@ export interface Pet {
 const UNIT = 910, LEFT = 215, BOTTOM = 1254, FEET: Point = { x: 665, y: 1242 }, GRIP: Point = { x: 661, y: 230 }, MIDDLE: Point = { x: 669, y: 760 };
 const STAGE = [-700, -900, 2730, 2730] as const;     // 翻滾、趴下、探頭時要畫的範圍
 const PRONE = { angle: 1.3, x: 777, y: 1018 };       // 趴平時身體的角度，以及 MIDDLE 會在哪裡；要跟 antics.js 的 PRONE 一致
-const REACHED = { x: 1130, y: 1236 };                // 趴著往前伸的手在哪裡，以朝右為準
+const REACHED = { x: 1215, y: 1236 };                // 趴著往前伸的手在哪裡，以朝右為準
 const HULL: readonly Point[] = [{ x: -110, y: 482 }, { x: 110, y: 482 }, { x: -240, y: -380 }, { x: 240, y: -380 }, { x: 0, y: -590 }, { x: -232, y: 0 }, { x: 232, y: 0 }];
 
 // 時間是秒、距離是 px、速度是 px／秒。桌機角色高 208px，縮小時速度門檻跟著調低

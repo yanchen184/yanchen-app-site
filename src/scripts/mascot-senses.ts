@@ -5,6 +5,7 @@ const FIDGET_PATH = 60;      // 最近移動了這麼多 px，
 const FIDGET_SPREAD = 26;    // 卻一直離平均位置不到這麼遠，
 const FIDGET_SPEED = 80;     // 而且還在動（px／秒），才算抖動
 const LEASH = 40;            // 平均位置最多落後游標這麼遠，快速移到定點後不用等它跟上
+const MISSED_ARC = 0.5;      // 離開視窗再回來，角度差這麼多才是繞圈繞出去的
 const wrap = (a: number): number => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 
 export interface Senses {
@@ -30,12 +31,14 @@ export function createSenses(): Senses {
     path = path * Math.exp(-dt * 3) + Math.hypot(dx, dy);
     const lag = Math.hypot(cursor.x - average.x, cursor.y - average.y), spread = Math.min(LEASH, lag * (1 - settle)), k = lag > 0 ? spread / lag : 0;
     average = { x: cursor.x + (average.x - cursor.x) * k, y: cursor.y + (average.y - cursor.y) * k };
-    fidget = path > FIDGET_PATH && spread < FIDGET_SPREAD && Math.hypot(velocity.x, velocity.y) > FIDGET_SPEED ? fidget + dt : Math.max(0, fidget - dt * 2);
+    // 來回抖的時候，換方向的那一瞬間速度是零，只慢慢扣
+    const small = path > FIDGET_PATH && spread < FIDGET_SPREAD, moving = Math.hypot(velocity.x, velocity.y) > FIDGET_SPEED;
+    fidget = small && moving ? fidget + dt : Math.max(0, fidget - dt * (small ? 0.5 : 2));
     const radius = Math.hypot(cursor.x - centre.x, cursor.y - centre.y);
     let turn = radius > reach * 0.2 && radius < reach * 2.4 && (dx || dy)
       ? wrap(Math.atan2(cursor.y - centre.y, cursor.x - centre.x) - Math.atan2(last.y - centre.y, last.x - centre.x)) : 0;
     // 圈的一部分在視窗外：回來時照原本的方向補完
-    if (returned && Math.abs(circling) > 1.2 && Math.sign(turn) === -Math.sign(circling)) turn += Math.PI * 2 * Math.sign(circling);
+    if (returned && Math.abs(circling) > 1.2 && Math.abs(turn) > MISSED_ARC && Math.sign(turn) === -Math.sign(circling)) turn += Math.PI * 2 * Math.sign(circling);
     circling = circling * Math.exp(-dt * 1.2) + turn;
     last = cursor;
   };
