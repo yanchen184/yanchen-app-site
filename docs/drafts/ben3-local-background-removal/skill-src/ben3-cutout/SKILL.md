@@ -23,9 +23,11 @@ license: MIT
 uv venv .ben3/.venv --python 3.11
 uv pip install -p .ben3/.venv torch==2.13.0 --index-url https://download.pytorch.org/whl/cu130   # 有 NVIDIA 顯示卡
 uv pip install -p .ben3/.venv torch==2.13.0 --index-url https://download.pytorch.org/whl/cpu     # 沒有
-uv pip install -p .ben3/.venv https://github.com/PramaLLC/BEN3/archive/4187bdda0c63b1d294a1d695f226b1ef683c4c8f.zip
+uv pip install -p .ben3/.venv transformers==5.24.1 https://github.com/PramaLLC/BEN3/archive/4187bdda0c63b1d294a1d695f226b1ef683c4c8f.zip
 uvx --from huggingface_hub hf download PramaLLC/BEN3 ben3.safetensors --local-dir .ben3
 ```
+
+`transformers` 要固定在 5.24.1：5.26.0 起會出現 `'DINOv3ViTModel' object has no attribute 'rope_embeddings'`。
 
 如果專案是 git repo，把 `.ben3/` 加進 `.gitignore`。
 
@@ -39,7 +41,7 @@ uvx --from huggingface_hub hf download PramaLLC/BEN3 ben3.safetensors --local-di
 
 - 資料夾只處理第一層，不進子資料夾。
 - 支援 JPG、PNG、WebP、BMP、TIFF。HEIC 會略過並列出檔名。
-- 顯示卡記憶體不足時加 `--device cpu` 重跑。
+- 使用者指定用 CPU，或顯示卡記憶體不足時，加 `--device cpu` 重跑。
 
 ## 3. 看過再交付
 

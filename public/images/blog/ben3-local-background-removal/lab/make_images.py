@@ -4,11 +4,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 F = lambda s: ImageFont.truetype("C:/Windows/Fonts/msjhbd.ttc", s)
-ORANGE, INK, PAPER = (255, 140, 40), (20, 20, 20), (255, 253, 247)
+ORANGE, BLUE, INK, PAPER = (255, 140, 40), (60, 130, 255), (20, 20, 20), (255, 253, 247)
 
-def on_orange(model, k):
+def on_color(model, k, color=ORANGE):
     c = Image.open(src / f"outputs/{model}/{k}.png").convert("RGBA")
-    b = Image.new("RGBA", c.size, ORANGE + (255,)); b.alpha_composite(c); return b.convert("RGB")
+    b = Image.new("RGBA", c.size, color + (255,)); b.alpha_composite(c); return b.convert("RGB")
 
 def orig(k):
     f = next(f for f in (src / "inputs").glob(k + ".*")); return ImageOps.exif_transpose(Image.open(f)).convert("RGB")
@@ -26,8 +26,8 @@ def sheet(rows, heads, name, w=480, gap=16, bar=56):
 
 tea, cat = "a1-bubbletea", "a4-cat"
 crop_tea = (0, 0, 1800, 2100)
-sheet([[orig(tea).crop(crop_tea), on_orange("ben3", tea).crop(crop_tea)], [orig(cat), on_orange("ben3", cat)]], ["原圖", "BEN3 去背後換橘底"], "before-after.jpg", w=600)
+sheet([[orig(tea).crop(crop_tea), on_color("ben3", tea).crop(crop_tea)], [orig(cat), on_color("ben3", cat)]], ["原圖", "BEN3 去背後換橘底"], "before-after.jpg", w=600)
 box = (150, 670, 450, 990)
-sheet([[orig("a2-bicycle").crop(box), on_orange("birefnet", "a2-bicycle").crop(box), on_orange("ben3", "a2-bicycle").crop(box)]], ["原圖", "BiRefNet", "BEN3"], "bicycle-wheel.jpg")
+sheet([[orig("a2-bicycle").crop(box), on_color("birefnet", "a2-bicycle").crop(box), on_color("ben3", "a2-bicycle").crop(box)]], ["原圖", "BiRefNet", "BEN3"], "bicycle-wheel.jpg")
 box = (1020, 420, 1320, 720)
-sheet([[orig("a6-furball").crop(box), on_orange("birefnet", "a6-furball").crop(box), on_orange("ben3", "a6-furball").crop(box)]], ["原圖", "BiRefNet", "BEN3"], "furball-fail.jpg")
+sheet([[orig("a6-furball").crop(box), on_color("birefnet", "a6-furball", BLUE).crop(box), on_color("ben3", "a6-furball", BLUE).crop(box)]], ["原圖", "BiRefNet", "BEN3"], "furball-fail.jpg")

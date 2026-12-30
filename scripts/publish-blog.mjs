@@ -7475,6 +7475,32 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'ben3-local-background-removal',
+    title: '照片去背不用上傳：BEN3 在自己電腦跑，8 個案例實測與 BiRefNet 比較',
+    metaDescription:
+      '不上傳照片，也能在自己的電腦去背。BEN3 安裝步驟、整個資料夾一次處理、沒有顯示卡要等多久，以及和 BiRefNet 比較後哪些照片會失敗。',
+    excerpt:
+      'BEN3 是 2026 年 12 月公開的去背模型，465 MB，下載後在自己的電腦把照片變成透明 PNG，不用上傳。速度約是 BiRefNet 的兩倍，準確度沒有全面勝出，細毛兩個都沒過；附可照抄的指令和處理整個資料夾的小程式。',
+    category: 'AI 工具',
+    tags: ['去背', 'BEN3', 'BiRefNet', '透明 PNG', '本機 AI', '商品照', '開源模型'],
+    publishDate: '2026-12-30',
+    faqItems: [
+      {
+        q: '不上傳照片，能在自己的電腦去背嗎？',
+        a: '可以。BEN3 的模型檔 465 MB，下載後斷網也能跑，輸出和原圖同尺寸的透明 PNG。',
+      },
+      {
+        q: '已經在用 BiRefNet，要換成 BEN3 嗎？',
+        a: '覺得慢、常處理大量照片再換。BEN3 在我們的電腦上快約兩倍，但有標準答案的兩張圖，BiRefNet 的誤差都略低。',
+      },
+      {
+        q: '頭髮和寵物的毛去得乾淨嗎？',
+        a: '細毛是弱點。我們用 2,600 根細毛的合成圖測試，BEN3 和 BiRefNet 都沒過標準。貓的全身照可以，毛髮特寫要手動修邊。真人頭髮特寫沒有測。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'photo-to-riso-symbol-poster-prompt',
     title: '照片變拓印風海報，AI 還是程式？我們做了不用生圖的產生器，盲測辨識率從 16/60 到 30/60',
     metaDescription:

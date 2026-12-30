@@ -36,6 +36,8 @@ def output_name(path, stems):
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")
+    sys.stderr.reconfigure(errors="replace")
     args = parse_args()
     if not args.weights.is_file():
         sys.exit(f"找不到模型檔：{args.weights.resolve()}")
