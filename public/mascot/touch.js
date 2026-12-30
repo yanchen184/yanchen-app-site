@@ -59,7 +59,7 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
     if (press || !e.isPrimary || e.button !== 0 || !target() || locked()) return;
     const { rig, actor } = target(), hit = probe(rig, actor.st, e.clientX, e.clientY, REACH[e.pointerType] ?? REACH.touch);
     if (!hit && e.pointerType !== 'mouse') return;
-    press = { id: e.pointerId, kind: e.pointerType, x: e.clientX, y: e.clientY, at: performance.now(), hit, path: 0, turns: 0, way: [0, 0], lifted: false, rubbed: false, trail: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
+    press = { id: e.pointerId, kind: e.pointerType, x: e.clientX, y: e.clientY, at: performance.now(), hit, path: 0, turns: 0, way: [0, 0], lifted: false, rubbed: false, trail: [{ x: e.clientX, y: e.clientY, t: e.timeStamp }] };
     el.setPointerCapture(e.pointerId);
     if (hit) actor.press(hit.x, hit.y);
     aim(e.clientX, e.clientY);
@@ -68,7 +68,7 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
   const move = (e) => {
     if (press?.id !== e.pointerId) return;
     const last = press.trail.at(-1), dx = e.clientX - last.x, dy = e.clientY - last.y, step = Math.hypot(dx, dy);
-    press.trail = [...press.trail.slice(-12), { x: e.clientX, y: e.clientY, t: performance.now() }];
+    press.trail = [...press.trail.slice(-12), { x: e.clientX, y: e.clientY, t: e.timeStamp }];
     press.path += step;
     if (press.lifted) { onCarry?.({ x: e.clientX, y: e.clientY }); return; }
     if (step > 1.5) { if (dx * press.way[0] + dy * press.way[1] < 0) press.turns += 1; press.way = [dx, dy]; }

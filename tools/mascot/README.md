@@ -92,10 +92,25 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 | 操作 | 結果 | 改哪裡 |
 |---|---|---|
-| 按住拖 | 眼睛、頭、身體跟著看 | 角度上限在 `actor.js` 的 `LOOK` |
+| 空白處按住拖（滑鼠） | 眼睛、頭、身體跟著看 | 角度上限在 `actor.js` 的 `LOOK` |
 | 戳手、頭、肚子、腳 | 該部位的反應 | 動作在 `pokes.js`，部位對應在 `touch.js` |
-| 戳其他地方 | 隨機動作 | `site-mascot.ts` 的 `TRICKS` |
-| 拖到遠處放開，或雙擊頁面空白處 | 走或跑過去 | `site-mascot.ts`、`mascot-move.ts` |
+| 戳身上其他地方，例如圍巾 | 跳起來、冒愛心 | `mascot-pet.ts` 的 `poke` |
+| 點身旁的空白，或鍵盤 Enter | 隨機動作 | `site-mascot.ts` 的 `TRICKS` |
+| 連點 4～5 下 | 生氣，再整理儀容 | `ANGRY_CLICKS` |
+| 雙擊頁面空白處 | 走或跑過去；手機點在身邊時改成撲過去 | `site-mascot.ts`、`mascot-move.ts` |
+| 按住身體拖，或按住不動 | 拎起來 | 門檻在 `touch.js` 的 `LIFT`、`LIFT_MS` |
+| 拎著快速左右甩 | 暈，放下後約 4 秒恢復 | `SHAKE`、`SWING_SPEED` |
+| 甩著放手 | 翻滾、彈一下、趴平、爬起來 | `THROW_SPEED` |
+| 拎到底邊或左右邊外放手 | 趴在底邊、探頭 | `release` |
+| 滑鼠在身上來回移，手指在身上來回搓 | 抓癢 | `mascot-senses.ts`、`touch.js` 的 `RUB` |
+| 滑鼠在身旁空白處抖動 | 蹲低再撲 | `FIDGET_S`、`NEAR` |
+| 滑鼠在身旁快速繞圈 | 頭跟著轉，約 4 圈就暈；中途停下就跑圈找東西 | `WATCH_ANGLE`、`DIZZY_ANGLE` |
+| 滑鼠停在視窗底邊、左右邊緣 | 趴在底邊、躲出去再探頭 | `FLOOR_S`、`EDGE_S` |
+| 沒有動作 | 坐下、整理儀容、打哈欠、睡覺 | `SIT_S`、`TIDY_S`、`NAP_S` |
+| 睡著時慢慢移動或點一下 | 站起來伸懶腰 | `WAKE_MOVE` |
+| 睡著時快速移動，手機是快速捲動 | 嚇醒 | `STARTLE_SPEED`、`STARTLE_SCROLL` |
+
+沒寫檔名的常數都在 `src/scripts/mascot-pet.ts`。這個檔案在角色出現後才載入；減少動態效果時不載入，拖曳只移動位置。
 
 `run`、`walk` 的腳步在 `gait.js`：落點先算好，著地後釘住，兩段骨 IK 解膝蓋，骨盆沉到伸得到為止。步幅、著地比例、抬腳高度在 `GAITS`。
 
@@ -103,10 +118,10 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 | 位置 | 內容 |
 |---|---|
-| `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、手勢 `gestures.js`、時間曲線與手臂路徑 `moves.js`、表情 `face.js`、姿勢與彈簧 `actor.js`、戳部位的反應 `pokes.js`、腳步與腿的 IK `gait.js`、長髮與裙子 `cloth.js`、按住與戳的判斷 `touch.js` |
+| `public/mascot/*.js` | 引擎 `rig.js`、動作 `acts.js`、手勢 `gestures.js`、時間曲線與手臂路徑 `moves.js`、表情 `face.js`、姿勢與彈簧 `actor.js`、戳部位的反應 `pokes.js`、腳步與腿的 IK `gait.js`、長髮與裙子 `cloth.js`、按住與戳的判斷 `touch.js`、拎起到睡覺的動作 `antics.js`、整個身體轉動與坐趴的骨架 `stage.js`、漩渦眼與星星愛心 `fx.js` |
 | `public/mascot/skins/<名稱>/` | 會跟著網站發布的角色（`yanchen`、`mint`）：`rig.json`、`atlas.webp`、網站角落用的 `atlas-small.webp` |
 | `skins/<名稱>/` | 不上網站的角色（`nagi`、`hana`），檔案相同。`reskin.py` 只有在 `public/` 已有同名資料夾時才寫到 `public/` |
-| `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts`，移動與踩邊在 `src/scripts/mascot-move.ts` |
+| `src/components/SiteMascot.astro` | 網站右下角的吉祥物，程式在 `src/scripts/site-mascot.ts`，移動與踩邊在 `src/scripts/mascot-move.ts`，拎起、丟出、撲等互動在 `src/scripts/mascot-pet.ts`，游標手勢在 `src/scripts/mascot-senses.ts` |
 | `2d/` | 輸出用頁面與逐格排程；`build/build2d.py` 把基本骨架擴充成全身版 |
 | `skin/` | 換皮：`klein.py` 畫圖、`cut.py` 切圖層、`rig.py` 建網格與權重、`limb.py` 畫袖子與切手掌、`cloth.py` 畫後髮與髮束、`gesture.py` 用向量畫 OK、握拳、捂臉、勾手指的手掌和漫畫符號、`template/` 範本 |
 | `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |

@@ -187,7 +187,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if ((pet ? pet.calm() : act === 'idle') && !goal && !actor.busy && now - last < IDLE_MS - 2) return;
     const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
     last = now;
-    if (act !== 'idle' && !marching() && began >= acts[act].dur) play(pet?.next() ?? 'idle');
+    if (act !== 'idle' && !marching() && began > acts[act].dur - 1e-3) play(pet?.next() ?? 'idle');
     if (!pet?.step(dt, began)) travel(dt);
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);

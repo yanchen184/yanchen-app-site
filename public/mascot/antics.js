@@ -115,7 +115,7 @@ const poses = {
     // 身體畫圈，腳左右輪流踩，越來越穩；最後甩甩頭
     const on = 1 - ease(3.1, 3.9, t), c = t * TAU * 0.62, step = Math.sin(t * TAU * 1.24), shake = Math.sin((t - 3.45) * TAU * 3.4) * span(t, 3.45, 4.15, 0.16), swirl = 1 - ease(3.3, 3.5, t);
     const arm = (k) => hold(limb, 30 + 16 * Math.sin(c + k) * on, 112 + 34 * Math.sin(c + k) * on, 196, 40);
-    return [{ hipX: 44 * Math.sin(c) * on, lean: 0.15 * Math.sin(c - 0.5) * on, twist: 0.05 * Math.cos(c) * on, headR: 0.17 * Math.sin(c - 1.1) * on, headX: 16 * Math.sin(c - 0.8) * on, headY: 8 * on + 6 * Math.cos(c) * on, crouch: 0.3 * on, hipY: 12 * on, yaw: 0.22 * Math.cos(c) * on + 0.42 * shake, pitch: 0.05 * on,
+    return [{ stage: { r: 0, pivot: [669, 872], x: 120 * Math.sin(t * TAU * 0.31) * on }, hipX: 56 * Math.sin(c) * on, lean: 0.2 * Math.sin(c - 0.5) * on, twist: 0.05 * Math.cos(c) * on, headR: 0.22 * Math.sin(c - 1.1) * on, headX: 16 * Math.sin(c - 0.8) * on, headY: 8 * on + 6 * Math.cos(c) * on, crouch: 0.3 * on, hipY: 12 * on, yaw: 0.22 * Math.cos(c) * on + 0.42 * shake, pitch: 0.05 * on,
       knee: { L: 0.5 * Math.max(0, step) * on, R: 0.5 * Math.max(0, -step) * on }, limbs: on > 0.02 ? { L: arm(0), R: arm(2) } : {}, fx: swirl > 0.02 ? { swirl, stars: swirl } : null },
     { ...(swirl > 0.02 ? dizzyFace : { grin: 0.1, brow: -0.2 }), doze: span(t, 3.42, 4.1, 0.08), blush: 0.7 }];
   },
