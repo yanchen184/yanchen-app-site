@@ -107,6 +107,9 @@ const acts = {
   ...pokes,
 };
 
+/** 加進另外載入的動作，格式跟上面兩份相同 */
+export const addActs = (list, poses) => { Object.assign(ACTS, list); Object.assign(acts, poses); };
+
 /** limb 是角色的手臂尺寸 */
 export function actAt(name, t, talk, limb) {
   const { dur } = ACTS[name], [body, face] = acts[name](t, dur, talk, limb);

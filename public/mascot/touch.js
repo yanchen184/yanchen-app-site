@@ -1,5 +1,7 @@
-// 按住拖曳是「看過來」，短按是「戳一下」。滑鼠、觸控、筆共用一套 Pointer Events。
-const SLOP = { mouse: 5, touch: 10, pen: 8 };        // 移動超過這個距離（px）就算拖曳
+// 在角色身上：短按是「戳一下」，按住移動是「拎起來」，手指小幅來回是「搓」。滑鼠、觸控、筆共用一套 Pointer Events。
+const LIFT = { mouse: 6, touch: 20, pen: 12 };       // 離按下的位置超過這個距離（px）就拎起來
+const LIFT_MS = 260, STEADY = 8;                     // 按著不動這麼久（毫秒）也拎起來；移動不到 STEADY px 算不動
+const RUB = { path: 46, turns: 3 };                  // 還沒拎起來之前，來回幾次、總共移動多少 px 算搓
 const REACH = { mouse: 3, touch: 14, pen: 8 };       // 沒點準時，往外找最近部位的半徑（px）
 const HOLD_MS = 350;                                 // 按住超過這個時間，放開也不算戳
 const RECENT_MS = 100;                               // 放手速度取最後這段時間的移動
@@ -25,18 +27,27 @@ const probe = (rig, st, x, y, reach) => {
 /** 差距換成 -1～1：靠近時跟得緊，越遠越推不動。room 是到畫面邊緣的距離，貼邊站時也轉得到底 */
 const lean = (d, wide, room) => { const r = Math.max(8, Math.min(wide, room * 0.55)); return d / Math.hypot(d, r); };
 
+/** 眼睛和頭轉向畫面上的一點 */
+export const aimAt = ({ rig, actor }, x, y) => {
+  const at = rig.locate(...FACE), wide = HEAD_WIDTH * at.scale * 0.9, dx = x - at.x, dy = y - at.y;
+  actor.look(lean(dx, wide, dx < 0 ? at.x : innerWidth - at.x), lean(dy, wide, dy < 0 ? at.y : innerHeight - at.y));
+};
+
 /**
  * @param {HTMLElement} el 接收手勢的元素
- * @param {{ target: () => ({ rig: object, actor: object } | null), locked?: () => boolean, onGrab?: () => void, onPoke: (act: string | null) => void,
- *   onAim?: (at: { x: number, y: number }) => void, onDrop?: (at: { x: number, y: number, vx: number, vy: number } | null) => void }} options
- * onPoke 的 act 是 null 時，代表點到沒有定義反應的地方。onDrop 收到 null 是手勢被系統取消。
+ * @param {{ target: () => ({ rig: object, actor: object } | null), locked?: () => boolean, onPoke: (act: string | null) => void, onRub?: () => void,
+ *   onLift?: (at: { x: number, y: number, kind: string }) => void, onCarry?: (at: { x: number, y: number }) => void, onRelease?: (at: { x: number, y: number, vx: number, vy: number } | null) => void }} options
+ * onPoke 的 act 是 null 時，代表點到角色旁邊；點到沒有專屬反應的部位是 'joy'。onRelease 收到 null 是手勢被系統取消。
  */
-export function attachTouch(el, { target, locked = () => false, onGrab, onPoke, onAim, onDrop }) {
-  let press = null, tapped = -Infinity;
+export function attachTouch(el, { target, locked = () => false, onPoke, onRub, onLift, onCarry, onRelease }) {
+  let press = null, tapped = -Infinity, timer = 0;
 
-  const aim = (x, y) => {
-    const { rig, actor } = target(), at = rig.locate(...FACE), wide = HEAD_WIDTH * at.scale * 0.9, dx = x - at.x, dy = y - at.y;
-    actor.look(lean(dx, wide, dx < 0 ? at.x : innerWidth - at.x), lean(dy, wide, dy < 0 ? at.y : innerHeight - at.y));
+  const aim = (x, y) => aimAt(target(), x, y);
+  const lift = () => {
+    if (!press || press.lifted || press.rubbed) return;
+    press.lifted = true;
+    target()?.actor.look(0, 0, false);
+    onLift?.({ x: press.trail.at(-1).x, y: press.trail.at(-1).y, kind: press.kind });
   };
   const speed = () => {
     const last = press.trail.at(-1), first = press.trail.find((p) => last.t - p.t <= RECENT_MS) || last, dt = (last.t - first.t) / 1000;
@@ -48,25 +59,31 @@ export function attachTouch(el, { target, locked = () => false, onGrab, onPoke, 
     if (press || !e.isPrimary || e.button !== 0 || !target() || locked()) return;
     const { rig, actor } = target(), hit = probe(rig, actor.st, e.clientX, e.clientY, REACH[e.pointerType] ?? REACH.touch);
     if (!hit && e.pointerType !== 'mouse') return;
-    press = { id: e.pointerId, kind: e.pointerType, x: e.clientX, y: e.clientY, at: performance.now(), hit, moved: false, trail: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
+    press = { id: e.pointerId, kind: e.pointerType, x: e.clientX, y: e.clientY, at: performance.now(), hit, path: 0, turns: 0, way: [0, 0], lifted: false, rubbed: false, trail: [{ x: e.clientX, y: e.clientY, t: performance.now() }] };
     el.setPointerCapture(e.pointerId);
     if (hit) actor.press(hit.x, hit.y);
     aim(e.clientX, e.clientY);
+    timer = setTimeout(() => { if (press && press.path < STEADY) lift(); }, LIFT_MS);
   };
   const move = (e) => {
     if (press?.id !== e.pointerId) return;
+    const last = press.trail.at(-1), dx = e.clientX - last.x, dy = e.clientY - last.y, step = Math.hypot(dx, dy);
     press.trail = [...press.trail.slice(-12), { x: e.clientX, y: e.clientY, t: performance.now() }];
-    if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > (SLOP[press.kind] ?? SLOP.touch)) { press.moved = true; onGrab?.(); }
+    press.path += step;
+    if (press.lifted) { onCarry?.({ x: e.clientX, y: e.clientY }); return; }
+    if (step > 1.5) { if (dx * press.way[0] + dy * press.way[1] < 0) press.turns += 1; press.way = [dx, dy]; }
     aim(e.clientX, e.clientY);
-    if (press.moved) onAim?.({ x: e.clientX, y: e.clientY });
+    if (!press.rubbed && press.kind !== 'mouse' && press.turns >= RUB.turns && press.path > RUB.path) { press.rubbed = true; onRub?.(); }
+    if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > (LIFT[press.kind] ?? LIFT.touch)) lift();
   };
   const end = (e) => {
     if (press?.id !== e.pointerId) return;
-    const { moved, hit, at } = press, { vx, vy } = speed(), dropped = e.type === 'pointerup';
+    clearTimeout(timer);
+    const { lifted, rubbed, hit, at } = press, { vx, vy } = speed(), dropped = e.type === 'pointerup';
     press = null; tapped = performance.now();
     target()?.actor.look(0, 0, false);
-    if (moved) onDrop?.(dropped ? { x: e.clientX, y: e.clientY, vx, vy } : null);
-    else if (dropped && tapped - at < HOLD_MS) onPoke(hit && REACT[partOf(hit)] || null);
+    if (lifted) onRelease?.(dropped ? { x: e.clientX, y: e.clientY, vx, vy } : null);
+    else if (!rubbed && dropped && tapped - at < HOLD_MS) onPoke(hit ? REACT[partOf(hit)] || 'joy' : null);
   };
 
   el.addEventListener('pointerdown', down);

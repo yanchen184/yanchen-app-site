@@ -5,6 +5,7 @@ import { drape, hangHair } from './cloth.js';
 import { blinkTimes, lidAt, speech, talkAt, withMood } from './face.js';
 import { GAITS, GROUND, createSteps } from './gait.js';
 import { spring } from './rig.js';
+import { createStage } from './stage.js';
 
 const TAU = Math.PI * 2;
 const GRIP = 0.3;                                                   // 前臂抬到這個程度時換手掌
@@ -44,6 +45,7 @@ export function createActor(rig) {
   const smile = rig.data.mouth?.smile, { skirt } = rig.data, long = rig.data.bones.some((b) => b.name === 'long1');
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, arm: { L: { up: 0, bend: 0, hand: 0 }, R: { up: 0, bend: 0, hand: 0 } }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
   const steps = createSteps(), look = { x: 0, y: 0, on: 0 };
+  const stage = createStage();
   let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
   let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
 
@@ -215,10 +217,10 @@ export function createActor(rig) {
       st.flow.lock = trail('lock', 0, lift, 130, 9, dt);
     }
 
-    rig.solve({
+    rig.solve(stage.apply({
       ...limbsBelow, ...strands.bones, ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
-    });
+    }, b, st, dt, clip));
   };
 
   /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */

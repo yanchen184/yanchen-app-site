@@ -207,6 +207,12 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     return [dx * (1 + k * (0.07 - 0.25 * u * u)), y + k * ((CHIN - CROWN) * 0.72 * u * (1 - u) + 112 - 46 * u * side)];
   };
 
+  /** 側面腿朝左：沿身體中線翻面，身體轉到任何角度都對得上 */
+  const mirrored = (X, Y) => {
+    const [a, b, c, d, e, f] = world[0], n = Math.hypot(c, d), ux = c / n, uy = d / n, dx = X - (a * pivot.body.x + e), dy = Y - (b * pivot.body.x + f), along = 2 * (dx * ux + dy * uy);
+    return [X - 2 * dx + along * ux, Y - 2 * dy + along * uy];
+  };
+
   const deform = (m, st) => {
     if (m.limb) { deformLimb(m, st); return; }
     if (m.prop) { deformSign(m, st); return; }
@@ -275,7 +281,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
           Y -= dy * q * 0.45;
         }
       }
-      if (flip) X = 2 * pivot.body.x - X;
+      if (flip) [X, Y] = mirrored(X, Y);
       out[i * 2] = X + (m.apart ? m.apart[0] * spread : 0);
       out[i * 2 + 1] = Y + (m.apart ? m.apart[1] * spread : 0);
     }
