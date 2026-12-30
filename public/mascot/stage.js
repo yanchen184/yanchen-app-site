@@ -22,7 +22,7 @@ const legBones = ({ legs, side }) => {
 };
 
 export function createStage() {
-  let clip = '', from = null, rising = false, grounded = false, last = null, since = 0, sway = { x: 0, v: 0 }, was = 0;
+  let clip = '', from = null, rising = false, grounded = false, last = null, since = 0, wrap = 0, hug = 0, sway = { x: 0, v: 0 }, was = 0;
 
   /** bones 是 actor 算好的骨頭，回傳換上 body.stage 的版本 */
   const apply = (bones, { stage = {}, fx = null }, st, dt, name) => {
@@ -51,10 +51,16 @@ export function createStage() {
     }
     last = { root, legs, side: !!dir, custom: !!(stage.legs || dir), dir, low: !!dir && (Math.abs(root.r) > 0.2 || root.y > 30) };
 
+    // 朝左趴下時換成左右相反的衣服與圍巾
+    const prone = dir ? ease(0.5, 1.1, Math.abs(root.r)) : 0, toward = (v, to) => v + clamp(to - v, -dt / 0.12, dt / 0.12);
+    hug = toward(hug, prone); wrap = toward(wrap, dir < 0 ? prone : 0); Object.assign(st, { hug, wrap });
+
     // 圍巾與頭髮照重力垂下，轉動時往反方向甩
     const speed = clamp((root.r - near(was, root.r)) / dt, -14, 14); was = root.r;
     sway = spring(sway, clamp(tail - root.r * drape - speed * 0.05, -1.1, 1.1), 90, 11, dt);
     if (Math.abs(sway.x) > 1e-3) for (const n of ['scarf_tail', 'scarf_front']) bones[n] = { ...bones[n], r: (bones[n]?.r || 0) + sway.x * (n === 'scarf_front' ? 0.45 : 0.8) };
+    // 朝左趴著時，圍巾尾端在肚子那一側，壓在身體底下
+    if (wrap > 0) bones.scarf_tail = { ...bones.scarf_tail, r: mix(bones.scarf_tail?.r || 0, -1.75, wrap), x: 60 * wrap, sx: 1 - 0.45 * wrap, sy: 1 - 0.45 * wrap };
     if (Math.abs(speed) > 0.05) for (const n of ['hair', 'ahoge']) st.flow[n] = st.flow[n].map(([a, b]) => [a - speed * 3.2, b]);
 
     return { ...bones, ...legs, root: { ...bones.root, r: root.r, x: root.x, y: (bones.root?.y || 0) + root.y } };

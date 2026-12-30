@@ -87,7 +87,13 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   // 側面朝左時左右手的前後對調：遠側與近側的手臂各補一份另一手的
   const other = { L: 'R', R: 'L' }, NEAR = /^(arm|hand)_([LR])_(far|near)/;
   const depthOf = Object.fromEntries(data.meshes.filter((m) => m.limb && !m.copy || m.name === 'arm_L').map((m) => [m.side, m.z0]));
+  const CUFF = 225;                   // 袖口從離肩膀多遠開始
   const bothWays = (m) => {
+    // 朝左趴下時衣服與圍巾換成左右相反的那一份，打結的那一側在背上
+    const loop = /^scarf_(loop|[LR]_high)$/.test(m.name);
+    if (loop || /^(torso|collar|scarf_front)$/.test(m.name)) return [{ ...m, loop, wrap: 'own' }, { ...m, loop, wrap: 'flip', name: `${m.name}_flip`, copy: m.copy || m.name, ...(m.copy && { show: m.show === 'high_L' ? 'high_R' : 'high_L' }) }];
+    // 前臂壓在圍巾下面時，只有袖口畫在手掌前面
+    if (m.role === 'front') return [m, { ...m, name: `${m.name}_end`, tip: true, start: CUFF }];
     const [, kind, side] = NEAR.exec(m.name) || [];
     if (!side) return [m.hand ? { ...m, hide: m.side === 'R' ? 'right' : [m.hide || [], 'left'].flat() } : m];
     const to = other[side], swap = { ...m, name: m.name.replace(`_${side}_`, `_${to}_`), show: 'left' };
@@ -152,7 +158,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
       return [Math.sin(up) * head + (Math.cos(up) - Math.cos(a)) / k + Math.sin(a) * tail, Math.cos(up) * head + (Math.sin(a) - Math.sin(up)) / k + Math.cos(a) * tail, a];
     };
     const place = (u, v) => { const x = u + slide[0], y = v + slide[1]; return [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)]; };
-    const [wx, wy, wa] = center(length), joint = Math.min(1, Math.abs(bend) / 1.2), palm = 1 - (1 - reach) * 0.6, tuck = smooth(1.75, 2.15, up);
+    const [wx, wy, wa] = center(length), joint = Math.min(1, Math.abs(bend) / 1.2), palm = 1 - (1 - reach) * 0.6, tuck = Math.max(smooth(1.75, 2.15, up), st.hug || 0);
     return {
       /** 彎的內側等比縮到圓心以內，布料擠在一起但不會翻面；free 是量測用，不縮 */
       sleeve: (along, d, free) => {
@@ -226,7 +232,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     const { hang } = m, sunk = hang && st.crown ? tipped(hang.x - T.x, hang.root, st.crown) : null, low = st.yaw * 0.45 + (st.turn || 0);
     const byHead = (i) => (m.part === 'head' ? 1 : (bones[i * 2] === headBone ? w[i] : 0) + (bones[i * 2 + 1] === headBone ? 1 - w[i] : 0));
     for (let i = 0, n = z.length; i < n; i++) {
-      let x = xy[i * 2], y = xy[i * 2 + 1];
+      let x = m.wrap === 'flip' ? 2 * pivot.head.x - xy[i * 2] : xy[i * 2], y = xy[i * 2 + 1];
       // 眼睛開合：往眼睛中線壓
       if (m.eye) y = m.eye.y + (y - m.eye.y) * (x > T.x && st.wink ? winking(m.eye, st) : m.eye.min + (1 - m.eye.min) * st.eyeOpen);
       if (m.eye && m.eye.drop) y += st.show.happy * m.eye.drop;
@@ -265,6 +271,9 @@ export async function createRig(canvas, base, { atlasName } = {}) {
         X += wt * (b[0] * x + b[2] * y + b[4]);
         Y += wt * (b[1] * x + b[3] * y + b[5]);
       }
+      // 趴著抬頭時，圍巾靠背的那一端跟著頭，不會被頭和胸口拉成尖角
+      const tug = m.loop && st.hug ? st.hug * smooth(-95, -125, xy[i * 2] - pivot.head.x) : 0;
+      if (tug) { const b = world[headBone]; X += (b[0] * x + b[2] * y + b[4] - X) * tug; Y += (b[1] * x + b[3] * y + b[5] - Y) * tug; }
       if (m.soft) {
         // 肚子：整塊往外鼓或往內縮，由彈簧帶動
         if (st.jelly) {
@@ -309,7 +318,9 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     deep: ({ bend }) => smooth(2.2, 2.35, -bend),
   };
   // front 是長髮角色手臂垂著時的前臂前層：不畫，胸前的頭髮才會蓋過整條手臂
-  const alphaOf = (m, st) => (m.role === 'front' ? st.front?.[m.side] ?? 1 : 1) * (m.prop ? st.signs?.[m.prop]?.a || 0 : 1) * (m.fold ? FOLD[m.fold](st.arm[m.side]) : 1) * (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
+  const WRAP = { own: (k) => 1 - smooth(0.5, 1, k), flip: (k) => smooth(0, 0.5, k) };
+  const frontOf = (m, on, sleeve) => (m.tip ? (sleeve ? 1 - on : 0) : on);
+  const alphaOf = (m, st) => (m.wrap ? WRAP[m.wrap](st.wrap || 0) : 1) * (m.role === 'front' ? frontOf(m, st.front?.[m.side] ?? 1, st.sleeve) : 1) * (m.prop ? st.signs?.[m.prop]?.a || 0 : 1) * (m.fold ? FOLD[m.fold](st.arm[m.side]) : 1) * (m.variant ? (st.hand[m.side] === m.variant ? 1 : 0) : 1)
     * (m.show ? st.show[m.show] || 0 : 1) * [m.hide || []].flat().reduce((a, h) => a * (1 - (st.show[h] || 0)), 1);
 
   const bind = (m) => {

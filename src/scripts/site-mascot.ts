@@ -9,6 +9,7 @@ import type { Pet, Release } from './mascot-pet';
 interface Rig {
   draw(st: unknown, only?: (m: { name: string }) => boolean): void;
   setView(view: readonly number[]): void;
+  joints(): number[][];
 }
 interface Actor {
   st: unknown;

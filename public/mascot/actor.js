@@ -216,6 +216,7 @@ export function createActor(rig) {
     if (skirt) st.skirt = drape(skirt, { bones: limbsBelow, side: seen, bodyV, hipV, trailing: Math.abs(trailing), step, wind: wind(0.4), phase: steps.phase * TAU, dt }, go, (n, x) => { sp[n] = { x, v: 0 }; });
     // 走跑時整條手臂都在側髮後面
     const rush = trailing * (clip === 'run' ? 1 : 0.4);
+    st.front = b.front; st.sleeve = !!b.front;     // 1 是前臂畫在圍巾前面，0 是壓在圍巾下面
     if (long) st.front = Object.fromEntries(['L', 'R'].map((s) => [s, side ? 0 : Math.max(ease(0.4, 0.75, Math.abs(st.arm[s].bend)), ease(0.7, 1, st.arm[s].up))]));
     if (long) for (const s of ['L', 'R']) st.show[`over_${s}`] = st.show[`high_${s}`] ? 0 : st.front[s];
     const strands = long ? hangHair({ chest: chestR, tilt: chestR + bones.head.r, headV, yawV, hipV, chestV, rush, step, wind, dt }, go) : { bones: {} };
