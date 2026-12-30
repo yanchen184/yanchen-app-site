@@ -1,35 +1,39 @@
 /**
  * 內頁吉祥物：第一次走進來揮手，之後待機；捲到底拍手。關掉後記住，頁尾可以找回。
- * 戳身體有反應，按住拖曳會看過來，拖遠放開或雙擊空白處會走過去；換頁後站在同一個位置。
+ * 戳身體有反應，按住身體會被拎起來，在空白處按住拖曳會看過來，雙擊空白處會走過去；換頁後站在同一個位置。
+ * 拎著之後的反應在 mascot-pet.ts，角色出現後才載入。
  */
-import { advance, findLedge, isBlank, project, type Ledge, type Motion, type Point } from './mascot-move';
+import { advance, findLedge, isBlank, type Ledge, type Motion, type Point } from './mascot-move';
+import type { Pet, Release } from './mascot-pet';
 
 interface Rig {
-  draw(st: unknown): void;
+  draw(st: unknown, only?: (m: { name: string }) => boolean): void;
   setView(view: readonly number[]): void;
 }
 interface Actor {
   st: unknown;
   steps: { settled(): boolean };
   busy: boolean;
+  look(x: number, y: number, on?: boolean): void;
   pose(t: number, dt?: number): void;
   play(name: string, options?: { mood?: string; seed?: number; soft?: boolean; facing?: number }): void;
   drive(dx: number, dy: number, facing: number): void;
 }
-interface Drop extends Point { vx: number; vy: number }
 interface Touch { held: boolean }
 interface TouchOptions {
   target(): { rig: Rig; actor: Actor } | null;
-  onGrab(): void;
   onPoke(act: string | null): void;
-  onAim(at: Point): void;
-  onDrop(at: Drop | null): void;
+  onRub(): void;
+  onLift(at: Point & { kind: string }): void;
+  onCarry(at: Point): void;
+  onRelease(at: Release | null): void;
 }
 interface Modules {
   createRig(canvas: HTMLCanvasElement, base: string, options: { atlasName: string }): Promise<Rig>;
   createActor(rig: Rig): Actor;
   ACTS: Record<string, { dur: number }>;
   attachTouch(el: HTMLElement, options: TouchOptions): Touch;
+  aimAt(target: { rig: Rig; actor: Actor }, x: number, y: number): void;
 }
 
 const OFF_KEY = 'site-mascot-off', SEEN_KEY = 'site-mascot-seen', SPOT_KEY = 'site-mascot-spot';
@@ -38,8 +42,8 @@ const STAY_MS = 5000;                              // 底下有正文時，最�
 const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, figure, input, textarea, button, a';
 const IDLE_MS = 1000 / 30;
 const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think', 'bow', 'beckon', 'up', 'down', 'ask', 'gasp', 'cheer', 'thumbs', 'ok', 'shy', 'stretch', 'doze'] as const;
-// 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、最大加速度（每秒平方）、拖多遠放開才會走過去
-const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12, CALL_FROM = 1.5;
+// 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、最大加速度（每秒平方）
+const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12;
 const RUN_ABOVE = 900, WALK_BELOW = 700;           // 換步態的速度，骨架單位／秒
 const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊的寬度比例、離底邊的距離對寬度的比例
 const AWAY_MS = 700;                               // 站著的地方捲出畫面多久後回到角落
@@ -62,24 +66,24 @@ const lastSpot = (): Point | null => {
 };
 const local = (): Storage => localStorage, session = (): Storage => sessionStorage;
 
-async function load(base: string, canvas: HTMLCanvasElement): Promise<{ rig: Rig; actor: Actor; acts: Modules['ACTS']; attachTouch: Modules['attachTouch'] }> {
-  const [{ createRig }, { createActor }, { ACTS }, { attachTouch }] = await Promise.all([
+async function load(base: string, canvas: HTMLCanvasElement): Promise<{ rig: Rig; actor: Actor; acts: Modules['ACTS']; attachTouch: Modules['attachTouch']; aimAt: Modules['aimAt'] }> {
+  const [{ createRig }, { createActor }, { ACTS }, { attachTouch, aimAt }] = await Promise.all([
     import(/* @vite-ignore */ `${base}rig.js`) as Promise<Pick<Modules, 'createRig'>>,
     import(/* @vite-ignore */ `${base}actor.js`) as Promise<Pick<Modules, 'createActor'>>,
     import(/* @vite-ignore */ `${base}acts.js`) as Promise<Pick<Modules, 'ACTS'>>,
-    import(/* @vite-ignore */ `${base}touch.js`) as Promise<Pick<Modules, 'attachTouch'>>,
+    import(/* @vite-ignore */ `${base}touch.js`) as Promise<Pick<Modules, 'attachTouch' | 'aimAt'>>,
   ]);
   const rig = await createRig(canvas, `${base}skins/yanchen/`, { atlasName: 'atlas-small.webp' });
   rig.setView(VIEW);
   await new Promise(requestAnimationFrame);
-  return { rig, actor: createActor(rig), acts: ACTS, attachTouch };
+  return { rig, actor: createActor(rig), acts: ACTS, attachTouch, aimAt };
 }
 
 interface Site { open(): void }
 
 async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   const canvas = root.querySelector('canvas')!, hit = root.querySelector<HTMLButtonElement>('[data-hit]')!, mark = document.querySelector<HTMLElement>('[data-mascot-mark]')!;
-  const { rig, actor, acts, attachTouch } = await load(root.dataset.base!, canvas);
+  const { rig, actor, acts, attachTouch, aimAt } = await load(root.dataset.base!, canvas);
   root.hidden = false;
 
   let act = 'idle', began = 0, last = 0, frame = 0, trick = '', cheered = false, lost = false;
@@ -88,6 +92,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let motion: Motion = { pos: home, vel: { x: 0, y: 0 } };
   let goal: { at: () => Point; speed: number; ledge: Ledge | null; then?: () => void } | null = null;
   let standing: Ledge | null = null, placed = false, way = 1;
+  let pet: Pet | null = null;
 
   // ── 位置 ──
   const apply = (): void => { root.style.translate = `${motion.pos.x - home.x}px ${motion.pos.y - home.y}px`; };
@@ -139,8 +144,10 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
 
   // ── 動作 ──
+  const sharpness = (): number => Math.min(devicePixelRatio, 2) * (narrow.matches ? 2 : 1);     // 手機上縮得很小，畫大一倍再縮，線條才乾淨
   const resize = (): void => {
-    const d = Math.min(devicePixelRatio, 2) * (narrow.matches ? 2 : 1);     // 手機上縮得很小，畫大一倍再縮，線條才乾淨
+    if (pet) { pet.resize(); return; }
+    const d = sharpness();
     canvas.width = Math.round(canvas.clientWidth * d);
     canvas.height = Math.round(canvas.clientHeight * d);
     if (still) rig.draw(actor.st);
@@ -177,13 +184,13 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
-    if (act === 'idle' && !goal && !actor.busy && now - last < IDLE_MS - 2) return;
+    if ((pet ? pet.calm() : act === 'idle') && !goal && !actor.busy && now - last < IDLE_MS - 2) return;
     const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
     last = now;
-    if (act !== 'idle' && !marching() && began >= acts[act].dur) play('idle');
-    travel(dt);
+    if (act !== 'idle' && !marching() && began >= acts[act].dur) play(pet?.next() ?? 'idle');
+    if (!pet?.step(dt, began)) travel(dt);
     actor.pose(began, dt);
-    rig.draw(actor.st);
+    if (pet) pet.draw(began); else rig.draw(actor.st);
     began += dt;
   };
   const run = (): void => {
@@ -245,14 +252,14 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const leaveSoon = (): void => {
     clearTimeout(stay);
-    stay = window.setTimeout(() => { if (act !== 'idle' || touch.held) leaveSoon(); else if (!placed && !atEnd() && covers()) show(false); }, STAY_MS);
+    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held) leaveSoon(); else if (!placed && !atEnd() && covers()) show(false); }, STAY_MS);
   };
   const show = (on: boolean): void => {
     if (on === open || (on && (closed || lost))) return;
     open = on;
     root.toggleAttribute('data-open', on);
     root.inert = !on;
-    if (!on) { clearTimeout(stay); showMark(null); } else if (!placed) leaveSoon();
+    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { pet.reset(); play('idle'); } } else if (!placed) leaveSoon();
     run();
   };
   const goHome = (): void => {
@@ -283,8 +290,8 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (Math.abs(dy) < 8) return;
     lastY = scrollY;
     const end = atEnd();
-    show(dy < 0 || end || placed || goal !== null || touch.held || (open && !covers()));
-    if (end && !cheered && !still && !goal && !touch.held) { cheered = true; play('clap'); }
+    show(dy < 0 || end || placed || goal !== null || touch.held || (pet?.busy() ?? false) || (open && !covers()));
+    if (end && !cheered && !still && !goal && !touch.held && !pet?.busy()) { cheered = true; play('clap'); }
   };
 
   // ── 互動 ──
@@ -305,24 +312,54 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     play(name);
     if (!placed) leaveSoon();
   };
-  const far = ({ x, y }: Point): boolean => {
-    const { left, top } = root.getBoundingClientRect();
-    return Math.hypot(x - left - size.w / 2, y - top - size.h * 0.6) > size.w * CALL_FROM;
+  const settleAt = (ledge: Ledge | null): void => {
+    motion = { ...motion, vel: { x: 0, y: 0 } };
+    settle();
+    if (ledge) stand(ledge);
   };
+  const loose = (): void => { leaveLedge(); goal = null; showMark(null); };
+  // 減少動態效果，或拎起來的動作還沒載入時：位置跟著手，放開就站在那裡
+  let grip: Point = { x: 0, y: 0 };
+  const plain = {
+    lift: (at: Point): void => { loose(); grip = { x: at.x - motion.pos.x, y: at.y - motion.pos.y }; },
+    carry: (at: Point): void => { motion = { pos: inside({ x: at.x - grip.x, y: at.y - grip.y }), vel: { x: 0, y: 0 } }; apply(); },
+    release: (): void => {
+      const near = findLedge(toFeet(motion.pos), root), y = near ? fromFeet({ x: 0, y: near.el.getBoundingClientRect().top + near.inset }).y : home.y;
+      const ledge = near && y >= bounds().min.y && y <= home.y ? near : null;
+      motion = { pos: { x: motion.pos.x, y: ledge ? y : home.y }, vel: { x: 0, y: 0 } };
+      apply();
+      settleAt(ledge);
+    },
+  };
+  let holder: Pick<Pet, 'lift' | 'carry' | 'release'> = plain;
   const touch = attachTouch(hit, {
     target: () => ({ rig, actor }),
-    onGrab: () => { if (goal) halt(); else if (act !== 'idle' && !still) play('idle'); },
-    onPoke: (name) => react(name ?? pickTrick()),
-    onAim: (at) => showMark(far(at) ? toFeet(inside(fromFeet(at))) : null),
-    onDrop: (at) => {
-      if (!at || !far(at)) { showMark(null); if (!placed) leaveSoon(); return; }
-      goTo({ x: at.x + project(at.vx), y: at.y + project(at.vy) });
-    },
+    onPoke: (name) => { if (!pet?.poke(name)) react(name && name !== 'joy' ? name : pickTrick()); },
+    onRub: () => pet?.rub(),
+    onLift: (at) => { holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
+    onCarry: (at) => holder.carry(at),
+    onRelease: (at) => { holder.release(at); if (!placed) leaveSoon(); },
   });
+  // 在空白處按住拖曳：眼睛和頭跟著看。不擋選字
+  let gazing = false;
+  const gaze = (e: PointerEvent): void => { if (gazing) aimAt({ rig, actor }, e.clientX, e.clientY); };
+  const lookBack = (): void => { if (gazing) { gazing = false; actor.look(0, 0, false); } };
+  document.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !open || still || pet?.busy() || root.contains(e.target as Node) || !isBlank(e.target, { x: e.clientX, y: e.clientY })) return;
+    gazing = true;
+    gaze(e);
+  });
+  document.addEventListener('pointermove', gaze, { passive: true });
+  for (const name of ['pointerup', 'pointercancel', 'blur'] as const) addEventListener(name, lookBack);
+  let tapKind = 'mouse';
+  document.addEventListener('pointerdown', (e) => { tapKind = e.pointerType; }, { passive: true });
   document.addEventListener('dblclick', (e) => {
     if (closed || lost || root.contains(e.target as Node) || !isBlank(e.target, { x: e.clientX, y: e.clientY })) return;
     getSelection()?.removeAllRanges();
-    goTo({ x: e.clientX, y: e.clientY });
+    const at = { x: e.clientX, y: e.clientY };
+    if (tapKind !== 'mouse' && open && pet?.pounce(at)) return;     // 手指雙擊角色旁邊：撲過去
+    if (pet?.busy()) return;
+    goTo(at);
   });
   root.querySelector('[data-close]')!.addEventListener('click', () => {
     show(false);
@@ -346,7 +383,8 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     const spot = lastSpot();
     leaveLedge();
     goal = null;
-    if (marching()) play('idle');
+    pet?.reset();
+    if (act !== 'idle') play('idle');
     showMark(null);
     measure();
     resize();
@@ -370,6 +408,21 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   }
   show(true);
   remember(session, SEEN_KEY, '1');
+  if (!still) {
+    const wake = async (): Promise<void> => {
+      const { createPet } = await import('./mascot-pet');
+      const ready = await createPet({
+        root, canvas, base: root.dataset.base!, rig, actor, acts, view: VIEW, sharpness, play, loose,
+        act: () => act, going: () => goal !== null, pos: () => (standing ? corner() : motion.pos), size: () => size, home: () => home,
+        place: (pos) => { motion = { pos, vel: { x: 0, y: 0 } }; apply(); },
+        settle: settleAt,
+        walkTo: (at, then) => { leaveLedge(); set(() => at, null, then); },
+      });
+      if (!touch.held) { pet = ready; return; }
+      addEventListener('pointerup', () => { setTimeout(() => { pet = ready; }); }, { once: true });
+    };
+    wake().catch((e: unknown) => console.warn('吉祥物的新動作沒有載入：', e instanceof Error ? e.message : e));
+  }
   return {
     open: () => {
       closed = false;

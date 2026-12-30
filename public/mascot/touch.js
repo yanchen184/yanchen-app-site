@@ -44,7 +44,7 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
 
   const aim = (x, y) => aimAt(target(), x, y);
   const lift = () => {
-    if (!press || press.lifted || press.rubbed) return;
+    if (!press?.hit || press.lifted || press.rubbed) return;
     press.lifted = true;
     target()?.actor.look(0, 0, false);
     onLift?.({ x: press.trail.at(-1).x, y: press.trail.at(-1).y, kind: press.kind });
