@@ -1,0 +1,103 @@
+/* /dressup/ 換裝頁。畫布比舞台高，跳起來時角色會跳出框外。手機：角色固定在上面，衣櫃橫向滑；桌機：左邊角色、右邊衣櫃。 */
+.dressup { --line: 2px solid #0a0a0a; --top: 60px; --side: 1rem; }
+.dressup-head { max-width: 80rem; margin: 0 auto; padding: 1.25rem var(--side) .75rem; }
+.dressup-head h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -.02em; }
+.dressup-head p { margin-top: .375rem; line-height: 1.6; color: rgb(10 10 10 / .75); }
+
+.dressup-app { display: flex; flex-direction: column; gap: .75rem; max-width: 80rem; margin: 0 auto; padding: 0 var(--side) 2.5rem; }
+.dressup-side { display: contents; }
+.dressup-stage { position: relative; z-index: 20; }
+.dressup-acts { order: 3; }
+.dressup-view { position: relative; height: clamp(210px, 34svh, 360px); background: radial-gradient(ellipse 34% 5% at 50% 96%, rgb(10 10 10 / .14), transparent 100%); }
+.dressup-view canvas { position: absolute; bottom: 0; left: 50%; height: 124.5%; aspect-ratio: 1303 / 1660; transform: translateX(-50%); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dressup-wait { position: absolute; inset: 0; display: grid; place-items: center; padding: 1rem; text-align: center; pointer-events: none; }
+.dressup-wait[hidden] { display: none; }
+.dressup-toast { position: absolute; left: 50%; bottom: .625rem; width: max-content; max-width: calc(100% - 1.5rem); padding: .5rem .875rem; font-size: .875rem; font-weight: 700; line-height: 1.5; color: #fff; background: #0a0a0a; opacity: 0; transform: translate(-50%, 8px); transition: opacity 200ms ease, transform 200ms ease; pointer-events: none; }
+.dressup-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+.dressup-tools { display: grid; grid-template-columns: repeat(5, 1fr); border-top: var(--line); }
+.dressup-tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; min-height: 52px; font-size: .75rem; font-weight: 700; background: #fff; }
+.dressup-tools button + button { border-left: var(--line); }
+.dressup-tools [data-tool='shuffle'] { background: var(--color-neub-yellow); }
+.dressup-tools button:disabled { color: rgb(10 10 10 / .35); cursor: default; }
+.dressup-link { padding: .75rem; border-top: var(--line); font-size: .875rem; }
+.dressup-link input { width: 100%; min-height: 44px; margin-top: .375rem; padding: 0 .625rem; border: var(--line); font-size: 1rem; }
+
+.dressup-acts h2 { margin-bottom: .5rem; font-size: 1rem; }
+.dressup-row, .dressup-tabs { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--side)); padding: 3px var(--side); }
+.dressup-row button, .dressup-tabs button { flex: none; min-height: 44px; padding: 0 .875rem; border: var(--line); background: #fff; font-weight: 700; white-space: nowrap; }
+.dressup-tabs button[aria-selected='true'] { color: #fff; background: #0a0a0a; }
+.dressup-row button[aria-pressed='true'] { background: var(--color-neub-yellow); }
+
+.dressup-closet { min-width: 0; }
+.dressup-closet [role='tabpanel'] { padding-top: .75rem; }
+.dressup-tiles { display: flex; gap: .625rem; min-width: 0; margin: 0 calc(-1 * var(--side)); padding: 3px var(--side) 6px; overflow-x: auto; scrollbar-width: none; }
+.dressup-tiles > * { position: relative; flex: none; display: flex; flex-direction: column; width: 92px; border: var(--line); background: #fff; font-size: .8125rem; font-weight: 700; line-height: 1.3; text-align: center; cursor: pointer; }
+.dressup-tiles > legend { display: block; }
+.dressup-tiles > * > span:last-child { display: grid; place-items: center; flex: 1; min-height: 36px; padding: .25rem .125rem; border-top: var(--line); }
+.dressup-tiles input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.dressup-thumb { display: block; width: 100%; aspect-ratio: 1; background-color: #f4f1e6; background-repeat: no-repeat; }
+.is-tall .dressup-thumb { aspect-ratio: 2 / 3; }
+.dressup-thumb.is-none { background: linear-gradient(to top right, #fff calc(50% - 1px), #0a0a0a calc(50% - 1px) calc(50% + 1px), #fff calc(50% + 1px)); }
+.dressup-tiles > :is([aria-pressed='true'], :has(:checked)) > span:last-child { background: var(--color-neub-yellow); }
+.dressup-tiles > :is([aria-pressed='true'], :has(:checked)) { box-shadow: 0 0 0 2px #0a0a0a; }
+.dressup-tiles > :has(:disabled) { opacity: .4; cursor: not-allowed; }
+.dressup-tiles :disabled { cursor: not-allowed; }
+.dressup-why { margin-top: .5rem; font-size: .875rem; line-height: 1.6; }
+
+.dressup-colors { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; margin-top: .625rem; }
+.dressup-color > p { font-size: .875rem; font-weight: 700; }
+.dressup-swatches { display: flex; align-items: center; margin: 0 calc(-1 * var(--side)); padding: 0 calc(var(--side) - 4px); overflow-x: auto; scrollbar-width: none; }
+.dressup-swatches button { flex: none; width: 44px; height: 44px; padding: 5px; }
+.dressup-swatches button::before { content: ''; display: block; width: 100%; height: 100%; border: var(--line); background: var(--tone); }
+.dressup-swatches button[aria-pressed='true']::before { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0a0a0a; transform: scale(.86); }
+.dressup-own { flex: none; display: flex; align-items: center; gap: .375rem; min-height: 44px; margin-left: .25rem; padding: 0 .25rem; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.dressup-own input { width: 44px; height: 34px; padding: 2px; border: var(--line); background: #fff; cursor: pointer; }
+
+.dressup-own.is-on input { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0a0a0a; }
+
+.dressup-more { padding: 2.5rem var(--side) 3rem; }
+.dressup-more > * { max-width: 78rem; margin-inline: auto; }
+.dressup-more h2 { font-size: 1.5rem; line-height: 1.3; letter-spacing: -.01em; }
+.dressup-more p { margin-top: .5rem; line-height: 1.7; color: rgb(10 10 10 / .75); }
+.dressup-more a { display: inline-flex; align-items: center; min-height: 48px; margin-top: 1.25rem; padding: 0 1.5rem; }
+
+.dressup :is(button, .dressup-tiles > label) { transition: transform 100ms ease-out; }
+.dressup :is(button:not(:disabled), .dressup-tiles > label:not(:has(:disabled))):active { transform: scale(.96); }
+.dressup :is(button, input, a):focus-visible, .dressup-tiles > label:has(:focus-visible) { outline: 3px solid #1f6feb; outline-offset: 2px; }
+.dressup-tools button:focus-visible { outline-offset: -4px; }
+
+@media (hover: hover) {
+  .dressup :is(.dressup-row, .dressup-tools) button:not(:disabled, [aria-pressed='true']):hover { background: var(--color-neub-yellow); }
+  .dressup-tiles > :not(:has(:disabled)):hover .dressup-thumb:not(.is-none) { background-color: #fbeeb0; }
+}
+
+@media (max-width: 1023.98px) {
+  .dressup-stage { position: sticky; top: var(--top); margin-inline: calc(-1 * var(--side)); border-width: 0 0 2px; background: var(--color-neub-bg); box-shadow: none; }
+}
+
+@media (max-width: 1023.98px) and (max-height: 520px) {
+  .dressup-stage { position: relative; top: 0; }
+}
+
+@media (min-width: 768px) {
+  .dressup { --top: 0px; --side: 2.5rem; }
+}
+
+@media (min-width: 1024px) {
+  .dressup-head { padding-top: 2.25rem; padding-bottom: 1.25rem; }
+  .dressup-head h1 { font-size: 2.5rem; }
+  .dressup-app { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2.5rem; align-items: start; padding-bottom: 4rem; }
+  .dressup-side { display: grid; gap: 1.25rem; position: sticky; top: 1.25rem; min-width: 0; }
+  .dressup-view { height: clamp(320px, calc(100svh - 430px), 580px); }
+  .dressup-row, .dressup-tabs, .dressup-tiles, .dressup-swatches { flex-wrap: wrap; margin-inline: 0; padding-inline: 0; overflow: visible; }
+  .dressup-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .dressup-tiles > * { width: auto; }
+  .dressup-colors { margin-top: 1.25rem; gap: 1rem; }
+  .dressup-swatches { margin-left: -5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dressup :is(button, label), .dressup :is(button, label):active { transition: none; transform: none; }
+  .dressup-toast, .dressup-toast.is-on { transform: translate(-50%, 0); }
+}

@@ -1,0 +1,141 @@
+---
+/** /dressup/ — 換裝頁：訪客自己搭一個角色，看它動、存成圖片、分享連結。 */
+import RootLayout from '../layouts/RootLayout.astro';
+import NavbarNeub from '../components/NavbarNeub.astro';
+import FooterNeub from '../components/FooterNeub.astro';
+import { withBase } from '../lib/url';
+import { KINDS, PARTS, PRESETS, encode, type Kind } from '../scripts/dressup/look';
+import '../styles/dressup.css';
+
+const LABELS: Record<Kind, string> = { hair: '髮型', eyes: '眼睛', brows: '眉毛', mouth: '嘴巴', top: '上衣', bottom: '下身', shoe: '鞋子', hat: '頭飾', glasses: '眼鏡', scarf: '圍巾' };
+const tabs = [{ id: 'preset', name: '整套' }, { id: 'hair', name: LABELS.hair }, { id: 'skin', name: '膚色' }, ...KINDS.slice(1).map((id) => ({ id, name: LABELS[id] }))];
+
+const acts = [
+  ['idle', '待機'], ['walk', '走路'], ['run', '跑步'], ['wave', '揮手'], ['jump', '跳一下'], ['bow', '鞠躬'], ['cheer', '歡呼'], ['clap', '拍手'],
+  ['thumb', '比讚'], ['think', '想一想'], ['shy', '害羞'], ['gasp', '嚇一跳'], ['stretch', '伸懶腰'], ['doze', '打瞌睡'],
+];
+
+const tools = [
+  ['shuffle', '隨機搭配', 'M4 7h3.5l8 10H20M4 17h3.5l2.4-3M13.2 9.7 15.5 7H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5'],
+  ['undo', '上一步', 'M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H8'],
+  ['reset', '重來', 'M5 5v5h5M5.6 10A7.5 7.5 0 1 1 4.8 14.5'],
+  ['save', '存成圖片', 'M12 4v11M7.5 10.5 12 15l4.5-4.5M4.5 19.5h15'],
+  ['share', '複製連結', 'M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7L11.8 6.5M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.3-1.3'],
+];
+
+/** 縮圖是一條橫的大圖，第 i 張在第幾個百分比 */
+const thumb = (sheet: string, i: number, count: number): string =>
+  `background-image:url(${withBase(`/images/dressup/thumbs/${sheet}.webp`)});background-size:${count * 100}% 100%;background-position:${count > 1 ? (i / (count - 1)) * 100 : 0}% 0`;
+
+const breadcrumb = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: '首頁', item: 'https://yanchen.app/' },
+    { '@type': 'ListItem', position: 2, name: '角色換裝', item: 'https://yanchen.app/dressup/' },
+  ],
+};
+---
+
+<RootLayout
+  title="角色換裝｜自己搭一個會動的 Q 版角色｜陳彥彤 YC"
+  description="換髮型、五官、衣服和顏色，搭出自己的 Q 版角色。看它走路、揮手、跳起來，存成透明背景的 PNG，或把同一套造型用連結傳給朋友。"
+  canonical="/dressup/"
+  ogImage="/images/dressup/og.jpg"
+  jsonLd={breadcrumb}
+  mascot={false}
+>
+  <NavbarNeub />
+  <main class="dressup font-sans text-[#0a0a0a] bg-[var(--color-neub-bg)]">
+    <header class="dressup-head">
+      <h1 class="font-black">自己搭一個角色</h1>
+      <p>挑一套喜歡的，再換髮型、五官、衣服和顏色。點它一下，它會有反應。</p>
+    </header>
+
+    <div class="dressup-app" id="dressup" data-parts={withBase('/images/dressup/parts/')} data-page={withBase('/dressup/')}>
+      <div class="dressup-side">
+        <section class="dressup-stage border-2 border-black bg-white shadow-hard" aria-label="角色">
+          <div class="dressup-view">
+            <canvas id="doll" role="img" aria-label="Q 版角色"></canvas>
+            <p class="dressup-wait" id="wait">正在穿衣服…</p>
+            <p class="dressup-toast" id="toast" role="status" aria-live="polite"></p>
+          </div>
+          <div class="dressup-tools" role="toolbar" aria-label="造型工具">
+            {tools.map(([id, name, d]) => (
+              <button type="button" data-tool={id} disabled>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>
+                <span>{name}</span>
+              </button>
+            ))}
+          </div>
+          <p class="dressup-link" id="link" hidden>
+            <label for="link-text">這個瀏覽器不能自動複製，請長按選取：</label>
+            <input id="link-text" type="text" readonly />
+          </p>
+        </section>
+
+        <section class="dressup-acts" aria-labelledby="acts-title">
+          <h2 id="acts-title" class="font-black">動一動</h2>
+          <div class="dressup-row">
+            {acts.map(([id, name]) => <button type="button" data-act={id} aria-pressed={id === 'idle' ? 'true' : 'false'}>{name}</button>)}
+          </div>
+        </section>
+      </div>
+
+      <section class="dressup-closet" aria-label="衣櫃">
+        <div class="dressup-tabs" role="tablist" aria-label="要換什麼">
+          {tabs.map((t, i) => (
+            <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t.name}</button>
+          ))}
+        </div>
+
+        <div role="tabpanel" id="panel-preset" aria-labelledby="tab-preset">
+          <div class="dressup-tiles is-tall">
+            {PRESETS.map((p, i) => (
+              <button type="button" data-preset={p.id} data-look={encode(p.style)} aria-pressed="false">
+                <span class="dressup-thumb" style={thumb('presets', i, PRESETS.length)}></span>
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-skin" aria-labelledby="tab-skin" hidden>
+          <div class="dressup-colors" data-colors="skin"></div>
+        </div>
+
+        {KINDS.map((kind) => {
+          const drawn = PARTS[kind].filter((p) => p.id !== 'none');
+          return (
+            <div role="tabpanel" id={`panel-${kind}`} aria-labelledby={`tab-${kind}`} hidden>
+              <fieldset class="dressup-tiles">
+                <legend class="sr-only">{LABELS[kind]}</legend>
+                {PARTS[kind].map((p) => (
+                  <label>
+                    <input type="radio" name={kind} value={p.id} />
+                    {p.id === 'none' ? <span class="dressup-thumb is-none" aria-hidden="true"></span> : <span class="dressup-thumb" style={thumb(kind, drawn.indexOf(p), drawn.length)}></span>}
+                    <span>{p.name}</span>
+                  </label>
+                ))}
+              </fieldset>
+              <p class="dressup-why" data-why={kind} hidden></p>
+              <div class="dressup-colors" data-colors={kind}></div>
+            </div>
+          );
+        })}
+      </section>
+    </div>
+
+    <noscript><p class="dressup-head">換裝要在瀏覽器裡執行 JavaScript，請打開後重新整理。</p></noscript>
+
+    <section class="dressup-more border-t-[3px] border-black bg-white">
+      <h2 class="font-black">想要一個自己品牌的角色？</h2>
+      <p>我可以照你的品牌做一個，放在你的網站上，會走路、會打招呼，也能換衣服。</p>
+      <a href={withBase('/services/')} class="font-black border-2 border-black bg-[var(--color-neub-yellow)] shadow-hard hover:-translate-y-0.5 transition-transform">看合作方式</a>
+    </section>
+  </main>
+  <FooterNeub />
+  <script>
+    import '../scripts/dressup/page';
+  </script>
+</RootLayout>
