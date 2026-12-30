@@ -41,7 +41,7 @@ def main():
                "MINIHUB_CLAUDE": str(root / "claude"), "MINIHUB_CODEX": str(root / "codex")}
 
         def run(*args, data=None):
-            r = subprocess.run([sys.executable, "-I", *map(str, args)], input=data, env=env,
+            r = subprocess.run([sys.executable, "-I", "-S", *map(str, args)], input=data, env=env,
                                capture_output=True, check=True)
             return r.stdout.decode("utf-8").strip()
 
@@ -73,12 +73,16 @@ def main():
                  for q, tool, want in HIT]
         print(f"      用原詞提問 {sum(found[:7])}/7，換句話說 {sum(found[7:])}/3")
         check("用原詞提問 7 題全中", all(found[:7]))
-        ms = []
+        ms, bare = [], []
         for _ in range(20):
             t = time.perf_counter()
             ask("廚房出單機和看板各自怎麼做")
             ms.append((time.perf_counter() - t) * 1000)
+            t = time.perf_counter()
+            run("-c", "pass")
+            bare.append((time.perf_counter() - t) * 1000)
         print(f"      hook 延遲 20 次：中位數 {statistics.median(ms):.0f} ms，最慢 {max(ms):.0f} ms")
+        print(f"      其中只啟動 Python：中位數 {statistics.median(bare):.0f} ms，最慢 {max(bare):.0f} ms")
         check("hook 延遲中位數低於 1000 ms", statistics.median(ms) < 1000)
     print(f"fail={failed}")
     return 1 if failed else 0

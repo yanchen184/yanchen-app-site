@@ -4,7 +4,7 @@
   python minihub.py ingest --days 30
   python minihub.py search "關鍵字" [--tool claude|codex]
   python minihub.py stats
-  python minihub.py hook          # 給 Claude Code 的 UserPromptSubmit hook 呼叫
+  python -I -S minihub.py hook    # 給 Claude Code 的 UserPromptSubmit hook 呼叫；-I -S 略過第三方套件，啟動較快
 
 只用 Python 標準庫，不連網。索引含對話原文，不要上傳或放進 git。
 """
