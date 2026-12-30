@@ -421,10 +421,18 @@ export async function createPet(host: PetHost): Promise<Pet> {
 
   // ── 撲 ──
   const crouch = (at: Point): void => { host.loose(); prey = at; origin = host.pos(); cue.dir = at.x >= middle().x ? 1 : -1; cooldown = 6; senses.forget(); play('crouch', 'pounce'); };
+  /** 腳下那條邊夠不夠長，撐得住朝 dir 趴下的整個身體 */
+  const holds = (box: Point, dir: number): boolean => {
+    const feet = add(box, inBox(FEET)), near = findLedge(feet, root), u = unit();
+    if (!near) return false;
+    const at = near.el.getBoundingClientRect(), back = feet.x - SPREAD.back * u * dir, front = feet.x + SPREAD.front * u * dir;
+    return Math.abs(at.top + near.inset - feet.y) < 2 && Math.min(back, front) >= at.left + near.left && Math.max(back, front) <= at.left + near.right;
+  };
   const leap = (): void => {
     const at = cursor.inside ? cursor : prey!, reach = { x: FEET.x + (LYING.hand[0] - FEET.x) * cue.dir, y: LYING.hand[1] }, pos = host.pos(), { h } = host.size(), raw = boxFor(at, reach), far = Math.hypot(raw.x - pos.x, raw.y - pos.y), k = Math.min(1, h * 1.7 / Math.max(far, 1));
     from = pos;
-    to = { x: mix(pos.x, raw.x, k), y: Math.min(footing(), mix(pos.y, raw.y, k)) };
+    const x = mix(pos.x, raw.x, k);
+    to = { x, y: holds({ x, y: pos.y }, cue.dir) ? pos.y : footing() };
   };
   const leaping = (t: number): void => {
     const p = clamp(t / acts.pounce.dur);

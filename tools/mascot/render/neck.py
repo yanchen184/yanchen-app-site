@@ -15,9 +15,10 @@ JS = '''(clip)=>{const {rig,actor,film}=MASCOT,n=film.begin({action:clip}),rows=
 const find=(name,x,y)=>{const m=rig.meshes.find(m=>m.name===name),p=m.xy,t=m.tris;for(let i=0;i<t.length;i+=3){const [a,b,c]=[t[i]*2,t[i+1]*2,t[i+2]*2];
  const d=(p[b+1]-p[c+1])*(p[a]-p[c])+(p[c]-p[b])*(p[a+1]-p[c+1]),u=((p[b+1]-p[c+1])*(x-p[c])+(p[c]-p[b])*(y-p[c+1]))/d,v=((p[c+1]-p[a+1])*(x-p[c])+(p[a]-p[c])*(y-p[c+1]))/d;
  if(u>=-1e-6&&v>=-1e-6&&u+v<=1+1e-6)return ()=>{const o=m.out,w=1-u-v;return [0,1].map(k=>u*o[a+k]+v*o[b+k]+w*o[c+k])}}return null};
-const pairs=[610,661,712].map(x=>{for(let y=512;y>470;y-=2){const a=find('face',x,y),b=find('scarf_loop',x,y);if(a&&b)return [a,b]}return null}).filter(Boolean);
+// 朝左趴下時換上左右相反的圍巾，量畫面上看得到的那一份
+const edge=(name,flip)=>[610,661,712].map(x=>{for(let y=512;y>470;y-=2){const a=find('face',x,y),b=find(name,flip?2*rig.data.turn.head.x-x:x,y);if(a&&b)return [a,b]}return null}).filter(Boolean),own=edge('scarf_loop',false),turned=edge('scarf_loop_flip',true);
 for(let f=0;f<n;f++){film.next(true);if(actor.st.over){rows.push([]);continue}
- const at=pairs.map(([a,b])=>[a(),b()]),p=at[0][1],q=at[at.length-1][1],w=Math.hypot(q[0]-p[0],q[1]-p[1]);
+ const at=(actor.st.wrap>0.5?turned:own).map(([a,b])=>[a(),b()]),p=at[0][1],q=at[at.length-1][1],w=Math.hypot(q[0]-p[0],q[1]-p[1]);
  rows.push(at.map(([a,b])=>((b[1]-a[1])*(q[0]-p[0])-(b[0]-a[0])*(q[1]-p[1]))/w))}
 return rows}'''
 

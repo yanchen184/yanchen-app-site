@@ -156,7 +156,7 @@ const poses = {
     const n = swing(0.12, 0.66, first, [628, ANKLE], 26), f = swing(0.84, 1.14, back(knee), [702, ANKLE], 64), N = step('N', n.at, n.pitch, n.up, r, at), F = t < 0.8 ? [thigh - r, 1.56 - thigh, 1.0, SETTLE.F * lying(r)] : step('F', f.at, f.pitch, f.up, r, at).bones;
     // 遠的手收到肩膀下撐住，身體推高了才離地；近的手先幫忙推，再扶著膝蓋
     const reach = (outward) => touch(limb, 'R', [key([0.23, 1205], [0.46, 860]), PALM - 105 * bump(t, 0.19, 0.49)], key([0.21, 1.2], [0.46, 0.3]), r, at, outward), far = lower(limb, between(reach(true), reach(false), ease(0.28, 0.40, t)), ease(0.74, 1.1, t));
-    const grip = ease(0.1, 0.5, t), near = lower(limb, touch(limb, 'L', [mix(900, N.knee[0] + 24, grip), mix(PALM, N.knee[1] - 40, grip)], 0.5, r, at), ease(0.95, 1.4, t));
+    const grip = ease(0.1, 0.5, t), near = lower(limb, touch(limb, 'L', [mix(900, N.knee[0] + 24, grip), mix(PALM, N.knee[1] - 40, grip) - 50 * bump(t, -0.03, 0.24)], 0.5, r, at), ease(0.95, 1.4, t));
     return [facing({ stage: { ground: true, r: r * cue.dir, pivot: [669, 872], x: (at[0] - 669) * cue.dir, y: at[1] - 872, tail: -0.7 * (1 - ease(0.2, 1, t)), side: { dir: cue.dir, N: N.bones, F } }, limbs: { L: near, R: far }, yaw: 0.42 - 0.12 * ease(1.0, 1.55, t), headR: PRONE.head / PRONE.r * r, open: { L: 0, R: 0 }, fx: cue.woozy >= 1 ? { swirl: 1, stars: 1 } : null }, cue.dir),
       { doze: 1 - ease(0.25, 0.45, t), brow: -0.4, grin: -0.2, blush: 0.7 }];
   },
