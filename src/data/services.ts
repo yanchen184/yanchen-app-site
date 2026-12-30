@@ -91,6 +91,11 @@ export const MAILTO_INQUIRY = mailtoInquiry(
   '嗨 YC，\n\n我是 ___（公司）___ 的 ___（職稱）___。\n\n我們的需求：\n• 想做的類型（內訓 / 顧問 / 兩者）：\n• 對象（工程師 / PM / 主管）：\n• 大概人數：\n• 預期時程：\n• 已知的場景或痛點：\n\n謝謝！',
 );
 
+export const MAILTO_MASCOT = mailtoInquiry(
+  '[客製吉祥物] 想做一個網站角色',
+  '嗨 YC，\n\n我是 ___（公司／團隊）___ 的 ___（職稱）___。\n\n想做的角色：\n• 用在哪個網站（網址）：\n• 想要的造型（髮型、衣服、配色，有參考圖可以附上）：\n• 想要的動作：\n• 預期時程：\n\n謝謝！',
+);
+
 /** 文章尾 CTA：依文章分類對應服務線 */
 export interface BlogCtaVariant {
   eyebrow: string;

@@ -15,6 +15,7 @@ import {
   mailtoInquiry,
   MAILTO_EXPLORE,
   MAILTO_INQUIRY,
+  MAILTO_MASCOT,
   CONTACT_EMAIL,
 } from '../data/services';
 
@@ -58,6 +59,22 @@ const whyMe = [
     title: '政府與企業都教過',
     body: '為企業與公部門規劃並授課，主題涵蓋 Claude Code 實戰、從 Chatbot 到 AI Agent、讓 AI 安全存取企業資料、知識庫與跨部門協作；也是 115 年度產業人才投資方案 Kubernetes 實務班專任講師。可開發票、可月結，簽核文件我配合你們流程。',
   },
+];
+
+const mascotFeatures = [
+  '全身角色，站在網站角落，桌機和手機都看得到',
+  '會走進來揮手；雙擊頁面空白處，角色就走過去或跑過去',
+  '戳頭、手、肚子、腳，各有不同反應；按住拖曳，眼睛和頭會跟著看',
+  '同一副骨架，之後換裝或加新角色，動作不用重做',
+];
+
+const mascotStyles = [
+  { part: '頭髮', items: '短髮、長直髮、雙馬尾' },
+  { part: '脖子', items: '圍巾、脖圍，或都不戴' },
+  { part: '上衣', items: '長袖、短袖' },
+  { part: '下身', items: '長褲、短褲、及膝裙' },
+  { part: '鞋子', items: '低筒球鞋、靴子' },
+  { part: '配件', items: '圓框眼鏡、手錶' },
 ];
 
 const breadcrumbJsonLd = {
@@ -225,6 +242,65 @@ const serviceJsonLd = {
         <a href={withBase('/3d-tour')} class="block border-2 border-black shadow-hard-lg">
           <img src={withBase('/images/3d-tour/three-bedroom-doll.jpg')} width="1280" height="800" loading="lazy" alt="三房兩廳的 3D 俯瞰畫面" class="block w-full h-auto" />
         </a>
+      </div>
+    </section>
+
+    <!-- 客製網站吉祥物 -->
+    <section class="px-6 md:px-10 py-16 md:py-20 border-b-[3px] border-black bg-white">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid gap-8 md:grid-cols-2 items-center">
+          <div>
+            <div class="text-xs uppercase tracking-widest opacity-60 mb-3 font-mono">
+              custom mascot · 網站角色
+            </div>
+            <h2 class="text-3xl md:text-4xl font-black tracking-tight mb-3">客製網站吉祥物</h2>
+            <p class="text-sm md:text-base opacity-70 leading-relaxed mb-5">
+              照你的品牌做一個角色，放在你的網站角落。這一頁右下角就有一個，戳一下試試；沒看到的話，往上捲一點就會出來。
+            </p>
+            <ul class="space-y-2 text-sm">
+              {
+                mascotFeatures.map((f) => (
+                  <li class="flex items-start gap-2 leading-relaxed">
+                    <span class="text-black/40 select-none">▸</span>
+                    <span>{f}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <figure>
+            <div class="border-2 border-black shadow-hard-lg bg-[var(--color-neub-bg)]">
+              <img src={withBase('/images/services/mascot-cast.webp')} width="1600" height="522" loading="lazy" alt="六個原創角色站成一排：長髮、短髮、裙子、圍巾、短褲、雙馬尾，各做不同動作" class="block w-full h-auto" />
+            </div>
+            <figcaption class="mt-4 text-xs font-mono opacity-60">六個原創角色，用的是同一副骨架</figcaption>
+          </figure>
+        </div>
+
+        <div class="mt-10 border-t-2 border-black pt-6">
+          <h3 class="text-xl font-black leading-tight mb-4">目前接這些造型</h3>
+          <dl class="grid grid-cols-2 gap-x-6 gap-y-4 md:grid-cols-3 lg:grid-cols-6 text-sm">
+            {
+              mascotStyles.map((s) => (
+                <div>
+                  <dt class="text-xs opacity-60 mb-1">{s.part}</dt>
+                  <dd class="font-black leading-relaxed">{s.items}</dd>
+                </div>
+              ))
+            }
+          </dl>
+          <p class="mt-5 text-sm opacity-70 leading-relaxed max-w-3xl">
+            都是 Q 版比例，每一項都實際做過；有些搭配還沒一起做過，聊的時候會先告訴你。不在清單上的造型，先聊再說。
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a
+              href={MAILTO_MASCOT}
+              class="inline-block px-6 py-3 text-sm font-black border-2 border-black bg-[var(--color-neub-yellow)] shadow-hard hover:-translate-y-0.5 transition-transform"
+            >
+              寄信聊你的角色 →
+            </a>
+            <span class="text-xs font-mono opacity-60">先聊需求再報價</span>
+          </div>
+        </div>
       </div>
     </section>
 
