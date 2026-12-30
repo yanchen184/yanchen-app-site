@@ -74,10 +74,12 @@
 
 @media (max-width: 1023.98px) {
   .dressup-stage { position: sticky; top: var(--top); margin-inline: calc(-1 * var(--side)); border-width: 0 0 2px; background: var(--color-neub-bg); box-shadow: none; }
+  .dressup :is(.dressup-row, .dressup-tabs, .dressup-tiles, .dressup-swatches) :is(button, label, input) { scroll-margin-block: calc(var(--top) + 28rem) 5rem; }
 }
 
 @media (max-width: 1023.98px) and (max-height: 520px) {
   .dressup-stage { position: relative; top: 0; }
+  .dressup :is(.dressup-row, .dressup-tabs, .dressup-tiles, .dressup-swatches) :is(button, label, input) { scroll-margin-top: 5rem; }
 }
 
 @media (min-width: 768px) {
