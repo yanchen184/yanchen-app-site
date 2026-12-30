@@ -16,7 +16,7 @@ const turnAbout = (r, [px, py], x, y) => {
 const SIDE = LEGS.filter((n) => n[0] === 's');
 const SQUAT = { sthigh: -0.55, sshin: 1.15, sfoot: -0.6 };
 const legBones = ({ legs, side }) => {
-  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot] = side[s]; return [[`sthigh_${s}`, { r: thigh }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot }]]; }));
+  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot, x = 0] = side[s]; return [[`sthigh_${s}`, { r: thigh, x }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot }]]; }));
   if (!legs) return {};
   return Object.fromEntries(['L', 'R'].flatMap((s) => { const [thigh, calf, foot, short = 1] = legs[s]; return [[`thigh_${s}`, { r: thigh, sy: short }], [`calf_${s}`, { r: calf }], [`foot_${s}`, { r: foot, sy: 1 / short }]]; }));
 };
@@ -46,8 +46,8 @@ export function createStage() {
       if (!snap || rising) { const r0 = near(from.root.r, own.r); root = { r: mix(r0, own.r, k), x: mix(from.root.x, own.x, k), y: mix(from.root.y, own.y, k) }; }
       // 一邊是正面腿、另一邊是側面腿時各畫各的，不混
       // 起身途中屈膝，腳才會在身體下面
-      if (rising) for (const n of SIDE) legs[n] = { r: mix(from.legs[n].r || 0, legs[n].r || 0, k) + SQUAT[n.slice(0, -2)] * Math.sin(Math.PI * k) };
-      else if (from.custom || stage.legs || stage.side) for (const n of LEGS) if (!!side === from.side) legs[n] = { r: mix(from.legs[n].r || 0, legs[n].r || 0, k), sy: mix(from.legs[n].sy ?? 1, legs[n].sy ?? 1, k) };
+      if (rising) for (const n of SIDE) legs[n] = { x: mix(from.legs[n].x || 0, legs[n].x || 0, k), r: mix(from.legs[n].r || 0, legs[n].r || 0, k) + SQUAT[n.slice(0, -2)] * Math.sin(Math.PI * k) };
+      else if (from.custom || stage.legs || stage.side) for (const n of LEGS) if (!!side === from.side) legs[n] = { x: mix(from.legs[n].x || 0, legs[n].x || 0, k), r: mix(from.legs[n].r || 0, legs[n].r || 0, k), sy: mix(from.legs[n].sy ?? 1, legs[n].sy ?? 1, k) };
     }
     last = { root, legs, side: !!dir, custom: !!(stage.legs || dir), dir, low: !!dir && (Math.abs(root.r) > 0.2 || root.y > 30) };
 
