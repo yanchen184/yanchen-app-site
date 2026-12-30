@@ -108,9 +108,11 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | 滑鼠停在視窗底邊、左右邊緣 | 趴在底邊、躲出去再探頭 | `FLOOR_S`、`EDGE_S` |
 | 沒有動作 | 坐下、整理儀容、打哈欠、睡覺 | `SIT_S`、`TIDY_S`、`NAP_S` |
 | 睡著時慢慢移動或點一下 | 站起來伸懶腰 | `WAKE_MOVE` |
-| 睡著時快速移動，手機是快速捲動 | 嚇醒 | `STARTLE_SPEED`、`STARTLE_SCROLL` |
+| 睡著時快速移動，手機是快速捲動 | 從坐著彈起來，嚇醒 | `STARTLE_SPEED`、`STARTLE_SCROLL` |
 
 沒寫檔名的常數都在 `src/scripts/mascot-pet.ts`。這個檔案在角色出現後才載入；減少動態效果時不載入，拖曳只移動位置。
+
+坐或趴的時候換成站著的動作，由 `stage.js` 先用側面的腿屈膝起身（`RISE` 秒），站直才換成正面的腿；`stage.ground` 的姿勢由 `actor.js` 把身體抬到最低點剛好貼地。改完跑 `python tools/mascot/render/ground.py`。
 
 `run`、`walk` 的腳步在 `gait.js`：落點先算好，著地後釘住，兩段骨 IK 解膝蓋，骨盆沉到伸得到為止。步幅、著地比例、抬腳高度在 `GAITS`。
 
@@ -127,6 +129,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | `render/arm.py` | 逐幀量袖寬、臂長、手掌有沒有接在袖口，超過 ±10% 就失敗 |
 | `render/neck.py` | 沿圍巾的法線逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗；鞠躬時頭在圍巾前面，那幾幀不量 |
 | `render/cloth.py` | 逐幀量裙子有沒有露出大腿、長髮有沒有離開頭、網格有沒有翻面或拉長，超標就失敗 |
+| `render/ground.py` | 逐幀量最低點：站、坐、趴、睡互相切換的每一格都不能低於地面；`--contact` 列出爬起來每一格貼地的部位與滑動量 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
 | `render/compare.py` | 兩組影格的並排影片 |

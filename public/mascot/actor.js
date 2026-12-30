@@ -217,10 +217,14 @@ export function createActor(rig) {
       st.flow.lock = trail('lock', 0, lift, 130, 9, dt);
     }
 
-    rig.solve(stage.apply({
+    const placed = stage.apply({
       ...limbsBelow, ...strands.bones, ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
-    }, b, st, dt, clip));
+    }, b, st, dt, clip);
+    rig.solve(placed);
+    // 坐、趴、起身與換動作時，身體往上讓到最低的地方剛好在地面。走路時踩住的腳留在原地，不調
+    const under = stage.grounded && (!gait || stage.rising) ? rig.lowest(st) - GROUND : 0;
+    if (under > 0) rig.solve({ ...placed, root: { ...placed.root, y: placed.root.y - under } });
   };
 
   /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */
@@ -241,6 +245,8 @@ export function createActor(rig) {
     /** 走跑時，這一格身體實際移動的距離（骨架單位）與朝向 */
     drive: (dx, dy, way) => { ride = { dx, dy, facing: way }; },
     get clip() { return clip; },
+    /** 正從坐或趴的姿勢起身，腳還沒站直 */
+    get rising() { return stage.rising; },
     get busy() { return look.on > 0 || (gaze.on?.x || 0) > 0.004 || pressed.x !== 0; },
   };
 }

@@ -2,7 +2,7 @@
 import { clamp, ease } from './clips.js';
 import { spring } from './rig.js';
 
-const TAU = Math.PI * 2, BLEND = 0.18;
+const TAU = Math.PI * 2, BLEND = 0.18, RISE = 0.26;     // RISE 是從坐或趴直接換到站姿的秒數
 const ROOT = [661, 1238];
 const LEGS = ['thigh_L', 'calf_L', 'foot_L', 'thigh_R', 'calf_R', 'foot_R', 'sthigh_N', 'sshin_N', 'sfoot_N', 'sthigh_F', 'sshin_F', 'sfoot_F'];
 const mix = (a, b, k) => a + (b - a) * k;
@@ -13,6 +13,8 @@ const turnAbout = (r, [px, py], x, y) => {
   const dx = px - ROOT[0], dy = py - ROOT[1], c = Math.cos(r), s = Math.sin(r);
   return { r, x: dx - (c * dx - s * dy) + x, y: dy - (s * dx + c * dy) + y };
 };
+const SIDE = LEGS.filter((n) => n[0] === 's');
+const SQUAT = { sthigh: -0.55, sshin: 1.15, sfoot: -0.6 };
 const legBones = ({ legs, side }) => {
   if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot] = side[s]; return [[`sthigh_${s}`, { r: thigh }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot }]]; }));
   if (!legs) return {};
@@ -20,27 +22,34 @@ const legBones = ({ legs, side }) => {
 };
 
 export function createStage() {
-  let clip = '', from = null, last = null, since = 0, sway = { x: 0, v: 0 }, was = 0;
+  let clip = '', from = null, rising = false, grounded = false, last = null, since = 0, sway = { x: 0, v: 0 }, was = 0;
 
   /** bones 是 actor 算好的骨頭，回傳換上 body.stage 的版本 */
   const apply = (bones, { stage = {}, fx = null }, st, dt, name) => {
     if (name !== clip) { from = last; clip = name; since = 0; }
     since += dt;
     st.fx = fx;
-    const { r = 0, pivot = ROOT, x = 0, y = 0, side, snap = false, drape = 0, tail = 0 } = stage, own = turnAbout(r, pivot, x, y), k = ease(0, BLEND, since);
-    if (side) {
-      st.show = { ...st.show, side: 1, right: side.dir > 0 ? 1 : 0, left: side.dir > 0 ? 0 : 1 };
-      st.mirror = side.dir < 0;
+    const { r = 0, pivot = ROOT, x = 0, y = 0, side, snap = false, drape = 0, tail = 0 } = stage, own = turnAbout(r, pivot, x, y);
+    // 坐或趴的時候換成站著的動作：先用側面的腿伸直，站直了才換成正面的腿
+    rising = !!from?.low && !side && !stage.sunk && since < RISE;
+    const k = ease(0, rising ? RISE : BLEND, since), dir = side ? side.dir : rising ? from.dir : 0;
+    // 從跳到一半或趴著的姿勢換過來時，接的那一小段也要在地面上
+    grounded = rising || !!stage.ground || (!!from && k < 1 && !snap && !side && !stage.sunk);
+    if (dir) {
+      st.show = { ...st.show, side: 1, right: dir > 0 ? 1 : 0, left: dir > 0 ? 0 : 1 };
+      st.mirror = dir < 0;
     }
     if (stage.over) { st.over = true; }
     const legs = { ...Object.fromEntries(LEGS.map((n) => [n, bones[n] || {}])), ...legBones(stage) };
     let root = own;
     if (from && k < 1) {
-      if (!snap) { const r0 = near(from.root.r, own.r); root = { r: mix(r0, own.r, k), x: mix(from.root.x, own.x, k), y: mix(from.root.y, own.y, k) }; }
+      if (!snap || rising) { const r0 = near(from.root.r, own.r); root = { r: mix(r0, own.r, k), x: mix(from.root.x, own.x, k), y: mix(from.root.y, own.y, k) }; }
       // 一邊是正面腿、另一邊是側面腿時各畫各的，不混
-      if (from.custom || stage.legs || stage.side) for (const n of LEGS) if (!!side === from.side) legs[n] = { r: mix(from.legs[n].r || 0, legs[n].r || 0, k), sy: mix(from.legs[n].sy ?? 1, legs[n].sy ?? 1, k) };
+      // 起身途中屈膝，腳才會在身體下面
+      if (rising) for (const n of SIDE) legs[n] = { r: mix(from.legs[n].r || 0, legs[n].r || 0, k) + SQUAT[n.slice(0, -2)] * Math.sin(Math.PI * k) };
+      else if (from.custom || stage.legs || stage.side) for (const n of LEGS) if (!!side === from.side) legs[n] = { r: mix(from.legs[n].r || 0, legs[n].r || 0, k), sy: mix(from.legs[n].sy ?? 1, legs[n].sy ?? 1, k) };
     }
-    last = { root, legs, side: !!side, custom: !!(stage.legs || side) };
+    last = { root, legs, side: !!dir, custom: !!(stage.legs || dir), dir, low: !!dir && (Math.abs(root.r) > 0.2 || root.y > 30) };
 
     // 圍巾與頭髮照重力垂下，轉動時往反方向甩
     const speed = clamp((root.r - near(was, root.r)) / dt, -14, 14); was = root.r;
@@ -50,5 +59,5 @@ export function createStage() {
 
     return { ...bones, ...legs, root: { ...bones.root, r: root.r, x: root.x, y: (bones.root?.y || 0) + root.y } };
   };
-  return { apply };
+  return { apply, get rising() { return rising; }, get grounded() { return grounded; } };
 }

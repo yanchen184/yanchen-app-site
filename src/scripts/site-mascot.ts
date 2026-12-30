@@ -14,6 +14,8 @@ interface Actor {
   st: unknown;
   steps: { settled(): boolean };
   busy: boolean;
+  /** 正從坐或趴的姿勢起身 */
+  rising: boolean;
   look(x: number, y: number, on?: boolean): void;
   pose(t: number, dt?: number): void;
   play(name: string, options?: { mood?: string; seed?: number; soft?: boolean; facing?: number }): void;
@@ -152,15 +154,17 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     canvas.height = Math.round(canvas.clientHeight * d);
     if (still) rig.draw(actor.st);
   };
-  const play = (name: string, mood = 'auto'): void => {
+  /** cut 是直接換過去，不從目前的姿勢接；角色看不到或換了位置時用 */
+  const play = (name: string, mood = 'auto', cut = false): void => {
     act = name;
     began = 0;
-    actor.play(name, { mood, soft: true, seed: 1 + Math.floor(Math.random() * 1000), facing: way });
+    actor.play(name, { mood, soft: !cut, seed: 1 + Math.floor(Math.random() * 1000), facing: way });
   };
   const marching = (): boolean => act === 'walk' || act === 'run';
   /** 往目標走一格，並告訴角色身體實際移動多少，腳才踩得準 */
   const travel = (dt: number): void => {
     if (!goal && Math.hypot(motion.vel.x, motion.vel.y) < 1) return;
+    if (goal && marching() && (began === 0 || actor.rising)) { actor.drive(0, 0, way); return; }     // 站起來了才開始走
     const before = motion.pos, to = goal ? goal.at() : { x: before.x + motion.vel.x * 0.05, y: before.y + motion.vel.y * 0.05 };
     motion = advance(motion, to, { speed: goal ? goal.speed : Infinity, push: size.w * PUSH }, dt);
     apply();
@@ -259,7 +263,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     open = on;
     root.toggleAttribute('data-open', on);
     root.inert = !on;
-    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { pet.reset(); play('idle'); } } else if (!placed) leaveSoon();
+    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { pet.reset(); play('idle', 'auto', true); } } else if (!placed) leaveSoon();
     run();
   };
   const goHome = (): void => {
@@ -268,7 +272,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     motion = { pos: home, vel: { x: 0, y: 0 } };
     apply();
     settle();
-    if (!still) play('idle');
+    if (!still) play('idle', 'auto', true);
   };
 
   const atEnd = (): boolean => scrollY > innerHeight && scrollY + innerHeight > document.documentElement.scrollHeight - 400;
@@ -384,7 +388,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     leaveLedge();
     goal = null;
     pet?.reset();
-    if (act !== 'idle') play('idle');
+    if (act !== 'idle') play('idle', 'auto', true);
     showMark(null);
     measure();
     resize();

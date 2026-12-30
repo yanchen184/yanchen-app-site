@@ -292,6 +292,14 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     return { s, ox: canvas.width / 2 - (vx + vw / 2) * s, oy: canvas.height / 2 - (vy + vh / 2) * s };
   };
 
+  /** 畫面上最低的一點在哪個高度，不含漫畫符號 */
+  const lowest = (st) => meshes.reduce((low, m) => {
+    if (m.prop || alphaOf(m, st) <= 0) return low;
+    deform(m, st);
+    for (let i = 1; i < m.out.length; i += 2) low = Math.max(low, m.out[i]);
+    return low;
+  }, -Infinity);
+
   /** 皺褶圖層的濃淡：跟著上臂抬起與手肘彎曲的程度 */
   const FOLD = {
     rest: ({ up, bend }) => (1 - smooth(0.46, 0.56, Math.abs(bend))) * (1 - smooth(0.95, 1.1, up)),
@@ -384,7 +392,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   };
 
   return {
-    data, meshes, solve, draw, hit, locate, useAtlas, joints, limbFrame, view, gl,
+    data, meshes, solve, draw, lowest, hit, locate, useAtlas, joints, limbFrame, view, gl,
     visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
     explode: (k) => { spread = k; },
     setView: (v) => { [vx, vy, vw, vh] = v; },

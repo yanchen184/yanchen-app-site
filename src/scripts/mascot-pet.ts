@@ -12,10 +12,12 @@ interface Cue {
   angle: number; swing: number; lag: number; spin: number; dir: number; woozy: number; edge: number; sink: number; out: number; wall: number;
   look: [number, number]; seated: boolean; fall: number;
 }
-interface Heart extends Point { age: number; size: number }
+/** side、rise 是從頭的中心往旁邊、往上多遠冒出來；at 是冒出來那一刻的位置 */
+interface Heart { age: number; size: number; side: number; rise: number; at: Point | null }
 interface Fx {
   only(st: unknown): ((m: Mesh) => boolean) | undefined;
-  paint(canvas: HTMLCanvasElement, rig: Rig, st: unknown, t: number, hearts: Heart[]): void;
+  headAt(rig: Rig): Point;
+  paint(canvas: HTMLCanvasElement, rig: Rig, st: unknown, t: number, hearts: (Point & { age: number; size: number })[]): void;
 }
 
 /** 網站那邊提供的位置與動作控制 */
@@ -68,9 +70,11 @@ export interface Pet {
 // 骨架座標。UNIT 是外框寬度對應的長度，外框左邊是 LEFT，底邊是 BOTTOM
 const UNIT = 910, LEFT = 215, BOTTOM = 1254, FEET: Point = { x: 665, y: 1242 }, GRIP: Point = { x: 661, y: 230 }, MIDDLE: Point = { x: 669, y: 760 };
 const STAGE = [-700, -900, 2730, 2730] as const;     // 翻滾、趴下、探頭時要畫的範圍
-const PRONE = { angle: 1.3, x: 777, y: 1018 };       // 趴平時身體的角度，以及 MIDDLE 會在哪裡；要跟 antics.js 的 PRONE 一致
-const REACHED = { x: 1215, y: 1236 };                // 趴著往前伸的手在哪裡，以朝右為準
+const PRONE = { angle: 1.3, x: 777, y: 1058 };       // 趴平時身體的角度，以及 MIDDLE 會在哪裡；要跟 antics.js 的 PRONE 一致
+const REACHED = { x: 1235, y: 1236 };                // 趴著往前伸的手在哪裡，以朝右為準
 const HULL: readonly Point[] = [{ x: -110, y: 482 }, { x: 110, y: 482 }, { x: -240, y: -380 }, { x: 240, y: -380 }, { x: 0, y: -590 }, { x: -232, y: 0 }, { x: 232, y: 0 }];
+
+const LOAF_HEAD = 596, SEAT = 300;                   // 趴到底時邊的高度對到身體哪裡、坐下時身體低多少；要跟 antics.js 的 loaf、seat 一致
 
 // 時間是秒、距離是 px、速度是 px／秒。桌機角色高 208px，縮小時速度門檻跟著調低
 const TALL = 208, GRAVITY = 14, SWING_PULL = 46, SWING_DRAG = 4.2;
@@ -84,10 +88,10 @@ const MAX_PASSED = 30;       // 一格之內最多記這麼多筆游標位置
 const SIT_S = 9, TIDY_S = 26, NAP_S = 40, WAKE_MOVE = 60, STARTLE_SPEED = 700, STARTLE_SCROLL = 2200;
 const SCROLL_QUIET_MS = 500, SHOWN_S = 5;
 const HANDLED = new Set(['held', 'fly', 'drop', 'pounce', 'loaf', 'peek']);
-const WIDE = new Set([...HANDLED, 'land', 'flop', 'getup', 'caught', 'crouch']);
+const WIDE = new Set([...HANDLED, 'land', 'flop', 'getup', 'caught', 'crouch', 'dizzy', 'walk', 'run']);      // 往上走時，踩住的腳會低於外框
 const RESTING = new Set(['idle', 'sit']);
 const CALM = new Set(['idle', 'sit', 'sleep', 'loaf', 'peek']);
-const FIRM = new Set(['held', 'fly', 'drop', 'land', 'flop', 'getup', 'dizzy', 'angry', 'pounce', 'caught', 'crouch', 'peek']);
+const FIRM = new Set(['held', 'fly', 'drop', 'land', 'flop', 'getup', 'dizzy', 'angry', 'pounce', 'caught', 'crouch', 'peek', 'startle']);
 
 const clamp = (v: number, a = 0, b = 1): number => Math.min(b, Math.max(a, v));
 const smooth = (v: number): number => { const t = clamp(v); return t * t * (3 - 2 * t); };
@@ -108,7 +112,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const present = (): boolean => cursor.inside || clock - cursor.leftAt < AWAY_S;
   let passed: Point[] = [], outside = true, wide = false, hearts: Heart[] = [], queue: string[] = [], clock = 0;
   let still = 0, travelled = 0, slept: Point | null = null, tidied = false, clicks = 0, cooldown = 0, scrolledAt = -1e4, lastScroll = scrollY, scrollSpeed = 0;
-  let hand: Point = { x: 0, y: 0 }, before: Point = hand, slack: Point = { x: 0, y: 0 }, pull: Point = { x: 0, y: 0 }, lagSpeed = 0, swung = 0, shaken = 0, whirled = 0, heading: number | null = null, kind = 'mouse';
+  let hauled = 0, hand: Point = { x: 0, y: 0 }, before: Point = hand, slack: Point = { x: 0, y: 0 }, pull: Point = { x: 0, y: 0 }, lagSpeed = 0, swung = 0, shaken = 0, whirled = 0, heading: number | null = null, kind = 'mouse';
   let vel: Point = { x: 0, y: 0 }, spin = 0, bounced = false, floor = 0, ledge: Ledge | null = null, lost = false;
   let watched = 0, quiet = 0, orbit: { t: number; at: Point; way: number } | null = null;
   let from: Point = { x: 0, y: 0 }, to: Point = { x: 0, y: 0 }, origin: Point | null = null;
@@ -144,17 +148,19 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
 
   const play = (name: string, ...then: string[]): void => { queue = then; host.play(name); };
-  const love = (n = 5): void => { hearts = [...hearts, ...Array.from({ length: n }, (_, i) => ({ age: -0.13 * i, x: 661 + [-190, 170, -60, 230, 60][i % 5], y: 190 - 40 * (i % 3), size: 0.8 + 0.25 * ((i * 7) % 3) / 2 }))]; };
+  const love = (n = 5): void => { hearts = [...hearts, ...Array.from({ length: n }, (_, i) => ({ age: -0.13 * i, side: [-225, 230, -250, 205, -195][i % 5], rise: [60, 100, 10, 150, 130][i % 5], size: 0.8 + 0.25 * ((i * 7) % 3) / 2, at: null }))]; };
   const wake = (): void => { still = 0; tidied = false; slept = null; };
 
   // ── 拎著 ──
   const lift = (at: Point & { kind: string }): void => {
     const pos = host.pos();
-    host.loose(); stopOrbit(); hideBelow(null);
+    host.loose(); stopOrbit(); hideBelow(null); hauled = 0;
     actor.look(0, 0, false);
     wake(); clicks = 0; origin = null; kind = at.kind; leaving = false;
     hand = at; before = at;
     slack = add(add(pos, inBox(GRIP)), at, -1);
+    // 趴在底邊時頭比站著低，從那個高度拉起來
+    if (cue.sink > 0) { const down = (cue.edge - LOAF_HEAD) * cue.sink * unit(); slack = { x: slack.x, y: slack.y + down }; hauled = down; }
     pull = { x: 0, y: 0 }; swung = 0; shaken = 0; whirled = 0; heading = null; lagSpeed = 0;
     Object.assign(cue, { angle: 0, swing: 0, lag: 0, sink: 0, out: 0, woozy: cue.woozy >= 1 ? 1 : 0 });
     play('held');
@@ -165,6 +171,8 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const v = { x: pull.x + (raw.x - pull.x) * follow, y: pull.y + (raw.y - pull.y) * follow }, push = clamp((v.x - pull.x) / dt, -16000, 16000), { h } = host.size();
     slack = { x: slack.x * ease, y: slack.y * ease };
     host.place(boxFor(add(hand, slack), GRIP));
+    // 從底邊拉出來的途中，邊以下還是看不到
+    if (hauled) { hauled = hauled > 1 ? hauled * ease : 0; hideBelow(hauled ? edgeLine() : null); }
     // 身體是被手拖著的單擺，分小步算才穩
     for (let i = 0; i < 5; i++) {
       const s = dt / 5;
@@ -299,22 +307,24 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const edgeLine = (): number => (footing() + host.size().h < innerHeight - 40 ? footing() + host.size().h : innerHeight);
   function layDown(byHand: boolean): void {
     dragged = byHand; shown = 0; leaving = false; cue.sink = 0;
+    setStage(true);      // hideBelow 依畫布的位置裁，先換成大的畫布
     const { w } = host.size(), x = clamp(host.pos().x, 0, wideOf() - w);
     host.place({ x, y: footing() });
     cue.edge = BOTTOM - (footing() + host.size().h - edgeLine()) / unit();
-    if (byHand) cue.sink = 0.6;
+    if (byHand) cue.sink = 0.6; else if (host.act() === 'sit') cue.sink = SEAT / (cue.edge - LOAF_HEAD);
     host.settle(null);
     play('loaf');
+    hideBelow(edgeLine());
   }
   const lying = (dt: number): void => {
     shown += dt;
     const near = cursor.inside && cursor.y > innerHeight - 70;
+    if (leaving && cue.sink <= 0) { hideBelow(null); play('idle'); return; }
     if (dragged ? shown > SHOWN_S : !near) leaving = true;
     cue.sink = clamp(cue.sink + (leaving ? -dt / 0.3 : dt / 0.36));
     hideBelow(cue.sink > 0 ? edgeLine() : null);
     const m = middle();
     if (!dragged && !leaving) actor.look(clamp((cursor.x - m.x) / 260, -1, 1), -0.1); else actor.look(0, 0, false);
-    if (leaving && cue.sink <= 0) { hideBelow(null); play('idle'); }
   };
   const peekSpot = (wall: number, out: number): Point => ({ x: (wall > 0 ? wideOf() : 0) + wall * mix(400, 130, out) * unit() - inBox(FEET).x, y: footing() });
   function peekFrom(wall: number, byHand: boolean): void {
@@ -380,11 +390,11 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
   /** 睡著時：慢慢動就醒來伸懶腰，動太快會嚇醒 */
   const sleeping = (): void => {
-    if (scrollSpeed > STARTLE_SCROLL && matchMedia('(hover: none)').matches) { wake(); play('gasp'); return; }
+    if (scrollSpeed > STARTLE_SCROLL && matchMedia('(hover: none)').matches) { wake(); play('startle', 'gasp'); return; }
     if (travelled < WAKE_MOVE) return;
     const fast = senses.speed > STARTLE_SPEED;
     wake(); travelled = 0;
-    if (fast) play('gasp'); else play('standup', 'stretch');
+    if (fast) play('startle', 'gasp'); else play('standup', 'stretch');
   };
 
   const step = (dt: number, t: number): boolean => {
@@ -465,7 +475,9 @@ export async function createPet(host: PetHost): Promise<Pet> {
     draw(t) {
       setStage(WIDE.has(host.act()) || cue.out > 0);
       rig.draw(actor.st, fx.only(actor.st));
-      fx.paint(layer, rig, actor.st, t, hearts.filter((h) => h.age > 0));
+      const head = hearts.length ? fx.headAt(rig) : null;
+      hearts = hearts.map((h) => (head && h.age > 0 && !h.at ? { ...h, at: { x: head.x + h.side, y: head.y - h.rise } } : h));
+      fx.paint(layer, rig, actor.st, t, hearts.flatMap((h) => (h.at ? [{ ...h.at, age: h.age, size: h.size }] : [])));
     },
     calm: () => CALM.has(host.act()) && !hearts.length && !(host.act() === 'loaf' && cue.sink < 1) && !(host.act() === 'peek' && cue.out < 1),
     busy: () => FIRM.has(host.act()) || orbit !== null || host.act() === 'loaf' || host.act() === 'watch',

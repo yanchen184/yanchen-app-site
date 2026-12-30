@@ -48,7 +48,10 @@ const headOf = (face) => {
   return { x: (chin[0] + top[0]) / 2, y: (chin[1] + top[1]) / 2, ux: dx / n, uy: dy / n, tilt: Math.atan2(dx, -dy) };
 };
 
-/** 畫這一格的符號。hearts 是 [{ age, x, y, size }]，age 是秒 */
+/** 頭的中心現在在哪裡，骨架座標 */
+export const headAt = (rig) => { const { x, y } = headOf(rig.meshes.find((m) => m.name === 'face')); return { x, y }; };
+
+/** 畫這一格的符號。hearts 是 [{ age, x, y, size }]，age 是秒，x、y 是冒出來的位置 */
 export function paint(canvas, rig, st, t, hearts = []) {
   const g = canvas.getContext('2d'), fx = st.fx || {}, busy = hearts.length || Object.values(fx).some(Boolean);
   if (!busy && canvas.dataset.clean) return;
@@ -67,10 +70,11 @@ export function paint(canvas, rig, st, t, hearts = []) {
   }
   if (fx.stars) {
     // 五顆星繞著頭頂轉，轉到後面時小一點、淡一點
-    const cx = head.x + head.ux * 265, cy = head.y + head.uy * 265;
+    // 趴著時只跟著頭歪一半，星星留在頭的上方
+    const tilt = head.tilt * 0.5, cx = head.x + Math.sin(tilt) * 265, cy = head.y - Math.cos(tilt) * 265;
     const ring = Array.from({ length: 5 }, (_, i) => t * 4.4 + i * TAU / 5).map((a) => ({ x: Math.cos(a) * 205, y: Math.sin(a) * 46, near: (Math.sin(a) + 1) / 2, a }));
     for (const p of [...ring].sort((a, b) => a.near - b.near)) {
-      const c = Math.cos(head.tilt), k = Math.sin(head.tilt);
+      const c = Math.cos(tilt), k = Math.sin(tilt);
       at(g, cx + c * p.x - k * p.y, cy + k * p.x + c * p.y, p.a * 0.6, (0.62 + 0.45 * p.near) * clamp(fx.stars), 0.55 + 0.45 * p.near, () => { starPath(g, 44); g.fillStyle = STAR; g.fill(); stroke(g, 8); });
     }
   }
@@ -97,10 +101,10 @@ export function paint(canvas, rig, st, t, hearts = []) {
   }
   if (fx.puff !== undefined && fx.puff < 0.5) {
     const p = fx.puff / 0.5;
-    for (const [way, k] of [[-1, 1], [1, 1], [-1, 0.6], [1, 0.6]]) at(g, 669 + way * (250 + 190 * p * k), 1222 - 46 * p * (1.6 - k), 0, (0.6 + 0.7 * p) * k, 1 - p, () => { g.beginPath(); g.arc(0, 0, 38, 0, TAU); g.fillStyle = PUFF; g.fill(); stroke(g, 7); });
+    for (const [way, k] of [[-1, 1], [1, 1], [-1, 0.6], [1, 0.6]]) at(g, 669 + (fx.puffAt || 0) + way * ((fx.puffAt ? 380 : 250) + 190 * p * k), 1222 - 46 * p * (1.6 - k), 0, (0.6 + 0.7 * p) * k, 1 - p, () => { g.beginPath(); g.arc(0, 0, 38, 0, TAU); g.fillStyle = PUFF; g.fill(); stroke(g, 7); });
   }
   for (const h of hearts) {
     const p = h.age / 1.25;
-    at(g, h.x + 16 * Math.sin(h.age * 5 + h.x), h.y - 210 * p, 0.16 * Math.sin(h.age * 4 + h.x), h.size * clamp(p / 0.12) * (1 + 0.25 * Math.max(0, 1 - Math.abs(p - 0.14) / 0.1)), clamp((1 - p) / 0.35), () => { heartPath(g, 46); g.fillStyle = HEART; g.fill(); stroke(g, 8); });
+    at(g, h.x + 16 * Math.sin(h.age * 5 + h.x), h.y - 190 * p, 0.16 * Math.sin(h.age * 4 + h.x), h.size * clamp(p / 0.12) * (1 + 0.25 * Math.max(0, 1 - Math.abs(p - 0.14) / 0.1)), clamp((1 - p) / 0.35), () => { heartPath(g, 46); g.fillStyle = HEART; g.fill(); stroke(g, 8); });
   }
 }
