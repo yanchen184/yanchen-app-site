@@ -1123,8 +1123,42 @@
     },
     "skipped": "a 類只有「陳彥彤」→ /，首頁觀察到 12-26；b 類 /style/、kubernetes-intro、ohwx-companion、purple-problem、pollinations、ai-video、deployment-scale、pyjianyingdraft 在觀察期，/blog/topics/ 今天才回看完，不接著改；deployment-intro、nodeport 改過且回看改後 0 曝光，再改無依據；seo-content-score（全期 6 曝光）、topics/mempalace（3）樣本小；claude-code-ultrawork 全期 33 曝光 4 點擊，已有點擊。ollama-cloud-hermes-langchain 全期 26 曝光、平均排名 7.6、0 點擊，是不在觀察期的頁中 CTR 問題最明確的；舊 description 是 333 字的敘事開場，前段沒有說明 Ollama Cloud 是什麼、免不免費，還帶反引號。c 類首頁內鏈要動首頁（觀察期），d 類「k8s」需求已有 kubernetes-intro（觀察期），e 類無。",
     "reviewDate": "2026-12-30",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-17",
+        "end": "2026-12-28",
+        "days": 12,
+        "note": "改版隔天起算；GSC 資料到 12-28，未滿 14 天"
+      },
+      "impressions": 0,
+      "clicks": 0,
+      "position": null,
+      "compareTo": {
+        "start": "2026-12-04",
+        "end": "2026-12-15",
+        "days": 12,
+        "impressions": 0,
+        "clicks": 0,
+        "position": null
+      },
+      "targetQuery": {
+        "query": "ollama cloud / ollama cloud 免費 / ollama cloud langchain",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null,
+        "note": "改後 GSC 未回傳此頁任何 query"
+      },
+      "window28d": {
+        "start": "2026-12-01",
+        "end": "2026-12-28",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null
+      },
+      "indexStatus": "已提交並建立索引（GSC URL Inspection 2026-12-31，最後檢索 2026-12-22 17:02 台北，晚於 12-16 改版）",
+      "source": "GSC Search Analytics API（page = 此頁網址）"
+    },
+    "resultNote": "改後 12 天 0 曝光、0 點擊；改前同樣 12 天也是 0。樣本太小，無法判斷成效。這頁在 2026-12-27 因 Ollama Cloud 改為付費再次改過 title 與 description（commit 639fbc8），12-16 版標題的觀察到此為止；之後的數字屬於新版。"
   },
   {
     "date": "2026-12-17",
@@ -1161,8 +1195,42 @@
     },
     "skipped": "b 類 /style/、kubernetes-intro、ohwx-companion、ai-frontend-purple-problem-explained、pollinations、topics/ai-video、deployment-scale、pyjianyingdraft 在觀察期；a 類「陳彥彤」/ 在觀察期（12-26）；deployment-intro（11-28 改過，回看改後 0 曝光）與 /blog/topics/（12-02 改過）剛回看完不再連改；seo-content-score 只存在 Firestore、不在 scripts/publish-blog.mjs entry 內，改它需繞過唯一發布入口，本次不動；d 類只有 k8s 相關 query，已有 kubernetes-intro 承接（排名 58.9），不寫草稿。",
     "reviewDate": "2026-12-31",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-18",
+        "end": "2026-12-28",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-28，未滿 14 天"
+      },
+      "impressions": 0,
+      "clicks": 0,
+      "position": null,
+      "compareTo": {
+        "start": "2026-12-06",
+        "end": "2026-12-16",
+        "days": 11,
+        "impressions": 0,
+        "clicks": 0,
+        "position": null
+      },
+      "targetQuery": {
+        "query": "MemPalace 教學 / MemPalace 是什麼",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null,
+        "note": "改後 GSC 未回傳此頁任何 query"
+      },
+      "window28d": {
+        "start": "2026-12-01",
+        "end": "2026-12-28",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null
+      },
+      "indexStatus": "已提交並建立索引（GSC URL Inspection 2026-12-31，最後檢索 2026-09-11 18:04 台北，早於 12-17 改版）",
+      "source": "GSC Search Analytics API（page = 此頁網址）"
+    },
+    "resultNote": "改後 11 天 0 曝光、0 點擊；改前同樣 11 天也是 0。樣本太小，無法判斷成效。Google 最後檢索在改版之前，12-17 版標題沒有被檢索過；這頁之後又改過 title 與 description（commit ea06b99），12-17 版的觀察到此為止。"
   },
   {
     "date": "2026-12-18",
@@ -2571,5 +2639,56 @@
     "indexingRequestedDate": "2026-12-29",
     "result": null,
     "resultNote": "coverageState 為 2026-12-29 URL Inspection API 全量查詢結果；同時另查 3 次，2 次「Google 無法辨識的網址」、1 次「已找到」，都是未收錄。"
+  },
+  {
+    "date": "2026-12-31",
+    "type": "e_technical",
+    "summary": "修 2 頁的站內 404 連結；原列 3 頁中的 memory-governance-ep2-rules-ai-cant-remember 線上實測站內連結全部 200，不需要改",
+    "status": "popularize-slides-deck 於 2026-12-31 05:21（台北）寫入 Firestore；兩頁隨本筆 push 部署上線",
+    "targetQuery": null,
+    "targetQueryNote": "連結修正，沒有目標 query；兩頁 2026-12-01～12-28 都是 0 曝光",
+    "pages": [
+      {
+        "page": "/blog/popularize-slides-deck/",
+        "url": "https://yanchen.app/blog/popularize-slides-deck/",
+        "field": "content（Firestore）、public/images/blog/popularize-slides-deck/article.md",
+        "before": "「學習路線這一課」→ /blog/last-boring-slide-claude-cinematic-deck-remake/（排程 2027-01-12 上線，目前 404）",
+        "after": "「學習路線這個單元」→ /learn/docs-slides-diagrams/（錨文字「文件、簡報、圖表與手冊」）",
+        "coverageState": "已找到 - 目前尚未建立索引",
+        "baseline": {
+          "window28d": {
+            "start": "2026-12-01",
+            "end": "2026-12-28",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          }
+        }
+      },
+      {
+        "page": "/blog/k8s/k8s-learning-roadmap/",
+        "url": "https://yanchen.app/blog/k8s/k8s-learning-roadmap/",
+        "field": "src/data/k8sLessons.ts",
+        "before": "「K8s 系列首頁」→ /blog/k8s（沒有這一頁，404）",
+        "after": "「K8s 系列首頁」→ /blog/#k8s（同篇文末總覽連結用的同一個位置）",
+        "coverageState": "已提交並建立索引",
+        "baseline": {
+          "window28d": {
+            "start": "2026-12-01",
+            "end": "2026-12-28",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          }
+        }
+      }
+    ],
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 全部 308 個 /blog/ 網址（不含 /blog/ 列表頁）重查，196 已提交並建立索引、60 已找到-目前尚未建立索引、46 Google 無法辨識的網址、5 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除；未收錄合計 111，12-29 為 119",
+    "skipped": "a_indexing 本輪沒有合格的「目標＋來源」組合：Firestore 只有 3 篇的 updateTime 早於 12-17，其中 polish-15-board-games-one-ai-worker-each、game-development-skill-lessons-checklist 本身未收錄，line-talk-claude-code-line-conversation 是 12-27 的目標頁、在觀察期。另有 17 篇已收錄且沒有 12-17 之後的 updateDate，但 updateTime 都在 12-20 之後，無法證明內文 14 天內沒改過，不採用",
+    "publishMethod": "popularize-slides-deck：patch-article-content.mjs 試跑後 --apply（暫存副本，updateDate 改取台北日期），updateMask 只含 content、updateDate，寫後讀回比對；k8s-learning-roadmap 內容在 repo，隨 push 部署",
+    "reviewDate": "2027-01-14",
+    "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": null
   }
 ]

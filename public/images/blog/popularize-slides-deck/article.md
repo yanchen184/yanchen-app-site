@@ -343,7 +343,7 @@ repo 目前沒附 LICENSE 檔，預設是 All Rights Reserved。
 - **Superpowers plugin（第四堂介紹的）**：[github.com/obra/superpowers](https://github.com/obra/superpowers)
 - **Claude Code 官方**：[claude.com/claude-code](https://claude.com/claude-code)
 - **GitHub Pages 文件**：[docs.github.com/pages](https://docs.github.com/en/pages)
-- **學習路線這一課**：[The Last Boring Slide：用 Claude 重製有電影感的簡報](/blog/last-boring-slide-claude-cinematic-deck-remake/)
+- **學習路線這個單元**：[文件、簡報、圖表與手冊](/learn/docs-slides-diagrams/)
 
 ---
 
