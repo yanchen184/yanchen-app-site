@@ -17,7 +17,7 @@ SEEN, SETTLE, BACK, WORKERS = 0.9, 12, (4, 6), 6
 GAP_MS = 60         # 放手前 0.2 秒內，兩筆移動隔超過這麼久，就是測試的手慢下來了
 SIZES = {'1440': dict(viewport={'width': 1440, 'height': 900}), '390': dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)}
 ARROWS = {'左': (-1, -0.12), '右': (1, -0.12), '上': (0.08, -1), '左上': (-1, -0.8), '右上': (1, -0.8)}
-FORCES = {'慢': 0.55, '快': 1.0}
+FORCES = {'慢': 0.7, '快': 1.0}
 DOWN, HARD = (0.1, 1), 2.5
 
 RECORDER = """
@@ -131,36 +131,47 @@ class Missed(Exception):
 class Hand:
     """滑鼠或一根手指。位置與時間照真實手勢走，放手前不停頓"""
     def __init__(self, page, touch):
-        self.page, self.touch, self.at, self.cdp = page, touch, (0, 0), None
+        self.page, self.touch, self.at, self.cdp, self.sent, self.held, self.hit = page, touch, (0, 0), None, [], False, 0
 
     async def send(self, kind, x, y):
-        self.at = (x, y)
-        if not self.touch:
-            await (self.page.mouse.move(x, y) if kind == 'move' else self.page.mouse.down() if kind == 'down' else self.page.mouse.up())
-            return
+        """帶上送出那一刻的時間，和真的滑鼠一樣；不帶的話，瀏覽器忙的時候時間會擠在一起"""
+        self.at, when = (x, y), time.time()
         self.cdp = self.cdp or await self.page.context.new_cdp_session(self.page)
-        await self.cdp.send('Input.dispatchTouchEvent', {'type': {'down': 'touchStart', 'move': 'touchMove', 'up': 'touchEnd'}[kind], 'touchPoints': [] if kind == 'up' else [{'x': x, 'y': y}]})
+        if self.touch:
+            await self.cdp.send('Input.dispatchTouchEvent', {'type': {'down': 'touchStart', 'move': 'touchMove', 'up': 'touchEnd'}[kind], 'touchPoints': [] if kind == 'up' else [{'x': x, 'y': y}], 'timestamp': when})
+            return
+        self.held = kind == 'down' or self.held and kind != 'up'
+        await self.cdp.send('Input.dispatchMouseEvent', {'type': {'down': 'mousePressed', 'move': 'mouseMoved', 'up': 'mouseReleased'}[kind], 'x': x, 'y': y, 'button': 'none' if kind == 'move' and not self.held else 'left', 'buttons': int(self.held), 'clickCount': int(kind != 'move'), 'timestamp': when})
 
     async def down(self, x, y):
         if not self.touch:
-            await self.page.mouse.move(x, y)
+            await self.send('move', x, y)
         await self.send('down', x, y)
 
     async def glide(self, x, y, seconds, bound=None):
         """bound 是游標出不去的範圍（螢幕邊緣）"""
         (x0, y0), start = self.at, time.perf_counter()
+        due = start
         while True:
             p = min(1, (time.perf_counter() - start) / seconds)
             px, py = x0 + (x - x0) * p, y0 + (y - y0) * p
             if bound:
-                px, py = min(bound[0] - 1, max(0, px)), min(bound[1] - 1, max(0, py))
-            await self.send('move', px, py)
+                free, (px, py) = (px, py), (min(bound[0] - 1, max(0, px)), min(bound[1] - 1, max(0, py)))
+                self.hit = self.hit or (time.perf_counter() if free != (px, py) else 0)
+            # 不等瀏覽器回應就送下一點，和真的滑鼠一樣；頁面忙的時候會併成一筆
+            self.at = (px, py)
+            self.sent = [*self.sent, asyncio.create_task(self.send('move', px, py))][-60:]
             if p >= 1:
+                await asyncio.sleep(0)      # 最後一筆要先送出去，才輪到放手
                 return
-            await asyncio.sleep(0.006)
+            due += 0.008
+            while time.perf_counter() < due:      # Windows 的 asyncio.sleep 不到 16 毫秒會直接返回
+                await asyncio.sleep(0.001)
 
     async def up(self):
         await self.send('up', *self.at)
+        await asyncio.gather(*self.sent)
+        self.sent = []
 
 
 async def frames(page, since=0):
@@ -185,20 +196,22 @@ async def grab(page, hand):
 
 
 async def fling(page, hand, way, force, pinned=False):
-    """先拎到畫面中間偏一側，再往 way 甩出去放手。pinned：游標停在螢幕邊緣 0.15 秒才放手"""
+    """先拎到畫面中間偏一側，再往 way 甩出去放手。pinned：游標頂到螢幕邊緣之後才放手"""
     size = page.viewport_size
     w, h = size['width'], size['height']
     await grab(page, hand)
     (dx, dy), hard = DOWN if way == '下' else ARROWS[way], force >= HARD
     await hand.glide(w * (0.5 - (0.25 if hard else 0.12) * dx), h * (0.25 if way == '下' else 0.5), 0.45)
     reach, speed = min(w * 0.65, 520) if hard else min(w * 0.42, 420), (2300 if w > 700 else 1500) * force
-    if pinned:
-        reach = w * 0.75
     x, y = hand.at
-    await hand.glide(x + dx * reach, max(-h if hard and pinned else 4, y + dy * reach * 0.8), reach * math.hypot(dx, dy) / speed, (w, h) if pinned else None)
-    if pinned:
-        await page.wait_for_timeout(150)
+    if pinned:      # 頂到之後手又往前衝 0.06 秒
+        reach = min(d / abs(v) for d, v in ((w - x if dx > 0 else x, dx), (y, dy * 0.8))) + speed * 0.06
+    to = (x + dx * reach, y + dy * reach * 0.8) if pinned else (x + dx * reach, max(4, y + dy * reach * 0.8))
+    await hand.glide(*to, math.dist((x, y), to) / speed, (w, h) if pinned else None)
+    late, hand.hit = time.perf_counter() - hand.hit if hand.hit else 0, 0
     await hand.up()
+    if late > 0.12:
+        raise Missed(f'頂到邊緣後 {late:.2f} 秒才放手')
     return await page.evaluate('letGo')
 
 
@@ -290,7 +303,7 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
                     # 電腦忙的時候手會在放手前慢下來，那就不是「丟」了，手勢重做
                     end = trail[-1] if trail else 0
                     gap = max([b - a for a, b in zip(trail, trail[1:]) if end - b < 200], default=0)
-                    if found['ok'] or not left or not (floor or exits) or '頂到' in name or gap <= GAP_MS:
+                    if found['ok'] or not left or not (floor or exits) or gap <= GAP_MS:
                         break
                     print(f'{size} {name}：放手前有 {gap:.0f} 毫秒沒有移動，重做', file=sys.stderr)
                 results.append(dict(size=size, name=name, **found))

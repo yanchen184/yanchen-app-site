@@ -56,26 +56,16 @@ async def lurk_at_edge(page, hand):
     return await now(page)
 
 
-def peek_then(after, way='右'):
-    """輕輕放到左右邊外躲起來，躲著的時候再做 after"""
+def peek_then(after):
+    """游標停在左邊緣，他躲起來的時候再做 after"""
     async def play(page, hand):
-        w = page.viewport_size['width']
-        await grab(page, hand)
-        await hand.glide(w / 2, 420, 0.4)
-        await hand.glide(w - 1 if way == '右' else 0, 430, 1.8)
-        await page.wait_for_timeout(300)
-        await hand.up()
-        if after is nothing:
-            return await page.evaluate('letGo')
-        await act_is(page, 'peek')
+        await hand.glide(300, 400, 0.1)
+        await hand.glide(0, 400, 0.3)
+        await act_is(page, 'peek', timeout=12000)
         await page.wait_for_timeout(900)
         await after(page, hand)
         return await now(page) - 50
     return play
-
-
-async def nothing(page, hand):
-    pass
 
 
 async def scroll_both(page, hand):
@@ -243,12 +233,10 @@ SCENES = [
     ('慢慢拖到左邊視窗外才放手', outside('左', -900, 2.5), ('1440',)),
     ('快丟後游標一直停在右邊緣，9 秒後', stay_at_edge, ('1440',)),
     ('游標停在左邊緣不動，9 秒後', lurk_at_edge, ('1440',)),
-    ('輕放在右邊外', peek_then(nothing), ('1440', '390')),
-    ('輕放在左邊外', peek_then(nothing, '左'), ('1440', '390')),
-    ('躲著時往下捲再往上捲', peek_then(scroll_both), ('1440', '390')),
-    ('躲著時縮小視窗', peek_then(squeeze), ('1440', '390')),
-    ('躲著時點他', peek_then(tap_him), ('1440', '390')),
-    ('躲著時換頁', peek_then(leave_page), ('1440', '390')),
+    ('躲著時往下捲再往上捲', peek_then(scroll_both), ('1440',)),
+    ('躲著時縮小視窗', peek_then(squeeze), ('1440',)),
+    ('躲著時點他', peek_then(tap_him), ('1440',)),
+    ('躲著時換頁', peek_then(leave_page), ('1440',)),
     ('飛到一半換頁', flying_then(leave_page), ('1440', '390')),
     ('飛到一半捲動', flying_then(scroll_both), ('1440', '390')),
     ('飛到一半縮小視窗', flying_then(squeeze), ('1440', '390')),

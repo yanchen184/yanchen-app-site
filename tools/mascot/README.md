@@ -101,14 +101,16 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | 雙擊頁面空白處 | 走或跑過去；手機點在身邊時改成撲過去 | `site-mascot.ts`、`mascot-move.ts` |
 | 按住身體拖，或按住不動 | 拎起來 | 門檻在 `touch.js` 的 `LIFT`、`LIFT_MS` |
 | 拎著快速左右甩 | 暈，放下後約 4 秒恢復 | `SHAKE`、`SWING_SPEED` |
-| 甩著放手 | 翻滾，撞到左右邊與上緣會壓扁再彈回來，落地彈一下、趴平、爬起來。滑鼠甩到螢幕邊緣停住才放手也算 | `THROW_SPEED`、`FLUNG_SPEED`、`SPRING`、`FLAT` |
-| 很用力甩著放手 | 往左、右、斜上：飛出那一邊，從放手算起 5～5.5 秒，從同一邊探頭再走回來站好。往上：飛出上緣再掉下來。往下不會出去。門檻是桌機 3600 px／秒、手機 2232（依角色高度換算） | `HARD_SPEED`、`PEEK_AT`、`GLANCE_S`、`FALL_AT` |
-| 輕輕拎到底邊或左右邊外放手 | 滑回地面再趴在底邊；走出去探頭，5 秒後走回來 | `release` |
+| 甩著放手 | 放手前 0.08 秒的速度，桌機超過 1200 px／秒、手機超過 744（依角色高度換算）才算丟。翻滾，撞到左右邊與上緣會壓扁再彈回來，落地彈一下、趴平、爬起來，不會離開畫面。滑鼠頂到畫面邊緣後 0.15 秒內放手也算 | 門檻是 `THROW_SPEED`，速度怎麼算在 `touch.js` 的 `speedOf`；`SPRING`、`FLAT` |
+| 很用力甩著放手 | 往左、右、斜上：飛出那一邊，從放手算起 4～6 秒，從同一邊探頭再走回來站好。往上：飛出上緣再掉下來。往下不會出去。門檻是桌機 3600 px／秒、手機 2232 | `HARD_SPEED`、`PEEK_AT`、`GLANCE_S`、`FALL_AT` |
+| 慢慢拉、停住才放手，或手勢被取消 | 放下：整個人留在畫面內，從最靠近的位置落地站好，放在邊緣或視窗外也一樣。往下拉到地面以下再放，會在底邊趴 5 秒再起來 | `release`、`dropping` |
 | 滑鼠在身上來回移，手指在身上來回搓 | 抓癢 | `mascot-senses.ts`、`touch.js` 的 `RUB` |
 | 滑鼠在身旁空白處抖動 | 蹲低再撲；腳下的邊撐得住整個身體就落回同一條邊，撐不住就落到底邊 | `FIDGET_S`、`NEAR` |
 | 滑鼠在身旁快速繞圈 | 頭跟著轉，約 4 圈就暈；中途停下就跑圈找東西 | `WATCH_ANGLE`、`DIZZY_ANGLE` |
-| 滑鼠停在視窗底邊、左右邊緣 | 趴在底邊；躲出去再探頭，最多 8 秒就走回來，游標離開邊緣再回來才會再躲 | `FLOOR_S`、`EDGE_S`、`LURK_S` |
-| 人在畫面外超過 2 秒，而且不是在躲；很用力丟出去的是超過 6 秒 | 從最近的邊走回來 | `site-mascot.ts` 的 `ADRIFT_S`，`mascot-pet.ts` 的 `TRIP_MAX` |
+| 滑鼠停在視窗底邊、左右邊緣（沒有拎著他） | 趴在底邊；躲出去再探頭，最多 3.5 秒就走回來。放下他或躲過一次之後，游標要先離開邊緣 80 px 才會再觸發 | `FLOOR_S`、`EDGE_S`、`LURK_S`、`CLEAR` |
+| 人在畫面外超過 2 秒，而且不是在躲或飛出去 | 從最近的邊走回來 | `site-mascot.ts` 的 `ADRIFT_S` |
+| 開著、沒有被拎著，身體中心卻在畫面外超過 5.3 秒 | 不管正在做什麼，直接站到畫面內最近的位置。用真實時間計時，不靠動畫迴圈 | `site-mascot.ts` 的 `GONE_MS`、`rescue` |
+| 底下有正文 | 站 5 秒或往下捲就收起來；這一頁拎過他之後就一直留著 | `site-mascot.ts` 的 `STAY_MS`、`kept` |
 | 沒有動作 | 坐下、整理儀容、打哈欠、睡覺。游標移動時計時只走一半，不會歸零 | `SIT_S`、`TIDY_S`、`NAP_S`、`MOVING_PACE` |
 | 睡著時慢慢移動或點一下 | 站起來伸懶腰。睡著前就一直在動的游標，要先停 1 秒再動才算 | `WAKE_MOVE`、`LULL_S` |
 | 睡著時快速移動，手機是快速捲動 | 從坐著彈起來，嚇醒。滑鼠要先停過 5 秒 | `STARTLE_SPEED`、`STARTLE_SCROLL`、`DEEP_S` |
@@ -117,7 +119,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 坐或趴的時候換成站著的動作，由 `stage.js` 先用側面的腿屈膝起身（`RISE` 秒），站直才換成正面的腿；`stage.ground` 的姿勢由 `actor.js` 把身體抬到最低點剛好貼地。改完跑 `python tools/mascot/render/ground.py`。
 
-改了拎、丟、躲的行為，跑 `python tools/mascot/render/throw.py` 和 `python tools/mascot/render/stay.py`；改了跟著看、坐下或睡著的計時，跑 `python tools/mascot/render/gaze.py`。都要先 `npm ci`。
+改了拎、丟、躲的行為，跑 `python tools/mascot/render/put.py`、`python tools/mascot/render/throw.py` 和 `python tools/mascot/render/stay.py`；改了跟著看、坐下或睡著的計時，跑 `python tools/mascot/render/gaze.py`。都要先 `npm ci`。
 
 趴姿有三種，都用 `antics.js` 的 `PRONE`，角度與位置由 `LYING` 匯出給網站：
 
@@ -145,6 +147,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | `render/neck.py` | 沿圍巾的法線逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗；鞠躬時頭在圍巾前面，那幾幀不量 |
 | `render/cloth.py` | 逐幀量裙子有沒有露出大腿、長髮有沒有離開頭、網格有沒有翻面或拉長，超標就失敗 |
 | `render/ground.py` | 逐幀量最低點：站、坐、趴、睡互相切換，以及趴到一半起來或被拎起的每一格都不能低於地面；`--contact` 列出爬起來每一格貼地的部位與滑動量 |
+| `render/put.py` | 慢慢拉或停住再放：四邊、視窗內外、頁面卡頓、座標跳動、收不到放手，都不能被當成丟，也不能離開畫面；再把他卡在每一種動作、放到畫面外，6 秒內要回來 |
 | `render/throw.py` | 用真的滑鼠與手指往五個方向用慢、快、很用力各丟一次，逐幀量身體露出多少、從哪一邊出去、幾秒站好 |
 | `render/stay.py` | 丟出、飛出畫面、躲著的時候捲動、縮放、切分頁、換頁、點他，或把人直接放到畫面外，都要自己回來 |
 | `render/gaze.py` | 用真的滑鼠測 8 個方向、停住回正、坐著、睡著、拎著、走路、觸控、減少動態效果；`--skin mint` 換造型 |

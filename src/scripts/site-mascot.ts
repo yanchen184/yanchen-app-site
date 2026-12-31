@@ -41,7 +41,7 @@ interface Modules {
 
 const OFF_KEY = 'site-mascot-off', SEEN_KEY = 'site-mascot-seen', SPOT_KEY = 'site-mascot-spot';
 const VIEW = [160, -221, 1020, 1475] as const;     // 骨架座標裡要畫的範圍，留給跳起來與舉手；改了要一起改 SiteMascot.astro 的 canvas 尺寸
-const STAY_MS = 5000;                              // 底下有正文時，最多站這麼久
+const STAY_MS = 5000;                              // 底下有正文時，最多站這麼久；這一頁拎過他之後就不再自己收起來
 const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, figure, input, textarea, button, a';
 const IDLE_MS = 1000 / 30, TURN_MS = 1000 / 60;      // 待機、待機時轉頭，多久畫一格
 const GLANCE_MS = 2500;                            // 游標停住多久後看回正前方
@@ -53,6 +53,7 @@ const RUN_ABOVE = 900, WALK_BELOW = 700;           // 換步態的速度，骨�
 const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊的寬度比例、離底邊的距離對寬度的比例
 const ADRIFT_S = 2;                                // 人在畫面外多久就自己走回來
 const LET_GO_MS = 500;                             // 放手後這段時間內的點擊不算按關閉
+const GONE_MS = 5300, WATCH_MS = 250;                // 開著卻看不到他這麼久就直接帶回來；每隔多久看一次
 const AWAY_MS = 700;                               // 站著的地方捲出畫面多久後回到角落
 const narrow = matchMedia('(max-width: 767px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,7 +99,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let home: Point = { x: 0, y: 0 }, size = { w: 1, h: 1 };
   let motion: Motion = { pos: home, vel: { x: 0, y: 0 } };
   let goal: { at: () => Point; speed: number; ledge: Ledge | null; then?: () => void } | null = null;
-  let standing: Ledge | null = null, placed = false, way = 1;
+  let standing: Ledge | null = null, placed = false, kept = false, way = 1;
   let pet: Pet | null = null;
   let adrift = 0, midway = false, letGo = -Infinity;
 
@@ -144,7 +145,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     const { min, max } = bounds(), { x, y } = motion.pos, part = (v: number, a: number, b: number): number => (b > a ? Math.min(1, Math.max(0, (v - a) / (b - a))) : 1);
     placed = Math.hypot(x - home.x, y - home.y) > size.w * 0.25;
     remember(session, SPOT_KEY, placed ? `${part(x, min.x, max.x).toFixed(4)},${part(y, min.y, max.y).toFixed(4)}` : null);
-    if (placed) clearTimeout(stay); else leaveSoon();
+    if (placed || kept) clearTimeout(stay); else leaveSoon();
   };
   const showMark = (feet: Point | null): void => {
     mark.toggleAttribute('data-on', feet !== null);
@@ -195,9 +196,9 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   /** 身體中心在畫面外，而且不是正在躲貓貓、被拎著、正要走回來 */
   const outOfSight = (): boolean => {
     if (touch.held || pet?.hiding()) return false;
-    const { x, y } = standing ? corner() : motion.pos, gone = (p: Point): boolean => { const cx = p.x + size.w / 2, cy = p.y + size.h / 2; return cx < 0 || cx > document.documentElement.clientWidth || cy < 0 || cy > innerHeight; };
-    return gone({ x, y }) && !(goal && !gone(goal.at()));
+    return !seen(standing ? corner() : motion.pos) && !(goal && seen(goal.at()));
   };
+  const seen = (p: Point): boolean => { const x = p.x + size.w / 2, y = p.y + size.h / 2; return x >= 0 && x <= document.documentElement.clientWidth && y >= 0 && y <= innerHeight; };
   /** 不管什麼原因跑到畫面外，都從最近的邊走回來 */
   const comeInside = (): void => {
     if (standing) { reappear(); return; }
@@ -207,6 +208,28 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     apply();
     set(() => to);
   };
+  /** 直接站到畫面內最近的位置，不管正在做什麼 */
+  const rescue = (): void => {
+    const { x } = corner();
+    pet?.reset();
+    leaveLedge();
+    goal = null; adrift = 0;
+    showMark(null);
+    motion = { pos: inside({ x, y: home.y }), vel: { x: 0, y: 0 } };
+    apply();
+    settle();
+    play('idle', 'auto', true);
+    root.animate({ opacity: [0, 1] }, { duration: 200 });
+  };
+  // 最後一道保險：只看他在畫面上的位置與真實時間，不看在做什麼動作，也不靠動畫迴圈
+  let gone = 0, looked = performance.now();
+  setInterval(() => {
+    const now = performance.now(), past = Math.min(now - looked, WATCH_MS * 4);
+    looked = now;
+    if (document.hidden) return;
+    gone = !open || lost || touch.held || seen(corner()) ? 0 : gone + past;
+    if (gone > GONE_MS) { gone = 0; rescue(); }
+  }, WATCH_MS);
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
     if ((pet ? pet.calm() : act === 'idle') && !goal && now - last < (actor.busy ? TURN_MS - 4 : IDLE_MS - 2)) return;
@@ -215,7 +238,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (act !== 'idle' && !marching() && began > acts[act].dur - 1e-3) play(pet?.next() ?? 'idle');
     if (!pet?.step(dt, began)) travel(dt);
     adrift = outOfSight() ? adrift + dt : 0;
-    if (adrift > ADRIFT_S || (adrift > 0 && pet?.overdue())) { adrift = 0; comeInside(); }
+    if (adrift > ADRIFT_S) { adrift = 0; comeInside(); }
     glance(now);
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);
@@ -280,7 +303,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const leaveSoon = (): void => {
     clearTimeout(stay);
-    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held) leaveSoon(); else if (!placed && !atEnd() && covers()) show(false); }, STAY_MS);
+    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held) leaveSoon(); else if (!placed && !kept && !atEnd() && covers()) show(false); }, STAY_MS);
   };
   const show = (on: boolean): void => {
     if (on === open || (on && (closed || lost))) return;
@@ -290,7 +313,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     open = on;
     root.toggleAttribute('data-open', on);
     root.inert = !on;
-    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { midway = pet.busy() || pet.hiding(); pet.reset(); play('idle', 'auto', true); } } else if (!placed) leaveSoon();
+    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { midway = pet.busy() || pet.hiding(); pet.reset(); play('idle', 'auto', true); } } else if (!placed && !kept) leaveSoon();
     run();
   };
   const goHome = (): void => {
@@ -321,7 +344,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (Math.abs(dy) < 8) return;
     lastY = scrollY;
     const end = atEnd();
-    show(dy < 0 || end || placed || goal !== null || touch.held || (pet?.busy() ?? false) || (open && !covers()));
+    show(dy < 0 || end || placed || kept || goal !== null || touch.held || (pet?.busy() ?? false) || (open && !covers()));
     if (end && !cheered && !still && !goal && !touch.held && !pet?.busy()) { cheered = true; play('clap'); }
   };
 
@@ -367,9 +390,9 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     target: () => ({ rig, actor }),
     onPoke: (name) => { if (!pet?.poke(name)) react(name && name !== 'joy' ? name : pickTrick()); },
     onRub: () => pet?.rub(),
-    onLift: (at) => { holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
+    onLift: (at) => { kept = true; holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
     onCarry: (at) => holder.carry(at),
-    onRelease: (at) => { letGo = performance.now(); holder.release(at); if (!placed) leaveSoon(); },
+    onRelease: (at) => { letGo = performance.now(); holder.release(at); },
   });
   // 在空白處按住拖曳：眼睛和頭跟著看。不擋選字
   let gazing = false;
