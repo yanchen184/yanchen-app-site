@@ -315,7 +315,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const leaveSoon = (): void => {
     clearTimeout(stay);
-    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held || root.querySelector('[data-dress]:hover, :focus-visible')) leaveSoon(); else if (!placed && !kept && !atEnd() && covers()) show(false); }, STAY_MS);
+    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held || root.hasAttribute('data-invite') || root.querySelector('[data-dress]:hover, :focus-visible')) leaveSoon(); else if (!placed && !kept && !atEnd() && covers()) show(false); }, STAY_MS);
   };
   const show = (on: boolean): void => {
     if (on === open || (on && (closed || lost))) return;

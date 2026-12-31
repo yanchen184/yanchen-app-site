@@ -55,7 +55,7 @@ import { withBase } from '../lib/url';
     transition: opacity 0.16s ease-out, scale 0.2s cubic-bezier(0.32, 0.72, 0, 1);
   }
   .site-mascot-mark[data-on] { opacity: 1; scale: 1; }
-  .site-mascot .site-mascot-close { left: 0; top: 0; width: 44px; height: 44px; }
+  .site-mascot .site-mascot-close { left: 0; top: -10px; width: 44px; height: 44px; }
   .site-mascot-close span {
     display: grid;
     place-items: center;
@@ -111,7 +111,7 @@ import { withBase } from '../lib/url';
   .site-mascot[data-open]:has(:focus-visible) .site-mascot-dress { opacity: 1; pointer-events: auto; }
   .site-mascot[data-busy] .site-mascot-dress { visibility: hidden; }
   @media (hover: hover) {
-    .site-mascot .site-mascot-close { width: 36px; height: 36px; }
+    .site-mascot .site-mascot-close { top: 0; width: 36px; height: 36px; }
     .site-mascot-dress { top: 1px; height: 34px; }
     .site-mascot[data-open]:hover .site-mascot-dress { opacity: 1; pointer-events: auto; }
     .site-mascot-dress:hover span { background: var(--color-neub-yellow); }
