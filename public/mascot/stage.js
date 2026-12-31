@@ -31,7 +31,8 @@ export function createStage() {
     st.fx = fx;
     const { r = 0, pivot = ROOT, x = 0, y = 0, side, snap = false, drape = 0, tail = 0 } = stage, own = turnAbout(r, pivot, x, y);
     // 坐或趴的時候換成站著的動作：先用側面的腿伸直，站直了才換成正面的腿
-    rising = !!from?.low && !side && !stage.sunk && since < RISE;
+    // 趴著被拎起來時，角度與位置由網站接好，不必先起身
+    rising = !!from?.low && !side && !stage.sunk && !(snap && Math.abs(from.root.r) > 0.3) && since < RISE;
     const k = ease(0, rising ? RISE : BLEND, since), dir = side ? side.dir : rising ? from.dir : 0;
     // 從跳到一半或趴著的姿勢換過來時，接的那一小段也要在地面上
     grounded = rising || !!stage.ground || (!!from && k < 1 && !snap && !side && !stage.sunk);

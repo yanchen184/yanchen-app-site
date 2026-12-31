@@ -127,7 +127,7 @@ const poses = {
     const face = cue.woozy >= 1 ? dizzyFace : { wow: 1 - shut, mouth: 0.6 - 0.3 * cue.hurt * (1 - k) - 0.4 * k, brow: 1 - 1.6 * shut, stare: 1 - shut, doze: shut, grin: -0.5 * shut, blush: 0.55 + 0.25 * shut };
     if (!k) return [{ stage: { r: cue.spin, pivot: [669, 760], snap: true, legs: { L: [0.42, 0.25, 0.1, 0.92], R: [-0.42, -0.25, -0.1, 0.92] } }, limbs: { L: wide(wave), R: wide(-wave) }, open: { L: 1, R: 1 }, fx }, face];
     const lie = arms(limb, LIE, SPRAWL), leg = (s, thigh, knee) => { const end = laid(s, 0, PRONE.r, LIE); return [thigh, knee, 0.1, SETTLE[s]].map((v, i) => mix(v, end[i], k)); };
-    return [facing({ stage: { r: cue.spin, pivot: [669, 760], snap: true, tail: TAIL * k, side: { dir: cue.dir, N: leg('N', 0.42, 0.25), F: leg('F', -0.42, 0.25) } }, limbs: { L: between(wide(wave), lie.L, k), R: between(wide(-wave), lie.R, k) }, open: { L: 1, R: 0 }, yaw: 0.42 * k, headR: (PRONE.head) * k, fx }, cue.dir), face];
+    return [facing({ stage: { r: cue.spin, pivot: [669, 760], snap: true, tail: TAIL * k, side: { dir: cue.dir, N: leg('N', 0.62, 0.12), F: leg('F', -0.72, 0.04) } }, limbs: { L: between(wide(wave), lie.L, k), R: between(wide(-wave), lie.R, k) }, open: { L: 1, R: 0 }, yaw: 0.42 * k, headR: (PRONE.head) * k, fx }, cue.dir), face];
   },
   drop(t, dur, talk, limb) {
     const f = cue.fall, own = hold(limb, 38 + 34 * f, 150 + 62 * f, 170 - 120 * f, 60 + 40 * f);
