@@ -54,6 +54,7 @@ const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊�
 const ADRIFT_S = 2;                                // 人在畫面外多久就自己走回來
 const LET_GO_MS = 500;                             // 放手後這段時間內的點擊不算按關閉
 const GONE_MS = 5300, WATCH_MS = 250;                // 開著卻看不到他這麼久就直接帶回來；每隔多久看一次
+const INVITE_MS = 4000;                            // 戳過之後「換衣服」留多久；手機沒有滑過，靠這個出現
 const AWAY_MS = 700;                               // 站著的地方捲出畫面多久後回到角落
 const narrow = matchMedia('(max-width: 767px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,10 +102,20 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let goal: { at: () => Point; speed: number; ledge: Ledge | null; then?: () => void } | null = null;
   let standing: Ledge | null = null, placed = false, kept = false, way = 1;
   let pet: Pet | null = null;
-  let adrift = 0, midway = false, letGo = -Infinity;
+  let adrift = 0, midway = false, letGo = -Infinity, carried = false, inviting = 0;
 
   // ── 位置 ──
-  const apply = (): void => { root.style.translate = `${motion.pos.x - home.x}px ${motion.pos.y - home.y}px`; };
+  const apply = (): void => { root.style.translate = `${motion.pos.x - home.x}px ${motion.pos.y - home.y}px`; tidyLink(); };
+  /** 被拎著、飛出去、躲著、走動中不顯示「換衣服」；在畫面左半邊時換到另一側 */
+  const tidyLink = (): void => {
+    root.toggleAttribute('data-busy', carried || goal !== null || (pet !== null && (pet.busy() || pet.hiding())));
+    root.toggleAttribute('data-west', motion.pos.x + size.w / 2 < document.documentElement.clientWidth / 2);
+  };
+  const invite = (on: boolean): void => {
+    clearTimeout(inviting);
+    root.toggleAttribute('data-invite', on);
+    if (on) inviting = window.setTimeout(() => invite(false), INVITE_MS);
+  };
   const measure = (): void => {
     size = { w: root.offsetWidth, h: root.offsetHeight };
     home = { x: root.offsetLeft, y: root.offsetTop };
@@ -239,6 +250,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (!pet?.step(dt, began)) travel(dt);
     adrift = outOfSight() ? adrift + dt : 0;
     if (adrift > ADRIFT_S) { adrift = 0; comeInside(); }
+    tidyLink();
     glance(now);
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);
@@ -303,7 +315,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const leaveSoon = (): void => {
     clearTimeout(stay);
-    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held) leaveSoon(); else if (!placed && !kept && !atEnd() && covers()) show(false); }, STAY_MS);
+    stay = window.setTimeout(() => { if ((act !== 'idle' && act !== 'sit' && act !== 'sleep') || touch.held || root.querySelector('[data-dress]:hover, :focus-visible')) leaveSoon(); else if (!placed && !kept && !atEnd() && covers()) show(false); }, STAY_MS);
   };
   const show = (on: boolean): void => {
     if (on === open || (on && (closed || lost))) return;
@@ -313,7 +325,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     open = on;
     root.toggleAttribute('data-open', on);
     root.inert = !on;
-    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { midway = pet.busy() || pet.hiding(); pet.reset(); play('idle', 'auto', true); } } else if (!placed && !kept) leaveSoon();
+    if (!on) { clearTimeout(stay); invite(false); showMark(null); if (pet && !goal) { midway = pet.busy() || pet.hiding(); pet.reset(); play('idle', 'auto', true); } } else if (!placed && !kept) leaveSoon();
     run();
   };
   const goHome = (): void => {
@@ -388,11 +400,11 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let holder: Pick<Pet, 'lift' | 'carry' | 'release'> = plain;
   const touch = attachTouch(hit, {
     target: () => ({ rig, actor }),
-    onPoke: (name) => { if (!pet?.poke(name)) react(name && name !== 'joy' ? name : pickTrick()); },
+    onPoke: (name) => { invite(true); if (!pet?.poke(name)) react(name && name !== 'joy' ? name : pickTrick()); },
     onRub: () => pet?.rub(),
-    onLift: (at) => { kept = true; holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
+    onLift: (at) => { kept = true; carried = true; invite(false); tidyLink(); holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
     onCarry: (at) => holder.carry(at),
-    onRelease: (at) => { letGo = performance.now(); holder.release(at); },
+    onRelease: (at) => { letGo = performance.now(); carried = false; holder.release(at); },
   });
   // 在空白處按住拖曳：眼睛和頭跟著看。不擋選字
   let gazing = false;

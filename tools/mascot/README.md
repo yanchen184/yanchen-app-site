@@ -113,6 +113,7 @@ node tools/mascot/render/joints.mjs --skin mint --all # 連例外一起列
 | 戳手、頭、肚子、腳 | 該部位的反應 | 動作在 `pokes.js`，部位對應在 `touch.js` |
 | 戳身上其他地方，例如圍巾 | 跳起來、冒愛心 | `mascot-pet.ts` 的 `poke` |
 | 點身旁的空白，或鍵盤 Enter | 隨機動作 | `site-mascot.ts` 的 `TRICKS` |
+| 滑鼠滑過、鍵盤聚焦，或戳一下（留 4 秒） | 旁邊出現「換衣服」，連到 `/dressup/`；拎著、飛出去、走動時不出現 | `site-mascot.ts` 的 `tidyLink`、`INVITE_MS` |
 | 連點 4～5 下 | 生氣，再整理儀容 | `ANGRY_CLICKS` |
 | 雙擊頁面空白處 | 走或跑過去；手機點在身邊時改成撲過去 | `site-mascot.ts`、`mascot-move.ts` |
 | 按住身體拖，或按住不動 | 拎起來 | 門檻在 `touch.js` 的 `LIFT`、`LIFT_MS` |
