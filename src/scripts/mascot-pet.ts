@@ -99,7 +99,7 @@ const ANGRY_CLICKS = 3.3, CLICK_FADE = 0.7;
 const MARGIN = 4;            // 趴著時離畫面左右邊至少多遠
 const EDGE = 4, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7, LURK_S = 8;        // 游標離視窗邊緣多近、停多久
 const MAX_PASSED = 30;       // 一格之內最多記這麼多筆游標位置
-const GLANCE_S = 4.5, GLANCE = 0.4;        // 趴著時每隔多久看一次游標、其中看多久的比例
+const LOAF_LOOK_S = 4.5, LOAF_LOOK = 0.4; // 趴著時每隔多久看一次游標、其中看多久的比例
 const SIT_S = 9, TIDY_S = 26, NAP_S = 40, WAKE_MOVE = 60, STARTLE_SPEED = 700, STARTLE_SCROLL = 2200;
 const MOVING_S = 0.5, MOVING_PACE = 0.5;                       // 游標停下不到 MOVING_S 算還在動，這時坐下與睡著的計時只走一半
 const LULL_S = 1, DEEP_S = 5;                                  // 睡著後游標要先停過 LULL_S，再動才會醒；停過 DEEP_S 才會被嚇醒
@@ -460,7 +460,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     cue.lay = clamp(cue.lay + (leaving ? -dt : dt), 0, LAID_AT);
     if (leaving && cue.lay <= STANDING_AT) { actor.look(0, 0, false); host.settle(null); play('idle'); return; }
     // 偶爾看向游標，頭只往面向的那一側轉
-    const m = middle(), glance = !leaving && cursor.inside && cue.lay >= LAID_AT && (shown % GLANCE_S) / GLANCE_S > 1 - GLANCE;
+    const m = middle(), glance = !leaving && cursor.inside && cue.lay >= LAID_AT && (shown % LOAF_LOOK_S) / LOAF_LOOK_S > 1 - LOAF_LOOK;
     if (glance) actor.look(cue.dir * clamp(((cursor.x - m.x) * cue.dir) / 260, 0.35, 1), clamp((cursor.y - m.y) / 400, -0.5, 0.2)); else actor.look(0, 0, false);
   };
   const peekSpot = (wall: number, out: number): Point => ({ x: (wall > 0 ? wideOf() : 0) + wall * mix(400, 130, out) * unit() - inBox(FEET).x, y: footing() });
