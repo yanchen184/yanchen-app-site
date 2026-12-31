@@ -219,6 +219,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     return [X - 2 * dx + along * ux, Y - 2 * dy + along * uy];
   };
 
+  const YOKE = 96;                    // 上衣最上緣的兩側平常藏在圍巾與袖子後面；趴下時收到離中線這麼遠
   const deform = (m, st) => {
     if (m.limb) { deformLimb(m, st); return; }
     if (m.prop) { deformSign(m, st); return; }
@@ -231,8 +232,10 @@ export async function createRig(canvas, base, { atlasName } = {}) {
     // 長髮：低頭時髮根跟著頭往下，背後那片的髮尾留在背上；越往下越跟著身體轉
     const { hang } = m, sunk = hang && st.crown ? tipped(hang.x - T.x, hang.root, st.crown) : null, low = st.yaw * 0.45 + (st.turn || 0);
     const byHead = (i) => (m.part === 'head' ? 1 : (bones[i * 2] === headBone ? w[i] : 0) + (bones[i * 2 + 1] === headBone ? 1 - w[i] : 0));
+    const yoke = m.wrap && (m.copy || m.name) === 'torso' ? smooth(0, 0.3, st.hug || 0) : 0;
     for (let i = 0, n = z.length; i < n; i++) {
       let x = m.wrap === 'flip' ? 2 * pivot.head.x - xy[i * 2] : xy[i * 2], y = xy[i * 2 + 1];
+      if (yoke) x -= (x - T.x - clamp(x - T.x, -YOKE, YOKE)) * yoke * (1 - smooth(566, 590, y));
       // 眼睛開合：往眼睛中線壓
       if (m.eye) y = m.eye.y + (y - m.eye.y) * (x > T.x && st.wink ? winking(m.eye, st) : m.eye.min + (1 - m.eye.min) * st.eyeOpen);
       if (m.eye && m.eye.drop) y += st.show.happy * m.eye.drop;

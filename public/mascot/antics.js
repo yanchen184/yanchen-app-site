@@ -106,7 +106,7 @@ const LIE = [669, GROUND - PRONE.hip];
 export const LYING = { angle: PRONE.r, middle: onBody([0, -112], PRONE.r, LIE), hand: [LIE[0] + 610, 1215] };
 /** 身體轉了 r、髖部中心在 at */
 const placed = (r, at, dir, rest) => ({ r: r * dir, pivot: [669, 872], x: (at[0] - 669) * dir, y: at[1] - 872, tail: TAIL * lying(r), ...rest });
-const PALM = 1204, FLAT = 1222;     // 手腕的高度：握拳撐著、手掌平放在地上
+const PALM = 1204, FIST = { L: 1248, R: 1226 };     // 手腕的高度：爬起來時撐著、四肢撐地時握拳撐著
 const dizzyFace = { brow: 0.4, grin: -0.4, wow: 0.25, mouth: 0.3, blush: 0.7 };
 
 /** 趴下的每一段在第幾秒結束：低頭看、蹲下、停、手撐到地、兩腳先後往後跪、停、放平；LAID_AT 是小腿晃起來的時候 */
@@ -226,9 +226,9 @@ const poses = {
       const k = ease(from, to, T), stand = step(s, [mix(x, back, k), mix(ANKLE, 1200, k)], 2.56 * k, 26 * bump(T, from, to), r, at).bones, lie = laid(s, kick(o), r, at);
       return stand.map((v, i) => mix(v, lie[i], flat));
     };
-    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FLAT, FLAT, FOLDED[s][1])], key(0.3, 0.9, 1.57, 1.57, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
+    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FIST[s], FIST[s], FOLDED[s][1])], key(0.3, 0.9, 0.8, 0.8, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
     const down = ease(0.04, 0.24, T) * (1 - ease(b, d, T)), bow = down * (1 - 0.5 * ease(a, b, T));
-    return [facing({ stage: placed(r, at, cue.dir, { ground: true, side: { dir: cue.dir, N: leg('N', 628, 612, d - 0.06, d + 0.16, 0), F: leg('F', 702, 640, d + 0.12, e, Math.PI) } }), limbs: { L: reach('L', [600, 850], [800, 975], 985), R: reach('R', [760, 850], [880, 960], 1045) }, open: { L: T > b ? 1 : 0, R: 0 }, front: { L: 1 - flat, R: 1 }, yaw: 0.42 * ease(0, 0.2, T), lean: 0.20 * bow, pitch: 0.30 * bow, headY: 4 * bow, headX: 14 * bow, headR: 0.16 * bow + key(0, 0, -0.78, -0.86, PRONE.head) + 0.035 * sway, squash: 0.012 * sway }, cue.dir),
+    return [facing({ stage: placed(r, at, cue.dir, { ground: true, side: { dir: cue.dir, N: leg('N', 628, 612, d - 0.06, d + 0.16, 0), F: leg('F', 702, 640, d + 0.12, e, Math.PI) } }), limbs: { L: reach('L', [600, 850], [800, 975], 985), R: reach('R', [760, 850], [880, 960], 1045) }, open: { L: T > f ? 1 : 0, R: 0 }, front: { L: 1 - flat, R: 1 }, yaw: 0.42 * ease(0, 0.2, T), lean: 0.20 * bow, pitch: 0.30 * bow, headY: 4 * bow, headX: 14 * bow, headR: 0.16 * bow + key(0, 0, -0.78, -0.86, PRONE.head) + 0.035 * sway, squash: 0.012 * sway }, cue.dir),
       { grin: 0.4 + 0.3 * idle, blush: 0.75, brow: 0.25, look: [0.6 * cue.dir * down, 1.8 * down] }];
   },
   peek(t, dur, talk, limb) {
