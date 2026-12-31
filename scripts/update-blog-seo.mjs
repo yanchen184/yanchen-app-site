@@ -11,6 +11,7 @@
 
 import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
+import { taipeiDate } from './lib/taipei-date.mjs'
 
 const PROJECT_ID = 'forbidden-beauty'
 const API_KEY = 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk'
@@ -214,7 +215,7 @@ for (const u of targets) {
     title: { stringValue: u.newTitle },
     excerpt: { stringValue: u.newExcerpt },
     updateDate: {
-      stringValue: new Date().toISOString().slice(0, 10),
+      stringValue: taipeiDate(),
     },
   }
   try {

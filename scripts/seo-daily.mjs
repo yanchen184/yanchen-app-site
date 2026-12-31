@@ -15,6 +15,7 @@ import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { taipeiDate } from './lib/taipei-date.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://yanchen.app';
@@ -32,7 +33,7 @@ const argValue = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Taipei' });
+const today = taipeiDate();
 const outPath = path.resolve(argValue('--out') ?? path.join(REPO, 'seo', 'candidates', `${today}.json`));
 const doCrawl = !args.includes('--no-crawl');
 

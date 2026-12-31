@@ -14,6 +14,7 @@
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { homedir } from 'node:os'
+import { taipeiDate } from './lib/taipei-date.mjs'
 
 const PROJECT_ID = 'forbidden-beauty'
 const API_KEY = 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk'
@@ -148,7 +149,7 @@ if (!apply) {
 
 const fields = {
   content: { stringValue: content },
-  updateDate: { stringValue: new Date().toISOString().slice(0, 10) },
+  updateDate: { stringValue: taipeiDate() },
 }
 const accessToken = await getOwnerAccessToken()
 await patchDoc(doc.name, fields, accessToken)

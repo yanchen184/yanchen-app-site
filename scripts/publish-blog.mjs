@@ -5,6 +5,7 @@ import { homedir } from 'node:os'
 import { execSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { findDuplicateDocs, formatDuplicateWarning } from './lib/duplicate-docs.mjs'
+import { taipeiDate } from './lib/taipei-date.mjs'
 
 const PROJECT_ID = 'forbidden-beauty'
 const API_KEY = 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk'
@@ -10257,7 +10258,7 @@ function writeScoreFile(slug, score, wordCount) {
     breakdown: score.breakdown,
     wordCount,
   }
-  data.generatedAt = new Date().toISOString().slice(0, 10)
+  data.generatedAt = taipeiDate()
   writeFileSync(SCORES_PATH, JSON.stringify(data, null, 2) + '\n', 'utf-8')
 }
 
@@ -10277,7 +10278,7 @@ function firstCommitDate(slug) {
   } catch {
     // fall through
   }
-  return new Date().toISOString().slice(0, 10)
+  return taipeiDate()
 }
 
 // 封面圖提示詞：約定放在 public/images/blog/<slug>/cover-prompt.txt

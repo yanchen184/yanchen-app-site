@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs'
+import { taipeiDate } from './lib/taipei-date.mjs'
 
 const PROJECT_ID = 'forbidden-beauty'
 const API_KEY = 'AIzaSyDrAsh4pLbCebHSogupG8daABhRYdI2prk'
@@ -53,7 +54,7 @@ const fields = {
   },
   content: { stringValue: content },
   author: { stringValue: '陳彥彤' },
-  publishDate: { stringValue: new Date().toISOString().slice(0, 10) },
+  publishDate: { stringValue: taipeiDate() },
   category: { stringValue: 'AI 工程' },
   tags: {
     arrayValue: {

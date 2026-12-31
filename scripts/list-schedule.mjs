@@ -14,6 +14,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { taipeiDate } from './lib/taipei-date.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const dataPath = resolve(__dirname, '../src/data/k8sLessons.ts');
@@ -21,7 +22,7 @@ const dataPath = resolve(__dirname, '../src/data/k8sLessons.ts');
 function getToday() {
   const override = process.env.PUBLISH_OVERRIDE_DATE;
   if (override && /^\d{4}-\d{2}-\d{2}$/.test(override)) return override;
-  return new Date().toISOString().slice(0, 10);
+  return taipeiDate();
 }
 
 /**
