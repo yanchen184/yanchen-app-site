@@ -166,7 +166,7 @@ const poses = {
     const swing = (a, b, from, to, high) => { const k = ease(a + 0.05, b - 0.03, t); return { at: [mix(from[0], to[0], k), mix(from[1], to[1], k)], up: high * bump(t, a, b), pitch: mix(2.56, 0, ease(a, a + (b - a) * 0.8, t)) }; };
     const back = (k) => [k[0] - SHIN * Math.sin(1.56), k[1] + SHIN * Math.cos(1.56)], first = back(down('N').knee);
     // 近的腳從身體旁邊繞過來，中途鞋尖朝鏡頭
-    const n = swing(0.12, 0.66, first, [628, ANKLE], 10), f = swing(0.84, 1.14, back(knee), [702, ANKLE], 64), N = step('N', n.at, n.pitch, n.up, r, at, lying(r) * (1 - ease(0.1, 0.42, t)), 1 - 0.55 * bump(t, 0.2, 0.68)), F = t < 0.8 ? [thigh - r, 1.56 - thigh, 1.0, SETTLE.F * lying(r)] : step('F', f.at, f.pitch, f.up, r, at).bones;
+    const n = swing(0.12, 0.66, first, [628, ANKLE], 10), f = swing(0.84, 1.14, back(knee), [702, ANKLE], 64), N = step('N', n.at, n.pitch, n.up, r, at, lying(r) * (1 - ease(0.1, 0.42, t)), 1 - 0.55 * bump(t, 0.2, 0.68)), F = t < 0.8 ? [thigh - r, 1.56 - thigh, 1.0, SETTLE.F * lying(r)] : step('F', f.at, f.pitch, f.up + 30 * bump(t, 0.98, 1.14), r, at).bones;
     // 遠的手收到肩膀下撐住，身體推高了才離地；近的手先幫忙推，再扶著膝蓋
     const far = lower(limb, touch(limb, 'R', [key([0.23, 1205], [0.52, 880]), PALM - 60 * bump(t, 0.19, 0.54)], key([0.21, 1.2], [0.5, 0.3]), r, at, true), ease(0.66, 1.1, t));
     const grip = ease(0.1, 0.5, t), near = lower(limb, touch(limb, 'L', [mix(900, N.knee[0] + 24, grip), mix(PALM, N.knee[1] - 40, grip) - 50 * bump(t, -0.03, 0.24)], 0.5, r, at), ease(0.95, 1.4, t));

@@ -17,6 +17,7 @@ const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖
 const STAND = 78;                                       // 正面站著時腳離中線的距離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
 const SQUAT = 90;                                       // 骨盆最多往下沉多少，急轉彎時才不會整個蹲下去
+const HEEL_UP = 1.2;                                    // 踩住時腳跟最多抬到的角度
 const SETTLED = 26;                                     // 腳離站姿多近就算站好了
 const HOLD = 2.8;                                       // 停下來時把腳步收完的步頻
 const SHIFTS = [['N', 0], ['F', 0.5]];                  // 兩隻腳差半輪
@@ -54,6 +55,16 @@ const plant = (dx, dy, pitch) => {
   return leg;
 };
 
+/** 踩住的腳落在身體後面太遠時，腳踝勾到極限也貼不平，改成腳跟離地，支點留在原地。x、y 是鞋底轉到 pitch 時，踝相對於髖的位置；回傳腳跟抬高後的角度與踝的位置 */
+const heelUp = (x, y, pitch) => {
+  const [rx, ry] = roll(pitch), at = (p) => { const [ax, ay] = roll(p); return { pitch: p, x: x + ax - rx, y: y + ay - ry }; };
+  const flat = (f) => { const { thigh, knee } = solveLeg(f.x, f.y); return f.pitch - thigh - knee >= -JOINTS.ankle.up * RAD; };
+  if (flat(at(pitch))) return at(pitch);
+  let lo = pitch, hi = HEEL_UP;
+  for (let i = 0; i < 12; i++) { const p = (lo + hi) / 2; if (flat(at(p))) hi = p; else lo = p; }
+  return at(hi);
+};
+
 /** 空中的腳擺到幾成 */
 const swing = (f) => clamp((f.q - f.from.q) / (1 - f.from.q));
 
@@ -66,7 +77,7 @@ export function createSteps() {
     gait = GAITS[name]; dir = facing; body = [0, 0]; pace = at === undefined ? 0 : 1; phase = at === undefined ? gait.duty - 0.04 : (at + 1) % 1;
     feet = Object.fromEntries(SHIFTS.map(([s, shift]) => {
       const q = (phase + shift) % 1, x = dir * (home(s) + (pace ? (gait.duty / 2 - Math.min(q, gait.duty)) * gait.stride : 0));
-      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, q, from: { x, y: -SOLE, pitch: 0, q: gait.duty }, ankle: [x, -SOLE] }];
+      return [s, { at: [x, 0], pitch: 0, air: q >= gait.duty, q, from: { x, y: -SOLE, pitch: 0, q: gait.duty }, ankle: [x, -SOLE], raised: { x: 0, y: 0, pitch: 0 } }];
     }));
   };
 
@@ -96,7 +107,7 @@ export function createSteps() {
       const air = q >= gait.duty || lost || (f.air && !again);     // 離地後要等下一輪開始才落地
       f.q = q;
       const land = (ahead) => [body[0] + dir * home(s) + ux * (half + ahead * stride), body[1] + uy * (half + ahead * stride)];
-      if (air && !f.air) f.from = { x: f.ankle[0], y: f.ankle[1], pitch: f.pitch, q: Math.min(q, gait.duty) };
+      if (air && !f.air) f.from = { x: f.ankle[0] + f.raised.x, y: f.ankle[1] + f.raised.y, pitch: f.raised.pitch, q: Math.min(q, gait.duty) };
       if (!air && f.air) f.at = land(-q);
       f.air = air;
       if (air) {
@@ -130,8 +141,9 @@ export function createSteps() {
     const hy = Math.max(bounce, Math.min(SQUAT, need));
     const bones = {};
     for (const { s, f, x, y } of seen) {
-      const { thigh, knee } = plant(x, y - hy, f.pitch);
-      bones[`sthigh_${s}`] = { r: thigh }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: ankleAt(f.pitch, thigh + knee) };
+      const sole = f.air ? { x, y: y - hy, pitch: f.pitch } : heelUp(x, y - hy, f.pitch), { thigh, knee } = plant(sole.x, sole.y, sole.pitch);
+      f.raised = { x: dir * (sole.x - x), y: sole.y - y + hy, pitch: sole.pitch };
+      bones[`sthigh_${s}`] = { r: thigh }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: ankleAt(sole.pitch, thigh + knee) };
     }
     return { bones, hy };
   };
