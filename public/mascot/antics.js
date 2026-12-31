@@ -10,9 +10,10 @@ const GROUND = 1242, SOLE = 124, HIPS = { N: [628, 872], F: [702, 872] };
 /**
  * angle 是拎著時身體的傾角、swing 是角速度、lag 是腿落後身體的角度、spin 是在空中轉到的角度；dir 是面向（1 朝右）；
  * woozy 是暈的程度；edge 是趴著的那條邊在骨架座標的高度、sink 是蹲下去的程度；out 是探出來的程度、wall 是哪一側的邊；
- * look 是游標在哪個方向；seated 是坐著做；fall 是下墜的程度
+ * look 是游標在哪個方向；seated 是坐著做；fall 是下墜的程度；
+ * hurt 是撞到時閉眼的程度
  */
-export const cue = { angle: 0, swing: 0, lag: 0, spin: 0, dir: 1, woozy: 0, edge: 1300, sink: 0, out: 0, wall: 1, look: [0, 0], seated: false, fall: 0 };
+export const cue = { angle: 0, swing: 0, lag: 0, spin: 0, dir: 1, woozy: 0, edge: 1300, sink: 0, out: 0, wall: 1, look: [0, 0], seated: false, fall: 0, hurt: 0 };
 
 const ACTS = {
   held: { name: '被拎起來', dur: 4 },
@@ -103,7 +104,7 @@ const poses = {
   fly(t, dur, talk, limb) {
     const wave = Math.sin(t * TAU * 3) * 6;
     return [{ stage: { r: cue.spin, pivot: [669, 760], snap: true, legs: { L: [0.42, 0.25, 0.1, 0.92], R: [-0.42, -0.25, -0.1, 0.92] } }, limbs: { L: hold(limb, 84 + wave, 278, 20, 92), R: hold(limb, 84 - wave, 278, 20, 92) }, open: { L: 1, R: 1 }, fx: cue.woozy >= 1 ? { swirl: 1 } : null },
-      cue.woozy >= 1 ? dizzyFace : { wow: 1, mouth: 0.6, brow: 1, stare: 1 }];
+      cue.woozy >= 1 ? dizzyFace : { wow: 1 - cue.hurt, mouth: 0.6 - 0.3 * cue.hurt, brow: 1 - 1.6 * cue.hurt, stare: 1 - cue.hurt, doze: cue.hurt, grin: -0.5 * cue.hurt, blush: 0.55 + 0.25 * cue.hurt }];
   },
   drop(t, dur, talk, limb) {
     const f = cue.fall, own = hold(limb, 38 + 34 * f, 150 + 62 * f, 170 - 120 * f, 60 + 40 * f);

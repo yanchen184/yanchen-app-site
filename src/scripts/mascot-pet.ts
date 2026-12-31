@@ -10,7 +10,7 @@ interface Rig { draw(st: unknown, only?: (m: Mesh) => boolean): void; setView(vi
 interface Actor { st: unknown; look(x: number, y: number, on?: boolean): void; drive(dx: number, dy: number, facing: number): void }
 interface Cue {
   angle: number; swing: number; lag: number; spin: number; dir: number; woozy: number; edge: number; sink: number; out: number; wall: number;
-  look: [number, number]; seated: boolean; fall: number;
+  look: [number, number]; seated: boolean; fall: number; hurt: number;
 }
 /** side、rise 是從頭的中心往旁邊、往上多遠冒出來；at 是冒出來那一刻的位置 */
 interface Heart { age: number; size: number; side: number; rise: number; at: Point | null }
@@ -65,6 +65,8 @@ export interface Pet {
   release(at: Release | null): void;
   pounce(at: Point): boolean;
   reset(): void;
+  /** 正在躲貓貓：躲在邊外，或正要走出去 */
+  hiding(): boolean;
 }
 
 // 骨架座標。UNIT 是外框寬度對應的長度，外框左邊是 LEFT，底邊是 BOTTOM
@@ -72,7 +74,10 @@ const UNIT = 910, LEFT = 215, BOTTOM = 1254, FEET: Point = { x: 665, y: 1242 }, 
 const STAGE = [-700, -900, 2730, 2730] as const;     // 翻滾、趴下、探頭時要畫的範圍
 const PRONE = { angle: 1.3, x: 777, y: 1058 };       // 趴平時身體的角度，以及 MIDDLE 會在哪裡；要跟 antics.js 的 PRONE 一致
 const REACHED = { x: 1235, y: 1236 };                // 趴著往前伸的手在哪裡，以朝右為準
-const HULL: readonly Point[] = [{ x: -110, y: 482 }, { x: 110, y: 482 }, { x: -240, y: -380 }, { x: 240, y: -380 }, { x: 0, y: -590 }, { x: -232, y: 0 }, { x: 232, y: 0 }];
+// 身體的外框，以 MIDDLE 為原點。FLYING 是在空中張開手腳；HANGING 是被拎著
+const pair = (x: number, y: number): Point[] => [{ x: -x, y }, { x, y }];
+const FLYING: readonly Point[] = [...pair(60, -690), ...pair(215, -580), ...pair(400, 90), ...pair(320, 330), ...pair(200, 400)];
+const HANGING: readonly Point[] = [...pair(60, -690), ...pair(240, -560), ...pair(240, -100), ...pair(110, 482)];
 
 const LOAF_HEAD = 596, SEAT = 300;                   // 趴到底時邊的高度對到身體哪裡、坐下時身體低多少；要跟 antics.js 的 loaf、seat 一致
 
@@ -80,10 +85,12 @@ const LOAF_HEAD = 596, SEAT = 300;                   // 趴到底時邊的高度
 const TALL = 208, GRAVITY = 14, SWING_PULL = 46, SWING_DRAG = 4.2;
 const SWING_SPEED = 520, SHAKE = 0.17, SHAKE_FADE = 0.12;       // 每次快速換方向累積 SHAKE，到 1 就暈
 const THROW_SPEED = 850, THROW_MAX = 2300, BOUNCE = 0.45, BUMP = 0.35;
+const PINNED_S = 0.4, FLUNG_SPEED = 1050;                      // 甩得比這快、游標頂到螢幕邊緣後這麼久內放手，還算丟出去
+const STICK_S = 0.12, SPRING = 0.6, CEILING = 0.4, FLAT = 0.26;  // 貼在牆上多久、左右邊與上緣彈回來剩多少速度、最扁壓掉多少
 const WATCH_ANGLE = 4.2, DIZZY_ANGLE = Math.PI * 8, LOST_AFTER = 0.28, AWAY_S = 0.6;       // 角色站在角落，繞圈時游標會短暫跑出視窗
 const FIDGET_S = 0.3, NEAR = 1.9;                              // 抖多久、離身體中心幾個身高的一半以內
 const ANGRY_CLICKS = 3.3, CLICK_FADE = 0.7;
-const EDGE = 4, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7;        // 游標離視窗邊緣多近、停多久
+const EDGE = 4, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7, LURK_S = 8;        // 游標離視窗邊緣多近、停多久
 const MAX_PASSED = 30;       // 一格之內最多記這麼多筆游標位置
 const SIT_S = 9, TIDY_S = 26, NAP_S = 40, WAKE_MOVE = 60, STARTLE_SPEED = 700, STARTLE_SCROLL = 2200;
 const SCROLL_QUIET_MS = 500, SHOWN_S = 5;
@@ -99,6 +106,9 @@ const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
 const turn = (p: Point, r: number): Point => ({ x: p.x * Math.cos(r) - p.y * Math.sin(r), y: p.x * Math.sin(r) + p.y * Math.cos(r) });
 const add = (a: Point, b: Point, k = 1): Point => ({ x: a.x + b.x * k, y: a.y + b.y * k });
 
+/** 撞到牆或地面：先貼著壓扁，STICK_S 之後以 back 的速度彈開，再晃一下 */
+interface Crash { t: number; axis: 'x' | 'y'; line: number; size: number; back: Point; spin: number }
+
 export async function createPet(host: PetHost): Promise<Pet> {
   const [{ cue }, fx] = await Promise.all([
     import(/* @vite-ignore */ `${host.base}antics.js`) as Promise<{ cue: Cue }>,
@@ -113,10 +123,10 @@ export async function createPet(host: PetHost): Promise<Pet> {
   let passed: Point[] = [], outside = true, wide = false, hearts: Heart[] = [], queue: string[] = [], clock = 0;
   let still = 0, travelled = 0, slept: Point | null = null, tidied = false, clicks = 0, cooldown = 0, scrolledAt = -1e4, lastScroll = scrollY, scrollSpeed = 0;
   let hauled = 0, hand: Point = { x: 0, y: 0 }, before: Point = hand, slack: Point = { x: 0, y: 0 }, pull: Point = { x: 0, y: 0 }, lagSpeed = 0, swung = 0, shaken = 0, whirled = 0, heading: number | null = null, kind = 'mouse';
-  let vel: Point = { x: 0, y: 0 }, spin = 0, bounced = false, floor = 0, ledge: Ledge | null = null, lost = false;
+  let vel: Point = { x: 0, y: 0 }, spin = 0, bounced = false, floor = 0, ledge: Ledge | null = null, lost = false, crash: Crash | null = null, flung: (Point & { t: number }) | null = null;
   let watched = 0, quiet = 0, orbit: { t: number; at: Point; way: number } | null = null;
   let from: Point = { x: 0, y: 0 }, to: Point = { x: 0, y: 0 }, origin: Point | null = null;
-  let edgeTime = 0, floorTime = 0, shown = 0, leaving = false, dragged = false, prey: Point | null = null;
+  let edgeTime = 0, floorTime = 0, shown = 0, leaving = false, dragged = false, tuck = 0, sneaking = false, lurked = false, prey: Point | null = null;
 
   // ── 座標 ──
   const unit = (): number => host.size().w / UNIT;
@@ -127,6 +137,17 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const middle = (): Point => add(host.pos(), inBox(MIDDLE));
   const wideOf = (): number => document.documentElement.clientWidth;
   const footing = (): number => host.home().y;       // 站在底邊時外框的上緣
+
+  /** 身體轉了 angle 時，四邊離 MIDDLE 多遠（px） */
+  const reach = (angle: number, hull: readonly Point[]): { left: number; right: number; top: number; bottom: number } => {
+    const at = hull.map((p) => turn(p, angle)), xs = at.map((p) => p.x * unit()), ys = at.map((p) => p.y * unit());
+    return { left: -Math.min(...xs), right: Math.max(...xs), top: -Math.min(...ys), bottom: Math.max(...ys) };
+  };
+  /** 把身體中心收進左右邊與上緣之內 */
+  const keepIn = (at: Point, angle: number, hull: readonly Point[] = HANGING): Point => {
+    const { left, right, top } = reach(angle, hull);
+    return { x: clamp(at.x, left, wideOf() - right), y: Math.max(at.y, top) };
+  };
 
   const setStage = (on: boolean): void => {
     if (on === wide) return;
@@ -156,7 +177,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const pos = host.pos();
     host.loose(); stopOrbit(); hideBelow(null); hauled = 0;
     actor.look(0, 0, false);
-    wake(); clicks = 0; origin = null; kind = at.kind; leaving = false;
+    wake(); clicks = 0; origin = null; kind = at.kind; leaving = false; crash = null; cue.hurt = 0; flung = null; tuck = 0; sneaking = false;
     hand = at; before = at;
     slack = add(add(pos, inBox(GRIP)), at, -1);
     // 趴在底邊時頭比站著低，從那個高度拉起來
@@ -165,12 +186,18 @@ export async function createPet(host: PetHost): Promise<Pet> {
     Object.assign(cue, { angle: 0, swing: 0, lag: 0, sink: 0, out: 0, woozy: cue.woozy >= 1 ? 1 : 0 });
     play('held');
   };
+  /** 拎著的時候抓的地方與身體中心在哪裡。碰到畫面邊緣就貼著邊，不跟著手出去 */
+  const hang = (): { grip: Point; body: Point } => {
+    const grip = add(hand, slack), arm = turn({ x: MIDDLE.x - GRIP.x, y: MIDDLE.y - GRIP.y }, cue.angle), body = add(grip, arm, unit()), kept = keepIn(body, cue.angle);
+    const lowest = footing() + host.size().h * 0.55 + inBox(GRIP).y, at = add(grip, add(kept, body, -1)), up = Math.max(0, at.y - lowest);
+    return { grip: { x: at.x, y: at.y - up }, body: { x: kept.x, y: kept.y - up } };
+  };
   const hold = (dt: number): void => {
     const ease = Math.exp(-dt * 13), follow = 1 - Math.exp(-dt * 26), raw = { x: (hand.x - before.x) / dt, y: (hand.y - before.y) / dt };
     before = hand;
     const v = { x: pull.x + (raw.x - pull.x) * follow, y: pull.y + (raw.y - pull.y) * follow }, push = clamp((v.x - pull.x) / dt, -16000, 16000), { h } = host.size();
     slack = { x: slack.x * ease, y: slack.y * ease };
-    host.place(boxFor(add(hand, slack), GRIP));
+    host.place(boxFor(hang().grip, GRIP));
     // 從底邊拉出來的途中，邊以下還是看不到
     if (hauled) { hauled = hauled > 1 ? hauled * ease : 0; hideBelow(hauled ? edgeLine() : null); }
     // 身體是被手拖著的單擺，分小步算才穩
@@ -193,23 +220,30 @@ export async function createPet(host: PetHost): Promise<Pet> {
       if (heading !== null) whirled += Math.atan2(Math.sin(now - heading), Math.cos(now - heading));
       heading = now;
     } else whirled *= Math.exp(-dt * 0.8);
+    if (Math.hypot(v.x, v.y) > FLUNG_SPEED * scale()) flung = { ...v, t: clock };
     pull = v;
+  };
+  /** 甩到一半游標頂到螢幕邊緣就停了（手指不會），放手時已經沒有速度：用剛才往那一邊甩的速度 */
+  const pinned = (): Point | null => {
+    if (kind !== 'mouse' || !flung || clock - flung.t > PINNED_S) return null;
+    const { x, y } = flung;
+    return (hand.x <= EDGE && x < 0) || (hand.x >= wideOf() - EDGE && x > 0) || (hand.y <= EDGE && y < 0) ? { x, y } : null;
   };
 
   const release = (at: Release | null): void => {
     if (host.act() !== 'held') return;
-    const { w, h } = host.size(), speed = at ? Math.hypot(at.vx, at.vy) : 0, limit = THROW_SPEED * scale(), body = add(hand, turn({ x: 0, y: (MIDDLE.y - GRIP.y) * unit() }, cue.angle));
-    floor = footing(); ledge = null; cue.spin = cue.angle;
-    if (speed > limit && at) {
-      const k = Math.min(1, THROW_MAX * scale() / speed);
-      vel = { x: at.vx * k, y: at.vy * k };
+    const { w, h } = host.size(), limit = THROW_SPEED * scale(), own = at ? { x: at.vx, y: at.vy } : null, thrown = own && Math.hypot(own.x, own.y) > limit ? own : at && pinned();
+    floor = footing(); ledge = null; cue.spin = cue.angle; lurked = true;
+    if (thrown) {
+      const k = Math.min(1, THROW_MAX * scale() / Math.hypot(thrown.x, thrown.y));
+      vel = { x: thrown.x * k, y: thrown.y * k };
       spin = clamp(vel.x / h * 2.3 + cue.swing * 0.4, -13, 13) || 5;
       bounced = false; lost = false;
-      host.place(boxFor(body, MIDDLE));
+      host.place(boxFor(hang().body, MIDDLE));
       play('fly');
       return;
     }
-    if (body.x < w * 0.08 || body.x > wideOf() - w * 0.08) { peekFrom(body.x < wideOf() / 2 ? -1 : 1, true); return; }
+    if (hand.x < w * 0.08 || hand.x > wideOf() - w * 0.08) { tuck = hand.x < wideOf() / 2 ? -1 : 1; vel = { x: 0, y: 0 }; play('drop'); return; }
     if (host.pos().y > floor + h * 0.38) { layDown(true); return; }
     // 附近有標題或圖片就踩上去，沒有就落到底邊
     const feet = add(host.pos(), inBox(FEET)), near = findLedge(feet, root);
@@ -232,38 +266,74 @@ export async function createPet(host: PetHost): Promise<Pet> {
     if (ledge && !ledge.el.isConnected) ledge = null;
     host.settle(ledge);
     cue.spin = 0;
-    if (cue.woozy >= 1) play('dizzy'); else play('land');
+    if (cue.woozy >= 1) { tuck = 0; play('dizzy'); } else play('land');
   };
 
+  /** 現在壓扁多少：正的是沿著撞的方向變扁，負的是拉長 */
+  const flat = ({ t, size }: Crash): number => (t < STICK_S ? size * Math.sin(Math.PI * t / STICK_S) : -0.4 * size * Math.sin((t - STICK_S) * Math.PI * 2 / 0.28) * Math.exp(-(t - STICK_S) * 8));
+  const hitAt = (axis: 'x' | 'y', line: number, speed: number, back: Point, next: number): void => {
+    crash = { t: 0, axis, line, back, spin: next, size: clamp(speed / (THROW_MAX * scale()) * FLAT * 1.4, 0.08, FLAT) };
+  };
   const flying = (dt: number): void => {
-    const { w, h } = host.size(), g = GRAVITY * h, u = unit(), at = add(middle(), vel, dt);
+    const { h } = host.size(), g = GRAVITY * h, ground = footing() + inBox(FEET).y;
+    if (crash) {
+      const stuck = crash.t < STICK_S;
+      cue.hurt = 1 - smooth((crash.t - 0.22) / 0.15);
+      crash = { ...crash, t: crash.t + dt };
+      if (stuck) {
+        // 貼在牆上往下滑一點；貼在地上不動
+        const slide = crash.axis === 'x' ? { x: 0, y: crash.back.y * 0.3 } : { x: 0, y: 0 };
+        const next = cue.spin + (crash.line === ground ? 0 : crash.spin * 0.1 * dt), at = keepIn(add(middle(), slide, dt), next, FLYING);
+        cue.spin = next;
+        host.place(boxFor({ x: at.x, y: Math.min(at.y, ground - reach(next, FLYING).bottom) }, MIDDLE));
+        if (crash.t >= STICK_S) { vel = crash.back; spin = crash.spin; }
+        return;
+      }
+    }
+    const free = add(middle(), vel, dt);
     vel = { x: vel.x, y: vel.y + g * dt };
     cue.spin += spin * dt;
-    const half = w * 0.3;
-    if ((at.x < half && vel.x < 0) || (at.x > wideOf() - half && vel.x > 0)) { vel = { x: vel.x * -0.6, y: vel.y }; spin *= bounced ? 1 : -0.6; shaken += BUMP; }
-    if (at.y < h * 0.2 && vel.y < 0) vel = { x: vel.x, y: vel.y * -0.3 };
-    const x = inWalls(at.x, half), ground = footing() + inBox(FEET).y, low = Math.max(...HULL.map((p) => turn(p, cue.spin).y)) * u;
-    if (at.y + low < ground || vel.y < 0) { host.place(boxFor({ x, y: at.y }, MIDDLE)); return; }
+    const at = keepIn(free, cue.spin, FLYING), low = reach(cue.spin, FLYING).bottom, side = Math.sign(free.x - at.x);
+    if (side && Math.sign(vel.x) === side) {
+      const back = { x: -side * Math.max(Math.abs(vel.x) * SPRING, 150 * scale()), y: vel.y * 0.8 };
+      if (bounced) vel = { x: back.x, y: vel.y };
+      else { shaken += BUMP; hitAt('x', side > 0 ? wideOf() : 0, Math.abs(vel.x), back, spin * -0.6); host.place(boxFor(at, MIDDLE)); return; }
+    }
+    // 剛撞過左右邊又碰到上緣（角落）：直接彈開，不再貼一次
+    if (free.y < at.y && vel.y < 0 && crash && crash.t < STICK_S + 0.12) vel = { x: vel.x, y: -vel.y * CEILING };
+    else if (free.y < at.y && vel.y < 0) { hitAt('y', 0, -vel.y, { x: vel.x * 0.85, y: -vel.y * CEILING }, spin * 0.8); host.place(boxFor(at, MIDDLE)); return; }
+    if (at.y + low < ground || vel.y < 0) { host.place(boxFor(at, MIDDLE)); return; }
     if (!bounced) {
       // 第一次落地彈起來，在空中轉到趴平的角度
       bounced = true;
-      const up = Math.max(vel.y * BOUNCE, 430 * scale()), rest = (FEET.y - PRONE.y) * u, rise = Math.max(0, low - rest), air = (up + Math.sqrt(up * up + 2 * g * rise)) / g;
+      const up = Math.max(vel.y * BOUNCE, 430 * scale()), rest = (FEET.y - PRONE.y) * unit(), rise = Math.max(0, low - rest), air = (up + Math.sqrt(up * up + 2 * g * rise)) / g;
       const goals = [-1, 0, 1].flatMap((k) => [PRONE.angle, -PRONE.angle].map((a) => a + Math.PI * 2 * (Math.round(cue.spin / (Math.PI * 2)) + k)));
       const cost = (a: number): number => Math.abs(a - cue.spin) + (Math.sign(a - cue.spin) === Math.sign(spin) ? 0 : 1.6);
       const goal = goals.reduce((a, b) => (cost(b) < cost(a) ? b : a));
-      spin = (goal - cue.spin) / air;
-      vel = { x: clamp(vel.x * 0.5, -420, 420), y: -up };
       to = { x: goal, y: ground - rest };
-      host.place(boxFor({ x, y: at.y }, MIDDLE));
+      hitAt('y', ground, vel.y, { x: clamp(vel.x * 0.5, -420, 420), y: -up }, (goal - cue.spin) / air);
+      host.place(boxFor({ x: at.x, y: ground - low }, MIDDLE));
       return;
     }
-    if (Math.abs(to.x - cue.spin) > 0.12 && at.y < to.y) { host.place(boxFor({ x, y: at.y }, MIDDLE)); return; }
+    if (Math.abs(to.x - cue.spin) > 0.12 && at.y < to.y) { host.place(boxFor(at, MIDDLE)); return; }
     cue.dir = Math.sin(to.x) > 0 ? 1 : -1;
     cue.spin = 0;
-    host.place(boxFor({ x, y: to.y }, { x: MIDDLE.x + (PRONE.x - MIDDLE.x) * cue.dir, y: PRONE.y }));
+    crash = null; cue.hurt = 0;
+    host.place(boxFor({ x: at.x, y: to.y }, { x: MIDDLE.x + (PRONE.x - MIDDLE.x) * cue.dir, y: PRONE.y }));
     if (shaken >= 1) cue.woozy = 1;
     host.settle(null);
     play('flop', 'getup');
+  };
+  /** 壓扁是整張畫布沿著牆的方向縮，貼著牆的那一側不動 */
+  const squash = (): void => {
+    const k = crash && host.act() === 'fly' ? flat(crash) : 0;
+    if (Math.abs(k) < 0.004) { for (const el of [canvas, layer]) if (el.style.transform) Object.assign(el.style, { transform: '', transformOrigin: '' }); return; }
+    const { t, axis, line } = crash!, m = middle(), pos = host.pos(), { left, right, top, bottom } = reach(cue.spin, FLYING), ground = footing() + inBox(FEET).y;
+    // 靠著哪一邊，就以那一邊為準縮放，才不會穿出去
+    const rest = (v: number, low: number, high: number, from: number, to: number): number => (v - low < from + 12 ? from : v + high > to - 12 ? to : v);
+    const side = { x: rest(m.x, left, right, 0, wideOf()), y: rest(m.y, top, bottom, 0, ground) }, at = t >= STICK_S ? side : axis === 'x' ? { ...side, x: line } : { ...side, y: line };
+    const thin = 1 - k, thick = 1 + k * 0.45, origin = `${at.x - pos.x - canvas.offsetLeft}px ${at.y - pos.y - canvas.offsetTop}px`;
+    for (const el of [canvas, layer]) Object.assign(el.style, { transformOrigin: origin, transform: axis === 'x' ? `scale(${thin}, ${thick})` : `scale(${thick}, ${thin})` });
   };
 
   // ── 繞圈 ──
@@ -328,7 +398,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
   const peekSpot = (wall: number, out: number): Point => ({ x: (wall > 0 ? wideOf() : 0) + wall * mix(400, 130, out) * unit() - inBox(FEET).x, y: footing() });
   function peekFrom(wall: number, byHand: boolean): void {
-    dragged = byHand; shown = 0; leaving = false; cue.wall = wall; cue.out = 0;
+    dragged = byHand; shown = 0; leaving = false; sneaking = false; cue.wall = wall; cue.out = 0;
     host.place(peekSpot(wall, 0));
     play('peek');
   }
@@ -336,9 +406,13 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const hide = (wall: number): void => {
     origin = host.pos();
     const exit = middle().x > wideOf() / 2 ? 1 : -1;
+    sneaking = true;
     host.walkTo(peekSpot(exit, 0), () => { if (cursorWall() === wall) peekFrom(wall, false); else comeBack(); });
   };
+  /** 放在左右邊外：從那一側走出去，再探頭 */
+  const slipOut = (wall: number): void => { origin = null; sneaking = true; host.walkTo(peekSpot(wall, 0), () => peekFrom(wall, true)); };
   const comeBack = (): void => {
+    sneaking = false; lurked = true;
     const back = origin ?? { x: cue.wall > 0 ? wideOf() - host.size().w : 0, y: footing() };
     origin = null;
     host.walkTo(back);
@@ -346,7 +420,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const cursorWall = (): number => (!cursor.inside ? 0 : cursor.x <= EDGE + 24 ? -1 : cursor.x >= wideOf() - EDGE - 24 ? 1 : 0);
   const peeking = (dt: number, t: number): void => {
     shown += dt;
-    if (dragged ? shown > SHOWN_S : cursorWall() !== cue.wall) leaving = true;
+    if (dragged ? shown > SHOWN_S : cursorWall() !== cue.wall || shown > LURK_S) leaving = true;
     const hidden = t < 0.35 && !leaving;
     if (!hidden) cue.out = clamp(cue.out + (leaving ? -dt / 0.3 : dt / 0.42));
     const k = smooth(cue.out), y = clamp((cursor.y - middle().y) / 400, -1, 1);
@@ -370,7 +444,8 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
   const edges = (dt: number): boolean => {
     const calm = playful() && senses.speed < 60, wall = !cursor.inside ? 0 : cursor.x <= EDGE ? -1 : cursor.x >= wideOf() - EDGE ? 1 : 0, low = cursor.y >= innerHeight - FLOOR;
-    edgeTime = calm && wall && !low ? edgeTime + dt : 0;
+    if (cursor.inside && !cursorWall()) lurked = false;      // 躲過一次之後，游標要離開邊緣再回來才會再躲
+    edgeTime = calm && wall && !low && !lurked ? edgeTime + dt : 0;
     floorTime = calm && low && !wall ? floorTime + dt : 0;
     if (edgeTime > EDGE_S) { edgeTime = 0; hide(wall); return true; }
     if (floorTime > FLOOR_S) {
@@ -433,6 +508,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     }
     if (act === 'caught') return 'getup';
     if (act === 'angry') return 'groom';
+    if (act === 'land' && tuck) { const wall = tuck; tuck = 0; requestAnimationFrame(() => slipOut(wall)); return 'idle'; }
     if (act === 'land' && lost) { lost = false; requestAnimationFrame(search); return 'idle'; }
     if (act === 'pounce') { love(3); return 'caught'; }
     return ['sit', 'sleep', 'loaf', 'peek', 'held', 'fly', 'drop', 'watch'].includes(act) ? act : null;
@@ -474,6 +550,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     step, next, poke, lift, release, resize,
     draw(t) {
       setStage(WIDE.has(host.act()) || cue.out > 0);
+      squash();
       rig.draw(actor.st, fx.only(actor.st));
       const head = hearts.length ? fx.headAt(rig) : null;
       hearts = hearts.map((h) => (head && h.age > 0 && !h.at ? { ...h, at: { x: head.x + h.side, y: head.y - h.rise } } : h));
@@ -490,6 +567,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
       crouch(at);
       return true;
     },
-    reset: () => { stopOrbit(); hideBelow(null); queue = []; hearts = []; origin = null; leaving = false; wake(); Object.assign(cue, { woozy: 0, sink: 0, out: 0, spin: 0, angle: 0 }); setStage(false); actor.look(0, 0, false); },
+    reset: () => { stopOrbit(); hideBelow(null); queue = []; hearts = []; origin = null; leaving = false; crash = null; tuck = 0; sneaking = false; squash(); wake(); Object.assign(cue, { woozy: 0, sink: 0, out: 0, spin: 0, angle: 0, hurt: 0 }); setStage(false); actor.look(0, 0, false); },
+    hiding: () => host.act() === 'peek' || (sneaking && host.going()),
   };
 }

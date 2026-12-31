@@ -48,6 +48,8 @@ const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think', 'bow', 'beckon'
 const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12;
 const RUN_ABOVE = 900, WALK_BELOW = 700;           // 換步態的速度，骨架單位／秒
 const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊的寬度比例、離底邊的距離對寬度的比例
+const ADRIFT_S = 2;                                // 人在畫面外多久就自己走回來
+const LET_GO_MS = 500;                             // 放手後這段時間內的點擊不算按關閉
 const AWAY_MS = 700;                               // 站著的地方捲出畫面多久後回到角落
 const narrow = matchMedia('(max-width: 767px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -95,6 +97,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   let goal: { at: () => Point; speed: number; ledge: Ledge | null; then?: () => void } | null = null;
   let standing: Ledge | null = null, placed = false, way = 1;
   let pet: Pet | null = null;
+  let adrift = 0, midway = false, letGo = -Infinity;
 
   // ── 位置 ──
   const apply = (): void => { root.style.translate = `${motion.pos.x - home.x}px ${motion.pos.y - home.y}px`; };
@@ -186,6 +189,21 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     play('idle');
     then?.();
   };
+  /** 身體中心在畫面外，而且不是正在躲貓貓、被拎著、正要走回來 */
+  const outOfSight = (): boolean => {
+    if (touch.held || pet?.hiding()) return false;
+    const { x, y } = standing ? corner() : motion.pos, gone = (p: Point): boolean => { const cx = p.x + size.w / 2, cy = p.y + size.h / 2; return cx < 0 || cx > document.documentElement.clientWidth || cy < 0 || cy > innerHeight; };
+    return gone({ x, y }) && !(goal && !gone(goal.at()));
+  };
+  /** 不管什麼原因跑到畫面外，都從最近的邊走回來 */
+  const comeInside = (): void => {
+    if (standing) { reappear(); return; }
+    const { x } = motion.pos, wide = document.documentElement.clientWidth, to = inside({ x, y: home.y });
+    pet?.reset();
+    motion = { pos: { x: Math.min(wide, Math.max(-size.w, x)), y: home.y }, vel: { x: 0, y: 0 } };
+    apply();
+    set(() => to);
+  };
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
     if ((pet ? pet.calm() : act === 'idle') && !goal && !actor.busy && now - last < IDLE_MS - 2) return;
@@ -193,6 +211,8 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     last = now;
     if (act !== 'idle' && !marching() && began > acts[act].dur - 1e-3) play(pet?.next() ?? 'idle');
     if (!pet?.step(dt, began)) travel(dt);
+    adrift = outOfSight() ? adrift + dt : 0;
+    if (adrift > ADRIFT_S) { adrift = 0; comeInside(); }
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);
     began += dt;
@@ -260,10 +280,13 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const show = (on: boolean): void => {
     if (on === open || (on && (closed || lost))) return;
+    // 上次收起時動作做到一半，人可能在邊外或半空中
+    if (on && midway && !standing && !goal) { motion = { pos: inside({ x: motion.pos.x, y: home.y }), vel: { x: 0, y: 0 } }; apply(); }
+    if (on) midway = false;
     open = on;
     root.toggleAttribute('data-open', on);
     root.inert = !on;
-    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { pet.reset(); play('idle', 'auto', true); } } else if (!placed) leaveSoon();
+    if (!on) { clearTimeout(stay); showMark(null); if (pet && !goal) { midway = pet.busy() || pet.hiding(); pet.reset(); play('idle', 'auto', true); } } else if (!placed) leaveSoon();
     run();
   };
   const goHome = (): void => {
@@ -276,16 +299,16 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
 
   const atEnd = (): boolean => scrollY > innerHeight && scrollY + innerHeight > document.documentElement.scrollHeight - 400;
+  const reappear = (): void => { show(false); goHome(); requestAnimationFrame(() => show(true)); };
   /** 站的地方捲出畫面就回到角落 */
   const followScroll = (): void => {
     clearTimeout(away);
+    adrift = 0;
     away = window.setTimeout(() => {
       if (!standing) return;
       const { top, bottom } = root.getBoundingClientRect();
       if (bottom > 0 && top < innerHeight) return;
-      show(false);
-      goHome();
-      requestAnimationFrame(() => show(true));
+      reappear();
     }, AWAY_MS);
   };
   const onScroll = (): void => {
@@ -342,7 +365,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     onRub: () => pet?.rub(),
     onLift: (at) => { holder = pet ?? plain; holder.lift(at); clearTimeout(stay); },
     onCarry: (at) => holder.carry(at),
-    onRelease: (at) => { holder.release(at); if (!placed) leaveSoon(); },
+    onRelease: (at) => { letGo = performance.now(); holder.release(at); if (!placed) leaveSoon(); },
   });
   // 在空白處按住拖曳：眼睛和頭跟著看。不擋選字
   let gazing = false;
@@ -365,7 +388,9 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (pet?.busy()) return;
     goTo(at);
   });
-  root.querySelector('[data-close]')!.addEventListener('click', () => {
+  root.querySelector<HTMLButtonElement>('[data-close]')!.addEventListener('click', (e) => {
+    // 想抓他卻按到旁邊的關閉鈕，不算關閉；鍵盤觸發的 detail 是 0
+    if (e.detail > 0 && (touch.held || act === 'fly' || act === 'drop' || performance.now() - letGo < LET_GO_MS)) return;
     show(false);
     closed = true;
     onClose();
