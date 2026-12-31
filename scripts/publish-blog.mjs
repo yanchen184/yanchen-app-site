@@ -8998,6 +8998,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'stem-fission-local-vocal-separation',
+    title: '歌不上傳，在自己電腦拆出人聲和伴奏：stem-fission 實測，和 Demucs 怎麼選',
+    metaDescription:
+      '不上傳歌，也能在 Windows 電腦把人聲和伴奏拆開。stem-fission 安裝步驟、整個資料夾一次處理、和 Demucs 的速度與授權比較，以及哪些歌會失敗。',
+    excerpt:
+      'stem-fission 是 Meta 在 2026 年 12 月底公開的開源模型，小模型約 1.8 GB，在自己的電腦把歌拆成人聲、鼓、貝斯和其他樂器，不用上傳。Demucs 更快也更省記憶體，但官方寫明權重授權不清楚；自己練唱選 Demucs，要商用選 stem-fission。',
+    category: 'AI 工具',
+    tags: ['stem-fission', 'Demucs', '人聲分離', '去人聲', '伴奏', '本機 AI', '開源模型'],
+    publishDate: '2026-12-31',
+    faqItems: [
+      {
+        q: '不上傳歌，能在自己的電腦去人聲嗎？',
+        a: '可以。stem-fission 小模型約 1.8 GB，下載後在自己的電腦拆出人聲、鼓、貝斯和其他樂器。用文章附的小程式，可以直接得到人聲和伴奏兩個檔案。',
+      },
+      {
+        q: 'stem-fission 和 Demucs 該選哪個？',
+        a: '自己練唱、想要快，選 Demucs。成品要給客戶或放進產品，選 stem-fission：它的權重標 MIT，Demucs 官方則寫明權重授權不清楚。',
+      },
+      {
+        q: '有 NVIDIA 顯示卡，為什麼還是用 CPU 跑？',
+        a: '多半是裝到不支援顯示卡的 PyTorch。先用文章裡 cu130 那行裝好 PyTorch，再裝 stem-fission，順序不能反。',
+      },
+      {
+        q: '拆出來的伴奏可以放上 YouTube 嗎？',
+        a: '別人的歌要先取得授權。拆成伴奏後，用的還是原本那份錄音，音樂和錄音的著作權都還在。自己寫、自己錄的歌也要確認共同創作者同意。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'ace-music-v1-flash-local-song-generation-test',
     title: 'ACE Music V1 Flash 實測：RTX 4070 12GB 本機生歌，60 秒 BGM 41 秒寫完',
     metaDescription:
