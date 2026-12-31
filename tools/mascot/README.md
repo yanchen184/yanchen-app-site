@@ -92,6 +92,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 | 操作 | 結果 | 改哪裡 |
 |---|---|---|
+| 移動滑鼠 | 站著或坐著時，眼睛先看向游標，頭慢半拍跟上，人不走動；停住 2.5 秒或離開視窗就慢慢看回正前方。做其他動作、睡著、觸控、減少動態效果時不看 | `site-mascot.ts` 的 `glance`、`GLANCE_MS`；快慢在 `actor.js` 的 `CHASE` |
 | 空白處按住拖（滑鼠） | 眼睛、頭、身體跟著看 | 角度上限在 `actor.js` 的 `LOOK` |
 | 戳手、頭、肚子、腳 | 該部位的反應 | 動作在 `pokes.js`，部位對應在 `touch.js` |
 | 戳身上其他地方，例如圍巾 | 跳起來、冒愛心 | `mascot-pet.ts` 的 `poke` |
@@ -107,15 +108,15 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | 滑鼠在身旁快速繞圈 | 頭跟著轉，約 4 圈就暈；中途停下就跑圈找東西 | `WATCH_ANGLE`、`DIZZY_ANGLE` |
 | 滑鼠停在視窗底邊、左右邊緣 | 趴在底邊；躲出去再探頭，最多 8 秒就走回來，游標離開邊緣再回來才會再躲 | `FLOOR_S`、`EDGE_S`、`LURK_S` |
 | 人在畫面外超過 2 秒，而且不是在躲 | 從最近的邊走回來 | `site-mascot.ts` 的 `ADRIFT_S` |
-| 沒有動作 | 坐下、整理儀容、打哈欠、睡覺 | `SIT_S`、`TIDY_S`、`NAP_S` |
-| 睡著時慢慢移動或點一下 | 站起來伸懶腰 | `WAKE_MOVE` |
-| 睡著時快速移動，手機是快速捲動 | 從坐著彈起來，嚇醒 | `STARTLE_SPEED`、`STARTLE_SCROLL` |
+| 沒有動作 | 坐下、整理儀容、打哈欠、睡覺。游標移動時計時只走一半，不會歸零 | `SIT_S`、`TIDY_S`、`NAP_S`、`MOVING_PACE` |
+| 睡著時慢慢移動或點一下 | 站起來伸懶腰。睡著前就一直在動的游標，要先停 1 秒再動才算 | `WAKE_MOVE`、`LULL_S` |
+| 睡著時快速移動，手機是快速捲動 | 從坐著彈起來，嚇醒。滑鼠要先停過 5 秒 | `STARTLE_SPEED`、`STARTLE_SCROLL`、`DEEP_S` |
 
 沒寫檔名的常數都在 `src/scripts/mascot-pet.ts`。這個檔案在角色出現後才載入；減少動態效果時不載入，拖曳只移動位置。
 
 坐或趴的時候換成站著的動作，由 `stage.js` 先用側面的腿屈膝起身（`RISE` 秒），站直才換成正面的腿；`stage.ground` 的姿勢由 `actor.js` 把身體抬到最低點剛好貼地。改完跑 `python tools/mascot/render/ground.py`。
 
-改了拎、丟、躲的行為，跑 `python tools/mascot/render/throw.py` 和 `python tools/mascot/render/stay.py`，先 `npm ci`。
+改了拎、丟、躲的行為，跑 `python tools/mascot/render/throw.py` 和 `python tools/mascot/render/stay.py`；改了跟著看、坐下或睡著的計時，跑 `python tools/mascot/render/gaze.py`。都要先 `npm ci`。
 
 `run`、`walk` 的腳步在 `gait.js`：落點先算好，著地後釘住，兩段骨 IK 解膝蓋，骨盆沉到伸得到為止。步幅、著地比例、抬腳高度在 `GAITS`。
 
@@ -135,6 +136,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | `render/ground.py` | 逐幀量最低點：站、坐、趴、睡互相切換的每一格都不能低於地面；`--contact` 列出爬起來每一格貼地的部位與滑動量 |
 | `render/throw.py` | 用真的滑鼠與手指往五個方向快慢各丟一次，逐幀量身體露出多少、有沒有站回畫面 |
 | `render/stay.py` | 丟出、躲著的時候捲動、縮放、切分頁、換頁、點他，或把人直接放到畫面外，都要自己回來 |
+| `render/gaze.py` | 用真的滑鼠測 8 個方向、停住回正、坐著、睡著、拎著、走路、觸控、減少動態效果；`--skin mint` 換造型 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |
 | `render/compare.py` | 兩組影格的並排影片 |

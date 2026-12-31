@@ -15,7 +15,7 @@ WORKERS = 6
 FACE = (0.49, 0.39)                      # 臉的中心在外框裡的比例
 SITTING = 43                             # 坐下時臉低多少 px
 WAYS = {'右': (1, 0), '右下': (1, 1), '下': (0, 1), '左下': (-1, 1), '左': (-1, 0), '左上': (-1, -1), '上': (0, -1), '右上': (1, -1)}
-SPOTS = {'右下角': '1,1', '左下角': '0,1', '標題上': '0.42,0.5'}
+SPOTS = {'右下角': '1,1', '左下角': '0,1', '標題上': 'h2'}      # 可走範圍的比例，或踩在哪種元素上
 SEEN = 0.06                              # 頭至少轉這麼多弧度才看得出方向
 JUMP = 0.12                              # 60 格／秒時，一格最多轉幾弧度
 TIMES = 'SIT_S = 9, TIDY_S = 26, NAP_S = 40'
@@ -57,6 +57,19 @@ async def face(page, low=0):
 
 async def act_is(page, *names, timeout=8000):
     await page.wait_for_function('(names) => names.includes(mascotAct)', arg=list(names), timeout=timeout)
+
+
+async def step_on(page, hand, tag):
+    """把他拎到畫面中間的標題上放下"""
+    x, y, w, h = await page.evaluate("() => { const r = document.querySelector('[data-site-mascot]').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }")
+    left, top = await page.evaluate("""(tag) => { const at = [...document.querySelectorAll(tag)].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); });
+        const r = at.find((r) => r.top > 350 && r.top < 750); return [r.left + r.width / 2, r.top]; }""", tag)
+    await grab(page, hand)
+    await hand.glide(left, top - h * 0.71 - 12, 0.8)      # 拎著的時候手抓在頭頂
+    await page.wait_for_timeout(500)
+    await hand.up()
+    await act_is(page, 'idle')
+    assert await page.evaluate("document.querySelector('[data-site-mascot]').style.position") == 'absolute', '沒有踩在標題上'
 
 
 def wrong(p, dx, dy):
@@ -293,13 +306,16 @@ async def main(options) -> list[tuple[str, list[str], str]]:
                         async def swap(route):
                             await route.fulfill(path=options.src / 'public' / route.request.url.split('/', 3)[3].replace('yanchen', options.skin))
                         await page.route('**/mascot/skins/yanchen/*', swap)
-                    await page.add_init_script(RECORDER + f"sessionStorage.setItem('site-mascot-spot', '{spot}');")
+                    await page.add_init_script(RECORDER + f"sessionStorage.setItem('site-mascot-spot', '{spot if ',' in spot else '1,1'}');")
                     if still:
                         await page.goto(urls[pace])
                         await page.wait_for_function('globalThis.mascotActor')
                     else:
                         await ready(page, urls[pace])
-                    return (name, *await play(page, Hand(page, size == '390')))
+                    hand = Hand(page, size == '390')
+                    if ',' not in spot:
+                        await step_on(page, hand, spot)
+                    return (name, *await play(page, hand))
                 except Exception as error:
                     return name, [str(error).splitlines()[0]], ''
                 finally:
