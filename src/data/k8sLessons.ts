@@ -3415,6 +3415,8 @@ curl http://nginx-svc.default.svc.cluster.local
 # 多打幾次，K8s 自動負載均衡到不同 Pod
 \`\`\`
 
+臨時 Pod 不用任何設定就連得到，因為 K8s 預設所有 Pod 之間全通。要限制誰能連這個 Service 後面的 Pod，用 [NetworkPolicy 鎖住 Pod 之間的網路](/blog/k8s/networkpolicy-intro/)。
+
 ## DNS 名字格式：用 Service 名字就能連
 
 K8s 內建 CoreDNS，每個 Service 自動註冊一筆 DNS 紀錄：
@@ -5116,6 +5118,8 @@ Alice 在 \`production\` namespace **只能讀 \`db-cred\`** 這一個 Secret，
 
 RBAC 細節到 [第七堂的 RBAC 篇](/blog/k8s/rbac-readonly-user)展開，這裡先知道：**Secret 的安全靠的不是 Base64，是 RBAC**。
 
+RBAC 管的是誰能讀 Secret，不管誰能連到 MySQL 的 3306。後者要用 [NetworkPolicy 設定只有 API Pod 能連 DB](/blog/k8s/networkpolicy-intro/)。
+
 ## Secret 三種類型
 
 \`\`\`bash
@@ -5521,6 +5525,8 @@ $ kubectl exec -it deploy/frontend-deploy -n demo -- sh
 - 外面 \`myshop.local\` → Ingress → frontend-svc → frontend Pod
 - frontend Pod 用 \`mysql-svc:3306\` 連 MySQL
 - 帳密來自 Secret，**沒有任何寫死**
+
+這個 demo 沒有限制 Pod 之間的連線，叢集裡其他 Pod 也連得到 \`mysql-svc:3306\`。上生產前用 [K8s NetworkPolicy](/blog/k8s/networkpolicy-intro/) 只放行 frontend。
 
 ## 改設定不用重 build
 
@@ -7223,23 +7229,24 @@ kubectl create clusterrolebinding alice-view \\\\
     excerpt:
       '預設情況下，K8s 任何 Pod 都能連任何 Pod。生產環境這樣等於沒防火牆。NetworkPolicy 是 K8s 內建的網路 ACL，用 label 控制「誰能連誰」。',
     publishDate: '2026-05-31',
+    updateDate: '2027-01-01',
     tags: ['Kubernetes', 'NetworkPolicy', '網路安全', 'ACL'],
     content: `
 ## K8s 預設網路全通 — 這是個 bug 不是 feature
 
 你做完 RBAC，覺得自己很安全。直到某次 Pen Test 報告：
 
-> 「滲透測試發現，從 \\\`marketing\\\` namespace 的容器可直接連到 \\\`prod\\\` 的 MySQL Pod。」
+> 「滲透測試發現，從 \`marketing\` namespace 的容器可直接連到 \`prod\` 的 MySQL Pod。」
 
 你打開查看：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 在 marketing namespace 隨便找個 Pod
 kubectl exec -it any-pod -n marketing -- sh
 
 # 直接連得到 prod 的 MySQL！
 > mysql -h mysql.prod.svc.cluster.local -uroot -p
-\\\`\\\`\\\`
+\`\`\`
 
 **原因：K8s 預設所有 Pod 之間網路全通**。這是 K8s 設計上的選擇——簡化網路。但對生產環境，這是個災難。
 
@@ -7247,7 +7254,7 @@ kubectl exec -it any-pod -n marketing -- sh
 
 ## NetworkPolicy 的邏輯
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   podSelector:        # 這條規則套用在「誰」身上
     matchLabels: {role: db}
@@ -7260,7 +7267,7 @@ spec:
   egress:             # 允許出去的清單
     - to: [...]
       ports: [...]
-\\\`\\\`\\\`
+\`\`\`
 
 **關鍵法則**：
 
@@ -7268,7 +7275,7 @@ spec:
 
 ## 名詞警告：跟 Ingress Controller 不一樣
 
-NetworkPolicy 的 \\\`ingress\\\` 跟第六堂的 \\\`Ingress Controller\\\` **完全不同**！
+NetworkPolicy 的 \`ingress\` 跟第六堂的 \`Ingress Controller\` **完全不同**！
 
 | | NetworkPolicy ingress | Ingress Controller |
 |---|------|------|
@@ -7281,7 +7288,7 @@ NetworkPolicy 的 \\\`ingress\\\` 跟第六堂的 \\\`Ingress Controller\\\` **�
 
 最常見的需求：API Pod 可連 DB，但前端 Pod 不能直連。
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # networkpolicy-db.yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -7302,15 +7309,15 @@ spec:
     ports:
     - protocol: TCP
       port: 3306
-\\\`\\\`\\\`
+\`\`\`
 
 意思是：
 
-> 我（DB Pod）**只接受**帶 \\\`role=api\\\` 的 Pod 連到 TCP 3306。其他通通擋。
+> 我（DB Pod）**只接受**帶 \`role=api\` 的 Pod 連到 TCP 3306。其他通通擋。
 
 ## 驗證流程
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f networkpolicy-db.yaml
 
 # 1. 從 API Pod 連 DB → 應該成功
@@ -7320,7 +7327,7 @@ kubectl exec -it api-xxx -- nc -zv db-svc 3306
 # 2. 從前端 Pod 連 DB → 應該失敗
 kubectl exec -it frontend-xxx -- nc -zv db-svc 3306
 # (timeout 卡住... 表示被擋了) ✅
-\\\`\\\`\\\`
+\`\`\`
 
 ## 三層架構的標準寫法
 
@@ -7342,9 +7349,9 @@ kubectl exec -it frontend-xxx -- nc -zv db-svc 3306
 
 ## 常見搭配：先擋全部，再開特定
 
-進階做法是先 \\\`default deny all\\\`：
+進階做法是先 \`default deny all\`：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # 先擋掉這個 namespace 所有 ingress
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -7355,15 +7362,15 @@ spec:
   podSelector: {}        # 空的 = 全部 Pod
   policyTypes:
   - Ingress
-\\\`\\\`\\\`
+\`\`\`
 
 接著再用獨立的 NetworkPolicy 一個一個放行——**白名單最安全**。
 
 ## 跨 namespace 的 NetworkPolicy
 
-要允許 \\\`monitoring\\\` namespace 的 Prometheus 抓 metrics：
+要允許 \`monitoring\` namespace 的 Prometheus 抓 metrics：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 ingress:
 - from:
   - namespaceSelector:
@@ -7375,9 +7382,9 @@ ingress:
   ports:
   - protocol: TCP
     port: 9090
-\\\`\\\`\\\`
+\`\`\`
 
-**\\\`namespaceSelector\\\` + \\\`podSelector\\\` 並用**，限定「monitoring 命名空間裡，只有 Prometheus 那組 Pod」可進。
+**\`namespaceSelector\` + \`podSelector\` 並用**，限定「monitoring 命名空間裡，只有 Prometheus 那組 Pod」可進。
 
 ## 注意：NetworkPolicy 需要 CNI 支援
 

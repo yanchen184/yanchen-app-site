@@ -1363,8 +1363,51 @@
     "skipped": "首頁觀察期到 12-26 不動；topics/ai-video（12-19）、topics/mempalace（12-31）在觀察期不動；pyjianyingdraft（觀察期到 12-28）不拿來當連結來源",
     "reviewDate": "2027-01-01",
     "indexingRequestedDate": "2026-12-18",
-    "result": null,
-    "resultNote": null,
+    "result": {
+      "window": {
+        "start": "2026-12-19",
+        "end": "2026-12-29",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-29，未滿 14 天"
+      },
+      "pages": [
+        {
+          "page": "/blog/claude-code-hooks-auto-open-short-videos-windows/",
+          "coverageBefore": "Google 無法辨識的網址",
+          "coverageAfter": "已找到 - 目前尚未建立索引（從未檢索）",
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        },
+        {
+          "page": "/blog/phone-local-llm-pocketpal/",
+          "coverageBefore": "Google 無法辨識的網址",
+          "coverageAfter": "已找到 - 目前尚未建立索引（從未檢索）",
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        },
+        {
+          "page": "/blog/whisper-cpp-local-speech-to-text/",
+          "coverageBefore": "已找到 - 目前尚未建立索引",
+          "coverageAfter": "已提交並建立索引（最後檢索 2026-12-18 05:43 台北）",
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      ],
+      "indexedCount": "1/3",
+      "window28d": {
+        "start": "2026-12-02",
+        "end": "2026-12-29",
+        "impressions": 0,
+        "clicks": 0,
+        "position": null,
+        "note": "三頁皆 0"
+      },
+      "source": "GSC URL Inspection API（2027-01-01 查）、Search Analytics API（page 維度）"
+    },
+    "resultNote": "3 頁收錄 1 頁（whisper-cpp-local-speech-to-text），另外 2 頁從「無法辨識」變成「已找到」，仍未檢索。改後 11 天三頁都是 0 曝光、0 點擊，改前也是 0，資料不足，不判斷成效。whisper 頁的檢索時間與 12-18 要求建立索引同一分鐘，無法分辨是內部連結還是手動要求帶來的收錄。未收錄的 2 頁在 12-23～12-27 之間又改過內文。",
     "sideFix": "claude-code-lesson-3 內文 8 個內部連結帶舊 /ai-lecturer-bob/blog/ 前綴（production 404），patch-article-content.mjs 偵測到會拒寫，同次改成 /blog/（6 個目標頁皆 200）；claude-code-lesson-3 在 Firestore 有 3 筆同 slug doc，patch 腳本原本取查詢第一筆（ChkUxy80…，前端不渲染），改成先取 docId===slug 的 canonical doc 後重寫"
   },
   {
@@ -2687,6 +2730,96 @@
     "skipped": "a_indexing 本輪沒有合格的「目標＋來源」組合：Firestore 只有 3 篇的 updateTime 早於 12-17，其中 polish-15-board-games-one-ai-worker-each、game-development-skill-lessons-checklist 本身未收錄，line-talk-claude-code-line-conversation 是 12-27 的目標頁、在觀察期。另有 17 篇已收錄且沒有 12-17 之後的 updateDate，但 updateTime 都在 12-20 之後，無法證明內文 14 天內沒改過，不採用",
     "publishMethod": "popularize-slides-deck：patch-article-content.mjs 試跑後 --apply（暫存副本，updateDate 改取台北日期），updateMask 只含 content、updateDate，寫後讀回比對；k8s-learning-roadmap 內容在 repo，隨 push 部署",
     "reviewDate": "2027-01-14",
+    "indexingRequestedDate": null,
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2027-01-01",
+    "type": "a_indexing",
+    "indexingMethod": "GSC URL Inspection API（sc-domain:yanchen.app）：sitemap 339 個網址逐一查，204 已提交並建立索引、73 已找到-目前尚未建立索引、57 Google 無法辨識的網址、4 已檢索-目前尚未建立索引、1 遭到 noindex 標記排除",
+    "targets": [
+      {
+        "page": "/blog/k8s/networkpolicy-intro/",
+        "url": "https://yanchen.app/blog/k8s/networkpolicy-intro/",
+        "coverageState": "已檢索 - 目前尚未建立索引（最後檢索 2026-07-27）",
+        "targetQuery": "NetworkPolicy / K8s NetworkPolicy 教學",
+        "whySelected": "K8s 40 課裡唯一未收錄的一課；內文自 2026-05-21 沒改過；全站 339 頁只有 5 個頁面連到它（/blog/、dns-namespace、rbac-readonly-user、deploy-from-zero-12-steps-upper、k8s-learning-roadmap）",
+        "baseline": {
+          "window28d": {
+            "start": "2026-12-02",
+            "end": "2026-12-29",
+            "impressions": 0,
+            "clicks": 0,
+            "position": null
+          },
+          "allTime": {
+            "impressions": 2,
+            "clicks": 0,
+            "position": 95,
+            "note": "GSC 2026-01-01～12-31，page 維度"
+          }
+        },
+        "linksAdded": [
+          {
+            "page": "/blog/k8s/clusterip-service/",
+            "url": "https://yanchen.app/blog/k8s/clusterip-service/",
+            "field": "src/data/k8sLessons.ts",
+            "before": "無連到 /blog/k8s/networkpolicy-intro/",
+            "after": "「從另一個 Pod 連進去測試」段末加一段含連結「NetworkPolicy 鎖住 Pod 之間的網路」→ /blog/k8s/networkpolicy-intro/",
+            "baseline": {
+              "window28d": {
+                "start": "2026-12-02",
+                "end": "2026-12-29",
+                "impressions": 0,
+                "clicks": 0,
+                "position": null
+              }
+            }
+          },
+          {
+            "page": "/blog/k8s/secret-rbac-mysql/",
+            "url": "https://yanchen.app/blog/k8s/secret-rbac-mysql/",
+            "field": "src/data/k8sLessons.ts",
+            "before": "無連到 /blog/k8s/networkpolicy-intro/",
+            "after": "RBAC 段末加一段含連結「NetworkPolicy 設定只有 API Pod 能連 DB」→ /blog/k8s/networkpolicy-intro/",
+            "baseline": {
+              "window28d": {
+                "start": "2026-12-02",
+                "end": "2026-12-29",
+                "impressions": 0,
+                "clicks": 0,
+                "position": null
+              }
+            }
+          },
+          {
+            "page": "/blog/k8s/ingress-configmap-secret-integration/",
+            "url": "https://yanchen.app/blog/k8s/ingress-configmap-secret-integration/",
+            "field": "src/data/k8sLessons.ts",
+            "before": "無連到 /blog/k8s/networkpolicy-intro/",
+            "after": "「完整鏈路通了」段末加一段含連結「K8s NetworkPolicy」→ /blog/k8s/networkpolicy-intro/",
+            "baseline": {
+              "window28d": {
+                "start": "2026-12-02",
+                "end": "2026-12-29",
+                "impressions": 0,
+                "clicks": 0,
+                "position": null
+              }
+            }
+          }
+        ],
+        "contentFix": {
+          "field": "src/data/k8sLessons.ts（content、updateDate）",
+          "before": "54 處反引號多跳脫一層，正式站 7 個程式碼區塊只有 1 個渲染成 <pre>，shell 註解變成 <h2>",
+          "after": "7 個程式碼區塊全部渲染成 <pre>，頁面沒有殘留的反斜線；updateDate 2027-01-01"
+        }
+      }
+    ],
+    "publishMethod": "內容都在 repo，隨 push 部署；沒有寫 Firestore",
+    "skipped": "Firestore 文章仍沒有合格來源頁：302 筆文件只有 3 篇的 updateTime 早於 12-18。topics.ts 的 llm-wiki、hermes-agent 兩個主題 14 天內沒改過且已收錄，但與 K8s 無關。3 個 /3d-tour/ 頁缺 H1 本輪不修。另有 11 頁 K8s 課文有同樣的反引號跳脫問題，本輪不修：helm-intro、probe-liveness-readiness-startup、resource-limits-qos-oomkilled、hpa-autoscale-loadtest、rbac-readonly-user、deploy-from-zero-12-steps-upper、deploy-from-zero-12-steps-lower、deploy-loadtest-failure-sim、kubectl-cheatsheet、k8s-yaml-cheatsheet、k8s-learning-roadmap（觀察期到 01-14）",
+    "reviewDate": "2027-01-15",
     "indexingRequestedDate": null,
     "result": null,
     "resultNote": null
