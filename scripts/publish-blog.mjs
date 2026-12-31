@@ -60,7 +60,7 @@ const posts = [
       'Kandinsky ImageSR 2.0 Flash 是 2026 年 12 月公開、MIT 授權的照片放大模型，能在自己的電腦把小張老照片放大 4 倍。768 像素每張約 8–11 秒，但峰值約 11.4 GB，還會編造車牌和中文字——日常照片用 45 MB 的 Real-ESRGAN 就好，兩個都不能拿來認字或認人。',
     category: 'AI 工具',
     tags: ['Kandinsky ImageSR', 'Real-ESRGAN', '老照片放大', '照片變清楚', '圖片放大', '本機 AI', 'RTX 4070'],
-    publishDate: '2026-12-31',
+    publishDate: '2027-02-15',
     faqItems: [
       {
         q: 'AI 放大老照片，細節是真的嗎？',
@@ -7517,7 +7517,7 @@ const posts = [
       'BEN3 是 2026 年 12 月公開的去背模型，465 MB，下載後在自己的電腦把照片變成透明 PNG，不用上傳。速度比 BiRefNet 快一些，準確度沒有全面勝出，細毛兩個都沒過；附可照抄的指令和處理整個資料夾的小程式。',
     category: 'AI 工具',
     tags: ['去背', 'BEN3', 'BiRefNet', '透明 PNG', '本機 AI', '商品照', '開源模型'],
-    publishDate: '2026-12-30',
+    publishDate: '2027-02-13',
     faqItems: [
       {
         q: '不上傳照片，能在自己的電腦去背嗎？',
@@ -9006,7 +9006,7 @@ const posts = [
       'stem-fission 是 Meta 在 2026 年 12 月底公開的開源模型，小模型約 1.8 GB，在自己的電腦把歌拆成人聲、鼓、貝斯和其他樂器，不用上傳。Demucs 更快也更省記憶體，但官方寫明權重授權不清楚；自己練唱選 Demucs，要商用選 stem-fission。',
     category: 'AI 工具',
     tags: ['stem-fission', 'Demucs', '人聲分離', '去人聲', '伴奏', '本機 AI', '開源模型'],
-    publishDate: '2026-12-31',
+    publishDate: '2027-02-19',
     faqItems: [
       {
         q: '不上傳歌，能在自己的電腦去人聲嗎？',
@@ -9776,6 +9776,19 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'memhub-windows-shared-memory-claude-codex',
+    title: 'MemHub 不支援 Windows 怎麼辦？219 行 Python 讓 Claude Code 和 Codex 共用記憶',
+    metaDescription:
+      '騰訊 MemHub v1.0.8 仍不支援 Windows（2026-12-30 查證）。用 SQLite 和 hook 讓 Claude Code、Codex 互查對話，附完整步驟、程式下載與實測限制。',
+    excerpt:
+      'MemHub 是騰訊開源（Apache 2.0）的共用記憶工具，讓 Claude Code、Codex、Cursor 查同一份本機對話，但 v1.0.8 仍不支援 Windows。我們用 219 行 Python 做了 Windows 能用的小型版本，每次提問平常多花約 90 毫秒、電腦忙時約 126 毫秒，改善前曾有一次等了 4.1 秒——用原詞找得到，換句話說就會落空。',
+    category: 'AI 工具',
+    tags: ['MemHub', 'Claude Code', 'Codex', 'Agent 記憶', 'SQLite', 'Windows'],
+    publishDate: '2027-02-11',
+    faqItems: [],
+    featured: false,
+  },
+  {
     slug: 'openai-plugins-codex-presentation-test',
     title: 'Codex 做簡報該裝哪個外掛？openai/plugins 65 個裡沒有，21 份 PPT 實測',
     metaDescription:
@@ -10078,7 +10091,7 @@ const posts = [
       'GLM-OCR 是智譜開源的文件辨識模型，2.7 GB，下載後在自己的電腦把收據、公告、直排中文轉成文字，不用上傳。8 份文件有 6 份和 6.7 GB 的大模型一樣準，但看不清的字會被換成別的字，金額和人名要自己核對；附可照抄的指令和轉 CSV 的小程式。',
     category: 'AI 工具',
     tags: ['OCR', 'GLM-OCR', '圖片轉文字', '直排中文', '收據', '本機 AI', '開源模型'],
-    publishDate: '2026-12-31',
+    publishDate: '2027-02-17',
     faqItems: [
       {
         q: '不上傳檔案，能在自己的電腦把圖片轉成文字嗎？',

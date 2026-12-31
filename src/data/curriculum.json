@@ -56,6 +56,7 @@
         {"slug": "personal-knowledge-base-para-code-line-tasks", "title": "個人知識庫入門：CODE、PARA、卡片盒", "learn": "懂三種整理方法的差別，並知道關鍵字分類只能當第一輪。", "level": 1, "handsOn": "full"},
         {"slug": "personal-knowledge-base-obsidian-claude-code", "title": "讓 AI 回答前自己翻對筆記", "learn": "會量知識庫命中率，並用標題加權和門檻兩個參數把「只記得現象」的題目從 55% 調到 67%。", "level": 2, "handsOn": "full"},
         {"slug": "llm-wiki-claude-code-obsidian-setup", "title": "LLM Wiki：讓 AI 把文章編成知識庫", "learn": "會建 LLM Wiki，也知道建庫成本高，查詢不一定比直接搜原文便宜。", "level": 2, "handsOn": "partial", "also": ["karpathy-llm-wiki"]},
+        {"slug": "memhub-windows-shared-memory-claude-codex", "title": "Claude Code 和 Codex 共用記憶", "learn": "會在 Windows 用 SQLite 和 hook 讓兩個 agent 互查對話，並知道換句話說就會找不到。", "level": 2, "handsOn": "full"},
         {"slug": "openviking-agent-memory-test", "title": "OpenViking：檔案系統式的 agent 記憶", "learn": "理解分層摘要怎麼幫 agent 決定讀什麼，以及記憶衝突時會不會改寫。", "level": 3, "handsOn": "partial"},
         {"slug": "honcho-self-hosted-agent-memory-docker", "title": "Honcho：自架的 agent 記憶伺服器", "learn": "會用 Docker 起一套能跨 session 記住偏好的服務，並知道它不能管理 skill。", "level": 3, "handsOn": "partial"},
         {"slug": "mempalace-3-3-5-claude-p-proxy", "title": "MemPalace：中文搜尋與壞索引修復", "learn": "會替記憶庫換多語模型，並在索引壞掉時從 SQLite 重建。", "level": 2, "handsOn": "full"},
@@ -296,6 +297,7 @@
       ],
       "lessons": [
         {"slug": "whisper-cpp-local-speech-to-text", "title": "本機語音轉文字：先選對模型", "learn": "知道中文字錯率 base 15.5%、small 7.3%、large-v3-turbo 3.5%，並會處理術語和繁簡。", "level": 1, "handsOn": "full", "also": ["whisper-cpp-vs-whisperx"]},
+        {"slug": "glm-ocr-local-document-text", "title": "收據、公告不上傳，本機轉文字", "learn": "會在自己的電腦把圖片和 PDF 轉成文字或 CSV，也知道怎麼抓出被換掉的字。", "level": 1, "handsOn": "full"},
         {"slug": "whisperx-word-timestamps-diarization", "title": "會議錄音標出誰說了什麼", "learn": "會設定人數或門檻，把分人錯誤率從 68% 降到約 13%，並知道收音比換模型重要。", "level": 2, "handsOn": "full"},
         {"slug": "nvidia-parakeet-vs-whisper-chinese-broadcast", "title": "中文逐字稿該選 Whisper 還是 Parakeet", "learn": "知道 Parakeet 只支援歐洲語言，中文錯 99.4%。", "level": 1, "handsOn": "full", "needsGpu": true},
         {"slug": "voicestudio-local-tts-voice-cloning-test", "title": "VoiceStudio：本機配音與複製聲音", "learn": "會在本機做中文語音，知道有無顯卡的速度差、台語限制和授權問題。", "level": 2, "handsOn": "full", "needsGpu": true, "also": ["voicestudio-no-gpu-dubbing-taigi-test"]},
@@ -305,6 +307,7 @@
         {"slug": "ai-sound-effects-stable-audio-3-auto-qc", "title": "大量生成音效要怎麼驗收", "learn": "會用訊號檢查加 AI 聽辨兩道關卡，知道兩關都過只有 47.2%。", "level": 3, "handsOn": "full"},
         {"slug": "claude-code-mcp-casper-sound-effects-game", "title": "把音效站做成 MCP", "learn": "會設計只有兩個工具的 MCP，並檢查音量落差和開頭空白。", "level": 2, "handsOn": "full"},
         {"slug": "ace-music-v1-flash-local-song-generation-test", "title": "本機生歌：ACE Music", "learn": "會在 4070 上生背景音樂，並知道冷啟動時間與授權要先看。", "level": 2, "handsOn": "full", "needsGpu": true},
+        {"slug": "stem-fission-local-vocal-separation", "title": "歌不上傳，拆出人聲和伴奏", "learn": "會在自己的電腦拆歌，並知道什麼時候選 Demucs、哪些成品不能發布。", "level": 1, "handsOn": "full"},
         {"slug": "haru-4b-full-duplex-voice-model-rtx-4070-test", "title": "邊聽邊說的語音模型", "learn": "理解全雙工對話的即時門檻，知道目前中文還不能用。", "level": 3, "handsOn": "full", "needsGpu": true}
       ]
     },
@@ -325,6 +328,8 @@
         {"slug": "ai-character-sheet-mascot-consistency", "title": "讓 AI 每次畫出同一個角色", "learn": "會做角色設定圖並寫死色碼，讓五項穿搭全對從 4/40 升到 41/41。", "level": 1, "handsOn": "partial", "also": ["ai-character-sheet-prompt-face-test"]},
         {"slug": "ai-image-gray-clay-pose-ab-test", "title": "生圖姿勢跑掉怎麼救", "learn": "知道新模型直接給原圖就好，舊模型才需要骨架。", "level": 2, "handsOn": "full", "needsGpu": true},
         {"slug": "chatgpt-color-grading-prompt-repaints-photo", "title": "AI 調色其實會重畫照片", "learn": "會只取 AI 的顏色套回原圖，保住人物細節。", "level": 1, "handsOn": "full"},
+        {"slug": "kandinsky-imagesr-old-photo-upscale", "title": "老照片放大，哪些細節是編的", "learn": "會在自己的電腦放大整個資料夾的照片，也會檢查哪些字、臉、輪子是 AI 編的。", "level": 1, "handsOn": "full"},
+        {"slug": "ben3-local-background-removal", "title": "照片不上傳，本機去背", "learn": "會在自己的電腦把整個資料夾的照片做成透明 PNG，也知道細毛和玻璃會失敗。", "level": 1, "handsOn": "full"},
         {"slug": "photo-to-riso-symbol-poster-prompt", "title": "照片變拓印海報", "learn": "會比較程式產生和 AI 重畫，並輸出可分色的檔案。", "level": 1, "handsOn": "full"},
         {"slug": "rtx-4070-wan22-i2v-loop", "title": "4070 跑第一支圖生影片", "learn": "會在 12GB 顯卡上跑 Wan2.2，並做出首尾相接的循環。", "level": 2, "handsOn": "full", "needsGpu": true},
         {"slug": "ltx-2-5-gguf-rtx-4070-comfyui-test", "title": "4070 跑有聲影片：LTX-2.5", "learn": "會用 GGUF 版生出 5 秒有聲影片，並設好記憶體保護，不讓電腦當機。", "level": 2, "handsOn": "full", "needsGpu": true},
