@@ -162,7 +162,8 @@ export async function trackPostView(slug: string, title?: string): Promise<void>
 
     await addDoc(collection(db, 'bob_post_views'), viewData);
 
-    const statsRef = doc(db, 'bob_post_stats', slug);
+    // Firestore 文件 ID 不能含斜線（K8s 文章的 slug 是 k8s/xxx）；原 slug 存在 slug 欄位。
+    const statsRef = doc(db, 'bob_post_stats', slug.replaceAll('/', '__'));
     const snap = await getDoc(statsRef);
     if (snap.exists()) {
       await updateDoc(statsRef, {
