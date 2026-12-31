@@ -1,5 +1,6 @@
 // 2D 骨架執行環境：網格蒙皮、側轉視差、彈簧、戳一下的凹陷。沒有外部相依。MIT License.
 import { cordFrame, skirtPoint } from './cloth.js';
+import { limitArm, limitBones } from './joints.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -106,8 +107,13 @@ export function createRig(canvas, { data, image }) {
   const pivot = data.turn;            // 頭與身體的側轉中心與半徑
   let world = [], spread = 0;
 
+  const facingOf = (st) => ({ side: !!st.show.side, dir: st.mirror ? -1 : 1 });
+  /** 手臂的角度收進關節能轉的範圍。asked 留著動作原本要求的角度，量測用 */
+  const settle = (st) => { const view = facingOf(st); st.asked = st.arm; st.arm = { L: limitArm(st.arm.L, 'L', view), R: limitArm(st.arm.R, 'R', view) }; };
+
   /** 骨頭的區域姿勢 → 世界矩陣 [a,b,c,d,e,f] */
-  const solve = (pose) => {
+  const solve = (wanted, st) => {
+    const pose = limitBones(wanted, facingOf(st));
     world = [];
     for (const b of data.bones) {
       const q = pose[b.name] || {};
@@ -151,7 +157,9 @@ export function createRig(canvas, { data, image }) {
       const q = clamp(s - a0, 0, span), a = up + k * q, head = Math.min(s, a0), tail = Math.max(s - a0 - span, 0) * reach;
       return [Math.sin(up) * head + (Math.cos(up) - Math.cos(a)) / k + Math.sin(a) * tail, Math.cos(up) * head + (Math.sin(a) - Math.sin(up)) / k + Math.cos(a) * tail, a];
     };
-    const place = (u, v) => { const x = u + slide[0], y = v + slide[1]; return [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)]; };
+    // 領口露出來時，舉高的手臂要讓到領口外側，肩線才能一路斜到領口
+    const clear = limb.collar ? 18 * smooth(1.6, 2.4, up) : 0;
+    const place = (u, v, k = 1) => { const x = u + (slide[0] + clear) * k, y = v + slide[1] * k; return [ox + (cr * x * flip - sr * y), oy + (sr * x * flip + cr * y)]; };
     const [wx, wy, wa] = center(length), joint = Math.min(1, Math.abs(bend) / 1.2), palm = 1 - (1 - reach) * 0.6, tuck = smooth(1.75, 2.15, up);
     return {
       /** 彎的內側等比縮到圓心以內，布料擠在一起但不會翻面；free 是量測用，不縮 */
@@ -161,7 +169,8 @@ export function createRig(canvas, { data, image }) {
         // 手肘彎起來時外側頂出肘尖，內側往裡夾
         const near = joint * Math.exp(-(((s - elbow) / 21) ** 2)), inside = d * k > 0;
         const e = free ? d : d * (d < 0 && !limb.collar ? 1 - 0.8 * tuck * (1 - smooth(-10, 48, s)) : 1) * (inside ? Math.min(1 - 0.10 * near, room / wide) : 1 + 0.17 * near);
-        const at = place(x + Math.cos(a) * e, y - Math.sin(a) * e);
+        // 肩膀抬高時，袖子接衣身的那一頭留在原位
+        const at = place(x + Math.cos(a) * e, y - Math.sin(a) * e, limb.collar ? smooth(limb.cap[0] * 0.3, limb.cap[0] * 1.8, s) : 1);
         if (!limb.collar || !d || up < 0.9) return at;
         // 手臂抬起來時，肩頭上緣拉到領口、下緣拉到腋下，跟衣身的外形連成一條
         const [cap, half] = limb.cap, over = d > 0, from = over ? cap : cap + 40, to = over ? limb.collar : limb.pit;
@@ -453,7 +462,7 @@ export function createRig(canvas, { data, image }) {
   };
 
   return {
-    data, meshes, solve, spot, draw, hit, locate, joints, limbFrame, view, gl,
+    data, meshes, settle, solve, spot, draw, hit, locate, joints, limbFrame, view, gl,
     visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
     /** 同一張畫布要換角色時，先放掉這一個的顯示卡資源 */
     dispose: () => { for (const m of meshes) for (const b of [m.uvBuf, m.posBuf, m.idx]) gl.deleteBuffer(b); gl.deleteTexture(texture); gl.deleteProgram(paint.id); gl.deleteProgram(shade.id); },

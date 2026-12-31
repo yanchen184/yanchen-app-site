@@ -11,14 +11,14 @@ const TAU = Math.PI * 2;
 const GRIP = 0.3;                                                   // 前臂抬到這個程度時換手掌
 // 手臂姿勢，單位是度：上臂 up（0 朝下、90 往外平伸、180 朝上）、手肘 bend（正的往外折、負的往身體內側折）、手腕 hand；
 // slide 是肩膀的位移；depth 是抬到一半時前臂朝鏡頭伸出的角度，手才會從身側直接到胸前，不用繞到外面；
-// curl 是抬到一半時手腕多往上翻的角度；direct 是手腕走直線到定位，前臂因此短暫朝鏡頭縮短；grow 是手掌由小變大；palm 是手掌圖，省略時跟動作同名
+// roll 是定位時前臂朝鏡頭轉的角度，手肘折到底時手才到得了胸口和臉；curl 是抬到一半時手腕多往上翻的角度；direct 是手腕走直線到定位，前臂因此短暫朝鏡頭縮短；grow 是手掌由小變大；palm 是手掌圖，省略時跟動作同名
 const ARM = {
   wave: { up: 98, bend: 58, hand: 0, slide: [0, -6], depth: 0 },
   point: { up: 100, bend: 6, hand: 0, slide: [4, -4], depth: 0 },
   thumb: { up: 72, bend: 62, hand: 0, slide: [2, -3], depth: 0 },
-  think: { up: 18, bend: -180, hand: 22, slide: [10, 5], depth: 62, grow: true },
+  think: { up: 18, bend: -143, roll: 90, hand: 22, slide: [10, 5], depth: 0, grow: true },
   hold: { up: 6, bend: -90, hand: -14, slide: [0, 4], depth: 0, direct: true, grow: true },
-  clap: { up: 30, bend: -170, hand: -22, slide: [0, 0], depth: 64, curl: -42 },
+  clap: { up: 12, bend: -131, roll: 62, hand: -25, slide: [0, 0], depth: 18, curl: -42 },
   above: { up: 100, bend: 54, hand: 20, slide: [2, -8], depth: 0, grow: true, palm: 'point' },
   below: { up: 56, bend: -50, hand: -12, slide: [2, 0], depth: 0, grow: true, palm: 'point' },
 };
@@ -102,8 +102,9 @@ export function createActor(rig) {
     const depth = poses.reduce((n, [name, k]) => n + ARM[name].depth * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
     const curl = poses.reduce((n, [name, k]) => n + (ARM[name].curl || 0) * RAD * Math.sin(Math.PI * clamp(k[1])), 0);
     const slide = [0, 1].map((i) => poses.reduce((n, [name, k]) => n + ARM[name].slide[i] * k[0], 0));
+    const roll = poses.reduce((n, [name, k]) => n + (ARM[name].roll || 0) * RAD * clamp(k[1]), 0);
     const [line, along] = poses.find(([name, k]) => ARM[name].direct && k[1] > 0) || [], from = restBend + moves.reduce((n, m) => n + m.bend, 0);
-    const fore = line ? between(from, ARM[line].bend * RAD, along[1]) : toward(part('bend', 1, restBend), depth);
+    const fore = line ? between(from, ARM[line].bend * RAD, along[1]) : toward(part('bend', 1, restBend), depth + roll);
     // 換成動作的手掌時由小變大，跟垂手的拳頭接得起來
     const size = mix(0.62, 1, ease(GRIP, 0.8, Math.max(0, ...poses.map(([, k]) => k[1]))));
     return { up: part('up', 0, restUp), hand: part('hand', 2, 0) + curl, slide, size: poses.some(([name, k]) => ARM[name].grow && k[1] > GRIP) ? size : 1, ...fore };
@@ -175,7 +176,7 @@ export function createActor(rig) {
     const swayL = b.armL + 0.02 + 0.02 * br, swayR = -b.armR + 0.02 + 0.02 * br, lagL = swayL - go('armL', swayL, 240, 20, dt), lagR = swayR - go('armR', swayR, 240, 20, dt);
     // 動作中的細部：揮手的左右擺、講話時點手、拍手的開合、思考時點下巴
     const apart = shut.map((v) => 1 - v), tap = b.tap || 0, wag = { up: beat[0] * 0.05, bend: -beat[1] * 0.3, hand: -beat[2] * 0.2 }, still = { up: 0, bend: 0, hand: 0 };
-    const clapOpen = { up: 0.10 * apart[0], bend: -0.22 * apart[1], hand: 0.10 * apart[2] };
+    const clapOpen = { up: 0.36 * apart[0], bend: -0.22 * apart[1], hand: 0.10 * apart[2] };
     const poses = {
       L: [['wave', lift.L], ['clap', clap], ['hold', hold], ...(more.L || [])],
       R: [['wave', lift.R], ['point', point], ['think', think], ['thumb', thumb], ['clap', clap], ...(more.R || [])],
@@ -230,10 +231,11 @@ export function createActor(rig) {
       ...limbsBelow, ...strands.bones, ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     }, b, st, dt, clip);
-    rig.solve(placed);
+    rig.settle(st);
+    rig.solve(placed, st);
     // 坐、趴、起身與換動作時，身體往上讓到最低的地方剛好在地面。走路時踩住的腳留在原地，不調
     const under = stage.grounded && (!gait || stage.rising) ? rig.lowest(st) - GROUND : 0;
-    if (under > 0) rig.solve({ ...placed, root: { ...placed.root, y: placed.root.y - under } });
+    if (under > 0) rig.solve({ ...placed, root: { ...placed.root, y: placed.root.y - under } }, st);
   };
 
   /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */

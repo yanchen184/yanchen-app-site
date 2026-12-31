@@ -1,7 +1,8 @@
 // 被拎、甩暈、丟出去、撲、趴、坐、睡這一組動作。跟著手勢變的數值由網站寫進 cue，其餘跟 acts.js 的格式相同。
 import { addActs } from './acts.js';
 import { clamp, ease, span } from './clips.js';
-import { solveLeg } from './gait.js';
+import { ankleAt, solveLeg } from './gait.js';
+import { JOINTS, nearest } from './joints.js';
 import { armPath, bump, curve } from './moves.js';
 
 const TAU = Math.PI * 2;
@@ -47,10 +48,15 @@ const both = (own) => ({ L: own, R: own });
 const facing = (b, dir) => (dir > 0 ? b : {
   ...b, ...Object.fromEntries(['lean', 'twist', 'turn', 'yaw', 'headR', 'headX', 'hipX'].map((n) => [n, -(b[n] || 0)])), limbs: b.limbs && { L: b.limbs.R, R: b.limbs.L }, ...(b.open && { open: { L: b.open.R, R: b.open.L } }), ...(b.front && { front: { L: b.front.R, R: b.front.L } }),
 });
+/** 腳轉到 pitch 時，鞋子最低的地方比腳踝低多少。long 是鞋子在畫面上的長度比例，鞋尖朝鏡頭時變短 */
+const shoe = (pitch, long = 1) => Math.max(...[[-58, SOLE], [124, SOLE], [168, 112]].map(([x, y]) => x * long * Math.sin(pitch) + y * Math.cos(pitch)));
 /** 側面的一條腿：腳踝放在 (x, y)，pitch 是鞋子的角度 */
 const planted = (s, x, y, hipX, hipY, pitch = 0) => {
-  const { thigh, knee } = solveLeg(x - HIPS[s][0] - hipX, y - HIPS[s][1] - hipY);
-  return [thigh, knee, pitch - thigh - knee];
+  const solve = (p) => solveLeg(x - HIPS[s][0] - hipX, y - Math.max(0, shoe(p) - shoe(pitch)) - HIPS[s][1] - hipY);
+  // 蹲太低、腳踝轉不到時，腳跟離地
+  let own = pitch, { thigh, knee } = solve(own);
+  for (let i = 0; i < 3; i++) { own = thigh + knee + ankleAt(own, thigh + knee); ({ thigh, knee } = solve(own)); }
+  return [thigh, knee, ankleAt(own, thigh + knee)];
 };
 const ANKLE = GROUND - SOLE;
 const mix = (a, b, k) => a + (b - a) * k;
@@ -66,22 +72,28 @@ const onBody = ([x, y], r, at) => [at[0] + x * Math.cos(r) - y * Math.sin(r), at
 const THIGH = 116, SHIN = 130, KNEE = 30;
 /** 身體趴下去的程度 */
 const lying = (r) => ease(0.2, 1.2, Math.abs(r));
-/** 兩個髖關節離髖部中心多遠。趴下去時近的那條腿移到下面貼著地 */
+/** 兩個髖關節離髖部中心多遠。趴下去時近的那條腿移到下面貼著地，low 是移了幾成 */
 const HIP = { N: -41, F: 33 }, SETTLE = { N: 102, F: -30 };
-const hipAt = (s, r, at) => onBody([HIP[s] + SETTLE[s] * lying(r), 0], r, at);
-/** 腳轉到 pitch 時，鞋子最低的地方比腳踝低多少 */
-const shoe = (pitch) => Math.max(...[[-58, SOLE], [124, SOLE], [168, 112]].map(([x, y]) => x * Math.sin(pitch) + y * Math.cos(pitch)));
+const hipAt = (s, r, at, low = lying(r)) => onBody([HIP[s] + SETTLE[s] * low, 0], r, at);
 /** 身體轉了 r、髖部中心在 at 時，把腳踝放到畫面上的一點；低於地面就抬到剛好貼地，再離地 up */
-const step = (s, [x, y], pitch, up, r, at) => {
-  const [hx, hy] = hipAt(s, r, at), { thigh, knee } = solveLeg(x - hx, Math.min(y, GROUND - shoe(pitch)) - up - hy);
-  return { bones: [thigh - r, knee, pitch - thigh - knee, SETTLE[s] * lying(r)], knee: [hx - THIGH * Math.sin(thigh), hy + THIGH * Math.cos(thigh)] };
+const step = (s, [x, y], pitch, up, r, at, low = lying(r), long = 1) => {
+  const [hx, hy] = hipAt(s, r, at, low), solve = (p) => {
+    const dy = Math.min(y, GROUND - shoe(p, long)) - up - hy, own = solveLeg(x - hx, dy), most = r - JOINTS.hip.flex * Math.PI / 180;
+    if (own.thigh >= most) return own;
+    // 大腿已經貼到肚子：停在那裡，小腿轉到腳踝的高度對為止
+    return { thigh: most, knee: clamp(Math.acos(clamp((dy - THIGH * Math.cos(most)) / SHIN, -1, 1)) - most, 0, JOINTS.knee.bend * Math.PI / 180) };
+  };
+  // 腳踝轉不到 pitch 時，腳掌跟著小腿
+  let own = pitch, { thigh, knee } = solve(own);
+  for (let i = 0; i < 3; i++) { own = thigh + knee + ankleAt(own, thigh + knee); ({ thigh, knee } = solve(own)); }
+  return { bones: [thigh - r, knee, ankleAt(own, thigh + knee), SETTLE[s] * low, long], knee: [hx - THIGH * Math.sin(thigh), hy + THIGH * Math.cos(thigh)] };
 };
 /** 趴著時手臂從胸口下面伸出來：肩膀移動多少 */
 const TUCK = { L: [-10, 78], R: [20, -80] };
 /** 把手腕放到畫面上的一點。aim 是手指朝向：0 朝下、正的朝右；手肘預設往身體內側折 */
 const touch = (limb, s, [x, y], aim, r, at, outward = false) => {
   const way = s === 'R' ? 1 : -1, [ox, oy] = onBody(TUCK[s].map((v) => v * lying(r)), -r, [0, 0]), [sx, sy] = onBody([way * (limb.shoulder[0] - limb.mirror) * 0.98 + ox, limb.shoulder[1] - 872 + oy], r, at), [bx, by] = onBody([x - sx, y - sy], -r, [0, 0]), u = limb.elbow, f = limb.length - u, d = clamp(Math.hypot(bx, by), 20, u + f - 1);
-  const open = Math.acos(clamp((u * u + d * d - f * f) / (2 * u * d), -1, 1)), up = Math.atan2(bx * way, by) + (outward ? -open : open), deg = 180 / Math.PI;
+  const open = Math.acos(clamp((u * u + d * d - f * f) / (2 * u * d), -1, 1)), up = nearest(Math.atan2(bx * way, by) + (outward ? -open : open), s === 'R' ? Math.PI / 3 : 0), deg = 180 / Math.PI;
   return hold(limb, up * deg, bx * way, by, way * (aim + r) * deg, null, { outward }, [ox * way, oy]);
 };
 /** 兩個手臂姿勢之間 */
@@ -96,7 +108,7 @@ const PRONE = { r: 1.48, hip: 108, head: -1.25 }, TAIL = -1.2;
 /** 趴著的一條腿：膝蓋貼地，小腿往上抬 kick */
 const laid = (s, kick, r, at) => {
   const y = hipAt(s, r, at)[1], thigh = Math.acos(clamp((GROUND - KNEE - y) / THIGH, 0.1, 1)), shin = 1.56 + kick;
-  return [thigh - r, shin - thigh, 1.0, SETTLE[s] * lying(r)];
+  return [thigh - r, shin - thigh, 1.0, SETTLE[s] * lying(r), 1];
 };
 /** 趴著時兩手的位置，從髖部中心往前量：抱在下巴底下、摔下來攤在頭的兩側 */
 const FOLDED = { L: [511, 1204], R: [576, 1204] }, SPRAWL = { L: [330, 1208], R: [640, 1204] }, STRETCH = { L: [566, 1200], R: [610, 1196] };
@@ -116,7 +128,7 @@ export const LAID_AT = 2.3, SQUAT_AT = LAY[1], STANDING_AT = 0.4;
 const poses = {
   held(t, dur, talk, limb) {
     const { angle, lag, woozy, swing } = cue, calm = 1 - Math.min(1, Math.abs(swing) / 5), kick = (o) => Math.sin(t * TAU * 1.5 + o), flail = Math.sin(t * TAU * 2.25) * 6 * (1 - woozy), whirl = clamp(swing * 4, -26, 26);
-    const arm = (k) => hold(limb, 40 - 22 * woozy + k * whirl + flail * k, 128 - 40 * woozy + k * whirl * 0.8, 158 + 70 * woozy - flail * 2, 72 - 50 * woozy + k * whirl, null);
+    const RAD = Math.PI / 180, arm = (k) => ({ slide: [0, 0], up: (42 - 22 * woozy + k * whirl + flail * k) * RAD, bend: (8 - 14 * woozy + k * whirl * 0.5 + flail * k) * RAD, hand: (14 - 18 * woozy + k * whirl * 0.4) * RAD, reach: 1, palm: null, size: 1 });
     const leg = (k, o) => [lag * 0.8 + 0.05 * k + 0.13 * kick(o) * calm * (1 - 0.7 * woozy), lag * 0.45 + 0.12 * kick(o - 0.9) * calm, 0.22 * k - lag * 0.2, 1 - 0.13 * (0.5 + 0.5 * kick(o)) * (1 - 0.6 * woozy)];
     return [{ stage: { r: angle, pivot: [661, 230], snap: true, drape: 0.8, legs: { L: leg(1, 0), R: leg(-1, Math.PI) } }, limbs: { L: arm(-1), R: arm(1) }, twist: lag * 0.10, headR: -angle * 0.12, squash: -0.025, headY: -5, open: { L: 1, R: 1 }, yaw: clamp(swing * 0.05, -0.25, 0.25), fx: woozy >= 1 ? { swirl: 1, stars: 1 } : null },
       woozy >= 1 ? dizzyFace : { wow: 0.45 + 0.4 * (1 - calm), mouth: 0.35, brow: 0.7, grin: 0.1, look: [clamp(swing * 0.3, -1, 1), 0.6] }];
@@ -146,16 +158,17 @@ const poses = {
   },
   getup(t, dur, talk, limb) {
     // 遠的手和膝蓋撐著把身體推起來 → 近的腳踩到身體下面 → 重心移到腳上、另一腳跟上 → 站直。撐著的手、膝、腳都釘在地上
-    const key = (...k) => curve(k, t), r = key([0, PRONE.r], [0.42, 1.02], [0.76, 0.76], [1.08, 0.40], [1.55, 0]);
+    const key = (...k) => curve(k, t), r = key([0, PRONE.r], [0.42, 1.0], [0.62, 0.68], [0.8, 0.48], [1.08, 0.30], [1.55, 0]);
     const down = (s) => { const [x, y] = hipAt(s, PRONE.r, LIE), a = Math.acos((GROUND - KNEE - y) / THIGH); return { a, knee: [x - THIGH * Math.sin(a), GROUND - KNEE] }; }, { a: bent, knee } = down('F');
     const kneel = (thigh, turn) => { const [x, y] = hipAt('F', turn, [0, 0]); return [knee[0] + THIGH * Math.sin(thigh) - x, knee[1] - THIGH * Math.cos(thigh) - y]; };
-    const thigh = key([0, bent], [0.5, 0.25], [0.8, 0.12]), shift = ease(0.8, 1.14, t), stand = ease(1.0, 1.55, t), up = kneel(thigh, r);
+    const thigh = key([0, bent], [0.5, 0.05], [0.8, -0.25]), shift = ease(0.8, 1.14, t), stand = ease(1.0, 1.55, t), up = kneel(thigh, r);
     const at = [mix(mix(up[0], 652, shift), 669, stand), mix(mix(up[1], 1000, shift), 872, stand)];
     const swing = (a, b, from, to, high) => { const k = ease(a + 0.05, b - 0.03, t); return { at: [mix(from[0], to[0], k), mix(from[1], to[1], k)], up: high * bump(t, a, b), pitch: mix(2.56, 0, ease(a, a + (b - a) * 0.8, t)) }; };
     const back = (k) => [k[0] - SHIN * Math.sin(1.56), k[1] + SHIN * Math.cos(1.56)], first = back(down('N').knee);
-    const n = swing(0.12, 0.66, first, [628, ANKLE], 26), f = swing(0.84, 1.14, back(knee), [702, ANKLE], 64), N = step('N', n.at, n.pitch, n.up, r, at), F = t < 0.8 ? [thigh - r, 1.56 - thigh, 1.0, SETTLE.F * lying(r)] : step('F', f.at, f.pitch, f.up, r, at).bones;
+    // 近的腳從身體旁邊繞過來，中途鞋尖朝鏡頭
+    const n = swing(0.12, 0.66, first, [628, ANKLE], 10), f = swing(0.84, 1.14, back(knee), [702, ANKLE], 64), N = step('N', n.at, n.pitch, n.up, r, at, lying(r) * (1 - ease(0.1, 0.42, t)), 1 - 0.55 * bump(t, 0.2, 0.68)), F = t < 0.8 ? [thigh - r, 1.56 - thigh, 1.0, SETTLE.F * lying(r)] : step('F', f.at, f.pitch, f.up, r, at).bones;
     // 遠的手收到肩膀下撐住，身體推高了才離地；近的手先幫忙推，再扶著膝蓋
-    const reach = (outward) => touch(limb, 'R', [key([0.23, 1205], [0.46, 860]), PALM - 105 * bump(t, 0.19, 0.49)], key([0.21, 1.2], [0.46, 0.3]), r, at, outward), far = lower(limb, between(reach(true), reach(false), ease(0.28, 0.40, t)), ease(0.74, 1.1, t));
+    const far = lower(limb, touch(limb, 'R', [key([0.23, 1205], [0.52, 880]), PALM - 60 * bump(t, 0.19, 0.54)], key([0.21, 1.2], [0.5, 0.3]), r, at, true), ease(0.66, 1.1, t));
     const grip = ease(0.1, 0.5, t), near = lower(limb, touch(limb, 'L', [mix(900, N.knee[0] + 24, grip), mix(PALM, N.knee[1] - 40, grip) - 50 * bump(t, -0.03, 0.24)], 0.5, r, at), ease(0.95, 1.4, t));
     return [facing({ stage: { ground: true, r: r * cue.dir, pivot: [669, 872], x: (at[0] - 669) * cue.dir, y: at[1] - 872, tail: -0.7 * (1 - ease(0.2, 1, t)), side: { dir: cue.dir, N: N.bones, F } }, limbs: { L: near, R: far }, yaw: 0.42 - 0.12 * ease(1.0, 1.55, t), headR: PRONE.head / PRONE.r * r, open: { L: 0, R: 0 }, fx: cue.woozy >= 1 ? { swirl: 1, stars: 1 } : null }, cue.dir),
       { doze: 1 - ease(0.25, 0.45, t), brow: -0.4, grin: -0.2, blush: 0.7 }];
@@ -174,8 +187,8 @@ const poses = {
   },
   crouch(t, dur, talk, limb) {
     const low = ease(0, 0.24, t), wag = Math.sin(t * TAU * 4) * span(t, 0.24, 0.9, 0.08), hy = 96 * low, hx = -34 * low + 12 * wag;
-    const arm = (x, o) => hold(limb, 34, 118 + x + 7 * wag * o, 178, 34);
-    return [facing({ stage: { ground: true, r: 0, pivot: [669, 872], x: hx * cue.dir, y: hy, side: { dir: cue.dir, N: planted('N', 600, ANKLE, hx, hy), F: planted('F', 716, ANKLE, hx, hy) } }, lean: 0.62 * low, headR: -0.34 * low + 0.03 * wag, yaw: 0.44, twist: 0.05 * wag, limbs: { L: arm(-150, 1), R: arm(40, -1) }, squash: 0.03 * low }, cue.dir),
+    const arm = (x, o, aim) => hold(limb, 34, 118 + x + 7 * wag * o, 178, aim);
+    return [facing({ stage: { ground: true, r: 0, pivot: [669, 872], x: hx * cue.dir, y: hy, side: { dir: cue.dir, N: planted('N', 600, ANKLE, hx, hy), F: planted('F', 716, ANKLE, hx, hy) } }, lean: 0.62 * low, headR: -0.34 * low + 0.03 * wag, yaw: 0.44, twist: 0.05 * wag, limbs: { L: arm(-150, 1, -46), R: arm(40, -1, 34) }, squash: 0.03 * low }, cue.dir),
       { brow: -0.5 * low, grin: 0.7, look: [0.9 * cue.dir, -0.2], stare: 1, blush: 0.75 }];
   },
   pounce(t, dur, talk, limb) {
@@ -209,8 +222,8 @@ const poses = {
   groom(t, dur, talk, limb) {
     // 先用手背擦臉，再把頭髮往旁邊撥兩下
     const wipe = Math.sin((t - 0.5) * TAU * 1.9) * span(t, 0.45, 1.45, 0.14), comb = (t - 1.6) / 0.55, stroke = comb >= 0 && comb < 2 ? ease(0.1, 0.8, comb % 1) : 0, on = span(t, 0.1, 3.1, 0.3);
-    const keys = [[0.1], [0.24, 14, -40, 186, -78], [0.42, 58, 0, -56, -150], [1.42, 58, 0, -56, -150], [1.62, 88, 92, -116, 200], [1.72, 112, 70, -196, 208], [2.1, 96, 128, -112, 196], [2.27, 112, 70, -196, 208], [2.68, 96, 128, -112, 196], [2.86, 34, 158, 10, 150], [3.08]];
-    const R = armPath(limb, t, keys, t > 1.52 ? { outward: true } : {}), L = armPath(limb, t, [[0], [0.4, 20, 60, 236, 0], [2.8, 20, 60, 236, 0], [3.1]]);
+    const keys = [[0.1], [0.28, 34, 158, 10, 150], [0.48, 58, 0, -56, 210], [1.42, 58, 0, -56, 210], [1.62, 88, 92, -116, 200], [1.72, 112, 70, -196, 208], [2.1, 96, 128, -112, 196], [2.27, 112, 70, -196, 208], [2.68, 96, 128, -112, 196], [2.86, 34, 158, 10, 150], [3.08]];
+    const R = armPath(limb, t, keys, { outward: true }), L = armPath(limb, t, [[0], [0.4, 20, 60, 236, 0], [2.8, 20, 60, 236, 0], [3.1]]);
     // 坐著時身體側著，用靠鏡頭的那隻手；另一隻在身體後面看不到
     const { L: lapL, R: lapR } = lap(limb), hand = { ...R, up: R.up + 0.03 * wipe, hand: R.hand + 0.2 * wipe, palm: t > 0.24 && t < 2.9 ? 'cover' : null, size: 1 }, resting = t < 0.2 || t > 2.96;
     const body = { limbs: cue.seated ? { L: resting ? lapL : hand, R: lapR } : { R: hand, L: { ...L, palm: null, size: 1 } }, headR: (0.05 * on + 0.05 * wipe - 0.13 * span(t, 1.55, 2.8, 0.2) - 0.04 * stroke) * (cue.seated ? -1 : 1), headX: 5 * wipe, pitch: 0.08 * span(t, 0.3, 1.5, 0.2), headY: 5 * on };
@@ -220,13 +233,13 @@ const poses = {
   loaf(t, dur, talk, limb) {
     // 站著低頭看 → 蹲下 → 手撐到地 → 膝蓋一前一後跪下 → 手往前滑、身體放平。cue.lay 是走到第幾秒，起來時倒著走
     const T = cue.lay, [a, b, c, d, e, f, g] = LAY, key = (...v) => curve([[a, v[0]], [b, v[1]], [c, v[1]], [d, v[2]], [e, v[3]], [f, v[3]], [g, v[4]]], T), flat = ease(f, g, T), idle = ease(g, LAID_AT, T);
-    const r = key(0, 0.46, 1.12, 1.20, PRONE.r), at = [key(669, 634, 690, 735, 840), key(872, 992, 1012, 1062, LIE[1])];
+    const r = key(0, 0.46, 1.02, 1.12, PRONE.r), at = [key(669, 634, 690, 735, 840), key(872, 984, 992, 1050, LIE[1])];
     const sway = Math.sin(t * TAU / 3) * idle, kick = (o) => idle * (0.5 + 0.42 * Math.sin(t * TAU / 2 + o));
     const leg = (s, x, back, from, to, o) => {
       const k = ease(from, to, T), stand = step(s, [mix(x, back, k), mix(ANKLE, 1200, k)], 2.56 * k, 26 * bump(T, from, to), r, at).bones, lie = laid(s, kick(o), r, at);
       return stand.map((v, i) => mix(v, lie[i], flat));
     };
-    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FIST[s], FIST[s], FOLDED[s][1])], key(0.3, 0.9, 0.8, 0.8, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
+    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FIST[s], FIST[s], FOLDED[s][1])], key(0.3, 0.8, 1.25, 1.3, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
     const down = ease(0.04, 0.24, T) * (1 - ease(b, d, T)), bow = down * (1 - 0.5 * ease(a, b, T));
     return [facing({ stage: placed(r, at, cue.dir, { ground: true, side: { dir: cue.dir, N: leg('N', 628, 612, d - 0.06, d + 0.16, 0), F: leg('F', 702, 640, d + 0.12, e, Math.PI) } }), limbs: { L: reach('L', [600, 850], [800, 975], 985), R: reach('R', [760, 850], [880, 960], 1045) }, open: { L: T > f ? 1 : 0, R: 0 }, front: { L: 1 - flat, R: 1 }, yaw: 0.42 * ease(0, 0.2, T), lean: 0.20 * bow, pitch: 0.30 * bow, headY: 4 * bow, headX: 14 * bow, headR: 0.16 * bow + key(0, 0, -0.78, -0.86, PRONE.head) + 0.035 * sway, squash: 0.012 * sway }, cue.dir),
       { grin: 0.4 + 0.3 * idle, blush: 0.75, brow: 0.25, look: [0.6 * cue.dir * down, 1.8 * down] }];
@@ -257,8 +270,8 @@ const poses = {
     return [facing({ ...seat(1), yaw: 0.34 - 0.5 * look, limbs: lap(limb), headR: 0.17 * tilt + 0.012 * w, headX: 10 * tilt }, cue.dir), { grin: 0.35, brow: 0.35 * tilt, look: [-0.7 * cue.dir * look, 0] }];
   },
   yawn(t, dur, talk, limb) {
-    const o = curve([[0.15, 0], [0.6, 1], [1.25, 1], [1.7, 0]], t), { L, R } = lap(limb), own = armPath(limb, t, [[0, -14, -66, 214, -40], [0.2, 10, -40, 130, -100], [0.5, 48, -66, -50, -150], [1.35, 48, -66, -50, -150], [1.65, 10, -40, 130, -100], [1.88, -14, -66, 214, -40]]);     // 靠鏡頭的那隻手
-    return [facing({ ...seat(1), yaw: 0.26, limbs: { L: t > 0.04 && t < 1.84 ? { ...own, palm: t > 0.22 && t < 1.66 ? 'cover' : null, size: 1 } : L, R }, pitch: -0.12 * o, headY: -3 * o, headR: -0.05 * o, squash: -0.02 * o }, cue.dir),
+    const o = curve([[0.15, 0], [0.6, 1], [1.25, 1], [1.7, 0]], t), { L, R } = lap(limb), own = armPath(limb, t, [[0, -14, -66, 214, -40], [0.2, 2, -70, 150, -80], [0.5, 60, -40, -60, -145], [1.35, 60, -40, -60, -145], [1.65, 2, -70, 150, -80], [1.88, -14, -66, 214, -40]]);     // 靠鏡頭的那隻手
+    return [facing({ ...seat(1), yaw: 0.26, limbs: { L: t > 0.04 && t < 1.84 ? { ...own, slide: [-14 * o, -34 * o], palm: t > 0.22 && t < 1.66 ? 'cover' : null, size: 1 } : L, R }, pitch: -0.12 * o, headY: -3 * o, headR: -0.05 * o, squash: -0.02 * o }, cue.dir),
       { doze: span(t, 0.2, 1.9, 0.2), wow: 0.8 * o, mouth: 0.95 * o, brow: 0.6 * o, blush: 0.7 }];
   },
   sleep(t, dur, talk, limb) {

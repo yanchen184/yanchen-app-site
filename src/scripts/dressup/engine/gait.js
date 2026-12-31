@@ -1,7 +1,8 @@
 // 走路與跑步的腳步：先算下一步的落點，著地就釘住，膝蓋用兩段骨 IK 解，骨盆跟著支撐腳上下。
 import { clamp, ease } from './clips.js';
+import { JOINTS } from './joints.js';
 
-const TAU = Math.PI * 2;
+const TAU = Math.PI * 2, RAD = Math.PI / 180;
 /** cycle 是走一輪的秒數、stride 是一輪前進的距離、duty 是一隻腳著地的比例；其餘是抬腳高度、骨盆高低、腳跟著地與腳尖離地的角度、空中腳尖朝下的角度 */
 export const GAITS = {
   walk: { cycle: 1, stride: 440, duty: 0.58, lift: 24, sink: 4, bob: -4, heel: -0.24, push: 0.36, tuck: 0.12 },
@@ -20,9 +21,13 @@ const HOLD = 2.8;                                       // 停下來時把腳步
 const SHIFTS = [['N', 0], ['F', 0.5]];                  // 兩隻腳差半輪
 const mix = (a, b, k) => a + (b - a) * k;
 
+/** 膝蓋彎到底時，髖到踝的距離 */
+const FOLDED = Math.sqrt(THIGH * THIGH + SHIN * SHIN + 2 * THIGH * SHIN * Math.cos(JOINTS.knee.bend * RAD));
+/** 腳掌相對於小腿的角度，收進腳踝能轉的範圍 */
+const ankleAt = (pitch, shin) => clamp(pitch - shin, -JOINTS.ankle.up * RAD, JOINTS.ankle.down * RAD);
 /** 餘弦定理：已知髖到踝的方向與距離，算大腿角度與膝蓋彎曲。距離夾在腿長以內，膝蓋只往前彎 */
 export function solveLeg(dx, dy) {
-  const d = clamp(Math.hypot(dx, dy), 40, LEG - 0.01), base = Math.atan2(-dx, dy);
+  const d = clamp(Math.hypot(dx, dy), FOLDED, LEG - 0.01), base = Math.atan2(-dx, dy);
   const hip = Math.acos(clamp((THIGH * THIGH + d * d - SHIN * SHIN) / (2 * THIGH * d), -1, 1));
   const knee = Math.PI - Math.acos(clamp((THIGH * THIGH + SHIN * SHIN - d * d) / (2 * THIGH * SHIN), -1, 1));
   return { thigh: base - hip, knee };
@@ -117,7 +122,7 @@ export function createSteps(sole = BOOT, HIPS = SPREAD) {
     const bones = {};
     for (const { s, f, x, y } of seen) {
       const { thigh, knee } = solveLeg(x, y - hy);
-      bones[`sthigh_${s}`] = { r: thigh, ...(HIPS.turn ? { x: hipAt(s) - HIPS[s] } : {}) }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: f.pitch - thigh - knee };
+      bones[`sthigh_${s}`] = { r: thigh, ...(HIPS.turn ? { x: hipAt(s) - HIPS[s] } : {}) }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: ankleAt(f.pitch, thigh + knee) };
     }
     return { bones, hy };
   };

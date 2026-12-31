@@ -1,5 +1,6 @@
 // 2D 骨架執行環境：網格蒙皮、側轉視差、彈簧、戳一下的凹陷。沒有外部相依。MIT License.
 import { skirtPoint } from './cloth.js';
+import { limitArm, limitBones } from './joints.js';
 
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -115,8 +116,14 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   const pivot = data.turn;            // 頭與身體的側轉中心與半徑
   let world = [], spread = 0;
 
-  /** 骨頭的區域姿勢 → 世界矩陣 [a,b,c,d,e,f] */
-  const solve = (pose) => {
+  /** 手臂的角度收進關節能轉的範圍。asked 留著動作原本要求的角度，量測用 */
+  /** 從側面換成正面的動作時（st.leaving 是原本的朝向），接完之前仍照側面的範圍 */
+  const facingOf = (st) => ({ side: !!(st.show.side || st.leaving), dir: st.leaving || (st.mirror ? -1 : 1) });
+  const settle = (st) => { const view = facingOf(st); st.asked = st.arm; st.arm = { L: limitArm(st.arm.L, 'L', view), R: limitArm(st.arm.R, 'R', view) }; };
+
+  /** 骨頭的區域姿勢 → 世界矩陣 [a,b,c,d,e,f]，角度先收進關節能轉的範圍 */
+  const solve = (wanted, st) => {
+    const pose = limitBones(wanted, facingOf(st));
     world = [];
     for (const b of data.bones) {
       const q = pose[b.name] || {};
@@ -406,7 +413,7 @@ export async function createRig(canvas, base, { atlasName } = {}) {
   };
 
   return {
-    data, meshes, solve, draw, lowest, hit, locate, useAtlas, joints, limbFrame, view, gl,
+    data, meshes, settle, solve, draw, lowest, hit, locate, useAtlas, joints, limbFrame, view, gl,
     visible: (st) => meshes.filter((m) => alphaOf(m, st) > 0),
     explode: (k) => { spread = k; },
     setView: (v) => { [vx, vy, vw, vh] = v; },

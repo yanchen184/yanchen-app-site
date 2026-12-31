@@ -78,6 +78,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 |---|---|
 | `up` `bend` `hand` | 上臂、手肘、手腕的角度 |
 | `slide` | 肩膀的位移 |
+| `roll` | 定位時前臂朝鏡頭轉的角度；`bend` 不變，畫面上前臂變短 |
 | `depth` | 抬到一半時前臂朝鏡頭伸出的角度，畫面上前臂會短暫變短 |
 | `curl` | 抬到一半時手腕多往上翻的角度 |
 | `direct` | 手腕走直線到定位，前臂在中途短暫變短 |
@@ -86,7 +87,22 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 - 手要走自己的路徑時，在 `public/mascot/gestures.js` 用關鍵格指定，`moves.js` 的 `armPath` 反算手肘角度。每格是 `[秒, 上臂角度, 手腕 x, 手腕 y, 手指朝向]`，位置從肩膀算起（x 往外、y 往下），只寫秒數的格子是垂手；`outward: true` 讓手肘往外折。
 - 手腕離手肘太近時，前臂會縮短、手疊在袖子上；中間補一格繞開。
+- 直接指定肩、肘、腕的角度用 `armSwing`，每格是 `[秒, 上臂, 手肘, 手腕]`，伸懶腰就是這樣寫的。
 - 改完跑 `python tools/mascot/render/arm.py`。
+
+## 關節
+
+- 關節表在 `public/mascot/joints.js`，角度與理由寫在 `docs/mascot.md`。換裝頁有一份一樣的 `src/scripts/dressup/engine/joints.js`，兩份要一起改。
+- 動作可以要求任何角度，`rig.js` 會收進極限；要求的原始角度留在 `st.asked`。
+- 逐格檢查所有動作與過場，不開瀏覽器：
+
+```bash
+node tools/mascot/render/joints.mjs                  # 網站：yanchen、mint
+node tools/mascot/render/joints.mjs --dress          # 換裝頁：所有預設造型
+node tools/mascot/render/joints.mjs --skin mint --all # 連例外一起列
+```
+
+- 列出來的是：超出極限的要求、骨頭中間的彎曲、骨頭長度的變化、一格轉太多、來回抖動。有不在例外清單（`EXCEPT`）裡的就以 1 結束。
 
 ## 互動
 

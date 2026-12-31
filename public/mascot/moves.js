@@ -1,5 +1,6 @@
 // 動作共用的時間曲線，以及用手腕位置擺手臂的工具。
 import { clamp, ease } from './clips.js';
+import { foldedReach } from './joints.js';
 
 const RAD = Math.PI / 180, TAU = Math.PI * 2;
 export const bump = (t, a, b) => (t > a && t < b ? Math.sin(Math.PI * (t - a) / (b - a)) ** 2 : 0);
@@ -34,22 +35,32 @@ const wristAt = ({ length, elbow, arc }, up, bend, short) => {
 /**
  * 照關鍵格擺一隻手臂。keys 的每一格是 [時間, 上臂角度, 手腕 x, 手腕 y, 手指朝向]，角度單位是度，
  * 位置從肩膀算起（x 往外、y 往下）；只寫時間的格子是垂手。
- * 手腕比手臂近的時候，前臂朝鏡頭伸，畫面上變短。outward 是手肘往外折，預設往身體內側折。
+ * 手腕比手臂近的時候，前臂朝鏡頭伸，畫面上變短。outward 是手肘往外折，預設往身體內側折；low 直接指定手肘角度的下限（弧度），範圍是往上一整圈。
  */
-export function armPath(limb, t, keys, { outward = false } = {}) {
+export function armPath(limb, t, keys, { outward = false, low = outward ? -Math.PI / 3 : -Math.PI * 5 / 3 } = {}) {
   const [restUp, restBend] = limb.rest, home = [restUp, ...wristAt(limb, restUp, restBend, 1), restUp + restBend];
   const full = keys.map(([at, up, x, y, aim]) => [at, ...(up === undefined ? [...home, 0] : [up * RAD, x, y, aim * RAD, 1])]);
   const [up, x, y, aim, on] = [1, 2, 3, 4, 5].map((c) => curve(full.map((k) => [k[0], k[c]]), t));
-  const ex = Math.sin(up) * limb.elbow, ey = Math.cos(up) * limb.elbow, low = outward ? -Math.PI / 3 : -Math.PI * 5 / 3;
+  const ex = Math.sin(up) * limb.elbow, ey = Math.cos(up) * limb.elbow;
   let tx = x, ty = y, bend = restBend, short = 1;
   for (let i = 0; i < 8; i++) {
     const vx = tx - ex, vy = ty - ey, turn = Math.atan2(vx, vy) - up;
     bend = turn - TAU * Math.floor((turn - low) / TAU);
-    short = clamp(Math.hypot(vx, vy) / (limb.length - limb.elbow), 0.38, 1);
+    short = clamp(Math.hypot(vx, vy) / (limb.length - limb.elbow), 0.38, foldedReach(bend));
     const [gx, gy] = wristAt(limb, up, bend, short);
     tx += (x - gx) * 0.7; ty += (y - gy) * 0.7;
   }
   const w = clamp(on * 5), mix = (a, b) => a + (b - a) * w;
   const pose = { up: mix(restUp, up), bend: mix(restBend, bend), reach: mix(1, short) };
   return { ...pose, hand: mix(0, aim - up - bend) };
+}
+
+/**
+ * 照關鍵格轉一隻手臂的關節：手肘和手腕各慢一點跟上肩膀。keys 的每一格是 [時間, 上臂, 手肘, 手腕]，單位是度；只寫時間的格子是垂手。
+ * 適合整隻手臂揮動的動作；手要停在定點時用 armPath。
+ */
+export function armSwing(limb, t, keys, lag = 0.04) {
+  const rest = [...limb.rest.map((r) => r / RAD), 0], full = keys.map(([at, ...own]) => [at, ...(own.length ? own : rest)]);
+  const [up, bend, hand] = [1, 2, 3].map((c, i) => curve(full.map((k) => [k[0], k[c]]), t - lag * i) * RAD);
+  return { up, bend, hand, reach: 1 };
 }

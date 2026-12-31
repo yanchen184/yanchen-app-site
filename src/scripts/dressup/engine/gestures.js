@@ -1,6 +1,6 @@
 // 手勢動作：每隻手的路徑用手腕位置一格一格指定，所以每個動作走自己的路線。
 import { clamp, ease, span } from './clips.js';
-import { armPath, bump, chain, curve, reach, windup } from './moves.js';
+import { armPath, armSwing, bump, chain, curve, reach, windup } from './moves.js';
 
 const TAU = Math.PI * 2;
 /** 漫畫符號：彈出來、停住、縮回去。x、y 是離下巴的距離 */
@@ -79,10 +79,11 @@ export const gestures = {
       { smile: span(t, 0.72, 3.3, 0.2), mouth: 0, grin: 0.6 * k + 0.2, blush: 0.55 + 0.6 * span(t, 0.2, 3.8, 0.3), brow: -0.3 * k }];
   },
   stretch(t, dur, talk, limb) {
-    // 手先收到肩膀旁，掌心翻上去往上推直；放下時整個人鬆掉
-    const keys = [[0.3], [0.52, 14, 122, 196, 60], [0.7, 26, 186, 100, 112], [0.9, 48, 146, -30, 160], [1.45, 152, 138, -252, 92], [2.85, 154, 130, -256, 88], [3.1, 56, 156, -40, 160], [3.28, 26, 186, 100, 112], [3.44, 14, 122, 196, 60], [3.64]], hands = arm(limb, t, keys, 'clap', [0.6, 3.36], { outward: true });
-    const pull = curve([[0.9, 0], [1.6, 1], [2.8, 1], [3.15, 0]], t), sway = Math.sin((t - 1.4) * TAU / 1.5) * span(t, 1.4, 2.85, 0.3), sigh = bump(t, 3.05, 4.1), w = bump(t, 0.2, 0.9);
-    return [{ limbs: { L: hands, R: hands }, toe: pull, squash: -0.05 * pull + 0.012 * w + 0.03 * sigh, hipX: 8 * sway, twist: 0.04 * sway, headR: 0.05 * sway, pitch: -0.16 * pull + 0.09 * sigh, headY: 2 * pull + 9 * sigh, hipY: 8 * w + 12 * sigh },
+    // 手肘先往外抬、拳頭收到肩膀旁 → 往上推直，肩膀跟著抬、踮腳 → 往兩側各拉一下 → 手從兩側放鬆落下，嘆一口氣
+    const swing = armSwing(limb, t, [[0.25], [0.8, 66, 104, 8], [1.4, 144, 18, 4], [1.64, 150, 8, 0], [2.75, 150, 8, 0], [3.2, 100, 20, -16], [3.62, 14, -4, -8], [3.9]]);
+    const hands = { ...swing, palm: t >= 0.5 && t < 3.44 ? 'pump' : null, size: 0.74 + 0.26 * Math.min(ease(0.5, 0.66, t), 1 - ease(3.28, 3.44, t)) };
+    const pull = curve([[0.85, 0], [1.55, 1], [2.72, 1], [3.15, 0]], t), side = curve([[1.45, 0], [1.85, 1], [2.05, 1], [2.45, -0.8], [2.65, -0.8], [3.05, 0]], t), sigh = bump(t, 3.1, 4.2), w = bump(t, 0.15, 0.85);
+    return [{ limbs: { L: { ...hands, up: hands.up + 0.05 * side }, R: { ...hands, up: hands.up - 0.05 * side } }, toe: pull, squash: -0.055 * pull + 0.012 * w + 0.03 * sigh, hipX: -7 * side, twist: 0.07 * side, headR: 0.05 * side, pitch: -0.16 * pull + 0.09 * sigh, headY: -3 * pull + 10 * sigh, hipY: 8 * w + 12 * sigh },
       { doze: span(t, 0.8, 3.3, 0.2), wow: 0.7 * pull, mouth: 0.95 * pull, wide: 1 + 1.9 * pull, brow: 0.5 * pull, grin: 0.2 + 0.7 * span(t, 3.2, 4, 0.2) }];
   },
   up(t) {

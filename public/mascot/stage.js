@@ -1,5 +1,6 @@
 // 整隻角色離開站姿時用的骨架層：身體繞任一點轉、側面的腿、坐著與懸空的腿。acts 用 body.stage 指定，沒指定就原樣通過。
 import { clamp, ease } from './clips.js';
+import { ankleAt } from './gait.js';
 import { spring } from './rig.js';
 
 const TAU = Math.PI * 2, BLEND = 0.18, RISE = 0.26;     // RISE 是從坐或趴直接換到站姿的秒數
@@ -13,10 +14,9 @@ const turnAbout = (r, [px, py], x, y) => {
   const dx = px - ROOT[0], dy = py - ROOT[1], c = Math.cos(r), s = Math.sin(r);
   return { r, x: dx - (c * dx - s * dy) + x, y: dy - (s * dx + c * dy) + y };
 };
-const SIDE = LEGS.filter((n) => n[0] === 's');
-const SQUAT = { sthigh: -0.55, sshin: 1.15, sfoot: -0.6 };
+const SQUAT = { sthigh: -0.55, sshin: 1.15 };
 const legBones = ({ legs, side }) => {
-  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot, x = 0] = side[s]; return [[`sthigh_${s}`, { r: thigh, x }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot }]]; }));
+  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot, x = 0, long = 1] = side[s]; return [[`sthigh_${s}`, { r: thigh, x }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot, sx: long }]]; }));
   if (!legs) return {};
   return Object.fromEntries(['L', 'R'].flatMap((s) => { const [thigh, calf, foot, short = 1] = legs[s]; return [[`thigh_${s}`, { r: thigh, sy: short }], [`calf_${s}`, { r: calf }], [`foot_${s}`, { r: foot, sy: 1 / short }]]; }));
 };
@@ -34,6 +34,7 @@ export function createStage() {
     // 趴著被拎起來時，角度與位置由網站接好，不必先起身
     rising = !!from?.low && !side && !stage.sunk && !(snap && Math.abs(from.root.r) > 0.3) && since < RISE;
     const k = ease(0, rising ? RISE : BLEND, since), dir = side ? side.dir : rising ? from.dir : 0;
+    st.leaving = !dir && k < 1 ? from?.dir || 0 : 0;
     // 從跳到一半或趴著的姿勢換過來時，接的那一小段也要在地面上
     grounded = rising || !!stage.ground || (!!from && k < 1 && !snap && !side && !stage.sunk);
     if (dir) {
@@ -47,7 +48,11 @@ export function createStage() {
       if (!snap || rising) { const r0 = near(from.root.r, own.r); root = { r: mix(r0, own.r, k), x: mix(from.root.x, own.x, k), y: mix(from.root.y, own.y, k) }; }
       // 一邊是正面腿、另一邊是側面腿時各畫各的，不混
       // 起身途中屈膝，腳才會在身體下面
-      if (rising) for (const n of SIDE) legs[n] = { x: mix(from.legs[n].x || 0, legs[n].x || 0, k), r: mix(from.legs[n].r || 0, legs[n].r || 0, k) + SQUAT[n.slice(0, -2)] * Math.sin(Math.PI * k) };
+      if (rising) for (const s of ['N', 'F']) {
+        const [thigh, shin, foot] = ['sthigh', 'sshin', 'sfoot'].map((n) => `${n}_${s}`), at = (n, key = 'r') => mix(from.legs[n][key] || 0, legs[n][key] || 0, k), sole = at(thigh) + at(shin) + at(foot), low = Math.sin(Math.PI * k) * (1 - clamp(Math.abs(from.legs[shin].r || 0) / 1.8));
+        const a = at(thigh) + SQUAT.sthigh * low, b = at(shin) + SQUAT.sshin * low, x = at(thigh, 'x');
+        Object.assign(legs, { [thigh]: { r: a, x }, [shin]: { r: b }, [foot]: { r: ankleAt(sole, a + b) } });
+      }
       else if (from.custom || stage.legs || stage.side) for (const n of LEGS) if (!!side === from.side) legs[n] = { x: mix(from.legs[n].x || 0, legs[n].x || 0, k), r: mix(from.legs[n].r || 0, legs[n].r || 0, k), sy: mix(from.legs[n].sy ?? 1, legs[n].sy ?? 1, k) };
     }
     last = { root, legs, side: !!dir, custom: !!(stage.legs || dir), dir, low: !!dir && (Math.abs(root.r) > 0.2 || root.y > 30) };
