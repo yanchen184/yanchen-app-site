@@ -102,12 +102,13 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | 按住身體拖，或按住不動 | 拎起來 | 門檻在 `touch.js` 的 `LIFT`、`LIFT_MS` |
 | 拎著快速左右甩 | 暈，放下後約 4 秒恢復 | `SHAKE`、`SWING_SPEED` |
 | 甩著放手 | 翻滾，撞到左右邊與上緣會壓扁再彈回來，落地彈一下、趴平、爬起來。滑鼠甩到螢幕邊緣停住才放手也算 | `THROW_SPEED`、`FLUNG_SPEED`、`SPRING`、`FLAT` |
+| 很用力甩著放手 | 往左、右、斜上：飛出那一邊，從放手算起 5～5.5 秒，從同一邊探頭再走回來站好。往上：飛出上緣再掉下來。往下不會出去。門檻是桌機 3600 px／秒、手機 2232（依角色高度換算） | `HARD_SPEED`、`PEEK_AT`、`GLANCE_S`、`FALL_AT` |
 | 輕輕拎到底邊或左右邊外放手 | 趴在底邊；走出去探頭，5 秒後走回來 | `release` |
 | 滑鼠在身上來回移，手指在身上來回搓 | 抓癢 | `mascot-senses.ts`、`touch.js` 的 `RUB` |
 | 滑鼠在身旁空白處抖動 | 蹲低再撲 | `FIDGET_S`、`NEAR` |
 | 滑鼠在身旁快速繞圈 | 頭跟著轉，約 4 圈就暈；中途停下就跑圈找東西 | `WATCH_ANGLE`、`DIZZY_ANGLE` |
 | 滑鼠停在視窗底邊、左右邊緣 | 趴在底邊；躲出去再探頭，最多 8 秒就走回來，游標離開邊緣再回來才會再躲 | `FLOOR_S`、`EDGE_S`、`LURK_S` |
-| 人在畫面外超過 2 秒，而且不是在躲 | 從最近的邊走回來 | `site-mascot.ts` 的 `ADRIFT_S` |
+| 人在畫面外超過 2 秒，而且不是在躲；很用力丟出去的是超過 6 秒 | 從最近的邊走回來 | `site-mascot.ts` 的 `ADRIFT_S`，`mascot-pet.ts` 的 `TRIP_MAX` |
 | 沒有動作 | 坐下、整理儀容、打哈欠、睡覺。游標移動時計時只走一半，不會歸零 | `SIT_S`、`TIDY_S`、`NAP_S`、`MOVING_PACE` |
 | 睡著時慢慢移動或點一下 | 站起來伸懶腰。睡著前就一直在動的游標，要先停 1 秒再動才算 | `WAKE_MOVE`、`LULL_S` |
 | 睡著時快速移動，手機是快速捲動 | 從坐著彈起來，嚇醒。滑鼠要先停過 5 秒 | `STARTLE_SPEED`、`STARTLE_SCROLL`、`DEEP_S` |
@@ -134,8 +135,8 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 | `render/neck.py` | 沿圍巾的法線逐幀量下巴與圍巾的距離，拉開或壓進超過 3 個單位就失敗；鞠躬時頭在圍巾前面，那幾幀不量 |
 | `render/cloth.py` | 逐幀量裙子有沒有露出大腿、長髮有沒有離開頭、網格有沒有翻面或拉長，超標就失敗 |
 | `render/ground.py` | 逐幀量最低點：站、坐、趴、睡互相切換的每一格都不能低於地面；`--contact` 列出爬起來每一格貼地的部位與滑動量 |
-| `render/throw.py` | 用真的滑鼠與手指往五個方向快慢各丟一次，逐幀量身體露出多少、有沒有站回畫面 |
-| `render/stay.py` | 丟出、躲著的時候捲動、縮放、切分頁、換頁、點他，或把人直接放到畫面外，都要自己回來 |
+| `render/throw.py` | 用真的滑鼠與手指往五個方向用慢、快、很用力各丟一次，逐幀量身體露出多少、從哪一邊出去、幾秒站好 |
+| `render/stay.py` | 丟出、飛出畫面、躲著的時候捲動、縮放、切分頁、換頁、點他，或把人直接放到畫面外，都要自己回來 |
 | `render/gaze.py` | 用真的滑鼠測 8 個方向、停住回正、坐著、睡著、拎著、走路、觸控、減少動態效果；`--skin mint` 換造型 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
 | `render/sheet.py` | 每 0.5 秒抽格圖 |

@@ -214,7 +214,7 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (act !== 'idle' && !marching() && began > acts[act].dur - 1e-3) play(pet?.next() ?? 'idle');
     if (!pet?.step(dt, began)) travel(dt);
     adrift = outOfSight() ? adrift + dt : 0;
-    if (adrift > ADRIFT_S) { adrift = 0; comeInside(); }
+    if (adrift > ADRIFT_S || (adrift > 0 && pet?.overdue())) { adrift = 0; comeInside(); }
     glance(now);
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);

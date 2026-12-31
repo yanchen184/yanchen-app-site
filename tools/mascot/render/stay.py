@@ -5,7 +5,7 @@
 """
 import asyncio
 
-from throw import FORCES, fling, frames, grab, options_of, ready, report, run, serve, state
+from throw import BACK, FORCES, HARD, Missed, fling, frames, grab, options_of, ready, report, run, serve, state
 
 HIDE = "(on) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => on }); document.dispatchEvent(new Event('visibilitychange')); }"
 FAST = FORCES['快']
@@ -189,6 +189,53 @@ async def close_him(page, hand):
     return await now(page)
 
 
+def gone_then(after, delay=0.8, way='右', paused=0, pinned=False):
+    """很用力丟出畫面，delay 秒後做 after。從放手開始算，paused 是切到別的分頁幾秒，不算"""
+    async def play(page, hand):
+        t = await fling(page, hand, way, HARD, pinned)
+        await page.wait_for_timeout(delay * 1000)
+        if await page.evaluate('Math.min(...frames.slice(-90).map((f) => f.seen))') >= 0.5:
+            raise Missed('沒有飛出去')
+        await after(page, hand)
+        return min(t, await now(page)) + paused * 1000
+    return play
+
+
+async def wait_long(page, hand):
+    await page.wait_for_timeout(9000)
+
+
+async def enter_key(page, hand):
+    """走回來的路上一直用鍵盤戳他"""
+    for _ in range(12):
+        await page.evaluate("document.querySelector('[data-hit]').click()")
+        await page.wait_for_timeout(150)
+
+
+async def hard_twice(page, hand):
+    """回來站好後馬上再很用力丟一次"""
+    await act_is(page, 'idle', 'groom', timeout=8000)
+    await fling(page, hand, '左', HARD)
+
+
+def from_second(play):
+    async def again(page, hand):
+        await play(page, hand)
+        return await page.evaluate('letGo')
+    return again
+
+
+async def pull_out(page, hand):
+    """探頭的時候抓住他，再很用力丟一次"""
+    w = page.viewport_size['width']
+    box = await page.evaluate("() => { const r = document.querySelector('[data-hit]').getBoundingClientRect(); return [(Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, r.top + r.height * 0.45]; }")
+    await hand.down(*box)
+    await act_is(page, 'held', timeout=1000)
+    await hand.glide(w * 0.25, 400, 0.3)
+    await hand.glide(w * 0.25 + min(w * 0.65, 520), 380, 0.09)
+    await hand.up()
+
+
 # （名稱, 手勢, 哪些畫面）。只看會不會自己回來並站好
 SCENES = [
     ('快丟，在視窗外才放手', outside('右', 1900, 0.35), ('1440',)),
@@ -216,7 +263,26 @@ SCENES = [
     ('拎著時縮小視窗', resize_held, ('1440',)),
 ]
 
+BOTH = ('1440', '390')
+# 很用力丟出去之後，都要在 BACK 的上限之內回到畫面
+HARD_SCENES = [
+    ('很用力丟，游標一直停在右邊緣，9 秒後', gone_then(wait_long, pinned=True), ('1440',)),
+    ('很用力往上丟，游標一直停在上緣，9 秒後', gone_then(wait_long, way='上', pinned=True), ('1440',)),
+    ('很用力丟出去後捲動', gone_then(scroll_both), BOTH),
+    ('很用力往上丟出去後捲動', gone_then(scroll_both, 0.4, '上'), BOTH),
+    ('很用力丟出去後縮小視窗', gone_then(squeeze), BOTH),
+    ('很用力丟，探頭時縮小視窗', gone_then(squeeze, 2.3), BOTH),
+    ('很用力丟出去後切分頁再回來', gone_then(switch_tab, paused=1.5), BOTH),
+    ('很用力往上丟出去後切分頁再回來', gone_then(switch_tab, 0.4, '上', paused=1.5), BOTH),
+    ('很用力丟出去後換頁', gone_then(leave_page), BOTH),
+    ('很用力丟，探頭時點他', gone_then(tap_him, 2.3, '左'), BOTH),
+    ('很用力丟，走回來時一直戳他', gone_then(enter_key, 3.3), BOTH),
+    ('很用力丟，回來後再丟一次', from_second(gone_then(hard_twice)), BOTH),
+    ('很用力丟，探頭時抓住再丟一次', from_second(gone_then(pull_out, 2.1, '左')), BOTH),
+]
+
 if __name__ == '__main__':
     options = options_of()
     jobs = [(size, name, play, 0) for name, play, sizes in SCENES for size in sizes if size in options.sizes]
+    jobs += [(size, name, play, 0, None, BACK[1]) for name, play, sizes in HARD_SCENES for size in sizes if size in options.sizes]
     report(asyncio.run(run(serve(options.src), jobs, options)))
