@@ -13,9 +13,9 @@ from playwright.async_api import async_playwright
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[3]
-SEEN, SETTLE, BACK, WORKERS = 0.9, 12, (4, 6), 6
+SEEN, SETTLE, BACK, WORKERS = 0.9, 12, (4, 6), 1
 GAP_MS = 60         # 放手前 0.2 秒內，兩筆移動隔超過這麼久，就是測試的手慢下來了
-SIZES = {'1440': dict(viewport={'width': 1440, 'height': 900}), '390': dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)}
+SIZES = {'1905': dict(viewport={'width': 1905, 'height': 950}), '1000': dict(viewport={'width': 1000, 'height': 760}, device_scale_factor=1.5), '768': dict(viewport={'width': 768, 'height': 900}), '1440': dict(viewport={'width': 1440, 'height': 900}), '390': dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)}
 ARROWS = {'左': (-1, -0.12), '右': (1, -0.12), '上': (0.08, -1), '左上': (-1, -0.8), '右上': (1, -0.8)}
 FORCES = {'慢': 0.7, '快': 1.0}
 DOWN, HARD = (0.1, 1), 2.5
@@ -28,6 +28,8 @@ globalThis.trail = [];
 addEventListener('pointermove', (e) => { trail = [...trail, e.timeStamp].slice(-60); }, true);
 addEventListener('pointerup', (e) => { letGo = performance.now(); trail = [...trail, e.timeStamp]; }, true);
 addEventListener('DOMContentLoaded', () => {
+  // 疊在他上面的固定元素（側欄、頂部列、底部導覽列）；被蓋住的部分不算看得到
+  const covers = () => [...document.querySelectorAll('nav, header, .sticky')].filter((el) => ['fixed', 'sticky'].includes(getComputedStyle(el).position) && +getComputedStyle(el).zIndex > 30).map((el) => el.getBoundingClientRect()).filter((r) => r.width && r.height);
   const small = document.createElement('canvas'), pen = small.getContext('2d', { willReadFrequently: true });
   // 等這一格的角色更新完再量，量到的才是畫面上看到的
   const next = () => { requestAnimationFrame(next); setTimeout(look); };
@@ -36,16 +38,17 @@ addEventListener('DOMContentLoaded', () => {
     if (!body?.width || root.hidden) return;
     const box = body.getBoundingClientRect(), k = box.width > 300 ? 3 : 2, w = small.width = Math.ceil(box.width / k), h = small.height = Math.ceil(box.height / k);
     pen.drawImage(body, 0, 0, w, h);
-    const { data } = pen.getImageData(0, 0, w, h), wide = document.documentElement.clientWidth;
+    const { data } = pen.getImageData(0, 0, w, h), wide = document.documentElement.clientWidth, over = covers();
     let all = 0, seen = 0, left = 1e9, right = -1e9, top = 1e9, bottom = -1e9;
     for (let y = 0, i = 3; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
       if (data[i] < 128) continue;
       const px = box.left + (x + 0.5) * k, py = box.top + (y + 0.5) * k;
-      all++; if (px >= 0 && px <= wide && py >= 0 && py <= innerHeight) seen++;
+      all++; if (px >= 0 && px <= wide && py >= 0 && py <= innerHeight && !over.some((r) => px > r.left && px < r.right && py > r.top && py < r.bottom)) seen++;
       left = Math.min(left, px); right = Math.max(right, px); top = Math.min(top, py); bottom = Math.max(bottom, py);
     }
     const page = document.documentElement;
-    frames.push({ t: performance.now(), spill: page.scrollWidth - page.clientWidth, act: mascotAct, open: root.hasAttribute('data-open'), seen: all ? seen / all : 0, left, right, top, bottom });
+    const edge = Math.max(0, ...over.filter((r) => r.height > innerHeight * 0.9).map((r) => r.right));
+    frames.push({ t: performance.now(), edge, spill: page.scrollWidth - page.clientWidth, act: mascotAct, open: root.hasAttribute('data-open'), seen: all ? seen / all : 0, left, right, top, bottom });
   };
   next();
 });
@@ -82,8 +85,11 @@ def article(src: Path) -> str:
     rows = ''.join(f'<h2>第 {i} 節 標題可以踩</h2><p>{"這是一段拿來測試捲動與空白判斷的內文。" * 9}</p><p>{"第二段。" * 30}</p>' for i in range(1, 15))
     return f'''<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
       :root{{--color-ink:#111}} body{{margin:0;font:17px/1.8 sans-serif;background:#fafaf7}} main{{max-width:720px;margin:0 auto;padding:90px 20px}}
-      nav{{position:fixed;left:0;right:0;bottom:0;height:58px;background:#fff;border-top:2px solid}} @media (min-width:768px){{nav{{display:none}}}}</style>
-      <main>{rows}</main><nav></nav>{component(src)}</html>'''
+      /* 和正式站的 NavbarNeub.astro 相同：桌機左邊側欄，手機頂部列與底部導覽列，都疊在角色上面 */
+      :root{{--sidebar-w:230px}} .site-sidebar{{position:fixed;left:0;top:0;z-index:40;width:var(--sidebar-w);height:100vh;box-sizing:border-box;background:#0a0a0a;color:#fff;border-right:3px solid;overflow-y:auto}}
+      .top-bar{{position:sticky;top:0;z-index:40;height:60px;background:#fff;border-bottom:3px solid}} .bottom-bar{{position:fixed;left:0;right:0;bottom:0;z-index:40;height:58px;box-sizing:border-box;background:#fff;border-top:3px solid}}
+      @media (min-width:768px){{body{{padding-left:var(--sidebar-w)}} .top-bar,.bottom-bar{{display:none}}}} @media (max-width:767px){{.site-sidebar{{display:none}}}}</style>
+      <nav class="site-sidebar"><a href="#">首頁</a></nav><nav class="sticky top-bar"></nav><main>{rows}</main><nav class="bottom-bar"></nav>{component(src)}</html>'''
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -178,13 +184,18 @@ async def frames(page, since=0):
     return await page.evaluate('(t) => frames.filter((f) => f.t >= t)', since)
 
 
+def lag(rows):
+    """連續幾格都超過 50 毫秒的時間有多長（秒）。角色一格最多走 50 毫秒，電腦太忙時他會變慢，量到的秒數就不準"""
+    return sum(max(0, b['t'] - a['t'] - 50) for a, b in zip(rows, rows[1:])) / 1000
+
+
 async def state(page):
     return await page.evaluate("() => ({ ...frames.at(-1), now: performance.now(), off: localStorage.getItem('site-mascot-off') })")
 
 
 async def ready(page, url):
     await page.goto(url)
-    await page.wait_for_function("document.querySelectorAll('[data-site-mascot] canvas').length > 1", timeout=20000)
+    await page.wait_for_function("document.querySelectorAll('[data-site-mascot] canvas').length > 1", timeout=60000)
     await page.wait_for_timeout(250)
 
 
@@ -192,7 +203,7 @@ async def grab(page, hand):
     """按在肚子上拎起來"""
     box = await page.evaluate("() => { const r = document.querySelector('[data-site-mascot]').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * 0.62]; }")
     await hand.down(*box)
-    await page.wait_for_function("mascotAct === 'held'", timeout=2000)
+    await page.wait_for_function("mascotAct === 'held'", timeout=6000)
 
 
 async def fling(page, hand, way, force, pinned=False):
@@ -225,11 +236,11 @@ def judge(rows, t0, off, floor=SEEN, flies=False, exits=None, within=None):
     bad, last = [i for i, f in enumerate(after) if not calm(f)], after[-1]
     settle = None if bad and bad[-1] == len(after) - 1 else (after[bad[-1] + 1]['t'] - t0) / 1000 if bad else 0
     low = min(f['seen'] for f in after)
-    out = max(0, *(max(-f['left'], f['right'] - f['wide'], -f['top']) for f in after))
+    out = max(0, *(max(f['edge'] - f['left'], f['right'] - f['wide'], -f['top']) for f in after))
     gone = sum(b['t'] - a['t'] for a, b in zip(after, after[1:]) if a['seen'] < 0.5) / 1000
     # 從哪一邊出去：看不到的時候人在畫面的哪一側
     lost = next((f for f in after if f['seen'] == 0), None)
-    side = '' if lost is None else '左' if lost['right'] <= 1 else '右' if lost['left'] >= lost['wide'] - 1 else '上'
+    side = '' if lost is None else '左' if lost['right'] <= lost['edge'] + 1 else '右' if lost['left'] >= lost['wide'] - 1 else '上'
     trip = [] if exits is None else [m for m, hit in ((f'應該從{exits}邊出去，實際是「{side}」', side != exits), (f'{settle or 0:.1f} 秒站好，不在 {BACK[0]}–{BACK[1]} 秒', not BACK[0] <= (settle or 0) <= BACK[1]), ('出現橫向捲軸', any(f['spill'] > 0 for f in after))) if hit]
     late = within and [f for f in after if f['t'] - t0 > within * 1000 and f['seen'] < 0.5]
     why = trip + [f'{within} 秒後還看不到'] * bool(late) + [m for m, hit in (('沒有站回畫面', settle is None), ('被關掉', bool(off)), ('沒有飛出去', flies and 'fly' not in {f['act'] for f in after}), (f'只露出 {low:.0%}', low < floor), (f'{settle or 0:.1f} 秒才站好', (settle or 0) > SETTLE)) if hit]
@@ -257,7 +268,7 @@ def throw_jobs(sizes) -> list[tuple]:
         async def play(page, hand):
             return await fling(page, hand, way, HARD, pinned)
         return play
-    pins = lambda size: (False, True) if size == '1440' else (False,)
+    pins = lambda size: (False, True) if size != '390' else (False,)
     name = lambda way, force, pinned: f'往{way}{force}丟' + ('，游標頂到螢幕邊緣' if pinned else '')
     return [(size, name(way, force, pinned), job(way, force, pinned), SEEN)
             for size in sizes for way in ARROWS for force in FORCES for pinned in (pins(size) if force == '快' else (False,))] + [
@@ -284,13 +295,13 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
                 if out:
                     (out / f'{size}-{name}.json').write_text(json.dumps(rows), 'utf-8')
                 found = judge(rows, t0, off, floor, flies=floor > 0, exits=exits, within=within)
-                return dict(found, speed=await page.evaluate('letGoSpeed')), await page.evaluate('trail')
+                return dict(found, speed=await page.evaluate('letGoSpeed'), lag=round(lag([f for f in rows if f['t'] >= t0]), 1)), await page.evaluate('trail')
             finally:
                 await context.close()
 
         async def one(size, name, play, floor, exits=None, within=None):
             async with gate:
-                for left in (2, 1, 0):
+                for left in (4, 3, 2, 1, 0):
                     try:
                         found, trail = await attempt(size, name, play, floor, exits, within)
                     except Missed as error:
@@ -303,7 +314,12 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
                     # 電腦忙的時候手會在放手前慢下來，那就不是「丟」了，手勢重做
                     end = trail[-1] if trail else 0
                     gap = max([b - a for a, b in zip(trail, trail[1:]) if end - b < 200], default=0)
-                    if found['ok'] or not left or not (floor or exits) or gap <= GAP_MS:
+                    if found['ok'] or not left:
+                        break
+                    if found.get('lag', 9) > 0.4:
+                        print(f'{size} {name}：電腦忙，畫面慢了 {found.get("lag", "?")} 秒，重做', file=sys.stderr)
+                        continue
+                    if not (floor or exits) or gap <= GAP_MS:
                         break
                     print(f'{size} {name}：放手前有 {gap:.0f} 毫秒沒有移動，重做', file=sys.stderr)
                 results.append(dict(size=size, name=name, **found))
@@ -324,7 +340,7 @@ def options_of() -> argparse.Namespace:
     parser.add_argument('--out', type=Path, help='把每一幀的量測存到這裡')
     parser.add_argument('--pick', help='只跑名稱含這幾個字的，逗號分隔')
     options = parser.parse_args()
-    options.sizes = options.sizes or list(SIZES)
+    options.sizes = options.sizes or ['1440', '390']
     if options.out:
         options.out.mkdir(parents=True, exist_ok=True)
     return options

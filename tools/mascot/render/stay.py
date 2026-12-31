@@ -82,7 +82,7 @@ async def scroll_both(page, hand):
 async def tap_him(page, hand):
     """躲著的時候點看得到的那一塊"""
     s, w = await state(page), page.viewport_size['width']
-    x = (max(0, s['left']) + min(w, s['right'])) / 2
+    x = (max(s['edge'], s['left']) + min(w, s['right'])) / 2
     await hand.down(x, s['top'] + 26)
     await hand.up()
 
@@ -102,7 +102,8 @@ def flying_then(after, delay=0.12, way='右上'):
         t = await fling(page, hand, way, FAST)
         await page.wait_for_timeout(delay * 1000)
         await after(page, hand)
-        return max(t, await now(page) - 100)
+        late = await now(page)      # 換頁之後時間從 0 重新算
+        return late - 100 if late < t else max(t, late - 100)
     return play
 
 
@@ -218,7 +219,7 @@ def from_second(play):
 async def pull_out(page, hand):
     """探頭的時候抓住他，再很用力丟一次"""
     w = page.viewport_size['width']
-    box = await page.evaluate("() => { const r = document.querySelector('[data-hit]').getBoundingClientRect(); return [(Math.max(0, r.left) + Math.min(innerWidth, r.right)) / 2, r.top + r.height * 0.45]; }")
+    box = await page.evaluate("() => { const r = document.querySelector('[data-hit]').getBoundingClientRect(); return [(Math.max(frames.at(-1).edge, r.left) + Math.min(innerWidth, r.right)) / 2, r.top + r.height * 0.45]; }")
     await hand.down(*box)
     await act_is(page, 'held', timeout=1000)
     await hand.glide(w * 0.25, 400, 0.3)
@@ -269,8 +270,10 @@ HARD_SCENES = [
     ('很用力丟，探頭時抓住再丟一次', from_second(gone_then(pull_out, 2.1, '左')), BOTH),
 ]
 
+kind = lambda size: '390' if size == '390' else '1440'      # 情境只分手機與桌機
+
 if __name__ == '__main__':
     options = options_of()
-    jobs = [(size, name, play, 0) for name, play, sizes in SCENES for size in sizes if size in options.sizes]
-    jobs += [(size, name, play, 0, None, BACK[1]) for name, play, sizes in HARD_SCENES for size in sizes if size in options.sizes]
+    jobs = [(size, name, play, 0) for name, play, sizes in SCENES for size in options.sizes if kind(size) in sizes]
+    jobs += [(size, name, play, 0, None, BACK[1]) for name, play, sizes in HARD_SCENES for size in options.sizes if kind(size) in sizes]
     report(asyncio.run(run(serve(options.src), jobs, options)))

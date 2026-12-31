@@ -3,7 +3,7 @@
  * 滑鼠移動時頭和眼睛跟著看；戳身體有反應，按住身體會被拎起來，雙擊空白處會走過去；換頁後站在同一個位置。
  * 拎著之後的反應在 mascot-pet.ts，角色出現後才載入。
  */
-import { advance, findLedge, isBlank, type Ledge, type Motion, type Point } from './mascot-move';
+import { advance, fieldOf, findLedge, isBlank, isCovered, type Ledge, type Motion, type Point } from './mascot-move';
 import type { Pet, Release } from './mascot-pet';
 
 interface Rig {
@@ -50,6 +50,8 @@ const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think', 'bow', 'beckon'
 // 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、最大加速度（每秒平方）
 const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12;
 const RUN_ABOVE = 900, WALK_BELOW = 700;           // 換步態的速度，骨架單位／秒
+const PARTS = [0.39, 0.66, 0.95];                  // 頭、身體、腳的中心，占外框高度的比例
+const BUTTON = { large: [6, 0], small: [-4, -8] };   // 關閉鈕看得到的圓從外框左上角算起在哪裡；跟 SiteMascot.astro 的 .site-mascot-close 一致
 const FOOT = { x: 450 / 910, y: 12 / 910 };        // 腳底中心：離左邊的寬度比例、離底邊的距離對寬度的比例
 const ADRIFT_S = 2;                                // 人在畫面外多久就自己走回來
 const LET_GO_MS = 500;                             // 放手後這段時間內的點擊不算按關閉
@@ -110,6 +112,10 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   const tidyLink = (): void => {
     root.toggleAttribute('data-busy', carried || goal !== null || (pet !== null && (pet.busy() || pet.hiding())));
     root.toggleAttribute('data-west', motion.pos.x + size.w / 2 < document.documentElement.clientWidth / 2);
+    // 貼著側欄或頂部列站時，兩個按鈕往裡面移，才不會被蓋住
+    const { left, top } = fieldOf(), [x, y] = narrow.matches ? BUTTON.small : BUTTON.large;
+    root.style.setProperty('--shift-x', `${Math.max(0, Math.round(left + 2 - motion.pos.x - x))}px`);
+    root.style.setProperty('--shift-y', `${Math.max(0, Math.round(top + 2 - motion.pos.y - y))}px`);
   };
   const invite = (on: boolean): void => {
     clearTimeout(inviting);
@@ -117,12 +123,13 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (on) inviting = window.setTimeout(() => invite(false), INVITE_MS);
   };
   const measure = (): void => {
+    fieldOf(true);
     size = { w: root.offsetWidth, h: root.offsetHeight };
     home = { x: root.offsetLeft, y: root.offsetTop };
   };
   const bounds = (): { min: Point; max: Point } => {
-    const bar = [...document.querySelectorAll('.sticky')].map((el) => el.getBoundingClientRect()).find((r) => r.height > 0 && r.top <= 0 && r.width > innerWidth * 0.6);
-    return { min: { x: -0.1 * size.w, y: Math.min(home.y, Math.max(0, bar?.bottom ?? 0) + 4) }, max: { x: document.documentElement.clientWidth - 0.9 * size.w, y: home.y } };
+    const { left, right, top } = fieldOf();
+    return { min: { x: left - 0.1 * size.w, y: Math.min(home.y, top + 4) }, max: { x: right - 0.9 * size.w, y: home.y } };
   };
   const inside = (p: Point): Point => {
     const { min, max } = bounds();
@@ -209,36 +216,40 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
     if (touch.held || pet?.hiding()) return false;
     return !seen(standing ? corner() : motion.pos) && !(goal && seen(goal.at()));
   };
-  const seen = (p: Point): boolean => { const x = p.x + size.w / 2, y = p.y + size.h / 2; return x >= 0 && x <= document.documentElement.clientWidth && y >= 0 && y <= innerHeight; };
+  const within = (x: number, y: number): boolean => { const { left, right, top } = fieldOf(); return x >= left && x <= right && y >= top && y <= innerHeight; };
+  const seen = (p: Point): boolean => within(p.x + size.w / 2, p.y + size.h / 2);
+  /** 站在 p 時，頭、身體、腳都在範圍內，也沒有被固定的元素蓋住 */
+  const clear = (p: Point): boolean => PARTS.every((v) => { const at = { x: p.x + size.w * FOOT.x, y: p.y + size.h * v }; return within(at.x, at.y) && !isCovered(at, root); });
   /** 不管什麼原因跑到畫面外，都從最近的邊走回來 */
   const comeInside = (): void => {
     if (standing) { reappear(); return; }
-    const { x } = motion.pos, wide = document.documentElement.clientWidth, to = inside({ x, y: home.y });
+    const { x } = motion.pos, { left, right } = fieldOf(), to = inside({ x, y: home.y });
     pet?.reset();
-    motion = { pos: { x: Math.min(wide, Math.max(-size.w, x)), y: home.y }, vel: { x: 0, y: 0 } };
+    motion = { pos: { x: Math.min(right, Math.max(left - size.w, x)), y: home.y }, vel: { x: 0, y: 0 } };
     apply();
     set(() => to);
   };
-  /** 直接站到畫面內最近的位置，不管正在做什麼 */
+  /** 直接站到最近、看得到的位置，不管正在做什麼。整個畫面都被蓋住時（例如打開選單）不動 */
   const rescue = (): void => {
-    const { x } = corner();
+    const pos = [inside({ x: corner().x, y: home.y }), home].find(clear);
+    if (!pos) return;
     pet?.reset();
     leaveLedge();
     goal = null; adrift = 0;
     showMark(null);
-    motion = { pos: inside({ x, y: home.y }), vel: { x: 0, y: 0 } };
+    motion = { pos, vel: { x: 0, y: 0 } };
     apply();
     settle();
     play('idle', 'auto', true);
     root.animate({ opacity: [0, 1] }, { duration: 200 });
   };
-  // 最後一道保險：只看他在畫面上的位置與真實時間，不看在做什麼動作，也不靠動畫迴圈
+  // 最後一道保險：只看他在畫面上看不看得到與真實時間，不看在做什麼動作，也不靠動畫迴圈
   let gone = 0, looked = performance.now();
   setInterval(() => {
     const now = performance.now(), past = Math.min(now - looked, WATCH_MS * 4);
     looked = now;
     if (document.hidden) return;
-    gone = !open || lost || touch.held || seen(corner()) ? 0 : gone + past;
+    gone = !open || lost || touch.held || clear(corner()) ? 0 : gone + past;
     if (gone > GONE_MS) { gone = 0; rescue(); }
   }, WATCH_MS);
   const tick = (now: number): void => {

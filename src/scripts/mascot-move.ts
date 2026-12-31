@@ -6,6 +6,9 @@ export interface Limits { speed: number; push: number }
 /** 腳可以踩的邊：元素上緣往下 inset px 的那條線，left 與 right 是能站的範圍 */
 export interface Ledge { el: Element; inset: number; left: number; right: number }
 
+/** 角色能站、能看到的範圍：左邊到側欄的右緣，上面到頂部列的下緣 */
+export interface Field { left: number; right: number; top: number }
+
 export const RESPONSE_S = 0.8;                 // 彈簧的反應時間，阻尼比 1
 const OMEGA = (Math.PI * 2) / RESPONSE_S;
 const DECELERATION = 0.99;                     // 放手後慣性的衰減率
@@ -19,6 +22,30 @@ export function advance({ pos, vel }: Motion, target: Point, { speed: maxSpeed, 
   const change = { x: (want.x * limit - vel.x) * (1 - keep), y: (want.y * limit - vel.y) * (1 - keep) }, gain = Math.min(1, push * dt / Math.max(Math.hypot(change.x, change.y), 1e-6));
   const next = { x: vel.x + change.x * gain, y: vel.y + change.y * gain };
   return { pos: { x: pos.x + next.x * dt, y: pos.y + next.y * dt }, vel: next };
+}
+
+const FIELD_MS = 200;                          // 量一次用多久
+let measured: { at: number; field: Field } | null = null;
+/** 側欄在窄畫面隱藏時量到的寬度是 0 */
+export function fieldOf(fresh = false): Field {
+  const now = performance.now();
+  if (!fresh && measured && now - measured.at < FIELD_MS) return measured.field;
+  const boxes = (name: string): DOMRect[] => [...document.querySelectorAll(name)].map((el) => el.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
+  const bars = boxes('.sticky').filter((r) => r.top <= 0 && r.width > innerWidth * 0.6);
+  const field = { left: Math.max(0, ...boxes('.site-sidebar').map((r) => r.right)), right: document.documentElement.clientWidth, top: Math.max(0, ...bars.map((r) => r.bottom)) };
+  measured = { at: now, field };
+  return field;
+}
+
+/** 這一點有沒有被疊在 root 上面的固定元素蓋住，例如側欄、導覽列 */
+export function isCovered({ x, y }: Point, root: Element): boolean {
+  const level = Number(getComputedStyle(root).zIndex) || 0;
+  const above = (el: Element | null): boolean => {
+    if (!el) return false;
+    const { position, zIndex } = getComputedStyle(el);
+    return ((position === 'fixed' || position === 'sticky') && Number(zIndex) > level) || above(el.parentElement);
+  };
+  return document.elementsFromPoint(x, y).some((el) => !root.contains(el) && above(el));
 }
 
 /** 照放手的速度推算會滑到哪裡 */

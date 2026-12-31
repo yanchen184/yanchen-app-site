@@ -16,15 +16,13 @@ from playwright.async_api import async_playwright
 import throw
 from throw import RECORDER, ROOT, SIZES, Hand, frames, grab, ready, serve, state
 
-WHOLE, SAFE, WORKERS = 0.97, 6, 5
+WHOLE, SAFE, WORKERS = 0.97, 6, 1
 CALM = {'idle', 'groom', 'sit', 'sitdown', 'dizzy'}
 AWAY = {'fly', 'peek', 'walk', 'run', 'loaf'}
-PARTS = ['放下', '突發', '保險', '留著']
+PARTS = ['放下', '突發', '保險', '留著', '側欄']
 SIDES = {'左': (-1, 0), '右': (1, 0), '上': (0, -1), '下': (0, 1)}
 PACES = (350, 500, 650, 800, 900)        # 慢慢拉的速度，px／秒；手機照角色大小乘 0.62
 STATES = ('idle', 'held', 'fly', 'drop', 'land', 'flop', 'getup', 'peek', 'walk', 'run', 'loaf', 'sit', 'sleep', 'dizzy', 'crouch', 'pounce', 'caught', 'watch', 'groom', 'startle', 'angry')
-NARROW = '1000'                          # 視窗沒有最大化、縮放 150%，角色底下有正文
-SIZES = {**SIZES, NARROW: dict(viewport={'width': 1000, 'height': 760}, device_scale_factor=1.5)}
 STUCK = {'if (!pet?.step(dt, began)) travel(dt);': 'if ((globalThis as any).mascotStuck === act) began = 0; else if (!pet?.step(dt, began)) travel(dt);',
          '  const tick = ': '  (globalThis as any).mascotStick = (name: string, x: number, y: number) => { (globalThis as any).mascotStuck = name; goal = null; play(name); motion = { pos: { x, y }, vel: { x: 0, y: 0 } }; apply(); };\n  const tick = '}
 JANK = "() => { globalThis.jank = setInterval(() => { const t = performance.now(); while (performance.now() - t < 200); }, 260); }"
@@ -229,7 +227,55 @@ async def scrolled(page, hand):
 STAYS = [('很用力丟', thrown_far), ('一般丟', thrown), ('放在右邊外', put_right), ('很用力丟，回來後往下捲', scrolled)]
 
 
+async def under_bar(page, hand, i):
+    """人站在側欄底下（畫面左邊緣），座標在畫面內但看不到"""
+    y = await page.evaluate("document.querySelector('[data-site-mascot]').getBoundingClientRect().y")
+    t0 = await page.evaluate('([x, y]) => { mascotShove(x, y); return performance.now(); }', [(0, 40, 90)[i % 3], y])
+    try:
+        await page.wait_for_function('(t) => frames.at(-1).t > t + 100 && frames.at(-1).seen > 0.97 && frames.at(-1).open', arg=t0, timeout=9000)
+    except Exception:
+        return '9 秒後還被蓋住'
+    took = (await page.evaluate('performance.now()') - t0) / 1000
+    return f'{took:.1f} 秒才看得到' if took > SAFE else ''
+
+
+async def old_spot(page, hand, i):
+    """以前存在最左邊的位置，重新整理後要直接站在看得到的地方"""
+    await page.evaluate("sessionStorage.setItem('site-mascot-spot', '0,1')")
+    await ready(page, page.url)
+    low = min(f['seen'] for f in (await frames(page))[-5:])
+    await page.evaluate("sessionStorage.removeItem('site-mascot-spot')")
+    return f'只露出 {low:.0%}' if low < WHOLE else ''
+
+
+async def buttons(page, hand, i):
+    """拉到最左邊放下後，關閉鈕與「換衣服」整顆都看得到、點得到"""
+    await centre(page, hand)
+    await pull(page, hand, '左', bool(i % 2), 800)
+    found = await verdict(page, await let_go(page, hand))
+    if found:
+        return found
+    s = await state(page)
+    x, y = (s['left'] + s['right']) / 2, s['top'] + (s['bottom'] - s['top']) * 0.55
+    if hand.touch:
+        await hand.down(x, y)
+        await hand.up()
+    else:
+        await hand.glide(x, y, 0.2)
+    try:      # 動作做完、沒有移動時才會出現
+        await page.wait_for_function("() => { const s = getComputedStyle(document.querySelector('[data-dress]')); return s.visibility === 'visible' && s.opacity === '1'; }", timeout=4000)
+    except Exception:
+        return '「換衣服」沒有出現'
+    hidden = await page.evaluate("""() => ['close', 'dress'].filter((name) => {
+      const el = document.querySelector(`[data-${name}]`), r = el.querySelector('span').getBoundingClientRect();
+      return ![0.12, 0.5, 0.88].every((k) => el.contains(document.elementFromPoint(r.x + r.width * k, r.y + r.height / 2)));
+    })""")
+    return f"點不到：{'、'.join(hidden)}" if hidden else ''
+
+
 def cases(part, size):
+    if part == '側欄':
+        return [('按鈕點得到', buttons), ('站在側欄底下', under_bar), ('存過最左邊的位置再重新整理', old_spot)]
     if part == '留著':
         return [(name, stays(act)) for name, act in STAYS if size != '390' or act is not scrolled]
     put = [(f"{side}{'視窗外' if outside else '邊緣'}{'，停住才放' if stopped else '，慢慢拉'}", put_case(side, outside, stopped)) for side in SIDES for outside in (False, True) for stopped in (False, True)]
@@ -258,12 +304,15 @@ async def main(options) -> int:
                 times = 1 if part in ('保險', '留著') else options.times
                 done, bad, redo = 0, [], 0
                 hand = None
-                while done < times and redo < 5:
+                while done < times and redo < 8:
                     try:
                         if hand is None:
                             await ready(page, url)
                             hand = Hand(page, size == '390')
+                        since = await page.evaluate('performance.now()')
                         found = await play(page, hand, done + (len(name) if part == '保險' else 0))
+                        if found and '卡頓' not in name and throw.lag(await frames(page, since)) > 0.4:
+                            raise RuntimeError('電腦忙，畫面變慢')
                     except Exception as error:      # 沒抓到人之類，手勢沒做出來：重新載入再做
                         redo += 1
                         print(f'{size} {name}：{str(error).splitlines()[0]}，重做', file=sys.stderr)
@@ -296,5 +345,5 @@ if __name__ == '__main__':
     parser.add_argument('--pick', help='只跑名稱含這幾個字的')
     parser.add_argument('--headed', action='store_true', help='開有畫面的瀏覽器')
     options = parser.parse_args()
-    options.sizes, options.parts = options.sizes or list(SIZES), options.parts or PARTS
+    options.sizes, options.parts = options.sizes or ['1440', '390'], options.parts or PARTS
     sys.exit(asyncio.run(main(options)))

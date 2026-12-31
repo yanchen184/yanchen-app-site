@@ -2,7 +2,7 @@
  * 內頁吉祥物對手勢的反應：拎起來、甩暈、丟出去、繞圈、撲游標、搓、連點、趴底邊、探頭、睡著與叫醒。
  * 角色載入後才下載。目前在做哪個動作就是狀態，動作本身在 public/mascot/antics.js。
  */
-import { findLedge, isBlank, type Ledge, type Point } from './mascot-move';
+import { fieldOf, findLedge, isBlank, type Ledge, type Point } from './mascot-move';
 import { createSenses } from './mascot-senses';
 
 interface Mesh { name: string }
@@ -95,7 +95,7 @@ const WATCH_ANGLE = 4.2, DIZZY_ANGLE = Math.PI * 8, LOST_AFTER = 0.28, AWAY_S = 
 const FIDGET_S = 0.3, NEAR = 1.9;                              // 抖多久、離身體中心幾個身高的一半以內
 const ANGRY_CLICKS = 3.3, CLICK_FADE = 0.7;
 const MARGIN = 4;            // 趴著時離畫面左右邊至少多遠
-const EDGE = 4, CLEAR = 80, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7, LURK_S = 3.5;        // 游標離視窗邊緣多近、停多久
+const EDGE = 4, CLEAR = 80, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7, LURK_S = 2.5;        // 游標離視窗邊緣多近、停多久
 const MAX_PASSED = 30;       // 一格之內最多記這麼多筆游標位置
 const LOAF_LOOK_S = 4.5, LOAF_LOOK = 0.4; // 趴著時每隔多久看一次游標、其中看多久的比例
 const SIT_S = 9, TIDY_S = 26, NAP_S = 40, WAKE_MOVE = 60, STARTLE_SPEED = 700, STARTLE_SCROLL = 2200;
@@ -151,7 +151,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const inBox = (p: Point): Point => ({ x: (p.x - LEFT) * unit(), y: host.size().h - (BOTTOM - p.y) * unit() });
   const boxFor = (at: Point, p: Point): Point => add(at, inBox(p), -1);
   const middle = (): Point => add(host.pos(), inBox(MIDDLE));
-  const wideOf = (): number => document.documentElement.clientWidth;
+  const wideOf = (): number => fieldOf().right, leftOf = (): number => fieldOf().left, halfway = (): number => (leftOf() + wideOf()) / 2;
   const footing = (): number => host.home().y;       // 站在底邊時外框的上緣
 
   /** 身體轉了 angle 時，四邊離 MIDDLE 多遠（px） */
@@ -162,7 +162,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   /** 把身體中心收進左右邊與上緣之內 */
   const keepIn = (at: Point, angle: number, hull: readonly Point[] = HANGING): Point => {
     const { left, right, top } = reach(angle, hull);
-    return { x: clamp(at.x, left, wideOf() - right), y: Math.max(at.y, top) };
+    return { x: clamp(at.x, leftOf() + left, wideOf() - right), y: Math.max(at.y, fieldOf().top + top) };
   };
 
   const setStage = (on: boolean): void => {
@@ -255,12 +255,12 @@ export async function createPet(host: PetHost): Promise<Pet> {
     if (lowered > h * 0.38) { layNext = true; vel = { x: 0, y: 0 }; play('drop'); return; }
     // 附近有標題或圖片就踩上去，沒有就落到底邊
     const feet = add(host.pos(), inBox(FEET)), near = findLedge(feet, root);
-    if (near) { const top = near.el.getBoundingClientRect().top + near.inset, y = boxFor({ x: 0, y: top }, FEET).y; if (y <= footing() && y > 0) { ledge = near; floor = y; } }
+    if (near) { const top = near.el.getBoundingClientRect().top + near.inset, y = boxFor({ x: 0, y: top }, FEET).y; if (y <= footing() && y > fieldOf().top) { ledge = near; floor = y; } }
     lost = Math.abs(whirled) > Math.PI * 1.7 && cue.woozy < 1 && kind !== 'mouse';
     vel = { x: 0, y: 0 };
     play('drop');
   };
-  const inWalls = (x: number, half: number): number => clamp(x, half, wideOf() - half);
+  const inWalls = (x: number, half: number): number => clamp(x, leftOf() + half, wideOf() - half);
 
   const dropping = (dt: number): void => {
     const g = GRAVITY * host.size().h, pos = host.pos(), foot = add(pos, inBox(FEET));
@@ -300,8 +300,8 @@ export async function createPet(host: PetHost): Promise<Pet> {
     cue.spin += spin * dt;
     vel = { x: vel.x, y: landed ? -Math.abs(vel.y) * BOUNCE : vel.y + GRAVITY * host.size().h * dt };
     // 往上丟的時候左右邊還是牆
-    host.place(boxFor({ x: way ? free.x : clamp(free.x, left, wideOf() - right), y: Math.min(free.y, lowest) }, MIDDLE));
-    if (way ? free.x + right < 0 || free.x - left > wideOf() : free.y + bottom < 0) {
+    host.place(boxFor({ x: way ? free.x : clamp(free.x, leftOf() + left, wideOf() - right), y: Math.min(free.y, lowest) }, MIDDLE));
+    if (way ? free.x + right < leftOf() || free.x - left > wideOf() : free.y + bottom < 0) {
       // 再往外退一個身位，按鈕才不會留在邊緣擋住點擊
       const { w, h } = host.size();
       host.place(add(host.pos(), way ? { x: way * w, y: 0 } : { x: 0, y: -h }));
@@ -333,11 +333,11 @@ export async function createPet(host: PetHost): Promise<Pet> {
     if (side && Math.sign(vel.x) === side) {
       const back = { x: -side * Math.max(Math.abs(vel.x) * SPRING, 150 * scale()), y: vel.y * 0.8 };
       if (bounced) vel = { x: back.x, y: vel.y };
-      else { shaken += BUMP; hitAt('x', side > 0 ? wideOf() : 0, Math.abs(vel.x), back, spin * -0.6); host.place(boxFor(at, MIDDLE)); return; }
+      else { shaken += BUMP; hitAt('x', side > 0 ? wideOf() : leftOf(), Math.abs(vel.x), back, spin * -0.6); host.place(boxFor(at, MIDDLE)); return; }
     }
     // 剛撞過左右邊又碰到上緣（角落）：直接彈開，不再貼一次
     if (free.y < at.y && vel.y < 0 && crash && crash.t < STICK_S + 0.12) vel = { x: vel.x, y: -vel.y * CEILING };
-    else if (free.y < at.y && vel.y < 0) { hitAt('y', 0, -vel.y, { x: vel.x * 0.85, y: -vel.y * CEILING }, spin * 0.8); host.place(boxFor(at, MIDDLE)); return; }
+    else if (free.y < at.y && vel.y < 0) { hitAt('y', fieldOf().top, -vel.y, { x: vel.x * 0.85, y: -vel.y * CEILING }, spin * 0.8); host.place(boxFor(at, MIDDLE)); return; }
     if (at.y + low < ground || vel.y < 0) { host.place(boxFor(at, MIDDLE)); return; }
     if (!bounced) {
       // 第一次落地彈起來，在空中轉到趴平的角度
@@ -366,7 +366,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const { t, axis, line } = crash!, m = middle(), pos = host.pos(), { left, right, top, bottom } = reach(cue.spin, FLYING), ground = footing() + inBox(FEET).y;
     // 靠著哪一邊，就以那一邊為準縮放，才不會穿出去
     const rest = (v: number, low: number, high: number, from: number, to: number): number => (v - low < from + 12 ? from : v + high > to - 12 ? to : v);
-    const side = { x: rest(m.x, left, right, 0, wideOf()), y: rest(m.y, top, bottom, 0, ground) }, at = t >= STICK_S ? side : axis === 'x' ? { ...side, x: line } : { ...side, y: line };
+    const side = { x: rest(m.x, left, right, leftOf(), wideOf()), y: rest(m.y, top, bottom, fieldOf().top, ground) }, at = t >= STICK_S ? side : axis === 'x' ? { ...side, x: line } : { ...side, y: line };
     const thin = 1 - k, thick = 1 + k * 0.45, origin = `${at.x - pos.x - canvas.offsetLeft}px ${at.y - pos.y - canvas.offsetTop}px`;
     for (const el of [canvas, layer]) Object.assign(el.style, { transformOrigin: origin, transform: axis === 'x' ? `scale(${thin}, ${thick})` : `scale(${thick}, ${thin})` });
   };
@@ -376,7 +376,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const search = (): void => { orbit = { t: 0, at: host.pos(), way: 1 }; watched = 0; senses.forget(); play('run'); };
   /** 原地跑小圈找東西，低頭看地上 */
   const searching = (dt: number): void => {
-    const o = orbit!, { w } = host.size(), PERIOD = 1.25, LAPS = 2, t = o.t + dt, a = (t / PERIOD) * Math.PI * 2, wideX = w * 0.55, side = o.at.x + w / 2 > wideOf() / 2 ? -1 : 1;
+    const o = orbit!, { w } = host.size(), PERIOD = 1.25, LAPS = 2, t = o.t + dt, a = (t / PERIOD) * Math.PI * 2, wideX = w * 0.55, side = o.at.x + w / 2 > halfway() ? -1 : 1;
     const at = { x: o.at.x + side * wideX * (1 - Math.cos(a)), y: o.at.y - w * 0.1 * (1 - Math.cos(a)) * 0.5 + w * 0.05 * Math.sin(a) * -side }, was = host.pos(), u = unit(), vx = at.x - was.x;
     if (t >= PERIOD * LAPS) { host.place(o.at); stopOrbit(); play('ask'); return; }
     const way = Math.abs(vx / dt) > 40 ? Math.sign(vx) : o.way;
@@ -408,7 +408,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const leap = (): void => {
     const at = cursor.inside ? cursor : prey!, reach = { x: FEET.x + (LYING.hand[0] - FEET.x) * cue.dir, y: LYING.hand[1] }, pos = host.pos(), { h } = host.size(), raw = boxFor(at, reach), far = Math.hypot(raw.x - pos.x, raw.y - pos.y), k = Math.min(1, h * 1.7 / Math.max(far, 1));
     from = pos;
-    const x = mix(pos.x, raw.x, k);
+    const centre = inBox(FEET).x, x = inWalls(mix(pos.x, raw.x, k) + centre, host.size().w * 0.36) - centre;
     to = { x, y: holds({ x, y: pos.y }, cue.dir) ? pos.y : footing() };
   };
   const leaping = (t: number): void => {
@@ -419,7 +419,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   // ── 邊緣 ──
   /** 趴在底邊：全身都留在畫面裡，往放得下的那一側趴，兩側都放得下就朝中間；都放不下時先走到放得下的地方 */
   function layDown(byHand: boolean, moved = false): void {
-    const u = unit(), centre = inBox(FEET).x, left = (document.querySelector('.site-sidebar')?.getBoundingClientRect().right ?? 0) + MARGIN, right = wideOf() - MARGIN, room = right - left;
+    const u = unit(), centre = inBox(FEET).x, left = leftOf() + MARGIN, right = wideOf() - MARGIN, room = right - left;
     const front = Math.min(SPREAD.front * u, room / 2), back = Math.min(SPREAD.back * u, room / 2), x = host.pos().x + centre;
     const spots = [-1, 1].map((dir) => { const at = clamp(x, left + (dir > 0 ? back : front), right - (dir > 0 ? front : back)); return { dir, at, far: Math.abs(at - x) }; });
     const inward = x > (left + right) / 2 ? -1 : 1, best = spots.reduce((a, b) => (b.far < a.far - 1 || (Math.abs(b.far - a.far) <= 1 && b.dir === inward) ? b : a));
@@ -440,7 +440,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const m = middle(), glance = !leaving && cursor.inside && cue.lay >= LAID_AT && (shown % LOAF_LOOK_S) / LOAF_LOOK_S > 1 - LOAF_LOOK;
     if (glance) actor.look(cue.dir * clamp(((cursor.x - m.x) * cue.dir) / 260, 0.35, 1), clamp((cursor.y - m.y) / 400, -0.5, 0.2)); else actor.look(0, 0, false);
   };
-  const peekSpot = (wall: number, out: number): Point => ({ x: (wall > 0 ? wideOf() : 0) + wall * mix(400, 130, out) * unit() - inBox(FEET).x, y: footing() });
+  const peekSpot = (wall: number, out: number): Point => ({ x: (wall > 0 ? wideOf() : leftOf()) + wall * mix(400, 130, out) * unit() - inBox(FEET).x, y: footing() });
   function peekFrom(wall: number): void {
     shown = 0; leaving = false; sneaking = false; cue.wall = wall; cue.out = 0;
     host.place(add(peekSpot(wall, 0), { x: trip ? wall * host.size().w : 0, y: 0 }));
@@ -449,13 +449,13 @@ export async function createPet(host: PetHost): Promise<Pet> {
   /** 先跑出最近的那一側，再從游標那一側探頭 */
   const hide = (wall: number): void => {
     origin = host.pos();
-    const exit = middle().x > wideOf() / 2 ? 1 : -1;
+    const exit = middle().x > halfway() ? 1 : -1;
     sneaking = true;
     host.walkTo(peekSpot(exit, 0), () => { if (cursorWall() === wall) peekFrom(wall); else comeBack(); });
   };
   const comeBack = (): void => {
     sneaking = false; lurked = true;
-    const back = origin ?? { x: cue.wall > 0 ? wideOf() - host.size().w : 0, y: footing() };
+    const back = origin ?? { x: cue.wall > 0 ? wideOf() - host.size().w : leftOf(), y: footing() };
     origin = null;
     host.walkTo(back);
   };
@@ -503,7 +503,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
   const doze = (): void => {
     const act = host.act();
-    if (act === 'idle' && still > SIT_S && !host.going()) { cue.dir = middle().x > wideOf() / 2 ? -1 : 1; play('sitdown', 'sit'); }
+    if (act === 'idle' && still > SIT_S && !host.going()) { cue.dir = middle().x > halfway() ? -1 : 1; play('sitdown', 'sit'); }
     if (act !== 'sit') return;
     if (still > NAP_S) { slept = { x: cursor.x, y: cursor.y }; travelled = 0; lull = unmoved; play('yawn', 'sleep'); } else if (still > TIDY_S && !tidied) { tidied = true; cue.seated = true; play('groom', 'sit'); }
   };
