@@ -71,10 +71,12 @@ LPIPS 量「看起來像不像原圖」，越低越好；PSNR 量「每個像素
 ```powershell
 mkdir photo-upscale
 cd photo-upscale
-Invoke-WebRequest https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip -OutFile realesrgan.zip -UseBasicParsing
+curl.exe -L --fail --retry 5 -C - -o realesrgan.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip
 Expand-Archive realesrgan.zip realesrgan
 mkdir photos, upscaled
 ```
+
+`realesrgan.zip` 應該約 45 MB。解壓縮出現「不支援分割或合併的封存」（英文是 `Split or spanned archives are not supported`），就是沒下載完：重跑 `curl.exe` 那行會接著下載，再重跑 `Expand-Archive` 那行。已經下載完整時重跑也沒關係，檔案不會變。
 
 把要放大的照片**複製**到 `photos` 資料夾，再執行：
 

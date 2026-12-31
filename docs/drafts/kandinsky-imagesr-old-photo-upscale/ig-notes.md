@@ -24,7 +24,7 @@
 
 ## 照著做
 
-1. 下載 Real-ESRGAN v0.2.5.0 的 `realesrgan-ncnn-vulkan-20220424-windows.zip`，解壓縮成 `realesrgan` 資料夾。
+1. 下載 Real-ESRGAN：`curl.exe -L --fail --retry 5 -C - -o realesrgan.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip`，檔案應該約 45 MB，沒下載完就重跑同一行。再用 `Expand-Archive realesrgan.zip realesrgan` 解壓縮。
 2. 在旁邊建 `photos` 和 `upscaled` 兩個資料夾，把照片複製進 `photos`。
 3. `.\realesrgan\realesrgan-ncnn-vulkan.exe -i photos -o upscaled -n realesrgan-x4plus`
 4. 放大看字、臉、輪子，像字卻讀不出來的就是編的。

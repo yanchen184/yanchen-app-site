@@ -31,9 +31,11 @@ license: MIT
 
 ```powershell
 New-Item -ItemType Directory -Force .photo-upscale | Out-Null
-Invoke-WebRequest https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip -OutFile .photo-upscale/realesrgan.zip -UseBasicParsing
+curl.exe -L --fail --retry 5 -C - -o .photo-upscale/realesrgan.zip https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip
 Expand-Archive .photo-upscale/realesrgan.zip .photo-upscale/realesrgan
 ```
+
+`realesrgan.zip` 應該是 45,474,481 bytes。`Expand-Archive` 出現「不支援分割或合併的封存」（`Split or spanned archives are not supported`）就是沒下載完，重跑 `curl.exe` 那行會續傳，再解壓縮一次。
 
 **Kandinsky**：PyTorch 約 1.8 GB，模型約 4.3 GB。檢查 `.photo-upscale/.venv/Scripts/python.exe` 和 `.photo-upscale/model/transformer/diffusion_pytorch_model.safetensors`（4,072,936,632 bytes）。需要 `uv`，沒有就請使用者執行 `winget install astral-sh.uv`。
 
