@@ -1,0 +1,92 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mlt LC_NUMERIC="C" version="7.33.0" title="Shotcut version 25.10.31" producer="main_bin">
+  <profile description="automatic" width="1280" height="720" progressive="1" sample_aspect_num="1" sample_aspect_den="1" display_aspect_num="16" display_aspect_den="9" frame_rate_num="30" frame_rate_den="1" colorspace="709" />
+  <playlist id="main_bin">
+    <property name="xml_retain">1</property>
+  </playlist>
+  <producer id="bg">
+    <property name="length">00:00:40.233</property>
+    <property name="eof">pause</property>
+    <property name="resource">#000000</property>
+    <property name="mlt_service">color</property>
+    <property name="mlt_image_format">rgba</property>
+    <property name="aspect_ratio">1</property>
+  </producer>
+  <playlist id="background">
+    <entry producer="bg" in="00:00:00.000" out="00:00:40.200">1</entry>
+  </playlist>
+  <chain id="chain0" out="00:00:07.200">
+    <property name="length">00:00:07.233</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain1" out="00:00:15.633">
+    <property name="length">00:00:15.667</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain2" out="00:00:21.100">
+    <property name="length">00:00:21.133</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain3" out="00:00:25.533">
+    <property name="length">00:00:25.567</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain4" out="00:00:34.100">
+    <property name="length">00:00:34.133</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain5" out="00:00:38.600">
+    <property name="length">00:00:38.633</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain6" out="00:00:43.833">
+    <property name="length">00:00:43.867</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <chain id="chain7" out="00:00:49.367">
+    <property name="length">00:00:49.400</property>
+    <property name="eof">pause</property>
+    <property name="resource">src/talk.mp4</property>
+    <property name="mlt_service">avformat</property>
+    <property name="caption">talk</property>
+  </chain>
+  <playlist id="playlist0">
+    <property name="shotcut:video">1</property>
+    <property name="shotcut:name">V1</property>
+    <entry producer="chain0" in="00:00:00.300" out="00:00:07.200" />
+    <entry producer="chain1" in="00:00:08.033" out="00:00:15.633" />
+    <entry producer="chain2" in="00:00:17.267" out="00:00:21.100" />
+    <entry producer="chain3" in="00:00:21.533" out="00:00:25.533" />
+    <entry producer="chain4" in="00:00:28.167" out="00:00:34.100" />
+    <entry producer="chain5" in="00:00:34.333" out="00:00:38.600" />
+    <entry producer="chain6" in="00:00:39.767" out="00:00:43.833" />
+    <entry producer="chain7" in="00:00:46.000" out="00:00:49.367" />
+  </playlist>
+  <tractor id="tractor0" in="00:00:00.000" out="00:00:40.200">
+    <property name="shotcut">1</property>
+    <property name="shotcut:projectAudioChannels">2</property>
+    <track producer="background" />
+    <track producer="playlist0" />
+  </tractor>
+</mlt>

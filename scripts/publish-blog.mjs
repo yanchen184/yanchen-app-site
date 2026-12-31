@@ -8998,6 +8998,36 @@ const posts = [
     featured: false,
   },
   {
+    slug: 'auto-editor-cut-silence-teaching-video',
+    title: '教學影片的停頓自動剪掉：auto-editor 免費在自己電腦跑，實測哪些影片會剪壞',
+    metaDescription:
+      'Windows 不用裝 Python，用免費的 auto-editor 剪掉教學影片的停頓。附安裝步驟、音量門檻和前後保留秒數怎麼調、螢幕錄影的剪法，以及有雜音、講太小聲時怎麼救。',
+    excerpt:
+      'auto-editor 是在自己電腦跑的免費工具，會把影片裡的停頓剪掉，不用註冊也不用上傳。錄音乾淨時，50 秒的口播剪掉 10 秒、沒切到字；有風扇聲會一段都不剪，講太小聲整句會不見，要調音量門檻，講錯重來的句子則要自己指定時間。',
+    category: 'AI 工具',
+    tags: ['auto-editor', '自動剪片', '剪停頓', '教學影片', '螢幕錄影', '影片剪輯', '開源工具'],
+    // 發布日待排：發布前補上 publishDate
+    faqItems: [
+      {
+        q: 'auto-editor 是免費的嗎？',
+        a: '指令版免費，也可以商用。沒有授權金鑰時，單支影片輸出最大 3200×1800，4K 會自動縮小；多支合併輸出最大 720×576。只剪單支 1080p 影片不受影響。',
+      },
+      {
+        q: '為什麼 auto-editor 剪不掉停頓？',
+        a: '多半是背景聲音比門檻大。預設門檻是 4% 音量，風扇或戶外聲音超過就會被當成講話。用 --edit audio:6% 這類寫法調高門檻，再用 --preview 看長度。',
+      },
+      {
+        q: '沒有聲音的螢幕錄影可以自動剪嗎？',
+        a: '可以，改看畫面動靜，例如 --edit motion:1% --margin 0.2s,1.5s。官方預設的 2% 在我們的測試裡會剪掉打字過程。',
+      },
+      {
+        q: 'auto-editor 會剪掉講錯的句子嗎？',
+        a: '不會，它只看音量或畫面動靜，聽不懂內容。知道時間的話，用 --cut-out 25.8s,34.2s 指定要剪的段落。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'stem-fission-local-vocal-separation',
     title: '歌不上傳，在自己電腦拆出人聲和伴奏：stem-fission 實測，和 Demucs 怎麼選',
     metaDescription:

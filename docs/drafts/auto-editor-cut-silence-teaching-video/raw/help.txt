@@ -1,0 +1,166 @@
+Usage: [file | url ... | :mic] [options]
+
+Commands:
+  cache desc info levels subdump whisper completion
+
+Options:
+  Editing Options:
+    -e, --edit METHOD     Set an expression which determines how to make
+                          auto edits. (default is "audio")
+    -w:1, --when-normal, --when-active ACTION
+                          When a segment is active (defined by --edit) do an
+                          action. The default action being 'nil'
+    -w:0, --when-silent, --when-inactive ACTION
+                          When a segment is inactive (defined by --edit) do
+                          an action. The default action being 'cut'. See the
+                          ]8;;https://auto-editor.com/ref/actions\actions reference]8;;\ for all available actions.
+    -m, --margin LENGTH[,LENGTH?]
+                          Set sections near "loud" as "loud" too if section
+                          is less than LENGTH away. (default is "0.2s")
+    --intro-margin LENGTH Set how much to keep before the first "loud"
+                          section of each input, in place of --margin.
+                          (default is --margin's first LENGTH)
+    --outro-margin LENGTH Set how much to keep after the last "loud" section
+                          of each input, in place of --margin. (default is
+                          --margin's second LENGTH)
+    -s, --smooth MINCUT[,MINCLIP?]
+                          Make sections 'smoother' by applying minimum cut
+                          and minimum clip rules. (default is 0.2s,0.1s)
+                          Examples:
+                            --smooth 0.2s,0.1s # Set mincut to 0.2 seconds,
+                            minclip to 0.1 seconds.
+                            --smooth 0 # Turn off smoothing
+    --transition KIND:DURATION[:MIN-CUT]
+                          Add linked video/audio transitions at cuts and at
+                          the timeline ends. KIND is dissolve, a Premiere
+                          Pro transition like push or clock-wipe, or an
+                          audio crossfade (constant-power,
+                          exponential-fade). Skip cuts whose removed source
+                          interval is shorter than MIN-CUT (default 1sec).
+    -o, --output FILE     Set the name/path of the new output file
+    --cut-out, --cut [START,STOP ...]
+                          Set segment(s) that will be cut/removed
+    --add-in, --keep [START,STOP ...]
+                          Set segment(s) that are leaved "as is", overriding
+                          other actions
+    --set-speed, --set-speed-for-range [SPEED,START,STOP ...]
+                          Set segment(s) to a SPEED, overriding other
+                          actions
+    --set-action ACTION,start,end
+                          Set a time segment to an ACTION, overriding other
+                          actions
+                          Examples:
+                            --set-action nil,0,5sec
+                            --set-action speed:1.5,varispeed:1.5,30sec,end
+    --marker TIME[..END][,NAME[,COLOR[,NOTE]]]
+                          Mark a point, or a span to END, in the input's
+                          time; it lands where the edit puts that time
+                          COLOR is one of: blue (default), red, orange,
+                          yellow, green, cyan, purple, pink, white. NOTE may
+                          hold commas
+                          Examples:
+                            --marker 30sec,Intro
+                            --marker 60sec..90sec,Q&A,green,Questions, then
+                            answers
+
+  Timeline Options:
+    -ex, --export EXPORT:ATTRS?
+                          Choose the export mode
+    -tb, --time-base NUM  Set the timeline's time base: the frames per
+                          second its cuts are counted in (default is the
+                          input's frame rate)
+    -ar, --sample-rate NAT
+                          Set timeline sample rate
+    -res, --resolution WIDTH,HEIGHT
+                          Set timeline width and height
+    -b, -bg, --background COLOR
+                          Set the background as a solid RGB color, or
+                          yuv#YYUUVV to fill YUV video with those 8-bit
+                          Y'CbCr values as they are
+
+  URL Download Options:
+    --yt-dlp-location PATH
+                          Set a custom path to ]8;;https://github.com/yt-dlp/yt-dlp\yt-dlp]8;;\
+    --output-format TEMPLATE
+                          Set the yt-dlp output file template (--output, -o)
+    --yt-dlp-extras CMD   Add extra options for yt-dlp. Must be in quotes
+
+  Display Options:
+    --progress PROGRESS   Set what type of progress bar to use
+    --debug               Show debugging messages and values
+    -q, --quiet           Display less output
+    --preview, --stats    Show stats on how the input will be cut and halt
+
+  Container Settings:
+    -vn                   Disable the inclusion of video streams
+    -an                   Disable the inclusion of audio streams
+    -sn                   Disable the inclusion of subtitle streams
+    -dn                   Disable the inclusion of data streams
+    --faststart           Enable movflags +faststart, recommended for web
+                          (default)
+    --no-faststart        Disable movflags +faststart, will be faster for
+                          large files
+    --fragmented          Use ]8;;https://ffmpeg.org/ffmpeg-formats.html#Fragmentation\fragmented]8;;\ mp4/mov to allow playback before
+                          video is complete.
+    --no-fragmented       Do not use fragmented mp4/mov for better
+                          compatibility (default)
+    --chapters            Write each named marker as a chapter, running for
+                          its span or else up to the next one (default)
+    --no-chapters         Do not write named markers as chapters
+
+  Video Rendering:
+    -c:v, -vcodec, --video-codec ENCODER
+                          Set video codec for output media
+    -b:v, --video-bitrate BITRATE
+                          Set the number of bits per second for video
+    -r, -fps, --frame-rate NUM|vfr
+                          Set the video's frame rate, or `vfr` to show each
+                          source frame once, at its own time. (default is
+                          the time base)
+    -crf NUM              Set the Constant Rate Factor for quality-based
+                          encoding. Lower = better quality. [0-63]
+    -g, --gop NUM         Set the maximum number of frames between
+                          keyframes. Shorter = lower latency and larger
+                          files
+    -profile:v, -vprofile PROFILE
+                          Set the video profile. For h264: high, main, or
+                          baseline
+    -preset, --preset PRESET
+                          Set the video encoder's preset (e.g. ultrafast,
+                          medium, slow)
+    -pix_fmt, --pix-fmt FMT
+                          Set the output pixel format (e.g. yuv420p,
+                          yuv420p10le)
+    --scale NUM           Scale the output video's resolution by NUM factor
+    --font PATH           Set the font file (.ttf, .otf, or .ttc) that text
+                          and burn draw with when they give none and the
+                          subtitles' own fonts can't be found
+    --no-seek             Disable file seeking when rendering video. Helpful
+                          for debugging desync issues
+    --no-partial-lossless Disable copying complete GOPs and re-encode the
+                          entire video
+
+  Audio Rendering:
+    -c:a, -acodec, --audio-codec ENCODER
+                          Set audio codec for output media
+    -layout, --audio-layout LAYOUT
+                          Set the audio layout for the output media/timeline
+    -b:a, --audio-bitrate BITRATE
+                          Set the number of bits per second for audio
+    --mix-audio-streams   Mix all audio streams together into one
+    -anorm, --audio-normalize NORM-TYPE
+                          Apply audio normalizing (either ebu or peak).
+                          Applied right before rendering the output file
+
+  Miscellaneous:
+    --no-cache            Disable reading and writing cache files
+    --open                Open the output file after editing is done
+    --no-open             Do not open the output file after editing is done
+                          (default)
+    -k, --license-key     Provide a license key, which activates certain
+                          features. Use @FILE to read it from a license file
+                          (quote it in PowerShell)
+    -V, -v, --version     Show info about this program or option
+
+    -h, --help            Show info about this program then exit
+
