@@ -52,6 +52,40 @@ async function getOwnerAccessToken() {
 /** 每篇文章: { slug, title, excerpt, category, tags[], faqItems[], featured? } */
 const posts = [
   {
+    slug: 'kandinsky-imagesr-old-photo-upscale',
+    title: '老照片放大實測：1930 年台北車站變清楚了，車牌卻是 AI 編的',
+    metaDescription:
+      '在自己的電腦放大模糊老照片：Real-ESRGAN 免安裝版 5 張約 16 秒，Kandinsky ImageSR 2.0 Flash 質感更多但要 12 GB 顯示卡。附 Windows 指令、畫質數字，以及車牌、文字、臉被編造的實例。',
+    excerpt:
+      'Kandinsky ImageSR 2.0 Flash 是 2026 年 12 月公開、MIT 授權的照片放大模型，能在自己的電腦把小張老照片放大 4 倍。768 像素每張約 8–11 秒，但峰值約 11.4 GB，還會編造車牌和中文字——日常照片用 45 MB 的 Real-ESRGAN 就好，兩個都不能拿來認字或認人。',
+    category: 'AI 工具',
+    tags: ['Kandinsky ImageSR', 'Real-ESRGAN', '老照片放大', '照片變清楚', '圖片放大', '本機 AI', 'RTX 4070'],
+    publishDate: '2026-12-31',
+    faqItems: [
+      {
+        q: 'AI 放大老照片，細節是真的嗎？',
+        a: '不是。模型是畫出看起來合理的細節。我們放大約 1930 年的台北車站，公車車牌變成不存在的字，腳踏車輪也畫壞。放大版可以拿來看和印，不能拿來認車牌、文件或確認照片裡是誰。',
+      },
+      {
+        q: '免費的照片放大工具，哪個不用裝 Python？',
+        a: 'Real-ESRGAN 的 Windows 免安裝版，下載 45 MB，解壓縮後打一行指令就能處理整個資料夾。我們用 RTX 4070 跑 5 張共約 16 秒，整張顯示卡的記憶體峰值 3,195 MB。',
+      },
+      {
+        q: 'Kandinsky ImageSR 2.0 Flash 需要多少顯示記憶體？',
+        a: '我們用 768 像素的照片放大 4 倍，整張顯示卡峰值是 11,419 MB，12 GB 的 RTX 4070 很吃緊。8 GB 的顯示卡我們沒有測。',
+      },
+      {
+        q: '創意程度（creativity）要設多少？',
+        a: '範圍是 0 到 8，預設 4。有人的老照片用 0，風景和建築用 4。設到 8 時，原本看不清的眼睛周圍會被重畫成清楚的樣子，那是編的。',
+      },
+      {
+        q: '沒有顯示卡可以跑嗎？',
+        a: '我們試的結果是不行。Real-ESRGAN 免安裝版不能指定用 CPU；Kandinsky 用 CPU 跑一小塊 128×128 的圖，約 8 分鐘還沒跑完。',
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: 'speculative-decoding-gemma-rag-speedup',
     title: '投機解碼實測：不換模型，Gemma 4 在 RTX 4070 上速度變 2 倍',
     excerpt:
