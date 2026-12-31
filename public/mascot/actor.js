@@ -27,6 +27,8 @@ const FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                    // 正面�
 const BLEND = 0.18;                                                 // 換動作時從目前姿勢接過去的秒數
 // 跟著游標看：頭最多左右轉 0.5、往下 0.26、往上 0.34 弧度；眼睛另外再移動幾個單位
 const LOOK = { yaw: 0.5, down: 0.26, up: 0.34, eyeX: 7, eyeY: 8 };
+// 眼睛、頭、慢慢看過去的頭、慢慢回正的彈簧：[勁度, 阻尼]
+const CHASE = { eyes: [620, 50], head: [160, 25], calm: [90, 19], back: [14, 7.5] };
 const mix = (a, b, k) => a + (b - a) * k;
 const ZERO = [0, 0, 0];
 
@@ -44,7 +46,7 @@ const facing = (b, d, amp) => {
 export function createActor(rig) {
   const smile = rig.data.mouth?.smile, { skirt } = rig.data, long = rig.data.bones.some((b) => b.name === 'long1');
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, arm: { L: { up: 0, bend: 0, hand: 0 }, R: { up: 0, bend: 0, hand: 0 } }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
-  const steps = createSteps(), look = { x: 0, y: 0, on: 0 };
+  const steps = createSteps(), look = { x: 0, y: 0, on: 0, soft: false };
   const stage = createStage();
   let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
   let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
@@ -124,8 +126,14 @@ export function createActor(rig) {
   };
   /** 眼睛先到、頭後到，放開後兩者一起回正 */
   const follow = (dt) => {
-    const chase = (n, to, k, d) => { gaze[n] = spring(gaze[n] || { x: 0, v: 0 }, to, k, d, dt); return gaze[n].x; };
-    return { on: chase('on', look.on, 180, 27), x: chase('x', look.x, 160, 25), y: chase('y', look.y, 160, 25), ex: chase('ex', look.x, 620, 50), ey: chase('ey', look.y, 620, 50) };
+    const chase = (n, to, [k, d]) => { gaze[n] = spring(gaze[n] || { x: 0, v: 0 }, to, k, d, dt); return gaze[n].x; };
+    const { eyes, head, calm, back } = CHASE, turn = look.soft ? calm : head, away = look.soft && !look.on;
+    return { on: chase('on', look.on, away ? back : [180, 27]), eon: chase('eon', look.on, away ? back : eyes), x: chase('x', look.x, turn), y: chase('y', look.y, turn), ex: chase('ex', look.x, eyes), ey: chase('ey', look.y, eyes) };
+  };
+  /** 頭或眼睛還在轉。已經停在要看的方向就不算 */
+  const turning = () => {
+    const off = (n, to) => Math.abs(to - (gaze[n]?.x || 0)) > 0.004 || Math.abs(gaze[n]?.v || 0) > 0.02;
+    return off('on', look.on) || off('eon', look.on) || (look.on > 0 && (off('x', look.x) || off('y', look.y) || off('ex', look.x) || off('ey', look.y)));
   };
 
   /** 擺出目前動作在 t 秒的姿勢 */
@@ -142,7 +150,7 @@ export function createActor(rig) {
     express(f);
     const tilt = eyes.y * (eyes.y > 0 ? LOOK.down : LOOK.up);
     st.yaw = go('yaw', mix(b.yaw, eyes.x * LOOK.yaw, eyes.on), 700, 42, dt); st.turn = b.turn; st.pitch = mix(b.pitch + 0.03 * extra, tilt, eyes.on);
-    st.lookX = mix(go('lx', f.look[0] * 5, 420, 34, dt), eyes.ex * LOOK.eyeX, eyes.on); st.lookY = mix(go('ly', f.look[1] * 4, 420, 34, dt), eyes.ey * LOOK.eyeY, eyes.on);
+    st.lookX = mix(go('lx', f.look[0] * 5, 420, 34, dt), eyes.ex * LOOK.eyeX, eyes.eon); st.lookY = mix(go('ly', f.look[1] * 4, 420, 34, dt), eyes.ey * LOOK.eyeY, eyes.eon);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
 
     const dip = 1 - b.bow * 0.30, bend = eyes.x * eyes.on, chestR = b.lean * 0.5 + b.twist + 0.004 * br + 0.025 * bend, headR = b.headR + 0.03 * extra + 0.03 * bend;
@@ -230,7 +238,7 @@ export function createActor(rig) {
   /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */
   const play = (name, { mood: tone = 'auto', seed: n = 1, soft = false, facing: way = 1 } = {}) => {
     const moving = GAITS[clip] && GAITS[name] && soft;
-    clip = name; mood = tone; seed = n; lines = {}; prev = null; since = 0;
+    clip = name; mood = tone; seed = n; lines = {}; prev = null; since = 0; look.soft = false;
     from = soft ? now : null;
     if (!soft) sp = {};
     if (GAITS[name] && !moving) { dir = way; face = { x: soft ? 0 : way, v: 0 }; steps.reset(name, way, soft ? undefined : -1 / 30 / GAITS[name].cycle); }
@@ -238,8 +246,12 @@ export function createActor(rig) {
   };
   return {
     st, pose, play, steps,
-    /** 看向哪裡：x、y 是 -1～1，on 為 false 時回正 */
-    look: (x, y, on = true) => { if (on) { look.x = x; look.y = y; } look.on = on ? 1 : 0; },
+    /** 看向哪裡：x、y 是 -1～1，on 為 false 時回正。soft 是轉得比較慢；換動作時取消 */
+    look: (x, y, on = true, soft = false) => {
+      if (on && (gaze.on?.x || 0) < 0.01) gaze = {};      // 從正前方開始轉，不從上次看的地方
+      if (on) { look.x = x; look.y = y; }
+      look.on = on ? 1 : 0; look.soft = soft;
+    },
     /** 手指按下的地方凹一下，座標是骨架座標 */
     press: (x, y) => { st.pokeAt = [x, y]; pressed = { x: 0.12, v: 9 }; },
     /** 走跑時，這一格身體實際移動的距離（骨架單位）與朝向 */
@@ -247,6 +259,6 @@ export function createActor(rig) {
     get clip() { return clip; },
     /** 正從坐或趴的姿勢起身，腳還沒站直 */
     get rising() { return stage.rising; },
-    get busy() { return look.on > 0 || (gaze.on?.x || 0) > 0.004 || pressed.x !== 0; },
+    get busy() { return turning() || pressed.x !== 0; },
   };
 }

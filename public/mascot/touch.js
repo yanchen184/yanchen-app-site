@@ -30,10 +30,10 @@ const probe = (rig, st, x, y, reach) => {
 /** 差距換成 -1～1：靠近時跟得緊，越遠越推不動。room 是到畫面邊緣的距離，貼邊站時也轉得到底 */
 const lean = (d, wide, room) => { const r = Math.max(8, Math.min(wide, room * 0.55)); return d / Math.hypot(d, r); };
 
-/** 眼睛和頭轉向畫面上的一點 */
-export const aimAt = ({ rig, actor }, x, y) => {
-  const at = rig.locate(...FACE), wide = HEAD_WIDTH * at.scale * 0.9, dx = x - at.x, dy = y - at.y;
-  actor.look(lean(dx, wide, dx < 0 ? at.x : innerWidth - at.x), lean(dy, wide, dy < 0 ? at.y : innerHeight - at.y));
+/** 眼睛和頭轉向畫面上的一點。soft 是平常跟著游標看：轉得比較慢，游標靠近時轉得少；low 是頭比站著低多少，骨架單位 */
+export const aimAt = ({ rig, actor }, x, y, { soft = false, low = 0 } = {}) => {
+  const at = rig.locate(FACE[0], FACE[1] + low), wide = HEAD_WIDTH * at.scale * (soft ? 1.6 : 0.9), dx = x - at.x, dy = y - at.y;
+  actor.look(lean(dx, wide, dx < 0 ? at.x : innerWidth - at.x), lean(dy, wide, dy < 0 ? at.y : innerHeight - at.y), true, soft);
 };
 
 /**

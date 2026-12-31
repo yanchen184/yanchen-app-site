@@ -93,10 +93,13 @@ const ANGRY_CLICKS = 3.3, CLICK_FADE = 0.7;
 const EDGE = 4, FLOOR = 10, EDGE_S = 0.9, FLOOR_S = 0.7, LURK_S = 8;        // 游標離視窗邊緣多近、停多久
 const MAX_PASSED = 30;       // 一格之內最多記這麼多筆游標位置
 const SIT_S = 9, TIDY_S = 26, NAP_S = 40, WAKE_MOVE = 60, STARTLE_SPEED = 700, STARTLE_SCROLL = 2200;
+const MOVING_S = 0.5, MOVING_PACE = 0.5;                       // 游標停下不到 MOVING_S 算還在動，這時坐下與睡著的計時只走一半
+const LULL_S = 1, DEEP_S = 5;                                  // 睡著後游標要先停過 LULL_S，再動才會醒；停過 DEEP_S 才會被嚇醒
 const SCROLL_QUIET_MS = 500, SHOWN_S = 5;
 const HANDLED = new Set(['held', 'fly', 'drop', 'pounce', 'loaf', 'peek']);
 const WIDE = new Set([...HANDLED, 'land', 'flop', 'getup', 'caught', 'crouch', 'dizzy', 'walk', 'run']);      // 往上走時，踩住的腳會低於外框
 const RESTING = new Set(['idle', 'sit']);
+const DROWSY = new Set(['idle', 'sitdown', 'sit', 'groom', 'yawn', 'sleep']);
 const CALM = new Set(['idle', 'sit', 'sleep', 'loaf', 'peek']);
 const FIRM = new Set(['held', 'fly', 'drop', 'land', 'flop', 'getup', 'dizzy', 'angry', 'pounce', 'caught', 'crouch', 'peek', 'startle']);
 
@@ -121,7 +124,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const cursor = { x: -1e4, y: -1e4, inside: false, pressed: false, target: null as EventTarget | null, leftAt: -1e4 };
   const present = (): boolean => cursor.inside || clock - cursor.leftAt < AWAY_S;
   let passed: Point[] = [], outside = true, wide = false, hearts: Heart[] = [], queue: string[] = [], clock = 0;
-  let still = 0, travelled = 0, slept: Point | null = null, tidied = false, clicks = 0, cooldown = 0, scrolledAt = -1e4, lastScroll = scrollY, scrollSpeed = 0;
+  let still = 0, unmoved = 0, lull = 0, travelled = 0, slept: Point | null = null, tidied = false, clicks = 0, cooldown = 0, scrolledAt = -1e4, lastScroll = scrollY, scrollSpeed = 0;
   let hauled = 0, hand: Point = { x: 0, y: 0 }, before: Point = hand, slack: Point = { x: 0, y: 0 }, pull: Point = { x: 0, y: 0 }, lagSpeed = 0, swung = 0, shaken = 0, whirled = 0, heading: number | null = null, kind = 'mouse';
   let vel: Point = { x: 0, y: 0 }, spin = 0, bounced = false, floor = 0, ledge: Ledge | null = null, lost = false, crash: Crash | null = null, flung: (Point & { t: number }) | null = null;
   let watched = 0, quiet = 0, orbit: { t: number; at: Point; way: number } | null = null;
@@ -461,24 +464,25 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const act = host.act();
     if (act === 'idle' && still > SIT_S && !host.going()) { cue.dir = middle().x > wideOf() / 2 ? -1 : 1; play('sitdown', 'sit'); }
     if (act !== 'sit') return;
-    if (still > NAP_S) { slept = { x: cursor.x, y: cursor.y }; travelled = 0; play('yawn', 'sleep'); } else if (still > TIDY_S && !tidied) { tidied = true; cue.seated = true; play('groom', 'sit'); }
+    if (still > NAP_S) { slept = { x: cursor.x, y: cursor.y }; travelled = 0; lull = unmoved; play('yawn', 'sleep'); } else if (still > TIDY_S && !tidied) { tidied = true; cue.seated = true; play('groom', 'sit'); }
   };
   /** 睡著時：慢慢動就醒來伸懶腰，動太快會嚇醒 */
   const sleeping = (): void => {
     if (scrollSpeed > STARTLE_SCROLL && matchMedia('(hover: none)').matches) { wake(); play('startle', 'gasp'); return; }
     if (travelled < WAKE_MOVE) return;
-    const fast = senses.speed > STARTLE_SPEED;
+    const fast = senses.speed > STARTLE_SPEED && lull > DEEP_S;
     wake(); travelled = 0;
     if (fast) play('startle', 'gasp'); else play('standup', 'stretch');
   };
 
   const step = (dt: number, t: number): boolean => {
     clock = performance.now() / 1000;
-    still += dt; clicks = Math.max(0, clicks - dt * CLICK_FADE); cooldown = Math.max(0, cooldown - dt); scrollSpeed *= Math.exp(-dt * 8);
+    unmoved += dt; lull = Math.max(lull, unmoved); still += dt * (unmoved < MOVING_S ? MOVING_PACE : 1); clicks = Math.max(0, clicks - dt * CLICK_FADE); cooldown = Math.max(0, cooldown - dt); scrollSpeed *= Math.exp(-dt * 8);
     hearts = hearts.map((h) => ({ ...h, age: h.age + dt })).filter((h) => h.age < 1.25);
     if (cursor.inside) { senses.update(passed.length ? passed : [{ x: cursor.x, y: cursor.y }], middle(), host.size().h * 0.6, dt, outside); outside = false; } else outside = true;
     passed = [];
     const act = host.act();
+    if (!DROWSY.has(act) || host.going()) wake();
     if (act === 'pounce' && t === 0) leap();
     if (act !== 'groom') cue.seated = false;
     if (orbit) { if (act === 'run') { searching(dt); return true; } stopOrbit(); }
@@ -533,7 +537,8 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const moved = cursor.x > -1e3 ? Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y) : 0;
     Object.assign(cursor, { x: e.clientX, y: e.clientY, inside: true, pressed: e.buttons !== 0, target: e.target });
     passed = [...passed.slice(-MAX_PASSED), { x: e.clientX, y: e.clientY }];
-    if (slept) travelled += moved; else if (moved > 2) still = 0;
+    if (slept && lull > LULL_S) travelled += moved;
+    if (moved > 2) unmoved = 0;
   };
   addEventListener('pointermove', track, { passive: true });
   addEventListener('pointerdown', track, { passive: true });

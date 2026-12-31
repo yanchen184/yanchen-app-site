@@ -1,6 +1,6 @@
 /**
  * 內頁吉祥物：第一次走進來揮手，之後待機；捲到底拍手。關掉後記住，頁尾可以找回。
- * 戳身體有反應，按住身體會被拎起來，在空白處按住拖曳會看過來，雙擊空白處會走過去；換頁後站在同一個位置。
+ * 滑鼠移動時頭和眼睛跟著看；戳身體有反應，按住身體會被拎起來，雙擊空白處會走過去；換頁後站在同一個位置。
  * 拎著之後的反應在 mascot-pet.ts，角色出現後才載入。
  */
 import { advance, findLedge, isBlank, type Ledge, type Motion, type Point } from './mascot-move';
@@ -16,7 +16,7 @@ interface Actor {
   busy: boolean;
   /** 正從坐或趴的姿勢起身 */
   rising: boolean;
-  look(x: number, y: number, on?: boolean): void;
+  look(x: number, y: number, on?: boolean, soft?: boolean): void;
   pose(t: number, dt?: number): void;
   play(name: string, options?: { mood?: string; seed?: number; soft?: boolean; facing?: number }): void;
   drive(dx: number, dy: number, facing: number): void;
@@ -35,14 +35,16 @@ interface Modules {
   createActor(rig: Rig): Actor;
   ACTS: Record<string, { dur: number }>;
   attachTouch(el: HTMLElement, options: TouchOptions): Touch;
-  aimAt(target: { rig: Rig; actor: Actor }, x: number, y: number): void;
+  aimAt(target: { rig: Rig; actor: Actor }, x: number, y: number, options?: { soft?: boolean; low?: number }): void;
 }
 
 const OFF_KEY = 'site-mascot-off', SEEN_KEY = 'site-mascot-seen', SPOT_KEY = 'site-mascot-spot';
 const VIEW = [160, -221, 1020, 1475] as const;     // 骨架座標裡要畫的範圍，留給跳起來與舉手；改了要一起改 SiteMascot.astro 的 canvas 尺寸
 const STAY_MS = 5000;                              // 底下有正文時，最多站這麼久
 const CONTENT = 'p, li, h1, h2, h3, h4, h5, h6, img, video, iframe, pre, table, figure, input, textarea, button, a';
-const IDLE_MS = 1000 / 30;
+const IDLE_MS = 1000 / 30, TURN_MS = 1000 / 60;      // 待機、待機時轉頭，多久畫一格
+const GLANCE_MS = 2500;                            // 游標停住多久後看回正前方
+const SEATED = 300;                                // 坐著時頭低多少，骨架單位；要跟 antics.js 的 seat 一致
 const TRICKS = ['wave', 'jump', 'thumb', 'clap', 'nod', 'think', 'bow', 'beckon', 'up', 'down', 'ask', 'gasp', 'cheer', 'thumbs', 'ok', 'shy', 'stretch', 'doze'] as const;
 // 移動，單位是吉祥物的寬度：多遠用跑的、走與跑的最高速度（每秒）、最大加速度（每秒平方）
 const RUN_FROM = 1.4, WALK_SPEED = 0.71, RUN_SPEED = 2.9, PUSH = 12;
@@ -206,13 +208,14 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   };
   const tick = (now: number): void => {
     frame = requestAnimationFrame(tick);
-    if ((pet ? pet.calm() : act === 'idle') && !goal && !actor.busy && now - last < IDLE_MS - 2) return;
+    if ((pet ? pet.calm() : act === 'idle') && !goal && now - last < (actor.busy ? TURN_MS - 4 : IDLE_MS - 2)) return;
     const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
     last = now;
     if (act !== 'idle' && !marching() && began > acts[act].dur - 1e-3) play(pet?.next() ?? 'idle');
     if (!pet?.step(dt, began)) travel(dt);
     adrift = outOfSight() ? adrift + dt : 0;
     if (adrift > ADRIFT_S) { adrift = 0; comeInside(); }
+    glance(now);
     actor.pose(began, dt);
     if (pet) pet.draw(began); else rig.draw(actor.st);
     began += dt;
@@ -370,7 +373,21 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   // 在空白處按住拖曳：眼睛和頭跟著看。不擋選字
   let gazing = false;
   const gaze = (e: PointerEvent): void => { if (gazing) aimAt({ rig, actor }, e.clientX, e.clientY); };
-  const lookBack = (): void => { if (gazing) { gazing = false; actor.look(0, 0, false); } };
+  const lookBack = (): void => { if (gazing) { gazing = false; glancing = true; } };
+  // 平常站著或坐著時，滑鼠移到哪就看到哪；做別的動作時不看
+  let mouse = { x: 0, y: 0, at: -Infinity }, glancing = false;
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse' && (e.clientX !== mouse.x || e.clientY !== mouse.y)) mouse = { x: e.clientX, y: e.clientY, at: performance.now() };
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { mouse = { ...mouse, at: -Infinity }; });
+  const glance = (now: number): void => {
+    if (gazing || touch.held) { glancing = false; return; }
+    const resting = (act === 'idle' || act === 'sit') && !goal;
+    if (resting && now - mouse.at < GLANCE_MS) {
+      glancing = true;
+      aimAt({ rig, actor }, mouse.x, mouse.y, { soft: true, low: act === 'sit' ? SEATED : 0 });
+    } else if (glancing) { glancing = false; actor.look(0, 0, false, resting); }
+  };
   document.addEventListener('pointerdown', (e) => {
     if (e.pointerType !== 'mouse' || e.button !== 0 || !open || still || pet?.busy() || root.contains(e.target as Node) || !isBlank(e.target, { x: e.clientX, y: e.clientY })) return;
     gazing = true;

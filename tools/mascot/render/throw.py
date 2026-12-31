@@ -51,20 +51,19 @@ addEventListener('DOMContentLoaded', () => {
 
 HOOKS = {
     'act = name;': 'act = name; (globalThis as any).mascotAct = name;',
-    '  const tick = ': '  (globalThis as any).mascotShove = (x: number, y: number) => { motion = { pos: { x, y }, vel: { x: 0, y: 0 } }; apply(); };\n  const tick = ',
+    '  const tick = ': '  (globalThis as any).mascotActor = actor; (globalThis as any).mascotShove = (x: number, y: number) => { motion = { pos: { x, y }, vel: { x: 0, y: 0 } }; apply(); };\n  const tick = ',
 }
 
 
-def bundle(src: Path, out: Path) -> None:
-    """打包 src 裡的網站程式；照 HOOKS 多寫兩行，讓測試知道正在做哪個動作、能把他推到別的地方"""
+def bundle(src: Path, out: Path, pet: dict[str, str] = {}) -> None:
+    """打包 src 裡的網站程式；照 HOOKS 多寫兩行，讓測試知道正在做哪個動作、能把他推到別的地方。pet 是 mascot-pet.ts 要換掉的字"""
     work = out / 'scripts'
     work.mkdir(parents=True)
     for file in (src / 'src/scripts').glob('*mascot*.ts'):
         text = file.read_text('utf-8')
-        if file.name == 'site-mascot.ts':
-            for old, new in HOOKS.items():
-                assert old in text, f'site-mascot.ts 裡找不到「{old}」，這裡要跟著改'
-                text = text.replace(old, new, 1)
+        for old, new in {'site-mascot.ts': HOOKS, 'mascot-pet.ts': pet}.get(file.name, {}).items():
+            assert old in text, f'{file.name} 裡找不到「{old}」，這裡要跟著改'
+            text = text.replace(old, new, 1)
         (work / file.name).write_text(text, 'utf-8')
     subprocess.run(['node', str(ROOT / 'node_modules/esbuild/bin/esbuild'), str(work / 'site-mascot.ts'), '--bundle', '--format=esm', '--splitting', f'--outdir={out}', '--log-level=error'], check=True)
 
@@ -113,9 +112,9 @@ class Server(http.server.ThreadingHTTPServer):
         pass      # 換頁時瀏覽器會中斷還沒收完的檔案
 
 
-def serve(src: Path, page: str | None = None) -> str:
+def serve(src: Path, page: str | None = None, pet: dict[str, str] = {}) -> str:
     out = Path(tempfile.mkdtemp(prefix='mascot-'))
-    bundle(src, out)
+    bundle(src, out, pet)
     server = Server(('127.0.0.1', 0), functools.partial(Handler, page=page or article(src), src=src, out=out))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f'http://127.0.0.1:{server.server_port}/'
