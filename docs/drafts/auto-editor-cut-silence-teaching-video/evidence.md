@@ -48,9 +48,9 @@
 - `D:\cut-video-fresh` 新資料夾：解壓縮、列清單、加一行、輸出，成品 34.27 秒，原檔 SHA-256 前後相同。
 - 同名輸出自動變成 `_2`、`_3`；Excel 的 cp950 存檔可讀；動作填錯、秒數不是數字、全部剪光、檔案不存在都會停下並說明原因。
 
-## 學習路線建議（尚未改 curriculum.json）
+## 學習路線與排程
 
-放在「用程式做影片、剪輯與短影音」單元，`claude-code-reel-auto-edit-pipeline` 前面：
+排程 2027-02-21 上線，已加進 `src/data/curriculum.json`，放在「用程式做影片、剪輯與短影音」單元，`claude-code-reel-auto-edit-pipeline` 前面：
 
 ```json
 {"slug": "auto-editor-cut-silence-teaching-video", "title": "自動剪掉教學影片的停頓", "learn": "會用 auto-editor 剪停頓，並依雜音和小聲說話調整門檻。", "level": 1, "handsOn": "full"}
