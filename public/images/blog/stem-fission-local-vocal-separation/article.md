@@ -1,6 +1,7 @@
 > **懶人包**
 > - 不上傳歌，也能把人聲和伴奏拆開。stem-fission 是 Meta 在 2026 年 12 月底公開的模型，小模型約 1.8 GB，下載後在自己的電腦跑。
 > - 只看速度，選 Demucs：RTX 4070 上，75 秒的歌 Demucs 1.25 秒，stem-fission 小模型 5.31 秒；整張顯示卡的記憶體峰值是 2,544 MB 對 5,237 MB。
+> - **沒有 NVIDIA 顯示卡，直接用 Demucs。** 只用 CPU，同一首歌 Demucs 約 1 分鐘，stem-fission 要 7–16 分鐘。
 > - 要給客戶或放進產品，選 stem-fission：程式和權重都標 MIT。Demucs 官方寫明「權重的授權不清楚」。
 > - 6 個案例過 5 個，**64 kbps 的 MP3 沒過**。先找音質好的檔案，比換模型有用。
 > - 有 NVIDIA 顯示卡的 Windows 電腦，要先裝顯示卡版 PyTorch。照官方說明直接安裝，我們裝到的是不支援顯示卡的版本。
@@ -8,7 +9,7 @@
 
 想練唱、抓鼓點，或是把旁白從配樂裡救出來，都要先把人聲和伴奏拆開。網站做得到，但要把檔案傳上去。我們研究的問題是：在自己的電腦上能不能做？和用了好幾年的 Demucs 該選哪個？
 
-先聽結果。下面是同一段 15 秒，歌是我們用 ACE Music 產生的，歌詞和旋律都不是別人的作品：
+先聽結果。下面是同一段 15 秒，歌是我們用 [ACE Music](https://acemusic.ai) 產生的，不是現成的歌曲：
 
 <div>
 <strong>原曲</strong>
@@ -32,7 +33,7 @@
 | 你的情況 | 建議 |
 |---|---|
 | 自己練唱、練琴，想要快 | Demucs |
-| 顯示卡記憶體只有 4 GB 左右 | Demucs |
+| 沒有 NVIDIA 顯示卡，或顯示卡記憶體只有 4 GB 左右 | Demucs |
 | 成品要交給客戶，或要把模型包進產品 | stem-fission，授權寫得清楚 |
 | 旁白被配樂蓋住，想救回來 | 先試 stem-fission |
 | 手上只有低音質 MP3 | 兩個都試，先找更好的來源 |
@@ -45,7 +46,7 @@
 | 中文念詞＋合成樂器 | 過 | 人聲 26.5 dB | 15.1 dB |
 | 同上，樂器比人聲大約 10 dB | 過 | 21.1 dB | 11.3 dB |
 | 自製中文流行歌 | 過 | 伴奏聽寫不出歌詞 | 伴奏聽寫不出歌詞 |
-| 真人演唱的英文合唱曲 | 過 | 伴奏聽寫不出歌詞，高頻有少量歌聲殘留 | 伴奏聽寫不出歌詞 |
+| 真人演唱的英文校歌 | 過 | 伴奏聽寫不出歌詞，高頻有少量歌聲殘留 | 伴奏聽寫不出歌詞 |
 | 第一題轉成 64 kbps MP3 | **沒過** | 19.3 dB，掉 7.2 dB | 14.1 dB，掉 1.0 dB |
 | 沒有人聲的純音樂 | 過 | 人聲軌比輸入低 67.4 dB | 低 34.1 dB |
 
@@ -55,7 +56,7 @@
 - **真正的歌沒有標準答案。** 我們拿拆出來的軌去做語音辨識：伴奏軌辨識不出歌詞，人聲軌的歌詞和原曲一樣完整，才算過。
 - **我們沒有評音質。** 這些是數值、聽寫和頻譜的結果，好不好聽請用上面的音檔自己判斷。
 
-論文也做過聽感測試，但規模不大：11 位聽眾、330 段 10 秒的人聲。
+想看真人怎麼評，[論文](https://arxiv.org/abs/2612.27694)做過盲測：11 位聽眾、10 首歌、共 330 個評分。stem-fission 有 65% 拿到 4 到 5 星，Demucs 的加強版 `htdemucs_ft` 是 32%。這是作者自己做的測試，規模也不大。
 
 ## 怎麼在 Windows 安裝？
 
@@ -136,7 +137,16 @@ Invoke-WebRequest https://yanchen.app/images/blog/stem-fission-local-vocal-separ
 .\.venv\Scripts\python.exe split.py songs
 ```
 
-`songs` 換成你的歌曲資料夾，也可以直接寫一首歌的檔名。@@SPLITOUT@@
+`songs` 換成你的歌曲資料夾，也可以直接寫一首歌的檔名。執行時長這樣：
+
+```text
+載入模型（cuda）…
+broken.flac 失敗：ffmpeg 讀不了這個檔案，可能已損壞或不是聲音檔
+mono.m4a → stems\mono  12 秒的歌，拆了 2.2 秒
+我的 歌.mp3 → stems\我的 歌  21 秒的歌，拆了 1.9 秒
+純音樂.wav → stems\純音樂  21 秒的歌，拆了 1.9 秒  ← 請檢查：人聲軌幾乎沒有聲音
+完成 3 首，失敗 1 首
+```
 
 - 每首歌在 `stems` 裡有一個資料夾，裡面是 `vocals.wav`（人聲）和 `instrumental.wav`（伴奏）。
 - 伴奏是用原曲減掉人聲算出來的，兩個檔案加起來就等於原曲。
@@ -144,15 +154,48 @@ Invoke-WebRequest https://yanchen.app/images/blog/stem-fission-local-vocal-separ
 - 某一首壞掉不會中斷，最後會列出失敗幾首。
 - 人聲軌幾乎沒有聲音時，會標「請檢查」，通常是純音樂。
 
+## 想用 Demucs，怎麼裝？
+
+在同一個資料夾就能裝，PyTorch 可以共用：
+
+```powershell
+uv pip install demucs==4.1.0 numpy
+.\.venv\Scripts\demucs.exe --two-stems vocals song.mp3
+```
+
+它直接吃 MP3，結果在 `separated\htdemucs\song`，`vocals.wav` 是人聲，`no_vocals.wav` 是伴奏。`--two-stems vocals` 拿掉，就會拆成四軌。
+
 ## 沒有顯示卡要等多久？
 
-@@SPEED@@
+| 執行方式 | stem-fission 小模型 | Demucs |
+|---|---:|---:|
+| RTX 4070，75 秒的歌 | 5.31 秒 | 1.25 秒 |
+| RTX 4070，載入模型 | 4.1 秒 | 2.18 秒 |
+| 整張顯示卡的記憶體峰值 | 5,237 MB | 2,544 MB |
+| 只用 CPU（i9-13900KF），75 秒的歌 | 約 7–16 分鐘 | 約 1 分鐘 |
+
+- **只用 CPU 跑得動，但不實用。** 照這個速度，一首 4 分鐘的歌大約要 22–50 分鐘。Demucs 用 CPU 就能接受。
+- CPU 那列是電腦同時有其他工作時量的，跑兩次差了一倍，當成大概的等待時間看。
+- 記憶體峰值包含桌面和其他程式本來就占用的部分，開始前約 1.4 GB。
+- 顯示卡的數字量於 2026-12-31 09:11–09:12，當時沒有其他模型或遊戲在用顯示卡。
 
 ## 哪些歌會失敗？
 
-@@FAIL@@
+低音質 MP3 是我們實際測到的失敗。把同一題轉成不同音質再拆，人聲分數是這樣掉的：
 
-- **重低音的電子舞曲**：官方 GitHub 上有人[回報](https://github.com/facebookresearch/stem-fission/issues/5)，硬派電子樂的大鼓會在鼓和貝斯兩軌之間跳來跳去，甚至重複出現。回報用的是大模型，小模型我們沒測這類歌。
+| 來源 | stem-fission 小模型 | Demucs |
+|---|---:|---:|
+| WAV | 26.5 dB | 15.1 dB |
+| MP3 320 kbps | 26.4 dB | 15.1 dB |
+| MP3 192 kbps | 24.3 dB | 14.9 dB |
+| MP3 128 kbps | 22.1 dB | 14.6 dB |
+| MP3 64 kbps | 19.3 dB | 14.1 dB |
+
+320 kbps 幾乎沒有損失，128 kbps 以下就掉得明顯。把 64 kbps 的檔案轉成 WAV 也救不回來，要找原本就音質好的版本。stem-fission 掉得比較多，但在這一題分數仍然較高。
+
+其他要注意的歌：
+
+- **重低音的電子舞曲**：官方 GitHub 上有人[回報](https://github.com/facebookresearch/stem-fission/issues/5)，hardstyle 這類電子樂的大鼓會在鼓和貝斯兩軌之間跳來跳去，甚至重複出現。回報用的是大模型，小模型我們沒測這類歌。
 - **和聲、合唱、吉他與鋼琴**：人聲全部算一軌，拆不出主唱與和聲；吉他和鋼琴都在 `other`，分不開。
 - **殘響**：人聲軌會帶著原本的空間殘響。官方另有去殘響模型，我們沒測。
 
@@ -174,7 +217,7 @@ Invoke-WebRequest https://yanchen.app/images/blog/stem-fission-local-vocal-separ
 |---|---|
 | [stem-fission 模型頁](https://huggingface.co/facebook/stem-fission) | "The code and the weights are released under the MIT license" |
 | 裡面的聲音編碼器 | "derived from PupuM2D and are also covered by its MIT license" |
-| [官方對商用提問的回覆](https://github.com/facebookresearch/stem-fission/issues/4) | "There are no additional restrictions ... on commercial inference or redistribution outside of what the MIT license already says" |
+| [官方對商用提問的回覆](https://github.com/facebookresearch/stem-fission/issues/4) | 商業推論和再散布沒有額外限制，照 MIT 授權走（原文 "outside of what the MIT license already says"） |
 | [Demucs 說明頁](https://github.com/adefossez/demucs#license) | 程式是 MIT，但 "The license of the weights is not clear" |
 
 我們的理解：
@@ -214,6 +257,10 @@ Claude 聽不到成品，所以它只回報檔案和數值，好不好聽要你�
 
 ## 測試條件
 
-@@COND@@
+- 電腦：Windows 11、Intel i9-13900KF、64 GB 記憶體、RTX 4070 12 GB。
+- 版本：stem-fission 1.0.0（GitHub `68b464e`、模型 `42d524a`，2026-12-30 更新）、Demucs 4.1.0 的 `htdemucs`、PyTorch 2.13.0。
+- 題目：6 個案例，三題用電腦語音加合成樂器，一題是它的純音樂版，兩題是完整的歌。題目很少，換成你的歌結果可能不同。
+- 「真人演唱的英文校歌」沒有放試聽，因為我們查不到作者本人的授權聲明。
+- 沒測到的：Mac、AMD 與 Intel 顯示卡、4 GB 顯示卡、現場錄音、重金屬與電子舞曲。模型剛公開，使用回報還不多。
 
 先挑一首自己最熟的歌，用小模型拆一次，戴耳機聽伴奏裡還有沒有歌聲。這首過得了，再把整個資料夾交給它。

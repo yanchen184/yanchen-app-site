@@ -39,7 +39,7 @@ def read_song(path):
         command = ["ffmpeg", "-v", "error", "-y", "-i", str(path), "-vn", "-ac", "2", "-c:a", "pcm_f32le", str(wav)]
         result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode:
-            raise RuntimeError(f"ffmpeg 讀不了這個檔案：{result.stderr.strip()[-200:]}")
+            raise RuntimeError("ffmpeg 讀不了這個檔案，可能已損壞或不是聲音檔")
         return load_audio(wav)
 
 
