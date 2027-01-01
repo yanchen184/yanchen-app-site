@@ -90,7 +90,7 @@ const posts = [
     slug: 'speculative-decoding-gemma-rag-speedup',
     title: '投機解碼實測：不換模型，Gemma 4 在 RTX 4070 上速度變 2 倍',
     excerpt:
-      '投機解碼讓小的草稿模型先猜幾個 token，再由大模型一次驗完，Gemma 4 每個尺寸都有 Google 官方的草稿模型可用。我用 RTX 4070 跑 Gemma 4 12B 實測，單人使用從每秒 52.8 變成 106.1 token，同時 4 題時只剩 1.5 倍，多花約 0.4GB 顯存。',
+      '投機解碼讓小的草稿模型先猜幾個 token，再由大模型一次驗完，Gemma 4 每個尺寸都有 Google 官方的草稿模型可用。我用 RTX 4070 跑 Gemma 4 12B 實測，照參考資料回答從每秒 52.8 變成 106.1 token，約 2 倍；自由寫作約 1.5 倍，同時問 4 題時也只剩 1.5 倍，多花約 0.4GB 顯存。',
     category: 'AI 工具',
     tags: ['投機解碼', 'Gemma 4', '本機 LLM', 'RAG', 'Ollama', 'llama.cpp', 'RTX 4070'],
     publishDate: '2026-12-29',
