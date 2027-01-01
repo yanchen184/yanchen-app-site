@@ -224,7 +224,7 @@ async def scrolled(page, hand):
     return t0
 
 
-STAYS = [('很用力丟', thrown_far), ('一般丟', thrown), ('放在右邊外', put_right), ('很用力丟，回來後往下捲', scrolled)]
+STAYS = [('很用力丟', thrown_far), ('一般丟', thrown), ('放在右邊外', put_right), ('很用力丟，站好後往下捲', scrolled)]
 
 
 async def under_bar(page, hand, i):
