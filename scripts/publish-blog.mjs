@@ -9417,11 +9417,11 @@ const posts = [
   },
   {
     slug: 'cinetic-studio-claude-code-product-film-test',
-    title: '用 Claude Code 做產品影片，要裝 Cinetic 嗎？同一支 30 秒影片做 12 次的結果',
+    title: '用 Claude Code 做產品影片，要裝 Cinetic 嗎？只做一兩支不用，要配樂或常改再裝',
     metaDescription:
-      'Cinetic Studio 是給 Claude Code 用的動態影片 skill。我們把同一支 30 秒產品影片做了 12 次，和 HyperFrames、不裝 skill 比費用、算圖時間、音量與成品瑕疵，附 12 支影片對照頁、原始數據和中文字幕檢查腳本。',
+      '用 Claude Code 做 30 秒產品影片，要不要裝 Cinetic？做了 12 支來比：需求寫清楚時成品看不出差別，不裝一支 1.24 美元，裝了 2.73 美元，但聲音和重新輸出的速度比較好。附需求範本和中文字幕檢查程式。',
     excerpt:
-      '同一個虛構產品，我們讓 Claude Code 做了 12 支 30 秒影片，比較 Cinetic Studio、HyperFrames 和不裝 skill。需求寫清楚時，三組成品看不出明顯高下，Cinetic 平均每支多花 1.5 美元，換到穩定的音量，重新算圖平均也快 4 倍以上。',
+      'Cinetic 是讓 Claude Code 寫程式做影片的免費外掛。我們用同一個產品做了 12 支 30 秒影片：需求寫清楚時，成品看不出誰裝了外掛，只做一兩支不用裝；要配樂音效、之後會一直改字重做，才值得每支多花約 1.5 美元。',
     category: 'AI 工具',
     tags: ['Cinetic', 'Claude Code', 'Agent Skills', 'HyperFrames', '產品影片', '動態設計', '程式化影片', 'FFmpeg', '開源工具'],
     publishDate: '2027-01-20',
@@ -9583,11 +9583,11 @@ const posts = [
   },
   {
     slug: 'anarlog-chinese-meeting-notes-test',
-    title: 'anarlog 是什麼？本機 AI 會議筆記中文實測：接上顯卡 10 秒轉完，長會議摘要會漏掉開頭',
+    title: '會議錄音不能上傳，逐字稿和摘要怎麼做？anarlog 中文實測：有顯卡可以用，沒有先別裝',
     metaDescription:
-      'anarlog 是 MIT 授權的本機 AI 會議筆記。Windows 中英夾雜會議實測：內建轉錄 93 秒錄音要等 292 秒、錯誤率 29%，改用 RTX 4070 只要 10.4 秒。附顯卡轉錄程式、長會議摘要漏開頭的修法與試算頁。',
+      '會議錄音不能傳上網，可以用免費開源的 anarlog 在自己電腦轉逐字稿、寫摘要。Windows 中英夾雜實測：有 NVIDIA 顯卡，93 秒會議 10 秒轉完；沒有顯卡，一小時要等 3 小時以上。附設定步驟和長會議漏結論的修法。',
     excerpt:
-      'anarlog 是 Fastrepl 做的開源會議筆記，MIT 授權，錄音、逐字稿、摘要都能留在自己電腦，Windows 版還是 beta。我們用中英夾雜的合成會議實測：內建轉錄錯誤率 29%、要等錄音的 3 倍時間，接上顯卡後 10 秒轉完；約 25 分鐘的會議要先調大 Ollama 上下文，不然開頭的結論會全部消失。',
+      'anarlog 是免費開源的會議筆記軟體，錄音、逐字稿、摘要都留在自己電腦，適合不能上傳錄音的會議。中英夾雜實測：Windows 有 NVIDIA 顯卡、多接一支小程式就能用；沒有顯卡，一小時的會議要等 3 小時以上，先別裝。會議一長，摘要還會漏掉開頭，要先調設定。',
     category: 'AI 工具',
     tags: ['anarlog', '會議記錄', '語音轉文字', 'Whisper', 'Ollama', '本機 AI', '實測'],
     publishDate: '2027-01-22',
@@ -9613,11 +9613,11 @@ const posts = [
   },
   {
     slug: 'claude-code-best-practice-ab-test',
-    title: 'Claude Code 最佳實踐哪些真的有用？9 條建議實測：寫下規則全對，規劃和複查只多花錢',
+    title: '怎麼讓 Claude Code 少做錯又省錢？先把規則寫下來，規劃和複查多花錢也沒全對',
     metaDescription:
-      '從 claude-code-best-practice 的 84 條建議挑 9 條做 A/B 實測。規則寫進 repo，25 項檢查 6 次全對，費用只多 4%；plan mode、subagents、複查要 1.4 到 3.5 倍費用，沒有一次全對。附互動對照表與原始數據。',
+      'Claude Code 的最佳實踐哪些值得照做？挑 9 條反覆實測：把專案規則寫下來，6 次全對、費用只多 4%；先規劃、開 subagents、找第二個 Claude 複查，費用 1.4 到 3.5 倍，沒有一次全對。附先提問的提示詞和五個步驟。',
     excerpt:
-      'claude-code-best-practice 是 Shayan Rais 整理的 Claude Code 用法清單，MIT 授權，收了 84 條技巧。我們挑 9 條在同一個專案重複實測：把規則寫下來 6 次全對，費用只多 4%；先規劃、開 subagents、找第二個 Claude 複查，費用 1.4 到 3.5 倍，沒有一次全對。',
+      '網路上的 Claude Code 建議很多，哪些真的有用？我們從 claude-code-best-practice 挑 9 條反覆實測：把 AI 猜不到的規則寫進專案，6 次全對，費用只多 4%；先規劃、開多個分身、找第二個 Claude 複查，費用 1.4 到 3.5 倍，沒有一次全對。文中附可以照抄的提示詞。',
     category: 'AI 工具',
     tags: ['Claude Code', '最佳實踐', 'plan mode', 'subagents', 'CLAUDE.md', 'A/B 測試', '實測'],
     publishDate: '2027-01-24',
@@ -9815,11 +9815,11 @@ const posts = [
   },
   {
     slug: 'openai-plugins-codex-presentation-test',
-    title: 'Codex 做簡報該裝哪個外掛？openai/plugins 65 個裡沒有，21 份 PPT 實測',
+    title: '用 Codex 做 PowerPoint 該裝哪個外掛？用內建的就好，有重要數字再把思考強度調高',
     metaDescription:
-      'openai/plugins 的 65 個外掛沒有專門做簡報的，內建 presentations 才是。同一份內容用 Codex、Claude 做 21 份 PPT，比時間、版面、能不能改、會不會發現數字加錯，附原始檔與授權速查表。',
+      '用 Codex 做 PPT 不用另外裝外掛，內建的 presentations 版面就很乾淨。21 份實測：預設強度 12 份都照抄加錯的合計，調成 high 後 3 份都抓到。附選擇表、只存本機的提示詞和中文字型修正程式。',
     excerpt:
-      'openai/plugins 是 OpenAI 的 Codex 外掛範例集，65 個外掛裡沒有專門做簡報的，真正做 PPT 的是 Codex 內建的 presentations。我們做了 21 份 PPT 比較：開啟它之後裝飾和色塊從 3/3 降到 0/3，但思考強度要調到 high，才會 3 份都發現我們藏的合計錯誤。',
+      '想用 Codex 做同事能接著改的 PowerPoint，用它內建的 presentations 就好，OpenAI 公開的 65 個外掛裡沒有專門做簡報的。我們做了 21 份來比：內建外掛讓版面變乾淨，但預設強度不會發現加錯的合計，有重要數字的簡報要把思考強度調成 high。',
     category: 'AI 工具',
     tags: ['Codex', 'OpenAI', 'PowerPoint', 'AI 簡報', 'Codex Plugin', 'Claude', 'pptx', '實測'],
     publishDate: '2027-01-26',

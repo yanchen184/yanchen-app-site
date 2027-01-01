@@ -1,32 +1,27 @@
 > **懶人包**
-> - **openai/plugins 的 65 個外掛裡，沒有專門做簡報的。** 做簡報的 `presentations` 是 Codex 內建外掛，不在這個 repo；README 提到的 `google-slides` 資料夾也已經不存在。授權也不統一：37 個標 MIT、8 個標 Proprietary、13 個完全沒標。
-> - 我們把同一份 8 頁內容，用 7 種做法各做 3 次，共 21 份 PPT，全部用 PowerPoint 開啟、改數字、存檔再讀回。
-> - **開啟內建 presentations 後，版面明顯變乾淨**：不裝外掛時 3 份封面都有裝飾圖形、3 份都有色塊卡片，開啟後都是 0 份；平均時間 109 秒，跟不裝的 115 秒差不多。
-> - **思考強度比外掛更影響正確性**：我們在內容裡藏了一個加錯的合計，Codex 預設的 low 做了 12 份，沒有一份標在投影片上；改成 high，3 份都標出來，時間從 109 秒變成 276 秒。
-> - Claude 不裝 skill 就 3 份都抓到錯誤，每頁也都有真正的標題欄位；裝 pptx skill 後中文字體更穩，但會多出色塊卡片。
-> - 21 份裡有 12 份的圖表中文掉成明體，文中附一支小程式，12 份都修好。
+> - **想用 Codex 做 PowerPoint，不用另外找外掛。** 用 Codex 內建的 presentations 就好，版面乾淨、沒有多餘的裝飾和色塊。OpenAI 公開的外掛清單 openai/plugins 裡，沒有專門做簡報的。
+> - **簡報裡有要負責的數字，把思考強度調成 high。** 我們故意放一個加錯的合計，預設強度 12 份都照抄，調高後 3 份都標出來。代價是時間約 2.5 倍。
+> - 同事會一直接手改，改用 Claude 加上 pptx skill，標題、字體、圖表最齊全，但會多出色塊卡片。
+> - 公司資料不能上網的人要注意：presentations 預設會把簡報送到 ChatGPT 的線上工作區，提示詞要寫明只存在本機。
+> - 拿到簡報先檢查兩件事：長條圖能不能按右鍵編輯資料，圖表的中文有沒有變成明體。字體跑掉，文中的小程式能修好。
 
-想請 Codex 做一份同事能接著改的 PowerPoint，該裝哪個外掛？我們從 OpenAI 官方的 [openai/plugins](https://github.com/openai/plugins) 開始找，結果答案不在裡面。下面先講這個 repo 有什麼，再看 21 份簡報的實測結果。
+想請 Codex（OpenAI 的程式助理）做一份同事能接著改的 PowerPoint，該裝哪個外掛？我們從 OpenAI 官方的 [openai/plugins](https://github.com/openai/plugins) 開始找，結果答案不在裡面，做簡報的外掛早就內建在 Codex。
+
+下圖是同一份內容，左邊不裝外掛，右邊打開內建的 presentations。我們用 7 種做法各做 3 次，共 21 份，再用 PowerPoint 逐份打開、改數字、存檔。
 
 ![Codex 不裝外掛與開啟內建 presentations 的封面、流程頁對照，左邊有同心圓裝飾與色塊，右邊只有文字與留白](/images/blog/openai-plugins-codex-presentation-test/codex-with-without-presentations.webp)
 
-## openai/plugins 是什麼
+## 該選哪一個？看誰要改、數字重不重要
 
-它是 OpenAI 放在 GitHub 上的 Codex 外掛範例集，2026 年 3 月 4 日建立。我們在 2026 年 12 月 27 日查到 13,275 顆星，沒有發行過 release，版本以各外掛自己的 `plugin.json` 為準。
-
-每個外掛是一個資料夾，裡面一定有 `.codex-plugin/plugin.json`，再視需要加上 skill（寫給模型看的做事說明）、MCP 伺服器設定或帳號連接設定。我們把 65 個資料夾掃過一遍：
-
-| 項目 | 數量 |
+| 你的情況 | 建議 |
 |---|---|
-| 外掛 | 65 個 |
-| skill 說明檔 | 570 份 |
-| 其中模型不會自己挑、要點名才用的 | 105 份 |
-| 要連接帳號的外掛 | 36 個 |
-| 只有檔案、不用帳號也不用 MCP 的外掛 | 23 個 |
+| 已經在用 Codex，要乾淨的版面 | 內建 presentations，不必另外裝 |
+| 簡報裡有要負責的數字 | presentations＋思考強度 high，合計自己再加一次 |
+| 同事會一直接手改 | Claude＋pptx skill，標題欄位、字體、圖表最齊全 |
+| 不喜歡色塊和裝飾 | Codex＋presentations，或在提示詞寫明不要卡片與裝飾圖形 |
+| 在 Claude Code 裡想同時用 Codex | 看[Codex 官方外掛接進 Claude Code 的實測](/blog/openai-codex-plugin-claude-code/) |
 
-README 有一個地方已經過期：它還把 `plugins/google-slides` 和 `plugins/netlify` 列為範例，但資料夾都不在了。提交紀錄顯示，前者在 3 月併入 `google-drive`，後者在 8 月移除。
-
-## Codex 做簡報要用哪個外掛
+## 做簡報用內建的 presentations，先確認你有沒有
 
 有兩個候選，來源不同：
 
@@ -45,7 +40,7 @@ codex plugin list
 
 **我們另開一個全新的 Codex 設定目錄（未登入）檢查，清單裡沒有它。** 這台電腦同時裝了 Codex 桌面版，外掛的說明檔也寫它跟著 Codex 的執行環境一起提供。只裝過命令列版的人，請先確認清單。
 
-## 內建 presentations 預設會把簡報放到雲端
+## 公司資料不能上網，提示詞要寫明只存本機
 
 `presentations` 的說明檔寫得很明確：新簡報預設送到 Spaces，也就是 ChatGPT 的線上工作區，連「給我 PPTX 檔」也先走 Spaces，再由使用者匯出。
 
@@ -57,7 +52,7 @@ codex plugin list
 只在目前資料夾工作，不要上傳、不要用雲端文件。
 ```
 
-## 21 份簡報怎麼測
+## 怎麼測的？同一份內容，藏一個加錯的合計
 
 題目是一家虛構公司的年度維修檢討，8 頁，包含 12 個月的折線資料、5 條產線的表格、停機原因、流程對照、時程和預算。我們故意留了一個錯：五條產線的維修費用加起來是 346 萬元，合計欄寫 356 萬元。
 
@@ -68,7 +63,7 @@ codex plugin list
 
 第一批 Claude 簡報作廢過一次：我們發現對照組讀到了電腦裡既有的簡報規範，等於偷看答案，所以隔離乾淨後全部重做。
 
-## 結果：版面、可編輯性、正確性
+## 內建外掛讓版面變乾淨，但不會幫你抓錯
 
 | 做法 | 平均時間 | 封面有裝飾圖形 | 有色塊卡片 | 第 5 頁長條是手畫的 | 有真正的標題欄位 | 標出合計錯誤 |
 |---|---|---|---|---|---|---|
@@ -84,20 +79,22 @@ codex plugin list
 
 每一頁都可以自己比：[21 份簡報逐頁對照，附原始 PPTX 下載](/images/blog/openai-plugins-codex-presentation-test/lab/index.html)。
 
-## 看起來像圖表，不一定改得動
+**所以你該怎麼做：** 在意版面乾淨就開 presentations。不管用哪一種，數字都要自己核對。
+
+## 看起來像圖表，不一定改得動，用兩個動作檢查
 
 不裝外掛的 Codex 有 2 份把第 5 頁的長條圖用矩形畫出來。畫面看不出差別，要改數字才知道：我們把 84 小時改成 40，左邊的文字變了，長條還是一樣長；右邊是真圖表，長條跟著縮短。
 
 ![把 84 小時改成 40 小時後，手畫長條長度不變，原生圖表的長條跟著變短](/images/blog/openai-plugins-codex-presentation-test/fake-chart-vs-native-chart.webp)
 
-拿到 AI 做的簡報，用兩個動作檢查：
+**所以你該怎麼做：** 拿到 AI 做的簡報，用兩個動作檢查：
 
 1. 在長條上按右鍵，選單裡有「編輯資料」才是真圖表。
 2. 打開「檢視 → 大綱模式」，看得到每頁標題，才有真正的標題欄位。沒有標題欄位時，大綱是空的，螢幕閱讀器也讀不到頁面標題。
 
 第二項是 Codex 的弱點：預設思考強度的 12 份簡報，標題全部只是一般文字框。
 
-## 為什麼 Codex 沒發現合計加錯
+## 數字要負責，就把思考強度調成 high
 
 Codex 命令列的這個模型，預設思考強度是 `low`。12 份 low 的簡報都照抄 356，其中 11 份的回報也沒提到，多半寫著「未解決事項：無」。
 
@@ -109,11 +106,13 @@ Codex 命令列的這個模型，預設思考強度是 `low`。12 份 low 的簡
 codex exec -c model_reasoning_effort="high" "讀 content.md，做成 deck.pptx……"
 ```
 
-代價是時間約 2.5 倍，額度也用得更快。我們的 Plus 方案做完這 15 份 Codex 簡報，5 小時額度用掉約 73%。有數字要對老闆或客戶負責的簡報，值得開 high。
+代價是時間約 2.5 倍，額度也用得更快。我們的 Plus 方案做完這 15 份 Codex 簡報，5 小時額度用掉約 73%。
+
+**所以你該怎麼做：** 有數字要對老闆或客戶負責的簡報，就開 high，合計自己再加一次。只是內部討論的草稿，用預設就好。
 
 Claude 用的是 Claude Code 的預設設定，跟 Codex 的 low 不是同一個條件，所以這張表比的是「裝好就用」的結果，不是模型能力排名。
 
-## 中文字體是共同的坑
+## 圖表中文變成明體，跑一支小程式就修好
 
 第 5 頁圖表標籤掉成明體、跟其他文字的正黑體混在一起，21 份裡有 12 份。內建 presentations 在 low 時 3 份都中，high 剩 1 份；Claude＋pptx skill 是 0 份。
 
@@ -127,7 +126,23 @@ python fix_pptx_font.py deck.pptx deck-fixed.pptx "Microsoft JhengHei"
 
 ![同一頁修正前後，圖表標籤從明體變成正黑體](/images/blog/openai-plugins-codex-presentation-test/chart-chinese-font-fix.webp)
 
-## openai/plugins 的授權可以商用嗎
+## openai/plugins 是什麼？外掛範例集，沒有專門做簡報的
+
+它是 OpenAI 放在 GitHub 上的 Codex 外掛範例集，2026 年 3 月 4 日建立。我們在 2026 年 12 月 27 日查到 13,275 顆星，沒有發行過 release，版本以各外掛自己的 `plugin.json` 為準。
+
+每個外掛是一個資料夾，裡面一定有 `.codex-plugin/plugin.json`，再視需要加上 skill（寫給模型看的做事說明）、MCP 伺服器設定或帳號連接設定。我們把 65 個資料夾掃過一遍：
+
+| 項目 | 數量 |
+|---|---|
+| 外掛 | 65 個 |
+| skill 說明檔 | 570 份 |
+| 其中模型不會自己挑、要點名才用的 | 105 份 |
+| 要連接帳號的外掛 | 36 個 |
+| 只有檔案、不用帳號也不用 MCP 的外掛 | 23 個 |
+
+README 有一個地方已經過期：它還把 `plugins/google-slides` 和 `plugins/netlify` 列為範例，但資料夾都不在了。提交紀錄顯示，前者在 3 月併入 `google-drive`，後者在 8 月移除。
+
+## 外掛要拿去改成產品，先看各自的授權
 
 GitHub 頁面沒有顯示授權，因為 repo 根目錄沒有 LICENSE 檔。每個外掛要看自己的 `plugin.json`：
 
@@ -141,7 +156,7 @@ GitHub 頁面沒有顯示授權，因為 repo 根目錄沒有 LICENSE 檔。每�
 
 安裝來用，跟把內容改寫後放進自己的產品，是兩件事。後者遇到「沒有標示」和 Proprietary，請先問過作者。[速查表可以搜尋 65 個外掛](/images/blog/openai-plugins-codex-presentation-test/lab/index.html)，按授權篩選，也能只看不用連帳號的。
 
-## 自己改過的外掛怎麼裝
+## 想裝自己改過的外掛，先改掉官方保留的名稱
 
 把整個 repo 下載下來直接加入，會被擋：
 
@@ -155,16 +170,6 @@ Error: marketplace `openai-curated` is reserved and cannot be added from this so
 codex plugin marketplace add C:/path/to/plugins
 codex plugin add build-web-data-visualization@你取的名字
 ```
-
-## 該選哪一個
-
-| 你的情況 | 建議 |
-|---|---|
-| 已經在用 Codex，要乾淨的版面 | 內建 presentations，不必另外裝 |
-| 簡報裡有要負責的數字 | presentations＋思考強度 high，合計自己再加一次 |
-| 同事會一直接手改 | Claude＋pptx skill，標題欄位、字體、圖表最齊全 |
-| 不喜歡色塊和裝飾 | Codex＋presentations，或在提示詞寫明不要卡片與裝飾圖形 |
-| 在 Claude Code 裡想同時用 Codex | 看[Codex 官方外掛接進 Claude Code 的實測](/blog/openai-codex-plugin-claude-code/) |
 
 ## 這次測試的限制
 
