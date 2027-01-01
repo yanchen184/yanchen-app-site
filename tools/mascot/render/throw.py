@@ -13,7 +13,7 @@ from playwright.async_api import async_playwright
 
 sys.stdout.reconfigure(encoding='utf-8')
 ROOT = Path(__file__).resolve().parents[3]
-SEEN, SETTLE, BACK, WORKERS = 0.9, 12, (4, 6), 1
+SEEN, SETTLE, BACK, WORKERS = 0.9, 12, (4, 6), 3       # 同一個瀏覽器開 WORKERS 個分頁，手勢一次只做一個
 GAP_MS = 60         # 放手前 0.2 秒內，兩筆移動隔超過這麼久，就是測試的手慢下來了
 SIZES = {'1905': dict(viewport={'width': 1905, 'height': 950}), '1000': dict(viewport={'width': 1000, 'height': 760}, device_scale_factor=1.5), '768': dict(viewport={'width': 768, 'height': 900}), '1440': dict(viewport={'width': 1440, 'height': 900}), '390': dict(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=2)}
 ARROWS = {'左': (-1, -0.12), '右': (1, -0.12), '上': (0.08, -1), '左上': (-1, -0.8), '右上': (1, -0.8)}
@@ -212,8 +212,10 @@ async def fling(page, hand, way, force, pinned=False):
     w, h = size['width'], size['height']
     await grab(page, hand)
     (dx, dy), hard = DOWN if way == '下' else ARROWS[way], force >= HARD
-    await hand.glide(w * (0.5 - (0.25 if hard else 0.12) * dx), h * (0.25 if way == '下' else 0.5), 0.45)
-    reach, speed = min(w * 0.65, 520) if hard else min(w * 0.42, 420), (2300 if w > 700 else 1500) * force
+    await hand.glide(w * (0.5 - (0.25 if hard else 0.12) * dx), h * (0.25 if way == '下' else 0.9 if hard and way == '上' else 0.5), 0.45)
+    reach, speed = w * 0.7 if hard else min(w * 0.42, 420), (2300 if w > 700 else 1500) * force
+    if hard and w > 700:
+        speed = max(8000, w * 5)
     x, y = hand.at
     if pinned:      # 頂到之後手又往前衝 0.06 秒
         reach = min(d / abs(v) for d, v in ((w - x if dx > 0 else x, dx), (y, dy * 0.8))) + speed * 0.06
@@ -280,6 +282,7 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
     """每件工作是（畫面, 名稱, 手勢, 至少露出多少, 要從哪一邊出去, 幾秒內要回到畫面）。最後兩項可以省略。手勢回傳從哪個時間點開始量"""
     out, words = options.out, (options.pick or '').split(',')
     jobs, gate, results = [j for j in jobs if any(w in j[1] for w in words)], asyncio.Semaphore(WORKERS), []
+    hands = asyncio.Lock()
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=['--use-angle=d3d11'] if os.name == 'nt' else [])
 
@@ -290,7 +293,8 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
                 await page.route(lambda link: not link.startswith(url), lambda route: route.abort())
                 await page.add_init_script(RECORDER + "sessionStorage.setItem('site-mascot-seen', '1');")
                 await ready(page, url)
-                t0 = await play(page, Hand(page, size == '390'))
+                async with hands:
+                    t0 = await play(page, Hand(page, size == '390'))
                 rows, off = await watch(page, t0, SETTLE + 2)
                 if out:
                     (out / f'{size}-{name}.json').write_text(json.dumps(rows), 'utf-8')

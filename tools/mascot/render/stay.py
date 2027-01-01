@@ -222,8 +222,8 @@ async def pull_out(page, hand):
     box = await page.evaluate("() => { const r = document.querySelector('[data-hit]').getBoundingClientRect(); return [(Math.max(frames.at(-1).edge, r.left) + Math.min(innerWidth, r.right)) / 2, r.top + r.height * 0.45]; }")
     await hand.down(*box)
     await act_is(page, 'held', timeout=1000)
-    await hand.glide(w * 0.25, 400, 0.3)
-    await hand.glide(w * 0.25 + min(w * 0.65, 520), 380, 0.09)
+    await hand.glide(w * 0.2, 400, 0.3)
+    await hand.glide(w * 0.9, 380, 0.09)
     await hand.up()
 
 

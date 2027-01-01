@@ -7,6 +7,7 @@ const HOLD_MS = 350;                                 // 按住超過這個時間
 const KEEP_MS = 400;                                 // 移動的紀錄留多久
 const SPEED_MS = 80, SLICES = 5, FEWEST = 3;        // 放手速度看最後這段時間，切成幾段；裡面不到 FEWEST 筆移動就當作沒有速度
 const WALL_MS = 150;                                 // 滑鼠頂到畫面邊緣後不會再動，這麼久以內放手，速度從頂到的那一刻往前算
+const SWING_MS = 16, GAP_MS = 30;                    // 量這一甩拉了多遠時，每段多長；兩筆移動隔超過 GAP_MS 就不算連續
 const FACE = [661, 380], HEAD_WIDTH = 450;           // 臉的中心與頭寬，骨架座標
 
 /** 戳到這些部位時播放的反應 */
@@ -33,17 +34,30 @@ const whereAt = (trail, t) => {
   const a = trail[i - 1], b = trail[i], k = (t - a.t) / (b.t - a.t);
   return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
 };
-/** 放手的速度，px／秒：最後 SPEED_MS 的平均，但不超過各段速度的中位數，單一兩點的跳動才不算。時間都是事件發生的時間 */
+/** 放手的速度（px／秒）與這一甩的距離：速度是最後 SPEED_MS 的平均，但不超過各段速度的中位數，單一兩點的跳動才不算。時間都是事件發生的時間 */
 const speedOf = (trail, now, kind) => {
   const wide = document.documentElement.clientWidth, walls = kind === 'mouse' ? [(p) => p.x <= 4, (p) => p.y <= 4, (p) => p.x >= wide - 4] : [];
   // 從哪一筆開始一直頂著邊緣；可能同時頂著兩邊，取先頂到的
   const hits = walls.filter((at) => at(trail.at(-1))).map((at) => trail[trail.findLastIndex((p) => !at(p)) + 1].t).filter((t) => now - t <= WALL_MS);
   const end = Math.min(now, ...hits), start = end - SPEED_MS;
-  if (trail.filter((p) => p.t > start && p.t <= end).length < FEWEST) return { vx: 0, vy: 0 };
+  if (trail.filter((p) => p.t > start && p.t <= end).length < FEWEST) return { vx: 0, vy: 0, swing: 0 };
   const at = Array.from({ length: SLICES + 1 }, (_, i) => whereAt(trail, start + (SPEED_MS * i) / SLICES)), dx = at[SLICES].x - at[0].x, dy = at[SLICES].y - at[0].y, far = Math.hypot(dx, dy);
-  if (far < 1) return { vx: 0, vy: 0 };
+  if (far < 1) return { vx: 0, vy: 0, swing: 0 };
   const along = at.slice(1).map((p, i) => ((p.x - at[i].x) * dx + (p.y - at[i].y) * dy) / far).sort((a, b) => a - b), k = Math.min(1, Math.max(0, along[SLICES >> 1] * SLICES / far));
-  return { vx: (dx * k * 1000) / SPEED_MS, vy: (dy * k * 1000) / SPEED_MS };
+  const v = { vx: (dx * k * 1000) / SPEED_MS, vy: (dy * k * 1000) / SPEED_MS };
+  return { ...v, swing: swingOf(trail, end, v) };
+};
+
+/** 放手前連續都在快速移動的距離，px：從 end 往回一段一段看，慢到放手速度的一半或中間斷掉就停 */
+const swingOf = (trail, end, { vx, vy }) => {
+  const speed = Math.hypot(vx, vy), broken = trail.findLastIndex((p, i) => i > 0 && p.t - trail[i - 1].t > GAP_MS), since = trail[Math.max(0, broken)].t;
+  if (!speed) return 0;
+  const along = Array.from({ length: Math.max(0, Math.floor((end - since) / SWING_MS)) }, (_, i) => {
+    const a = whereAt(trail, end - SWING_MS * (i + 1)), b = whereAt(trail, end - SWING_MS * i);
+    return ((b.x - a.x) * vx + (b.y - a.y) * vy) / speed;
+  });
+  const slow = along.findIndex((d) => d < (speed * SWING_MS) / 2000);
+  return along.slice(0, slow < 0 ? along.length : slow).reduce((sum, d) => sum + d, 0);
 };
 
 /** 差距換成 -1～1：靠近時跟得緊，越遠越推不動。room 是到畫面邊緣的距離，貼邊站時也轉得到底 */
@@ -58,7 +72,7 @@ export const aimAt = ({ rig, actor }, x, y, { soft = false, low = 0 } = {}) => {
 /**
  * @param {HTMLElement} el 接收手勢的元素
  * @param {{ target: () => ({ rig: object, actor: object } | null), locked?: () => boolean, onPoke: (act: string | null) => void, onRub?: () => void,
- *   onLift?: (at: { x: number, y: number, kind: string }) => void, onCarry?: (at: { x: number, y: number }) => void, onRelease?: (at: { x: number, y: number, vx: number, vy: number } | null) => void }} options
+ *   onLift?: (at: { x: number, y: number, kind: string }) => void, onCarry?: (at: { x: number, y: number }) => void, onRelease?: (at: { x: number, y: number, vx: number, vy: number, swing: number } | null) => void }} options
  * onPoke 的 act 是 null 時，代表點到角色旁邊；點到沒有專屬反應的部位是 'joy'。onRelease 收到 null 是手勢被系統取消。
  */
 export function attachTouch(el, { target, locked = () => false, onPoke, onRub, onLift, onCarry, onRelease }) {
@@ -99,10 +113,10 @@ export function attachTouch(el, { target, locked = () => false, onPoke, onRub, o
   const end = (e) => {
     if (press?.id !== e.pointerId) return;
     clearTimeout(timer);
-    const { lifted, rubbed, hit, at } = press, dropped = e.type === 'pointerup', { vx, vy } = speedOf(press.trail, e.timeStamp, press.kind);
+    const { lifted, rubbed, hit, at } = press, dropped = e.type === 'pointerup', thrown = speedOf(press.trail, e.timeStamp, press.kind);
     press = null; tapped = performance.now();
     target()?.actor.look(0, 0, false);
-    if (lifted) onRelease?.(dropped ? { x: e.clientX, y: e.clientY, vx, vy } : null);
+    if (lifted) onRelease?.(dropped ? { x: e.clientX, y: e.clientY, ...thrown } : null);
     else if (!rubbed && dropped && tapped - at < HOLD_MS) onPoke(hit ? REACT[partOf(hit)] || 'joy' : null);
   };
 

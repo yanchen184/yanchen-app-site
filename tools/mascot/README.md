@@ -119,7 +119,7 @@ node tools/mascot/render/joints.mjs --skin mint --all # 連例外一起列
 | 按住身體拖，或按住不動 | 拎起來 | 門檻在 `touch.js` 的 `LIFT`、`LIFT_MS` |
 | 拎著快速左右甩 | 暈，放下後約 4 秒恢復 | `SHAKE`、`SWING_SPEED` |
 | 甩著放手 | 放手前 0.08 秒的速度，桌機超過 1200 px／秒、手機超過 744（依角色高度換算）才算丟。翻滾，撞到左右邊與上緣會壓扁再彈回來，落地彈一下、趴平、爬起來，不會離開畫面。滑鼠頂到畫面邊緣後 0.15 秒內放手也算 | 門檻是 `THROW_SPEED`，速度怎麼算在 `touch.js` 的 `speedOf`；`SPRING`、`FLAT` |
-| 很用力甩著放手 | 往左、右、斜上：飛出那一邊，從放手算起 4～6 秒，從同一邊探頭再走回來站好。往上：飛出上緣再掉下來。往下不會出去。門檻是桌機 3600 px／秒、手機 2232 | `HARD_SPEED`、`PEEK_AT`、`GLANCE_S`、`FALL_AT` |
+| 很用力甩著放手 | 往左、右、斜上：飛出那一邊，從放手算起 4～6 秒，從同一邊探頭再走回來站好。往上：飛出上緣再掉下來。往下不會出去。要同時符合：放手速度夠快（滑鼠是每秒 3.3 個螢幕寬，收在 5500～9000 px／秒；手指 5000 px／秒，照角色大小縮小，手機是 3100），而且這麼快的移動連續 0.085 秒以上，中間不能斷。其他的丟都撞牆彈回 | `HARD_SCREENS`、`HARD_MOUSE`、`HARD_TOUCH`、`HARD_S`、`PEEK_AT`、`GLANCE_S`、`FALL_AT` |
 | 慢慢拉、停住才放手，或手勢被取消 | 放下：整個人留在畫面內，從最靠近的位置落地站好，放在邊緣或視窗外也一樣。往下拉到地面以下再放，會在底邊趴 5 秒再起來 | `release`、`dropping` |
 | 滑鼠在身上來回移，手指在身上來回搓 | 抓癢 | `mascot-senses.ts`、`touch.js` 的 `RUB` |
 | 滑鼠在身旁空白處抖動 | 蹲低再撲；腳下的邊撐得住整個身體就落回同一條邊，撐不住就落到底邊 | `FIDGET_S`、`NEAR` |
@@ -137,7 +137,7 @@ node tools/mascot/render/joints.mjs --skin mint --all # 連例外一起列
 
 坐或趴的時候換成站著的動作，由 `stage.js` 先用側面的腿屈膝起身（`RISE` 秒），站直才換成正面的腿；`stage.ground` 的姿勢由 `actor.js` 把身體抬到最低點剛好貼地。改完跑 `python tools/mascot/render/ground.py`。
 
-改了拎、丟、躲的行為，跑 `python tools/mascot/render/put.py`、`python tools/mascot/render/throw.py` 和 `python tools/mascot/render/stay.py`；改了跟著看、坐下或睡著的計時，跑 `python tools/mascot/render/gaze.py`。都要先 `npm ci`。
+改了拎、丟、躲的行為，跑 `python tools/mascot/render/put.py`、`python tools/mascot/render/throw.py`、`python tools/mascot/render/force.py` 和 `python tools/mascot/render/stay.py`；改了跟著看、坐下或睡著的計時，跑 `python tools/mascot/render/gaze.py`。都要先 `npm ci`。
 
 趴姿有三種，都用 `antics.js` 的 `PRONE`，角度與位置由 `LYING` 匯出給網站：
 
@@ -167,6 +167,7 @@ node tools/mascot/render/joints.mjs --skin mint --all # 連例外一起列
 | `render/ground.py` | 逐幀量最低點：站、坐、趴、睡互相切換，以及趴到一半起來或被拎起的每一格都不能低於地面；`--contact` 列出爬起來每一格貼地的部位與滑動量 |
 | `render/put.py` | 慢慢拉或停住再放：四邊、視窗內外、頁面卡頓、座標跳動、收不到放手，都不能被當成丟，也不能離開畫面；再把他卡在每一種動作、放到畫面外，6 秒內要回來 |
 | `render/throw.py` | 用真的滑鼠與手指往五個方向用慢、快、很用力各丟一次，逐幀量身體露出多少、從哪一邊出去、幾秒站好 |
+| `render/force.py` | 照真人手勢的速度曲線，用輕、一般、偏快、非常用力往四個方向丟，寬 1366、1905、2560，滑鼠事件每 1、8、16 毫秒一筆，加上頁面卡頓與事件補送。前三種力道都不能飛出去 |
 | `render/stay.py` | 丟出、飛出畫面、躲著的時候捲動、縮放、切分頁、換頁、點他，或把人直接放到畫面外，都要自己回來 |
 | `render/gaze.py` | 用真的滑鼠測 8 個方向、停住回正、坐著、睡著、拎著、走路、觸控、減少動態效果；`--skin mint` 換造型 |
 | `render/check.py` | 檢查跳格、頭尾接縫、碰邊 |
