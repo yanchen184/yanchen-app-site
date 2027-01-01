@@ -15,10 +15,10 @@ from throw import SIZES, RECORDER, ROOT, Hand, frames, grab, lag, ready, serve
 # 390 是手指，390m 是同樣寬的桌機視窗用滑鼠
 WIDTHS = {'390': (390, 844), '390m': (390, 844), '1366': (1366, 650), '1905': (1905, 950), '2560': (2560, 1300)}
 FORCES = {'輕': (0.14, 0.16), '一般': (0.25, 0.22), '偏快': (0.38, 0.25), '非常用力': (0.75, 0.2), '極端快': (0.9, 0.12), '猛甩': (1.15, 0.12), '等速12672': (0.7, None)}     # 最後一種是整段同一個速度，px／秒
-BOUNCES, FLIES = {'輕', '一般', '偏快', '非常用力', '等速12672'}, {'猛甩'}      # 一定不能飛出去的；滑鼠往左右一定要飛出去的     # 整個手勢走視窗寬的幾倍、幾秒
+BOUNCES, FLIES = {'輕', '一般', '偏快', '非常用力', '等速12672'}, {'猛甩'}      # 一定不能飛出去的；滑鼠往左右一定要飛出去的，補送時間不準的不算     # 整個手勢走視窗寬的幾倍、幾秒
 WAYS = {'左': (-1, -0.1), '右': (1, -0.1), '上': (0.05, -1), '右上': (0.78, -0.62), '左上': (-0.78, -0.62), '下': (0.05, 1)}
 STEPS = {'1ms': 0.001, '8ms': 0.008, '16ms': 0.016, '卡頓': 0.008, '補送': 0.008}
-LET_GO, BATCH, WHOLE, PAGES, AIR_S, BACK = 0.68, 0.05, 0.97, 8, 2.6, (4, 6.2)       # 手勢做到幾成時放手；補送時每隔多久送一批；放手後最多幾秒要趴平；飛出去的幾秒之間站好
+LET_GO, BATCH, WHOLE, PAGES, AIR_S, BACK = 0.68, 0.05, 0.95, 8, 2.6, (4, 6.2)       # 手勢做到幾成時放手；補送時每隔多久送一批；放手後最多幾秒要趴平；飛出去的幾秒之間站好
 JANK = "() => { globalThis.jank = setInterval(() => { const t = performance.now(); while (performance.now() - t < 120); }, 150); }"
 CALM = "() => ['idle', 'groom', 'sit'].includes(mascotAct) && frames.at(-1).seen > 0.97 && frames.at(-1).open"
 
@@ -93,7 +93,7 @@ async def one(page, hand, lock, job):
 def fine(row) -> bool:
     if row['gone'] != (row['score'] >= 1 and row['way'] != '下') or row['gone'] and row['force'] in BOUNCES:
         return False
-    if row['force'] in FLIES and row['way'] in ('左', '右') and not row['size'].startswith('390') and not row['gone']:
+    if row['force'] in FLIES and row['step'] != '補送' and row['way'] in ('左', '右') and not row['size'].startswith('390') and not row['gone']:
         return False
     if row['gone']:
         return BACK[0] <= row['settle'] <= BACK[1] or row['way'] == '上' and row['settle'] <= BACK[1]

@@ -93,6 +93,7 @@ const PEEK_AT = 1.1, GLANCE_S = 1.3, FALL_AT = 0.9;             // 從放手算�
 const FULL = 0.75, DAZED = 0.75;                               // 力道 0～1：放手速度從 THROW_SPEED 到那條線的 FULL 倍；超過 DAZED，落地後會暈
 const HITS = [2, 4], LAND_S = 2;                               // 最輕、最用力時撞幾下（含最後落地彈起）；從放手算起幾秒內要落地
 const STICK_S = 0.12, SPRING = [0.6, 0.78], CEILING = [0.4, 0.55], BUMP = 0.25;     // 貼在牆上多久；最輕、最用力時，左右邊與上緣彈回來剩多少速度
+const FALL_S = 0.72;                                           // 畫面比他高很多時重力加大，從頂端掉到底最多幾秒
 const TUMBLE = [3, 7];                                         // 最輕、最用力時，翻滾至少每秒轉多少弧度
 const FLAT = [0.1, 0.36];                                      // 撞上去的速度從 0 到 LAUNCH，壓扁多少
 const BOUNCE = 0.5, HOP = [430, 800], HOP_S = 0.45, LEAST_S = 0.2;       // 落地彈起剩多少速度；最後一次彈起的速度範圍與大約幾秒；中間的彈起少於 LEAST_S 秒就直接當最後一次
@@ -327,7 +328,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
   };
   const flying = (dt: number): void => {
     if (trip && trip.phase !== 'back') { soaring(dt, trip); return; }
-    const { h } = host.size(), g = GRAVITY * h, ground = footing() + inBox(FEET).y;
+    const { h } = host.size(), ground = footing() + inBox(FEET).y, g = Math.max(GRAVITY * h, 2 * (ground - fieldOf().top - h) / FALL_S ** 2);
     flown += dt;
     if (crash) {
       const stuck = crash.t < STICK_S;
@@ -390,10 +391,11 @@ export async function createPet(host: PetHost): Promise<Pet> {
     const k = crash && host.act() === 'fly' ? flat(crash) : 0;
     if (Math.abs(k) < 0.004) { for (const el of [canvas, layer]) if (el.style.transform) Object.assign(el.style, { transform: '', transformOrigin: '' }); return; }
     const { t, axis, line } = crash!, m = middle(), pos = host.pos(), { left, right, top, bottom } = reach(cue.spin, FLYING), ground = footing() + inBox(FEET).y;
-    // 靠著哪一邊，就以那一邊為準縮放，才不會穿出去
-    const rest = (v: number, low: number, high: number, from: number, to: number): number => (v - low < from + 12 ? from : v + high > to - 12 ? to : v);
+    const thin = 1 - k, thick = 1 + k * 0.45, grow = Math.max(thin, thick);
+    // 變大之後會超出哪一邊，就以那一邊為準縮放
+    const rest = (v: number, low: number, high: number, from: number, to: number): number => (v - low * grow < from ? from : v + high * grow > to ? to : v);
     const side = { x: rest(m.x, left, right, leftOf(), wideOf()), y: rest(m.y, top, bottom, fieldOf().top, ground) }, at = t >= STICK_S ? side : axis === 'x' ? { ...side, x: line } : { ...side, y: line };
-    const thin = 1 - k, thick = 1 + k * 0.45, origin = `${at.x - pos.x - canvas.offsetLeft}px ${at.y - pos.y - canvas.offsetTop}px`;
+    const origin = `${at.x - pos.x - canvas.offsetLeft}px ${at.y - pos.y - canvas.offsetTop}px`;
     for (const el of [canvas, layer]) Object.assign(el.style, { transformOrigin: origin, transform: axis === 'x' ? `scale(${thin}, ${thick})` : `scale(${thick}, ${thin})` });
   };
 
