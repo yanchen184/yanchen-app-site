@@ -10,7 +10,7 @@
 
 現成的工具 MemHub 做的就是這件事，但 Windows 還不能裝。下面先說你的電腦該用哪個，再帶你在 Windows 做一個小型版本。
 
-## 🧭 Windows 用小程式，Apple 晶片 Mac 或 Linux 試 MemHub
+## Windows 用小程式，Apple 晶片 Mac 或 Linux 試 MemHub
 
 | 你的情況 | 建議 |
 |---|---|
@@ -24,7 +24,7 @@
 
 記憶變多以後，還要處理「哪些該留」。這部分寫在 [Memory 治理 EP1](/blog/memory-governance-ep1-claude-bad-notes/)。
 
-## 🧠 MemHub 把各家 AI 的對話整理成一份記憶
+## MemHub 把各家 AI 的對話整理成一份記憶
 
 MemHub 是一個在你電腦上執行的程式。它讀取你授權的 AI 對話，整理成一份記憶，再讓其他 AI 工具來查。底層的記憶引擎叫 Hy Memory，也是騰訊開源的 Python 套件。
 
@@ -36,7 +36,7 @@ MemHub 是一個在你電腦上執行的程式。它讀取你授權的 AI 對話
 | 授權 | Apache 2.0 |
 | 命令列工具 | npm 套件 `memhub-cli` 1.0.8，需要 Node.js 24 以上 |
 
-## 💻 Windows 和 Intel Mac 還不能裝 MemHub
+## Windows 和 Intel Mac 還不能裝 MemHub
 
 以下是官方[安裝文件](https://github.com/Tencent-Hunyuan/Hy-Memory/blob/main/memhub/docs/INSTALLATION.md)的支援範圍：
 
@@ -71,7 +71,7 @@ npx -y memhub-cli@1.0.8 install
 
 2026-10-16 專案協作者在 [#9](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/9) 回覆「會盡快支援」，到 12 月 30 日還沒有 Windows 安裝檔。[#551](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/551) 有使用者回報，從原始碼可以在 Windows 11 跑起核心程式。但 [#384](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/384) 指出，給 AI 工具查詢用的那一段在 Windows 會固定失敗。兩張單都還開著。
 
-## 🔒 記憶存在本機，用雲端模型時內容會送出去
+## 記憶存在本機，用雲端模型時內容會送出去
 
 記憶存在本機，但不等於完全離線。官方[隱私說明](https://github.com/Tencent-Hunyuan/Hy-Memory/blob/main/memhub/PRIVACY.md)的重點是：
 
@@ -84,7 +84,7 @@ npx -y memhub-cli@1.0.8 install
 
 **所以你該怎麼做：** 對話不能外流，就接自架的模型服務，三道授權逐一看過再同意。
 
-## 🛠️ 在 Windows 做一個：先用假對話練習
+## 在 Windows 做一個：先用假對話練習
 
 Claude Code 和 Codex 本來就會把對話存成本機檔案。我們的 `minihub.py` 把兩邊的檔案讀進同一個 SQLite 資料庫，提問時再找出相關的片段。
 
@@ -137,7 +137,7 @@ python minihub.py search "廚房出單機"
 
 一次查詢，兩個工具的紀錄都出來了。
 
-## 🔗 接上 Claude Code 和 Codex，兩邊互查
+## 接上 Claude Code 和 Codex，兩邊互查
 
 ### Claude Code：提問時自動附上
 
@@ -200,7 +200,7 @@ Codex 執行了查詢，答出「不能疊加，一張訂單只能用一張」�
 
 路徑用 `--db` 直接寫在指令裡，是因為 Codex 執行指令時不一定拿得到你在 PowerShell 設的環境變數，我們第一次測就遇到了。
 
-## 📊 用當初的詞找得到，換句話說會落空
+## 用當初的詞找得到，換句話說會落空
 
 以下都在同一台 Windows 11 電腦上，用 `verify.py` 和 11,016 則示範訊息測得，日期是 2026-12-30：
 
@@ -225,7 +225,7 @@ Codex 執行了查詢，答出「不能疊加，一張訂單只能用一張」�
 
 真實對話比較長，也會比較慢。2026 年 10 月 29 日，我們用較早的版本處理 11,452 則真實對話，第一次建立索引約 3 分鐘，每次提問約 171 毫秒。
 
-## 📂 換成自己的對話前，先看這些代價
+## 換成自己的對話前，先看這些代價
 
 開一個**新的** PowerShell 視窗，就會回到預設路徑：
 
@@ -251,7 +251,7 @@ python minihub.py stats
 
 不想用了，就移除專案裡的那兩段設定，再刪掉 `C:\minihub` 和 `~/.minihub`。
 
-## 🔖 延伸資源
+## 延伸資源
 
 - [MemHub 說明](https://github.com/Tencent-Hunyuan/Hy-Memory/blob/main/memhub/README.md)：平台支援與指令
 - [v1.0.8 發布頁](https://github.com/Tencent-Hunyuan/Hy-Memory/releases/tag/v1.0.8)：看有沒有出現 Windows 安裝檔
