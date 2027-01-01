@@ -54,11 +54,11 @@ async function getOwnerAccessToken() {
 const posts = [
   {
     slug: 'kandinsky-imagesr-old-photo-upscale',
-    title: '老照片放大實測：1930 年台北車站變清楚了，車牌卻是 AI 編的',
+    title: '糊掉的老照片能放大變清楚嗎？可以拿來印，但上面的字和臉不能當真',
     metaDescription:
-      '在自己的電腦放大模糊老照片：Real-ESRGAN 免安裝版 5 張約 16 秒，Kandinsky ImageSR 2.0 Flash 質感更多但要 12 GB 顯示卡。附 Windows 指令、畫質數字，以及車牌、文字、臉被編造的實例。',
+      '家裡的老照片只剩小圖，能在自己的電腦放大變清楚嗎？實測免費的 Real-ESRGAN 和 Kandinsky，告訴你該用哪個、創意程度怎麼設，以及哪些細節是 AI 編的，附 Windows 指令。',
     excerpt:
-      'Kandinsky ImageSR 2.0 Flash 是 2026 年 12 月公開、MIT 授權的照片放大模型，能在自己的電腦把小張老照片放大 4 倍。768 像素每張約 8–11 秒，但峰值約 11.4 GB，還會編造車牌和中文字——日常照片用 45 MB 的 Real-ESRGAN 就好，兩個都不能拿來認字或認人。',
+      '小張老照片可以在自己的電腦放大變清楚，拿來印小卡或做影片都行，但細節是 AI 畫的，不能拿來看車牌、認字或認人。一般照片用 45 MB 的 Real-ESRGAN 就好；想要更多質感，又有 12 GB 的 NVIDIA 顯示卡，再試 2026 年 12 月公開的 Kandinsky ImageSR 2.0 Flash。',
     category: 'AI 工具',
     tags: ['Kandinsky ImageSR', 'Real-ESRGAN', '老照片放大', '照片變清楚', '圖片放大', '本機 AI', 'RTX 4070'],
     publishDate: '2027-02-15',
@@ -7511,11 +7511,11 @@ const posts = [
   },
   {
     slug: 'ben3-local-background-removal',
-    title: '照片去背不用上傳：BEN3 在自己電腦跑，8 個案例實測與 BiRefNet 比較',
+    title: '照片去背不想上傳，用哪個免費工具？商品照用 BEN3，已經在用 BiRefNet 不用換',
     metaDescription:
-      '不上傳照片，也能在自己的電腦去背。BEN3 安裝步驟、整個資料夾一次處理、沒有顯示卡要等多久，以及和 BiRefNet 比較後哪些照片會失敗。',
+      '不上傳照片，也能在自己的電腦去背。BEN3 和 BiRefNet 實測比較，告訴你該用哪個、沒有顯示卡要等多久、哪些照片會失敗，附 Windows 安裝指令和整個資料夾一次處理的小程式。',
     excerpt:
-      'BEN3 是 2026 年 12 月公開的去背模型，465 MB，下載後在自己的電腦把照片變成透明 PNG，不用上傳。速度比 BiRefNet 快一些，準確度沒有全面勝出，細毛兩個都沒過；附可照抄的指令和處理整個資料夾的小程式。',
+      'BEN3 是 2026 年 12 月公開的去背模型，下載後在自己的電腦把照片變成透明 PNG，不用上傳。還沒有去背工具的人可以用它處理商品照和單一物件；已經在用 BiRefNet 而且滿意，不用換。頭髮和長毛特寫兩個都不夠好，要手動修邊。附可照抄的指令和處理整個資料夾的小程式。',
     category: 'AI 工具',
     tags: ['去背', 'BEN3', 'BiRefNet', '透明 PNG', '本機 AI', '商品照', '開源模型'],
     publishDate: '2027-02-13',
@@ -9000,11 +9000,11 @@ const posts = [
   },
   {
     slug: 'auto-editor-cut-silence-teaching-video',
-    title: '教學影片的停頓自動剪掉：auto-editor 免費在自己電腦跑，實測哪些影片會剪壞',
+    title: '教學影片的停頓不想一段一段剪？用免費的 auto-editor，環境安靜直接剪，有雜音先調門檻',
     metaDescription:
-      'Windows 不用裝 Python，用免費的 auto-editor 剪掉教學影片的停頓。附安裝步驟、音量門檻和前後保留秒數怎麼調、螢幕錄影的剪法，以及有雜音、講太小聲時怎麼救。',
+      'Windows 不用裝 Python，用免費的 auto-editor 自動剪掉教學影片的停頓。實測哪些影片會剪壞，附安裝步驟、有雜音和講太小聲時怎麼調，以及沒有聲音的螢幕錄影怎麼剪。',
     excerpt:
-      'auto-editor 是在自己電腦跑的免費工具，會把影片裡的停頓剪掉，不用註冊也不用上傳。錄音乾淨時，50 秒的口播剪掉 10 秒、沒切到字；有風扇聲會一段都不剪，講太小聲整句會不見，要調音量門檻，講錯重來的句子則要自己指定時間。',
+      'auto-editor 是在自己電腦跑的免費工具，會把影片裡的停頓剪掉，不用註冊也不用上傳。環境安靜用預設值就好，50 秒的口播剪掉 10 秒、沒切到字。有風扇聲會一段都不剪，講太小聲整句會不見，要先調音量門檻；講錯重來的句子要自己指定時間。',
     category: 'AI 工具',
     tags: ['auto-editor', '自動剪片', '剪停頓', '教學影片', '螢幕錄影', '影片剪輯', '開源工具'],
     publishDate: '2027-02-21',
@@ -9030,11 +9030,11 @@ const posts = [
   },
   {
     slug: 'stem-fission-local-vocal-separation',
-    title: '歌不上傳，在自己電腦拆出人聲和伴奏：stem-fission 實測，和 Demucs 怎麼選',
+    title: '想去掉歌裡的人聲又不想上傳，用哪個免費工具？自己練唱用 Demucs，要商用選 stem-fission',
     metaDescription:
-      '不上傳歌，也能在 Windows 電腦把人聲和伴奏拆開。stem-fission 安裝步驟、整個資料夾一次處理、和 Demucs 的速度與授權比較，以及哪些歌會失敗。',
+      '不上傳歌，也能在 Windows 電腦把人聲和伴奏拆開。Demucs 和 stem-fission 實測比較，告訴你該用哪個、沒有顯示卡要等多久、哪些歌會失敗，附安裝步驟和整個資料夾一次處理的小程式。',
     excerpt:
-      'stem-fission 是 Meta 在 2026 年 12 月底公開的開源模型，小模型約 1.8 GB，在自己的電腦把歌拆成人聲、鼓、貝斯和其他樂器，不用上傳。Demucs 更快也更省記憶體，但官方寫明權重授權不清楚；自己練唱選 Demucs，要商用選 stem-fission。',
+      '自己練唱、練琴，用 Demucs：比較快，沒有顯示卡也能跑。成品要給客戶或放進產品，用 Meta 在 2026 年 12 月底公開的 stem-fission：程式和模型都標 MIT，Demucs 官方則寫明模型檔的授權不清楚。兩個都在自己的電腦跑，歌不用上傳；別人的歌拆成伴奏後，發布前仍要取得授權。',
     category: 'AI 工具',
     tags: ['stem-fission', 'Demucs', '人聲分離', '去人聲', '伴奏', '本機 AI', '開源模型'],
     publishDate: '2027-02-19',
@@ -9678,11 +9678,11 @@ const posts = [
   },
   {
     slug: 'cloudflare-free-tier-full-stack-app',
-    title: 'Cloudflare 免費額度哪個先用完？0 元上架一個完整服務的實作與實測',
+    title: '小工具想免費放上網，Cloudflare 免費方案夠用嗎？個人工具夠，通知信會最先用完',
     metaDescription:
-      '用 Cloudflare 免費方案組出有前端、API、資料庫、圖片上傳和防機器人的服務，附完整程式。實測 D1 沒索引讀 20 筆算 20,000 列、連打 30 次擋下 25 次，並算出哪個額度最先用完。',
+      '想把小工具放上網又不想付主機費？用 Cloudflare 免費方案做出有網頁、後端、資料庫和圖片上傳的服務，附完整程式，並算出哪個額度最先用完、什麼情況該付費。',
     excerpt:
-      '這是一面用 Cloudflare 免費方案組成的「許願牆」，網頁、API、資料庫、圖片、佇列和防機器人都有，附完整程式，在本機就能跑。最先用完的是寄信，一天 100 封；資料庫沒加索引時，首頁打開 250 次就用掉一天的讀取額度，加了索引可以撐 25 萬次。',
+      '個人工具、作品集和活動頁，用 Cloudflare 免費方案就能上線；已經有客人在用的服務，先付每月 5 美元。我們用它做了一面能留言、能傳圖的「許願牆」，附完整程式，在自己的電腦就能跑。最先用完的是通知信，一天 100 封；資料庫記得加索引，不然首頁打開 250 次就用掉一天的讀取額度。',
     category: '工程實作',
     tags: ['Cloudflare', 'Cloudflare Workers', 'Cloudflare D1', 'Cloudflare R2', 'Turnstile', '免費額度', 'wrangler', '實測'],
     publishDate: '2027-02-05',
@@ -9708,11 +9708,11 @@ const posts = [
   },
   {
     slug: 'ltx-2-5-gguf-rtx-4070-comfyui-test',
-    title: 'LTX-2.5 實測：12GB 顯卡生 5 秒有聲影片，畫質贏 Wan2.2 但很吃 RAM',
+    title: '12GB 顯卡能自己生有聲影片嗎？LTX-2.5 主角比 Wan2.2 清楚，但 64GB 記憶體會被吃到見底',
     metaDescription:
-      'RTX 4070 12GB 用 LTX-2.5 GGUF 生出 1024×576、5 秒有聲影片，花 199 秒。同 prompt 比 Wan2.2 5B，附 ComfyUI workflow、記憶體保護腳本、聲音放大和授權重點。',
+      'RTX 4070 12GB 用 LTX-2.5 生 5 秒有聲影片，花 199 秒。和 Wan2.2 5B 比畫面、速度和記憶體，告訴你該選哪個，附 ComfyUI 流程檔、防當機腳本、聲音放大和授權重點。',
     excerpt:
-      'LTX-2.5 是 Lightricks 公開的影片模型，畫面和聲音一起生成，12 GB 的 RTX 4070 用 GGUF 版跑 5 秒影片花 199 秒。貓的畫面比 Wan2.2 5B 清楚，但 64 GB RAM 最低只剩 2.7 GB，3 次有 2 次被看門狗停掉，要先清出記憶體再跑。',
+      'LTX-2.5 是 Lightricks 公開的影片模型，畫面和聲音一起生成，12 GB 的 RTX 4070 跑 5 秒影片花 199 秒。要主角清楚就選它；要邊跑邊工作，或一次排很多支，選 Wan2.2 5B。LTX 很吃電腦記憶體，64 GB 最低只剩 2.7 GB，3 次有 2 次被自動停掉，開跑前要先清出空間。',
     category: 'AI 工具',
     tags: ['LTX-2.5', 'ComfyUI', 'GGUF', 'RTX 4070', 'Wan2.2', 'AI 影片', '本機部署', '實測'],
     publishDate: '2027-02-07',
@@ -9772,11 +9772,11 @@ const posts = [
   },
   {
     slug: 'longcat-video-avatar-1-6-rtx-4070-latentsync-test',
-    title: 'LongCat-Video-Avatar 1.6 實測：12GB 顯卡讓照片開口講中文，對比 LatentSync',
+    title: '一張照片能變成說話影片嗎？12GB 顯卡用 LongCat 做得到，已經有本人影片就用 LatentSync 1.5',
     metaDescription:
-      'RTX 4070 12GB 實跑 LongCat-Video-Avatar 1.6：一張照片加 8.6 秒中文語音，384×512 花 313 秒，512×768 爆顯存。附 ComfyUI 設定、workflow 下載，以及和 LatentSync 1.5／1.6 的同臉同音對比。',
+      '手上只有一張照片，想做會說話的影片？RTX 4070 12GB 實測 LongCat-Video-Avatar 1.6 和 LatentSync 1.5／1.6，告訴你該選哪個、解析度怎麼設、要等多久，附 ComfyUI 步驟。',
     excerpt:
-      'LongCat-Video-Avatar 1.6 是美團開源的 MIT 授權模型，用一張照片加一段語音生出說話影片，眼睛、頭和肩膀都會動。RTX 4070 12GB 跑 8.6 秒中文要 313 秒，解析度得壓在 384×512；LatentSync 1.5 比較快、畫質也高，但只有嘴巴在動。',
+      'LongCat-Video-Avatar 1.6 是美團開源的模型，用一張照片加一段語音做出說話影片，眼睛、頭和肩膀都會動。12 GB 的 RTX 4070 跑 8.6 秒中文約 5 分鐘，解析度先用 384×512。已經有本人講話的影片，只想改台詞，用 LatentSync 1.5 比較快，畫質也保留。',
     category: 'AI 工具',
     tags: ['LongCat-Video-Avatar', 'LatentSync', 'ComfyUI', '數位分身', 'RTX 4070', '12GB 顯存', 'AI 影片', '實測'],
     publishDate: '2027-02-09',
@@ -9802,11 +9802,11 @@ const posts = [
   },
   {
     slug: 'memhub-windows-shared-memory-claude-codex',
-    title: 'MemHub 不支援 Windows 怎麼辦？219 行 Python 讓 Claude Code 和 Codex 共用記憶',
+    title: 'Codex 決定好的事，怎麼讓 Claude Code 也知道？Windows 用這支小程式，Mac 可以先試 MemHub',
     metaDescription:
-      '騰訊 MemHub v1.0.8 仍不支援 Windows（2026-12-30 查證）。用 SQLite 和 hook 讓 Claude Code、Codex 互查對話，附完整步驟、程式下載與實測限制。',
+      '在 Claude Code 和 Codex 之間切換，不想每次重講？MemHub 到 2026-12-30 還不支援 Windows，這篇附一支小程式讓兩邊互查對話，有完整步驟、實測和使用前要知道的代價。',
     excerpt:
-      'MemHub 是騰訊開源（Apache 2.0）的共用記憶工具，讓 Claude Code、Codex、Cursor 查同一份本機對話，但 v1.0.8 仍不支援 Windows。我們用 219 行 Python 做了 Windows 能用的小型版本，每次提問平常多花約 90 毫秒、電腦忙時約 126 毫秒，改善前曾有一次等了 4.1 秒——用原詞找得到，換句話說就會落空。',
+      'MemHub 是騰訊開源的共用記憶工具，讓 Claude Code、Codex 等工具查同一份本機對話，但到 2026-12-30 還不支援 Windows。這篇附一支小程式，讓 Windows 上的 Claude Code 和 Codex 互查對話。用當初的詞提問找得到，換句話說會落空；客戶資料要隔離的人不要用。',
     category: 'AI 工具',
     tags: ['MemHub', 'Claude Code', 'Codex', 'Agent 記憶', 'SQLite', 'Windows'],
     publishDate: '2027-02-11',
@@ -10109,11 +10109,11 @@ const posts = [
   },
   {
     slug: 'glm-ocr-local-document-text',
-    title: '收據、直排中文不上傳也能轉文字：GLM-OCR 本機實測，大模型沒有比較準',
+    title: '收據、公告不想上傳，怎麼轉成文字？GLM-OCR 在自己的電腦就能讀，金額和人名要核對',
     metaDescription:
-      '用 2.7 GB 的 GLM-OCR 在自己電腦把收據、公告、直排中文轉成文字。8 份文件對照大一倍多的模型與 Windows 內建辨識，附 PowerShell 指令、表格轉 CSV 和會讀錯的例子。',
+      '收據要記帳、公告要轉貼、直排文章要打字，又不想上傳？用 2.7 GB 的 GLM-OCR 在自己的電腦轉成文字。8 份文件實測，附 Windows 指令、表格轉 Excel 的做法和會讀錯的例子。',
     excerpt:
-      'GLM-OCR 是智譜開源的文件辨識模型，2.7 GB，下載後在自己的電腦把收據、公告、直排中文轉成文字，不用上傳。8 份文件有 6 份和 6.7 GB 的大模型一樣準，但看不清的字會被換成別的字，金額和人名要自己核對；附可照抄的指令和轉 CSV 的小程式。',
+      'GLM-OCR 是智譜開源的文件辨識模型，2.7 GB，下載後在自己的電腦把收據、公告、直排中文轉成文字，不用上傳。8 份文件有 6 份和大一倍多的模型一樣準，不必裝更大的。看不清的字會被換成別的字而且沒有提示，金額、日期和人名要自己核對。附可照抄的指令和轉成 Excel 檔的小程式。',
     category: 'AI 工具',
     tags: ['OCR', 'GLM-OCR', '圖片轉文字', '直排中文', '收據', '本機 AI', '開源模型'],
     publishDate: '2027-02-17',

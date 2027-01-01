@@ -1,25 +1,30 @@
 > **懶人包**
-> - MemHub 是騰訊開源的共用記憶工具，把 Claude Code、Codex、Cursor 的對話收進你電腦上的同一份記憶。
-> - **2026-12-30 查證：最新版 v1.0.8 仍不支援 Windows**，也沒有 Intel Mac 版。我們在 Windows 11 執行安裝，得到 `release_platform_unsupported`。
-> - 資料存在本機的 `~/.one-memory`，授權是 Apache 2.0。不過選用第三方模型時，你授權的對話內容會送到那家服務。
-> - Windows 的替代做法：我們寫了 219 行 Python，只用標準庫，讓 Claude Code 和 Codex 互查對話。
-> - 用 11,016 則示範對話測試，每次提問平常多花約 90 毫秒，電腦忙時約 126 毫秒，**改善前曾有一次等了 4.1 秒**。用原本的詞提問，7 題全中；**換句話說，3 題全部落空**。
+> - 常在 Claude Code 和 Codex 之間切換，又不想每次重講，可以讓兩邊查到彼此的對話。
+> - **Windows 用這篇附的小程式**。現成的工具叫 MemHub，到 2026-12-30 還不支援 Windows。
+> - Apple 晶片的 Mac 或 Linux，可以試 MemHub，但它還是預覽版。Intel 晶片的 Mac 不能用。
+> - 小程式比對的是字，不是意思。用當初的詞提問，7 題全中；換句話說，3 題全部落空。
+> - 每次提問平常多等約 90 毫秒。對話索引存在自己的電腦，沒有加密。
+> - **客戶資料要隔離的人不要用**：它不分專案，找到的片段也會送給你正在用的 AI。
 
-在 Codex 決定好的事，換到 Claude Code 又要重講一次。MemHub 就是來解決這件事的，但 Windows 還不能裝。這篇先說明它是什麼、哪些電腦能用，再帶你在 Windows 做一個小型版本。
+在 Codex 決定好的事，換到 Claude Code 又要重講一次。這篇讓兩邊查得到彼此的對話：只在 Codex 談過的訂單編號格式，直接問 Claude Code，它也答得出來。
 
-## 📌 目錄
+現成的工具 MemHub 做的就是這件事，但 Windows 還不能裝。下面先說你的電腦該用哪個，再帶你在 Windows 做一個小型版本。
 
-1. [MemHub 是什麼？](#-memhub-是什麼)
-2. [我的電腦能不能裝？](#-我的電腦能不能裝)
-3. [對話會不會傳到雲端？](#-對話會不會傳到雲端)
-4. [Windows 上怎麼自己做一個？](#-windows-上怎麼自己做一個)
-5. [怎麼接上 Claude Code 和 Codex？](#-怎麼接上-claude-code-和-codex)
-6. [測出來準不準、快不快？](#-測出來準不準快不快)
-7. [怎麼換成自己的對話？](#-怎麼換成自己的對話)
-8. [跟其他記憶工具怎麼選？](#-跟其他記憶工具怎麼選)
-9. [延伸資源](#-延伸資源)
+## 🧭 Windows 用小程式，Apple 晶片 Mac 或 Linux 試 MemHub
 
-## 🧠 MemHub 是什麼？
+| 你的情況 | 建議 |
+|---|---|
+| Apple 晶片 Mac 或 Linux，想要整理好的記憶 | 試 MemHub，先留意它還是預覽版 |
+| Windows，常在 Claude Code 和 Codex 之間切換 | 用這篇的小型版本 |
+| 想記住偏好，並讓新的蓋掉舊的 | 看 [OpenViking 實測](/blog/openviking-agent-memory-test/) |
+| 要一台多個 agent 共用的記憶伺服器 | 看 [Honcho 自架實測](/blog/honcho-self-hosted-agent-memory-docker/) |
+| 想把文章和筆記編成知識庫 | 看 [LLM Wiki 實作](/blog/llm-wiki-claude-code-obsidian-setup/) |
+
+差別在於資料從哪裡來。OpenViking 和 Honcho 要把內容交給它們的服務，LLM Wiki 整理的是文章；這篇的做法是直接搜尋兩個工具已經存好的對話。
+
+記憶變多以後，還要處理「哪些該留」。這部分寫在 [Memory 治理 EP1](/blog/memory-governance-ep1-claude-bad-notes/)。
+
+## 🧠 MemHub 把各家 AI 的對話整理成一份記憶
 
 MemHub 是一個在你電腦上執行的程式。它讀取你授權的 AI 對話，整理成一份記憶，再讓其他 AI 工具來查。底層的記憶引擎叫 Hy Memory，也是騰訊開源的 Python 套件。
 
@@ -31,7 +36,7 @@ MemHub 是一個在你電腦上執行的程式。它讀取你授權的 AI 對話
 | 授權 | Apache 2.0 |
 | 命令列工具 | npm 套件 `memhub-cli` 1.0.8，需要 Node.js 24 以上 |
 
-## 💻 我的電腦能不能裝？
+## 💻 Windows 和 Intel Mac 還不能裝 MemHub
 
 以下是官方[安裝文件](https://github.com/Tencent-Hunyuan/Hy-Memory/blob/main/memhub/docs/INSTALLATION.md)的支援範圍：
 
@@ -58,15 +63,15 @@ npx -y memhub-cli@1.0.8 install
 }
 ```
 
-### WSL2 可以嗎？
+### WSL2 看得到安裝計畫，我們沒有實際安裝
 
 在 WSL2 的 Ubuntu 裡，同一個指令會認出 linux x64，並列出安裝計畫：下載約 285 MB，裝完約 698 MB。**我們只看到計畫這一步，沒有實際安裝**，所以不能保證它讀得到 Windows 這邊的對話檔。
 
-### 之後會支援 Windows 嗎？
+### 官方回覆會支援 Windows，到 12 月 30 日還沒有安裝檔
 
 2026-10-16 專案協作者在 [#9](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/9) 回覆「會盡快支援」，到 12 月 30 日還沒有 Windows 安裝檔。[#551](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/551) 有使用者回報，從原始碼可以在 Windows 11 跑起核心程式。但 [#384](https://github.com/Tencent-Hunyuan/Hy-Memory/issues/384) 指出，給 AI 工具查詢用的那一段在 Windows 會固定失敗。兩張單都還開著。
 
-## 🔒 對話會不會傳到雲端？
+## 🔒 記憶存在本機，用雲端模型時內容會送出去
 
 記憶存在本機，但不等於完全離線。官方[隱私說明](https://github.com/Tencent-Hunyuan/Hy-Memory/blob/main/memhub/PRIVACY.md)的重點是：
 
@@ -77,7 +82,9 @@ npx -y memhub-cli@1.0.8 install
 
 安裝文件沒有要求註冊帳號。它的引擎需要一個語言模型和一個 embedding 模型（把文字轉成數字，用來比對意思），可以接雲端 API，也可以接相容的自架服務。
 
-## 🛠️ Windows 上怎麼自己做一個？
+**所以你該怎麼做：** 對話不能外流，就接自架的模型服務，三道授權逐一看過再同意。
+
+## 🛠️ 在 Windows 做一個：先用假對話練習
 
 Claude Code 和 Codex 本來就會把對話存成本機檔案。我們的 `minihub.py` 把兩邊的檔案讀進同一個 SQLite 資料庫，提問時再找出相關的片段。
 
@@ -130,7 +137,7 @@ python minihub.py search "廚房出單機"
 
 一次查詢，兩個工具的紀錄都出來了。
 
-## 🔗 怎麼接上 Claude Code 和 Codex？
+## 🔗 接上 Claude Code 和 Codex，兩邊互查
 
 ### Claude Code：提問時自動附上
 
@@ -193,7 +200,7 @@ Codex 執行了查詢，答出「不能疊加，一張訂單只能用一張」�
 
 路徑用 `--db` 直接寫在指令裡，是因為 Codex 執行指令時不一定拿得到你在 PowerShell 設的環境變數，我們第一次測就遇到了。
 
-## 📊 測出來準不準、快不快？
+## 📊 用當初的詞找得到，換句話說會落空
 
 以下都在同一台 Windows 11 電腦上，用 `verify.py` 和 11,016 則示範訊息測得，日期是 2026-12-30：
 
@@ -212,11 +219,13 @@ Codex 執行了查詢，答出「不能疊加，一張訂單只能用一張」�
 
 ![verify.py 的執行輸出，9 項檢查全部 PASS，並列出原詞提問 7/7、換句話說 0/3 與 hook 延遲](/images/blog/memhub-windows-shared-memory-claude-codex/verify-output.png)
 
-它比對的是字，不是意思，所以才會有落空的 3 題。對話裡寫「出單機亂碼」，你問「小票印出來都是怪字」，它就找不到。提問時用當初的專有名詞，效果最好。
+它比對的是字，不是意思，所以才會有落空的 3 題。對話裡寫「出單機亂碼」，你問「小票印出來都是怪字」，它就找不到。
+
+**所以你該怎麼做：** 提問時用當初的專有名詞，例如直接打「出單機」。找不到，就換一個詞再問一次。
 
 真實對話比較長，也會比較慢。2026 年 10 月 29 日，我們用較早的版本處理 11,452 則真實對話，第一次建立索引約 3 分鐘，每次提問約 171 毫秒。
 
-## 📂 怎麼換成自己的對話？
+## 📂 換成自己的對話前，先看這些代價
 
 開一個**新的** PowerShell 視窗，就會回到預設路徑：
 
@@ -241,20 +250,6 @@ python minihub.py stats
 - **對話檔格式可能改變**。我們測的是 Claude Code 2.1.357 和 Codex CLI 0.174.0。
 
 不想用了，就移除專案裡的那兩段設定，再刪掉 `C:\minihub` 和 `~/.minihub`。
-
-## 🧭 跟其他記憶工具怎麼選？
-
-| 你的情況 | 建議 |
-|---|---|
-| Apple 晶片 Mac 或 Linux，想要整理好的記憶 | 試 MemHub，先留意它還是預覽版 |
-| Windows，常在 Claude Code 和 Codex 之間切換 | 用這篇的小型版本 |
-| 想記住偏好，並讓新的蓋掉舊的 | 看 [OpenViking 實測](/blog/openviking-agent-memory-test/) |
-| 要一台多個 agent 共用的記憶伺服器 | 看 [Honcho 自架實測](/blog/honcho-self-hosted-agent-memory-docker/) |
-| 想把文章和筆記編成知識庫 | 看 [LLM Wiki 實作](/blog/llm-wiki-claude-code-obsidian-setup/) |
-
-差別在於資料從哪裡來。OpenViking 和 Honcho 要把內容交給它們的服務，LLM Wiki 整理的是文章；這篇的做法是直接搜尋兩個工具已經存好的對話。
-
-記憶變多以後，還要處理「哪些該留」。這部分寫在 [Memory 治理 EP1](/blog/memory-governance-ep1-claude-bad-notes/)。
 
 ## 🔖 延伸資源
 
