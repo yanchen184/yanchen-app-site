@@ -9351,11 +9351,11 @@ const posts = [
 
   {
     slug: 'ai-scaled-content-gsc-check',
-    title: 'AI 大量產文會被 Google 打掉嗎？我們查了自己 170 篇：放量後的 116 篇，前 28 天零曝光',
+    title: '用 AI 大量寫文章會被 Google 處罰嗎？我們發了 116 篇：沒有被罰，但一個月內沒人搜得到',
     metaDescription:
-      '我們把 yanchen.app 170 篇文章和 Search Console 每日資料對起來，每篇只看發布後 28 天：5、6 月 49 篇有 22 篇拿到曝光，10、11 月放量後 116 篇是 0。附逐篇資料與檢查腳本。',
+      '用 AI 大量產文會被 Google 處罰嗎？我們查自己的 170 篇：放量發的 116 篇沒有收到處罰，但發布後 28 天全部零曝光，舊文章也一起掉。附四個步驟，用 Search Console 檢查自己的網站，不用寫程式。',
     excerpt:
-      '用 AI 協助大量寫文章，Google 買單嗎？我們拿自己的站開刀，逐篇計算發布後 28 天的搜尋曝光，再爬整站排除技術問題。放量後的 116 篇全部零曝光，而且沒有任何人工處分。附四步自我檢查。',
+      '用 AI 大量寫文章，Google 會處罰嗎？我們拿自己的網站查：放量發的 116 篇沒有收到任何處罰，但發布後 28 天全部沒在搜尋結果出現過，舊文章的曝光也一起掉。結論是衝篇數換不到流量，文末附四個步驟，不用寫程式就能檢查自己的網站。',
     category: '工作流',
     tags: ['Google Search Console', 'SEO', 'scaled content abuse', 'AI 寫作', '網頁索引', '部落格經營'],
     publishDate: '2027-01-14',
@@ -9549,11 +9549,11 @@ const posts = [
   },
   {
     slug: 'nvidia-parakeet-vs-whisper-chinese-broadcast',
-    title: 'NVIDIA Parakeet 能做中文逐字稿嗎？RTX 4070 實測對上 Whisper，順便裝好 NVIDIA Broadcast',
+    title: '中文錄音轉文字該用哪個免費工具？選 Whisper turbo，NVIDIA Parakeet 聽不懂中文',
     metaDescription:
-      'Parakeet TDT 0.6B v3 沒有中文：實測中文字錯誤率 99.4%，Whisper turbo 只有 3.9%。附英文與 5.6 分鐘長音檔速度、顯存比較，以及 NVIDIA Broadcast 2.3 MCP 去雜音實測。',
+      '想在自己電腦把中文錄音轉成文字，選 Whisper turbo 還是 NVIDIA Parakeet？同一段音檔實測：Whisper turbo 中文錯 3.9%，Parakeet 不懂中文，只適合大量英文。另外測了 NVIDIA Broadcast 去雜音值不值得裝。',
     excerpt:
-      'NVIDIA 開源的語音辨識模型 Parakeet TDT 0.6B v3 只支援 25 種歐洲語言，我在 RTX 4070 上拿同一段 TTS 音檔對上 Whisper large-v3 與 turbo。中文它錯 99.4%、Whisper turbo 錯 3.9%——中文逐字稿選 turbo，Parakeet 只適合大量英文；另外實測 Broadcast 去雜音把雜訊壓低 16 dB。',
+      '想在自己電腦把中文錄音變成文字，用免費的 Whisper turbo 就好，實測中文錯 3.9%。NVIDIA 的 Parakeet 只懂 25 種歐洲語言，丟中文進去會變成一串像拼音的字母，只適合大量英文。錄音有雜音可以裝 NVIDIA Broadcast，聽起來會舒服，但逐字稿不會更準。',
     category: 'AI 工具',
     tags: ['NVIDIA', 'Parakeet', 'Whisper', '語音辨識', '逐字稿', 'NVIDIA Broadcast', 'MCP', 'RTX 4070'],
     publishDate: '2027-01-16',

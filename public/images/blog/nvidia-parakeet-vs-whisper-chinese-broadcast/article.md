@@ -1,20 +1,25 @@
 > **懶人包**
-> - NVIDIA 開源的 Parakeet TDT 0.6B v3 只支援 25 種歐洲語言，**沒有中文**。我照樣拿中文音檔去測，字錯誤率 99.4%，輸出是一串像拼音的英文字母。
-> - 同一段 37 秒中文，Whisper large-v3-turbo 和 large-v3 的字錯誤率都是 3.9%；中英混雜的段落分別是 10.2% 和 8.0%。
-> - 純英文是 Parakeet 的主場：34 秒音檔 0.27 秒跑完，比 turbo 快 2.6 倍。不過詞錯誤率 5.7%，比 Whisper 的 2.3% 高。
-> - 5.6 分鐘長音檔，Parakeet 不切段要 141 秒、顯存多吃 9 GB；先用 Silero VAD 切段只要 6.2 秒。turbo 6.7 秒，錯誤率 3.4% 最低。
-> - NVIDIA Broadcast 2.3 內建 MCP gateway，可以用程式開關麥克風去雜音。20 秒噪音音檔處理後，語音空檔的雜訊從 -23.4 dB 降到 -39.3 dB。
-> - 結論：中文逐字稿在 RTX 4070 上用 Whisper turbo；Parakeet 留給大量英文；Broadcast 處理錄音時的雜音，讓聽的人舒服。
+> - **要把中文錄音變成文字，用 Whisper large-v3-turbo。** 它是可以在自己電腦跑的免費模型，中文每 100 個字大約錯 4 個，中英夾雜約錯 10 個。
+> - NVIDIA 的免費模型 Parakeet 只懂 25 種歐洲語言，不懂中文。硬丟中文進去，會得到一串像拼音的英文字母，完全不能用。
+> - 只有大量英文短句、又很在意速度時，才考慮 Parakeet。它比較快，但英文也比 Whisper 容易錯。
+> - 長錄音一樣選 Whisper turbo。Parakeet 要先把錄音切成小段，不然又慢又吃光顯卡記憶體。
+> - 錄音有風扇聲、鍵盤聲，可以裝 NVIDIA 的免費程式 Broadcast 去雜音。好處是聽的人舒服，逐字稿不會因此更準。
 
 ![NVIDIA Parakeet 與 Whisper 中文逐字稿實測封面](/images/blog/nvidia-parakeet-vs-whisper-chinese-broadcast/cover.png)
 
-我在 IG 看到有人推 NVIDIA 的語音工具，留言只有一個關鍵字「NVIDIA」。我想知道兩件事：Parakeet 能不能取代 Whisper 幫我產中文逐字稿？還有，NVIDIA Broadcast 去雜音值不值得裝來錄 Shorts 和課程？
-
-前兩課用 [whisper.cpp](/blog/whisper-cpp-local-speech-to-text/) 和 [WhisperX](/blog/whisperx-word-timestamps-diarization/) 做中文逐字稿，兩套背後都是 Whisper。這篇換一個不同的模型來比。
+錄了一段會議或課程，想變成文字稿，又不想把錄音傳到網路上，可以用在自己電腦跑的免費模型。前兩課的 [whisper.cpp](/blog/whisper-cpp-local-speech-to-text/) 和 [WhisperX](/blog/whisperx-word-timestamps-diarization/) 背後都是 Whisper。這次換 NVIDIA 的 Parakeet 來比，看它能不能取代 Whisper；順便試 NVIDIA Broadcast 去雜音，值不值得裝來錄影片和課程。
 
 這篇全部在我的 RTX 4070（12 GB）Windows 11 桌機上實測，2026 年 12 月跑的。測試音檔是把我寫的 [SkillSpector 實測文](/blog/nvidia-skillspector-claude-code-skill-scan) 段落丟給 TTS 念出來，不用私人錄音，所以標準答案就是原文。
 
-## Parakeet 支援中文嗎？
+## 該用哪一個？看你的錄音是什麼語言
+
+只看這次數字，我的選擇是這樣：
+
+- **中文、中英混雜**：用 Whisper large-v3-turbo。開放權重的 Parakeet 沒有中文，不在選項裡。
+- **大量英文、短句、要低延遲**：Parakeet 的短句延遲最低（34 秒英文 0.27 秒）。代價是錯誤率比 Whisper 高一截，長音檔一定要先切段。
+- **追求中英混雜再準一點**：large-v3 比 turbo 少錯一些，但慢 3 到 7 倍。我的影片字幕用 turbo，專有名詞靠後製修。
+
+## Parakeet 聽不懂中文，中文逐字稿不要選它
 
 不支援。Hugging Face 上 NVIDIA 最新的多語版 `nvidia/parakeet-tdt-0.6b-v3`（CC-BY-4.0 授權），模型卡列的 25 種語言全是歐洲語言，沒有中文。同一系列的其他開放權重有英文版（tdt-0.6b-v2）、日文版（tdt_ctc-0.6b-ja）、越南文版，也沒有中文。
 
@@ -28,7 +33,7 @@ Wada claude ko zhonglei ba yshu ginbao, yo ziji sie de, yeo tongwanglu shanjla.
 
 原文是「我的 Claude Code 裝了一百一十五個技能包，有自己寫的，也有從網路上裝來的」。它把中文聲音硬拼成拉丁字母，跟拼音有點像，但完全不能當逐字稿。
 
-## 怎麼比：同一段音檔、同一張卡
+## 怎麼比的？同一段音檔、同一張顯卡
 
 | 項目 | 設定 |
 |---|---|
@@ -46,7 +51,7 @@ Wada claude ko zhonglei ba yshu ginbao, yo ziji sie de, yeo tongwanglu shanjla.
 - **中英混雜 29 秒**：原文照念，裡面有 SkillSpector、Apache 2.0、Privilege Escalation 這類英文詞。
 - **純英文 34 秒**：同一批段落的英文翻譯。
 
-## Parakeet 和 Whisper 中文錯誤率差多少？
+## 中文選 Whisper turbo：和大模型一樣準，又快很多
 
 ![Parakeet 與 Whisper 在純中文、中英混雜、純英文三段音檔的錯誤率長條圖](/images/blog/nvidia-parakeet-vs-whisper-chinese-broadcast/parakeet-whisper-error-rate.png)
 
@@ -67,7 +72,9 @@ Wada claude ko zhonglei ba yshu ginbao, yo ziji sie de, yeo tongwanglu shanjla.
 
 turbo 在中文跟 large-v3 一樣準，速度快 3.7 倍，顯存只要一半。中英混雜時 large-v3 多對了幾個詞（8.0% 對 10.2%），差距不大。
 
-## 長音檔：Parakeet 一定要先切段
+**所以你該怎麼做：** 中文和中英夾雜都先用 turbo。轉完用搜尋把人名、產品名、英文縮寫核對一遍，這些是它最常聽錯的地方。
+
+## 長錄音也選 turbo，Parakeet 要先切段才跑得動
 
 短音檔看不出差異，所以我把英文那段接成 5.6 分鐘（336 秒）再測一次：
 
@@ -82,15 +89,9 @@ Parakeet 整段直接丟進去，顯存一路漲到快把 12 GB 吃滿，時間�
 
 切段後 Parakeet 和 turbo 速度差不多，turbo 錯誤率還比較低。large-v3 在長音檔上比 turbo 慢 7 倍，錯誤率也比較高。
 
-## 那 Parakeet 什麼時候值得用？
+**所以你該怎麼做：** 超過幾分鐘的錄音直接用 turbo。一定要用 Parakeet 的話，先開切段再跑。
 
-只看這次數字，我的選擇是這樣：
-
-- **中文、中英混雜**：用 Whisper large-v3-turbo。開放權重的 Parakeet 沒有中文，不在選項裡。
-- **大量英文、短句、要低延遲**：Parakeet 的短句延遲最低（34 秒英文 0.27 秒）。代價是錯誤率比 Whisper 高一截，長音檔一定要加 VAD。
-- **追求中英混雜再準一點**：large-v3 比 turbo 少錯一些，但慢 3 到 7 倍。我的影片字幕用 turbo，專有名詞靠後製修。
-
-## NVIDIA Broadcast 怎麼裝？
+## 錄音有雜音，可以裝免費的 NVIDIA Broadcast
 
 Broadcast 是 NVIDIA 給 RTX 顯卡用的免費 App，提供麥克風去雜音、去回音，以及鏡頭背景移除、背景模糊、眼神校正。安裝完會多出「Camera (NVIDIA Broadcast)」和「麥克風 (NVIDIA Broadcast)」兩個虛擬裝置（英文版 Windows 叫 Microphone），OBS、Zoom 選這兩個就吃得到效果。
 
@@ -100,25 +101,11 @@ Broadcast 是 NVIDIA 給 RTX 顯卡用的免費 App，提供麥克風去雜音�
 2. 安裝完的「程式和功能」會多三項：NVIDIA Broadcast 2.3.0、NVIDIA Broadcast Voice Driver、Camera (NVIDIA Broadcast)。
 3. 第一次開啟要先同意授權條款，同意後主程式才會啟動完整功能。
 
-## Broadcast 2.3 可以讓 AI agent 控制
-
-2.3 版多了一個 MCP gateway：主程式啟動後，在 `127.0.0.1:18100` 開一個 Streamable HTTP 端點，埠號以 base64 寫在 `%APPDATA%\nvidia-broadcast\gateway.json`。安裝目錄的 `skills\nvidia-broadcast\` 還附了一份給 agent 讀的 skill 說明。要把別人寫的 skill 裝進 Claude Code，我會先用 [SkillSpector](/blog/nvidia-skillspector-claude-code-skill-scan) 掃過一遍。
-
-我用 Python `mcp` 套件寫了一個小 client 連上去，`initialize` 回報的 server 名稱是 `nvidia-broadcast 2.3.0`。打開麥克風去雜音只要一個呼叫：
-
-```json
-{ "name": "set_effects", "arguments": { "effects": [ { "effectId": "noise_removal", "enabled": true, "params": { "strength": 1 } } ] } }
-```
-
-回傳的狀態裡 `"microphone":{"noise_removal":{"enabled":true,"strength":1}}`，麥克風先用 `set_active_device` 指定成 Realtek 內建麥克風。這個設定會寫進 Broadcast 自己的設定檔；安裝程式也在登入啟動項目加了 `--launch-hidden`，開機後它在背景啟動，去雜音維持開啟。
-
-鏡頭那邊我沒辦法設：這台桌機沒有實體 webcam，`list_devices` 回傳的 cameras 是空陣列，呼叫 `background_remove` 會直接回「No camera is selected」。等接上鏡頭再開。
-
-## Broadcast 去雜音效果實測
+## 去雜音讓人聽得舒服，但逐字稿不會更準
 
 為了能重現，我沒有對著麥克風錄，而是做一段有噪音的音檔交給 Broadcast 的檔案處理功能（MCP 工具 `submit_file_processing`）：
 
-- 人聲：前面的中文 TTS，取前 20 秒。
+- 人聲：前面那段中文 TTS（電腦念的語音），取前 20 秒。
 - 噪音：ffmpeg 產生的棕噪音（像風扇低頻）加白噪音，再疊每 0.37 秒一下的高頻喀聲（像敲鍵盤）。
 
 處理完的檔案會輸出到「影片」資料夾，20 秒音檔送出後一分鐘內就完成。我把前 10 秒放原始、後 10 秒放處理後，接成一張頻譜圖：
@@ -138,7 +125,23 @@ Broadcast 是 NVIDIA 給 RTX 顯卡用的免費 App，提供麥克風去雜音�
 
 我也拿 Whisper turbo 轉這三個版本，以乾淨版的輸出當標準答案：加噪音版錯 1.2%，去雜音版也是 1.2%。Whisper 本來就扛得住這種噪音，所以 Broadcast 去雜音的價值在聽眾的耳朵，不在逐字稿準確度。
 
-## AI Workbench 是什麼？
+**所以你該怎麼做：** 要給別人聽的影片、課程，錄音前打開去雜音。只是要逐字稿，就不用為了準確度多裝它。
+
+## 想自動化的人：可以讓 AI 幫你開關去雜音
+
+2.3 版多了一個 MCP gateway：主程式啟動後，在 `127.0.0.1:18100` 開一個 Streamable HTTP 端點，埠號以 base64 寫在 `%APPDATA%\nvidia-broadcast\gateway.json`。安裝目錄的 `skills\nvidia-broadcast\` 還附了一份給 agent 讀的 skill 說明。要把別人寫的 skill 裝進 Claude Code，我會先用 [SkillSpector](/blog/nvidia-skillspector-claude-code-skill-scan) 掃過一遍。
+
+我用 Python `mcp` 套件寫了一個小 client 連上去，`initialize` 回報的 server 名稱是 `nvidia-broadcast 2.3.0`。打開麥克風去雜音只要一個呼叫：
+
+```json
+{ "name": "set_effects", "arguments": { "effects": [ { "effectId": "noise_removal", "enabled": true, "params": { "strength": 1 } } ] } }
+```
+
+回傳的狀態裡 `"microphone":{"noise_removal":{"enabled":true,"strength":1}}`，麥克風先用 `set_active_device` 指定成 Realtek 內建麥克風。這個設定會寫進 Broadcast 自己的設定檔；安裝程式也在登入啟動項目加了 `--launch-hidden`，開機後它在背景啟動，去雜音維持開啟。
+
+鏡頭那邊我沒辦法設：這台桌機沒有實體 webcam，`list_devices` 回傳的 cameras 是空陣列，呼叫 `background_remove` 會直接回「No camera is selected」。等接上鏡頭再開。
+
+## 要長期跑語音模型，再考慮 AI Workbench
 
 順帶一提，NVIDIA 另外有一套免費的 [AI Workbench](https://docs.nvidia.com/ai-workbench/user-guide/latest/)。它把每個 AI 專案包成一個容器，連同 Git repo 一起管理，在 Windows、macOS、Ubuntu 的桌面版裡就能把專案丟到本機 GPU 或遠端主機執行，換機器時環境不用重裝。
 
