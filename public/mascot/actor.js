@@ -25,6 +25,7 @@ const ARM = {
 const RAD = Math.PI / 180;
 const FRONT_LEG = 242, ANKLE = 1122, TIPTOE = 18;                    // 正面腿從髖到腳踝的長度
 const BLEND = 0.18;                                                 // 換動作時從目前姿勢接過去的秒數
+const SWAP = 0.08;                                                  // 長髮的手臂從頭髮後面換到前面的秒數
 // 跟著游標看：頭最多左右轉 0.5、往下 0.26、往上 0.34 弧度；眼睛另外再移動幾個單位
 const LOOK = { yaw: 0.5, down: 0.26, up: 0.34, eyeX: 7, eyeY: 8 };
 // 眼睛、頭、慢慢看過去的頭、慢慢回正的彈簧：[勁度, 阻尼]
@@ -49,7 +50,7 @@ export function createActor(rig) {
   const steps = createSteps(rig.data.sole, rig.data.hips), look = { x: 0, y: 0, on: 0, soft: false };
   const stage = createStage(rig.data.hips);
   let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
-  let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
+  let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {}, atop = {};
 
   const go = (n, to, k, d, dt) => { sp[n] = spring(sp[n] || { x: to, v: 0 }, to, k, d, dt); return sp[n].x; };
   /** 一串彈簧，後一節追前一節：根部先動，末端最後到 */
@@ -137,6 +138,14 @@ export function createActor(rig) {
     return off('on', look.on) || off('eon', look.on) || (look.on > 0 && (off('x', look.x) || off('y', look.y) || off('ex', look.x) || off('ey', look.y)));
   };
 
+  /** 長髮的手臂收到頭髮後面 */
+  const tuck = (s) => { atop = { ...atop, [s]: { on: false, k: 0 } }; return 0; };
+  /** 長髮的手臂畫在頭髮前面的程度。舉起來才換到前面，放下來才換回去，換邊只花 SWAP 秒，頭髮才不會一直半透明 */
+  const surface = (s, { up, bend }, dt) => {
+    const was = atop[s], on = was?.on ? up > 0.45 || Math.abs(bend) > 0.45 : up > 0.87 || Math.abs(bend) > 0.6, k = was ? clamp(was.k + (on ? dt : -dt) / SWAP) : Number(on);
+    atop = { ...atop, [s]: { on, k } };
+    return k;
+  };
   /** 擺出目前動作在 t 秒的姿勢 */
   const pose = (t, dt = 1 / 30) => {
     const { dur } = ACTS[clip], loop = Math.floor(t / dur + 1e-6), tt = Math.max(0, t - loop * dur), line = lineFor(loop), talk = talkAt(line.words, tt), gait = GAITS[clip], side = gait ? march(dt) : null;
@@ -217,7 +226,7 @@ export function createActor(rig) {
     // 走跑時整條手臂都在側髮後面
     const rush = trailing * (clip === 'run' ? 1 : 0.4);
     st.front = b.front; st.sleeve = !!b.front;     // 1 是前臂畫在圍巾前面，0 是壓在圍巾下面
-    if (long) st.front = Object.fromEntries(['L', 'R'].map((s) => [s, side ? 0 : Math.max(ease(0.4, 0.75, Math.abs(st.arm[s].bend)), ease(0.7, 1, st.arm[s].up))]));
+    if (long) st.front = Object.fromEntries(['L', 'R'].map((s) => [s, side ? tuck(s) : surface(s, st.arm[s], dt)]));
     if (long) for (const s of ['L', 'R']) st.show[`over_${s}`] = st.show[`high_${s}`] ? 0 : st.front[s];
     // 趴著時頭往後仰，背後的頭髮照樣貼著背，不跟著甩到旁邊
     const strands = long ? hangHair({ chest: chestR, tilt: (chestR + bones.head.r) * (1 - ease(0.2, 1.2, Math.abs(b.stage?.r || 0))), headV, yawV, hipV, chestV, rush, step, wind, dt }, go) : { bones: {} };
@@ -246,7 +255,7 @@ export function createActor(rig) {
     const moving = GAITS[clip] && GAITS[name] && soft;
     clip = name; mood = tone; seed = n; lines = {}; prev = null; since = 0; look.soft = false;
     from = soft ? now : null;
-    if (!soft) { sp = {}; tails?.reset(); }
+    if (!soft) { sp = {}; atop = {}; tails?.reset(); }
     if (GAITS[name] && !moving) { dir = way; face = { x: soft ? 0 : way, v: 0 }; steps.reset(name, way, soft ? undefined : -1 / 30 / GAITS[name].cycle); }
     if (!soft) for (let i = -Math.round(ACTS[name].dur * 30); i < 0; i++) pose(i / 30);
   };

@@ -239,7 +239,7 @@ const poses = {
       const k = ease(from, to, T), stand = step(s, [mix(x, back, k), mix(ANKLE, 1200, k)], 2.56 * k, 26 * bump(T, from, to), r, at).bones, lie = laid(s, kick(o), r, at);
       return stand.map((v, i) => mix(v, lie[i], flat));
     };
-    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FIST[s], FIST[s], FOLDED[s][1])], key(0.3, 0.8, 1.25, 1.3, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
+    const reach = (s, rest, low, ground) => lower(limb, touch(limb, s, [key(rest[0], low[0], ground, ground, 840 + FOLDED[s][0]), key(rest[1], low[1], FIST[s], FIST[s], FOLDED[s][1])], key(0.3, 0.8, 1.25, 1.24, 1.57), r, at, s === 'R'), 1 - ease(a, b, T));
     const down = ease(0.04, 0.24, T) * (1 - ease(b, d, T)), bow = down * (1 - 0.5 * ease(a, b, T));
     return [facing({ stage: placed(r, at, cue.dir, { ground: true, side: { dir: cue.dir, N: leg('N', 628, 612, d - 0.06, d + 0.16, 0), F: leg('F', 702, 640, d + 0.12, e, Math.PI) } }), limbs: { L: reach('L', [600, 850], [800, 975], 985), R: reach('R', [760, 850], [880, 960], 1045) }, open: { L: T > f ? 1 : 0, R: 0 }, front: { L: 1 - flat, R: 1 }, yaw: 0.42 * ease(0, 0.2, T), lean: 0.20 * bow, pitch: 0.30 * bow, headY: 4 * bow, headX: 14 * bow, headR: 0.16 * bow + key(0, 0, -0.78, -0.86, PRONE.head) + 0.035 * sway, squash: 0.012 * sway }, cue.dir),
       { grin: 0.4 + 0.3 * idle, blush: 0.75, brow: 0.25, look: [0.6 * cue.dir * down, 1.8 * down] }];
