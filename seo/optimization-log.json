@@ -1534,8 +1534,51 @@
     "skipped": "首頁觀察期到 12-26 不動；/blog/topics/ai-video/ 與 /blog/ 已連到三篇中的兩篇／三篇，不改；12-18 三篇不重複",
     "reviewDate": "2027-01-02",
     "indexingRequestedDate": "2026-12-19",
-    "result": null,
-    "resultNote": null
+    "result": {
+      "window": {
+        "start": "2026-12-20",
+        "end": "2026-12-30",
+        "days": 11,
+        "note": "改版隔天起算；GSC 資料到 12-30，未滿 14 天"
+      },
+      "pages": [
+        {
+          "page": "/blog/rtx-4070-wan22-i2v-loop/",
+          "coverageBefore": "已找到 - 目前尚未建立索引",
+          "coverageAfter": "已提交並建立索引（最後檢索 2026-12-19 05:38 台北）",
+          "impressions": 2,
+          "clicks": 0,
+          "position": 5.0
+        },
+        {
+          "page": "/blog/ai-video-camera-movement-terms-wan22-test/",
+          "coverageBefore": "已找到 - 目前尚未建立索引",
+          "coverageAfter": "已提交並建立索引（最後檢索 2026-12-21 22:26 台北）",
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        },
+        {
+          "page": "/blog/ai-image-gray-clay-pose-ab-test/",
+          "coverageBefore": "已找到 - 目前尚未建立索引",
+          "coverageAfter": "已提交並建立索引（最後檢索 2026-12-19 05:40 台北）",
+          "impressions": 1,
+          "clicks": 0,
+          "position": 7.0
+        }
+      ],
+      "indexedCount": "3/3",
+      "window28d": {
+        "start": "2026-12-03",
+        "end": "2026-12-30",
+        "impressions": 3,
+        "clicks": 0,
+        "position": 5.67,
+        "note": "rtx-4070 2 次、ai-image-gray-clay 1 次，ai-video-camera 0 次"
+      },
+      "source": "GSC URL Inspection API（2027-01-02 查）、Search Analytics API（page 維度）"
+    },
+    "resultNote": "3 頁全部收錄。改後 11 天合計曝光 3、點擊 0（改前 0／0），樣本太小，看不出成效。12-19 同時補了內部連結並要求建立索引，無法分辨收錄是哪一項帶來的。"
   },
   {
     "date": "2026-12-20",
@@ -2821,6 +2864,267 @@
     "skipped": "Firestore 文章仍沒有合格來源頁：302 筆文件只有 3 篇的 updateTime 早於 12-18。topics.ts 的 llm-wiki、hermes-agent 兩個主題 14 天內沒改過且已收錄，但與 K8s 無關。3 個 /3d-tour/ 頁缺 H1 本輪不修。另有 11 頁 K8s 課文有同樣的反引號跳脫問題，本輪不修：helm-intro、probe-liveness-readiness-startup、resource-limits-qos-oomkilled、hpa-autoscale-loadtest、rbac-readonly-user、deploy-from-zero-12-steps-upper、deploy-from-zero-12-steps-lower、deploy-loadtest-failure-sim、kubectl-cheatsheet、k8s-yaml-cheatsheet、k8s-learning-roadmap（觀察期到 01-14）",
     "reviewDate": "2027-01-15",
     "indexingRequestedDate": "2027-01-01",
+    "result": null,
+    "resultNote": null
+  },
+  {
+    "date": "2027-01-02",
+    "type": "e_technical",
+    "summary": "K8s 課文 10 頁的反引號多跳脫一層，程式碼區塊不成形、shell 註解變成標題；改回正確跳脫，另修 9 處指令換行的 \\\\ 改成 \\",
+    "baselineWindow": {
+      "start": "2026-12-03",
+      "end": "2026-12-30",
+      "source": "Search Analytics API（page 維度）；10 頁皆無資料列"
+    },
+    "pages": [
+      {
+        "page": "/blog/k8s/helm-intro/",
+        "url": "https://yanchen.app/blog/k8s/helm-intro/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 10,
+          "before": 0,
+          "after": 10
+        },
+        "strayBackticks": {
+          "before": 20,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 10,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/probe-liveness-readiness-startup/",
+        "url": "https://yanchen.app/blog/k8s/probe-liveness-readiness-startup/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 9,
+          "before": 0,
+          "after": 9
+        },
+        "strayBackticks": {
+          "before": 18,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 13,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/resource-limits-qos-oomkilled/",
+        "url": "https://yanchen.app/blog/k8s/resource-limits-qos-oomkilled/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 8,
+          "before": 0,
+          "after": 8
+        },
+        "strayBackticks": {
+          "before": 16,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 3,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/hpa-autoscale-loadtest/",
+        "url": "https://yanchen.app/blog/k8s/hpa-autoscale-loadtest/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 13,
+          "before": 1,
+          "after": 13
+        },
+        "strayBackticks": {
+          "before": 24,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 5,
+          "after": 0
+        },
+        "lineContinuationsFixed": 2,
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/rbac-readonly-user/",
+        "url": "https://yanchen.app/blog/k8s/rbac-readonly-user/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 11,
+          "before": 0,
+          "after": 11
+        },
+        "strayBackticks": {
+          "before": 22,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 11,
+          "after": 0
+        },
+        "lineContinuationsFixed": 4,
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/deploy-from-zero-12-steps-upper/",
+        "url": "https://yanchen.app/blog/k8s/deploy-from-zero-12-steps-upper/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 13,
+          "before": 1,
+          "after": 13
+        },
+        "strayBackticks": {
+          "before": 24,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 18,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/deploy-from-zero-12-steps-lower/",
+        "url": "https://yanchen.app/blog/k8s/deploy-from-zero-12-steps-lower/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 16,
+          "before": 0,
+          "after": 16
+        },
+        "strayBackticks": {
+          "before": 32,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 19,
+          "after": 0
+        },
+        "lineContinuationsFixed": 2,
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/deploy-loadtest-failure-sim/",
+        "url": "https://yanchen.app/blog/k8s/deploy-loadtest-failure-sim/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 12,
+          "before": 0,
+          "after": 12
+        },
+        "strayBackticks": {
+          "before": 24,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 11,
+          "after": 0
+        },
+        "lineContinuationsFixed": 1,
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/kubectl-cheatsheet/",
+        "url": "https://yanchen.app/blog/k8s/kubectl-cheatsheet/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 18,
+          "before": 0,
+          "after": 18
+        },
+        "strayBackticks": {
+          "before": 36,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 8,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      },
+      {
+        "page": "/blog/k8s/k8s-yaml-cheatsheet/",
+        "url": "https://yanchen.app/blog/k8s/k8s-yaml-cheatsheet/",
+        "field": "content、updateDate（src/data/k8sLessons.ts）",
+        "codeBlocks": {
+          "source": 14,
+          "before": 0,
+          "after": 14
+        },
+        "strayBackticks": {
+          "before": 28,
+          "after": 0
+        },
+        "commentHeadings": {
+          "before": 3,
+          "after": 0
+        },
+        "coverageState": "已提交並建立索引",
+        "baseline28d": {
+          "impressions": 0,
+          "clicks": 0,
+          "position": null
+        }
+      }
+    ],
+    "publishMethod": "內容都在 repo，隨 push 部署；沒有寫 Firestore。updateDate 設為 2027-01-02，sitemap lastmod 跟著更新；title、description、文字內容不變",
+    "skipped": "k8s-learning-roadmap 有同樣問題，觀察期到 2027-01-14，這次不動",
+    "reviewDate": "2027-01-16",
     "result": null,
     "resultNote": null
   }

@@ -6139,6 +6139,7 @@ $ kubectl scale statefulset mysql --replicas=2
     excerpt:
       '一份 MySQL 部署可能要 5 個 YAML（Deployment、Service、Secret、ConfigMap、PVC）。Helm 把它們打包成一個 Chart，helm install 一個指令搞定。',
     publishDate: '2026-05-26',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'Helm', 'Chart', '套件管理'],
     content: `
 ## 你寫過幾份 YAML？
@@ -6162,16 +6163,16 @@ $ kubectl scale statefulset mysql --replicas=2
 **Helm = Kubernetes 的套件管理器**。
 
 如果你用過：
-- Ubuntu \\\`apt install nginx\\\`
-- macOS \\\`brew install postgresql\\\`
-- Node.js \\\`npm install express\\\`
-- Python \\\`pip install requests\\\`
+- Ubuntu \`apt install nginx\`
+- macOS \`brew install postgresql\`
+- Node.js \`npm install express\`
+- Python \`pip install requests\`
 
 那 Helm 就是 K8s 版本：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm install my-mysql bitnami/mysql
-\\\`\\\`\\\`
+\`\`\`
 
 **一行指令**，背後幫你建好 Deployment + Service + Secret + ConfigMap + PVC，全部都裝好。
 
@@ -6179,19 +6180,19 @@ helm install my-mysql bitnami/mysql
 
 ### 1. Chart — 套件包
 
-一個 Chart 就是「**一包 YAML 模板 + 預設參數**」。例如 \\\`bitnami/mysql\\\` 這個 Chart，裡面已經寫好 MySQL 部署需要的所有 K8s 資源模板。
+一個 Chart 就是「**一包 YAML 模板 + 預設參數**」。例如 \`bitnami/mysql\` 這個 Chart，裡面已經寫好 MySQL 部署需要的所有 K8s 資源模板。
 
 ### 2. Release — 安裝後的實例
 
-當你 \\\`helm install my-mysql bitnami/mysql\\\`，這個 \\\`my-mysql\\\` 就是 Release 名字。
+當你 \`helm install my-mysql bitnami/mysql\`，這個 \`my-mysql\` 就是 Release 名字。
 
 **同一個 Chart 可以裝很多次**，每次給不同的 Release 名稱：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm install mysql-dev bitnami/mysql
 helm install mysql-staging bitnami/mysql
 helm install mysql-prod bitnami/mysql
-\\\`\\\`\\\`
+\`\`\`
 
 三個 Release，三組獨立的 MySQL，互不干擾。
 
@@ -6199,24 +6200,24 @@ helm install mysql-prod bitnami/mysql
 
 就像 npm registry、Docker Hub，Helm 也有官方/第三方倉庫。最知名的是 **Bitnami**（VMware 出的，品質高）。
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm repo add bitnami https://charts.bitnami.com/bitnami
 helm repo update
-\\\`\\\`\\\`
+\`\`\`
 
 加完之後，就可以搜尋裡面有什麼：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm search repo bitnami | grep -i mysql
-\\\`\\\`\\\`
+\`\`\`
 
 ### 4. values.yaml — 參數設定檔
 
 Chart 是模板，**不同人裝會有不同需求**：要多少記憶體、密碼是什麼、要不要開 metrics。
 
-這些都寫在 \\\`values.yaml\\\` 給 Helm 吃：
+這些都寫在 \`values.yaml\` 給 Helm 吃：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # values.yaml
 auth:
   rootPassword: "MySecretPassword123"
@@ -6226,17 +6227,17 @@ primary:
     size: 10Gi
 metrics:
   enabled: true
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm install my-mysql bitnami/mysql -f values.yaml
-\\\`\\\`\\\`
+\`\`\`
 
 ## 實作：用 Helm 裝 MySQL
 
 從零開始走一遍：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 1. 加倉庫
 helm repo add bitnami https://charts.bitnami.com/bitnami
 helm repo update
@@ -6252,7 +6253,7 @@ helm install my-mysql bitnami/mysql -f mysql-values.yaml
 
 # 5. 看安裝了什麼
 kubectl get all -l app.kubernetes.io/instance=my-mysql
-\\\`\\\`\\\`
+\`\`\`
 
 你會看到一次冒出 StatefulSet、Service、Secret、ConfigMap、PVC——**全部一氣呵成**。
 
@@ -6262,29 +6263,29 @@ Helm 最香的地方在這。
 
 ### 升級
 
-改了 values.yaml？\\\`helm upgrade\\\` 一行搞定：
+改了 values.yaml？\`helm upgrade\` 一行搞定：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm upgrade my-mysql bitnami/mysql -f mysql-values.yaml
-\\\`\\\`\\\`
+\`\`\`
 
 ### 看版本歷史
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm history my-mysql
 # REVISION  STATUS    DESCRIPTION
 # 1         deployed  Install complete
 # 2         deployed  Upgrade complete
 # 3         deployed  Upgrade complete
-\\\`\\\`\\\`
+\`\`\`
 
 ### 回滾
 
 升級壞掉？回到上一版：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm rollback my-mysql 2
-\\\`\\\`\\\`
+\`\`\`
 
 **這就是套件管理器的威力**。手寫 YAML 沒這個能力——你只能自己 git revert 然後 kubectl apply。
 
@@ -6292,15 +6293,15 @@ helm rollback my-mysql 2
 
 | 指令 | 作用 |
 |------|------|
-| \\\`helm repo add\\\` | 加倉庫 |
-| \\\`helm search repo\\\` | 搜尋 Chart |
-| \\\`helm show values\\\` | 看 Chart 預設參數 |
-| \\\`helm install\\\` | 安裝 |
-| \\\`helm list\\\` | 看裝過哪些 Release |
-| \\\`helm upgrade\\\` | 升級 |
-| \\\`helm history\\\` | 看版本歷史 |
-| \\\`helm rollback\\\` | 回滾 |
-| \\\`helm uninstall\\\` | 移除 |
+| \`helm repo add\` | 加倉庫 |
+| \`helm search repo\` | 搜尋 Chart |
+| \`helm show values\` | 看 Chart 預設參數 |
+| \`helm install\` | 安裝 |
+| \`helm list\` | 看裝過哪些 Release |
+| \`helm upgrade\` | 升級 |
+| \`helm history\` | 看版本歷史 |
+| \`helm rollback\` | 回滾 |
+| \`helm uninstall\` | 移除 |
 
 ## Helm vs Docker Compose
 
@@ -6320,7 +6321,7 @@ helm rollback my-mysql 2
 
 - **Helm = K8s 的 apt / brew / npm**：一個指令裝好整套服務
 - **Chart**：模板包；**Release**：安裝後的實例；**Repository**：倉庫；**values.yaml**：參數
-- **\\\`helm install / upgrade / rollback\\\`**：版本管理三劍客
+- **\`helm install / upgrade / rollback\`**：版本管理三劍客
 - **生產環境必備**：手寫 YAML 沒辦法做版本回滾
 - **Bitnami Chart 品質高**：MySQL、Redis、PostgreSQL 等開箱即用
 
@@ -6351,24 +6352,25 @@ helm rollback my-mysql 2
     excerpt:
       'Pod 顯示 Running 不代表服務正常。Probe 是 K8s 的「敲門檢查」：Liveness 看活著沒、Readiness 看能接流量沒、Startup 給慢啟動程式緩衝。',
     publishDate: '2026-05-27',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'Probe', 'Liveness', 'Readiness', '健康檢查'],
     content: `
 ## Pod Running ≠ 服務正常
 
 凌晨三點，你的 API 服務「Running」狀態，但客戶反映：**首頁打不開**。
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get pods
 NAME              READY   STATUS    RESTARTS   AGE
 my-api-xxx        1/1     Running   0          3h
-\\\`\\\`\\\`
+\`\`\`
 
 看起來一切正常。但你 curl 一下：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 curl http://my-api/health
 # (沒回應，hang 住...)
-\\\`\\\`\\\`
+\`\`\`
 
 **Pod 是活的，但程式卡死了**。可能是：
 - Java 應用 OOM 但沒有 crash，只是 GC 不停
@@ -6406,7 +6408,7 @@ K8s 提供三種 Probe，每一種解決不同的問題：
 
 ## YAML 寫法
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6438,39 +6440,39 @@ spec:
             port: 80
           failureThreshold: 30
           periodSeconds: 10
-\\\`\\\`\\\`
+\`\`\`
 
 ### 關鍵參數
 
 | 參數 | 意義 |
 |------|------|
-| \\\`initialDelaySeconds\\\` | 啟動後等多久才開始檢查 |
-| \\\`periodSeconds\\\` | 多久檢查一次 |
-| \\\`timeoutSeconds\\\` | 等多久算超時 |
-| \\\`failureThreshold\\\` | 連續失敗幾次才算掛 |
-| \\\`successThreshold\\\` | 連續成功幾次算恢復（readiness 用） |
+| \`initialDelaySeconds\` | 啟動後等多久才開始檢查 |
+| \`periodSeconds\` | 多久檢查一次 |
+| \`timeoutSeconds\` | 等多久算超時 |
+| \`failureThreshold\` | 連續失敗幾次才算掛 |
+| \`successThreshold\` | 連續成功幾次算恢復（readiness 用） |
 
 ## Liveness 失敗會怎樣？
 
 實作一次給你看：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 進去 Pod，把 /healthz 端點故意搞壞
 POD=$(kubectl get pods -l app=api-probe-demo -o jsonpath='{.items[0].metadata.name}')
 kubectl exec $POD -- rm /app/healthz
 
 # 觀察 Pod 狀態
 kubectl get pods -l app=api-probe-demo -w
-\\\`\\\`\\\`
+\`\`\`
 
 你會看到：
 
-\\\`\\\`\\\`
+\`\`\`
 NAME              READY   STATUS    RESTARTS
 api-probe-demo    1/1     Running   0
 api-probe-demo    0/1     Running   1   ← 重啟了！
 api-probe-demo    1/1     Running   1   ← 恢復
-\\\`\\\`\\\`
+\`\`\`
 
 **RESTARTS 變成 1**——K8s 偵測到 liveness 失敗，自動重啟容器。
 
@@ -6478,7 +6480,7 @@ api-probe-demo    1/1     Running   1   ← 恢復
 
 關鍵差別：**不重啟，但摘掉流量**。
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 看 Service 的 Endpoints
 kubectl get endpoints my-api-svc
 # NAME         ENDPOINTS                          AGE
@@ -6489,7 +6491,7 @@ kubectl get endpoints my-api-svc
 kubectl get endpoints my-api-svc
 # NAME         ENDPOINTS              AGE
 # my-api-svc   10.42.0.6:80           5m   ← 10.42.0.5 不見了！
-\\\`\\\`\\\`
+\`\`\`
 
 **這就是 readiness 的精髓**——程式還活著，但暫時不健康（如資料庫連線斷了），K8s 就先不要把流量送過來，等它恢復再說。
 
@@ -6497,13 +6499,13 @@ kubectl get endpoints my-api-svc
 
 Java / Spring Boot 啟動可能要 30-60 秒。如果只設 livenessProbe：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 livenessProbe:
   httpGet:
     path: /healthz
   initialDelaySeconds: 5     # ← 5 秒後就開始檢查
   failureThreshold: 3        # ← 連續失敗 3 次就重啟
-\\\`\\\`\\\`
+\`\`\`
 
 結果：
 1. Pod 啟動，5 秒後開始檢查
@@ -6513,13 +6515,13 @@ livenessProbe:
 
 **解法是 startupProbe**：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 startupProbe:
   httpGet:
     path: /healthz
   failureThreshold: 30     # 失敗 30 次才放棄
   periodSeconds: 10        # 每 10 秒一次 → 最多容忍 5 分鐘啟動
-\\\`\\\`\\\`
+\`\`\`
 
 **startupProbe 沒過之前，liveness 和 readiness 都不會跑**。等啟動好了，才換成正常的 liveness 監控。
 
@@ -6527,7 +6529,7 @@ startupProbe:
 
 最佳實踐：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # 啟動慢 → startupProbe 寬鬆
 startupProbe:
   failureThreshold: 30
@@ -6542,7 +6544,7 @@ livenessProbe:
 readinessProbe:
   failureThreshold: 1
   periodSeconds: 5
-\\\`\\\`\\\`
+\`\`\`
 
 **Liveness 不要設太嚴格**——容易誤殺正在處理請求的 Pod。**Readiness 要敏感**——出問題趕快摘流量，恢復後再回來。
 
@@ -6574,6 +6576,7 @@ readinessProbe:
     excerpt:
       '一個 Pod 沒設限制，吃光 Node 記憶體，整台機器跟著倒。requests 是「保證有」、limits 是「最多吃」，配出 Guaranteed / Burstable / BestEffort 三種 QoS。',
     publishDate: '2026-05-28',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'Resource', 'limits', 'QoS', 'OOMKilled'],
     content: `
 ## 一個 Pod 拖垮一整台 Node
@@ -6584,19 +6587,19 @@ readinessProbe:
 
 你登入查看：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl top nodes
 NAME           CPU%   MEMORY%
 worker-1       95%    98%      ← 這台快爆了
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl top pods -n production
 NAME                     CPU     MEMORY
 data-job-xxx             100m    14Gi    ← 兇手在這
-\\\`\\\`\\\`
+\`\`\`
 
-一個 \\\`data-job\\\` Pod 沒設記憶體限制，吃光了 Node 的 16GB。其他 Pod 全部跟著掛——這就是「**鄰居效應**」。
+一個 \`data-job\` Pod 沒設記憶體限制，吃光了 Node 的 16GB。其他 Pod 全部跟著掛——這就是「**鄰居效應**」。
 
 **解法：Resource requests + limits**。
 
@@ -6608,7 +6611,7 @@ data-job-xxx             100m    14Gi    ← 兇手在這
 | 影響 | Scheduler 排程依據 | 容器執行時的天花板 |
 | 超過怎樣 | 不會超過（保證給你） | CPU 被節流、記憶體 OOMKilled |
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   containers:
   - name: api
@@ -6620,19 +6623,19 @@ spec:
       limits:
         cpu: "500m"        # 最多 0.5 顆
         memory: "128Mi"    # 超過就 OOMKilled
-\\\`\\\`\\\`
+\`\`\`
 
 ### CPU 單位
 
-- \\\`1\\\` = 1 顆 CPU
-- \\\`500m\\\` = 0.5 顆（500 millicpu）
-- \\\`100m\\\` = 0.1 顆
+- \`1\` = 1 顆 CPU
+- \`500m\` = 0.5 顆（500 millicpu）
+- \`100m\` = 0.1 顆
 
 ### 記憶體單位
 
-- \\\`Mi\\\` = MiB（1024 進位）
-- \\\`Gi\\\` = GiB
-- \\\`128M\\\` 跟 \\\`128Mi\\\` 不一樣（前者是 1000 進位）——**永遠用 \\\`Mi\\\` / \\\`Gi\\\`**
+- \`Mi\` = MiB（1024 進位）
+- \`Gi\` = GiB
+- \`128M\` 跟 \`128Mi\` 不一樣（前者是 1000 進位）——**永遠用 \`Mi\` / \`Gi\`**
 
 ## CPU 超過 vs 記憶體超過
 
@@ -6657,14 +6660,14 @@ K8s 根據你怎麼設 requests/limits，給 Pod 一個 QoS 等級。**Node 資�
 
 ### BestEffort 為什麼危險
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # 沒寫 resources，就是 BestEffort
 spec:
   containers:
   - name: api
     image: my-api:1.0
     # 沒有 resources!
-\\\`\\\`\\\`
+\`\`\`
 
 當 Node 資源緊張時，K8s 第一個犧牲的就是這種 Pod。**生產環境絕對不能 BestEffort**。
 
@@ -6677,7 +6680,7 @@ spec:
 
 ## 實作：手動觸發 OOMKilled
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # oom-demo.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -6700,30 +6703,30 @@ spec:
         resources:
           limits:
             memory: "128Mi"   # 限 128，但程式要吃 256
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f oom-demo.yaml
 kubectl get pods -w
-\\\`\\\`\\\`
+\`\`\`
 
 你會看到：
 
-\\\`\\\`\\\`
+\`\`\`
 NAME           READY   STATUS              RESTARTS
 oom-demo       0/1     OOMKilled           1
 oom-demo       0/1     CrashLoopBackOff    2
 oom-demo       0/1     CrashLoopBackOff    3      ← 一直重啟
-\\\`\\\`\\\`
+\`\`\`
 
 ### 確認是不是 OOMKilled
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl describe pod oom-demo-xxx
 # Last State:     Terminated
 #   Reason:       OOMKilled        ← 在這
 #   Exit Code:    137
-\\\`\\\`\\\`
+\`\`\`
 
 **Exit Code 137 = SIGKILL（128 + 9）**，記憶體超標被強制殺掉的標誌。
 
@@ -6731,8 +6734,8 @@ kubectl describe pod oom-demo-xxx
 
 排查順序：
 
-1. \\\`kubectl describe pod\\\` 確認是 OOMKilled
-2. \\\`kubectl top pod\\\` 看實際用量
+1. \`kubectl describe pod\` 確認是 OOMKilled
+2. \`kubectl top pod\` 看實際用量
 3. **判斷：是 limits 太小，還是程式 memory leak？**
    - 如果尖峰流量正常但被殺 → 加大 limits
    - 如果用量持續成長不下降 → 程式有 leak，先修 bug
@@ -6770,6 +6773,7 @@ kubectl describe pod oom-demo-xxx
     excerpt:
       '手動 kubectl scale 來不及，HPA 看 CPU / Memory 自動加減 Pod。這篇用 hey 工具壓測 nginx，看著 Pod 從 1 個自動長到 10 個，再自動縮回去。',
     publishDate: '2026-05-29',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'HPA', '自動擴縮容', '壓測', 'autoscale'],
     content: `
 ## 為什麼需要 HPA？
@@ -6780,12 +6784,12 @@ kubectl describe pod oom-demo-xxx
 - 雙 11 大促：流量翻 10 倍，2 個 Pod 直接被打爆
 - 凌晨 3 點：沒人逛，10 個 Pod 閒在那邊浪費錢
 
-手動的解法是 \\\`kubectl scale\\\`：
+手動的解法是 \`kubectl scale\`：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl scale deployment my-api --replicas=10   # 大促前
 kubectl scale deployment my-api --replicas=2    # 大促後
-\\\`\\\`\\\`
+\`\`\`
 
 但你不可能 24 小時盯著儀表板。**該自動化了**。
 
@@ -6808,7 +6812,7 @@ kubectl scale deployment my-api --replicas=2    # 大促後
 
 ## 前提：Resource requests 一定要設
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 resources:
   requests:
     cpu: "100m"
@@ -6816,36 +6820,36 @@ resources:
   limits:
     cpu: "500m"
     memory: "128Mi"
-\\\`\\\`\\\`
+\`\`\`
 
 **為什麼？因為 HPA 算的是百分比**。
 
-「CPU 使用率 50%」是相對於 **requests** 的 50%。如果 \\\`requests: 100m\\\`，使用率 50% 就是 50m。沒設 requests，HPA 沒辦法算百分比，**直接擺爛不擴容**。
+「CPU 使用率 50%」是相對於 **requests** 的 50%。如果 \`requests: 100m\`，使用率 50% 就是 50m。沒設 requests，HPA 沒辦法算百分比，**直接擺爛不擴容**。
 
 ## 安裝 metrics-server
 
 HPA 需要 metrics-server 才能取得 CPU 數據。
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # minikube
 minikube addons enable metrics-server
 
 # k3s（內建，不用裝）
 # 自動已啟用
-\\\`\\\`\\\`
+\`\`\`
 
 確認跑起來：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl top nodes
 kubectl top pods
-\\\`\\\`\\\`
+\`\`\`
 
-如果 \\\`kubectl top\\\` 顯示數字，就 OK 了。
+如果 \`kubectl top\` 顯示數字，就 OK 了。
 
 ## HPA YAML
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -6864,52 +6868,52 @@ spec:
       target:
         type: Utilization
         averageUtilization: 50   # CPU 超過 50% 就擴容
-\\\`\\\`\\\`
+\`\`\`
 
 關鍵欄位：
 
 | 欄位 | 意義 |
 |------|------|
-| \\\`scaleTargetRef\\\` | 要擴縮哪個 Deployment |
-| \\\`minReplicas\\\` | 最少幾個 Pod |
-| \\\`maxReplicas\\\` | 最多幾個 Pod（防失控） |
-| \\\`averageUtilization\\\` | 觸發擴容的 CPU 閾值（%） |
+| \`scaleTargetRef\` | 要擴縮哪個 Deployment |
+| \`minReplicas\` | 最少幾個 Pod |
+| \`maxReplicas\` | 最多幾個 Pod（防失控） |
+| \`averageUtilization\` | 觸發擴容的 CPU 閾值（%） |
 
 ## 實作：壓測讓 Pod 自動長出來
 
 ### Step 1：部署 HPA
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f hpa.yaml
 kubectl get hpa
 # NAME      REFERENCE                       TARGETS         MINPODS   MAXPODS   REPLICAS
 # api-hpa   Deployment/api-resources-demo   <unknown>/50%   1         10        1
-\\\`\\\`\\\`
+\`\`\`
 
-剛建立會看到 \\\`<unknown>\\\`，等 30 秒就會變成 \\\`0%/50%\\\`。
+剛建立會看到 \`<unknown>\`，等 30 秒就會變成 \`0%/50%\`。
 
 ### Step 2：壓力測試
 
 開兩個終端：
 
 **終端 1（觀察）：**
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get hpa -w
-\\\`\\\`\\\`
+\`\`\`
 
 **終端 2（壓測）：**
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 進去 Pod 內部，無限呼叫 API
-kubectl run -i --tty load-generator --rm \\\\
-  --image=busybox --restart=Never -- \\\\
+kubectl run -i --tty load-generator --rm \\
+  --image=busybox --restart=Never -- \\
   /bin/sh -c "while true; do wget -q -O- http://api-svc; done"
-\\\`\\\`\\\`
+\`\`\`
 
 ### Step 3：看 HPA 自動加 Pod
 
 終端 1 你會看到：
 
-\\\`\\\`\\\`
+\`\`\`
 NAME      TARGETS    REPLICAS
 api-hpa   0%/50%     1
 api-hpa   125%/50%   1     ← 流量來了
@@ -6917,16 +6921,16 @@ api-hpa   125%/50%   3     ← 自動加到 3 個
 api-hpa   85%/50%    3
 api-hpa   85%/50%    5     ← 還是太高，再加
 api-hpa   50%/50%    5     ← 平衡了
-\\\`\\\`\\\`
+\`\`\`
 
 按 Ctrl+C 停掉壓測：
 
-\\\`\\\`\\\`
+\`\`\`
 api-hpa   10%/50%    5     ← 流量降了
 api-hpa   0%/50%     5     ← 但還沒縮
 ... 等 5 分鐘 ...
 api-hpa   0%/50%     1     ← 縮回去了
-\\\`\\\`\\\`
+\`\`\`
 
 ## 為什麼縮容比擴容慢？
 
@@ -6934,9 +6938,9 @@ api-hpa   0%/50%     1     ← 縮回去了
 
 **原因**：流量是波動的。如果剛降一點就馬上縮，等下流量又來，又得擴，**Pod 一直開開關關**反而災難。
 
-可以微調 \\\`behavior\\\`：
+可以微調 \`behavior\`：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   behavior:
     scaleDown:
@@ -6945,33 +6949,33 @@ spec:
       - type: Percent
         value: 50
         periodSeconds: 60
-\\\`\\\`\\\`
+\`\`\`
 
 ## HPA 沒效？三步驟排查
 
 | 症狀 | 排查 |
 |------|------|
-| TARGETS 一直 \\\`<unknown>\\\` | metrics-server 沒裝或沒跑 |
-| TARGETS 是 \\\`<unknown>/50%\\\` 但 Pod 有跑 | Deployment 沒設 requests |
+| TARGETS 一直 \`<unknown>\` | metrics-server 沒裝或沒跑 |
+| TARGETS 是 \`<unknown>/50%\` 但 Pod 有跑 | Deployment 沒設 requests |
 | CPU 100% 但不擴容 | 沒到 maxReplicas 嗎？看 HPA event |
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl describe hpa api-hpa   # 看 events 區塊找原因
-\\\`\\\`\\\`
+\`\`\`
 
 ## 重點整理
 
 - **HPA = K8s 自動 scale**：流量大自動加、流量小自動砍
-- **必須設 \\\`resources.requests\\\`**——HPA 算的是百分比
+- **必須設 \`resources.requests\`**——HPA 算的是百分比
 - **必須有 metrics-server**——HPA 看不到數據就擺爛
 - **擴容快（30s）、縮容慢（5min）**——避免抖動
 - 進階版：VPA（垂直擴縮）、KEDA（事件驅動擴縮）
 
 ## 下一步
 
-服務有 Probe、有 limits、有自動擴容——**但誰都能 \\\`kubectl delete pod\\\` 把它砍掉**。
+服務有 Probe、有 limits、有自動擴容——**但誰都能 \`kubectl delete pod\` 把它砍掉**。
 
-實習生不小心 \\\`kubectl delete deployment\\\`，整個服務就沒了。**該管權限了**。
+實習生不小心 \`kubectl delete deployment\`，整個服務就沒了。**該管權限了**。
 
 下一篇：[RBAC — 讓只讀帳號真的只能讀](/blog/k8s/rbac-readonly-user)
 
@@ -6989,19 +6993,20 @@ kubectl describe hpa api-hpa   # 看 events 區塊找原因
     excerpt:
       'admin 權限給每個工程師太危險。RBAC 用 Role + RoleBinding 把權限綁到使用者：你只能 get pod、不能刪、不能改。這篇實作只讀帳號完整流程。',
     publishDate: '2026-05-30',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'RBAC', '權限', 'Role', 'ServiceAccount'],
     content: `
 ## 一個共用 admin 帳號的災難
 
-某公司新進工程師第一天上班，主管丟了一個 \\\`config\\\` 檔給他：
+某公司新進工程師第一天上班，主管丟了一個 \`config\` 檔給他：
 
 > 「這是 K8s 的 kubeconfig，所有環境都用這個。」
 
 新人為了清測試環境的舊資源，下了：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl delete namespace prod
-\\\`\\\`\\\`
+\`\`\`
 
 **整個生產環境消失了**。為什麼？因為那個 kubeconfig 是 **cluster-admin**，所有人共用。
 
@@ -7035,20 +7040,20 @@ K8s 怎麼避免這種事？答案是 **RBAC（Role-Based Access Control）**。
 
 ## ServiceAccount = Pod 的身份
 
-人類用 \\\`kubectl\\\` 是透過 User 認證。**Pod 呢？**
+人類用 \`kubectl\` 是透過 User 認證。**Pod 呢？**
 
 Pod 也常常需要呼叫 K8s API（如 ingress-controller、Prometheus、ArgoCD 等）。Pod 的身份就是 **ServiceAccount**。
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 每個 Namespace 預設都有一個 default
 kubectl get sa
 # NAME      SECRETS   AGE
 # default   1         5d
-\\\`\\\`\\\`
+\`\`\`
 
 ## Role YAML：拆解 verbs
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -7058,24 +7063,24 @@ rules:
 - apiGroups: [""]                    # core API（Pod, Service 這些）
   resources: ["pods", "pods/log"]
   verbs: ["get", "list", "watch"]    # 只能查不能改
-\\\`\\\`\\\`
+\`\`\`
 
 關鍵欄位：
 
 | 欄位 | 說明 |
 |------|------|
-| \\\`apiGroups: [""]\\\` | 空字串代表 core API（Pod, Service, ConfigMap） |
-| \\\`apiGroups: ["apps"]\\\` | apps 群組（Deployment, StatefulSet） |
-| \\\`resources\\\` | 哪些資源（pods, services, deployments...） |
-| \\\`verbs\\\` | 動作：get / list / watch / create / update / delete |
+| \`apiGroups: [""]\` | 空字串代表 core API（Pod, Service, ConfigMap） |
+| \`apiGroups: ["apps"]\` | apps 群組（Deployment, StatefulSet） |
+| \`resources\` | 哪些資源（pods, services, deployments...） |
+| \`verbs\` | 動作：get / list / watch / create / update / delete |
 
-**沒寫 \\\`create / delete\\\`，這個 Role 就是只讀的**。
+**沒寫 \`create / delete\`，這個 Role 就是只讀的**。
 
 ## 實作：從零做一個 viewer 帳號
 
 完整 YAML（一份檔案搞定 SA + Role + Binding）：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # rbac-viewer.yaml
 apiVersion: v1
 kind: ServiceAccount
@@ -7106,45 +7111,45 @@ roleRef:
   kind: Role
   name: pod-viewer
   apiGroup: rbac.authorization.k8s.io
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f rbac-viewer.yaml
-\\\`\\\`\\\`
+\`\`\`
 
-## 驗證：用 \\\`--as\\\` 模擬身份
+## 驗證：用 \`--as\` 模擬身份
 
-\\\`--as\\\` 讓 kubectl **假裝**自己是某個 SA，不用真的去切 kubeconfig。
+\`--as\` 讓 kubectl **假裝**自己是某個 SA，不用真的去切 kubeconfig。
 
 ### 應該成功的：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get pods --as=system:serviceaccount:default:viewer-sa
 # 正常顯示 Pod 清單 ✅
-\\\`\\\`\\\`
+\`\`\`
 
 ### 應該被擋的：
 
-\\\`\\\`\\\`bash
-kubectl run test --image=nginx \\\\
+\`\`\`bash
+kubectl run test --image=nginx \\
   --as=system:serviceaccount:default:viewer-sa
 # Error from server (Forbidden): pods is forbidden:
 # User "system:serviceaccount:default:viewer-sa" cannot create resource "pods"
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
-kubectl delete deployment nginx \\\\
+\`\`\`bash
+kubectl delete deployment nginx \\
   --as=system:serviceaccount:default:viewer-sa
 # Error: deployments.apps is forbidden ✅
-\\\`\\\`\\\`
+\`\`\`
 
 **這就是 RBAC 在保護你**——viewer-sa 只能查不能改，Role 沒寫的權限通通沒有。
 
 ## 更實用：給人用的 kubeconfig
 
-上面只是用 \\\`--as\\\` 模擬。真實情境是給工程師一份 kubeconfig：
+上面只是用 \`--as\` 模擬。真實情境是給工程師一份 kubeconfig：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 為 viewer-sa 建立 token（K8s 1.24+）
 TOKEN=$(kubectl create token viewer-sa)
 
@@ -7172,14 +7177,14 @@ users:
   user:
     token: $TOKEN
 EOF
-\\\`\\\`\\\`
+\`\`\`
 
-把 \\\`viewer.kubeconfig\\\` 給工程師，他用：
+把 \`viewer.kubeconfig\` 給工程師，他用：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 KUBECONFIG=viewer.kubeconfig kubectl get pods    # OK
 KUBECONFIG=viewer.kubeconfig kubectl delete pod  # Forbidden
-\\\`\\\`\\\`
+\`\`\`
 
 ## 內建 ClusterRole 速查
 
@@ -7187,18 +7192,18 @@ K8s 已經幫你準備好幾個常用的 ClusterRole，**先用內建的，不�
 
 | ClusterRole | 用途 |
 |-------------|------|
-| \\\`view\\\` | 唯讀（除了 Secret） |
-| \\\`edit\\\` | 可改但不能管權限 |
-| \\\`admin\\\` | Namespace 內全權 |
-| \\\`cluster-admin\\\` | 上帝視角（很危險） |
+| \`view\` | 唯讀（除了 Secret） |
+| \`edit\` | 可改但不能管權限 |
+| \`admin\` | Namespace 內全權 |
+| \`cluster-admin\` | 上帝視角（很危險） |
 
 例如要給某人「所有 Namespace 唯讀」：
 
-\\\`\\\`\\\`bash
-kubectl create clusterrolebinding alice-view \\\\
-  --clusterrole=view \\\\
+\`\`\`bash
+kubectl create clusterrolebinding alice-view \\
+  --clusterrole=view \\
   --serviceaccount=default:alice-sa
-\\\`\\\`\\\`
+\`\`\`
 
 ## 重點整理
 
@@ -7206,7 +7211,7 @@ kubectl create clusterrolebinding alice-view \\\\
 - **Role / RoleBinding** 只在一個 Namespace；**ClusterRole / ClusterRoleBinding** 跨叢集
 - **ServiceAccount = Pod 的身份**；每個 Namespace 都有 default
 - **沒寫的權限就是沒有**——白名單機制
-- **\\\`--as\\\` 模擬身份**最快驗證權限
+- **\`--as\` 模擬身份**最快驗證權限
 - **內建 view / edit / admin / cluster-admin** 多數情況夠用
 
 ## 下一步
@@ -7429,6 +7434,7 @@ NetworkPolicy 是 **規範**，但實際執行靠 CNI 外掛：
     excerpt:
       '空叢集到一個能跑的網站要做哪些事？這篇給你 12 步驟 SOP 的前 6 步：規劃命名空間 → 寫 Deployment → 開 Service → 設 Ingress → 注入 ConfigMap → 處理 Secret。',
     publishDate: '2026-06-01',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', '從零部署', '完整系統', 'SOP'],
     content: `
 ## 學完八大概念，但要怎麼串起來？
@@ -7480,28 +7486,28 @@ NetworkPolicy：前端 → API → DB，逐層隔離
 
 ## Step 1：建 Namespace — 邏輯隔離
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # namespace.yaml
 apiVersion: v1
 kind: Namespace
 metadata:
   name: prod
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f namespace.yaml
 kubectl get ns prod
 # NAME   STATUS   AGE
 # prod   Active   3s
-\\\`\\\`\\\`
+\`\`\`
 
-**之後所有資源都加 \\\`-n prod\\\`**——避免跟 default namespace 混。
+**之後所有資源都加 \`-n prod\`**——避免跟 default namespace 混。
 
 ---
 
 ## Step 2：建 Secret — DB 密碼
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # secret.yaml
 apiVersion: v1
 kind: Secret
@@ -7514,20 +7520,20 @@ stringData:
   MYSQL_PASSWORD: "apppw"
   MYSQL_DATABASE: "appdb"
   MYSQL_USER: "appuser"
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f secret.yaml
 kubectl get secret -n prod
-\\\`\\\`\\\`
+\`\`\`
 
-**注意**：這裡用 \\\`stringData\\\`，K8s 會自動幫你 Base64。生產環境應該改用 **Sealed Secrets** 或 **External Secrets Operator** 加密。
+**注意**：這裡用 \`stringData\`，K8s 會自動幫你 Base64。生產環境應該改用 **Sealed Secrets** 或 **External Secrets Operator** 加密。
 
 ---
 
 ## Step 3：建 ConfigMap — 應用設定
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # configmap.yaml
 apiVersion: v1
 kind: ConfigMap
@@ -7555,21 +7561,21 @@ data:
         proxy_pass http://api-svc/;
       }
     }
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f configmap.yaml
 kubectl get cm -n prod
 # api-config, frontend-nginx-config
-\\\`\\\`\\\`
+\`\`\`
 
-**前端 nginx 用 ConfigMap 掛載設定檔**——這是反向代理 \\\`/api/\\\` 到 API 的關鍵。
+**前端 nginx 用 ConfigMap 掛載設定檔**——這是反向代理 \`/api/\` 到 API 的關鍵。
 
 ---
 
 ## Step 4：部署 MySQL — StatefulSet + PVC
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # mysql-statefulset.yaml
 apiVersion: v1
 kind: Service
@@ -7618,9 +7624,9 @@ spec:
       resources:
         requests:
           storage: 1Gi
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f mysql-statefulset.yaml
 kubectl get pods -n prod -w
 # mysql-0   0/1   Pending
@@ -7629,7 +7635,7 @@ kubectl get pods -n prod -w
 
 kubectl get pvc -n prod
 # mysql-data-mysql-0   Bound   pvc-xxx   1Gi
-\\\`\\\`\\\`
+\`\`\`
 
 **這一步串了 5 個概念**：StatefulSet + PVC + Headless Service + Secret + ConfigMap。
 
@@ -7637,7 +7643,7 @@ kubectl get pvc -n prod
 
 ## Step 5：部署 API — 帶 Probe + Resource
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # api-deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -7687,15 +7693,15 @@ spec:
             path: /ready
             port: 8080
           periodSeconds: 5
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f api-deployment.yaml
 kubectl get pods -n prod -l app=api
 # api-xxx-1   1/1   Running
 # api-xxx-2   1/1   Running
 # api-xxx-3   1/1   Running
-\\\`\\\`\\\`
+\`\`\`
 
 **單一 YAML 用了 5 個概念**：Deployment + ConfigMap + Secret + Probe + Resource。
 
@@ -7703,7 +7709,7 @@ kubectl get pods -n prod -l app=api
 
 ## Step 6：部署前端 — 透過 ConfigMap 掛 nginx 設定
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # frontend-deployment.yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -7740,16 +7746,16 @@ spec:
       - name: nginx-config
         configMap:
           name: frontend-nginx-config
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f frontend-deployment.yaml
 kubectl get pods -n prod -l app=frontend
 # frontend-xxx-1   1/1   Running
 # frontend-xxx-2   1/1   Running
-\\\`\\\`\\\`
+\`\`\`
 
-**重點：\\\`subPath\\\` 只掛單一檔案**——ConfigMap 預設掛整個目錄會把 \\\`/etc/nginx/conf.d/\\\` 蓋掉。
+**重點：\`subPath\` 只掛單一檔案**——ConfigMap 預設掛整個目錄會把 \`/etc/nginx/conf.d/\` 蓋掉。
 
 ---
 
@@ -7781,6 +7787,7 @@ kubectl get pods -n prod -l app=frontend
     excerpt:
       '接續上篇 6 步，這篇做後 6 步：PV/PVC → StatefulSet DB → HPA → Probe → RBAC → NetworkPolicy。完整一套生產級部署。',
     publishDate: '2026-06-02',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', '從零部署', 'StatefulSet', 'HPA', 'Probe'],
     content: `
 ## 接續上篇：6 個 Pod 都跑起來了，但...
@@ -7800,7 +7807,7 @@ kubectl get pods -n prod -l app=frontend
 
 ## Step 7：建 Service — Pod 之間怎麼找
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # services.yaml
 apiVersion: v1
 kind: Service
@@ -7825,25 +7832,25 @@ spec:
   ports:
   - port: 80
     targetPort: 80
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f services.yaml
 kubectl get svc -n prod
 # api-svc          ClusterIP   10.43.x.x   80/TCP
 # frontend-svc     ClusterIP   10.43.x.x   80/TCP
 # mysql-headless   ClusterIP   None        3306/TCP
-\\\`\\\`\\\`
+\`\`\`
 
 **3 個 Service 各司其職**：
-- \\\`api-svc\\\`、\\\`frontend-svc\\\` 走負載均衡
-- \\\`mysql-headless\\\` 是 Headless（StatefulSet 用）
+- \`api-svc\`、\`frontend-svc\` 走負載均衡
+- \`mysql-headless\` 是 Headless（StatefulSet 用）
 
 ---
 
 ## Step 8：建 Ingress — 對外入口
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # ingress.yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -7869,26 +7876,26 @@ spec:
             name: frontend-svc
             port:
               number: 80
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f ingress.yaml
 kubectl get ingress -n prod
-\\\`\\\`\\\`
+\`\`\`
 
-加一筆 \\\`/etc/hosts\\\`：
+加一筆 \`/etc/hosts\`：
 
-\\\`\\\`\\\`
+\`\`\`
 127.0.0.1   myapp.local
-\\\`\\\`\\\`
+\`\`\`
 
-到這裡，**功能上已經完整了**——使用者可以透過 \\\`http://myapp.local\\\` 進來。但安全沒做。
+到這裡，**功能上已經完整了**——使用者可以透過 \`http://myapp.local\` 進來。但安全沒做。
 
 ---
 
 ## Step 9：設 NetworkPolicy — 三層隔離
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # networkpolicy.yaml
 # 規則 1：DB 只接受 API
 apiVersion: networking.k8s.io/v1
@@ -7949,21 +7956,21 @@ spec:
     - namespaceSelector:
         matchLabels:
           kubernetes.io/metadata.name: ingress-nginx
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f networkpolicy.yaml
 kubectl get networkpolicy -n prod
 # db-policy, api-policy, frontend-policy
-\\\`\\\`\\\`
+\`\`\`
 
-**三層隔離**：實習生在 \\\`marketing\\\` namespace 想連 \\\`prod\\\` 的 DB？通通擋。
+**三層隔離**：實習生在 \`marketing\` namespace 想連 \`prod\` 的 DB？通通擋。
 
 ---
 
 ## Step 10：設 HPA — 自動擴縮
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # hpa.yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
@@ -7984,25 +7991,25 @@ spec:
       target:
         type: Utilization
         averageUtilization: 70
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f hpa.yaml
 kubectl get hpa -n prod
 # api-hpa   Deployment/api   0%/70%   3   10   3
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## Step 11：完整驗證 — 一覽你做了什麼
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get all -n prod
-\\\`\\\`\\\`
+\`\`\`
 
 你會看到一大堆東西：
 
-\\\`\\\`\\\`
+\`\`\`
 NAME                            READY   STATUS    RESTARTS
 pod/api-xxx-1                   1/1     Running   0
 pod/api-xxx-2                   1/1     Running   0
@@ -8023,41 +8030,41 @@ deployment.apps/frontend        2/2
 statefulset.apps/mysql          1/1
 
 horizontalpodautoscaler.autoscaling/api-hpa   Deployment/api   0%/70%   3 10 3
-\\\`\\\`\\\`
+\`\`\`
 
 再看其他資源：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get pvc,ingress,networkpolicy -n prod
 # pvc/mysql-data-mysql-0   Bound   1Gi
 # ingress/myapp-ingress    myapp.local
 # networkpolicy/db-policy
 # networkpolicy/api-policy
 # networkpolicy/frontend-policy
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## Step 12：壓測 HPA — 驗證自動擴容
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 終端 1：監控 HPA
 kubectl get hpa -n prod -w
 
 # 終端 2：壓測
-kubectl run load-test --image=busybox:1.36 -n prod \\\\
-  --rm -it --restart=Never -- \\\\
+kubectl run load-test --image=busybox:1.36 -n prod \\
+  --rm -it --restart=Never -- \\
   sh -c "while true; do wget -qO- http://api-svc > /dev/null 2>&1; done"
-\\\`\\\`\\\`
+\`\`\`
 
 終端 1 你會看到 Pod 自動長：
 
-\\\`\\\`\\\`
+\`\`\`
 api-hpa   125%/70%   3
 api-hpa   125%/70%   5
 api-hpa   85%/70%    7
 api-hpa   65%/70%    7   ← 平衡
-\\\`\\\`\\\`
+\`\`\`
 
 按 Ctrl+C 停壓測，等 5 分鐘 Pod 自動縮回 3 個。
 
@@ -8069,9 +8076,9 @@ api-hpa   65%/70%    7   ← 平衡
 
 如果用 Helm 做這件事，可能就是：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 helm install my-app ./my-chart -f prod-values.yaml
-\\\`\\\`\\\`
+\`\`\`
 
 **一行**。但前提是有人要先寫好 Chart——而那個寫 Chart 的人，**就是你剛才做這 12 步的功夫**。
 
@@ -8079,9 +8086,9 @@ helm install my-app ./my-chart -f prod-values.yaml
 |---|------|------|
 | 第一次部署 | 慢，要寫超多 | 快，一行 |
 | 多環境部署 | 改 12 個 YAML | 換 values.yaml |
-| 升級回滾 | 自己手動 | \\\`helm rollback\\\` |
+| 升級回滾 | 自己手動 | \`helm rollback\` |
 | 學習曲線 | 高，每個概念都要懂 | 低，會 install / upgrade |
-| 除錯 | 直觀，YAML 看得到 | 模板層多，要 \\\`helm template\\\` |
+| 除錯 | 直觀，YAML 看得到 | 模板層多，要 \`helm template\` |
 
 **先學手寫，再用 Helm**。沒打過底，Helm 出事就只能擺爛。
 
@@ -8089,9 +8096,9 @@ helm install my-app ./my-chart -f prod-values.yaml
 
 ## 清理
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl delete namespace prod
-\\\`\\\`\\\`
+\`\`\`
 
 **一行刪光**——這就是 Namespace 的好處。
 
@@ -8100,7 +8107,7 @@ kubectl delete namespace prod
 - **Step 7-8 開外部入口**：Service + Ingress
 - **Step 9 三層 NetworkPolicy**：前端 → API → DB 逐層擋
 - **Step 10 HPA**：CPU > 70% 自動擴到 10 個 Pod
-- **Step 11 \\\`kubectl get all\\\`** 一覽全貌
+- **Step 11 \`kubectl get all\`** 一覽全貌
 - **Step 12 壓測**：實際看 HPA 動起來
 - 學完手寫 12 步，**再用 Helm 才有底氣**
 
@@ -8128,11 +8135,12 @@ kubectl delete namespace prod
     excerpt:
       '部署上線只是開始。用 hey 壓測看 HPA 真的會擴容嗎？故意 kubectl delete pod 看 Deployment 真的會自動補嗎？這篇教你怎麼驗證系統可靠性。',
     publishDate: '2026-06-03',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', '壓測', '故障模擬', 'chaos engineering'],
     content: `
 ## 部署成功 ≠ 上線就 OK
 
-[上一篇](/blog/k8s/deploy-from-zero-12-steps-lower)做完 12 步部署，所有 Pod 都 \\\`Running\\\`，Ingress 也通了。可以下班了嗎？
+[上一篇](/blog/k8s/deploy-from-zero-12-steps-lower)做完 12 步部署，所有 Pod 都 \`Running\`，Ingress 也通了。可以下班了嗎？
 
 **不行**。Running 不代表撐得住流量。生產上線前你還要回答 3 個問題：
 
@@ -8146,10 +8154,10 @@ kubectl delete namespace prod
 
 我們用一個簡單的短網址 API 為例：
 
-\\\`\\\`\\\`
+\`\`\`
 POST /shorten   { url } → { short_id }
 GET  /:short_id → 302 redirect
-\\\`\\\`\\\`
+\`\`\`
 
 部署 4 個 Pod，配 HPA 1 → 10 個。
 
@@ -8166,68 +8174,68 @@ GET  /:short_id → 302 redirect
 
 我們用 **hey**：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # Mac
 brew install hey
 
 # Linux
 go install github.com/rakyll/hey@latest
-\\\`\\\`\\\`
+\`\`\`
 
 ### 第一輪：基準（2 並發）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 hey -z 30s -c 2 http://myapp.local/api/healthz
-\\\`\\\`\\\`
+\`\`\`
 
-\\\`\\\`\\\`
+\`\`\`
 Summary:
   Total:        30.00 s
   Requests:     1500
   Average RPS:  50
   Latency:      40ms (p99: 120ms)
   Status 200:   1500 (100%)
-\\\`\\\`\\\`
+\`\`\`
 
 ✅ 基準正常。
 
 ### 第二輪：加壓（50 並發）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 終端 1：監控 HPA
 kubectl get hpa -n prod -w
 
 # 終端 2：壓測
 hey -z 60s -c 50 http://myapp.local/api/health
-\\\`\\\`\\\`
+\`\`\`
 
 終端 1 該看到：
 
-\\\`\\\`\\\`
+\`\`\`
 api-hpa   125%/70%   3
 api-hpa   125%/70%   5
 api-hpa   90%/70%    7
 api-hpa   65%/70%    7   ← HPA 工作中
-\\\`\\\`\\\`
+\`\`\`
 
 如果 Pod 沒擴：
-- 確認 \\\`metrics-server\\\` 跑起來
-- 確認 Deployment 有設 \\\`resources.requests\\\`
-- 看 \\\`kubectl describe hpa api-hpa\\\` 的 events
+- 確認 \`metrics-server\` 跑起來
+- 確認 Deployment 有設 \`resources.requests\`
+- 看 \`kubectl describe hpa api-hpa\` 的 events
 
 ### 第三輪：極限（500 並發）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 hey -z 60s -c 500 http://myapp.local/api/health
-\\\`\\\`\\\`
+\`\`\`
 
 這時候你應該開始看到：
 
-\\\`\\\`\\\`
+\`\`\`
 Status 200:    8000 (95%)
 Status 503:    420  (5%)    ← 開始有失敗
 Latency p99:   3500ms       ← 慢得很
-\\\`\\\`\\\`
+\`\`\`
 
 **這就是極限**。記下這個數字——它是你「該再加 maxReplicas」或「該優化 DB 連線池」的訊號。
 
@@ -8235,17 +8243,17 @@ Latency p99:   3500ms       ← 慢得很
 
 ### Test 1：殺 Pod
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 邊壓測邊殺 Pod
 kubectl delete pod -n prod -l app=api --field-selector=status.phase=Running --wait=false &
 
 # 看 Deployment 的反應
 kubectl get pods -n prod -l app=api -w
-\\\`\\\`\\\`
+\`\`\`
 
 **預期結果**：
 
-- 舊 Pod 進入 \\\`Terminating\\\`
+- 舊 Pod 進入 \`Terminating\`
 - 新 Pod 立刻被建立
 - **Service 會自動把流量導到健康的 Pod**——但前提是 readinessProbe 設好了
 
@@ -8253,7 +8261,7 @@ kubectl get pods -n prod -l app=api -w
 
 ### Test 2：Cordon Node（模擬 Node 掛掉）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 看 Pod 在哪個 Node
 kubectl get pods -n prod -o wide
 
@@ -8262,7 +8270,7 @@ kubectl cordon worker-1
 
 # 把上面的 Pod 趕走（drain）
 kubectl drain worker-1 --ignore-daemonsets --delete-emptydir-data
-\\\`\\\`\\\`
+\`\`\`
 
 **預期結果**：
 
@@ -8272,22 +8280,22 @@ kubectl drain worker-1 --ignore-daemonsets --delete-emptydir-data
 
 完成後復原：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl uncordon worker-1
-\\\`\\\`\\\`
+\`\`\`
 
 ### Test 3：DB 連線池爆掉
 
 短網址服務最容易出事的是 DB 連線。模擬：
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 故意把 DB 限制到 5 個連線
-kubectl exec -it mysql-0 -n prod -- \\\\
+kubectl exec -it mysql-0 -n prod -- \\
   mysql -uroot -p -e "SET GLOBAL max_connections = 5;"
 
 # 然後狂壓 API
 hey -z 30s -c 100 http://myapp.local/api/shorten -m POST -d '{"url":"https://x"}'
-\\\`\\\`\\\`
+\`\`\`
 
 **這時候你會看到**：
 
@@ -8364,6 +8372,7 @@ hey -z 30s -c 100 http://myapp.local/api/shorten -m POST -d '{"url":"https://x"}
     excerpt:
       '官方 cheat sheet 太雜，這篇按「查狀態 / 改設定 / 排錯 / 進階」四類整理 50 個最常用指令，新手到熟手都能直接抄。',
     publishDate: '2026-06-04',
+    updateDate: '2027-01-02',
     tags: ['kubectl', 'cheatsheet', '指令大全', 'Kubernetes'],
     content: `
 ## 為什麼還需要一份 cheatsheet？
@@ -8380,7 +8389,7 @@ hey -z 30s -c 100 http://myapp.local/api/shorten -m POST -d '{"url":"https://x"}
 
 ### 看清單
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get pods                          # 預設 namespace
 kubectl get pods -A                       # 所有 namespace
 kubectl get pods -n prod                  # 指定 namespace
@@ -8389,34 +8398,34 @@ kubectl get pods --show-labels            # 含 label
 kubectl get pods -l app=api               # 用 label 篩
 kubectl get pods --field-selector status.phase=Running
 kubectl get all -n prod                   # 一眼看所有資源
-\\\`\\\`\\\`
+\`\`\`
 
 ### 看詳情
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl describe pod my-pod               # 包含 events，超好用
 kubectl describe deployment my-app
 kubectl describe node worker-1            # 看 Node 資源
-\\\`\\\`\\\`
+\`\`\`
 
 ### 看 logs
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl logs my-pod                       # 單一 Pod
 kubectl logs my-pod -c container-name     # 多容器 Pod
 kubectl logs -f my-pod                    # tail -f
 kubectl logs my-pod --previous            # 看上次崩潰前的 log
 kubectl logs -l app=api --tail=100        # 用 label 抓多 Pod logs
 kubectl logs my-pod --since=10m           # 最近 10 分鐘
-\\\`\\\`\\\`
+\`\`\`
 
 ### 看資源用量
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl top nodes
 kubectl top pods
 kubectl top pods -n prod --containers
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
@@ -8424,34 +8433,34 @@ kubectl top pods -n prod --containers
 
 ### 套用 / 刪除
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f deployment.yaml          # 建立或更新
 kubectl apply -f ./manifests/             # 整個目錄
 kubectl apply -k ./overlays/prod          # kustomize
 kubectl delete -f deployment.yaml
 kubectl delete pod my-pod
 kubectl delete namespace prod             # 一行清光所有資源
-\\\`\\\`\\\`
+\`\`\`
 
 ### 直接改
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl edit deployment my-app            # 開編輯器即時改
 kubectl scale deployment my-app --replicas=5
 kubectl set image deployment/my-app api=my-api:2.0
 kubectl rollout restart deployment my-app
-\\\`\\\`\\\`
+\`\`\`
 
 ### 部署滾動
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl rollout status deployment/my-app
 kubectl rollout history deployment/my-app
 kubectl rollout undo deployment/my-app             # 回上一版
 kubectl rollout undo deployment/my-app --to-revision=2
 kubectl rollout pause deployment/my-app
 kubectl rollout resume deployment/my-app
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
@@ -8459,33 +8468,33 @@ kubectl rollout resume deployment/my-app
 
 ### 進入 Pod
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl exec -it my-pod -- sh
 kubectl exec -it my-pod -c sidecar -- bash
 kubectl exec my-pod -- env                # 跑單一指令
-\\\`\\\`\\\`
+\`\`\`
 
 ### 本機連 Pod
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl port-forward pod/my-pod 8080:80
 kubectl port-forward svc/my-svc 8080:80
 kubectl port-forward deployment/my-app 8080:80
-\\\`\\\`\\\`
+\`\`\`
 
 ### 檔案進出
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl cp my-pod:/etc/hosts ./hosts                   # Pod → 本機
 kubectl cp ./config.yaml my-pod:/app/config.yaml       # 本機 → Pod
-\\\`\\\`\\\`
+\`\`\`
 
 ### 進階除錯
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl debug my-pod -it --image=busybox          # 在 Pod 旁邊開 debug 容器
 kubectl debug node/worker-1 -it --image=busybox   # 進 Node debug
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
@@ -8493,15 +8502,15 @@ kubectl debug node/worker-1 -it --image=busybox   # 進 Node debug
 
 ### Dry-run / Diff
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl apply -f x.yaml --dry-run=client          # 不真的執行，只看會做什麼
 kubectl apply -f x.yaml --dry-run=server          # 連 API server 驗證
 kubectl diff -f x.yaml                            # 跟現狀差異
-\\\`\\\`\\\`
+\`\`\`
 
 ### 快速產 YAML
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 產 Pod YAML 不真的建立
 kubectl run nginx --image=nginx --dry-run=client -o yaml > pod.yaml
 
@@ -8510,28 +8519,28 @@ kubectl create deployment my-app --image=nginx --dry-run=client -o yaml > deploy
 
 # 產 Service YAML
 kubectl expose deployment my-app --port=80 --dry-run=client -o yaml
-\\\`\\\`\\\`
+\`\`\`
 
 ### Context / Namespace 切換
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl config get-contexts
 kubectl config current-context
 kubectl config use-context my-cluster
 kubectl config set-context --current --namespace=prod   # 切預設 namespace
-\\\`\\\`\\\`
+\`\`\`
 
 ### 模擬身份（RBAC 除錯）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl auth can-i create deployments              # 我能建 Deployment 嗎
 kubectl auth can-i delete pods --as=alice          # alice 能刪 Pod 嗎
 kubectl get pods --as=system:serviceaccount:default:viewer-sa
-\\\`\\\`\\\`
+\`\`\`
 
 ### JSON 路徑取值
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 # 取第一個 Pod 的名字
 kubectl get pods -o jsonpath='{.items[0].metadata.name}'
 
@@ -8540,21 +8549,21 @@ kubectl get pods -o jsonpath='{.items[*].status.podIP}'
 
 # Service 的 ClusterIP
 kubectl get svc my-svc -o jsonpath='{.spec.clusterIP}'
-\\\`\\\`\\\`
+\`\`\`
 
 ### Watch 模式
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 kubectl get pods -w
 kubectl get hpa -w
 kubectl rollout status deployment/my-app -w
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 常用別名（建議加進 .zshrc）
 
-\\\`\\\`\\\`bash
+\`\`\`bash
 alias k='kubectl'
 alias kg='kubectl get'
 alias kd='kubectl describe'
@@ -8568,17 +8577,17 @@ alias kgp='kubectl get pods -o wide'
 
 # 啟用 kubectl 自動補全（zsh）
 source <(kubectl completion zsh)
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 重點整理
 
 - **80% 時間只用這 50 個指令**——背熟比什麼都重要
-- **\\\`describe\\\` 比 \\\`get\\\` 更有用**：看 events 才知道為什麼失敗
-- **\\\`logs --previous\\\` 是救命指令**：看崩潰前的最後一刻
-- **\\\`--dry-run=client -o yaml\\\` 產 YAML 範本**比手寫快 10 倍
-- **裝 \\\`k9s\\\` / \\\`kubectx\\\` / \\\`kubens\\\`** 這三個 CLI 工具，效率再翻倍
+- **\`describe\` 比 \`get\` 更有用**：看 events 才知道為什麼失敗
+- **\`logs --previous\` 是救命指令**：看崩潰前的最後一刻
+- **\`--dry-run=client -o yaml\` 產 YAML 範本**比手寫快 10 倍
+- **裝 \`k9s\` / \`kubectx\` / \`kubens\`** 這三個 CLI 工具，效率再翻倍
 
 ## 下一步
 
@@ -8598,21 +8607,22 @@ source <(kubectl completion zsh)
     excerpt:
       'Pod / Deployment / Service / Ingress / ConfigMap / Secret / PVC / StatefulSet 八大資源各一份完整 YAML 模板，加註解、可直接改，省下查文件的時間。',
     publishDate: '2026-06-05',
+    updateDate: '2027-01-02',
     tags: ['Kubernetes', 'YAML', '範例', '模板'],
     content: `
 ## 寫 YAML 還在翻文件？
 
-每次寫 \\\`Deployment\\\` 都要 Google「probe yaml example」？每次寫 \\\`StatefulSet\\\` 都要看一遍 [上篇 12 步部署](/blog/k8s/deploy-from-zero-12-steps-upper)？
+每次寫 \`Deployment\` 都要 Google「probe yaml example」？每次寫 \`StatefulSet\` 都要看一遍 [上篇 12 步部署](/blog/k8s/deploy-from-zero-12-steps-upper)？
 
 這篇給你 **8 大資源的完整模板**——加註解、可直接抄、改個名字就能用。
 
-> 建議存到 \\\`~/.kube-templates/\\\`，需要時 \\\`cp\\\` 一份來改。
+> 建議存到 \`~/.kube-templates/\`，需要時 \`cp\` 一份來改。
 
 ---
 
 ## 1. Pod（最簡）
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: v1
 kind: Pod
 metadata:
@@ -8628,7 +8638,7 @@ spec:
     env:
     - name: ENV_VAR
       value: "hello"
-\\\`\\\`\\\`
+\`\`\`
 
 > 實務上不會直接寫 Pod，都用 Deployment / StatefulSet 包起來。
 
@@ -8636,7 +8646,7 @@ spec:
 
 ## 2. Deployment（最常用）
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -8687,13 +8697,13 @@ spec:
             path: /ready
             port: 8080
           periodSeconds: 5
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 3. Service（三種一起給）
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 # ClusterIP（叢集內部用）
 apiVersion: v1
 kind: Service
@@ -8732,7 +8742,7 @@ spec:
     app: my-app
   ports:
   - port: 80
-\\\`\\\`\\\`
+\`\`\`
 
 > ClusterIP / NodePort / LoadBalancer 差在哪、什麼時候用哪個：[Kubernetes NodePort 是什麼？Node Port 開法與三種 Service 比較](/blog/k8s/nodeport-three-services)。
 
@@ -8740,7 +8750,7 @@ spec:
 
 ## 4. Ingress（含 TLS）
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -8772,13 +8782,13 @@ spec:
             name: frontend-svc
             port:
               number: 80
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 5. ConfigMap
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -8792,11 +8802,11 @@ data:
   app.properties: |
     server.port=8080
     spring.application.name=my-app
-\\\`\\\`\\\`
+\`\`\`
 
 掛載到 Pod：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   containers:
   - name: app
@@ -8812,13 +8822,13 @@ spec:
   - name: config
     configMap:
       name: my-config
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 6. Secret
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: v1
 kind: Secret
 metadata:
@@ -8827,11 +8837,11 @@ type: Opaque
 stringData:                       # 用 stringData，K8s 會自動 Base64
   DB_PASSWORD: "supersecret"
   API_KEY: "abcdef12345"
-\\\`\\\`\\\`
+\`\`\`
 
 掛載：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   containers:
   - name: app
@@ -8842,13 +8852,13 @@ spec:
         secretKeyRef:
           name: my-secret
           key: DB_PASSWORD
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 7. PVC
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -8860,11 +8870,11 @@ spec:
     requests:
       storage: 10Gi
   storageClassName: local-path     # k3s 預設；雲端用 gp2 / standard
-\\\`\\\`\\\`
+\`\`\`
 
 掛到 Pod：
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 spec:
   containers:
   - name: app
@@ -8875,13 +8885,13 @@ spec:
   - name: data
     persistentVolumeClaim:
       claimName: my-pvc
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## 8. StatefulSet（DB 用）
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: v1
 kind: Service
 metadata:
@@ -8930,13 +8940,13 @@ spec:
       resources:
         requests:
           storage: 10Gi
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## Bonus 1：HPA
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -8955,13 +8965,13 @@ spec:
       target:
         type: Utilization
         averageUtilization: 70
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## Bonus 2：NetworkPolicy
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -8979,13 +8989,13 @@ spec:
     ports:
     - protocol: TCP
       port: 3306
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## Bonus 3：CronJob
 
-\\\`\\\`\\\`yaml
+\`\`\`yaml
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -9001,17 +9011,17 @@ spec:
           - name: backup
             image: my-backup:1.0
             command: ["/bin/sh", "-c", "backup.sh"]
-\\\`\\\`\\\`
+\`\`\`
 
 ---
 
 ## YAML 寫作 5 個守則
 
-1. **永遠寫 \\\`apiVersion\\\` + \\\`kind\\\`**——這兩個錯了什麼都不對
-2. **永遠不要用 \\\`latest\\\` tag**——升級會莫名其妙
-3. **\\\`labels\\\` 跟 \\\`selector.matchLabels\\\` 必須一致**——不然 Service 找不到 Pod
-4. **\\\`namespace\\\` 寫清楚**——預設 default 容易出意外
-5. **加 \\\`resources\\\` requests/limits**——不然 Pod 是 BestEffort，第一個被殺
+1. **永遠寫 \`apiVersion\` + \`kind\`**——這兩個錯了什麼都不對
+2. **永遠不要用 \`latest\` tag**——升級會莫名其妙
+3. **\`labels\` 跟 \`selector.matchLabels\` 必須一致**——不然 Service 找不到 Pod
+4. **\`namespace\` 寫清楚**——預設 default 容易出意外
+5. **加 \`resources\` requests/limits**——不然 Pod 是 BestEffort，第一個被殺
 
 ## 下一步
 
