@@ -75,6 +75,7 @@ export interface Pet {
 const UNIT = 910, LEFT = 215, BOTTOM = 1254, FEET: Point = { x: 665, y: 1242 }, GRIP: Point = { x: 661, y: 230 }, MIDDLE: Point = { x: 669, y: 760 };
 const STAGE = [-700, -900, 2730, 2730] as const;     // 翻滾、趴下、探頭時要畫的範圍
 const HIPS: Point = { x: 670, y: 858 }, HIPS_TO_CHEST = Math.atan2(-9, 75);      // 站著時髖部的骨頭在哪裡、胸口在它的哪個方向
+const SWAY = 430;                                   // 暈的時候，身體離腳底中心最多晃多遠
 const SPREAD = { front: 860, back: 450 };            // 趴下的過程中，身體往前、往後最多佔多少
 // 身體的外框，以 MIDDLE 為原點。FLYING 是在空中張開手腳；HANGING 是被拎著，留了落下時手張開的寬度
 const pair = (x: number, y: number): Point[] => [{ x: -x, y }, { x, y }];
@@ -544,6 +545,12 @@ export async function createPet(host: PetHost): Promise<Pet> {
     if (fast) play('startle', 'gasp'); else play('standup', 'stretch');
   };
 
+  /** 暈的時候身體會左右晃：太靠近牆就慢慢往裡面站 */
+  const stagger = (dt: number): void => {
+    const pos = host.pos(), x = pos.x + inBox(FEET).x, off = inWalls(x, SWAY * unit()) - x;
+    if (Math.abs(off) > 0.5) host.place({ x: pos.x + off * (1 - Math.exp(-dt * 7)), y: pos.y });
+  };
+
   const step = (dt: number, t: number): boolean => {
     clock = performance.now() / 1000;
     unmoved += dt; lull = Math.max(lull, unmoved); still += dt * (unmoved < MOVING_S ? MOVING_PACE : 1); clicks = Math.max(0, clicks - dt * CLICK_FADE); cooldown = Math.max(0, cooldown - dt); scrollSpeed *= Math.exp(-dt * 8);
@@ -566,7 +573,7 @@ export async function createPet(host: PetHost): Promise<Pet> {
       case 'peek': peeking(dt, t); return true;
       case 'watch': watching(dt); return true;
       case 'sleep': case 'yawn': sleeping(); return false;
-      case 'dizzy': if (t > 3.5) cue.woozy = 0; return false;
+      case 'dizzy': if (t > 3.5) cue.woozy = 0; if (!ledge) stagger(dt); return false;
       default:
     }
     if (RESTING.has(act) && !host.going() && !react() && !edges(dt)) doze();
