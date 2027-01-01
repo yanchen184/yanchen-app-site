@@ -33,6 +33,7 @@ interface TouchOptions {
 }
 interface Modules {
   createRig(canvas: HTMLCanvasElement, base: string, options: { atlasName: string }): Promise<Rig>;
+  buildRig(canvas: HTMLCanvasElement, outfit: { data: unknown; image: TexImageSource }): Rig;
   createActor(rig: Rig): Actor;
   ACTS: Record<string, { dur: number }>;
   attachTouch(el: HTMLElement, options: TouchOptions): Touch;
@@ -77,14 +78,27 @@ const lastSpot = (): Point | null => {
 };
 const local = (): Storage => localStorage, session = (): Storage => sessionStorage;
 
-async function load(base: string, canvas: HTMLCanvasElement): Promise<{ rig: Rig; actor: Actor; acts: Modules['ACTS']; attachTouch: Modules['attachTouch']; aimAt: Modules['aimAt'] }> {
-  const [{ createRig }, { createActor }, { ACTS }, { attachTouch, aimAt }] = await Promise.all([
-    import(/* @vite-ignore */ `${base}rig.js`) as Promise<Pick<Modules, 'createRig'>>,
+/** 訪客換過裝就穿他的造型，沒換過或穿不上時是 null */
+const dressed = async (root: HTMLElement): Promise<Parameters<Modules['buildRig']>[1] | null> => {
+  if (!recall(local, root.dataset.wornKey!)) return null;
+  try {
+    return await (await import('./dressup/outfit')).loadOutfit({ parts: root.dataset.parts!, version: root.dataset.partsVersion! });
+  } catch (e: unknown) {
+    console.warn('換好的造型沒有載入：', e instanceof Error ? e.message : e);
+    return null;
+  }
+};
+
+async function load(root: HTMLElement, canvas: HTMLCanvasElement): Promise<{ rig: Rig; actor: Actor; acts: Modules['ACTS']; attachTouch: Modules['attachTouch']; aimAt: Modules['aimAt'] }> {
+  const base = root.dataset.base!;
+  const [{ createRig, buildRig }, { createActor }, { ACTS }, { attachTouch, aimAt }, outfit] = await Promise.all([
+    import(/* @vite-ignore */ `${base}rig.js`) as Promise<Pick<Modules, 'createRig' | 'buildRig'>>,
     import(/* @vite-ignore */ `${base}actor.js`) as Promise<Pick<Modules, 'createActor'>>,
     import(/* @vite-ignore */ `${base}acts.js`) as Promise<Pick<Modules, 'ACTS'>>,
     import(/* @vite-ignore */ `${base}touch.js`) as Promise<Pick<Modules, 'attachTouch' | 'aimAt'>>,
+    dressed(root),
   ]);
-  const rig = await createRig(canvas, `${base}skins/yanchen/`, { atlasName: 'atlas-small.webp' });
+  const rig = outfit ? buildRig(canvas, outfit) : await createRig(canvas, `${base}skins/yanchen/`, { atlasName: 'atlas-small.webp' });
   rig.setView(VIEW);
   await new Promise(requestAnimationFrame);
   return { rig, actor: createActor(rig), acts: ACTS, attachTouch, aimAt };
@@ -94,7 +108,7 @@ interface Site { open(): void }
 
 async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
   const canvas = root.querySelector('canvas')!, hit = root.querySelector<HTMLButtonElement>('[data-hit]')!, mark = document.querySelector<HTMLElement>('[data-mascot-mark]')!;
-  const { rig, actor, acts, attachTouch, aimAt } = await load(root.dataset.base!, canvas);
+  const { rig, actor, acts, attachTouch, aimAt } = await load(root, canvas);
   root.hidden = false;
 
   let act = 'idle', began = 0, last = 0, frame = 0, trick = '', cheered = false, lost = false;
@@ -527,6 +541,9 @@ async function start(root: HTMLElement, onClose: () => void): Promise<Site> {
 
 const root = document.querySelector<HTMLElement>('[data-site-mascot]');
 if (root) {
+  // 用上一頁回來時，如果造型已經換過就重新載入
+  const worn = (): string | null => read(local, root.dataset.wornKey!), wearing = worn();
+  addEventListener('pageshow', (e) => { if (e.persisted && worn() !== wearing) location.reload(); });
   const back = document.querySelector<HTMLButtonElement>('[data-mascot-back]');
   let site: Site | null = null;
   const setOff = (off: boolean): void => {

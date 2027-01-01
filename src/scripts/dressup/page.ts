@@ -1,6 +1,7 @@
 /** 換裝頁的操作：衣櫃、顏色、動作、上一步、存圖、連結。 */
 import { KINDS, PRESETS, blockedIn, decode, encode, partOf, sameLook, settle, shuffle, swatches, type Kind, type Look, type Slot } from './look';
 import { createStage } from './stage.js';
+import { wearCode, wornCode } from './worn';
 
 const HISTORY = 60;
 const TOAST_MS = 3200;
@@ -22,14 +23,16 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const tool = (name: string): HTMLButtonElement => need(`[data-tool="${name}"]`);
 
 const shared = decode(location.hash);
+const mine = decode(wornCode() ?? '');
 const broken = location.hash.length > 1 && !shared;
-/** 「重來」回到這一套：最近選的整套造型，或打開連結時的造型 */
-let base: Look = shared ?? PRESETS[0].style;
+/** 「重來」回到這一套：最近選的整套造型，或打開這一頁時的造型 */
+let base: Look = shared ?? mine ?? PRESETS[0].style;
 let look: Look = base;
 let past: Look[] = [];
 
 const stage = createStage(canvas, {
   base: app.dataset.parts ?? '',
+  engine: app.dataset.engine ?? '',
   still: () => calm.matches,
   onAct: (name: string) => all('[data-act]').forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute('data-act') === name))),
 });
@@ -79,7 +82,7 @@ function colorRow(slot: Slot, label: string): HTMLElement {
   let before: Look | null = null;
   input.addEventListener('input', () => {
     before ??= look;
-    show({ ...look, colors: { ...look.colors, [slot]: input.value } });
+    wear({ ...look, colors: { ...look.colors, [slot]: input.value } });
   });
   input.addEventListener('change', () => {
     if (before) remember(before);
@@ -130,11 +133,42 @@ function paintParts(): void {
 
 const describe = (): string => `Q 版角色：${KINDS.map((k) => partOf(k, look[k])).filter((p) => p && p.id !== 'none').map((p) => p?.name).join('、')}`;
 
-/** 換成這套造型並更新畫面，不記進上一步 */
+/** 這套有沒有穿在網站的吉祥物身上，以及可以做什麼 */
+function paintWorn(): void {
+  const worn = wornCode(), on = worn === encode(look), button = need<HTMLButtonElement>('#worn-button');
+  need('#worn').toggleAttribute('data-on', on);
+  need('#worn-text').textContent = on ? '已穿上，回網站就看得到' : worn && decode(worn) ? '你穿的是另一套，這套只是看看' : shared && sameLook(look, shared) ? '這套只是看看，還沒穿上' : '換一套，網站上的小人就跟著穿';
+  button.textContent = on ? '換回原本的樣子' : '穿上這套';
+}
+
+/** 瀏覽器不准存的時候，造型只在這一頁看得到 */
+function cannotKeep(): void {
+  need('#worn-text').textContent = '這個瀏覽器不讓網站記住造型，只能在這一頁看';
+  need<HTMLButtonElement>('#worn-button').hidden = true;
+}
+
+/** 訪客自己換的：更新畫面，也穿到網站的吉祥物身上。不記進上一步 */
+function wear(next: Look): void {
+  const kept = wearCode(encode(next));
+  show(next);
+  if (!kept) cannotKeep();
+}
+
+/** 網站的吉祥物換回原本的樣子。上一步可以再穿回來 */
+function takeOff(): void {
+  remember(look);
+  wearCode(null);
+  base = PRESETS[0].style;
+  show(base);
+  say('網站上的小人換回原本的樣子了');
+}
+
+/** 換成這套造型並更新畫面，不記進上一步，也不穿到網站的吉祥物身上 */
 function show(next: Look): void {
   look = next;
   paintParts();
   paintColors();
+  paintWorn();
   canvas.setAttribute('aria-label', describe());
   history.replaceState(null, '', `#${encode(look)}`);
   tool('undo').disabled = past.length === 0;
@@ -162,7 +196,7 @@ function remember(before: Look): void {
 function change(next: Look, note = ''): void {
   if (sameLook(next, look)) return;
   remember(look);
-  show(next);
+  wear(next);
   say(note);
 }
 
@@ -203,7 +237,7 @@ const TOOLS: Record<string, () => void | Promise<void>> = {
     const before = past.at(-1);
     if (!before) return;
     past = past.slice(0, -1);
-    show(before);
+    wear(before);
   },
   reset: () => change(base),
   save,
@@ -265,11 +299,14 @@ function bind(): void {
       say('這次沒有成功，請再試一次');
     });
   }));
+  need('#worn-button').addEventListener('click', () => { if (wornCode() === encode(look)) takeOff(); else wear(look); });
   canvas.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') stage.poke(e.clientX, e.clientY); });
   canvas.addEventListener('click', (e) => { if ((e as PointerEvent).pointerType !== 'mouse') stage.poke(e.clientX, e.clientY); });
   addEventListener('hashchange', () => {
     const next = decode(location.hash);
-    if (next) change(next);
+    if (!next || sameLook(next, look)) return;
+    remember(look);
+    show(next);
   });
 }
 

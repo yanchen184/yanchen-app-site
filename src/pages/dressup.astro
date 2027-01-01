@@ -49,16 +49,20 @@ const breadcrumb = {
   <main class="dressup font-sans text-[#0a0a0a] bg-[var(--color-neub-bg)]">
     <header class="dressup-head">
       <h1 class="font-black">自己搭一個角色</h1>
-      <p>挑一套喜歡的，再換髮型、五官、衣服和顏色。點它一下，它會有反應。</p>
+      <p>挑一套喜歡的，再換髮型、五官、衣服和顏色。換好的會穿在網站的小人身上，點它一下，它會有反應。</p>
     </header>
 
-    <div class="dressup-app" id="dressup" data-parts={withBase('/images/dressup/parts/')} data-page={withBase('/dressup/')}>
+    <div class="dressup-app" id="dressup" data-parts={withBase('/images/dressup/parts/')} data-engine={withBase('/mascot/')} data-page={withBase('/dressup/')}>
       <div class="dressup-side">
         <section class="dressup-stage border-2 border-black bg-white shadow-hard" aria-label="角色">
           <div class="dressup-view">
             <canvas id="doll" role="img" aria-label="Q 版角色"></canvas>
             <p class="dressup-wait" id="wait">正在穿衣服…</p>
             <p class="dressup-toast" id="toast" role="status" aria-live="polite"></p>
+          </div>
+          <div class="dressup-worn" id="worn">
+            <p id="worn-text" role="status">換一套，網站上的小人就跟著穿</p>
+            <button type="button" id="worn-button">穿上這套</button>
           </div>
           <div class="dressup-tools" role="toolbar" aria-label="造型工具">
             {tools.map(([id, name, d]) => (

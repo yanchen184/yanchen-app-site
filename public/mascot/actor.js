@@ -1,7 +1,7 @@
 // 2D 全身角色：acts.js 的姿勢 → 骨頭角度。頭髮、呆毛、圍巾、衣襬用彈簧，被身體帶著慢半拍跟上。
 import { clamp, ease } from './clips.js';
 import { ACTS, actAt } from './acts.js';
-import { drape, hangHair } from './cloth.js';
+import { createTails, drape, hangHair } from './cloth.js';
 import { blinkTimes, lidAt, speech, talkAt, withMood } from './face.js';
 import { GAITS, GROUND, createSteps } from './gait.js';
 import { spring } from './rig.js';
@@ -44,10 +44,10 @@ const facing = (b, d, amp) => {
 };
 
 export function createActor(rig) {
-  const smile = rig.data.mouth?.smile, { skirt } = rig.data, long = rig.data.bones.some((b) => b.name === 'long1');
+  const smile = rig.data.mouth?.smile, { skirt } = rig.data, long = rig.data.bones.some((b) => b.name === 'long1'), tails = rig.data.tails && createTails(rig.data.tails);
   const st = { yaw: 0, pitch: 0, lookX: 0, lookY: 0, eyeOpen: 1, wink: 0, jelly: 0, belly: [661, 793], poke: { x: 0 }, pokeAt: [0, 0], hand: { L: 'fist', R: 'fist' }, arm: { L: { up: 0, bend: 0, hand: 0 }, R: { up: 0, bend: 0, hand: 0 } }, show: {}, brow: 0, blush: 0, gape: 0, gapeX: 1, flow: {} };
-  const steps = createSteps(), look = { x: 0, y: 0, on: 0, soft: false };
-  const stage = createStage();
+  const steps = createSteps(rig.data.sole, rig.data.hips), look = { x: 0, y: 0, on: 0, soft: false };
+  const stage = createStage(rig.data.hips);
   let ride = null, dir = 1, face = { x: 1, v: 0 }, gaze = {}, from = null, now = null, since = 0, pressed = { x: 0, v: 0 };
   let sp = {}, prev = null, clip = 'idle', mood = 'auto', seed = 1, lines = {};
 
@@ -149,7 +149,7 @@ export function createActor(rig) {
     st.show = { side: seen, right: seen && face.x > 0 ? 1 : 0, left: seen && face.x < 0 ? 1 : 0 }; st.mirror = seen && face.x < 0;
     if (eyes.on > 1e-3) { f.brow = mix(f.brow, 0.25 - 0.45 * eyes.y, eyes.on); f.grin = mix(f.grin, 0.45, eyes.on); }
     express(f);
-    const tilt = eyes.y * (eyes.y > 0 ? LOOK.down : LOOK.up);
+    const tilt = eyes.y * (eyes.y > 0 ? LOOK.down : LOOK.up * (rig.data.neck ? 0.5 : 1));      // 脖子露出來的角色抬頭太多，脖子會拉得太長
     st.yaw = go('yaw', mix(b.yaw, eyes.x * LOOK.yaw, eyes.on), 700, 42, dt); st.turn = b.turn; st.pitch = mix(b.pitch + 0.03 * extra, tilt, eyes.on);
     st.lookX = mix(go('lx', f.look[0] * 5, 420, 34, dt), eyes.ex * LOOK.eyeX, eyes.eon); st.lookY = mix(go('ly', f.look[1] * 4, 420, 34, dt), eyes.ey * LOOK.eyeY, eyes.eon);
     st.jelly = go('jelly', br * 0.04 + b.squash, 260, 9, dt);
@@ -214,13 +214,13 @@ export function createActor(rig) {
     if (pressed.x || pressed.v) { pressed = spring(pressed, 0, 420, 13, dt); if (Math.abs(pressed.x) + Math.abs(pressed.v) < 1e-3) pressed = { x: 0, v: 0 }; st.poke = { x: pressed.x }; }
 
     const limbsBelow = { ...legs(b, hx, hy), ...(side ? side.bones : {}) };
-    if (skirt) st.skirt = drape(skirt, { bones: limbsBelow, side: seen, bodyV, hipV, trailing: Math.abs(trailing), step, wind: wind(0.4), phase: steps.phase * TAU, dt }, go, (n, x) => { sp[n] = { x, v: 0 }; });
     // 走跑時整條手臂都在側髮後面
     const rush = trailing * (clip === 'run' ? 1 : 0.4);
     st.front = b.front; st.sleeve = !!b.front;     // 1 是前臂畫在圍巾前面，0 是壓在圍巾下面
     if (long) st.front = Object.fromEntries(['L', 'R'].map((s) => [s, side ? 0 : Math.max(ease(0.4, 0.75, Math.abs(st.arm[s].bend)), ease(0.7, 1, st.arm[s].up))]));
     if (long) for (const s of ['L', 'R']) st.show[`over_${s}`] = st.show[`high_${s}`] ? 0 : st.front[s];
-    const strands = long ? hangHair({ chest: chestR, tilt: chestR + bones.head.r, headV, yawV, hipV, chestV, rush, step, wind, dt }, go) : { bones: {} };
+    // 趴著時頭往後仰，背後的頭髮照樣貼著背，不跟著甩到旁邊
+    const strands = long ? hangHair({ chest: chestR, tilt: (chestR + bones.head.r) * (1 - ease(0.2, 1.2, Math.abs(b.stage?.r || 0))), headV, yawV, hipV, chestV, rush, step, wind, dt }, go) : { bones: {} };
     if (long) {
       const lift = clamp(-(bodyV + nodV) * 0.07, -70, 26);
       st.flow.long = trail('long', strands.sway, lift - Math.abs(strands.sway) * 0.2, 130, 9, dt);
@@ -231,11 +231,14 @@ export function createActor(rig) {
       ...limbsBelow, ...strands.bones, ...bones, hips: { ...bones.hips, x: hx, y: hy }, hair: { r: hair }, ahoge: { r: 0 },
       scarf_tail: { r: tail }, scarf_tail2: { r: tail2 }, scarf_front: { r: front, y: -22 * Math.abs(st.yaw) }, scarf_front2: { r: front2 },
     }, b, st, dt, clip);
+    if (skirt) st.skirt = drape(skirt, { bones: placed, side: st.show.side, bodyV, hipV, trailing: Math.abs(trailing), step, wind: wind(0.4), phase: steps.phase * TAU, lying: st.hug, dt }, go, (n, x) => { sp[n] = { x, v: 0 }; });
     rig.settle(st);
     rig.solve(placed, st);
     // 坐、趴、起身與換動作時，身體往上讓到最低的地方剛好在地面。走路時踩住的腳留在原地，不調
+    st.floor = stage.grounded && !gait ? GROUND - 6 : Infinity;
     const under = stage.grounded && (!gait || stage.rising) ? rig.lowest(st) - GROUND : 0;
     if (under > 0) rig.solve({ ...placed, root: { ...placed.root, y: placed.root.y - under } }, st);
+    if (tails) st.cords = tails.step({ L: rig.spot('tie_L', st), R: rig.spot('tie_R', st) }, { L: { flow: -rush, flutter: 0.04 * wind(0.3) }, R: { flow: -rush, flutter: 0.04 * wind(1.4) } }, dt);
   };
 
   /** 換動作。預設先空跑一輪，讓彈簧進入循環狀態；soft 是從目前的姿勢接過去 */
@@ -243,7 +246,7 @@ export function createActor(rig) {
     const moving = GAITS[clip] && GAITS[name] && soft;
     clip = name; mood = tone; seed = n; lines = {}; prev = null; since = 0; look.soft = false;
     from = soft ? now : null;
-    if (!soft) sp = {};
+    if (!soft) { sp = {}; tails?.reset(); }
     if (GAITS[name] && !moving) { dir = way; face = { x: soft ? 0 : way, v: 0 }; steps.reset(name, way, soft ? undefined : -1 / 30 / GAITS[name].cycle); }
     if (!soft) for (let i = -Math.round(ACTS[name].dur * 30); i < 0; i++) pose(i / 30);
   };

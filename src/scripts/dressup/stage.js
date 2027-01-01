@@ -1,7 +1,4 @@
 // 舞台：把搭配穿到角色身上，換裝時動作不中斷。
-import { createActor } from './engine/actor.js';
-import { ACTS } from './engine/acts.js';
-import { createRig } from './engine/rig.js';
 import { createWardrobe } from './doll.js';
 
 const FRAME = 1 / 30, BELLY = [661, 793];
@@ -20,10 +17,11 @@ const reactionOf = ({ name, limb, part }) => {
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{ base: string, still: () => boolean, onAct?: (name: string) => void }} options still 為 true 時不自動播放，只有點動作才動
+ * @param {{ base: string, engine: string, still: () => boolean, onAct?: (name: string) => void }} options base 是零件、engine 是動作程式（public/mascot/）的網址；still 為 true 時不自動播放，只有點動作才動
  */
-export function createStage(canvas, { base, still, onAct = () => {} }) {
-  const wardrobe = createWardrobe(base);
+export function createStage(canvas, { base, engine, still, onAct = () => {} }) {
+  const wardrobe = createWardrobe(base), engineReady = Promise.all(['rig', 'actor', 'acts'].map((name) => import(/* @vite-ignore */ `${engine}${name}.js`))).then((modules) => Object.assign({}, ...modules));
+  let ACTS, buildRig, createActor;
   let rig = null, actor = null, style = null, clip = 'idle', clock = 0, last = 0, wanted = null, busy = null, frame = 0, seen = true;
 
   const fit = () => {
@@ -47,9 +45,10 @@ export function createStage(canvas, { base, still, onAct = () => {} }) {
   function start(name) { clip = name; clock = 0; actor.play(name, { soft: true }); onAct(name); }
 
   const dress = async (next) => {
-    const made = await wardrobe.assemble(next);
+    const [made, loaded] = await Promise.all([wardrobe.assemble(next), engineReady]);
+    ({ ACTS, buildRig, createActor } = loaded);
     rig?.dispose();
-    rig = createRig(canvas, made);
+    rig = buildRig(canvas, made);
     rig.setView(VIEW);
     actor = createActor(rig);
     style = next;

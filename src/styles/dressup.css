@@ -15,6 +15,10 @@
 .dressup-toast { position: absolute; left: 50%; bottom: .625rem; width: max-content; max-width: calc(100% - 1.5rem); padding: .5rem .875rem; font-size: .875rem; font-weight: 700; line-height: 1.5; color: #fff; background: #0a0a0a; opacity: 0; transform: translate(-50%, 8px); transition: opacity 200ms ease, transform 200ms ease; pointer-events: none; }
 .dressup-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
+.dressup-worn { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 48px; padding: 2px 2px 2px .75rem; border-top: var(--line); background: #fff; font-size: .875rem; font-weight: 700; line-height: 1.4; }
+.dressup-worn[data-on] p::before { content: '✓ '; }
+.dressup-worn button { flex: none; min-height: 44px; padding: 0 .875rem; border: var(--line); background: var(--color-neub-yellow); font-weight: 700; }
+.dressup-worn[data-on] button { background: #fff; }
 .dressup-tools { display: grid; grid-template-columns: repeat(5, 1fr); border-top: var(--line); }
 .dressup-tools button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .125rem; min-height: 52px; font-size: .75rem; font-weight: 700; background: #fff; }
 .dressup-tools button + button { border-left: var(--line); }
@@ -68,14 +72,14 @@
 .dressup-tools button:focus-visible { outline-offset: -4px; }
 
 @media (hover: hover) {
-  .dressup :is(.dressup-row, .dressup-tools) button:not(:disabled, [aria-pressed='true']):hover { background: var(--color-neub-yellow); }
+  .dressup :is(.dressup-row, .dressup-tools, .dressup-worn) button:not(:disabled, [aria-pressed='true']):hover { background: var(--color-neub-yellow); }
   .dressup-tiles > :not(:has(:disabled)):hover .dressup-thumb:not(.is-none) { background-color: #fbeeb0; }
 }
 
 @media (max-width: 1023.98px) {
   .dressup-stage { position: sticky; top: var(--top); margin-inline: calc(-1 * var(--side)); border-width: 0 0 2px; background: var(--color-neub-bg); box-shadow: none; }
   .dressup-view canvas { height: calc(100% - 4px); }
-  .dressup :is(.dressup-row, .dressup-tabs, .dressup-tiles, .dressup-swatches) :is(button, label, input) { scroll-margin-block: calc(var(--top) + var(--view) + 5rem) 5rem; }
+  .dressup :is(.dressup-row, .dressup-tabs, .dressup-tiles, .dressup-swatches) :is(button, label, input) { scroll-margin-block: calc(var(--top) + var(--view) + 8rem) 5rem; }
 }
 
 @media (max-width: 1023.98px) and (max-height: 520px) {

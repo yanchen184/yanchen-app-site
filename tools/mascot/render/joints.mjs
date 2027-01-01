@@ -1,5 +1,5 @@
 // 逐格檢查關節：跑完每個動作與換動作的過場，不開瀏覽器。用法：node tools/mascot/render/joints.mjs [--skin yanchen,mint] [--engine 資料夾] [--all]
-// 換裝頁的引擎：node tools/mascot/render/joints.mjs --dress [--skin party,winter]，--skin 是 src/data/dressup.json 的預設造型，沒寫就全部。
+// 換裝頁的造型：node tools/mascot/render/joints.mjs --dress [--skin party,winter]，--skin 是 src/data/dressup.json 的預設造型，沒寫就全部。
 // 列出動作要求的角度超出極限多少、手臂不在關節處的彎曲、骨頭長度的變化；有不在例外清單裡的就以 1 結束。--all 連例外也列。
 import { fork } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url)), REPO = resolve(HERE, '../../..');
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
 const DRESS = process.argv.includes('--dress'), PRESETS = DRESS ? JSON.parse(readFileSync(join(REPO, 'src/data/dressup.json'), 'utf8')).presets : [];
-const RUNTIME = resolve(opt('--engine', join(REPO, DRESS ? 'src/scripts/dressup/engine' : 'public/mascot'))), SKINS = opt('--skin', DRESS ? PRESETS.map((p) => p.id).join() : 'yanchen,mint').split(',');
+const RUNTIME = resolve(opt('--engine', join(REPO, 'public/mascot'))), SKINS = opt('--skin', DRESS ? PRESETS.map((p) => p.id).join() : 'yanchen,mint').split(',');
 const load = (name) => import(pathToFileURL(join(RUNTIME, name)));
 const DT = 1 / 30, DEG = 180 / Math.PI;
 const ELBOW = 16;             // 離手肘多遠以內算關節，骨架單位
@@ -38,10 +38,10 @@ const REST_CUE = { angle: 0, swing: 0, lag: 0, spin: 0, dir: 1, woozy: 0, lay: 0
 
 /** 換裝頁：真的走一次組裝，只是圖都是空的 */
 const dressed = async (id) => {
-  const { createWardrobe } = await import(pathToFileURL(join(RUNTIME, '../doll.js')));
+  const { createWardrobe } = await import(pathToFileURL(join(REPO, 'src/scripts/dressup/doll.js')));
   globalThis.ImageData = class { constructor(width, height) { Object.assign(this, { width, height, data: new Uint8ClampedArray(width * height * 4) }); } };
   globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ width: 1, data: [] }) }) }) };
-  return createRig(fakeCanvas(), await createWardrobe(`${join(REPO, 'public/images/dressup/parts')}/`).assemble(PRESETS.find((p) => p.id === id).style));
+  return (await load('rig.js')).buildRig(fakeCanvas(), await createWardrobe(`${join(REPO, 'public/images/dressup/parts')}/`).assemble(PRESETS.find((p) => p.id === id).style));
 };
 const undressed = (skin) => createRig(fakeCanvas(), `${[join(RUNTIME, 'skins', skin), join(REPO, 'tools/mascot/skins', skin)].find(existsSync)}/`);
 

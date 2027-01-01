@@ -92,7 +92,7 @@ python tools/mascot/2d/build/build2d.py public/images/blog/single-image-2d-rig-s
 
 ## 關節
 
-- 關節表在 `public/mascot/joints.js`，角度與理由寫在 `docs/mascot.md`。換裝頁有一份一樣的 `src/scripts/dressup/engine/joints.js`，兩份要一起改。
+- 關節表在 `public/mascot/joints.js`，角度與理由寫在 `docs/mascot.md`。換裝頁和網站共用這一份。
 - 動作可以要求任何角度，`rig.js` 會收進極限；要求的原始角度留在 `st.asked`。
 - 逐格檢查所有動作與過場，不開瀏覽器：
 

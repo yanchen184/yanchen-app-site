@@ -3,7 +3,9 @@
  * 首頁吉祥物：從 Hero 底線後面探出頭，捲離後縮進右下角圓窗。
  * 骨架與個性程式跟文章互動頁共用同一份（public/.../lab/），首頁這邊只管擺放、泡泡與載入時機。
  */
+import { PARTS_VERSION } from '../lib/parts-version';
 import { withBase } from '../lib/url';
+import { KEY as WORN_KEY } from '../scripts/dressup/worn';
 
 interface Props {
   latest?: { title: string; slug: string };
@@ -24,6 +26,10 @@ const talks = [
   class="mascot"
   data-mascot
   data-lab={withBase('/images/blog/single-image-2d-rig-see-through-webgl/lab/')}
+  data-base={withBase('/mascot/')}
+  data-parts={withBase('/images/dressup/parts/')}
+  data-parts-version={PARTS_VERSION}
+  data-worn-key={WORN_KEY}
   data-talks={JSON.stringify(talks)}
 >
   <div class="mascot-stage" data-mascot-stage>

@@ -26,6 +26,10 @@
 | `src/scripts/dressup/doll.js` | 載入零件、上色、排成一張貼圖 |
 | `src/scripts/dressup/stage.js` | 畫布、動作、存圖 |
 | `src/scripts/dressup/page.ts` | 按鈕與分頁 |
+| `src/scripts/dressup/worn.ts` | 記住訪客穿著的造型代碼 |
+| `src/scripts/dressup/outfit.ts` | 網站吉祥物照代碼組造型，組好的存在瀏覽器 |
+| `src/scripts/dressup/home-doll.ts` | 首頁的小人穿訪客的造型 |
+| `public/mascot/` | 骨架與動作，換裝頁和網站共用 |
 
 ## 加一個零件
 

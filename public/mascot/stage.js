@@ -1,6 +1,6 @@
 // 整隻角色離開站姿時用的骨架層：身體繞任一點轉、側面的腿、坐著與懸空的腿。acts 用 body.stage 指定，沒指定就原樣通過。
 import { clamp, ease } from './clips.js';
-import { ankleAt } from './gait.js';
+import { ankleAt, SPREAD } from './gait.js';
 import { spring } from './rig.js';
 
 const TAU = Math.PI * 2, BLEND = 0.18, RISE = 0.26;     // RISE 是從坐或趴直接換到站姿的秒數
@@ -15,13 +15,15 @@ const turnAbout = (r, [px, py], x, y) => {
   return { r, x: dx - (c * dx - s * dy) + x, y: dy - (s * dx + c * dy) + y };
 };
 const SQUAT = { sthigh: -0.55, sshin: 1.15 };
-const legBones = ({ legs, side }) => {
-  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot, x = 0, long = 1] = side[s]; return [[`sthigh_${s}`, { r: thigh, x }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot, sx: long }]]; }));
+const legBones = ({ legs, side }, shift) => {
+  if (side) return Object.fromEntries(['N', 'F'].flatMap((s) => { const [thigh, shin, foot, x = 0, long = 1] = side[s]; return [[`sthigh_${s}`, { r: thigh, x: x + shift[s] }], [`sshin_${s}`, { r: shin }], [`sfoot_${s}`, { r: foot, sx: long }]]; }));
   if (!legs) return {};
   return Object.fromEntries(['L', 'R'].flatMap((s) => { const [thigh, calf, foot, short = 1] = legs[s]; return [[`thigh_${s}`, { r: thigh, sy: short }], [`calf_${s}`, { r: calf }], [`foot_${s}`, { r: foot, sy: 1 / short }]]; }));
 };
 
-export function createStage() {
+/** own 是這個角色側面腿的兩個髖關節。動作都照 SPREAD 的位置算，差多少在這裡補 */
+export function createStage(own = SPREAD) {
+  const shift = { N: SPREAD.N - own.N, F: SPREAD.F - own.F };
   let clip = '', from = null, rising = false, grounded = false, last = null, since = 0, wrap = 0, hug = 0, sway = { x: 0, v: 0 }, was = 0;
 
   /** bones 是 actor 算好的骨頭，回傳換上 body.stage 的版本 */
@@ -29,7 +31,7 @@ export function createStage() {
     if (name !== clip) { from = last; clip = name; since = 0; }
     since += dt;
     st.fx = fx;
-    const { r = 0, pivot = ROOT, x = 0, y = 0, side, snap = false, drape = 0, tail = 0 } = stage, own = turnAbout(r, pivot, x, y);
+    const { r = 0, pivot = ROOT, x = 0, y = 0, side, snap = false, drape = 0, tail = 0 } = stage, goal = turnAbout(r, pivot, x, y);
     // 坐或趴的時候換成站著的動作：先用側面的腿伸直，站直了才換成正面的腿
     // 趴著被拎起來時，角度與位置由網站接好，不必先起身
     rising = !!from?.low && !side && !stage.sunk && !(snap && Math.abs(from.root.r) > 0.3) && since < RISE;
@@ -42,10 +44,10 @@ export function createStage() {
       st.mirror = dir < 0;
     }
     if (stage.over) { st.over = true; }
-    const legs = { ...Object.fromEntries(LEGS.map((n) => [n, bones[n] || {}])), ...legBones(stage) };
-    let root = own;
+    const legs = { ...Object.fromEntries(LEGS.map((n) => [n, bones[n] || {}])), ...legBones(stage, shift) };
+    let root = goal;
     if (from && k < 1) {
-      if (!snap || rising) { const r0 = near(from.root.r, own.r); root = { r: mix(r0, own.r, k), x: mix(from.root.x, own.x, k), y: mix(from.root.y, own.y, k) }; }
+      if (!snap || rising) { const r0 = near(from.root.r, goal.r); root = { r: mix(r0, goal.r, k), x: mix(from.root.x, goal.x, k), y: mix(from.root.y, goal.y, k) }; }
       // 一邊是正面腿、另一邊是側面腿時各畫各的，不混
       // 起身途中屈膝，腳才會在身體下面
       if (rising) for (const s of ['N', 'F']) {
@@ -68,6 +70,8 @@ export function createStage() {
     // 朝左趴著時，圍巾尾端在肚子那一側，壓在身體底下
     if (wrap > 0) bones.scarf_tail = { ...bones.scarf_tail, r: mix(bones.scarf_tail?.r || 0, -1.75, wrap), x: 60 * wrap, sx: 1 - 0.45 * wrap, sy: 1 - 0.45 * wrap };
     if (Math.abs(speed) > 0.05) for (const n of ['hair', 'ahoge']) st.flow[n] = st.flow[n].map(([a, b]) => [a - speed * 3.2, b]);
+    // 拎著時長髮照重力垂下
+    if (st.flow.long && drape) for (const n of ['long', 'lock']) st.flow[n] = st.flow[n].map(([a, b]) => [a - sway.x * (n === 'long' ? 260 : 120), b]);
 
     return { ...bones, ...legs, root: { ...bones.root, r: root.r, x: root.x, y: (bones.root?.y || 0) + root.y } };
   };

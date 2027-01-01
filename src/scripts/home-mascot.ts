@@ -2,6 +2,7 @@
 
 type Vec = [number, number];
 type View = [number, number, number, number];
+export type { Hit, Motion, Rig };
 interface MotionState { belly: Vec }
 interface Hit { zone: string; x: number; y: number }
 interface Rig {
@@ -29,6 +30,7 @@ interface Mind {
   bye(): void;
   tick(dt: number): void;
 }
+interface Body { rig: Rig; motion: Motion }
 interface RigModule { createRig(c: HTMLCanvasElement, base: string, o: { atlasName: string }): Promise<Rig> }
 interface MotionModule { createMotion(rig: Rig, o: { calm: number; restless: boolean }): Motion }
 interface MindModule { createMind(m: Motion, o: { say(kind: string): void }): Mind }
@@ -70,6 +72,33 @@ const must = <T extends Element>(root: ParentNode, sel: string): T => {
 };
 const clamp1 = (v: number): number => Math.min(1, Math.max(-1, v));
 
+/** 訪客穿著的造型代碼；沒換過，或瀏覽器不准讀時是 null */
+const wornCode = (root: HTMLElement): string | null => {
+  try { return localStorage.getItem(root.dataset.wornKey ?? ''); } catch { return null; }
+};
+
+/** 預設的半身角色 */
+async function original(lab: string, canvas: HTMLCanvasElement, still: boolean): Promise<Body> {
+  const [{ createRig }, { createMotion }] = await Promise.all([
+    import(/* @vite-ignore */ `${lab}rig.js`) as Promise<RigModule>,
+    import(/* @vite-ignore */ `${lab}motion.js`) as Promise<MotionModule>,
+  ]);
+  const rig = await createRig(canvas, lab, { atlasName: 'atlas-half.webp' });
+  return { rig, motion: createMotion(rig, { calm: still ? 0 : 1, restless: false }) };
+}
+
+/** 訪客換過裝就穿他的造型，沒換過或穿不上時是 null */
+async function dressed(root: HTMLElement, canvas: HTMLCanvasElement): Promise<Body | null> {
+  if (!wornCode(root)) return null;
+  try {
+    const { base = '', parts = '', partsVersion = '' } = root.dataset;
+    return await (await import('./dressup/home-doll')).createDoll(canvas, { base, parts, version: partsVersion });
+  } catch (e: unknown) {
+    console.warn('換好的造型沒有載入：', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
 async function start(root: HTMLElement): Promise<void> {
   const lab = root.dataset.lab ?? '';
   const talks = JSON.parse(root.dataset.talks ?? '[]') as Talk[];
@@ -84,13 +113,10 @@ async function start(root: HTMLElement): Promise<void> {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = matchMedia('(max-width: 767px)');
 
-  const [{ createRig }, { createMotion }, { createMind }] = await Promise.all([
-    import(/* @vite-ignore */ `${lab}rig.js`) as Promise<RigModule>,
-    import(/* @vite-ignore */ `${lab}motion.js`) as Promise<MotionModule>,
+  const [{ createMind }, { rig, motion }] = await Promise.all([
     import(/* @vite-ignore */ `${lab}mind.js`) as Promise<MindModule>,
+    dressed(root, canvas).then((body) => body ?? original(lab, canvas, still)),
   ]);
-  const rig = await createRig(canvas, lab, { atlasName: 'atlas-half.webp' });
-  const motion = createMotion(rig, { calm: still ? 0 : 1, restless: false });
 
   // ── 泡泡 ──
   let talkIndex = 0;
@@ -274,6 +300,9 @@ async function start(root: HTMLElement): Promise<void> {
 
 const root = document.querySelector<HTMLElement>('[data-mascot]');
 if (root) {
+  // 用上一頁回來時，如果造型已經換過就重新載入
+  const wearing = wornCode(root);
+  addEventListener('pageshow', (e) => { if (e.persisted && wornCode(root) !== wearing) location.reload(); });
   const boot = (): void => {
     start(root).catch((e: unknown) => {
       root.dataset.state = 'off';

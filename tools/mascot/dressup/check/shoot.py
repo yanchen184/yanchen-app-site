@@ -23,7 +23,7 @@ BROWSERS = 6
 class Files(SimpleHTTPRequestHandler):
     def translate_path(self, path: str) -> str:
         path = path.split('?')[0]
-        for prefix, root in (('/src/', REPO / 'src/scripts/dressup'), ('/parts/', REPO / 'public/images/dressup/parts'), ('/', HERE)):
+        for prefix, root in (('/src/', REPO / 'src/scripts/dressup'), ('/parts/', REPO / 'public/images/dressup/parts'), ('/mascot/', REPO / 'public/mascot'), ('/', HERE)):
             if path.startswith(prefix):
                 return str(root / path[len(prefix):])
         return ''

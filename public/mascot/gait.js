@@ -10,10 +10,10 @@ export const GAITS = {
 };
 export const GROUND = 1242;
 const HIP = 872, THIGH = 116, SHIN = 130, LEG = THIGH + SHIN, SOLE = 124;
-// 鞋底的三個支點，相對於踝：腳跟、平底的前緣、往上翹的鞋尖
-const HEEL = { x: -58, y: SOLE, on: -58 }, TOE = { x: 124, y: SOLE, on: 124 }, TIP = { x: 168, y: 112, on: 124 + Math.hypot(44, 12) };
-const TIP_FROM = Math.atan2(TOE.y - TIP.y, TIP.x - TOE.x);   // 腳跟抬到這個角度，支點就從平底前緣換到鞋尖
-const CENTER = 665, HIPS = { N: 628, F: 702 };          // 側面腿的兩個髖關節，以朝右為準
+const BOOT = { heel: -58, toe: 124, tip: 168 };         // 鞋底的三個支點離踝多遠：腳跟、平底的前緣、往上翹的鞋尖
+const TIP_UP = 12;                                      // 鞋尖比平底高多少
+const CENTER = 665;
+export const SPREAD = { N: 628, F: 702, turn: 0 };        // 側面腿的兩個髖關節，以朝右為準；turn 是骨盆跟著跨步轉、同側髖關節往前移的最大距離
 const STAND = 78;                                       // 正面站著時腳離中線的距離
 const STEP = 18;                                        // 走起來之後左右腳離中線的距離
 const SQUAT = 90;                                       // 骨盆最多往下沉多少，急轉彎時才不會整個蹲下去
@@ -35,40 +35,47 @@ export function solveLeg(dx, dy) {
   return { thigh: base - hip, knee };
 }
 
-/** 鞋底貼著地面滾動時，踝相對於平放位置的位移。角度為負繞腳跟，為正先繞平底前緣、再繞鞋尖；支點不滑動 */
-const roll = (a) => {
-  const p = a < 0 ? HEEL : a < TIP_FROM ? TOE : TIP;
-  return [p.on - p.x * Math.cos(a) + p.y * Math.sin(a), -p.x * Math.sin(a) - p.y * Math.cos(a)];
-};
+/** 一雙鞋踩地的算法，sole 是鞋底的三個支點 */
+const soleOf = ({ heel, toe, tip }) => {
+  const HEEL = { x: heel, y: SOLE, on: heel }, TOE = { x: toe, y: SOLE, on: toe }, TIP = { x: tip, y: SOLE - TIP_UP, on: toe + Math.hypot(tip - toe, TIP_UP) };
+  const from = Math.atan2(TIP_UP, tip - toe);           // 腳跟抬到這個角度，支點就從平底前緣換到鞋尖
+  /** 鞋底貼著地面滾動時，踝相對於平放位置的位移。角度為負繞腳跟，為正先繞平底前緣、再繞鞋尖；支點不滑動 */
+  const roll = (a) => {
+    const p = a < 0 ? HEEL : a < from ? TOE : TIP;
+    return [p.on - p.x * Math.cos(a) + p.y * Math.sin(a), -p.x * Math.sin(a) - p.y * Math.cos(a)];
+  };
 
-/** 腳掌轉到角度 a 時，鞋底最低的地方在踝下面多遠 */
-const depth = (a) => Math.max(...[HEEL, TOE, TIP].map((p) => p.x * Math.sin(a) + p.y * Math.cos(a)));
-/** 腳踝轉不到 pitch 時鞋底會變低，把踝抬高同樣的距離 */
-const plant = (dx, dy, pitch) => {
-  let leg = solveLeg(dx, dy);
-  for (let i = 0, lift = 0; i < 3; i++) {
-    const shin = leg.thigh + leg.knee;
-    lift = Math.max(lift, depth(shin + ankleAt(pitch, shin)) - depth(pitch));
-    if (lift <= 0) break;
-    leg = solveLeg(dx, dy - lift);
-  }
-  return leg;
-};
+  /** 腳掌轉到角度 a 時，鞋底最低的地方在踝下面多遠 */
+  const depth = (a) => Math.max(...[HEEL, TOE, TIP].map((p) => p.x * Math.sin(a) + p.y * Math.cos(a)));
+  /** 腳踝轉不到 pitch 時鞋底會變低，把踝抬高同樣的距離 */
+  const plant = (dx, dy, pitch) => {
+    let leg = solveLeg(dx, dy);
+    for (let i = 0, lift = 0; i < 3; i++) {
+      const shin = leg.thigh + leg.knee;
+      lift = Math.max(lift, depth(shin + ankleAt(pitch, shin)) - depth(pitch));
+      if (lift <= 0) break;
+      leg = solveLeg(dx, dy - lift);
+    }
+    return leg;
+  };
 
-/** 踩住的腳落在身體後面太遠時，腳踝勾到極限也貼不平，改成腳跟離地，支點留在原地。x、y 是鞋底轉到 pitch 時，踝相對於髖的位置；回傳腳跟抬高後的角度與踝的位置 */
-const heelUp = (x, y, pitch) => {
-  const [rx, ry] = roll(pitch), at = (p) => { const [ax, ay] = roll(p); return { pitch: p, x: x + ax - rx, y: y + ay - ry }; };
-  const flat = (f) => { const { thigh, knee } = solveLeg(f.x, f.y); return f.pitch - thigh - knee >= -JOINTS.ankle.up * RAD; };
-  if (flat(at(pitch))) return at(pitch);
-  let lo = pitch, hi = HEEL_UP;
-  for (let i = 0; i < 12; i++) { const p = (lo + hi) / 2; if (flat(at(p))) hi = p; else lo = p; }
-  return at(hi);
+  /** 踩住的腳落在身體後面太遠時，腳踝勾到極限也貼不平，改成腳跟離地，支點留在原地。x、y 是鞋底轉到 pitch 時，踝相對於髖的位置；回傳腳跟抬高後的角度與踝的位置 */
+  const heelUp = (x, y, pitch) => {
+    const [rx, ry] = roll(pitch), at = (p) => { const [ax, ay] = roll(p); return { pitch: p, x: x + ax - rx, y: y + ay - ry }; };
+    const flat = (f) => { const { thigh, knee } = solveLeg(f.x, f.y); return f.pitch - thigh - knee >= -JOINTS.ankle.up * RAD; };
+    if (flat(at(pitch))) return at(pitch);
+    let lo = pitch, hi = HEEL_UP;
+    for (let i = 0; i < 12; i++) { const p = (lo + hi) / 2; if (flat(at(p))) hi = p; else lo = p; }
+    return at(hi);
+  };
+  return { roll, plant, heelUp };
 };
 
 /** 空中的腳擺到幾成 */
 const swing = (f) => clamp((f.q - f.from.q) / (1 - f.from.q));
 
-export function createSteps() {
+export function createSteps(shoe = BOOT, HIPS = SPREAD) {
+  const { roll, plant, heelUp } = soleOf(shoe);
   let feet, body, phase, dir, gait, pace;
 
   const home = (s) => (s === 'N' ? -1 : 1) * mix(STAND, STEP, pace);
@@ -124,9 +131,10 @@ export function createSteps() {
     }
   };
 
+  const hipAt = (s) => HIPS[s] + (s === 'N' ? 1 : -1) * HIPS.turn * clamp(dir * (feet.N.ankle[0] - feet.F.ankle[0]) / 120, -1, 1);
   /** 踩住的這隻腳，骨盆往下沉到底時還伸不伸得到 */
   const reaches = (s) => {
-    const f = feet[s], x = CENTER + dir * (f.ankle[0] - body[0]) - HIPS[s], y = GROUND + f.ankle[1] - body[1] - HIP - SQUAT;
+    const f = feet[s], x = CENTER + dir * (f.ankle[0] - body[0]) - hipAt(s), y = GROUND + f.ankle[1] - body[1] - HIP - SQUAT;
     return Math.hypot(x, y) < LEG - 1;
   };
   /** 兩隻腳都站好了 */
@@ -134,7 +142,7 @@ export function createSteps() {
 
   /** 側面腿的骨頭角度與骨盆高度。左右朝向由 rig 鏡射，這裡一律以朝右計算 */
   const legs = () => {
-    const seen = ['N', 'F'].map((s) => ({ s, f: feet[s], x: CENTER + dir * (feet[s].ankle[0] - body[0]) - HIPS[s], y: GROUND + feet[s].ankle[1] - body[1] - HIP }));
+    const seen = ['N', 'F'].map((s) => ({ s, f: feet[s], x: CENTER + dir * (feet[s].ankle[0] - body[0]) - hipAt(s), y: GROUND + feet[s].ankle[1] - body[1] - HIP }));
     const bounce = pace * (gait.sink + gait.bob * Math.cos((phase - gait.duty / 2) * 2 * TAU));
     // 支撐腳伸不到地時，骨盆往下沉到伸得到為止
     const need = Math.max(...seen.filter(({ f }) => !f.air).map(({ x, y }) => y - Math.sqrt(Math.max(0, (LEG - 0.5) ** 2 - x * x))));
@@ -143,7 +151,7 @@ export function createSteps() {
     for (const { s, f, x, y } of seen) {
       const sole = f.air ? { x, y: y - hy, pitch: f.pitch } : heelUp(x, y - hy, f.pitch), { thigh, knee } = plant(sole.x, sole.y, sole.pitch);
       f.raised = { x: dir * (sole.x - x), y: sole.y - y + hy, pitch: sole.pitch };
-      bones[`sthigh_${s}`] = { r: thigh }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: ankleAt(sole.pitch, thigh + knee) };
+      bones[`sthigh_${s}`] = { r: thigh, ...(HIPS.turn ? { x: hipAt(s) - HIPS[s] } : {}) }; bones[`sshin_${s}`] = { r: knee }; bones[`sfoot_${s}`] = { r: ankleAt(sole.pitch, thigh + knee) };
     }
     return { bones, hy };
   };

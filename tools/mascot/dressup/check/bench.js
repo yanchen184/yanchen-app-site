@@ -1,7 +1,7 @@
 // 檢查腳本用的頁面：指定搭配、動作、第幾格，拍下透明 PNG。
-import { createActor } from '/src/engine/actor.js';
-import { ACTS } from '/src/engine/acts.js';
-import { createRig } from '/src/engine/rig.js';
+import { createActor } from '/mascot/actor.js';
+import { ACTS } from '/mascot/acts.js';
+import { buildRig } from '/mascot/rig.js';
 import { createWardrobe } from '/src/doll.js';
 
 const canvas = document.getElementById('c'), wardrobe = createWardrobe('/parts/'), FRAME = 1 / 30;
@@ -12,7 +12,7 @@ window.BENCH = {
   async shots(style, jobs, { size, view, only, blink } = {}) {
     [canvas.width, canvas.height] = size.map((v) => v * 2);       // 畫兩倍大再縮小，線條才不會鋸齒
     rig?.dispose();
-    rig = createRig(canvas, await wardrobe.assemble(style));
+    rig = buildRig(canvas, await wardrobe.assemble(style));
     rig.setView(view);
     const out = [], filter = only && ((m) => new RegExp(only).test(m.name));
     let actor = null, clip = '', at = -1;

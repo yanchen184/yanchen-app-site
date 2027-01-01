@@ -1,9 +1,11 @@
 ---
 /** 內頁右下角的全身吉祥物。骨架與動作在 public/mascot/，這裡只管擺放、關閉與載入時機。 */
+import { PARTS_VERSION } from '../lib/parts-version';
 import { withBase } from '../lib/url';
+import { KEY as WORN_KEY } from '../scripts/dressup/worn';
 ---
 
-<div class="site-mascot" data-site-mascot data-base={withBase('/mascot/')} hidden>
+<div class="site-mascot" data-site-mascot data-base={withBase('/mascot/')} data-parts={withBase('/images/dressup/parts/')} data-parts-version={PARTS_VERSION} data-worn-key={WORN_KEY} hidden>
   <canvas aria-hidden="true"></canvas>
   <button type="button" class="site-mascot-hit" data-hit aria-label="跟吉祥物打招呼" title="戳我、按住把我拎起來，或雙擊空白處叫我過去"></button>
   <a class="site-mascot-dress" href={withBase('/dressup/')} draggable="false" data-dress><span>換衣服</span></a>

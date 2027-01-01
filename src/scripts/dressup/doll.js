@@ -81,7 +81,7 @@ const armsOverHair = (meshes, short) => meshes.flatMap((m) => {
 });
 
 /** 膚色越暖，腮紅的門檻越高，臉紅時才不會整張臉變色 */
-const warmth = ([r, , b]) => (r - b) / 255 > 0.11 ? { warm: (r - b) / 255 + 0.02 } : {};
+const warmth = ([r, , b]) => (r - b) / 255 > 0.11 ? { warm: [(r - b) / 255 + 0.02, (r - b) / 255 + 0.19] } : {};
 
 /** base 是零件檔所在的網址，結尾有斜線 */
 export function createWardrobe(base) {
@@ -105,7 +105,7 @@ export function createWardrobe(base) {
     return shades.get(key).art;
   };
 
-  /** 搭配 → createRig 的 { data, image } */
+  /** 搭配 → buildRig 的 { data, image } */
   const assemble = async (style) => {
     const parts = await Promise.all(partsOf(style).map(part)), find = (kind) => parts.find((p) => p.name.startsWith(kind));
     const [body] = parts, hair = find('hair-'), bottom = find('bottom-'), long = (hair.bones || []).length > 0, hat = find('hat-');
@@ -124,7 +124,7 @@ export function createWardrobe(base) {
     const wrapped = parts.some((p) => p.meshes.some((m) => m.name === 'scarf_loop')), layers = layersOf(wrapped), rank = (m) => layers.findIndex((r) => r.test(m.name));
     const all = parts.flatMap((p) => p.meshes.filter((m) => (m.name !== 'ears' || hair.ears) && (m.name !== 'nape' || wrapped)).map((m) => place(p, m)));
     const meshes = [...all, ...(long ? armsOverHair(all.filter((m) => m.limb), find('top-').short) : [])].map((m) => [rank(m), m]).sort((a, b) => a[0] - b[0]).map(([, m]) => m);
-    const data = { ...body.frame, bones, meshes, limb: find('top-').limb, neck: body.neck, sole: find('shoe-').sole, mouth: find('mouth-').mouth, ...warmth(rgb(style.colors.skin)),
+    const data = { ...body.frame, bones, meshes, limb: find('top-').limb, neck: body.neck, sole: find('shoe-').sole, mouth: { ...find('mouth-').mouth, center: true }, ...warmth(rgb(style.colors.skin)),
       ...(bottom.skirt ? { skirt: bottom.skirt } : {}), ...(hair.tails ? { tails: hair.tails } : {}) };
     return { data, image };
   };
