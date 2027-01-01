@@ -9218,9 +9218,11 @@ const posts = [
   },
   {
     slug: 'context-mode-claude-code-token-test',
-    title: 'Context Mode 說省 99.4%，帳單省多少？10 個任務實測：平均少 44%，小任務反而貴',
-    metaDescription: 'Context Mode 2.2.24 裝與不裝，10 個任務跑 60 次。總成本少 43.8%，讀大檔省 43% 到 83%，小任務貴 3% 到 8%。README 的 99.4% 是 bytes 不是帳單。',
-    excerpt: '我們用 10 個任務、60 次執行，把 Context Mode README 的「省 99.4%」換算成 Claude Code 帳單，答案全部正確。整體成本少 43.8%，但省下的幾乎都來自三個整份讀大檔的任務；改小函式、查設定值反而貴 3% 到 8%。',
+    title: 'Context Mode 值得裝嗎？常叫 Claude Code 讀大檔，費用少 43% 到 83%，只改小地方反而貴',
+    metaDescription:
+      'Context Mode 是替 Claude Code 省費用的免費外掛。10 個任務、裝與不裝共跑 60 次：讀整份大檔少 43% 到 83%，跑測試只少 4% 到 10%，小任務反而貴 3% 到 8%，而且會變慢。附該不該裝的對照表。',
+    excerpt:
+      'Context Mode 是 Claude Code 的免費外掛，把太長的檔案和輸出擋在對話外面，用來省費用。我們跑了 60 次比較帳單：常叫 Claude 讀整份大檔的人值得裝，費用少 43% 到 83%；多半改小地方、問問題的人不用裝，反而貴 3% 到 8%，而且會變慢。',
     category: 'AI 工具',
     tags: ['Context Mode', 'Claude Code', 'token', 'AI 成本', 'MCP', 'hook', 'coding agent', '開源'],
     publishDate: '2027-01-04',
@@ -9251,11 +9253,11 @@ const posts = [
   },
   {
     slug: 'lemo-opuscar-claude-code-99-film-styles',
-    title: '「99 種電影風格」真的分得出來嗎？我們用 Claude Code 拍 10 種、盲測 129 次，算出每支成本',
+    title: '用 Claude Code 做動畫短片，99 種風格真的有差嗎？一支約 3 美元，交件前要自己看一遍',
     metaDescription:
-      'lemo-opuscar 的 99 種風格是不是換皮？我們實拍 10 種、做 129 次盲測、比對 99 份說明書：10 種全部認得出來，說明書重疊中位 2.4%，10 秒片每支中位 US$2.61。附試玩頁與資料。',
+      'lemo-opuscar 是讓 Claude Code 寫程式做動畫短片的免費外掛，有 99 種風格。實拍 10 種再盲測：風格認得出來，但 8 組太像；一支 10 秒片約 3 美元、10 到 30 分鐘，可以商用。附適合誰用和驗收步驟。',
     excerpt:
-      '我們用 lemo-opuscar 實拍 10 種風格，再讓沒看過製作過程的 Claude 只看畫面猜：10 種猜 30 次全對，官方 99 張海報第一名命中 91 張。文章附每支片的成本與時間、容易搞混的 8 組風格，以及可以試玩的猜風格頁。',
+      'lemo-opuscar 是 Claude Code 的免費外掛，讓 Claude 寫程式做出動畫短片，有 99 種美術風格。我們拍了 10 種再盲測：風格真的分得出來，一支 10 秒片約 3 美元、等 10 到 30 分鐘，適合片頭和社群動畫；真人或寫實場景做不了，交件前也一定要自己看一遍。',
     category: 'AI 工具',
     tags: ['Claude Code', 'lemo-opuscar', 'AI 影片', '動畫', '盲測', '成本試算', '授權'],
     publishDate: '2027-01-06',
@@ -9321,11 +9323,11 @@ const posts = [
   },
   {
     slug: 'claude-code-mcp-casper-sound-effects-game',
-    title: '小遊戲音效能自動配嗎？音效站做成 MCP，Claude 重跑 8 次的穩定度實測',
+    title: '小遊戲缺音效，叫 Claude Code 自己去找：3 個平均 34 秒配好，放進遊戲前多跑一行',
     metaDescription:
-      '把免費音效站做成 MCP server，讓 Claude Code 自己搜尋、挑選、下載遊戲音效。3 個事件平均 34 秒配完，得分與失敗 5 次都選同一支；附原始碼與音量、空白檢查腳本。',
+      '小遊戲缺音效，可以讓 Claude Code 到免費音效站自己搜尋、挑選、下載。重跑 8 次：3 個音效平均 34 秒配好、選擇穩定，但音量忽大忽小、有一支慢半拍。附接法、授權重點和一行修整指令。',
     excerpt:
-      '我們研究 AI 能不能替小遊戲自動配音效：把免費音效站做成只有兩個工具的 MCP server，讓 Claude Code 對兩種遊戲重複配音 8 次，再分析波形。3 個事件平均 34 秒配完，選擇很穩定；但同組音量落差 6.4 dB、有一支開頭空白 157 毫秒，附上的腳本能一行修整。',
+      '做小遊戲缺音效，可以叫 Claude Code 到免費音效站自己搜尋、挑選、下載，3 個音效平均 34 秒配好，重跑也很穩定。適合只缺幾個現成音效的人；但 AI 聽不到聲音，挑到的檔案忽大忽小、有一支慢半拍，放進遊戲前要多跑一行文中附的修整指令。',
     category: 'AI 工具',
     tags: ['MCP', 'Claude Code', '遊戲音效', '音效站', 'Node.js', 'ffmpeg', '遊戲開發'],
     publishDate: '2027-01-10',
@@ -9388,11 +9390,11 @@ const posts = [
   },
   {
     slug: 'last-boring-slide-claude-cinematic-deck-remake',
-    title: 'Claude 做簡報該選 PPTX 還是會動的 HTML？同一份提案做 9 次，比較時間、費用與開檔問題',
+    title: 'Claude 做簡報選 PPTX 還是會動的網頁？別人要改字用 PPTX，自己上台講用範本',
     metaDescription:
-      '同一份 10 頁提案讓 Claude 做 9 次：PPTX 平均 2 分 44 秒，從零寫 HTML 6 分 50 秒，套範本 1 分 43 秒。附動態簡報範本與 PowerPoint 中文字型修正程式。',
+      '請 Claude 做簡報，該選 PPTX 還是會動的網頁？同一份 10 頁提案各做 3 次：別人要改字選 PPTX，但要先修中文字型；自己上台講就套網頁範本，平均 1 分 43 秒。附選擇表、動態範本和字型修正程式。',
     excerpt:
-      '我們讓 Claude 把同一份 10 頁提案做成 PPTX、從零寫的動態 HTML 和套範本的 HTML，各做 3 次，再用 PowerPoint 和瀏覽器逐份檢查。套範本最快，平均 1 分 43 秒；3 份 PPTX 有 2 份打開後中文變成新細明體。範本和修正程式都能下載。',
+      '請 Claude 做簡報，別人要自己改字就選 PPTX，自己上台講或傳連結就選會動的網頁。我們把同一份 10 頁提案做了 9 份來比：套範本最快、問題最少，平均 1 分 43 秒；PPTX 有 2 份打開後中文變成新細明體，交出去前要先檢查。範本和修正程式都能下載。',
     category: 'AI 工具',
     tags: ['Claude', 'AI 簡報', 'PPTX', 'HTML 簡報', 'python-pptx', 'Web Animations API', '實測'],
     publishDate: '2027-01-12',

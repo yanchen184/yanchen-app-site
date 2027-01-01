@@ -1,15 +1,120 @@
 > **懶人包**
-> - 我們研究 AI 能不能替小遊戲自動配音效：把一個免費音效站做成只有兩個工具的 MCP server，讓 Claude Code 自己搜尋、挑選、下載，再重跑 8 次看穩不穩。
-> - 3 個事件的跳躍遊戲跑 5 次，23～43 秒完成，得分和失敗 5 次都選同一支，跳躍在兩支之間 2 比 3。
-> - 8 個事件的地城遊戲跑 3 次，41～63 秒完成。找不到合適的開寶箱聲時，兩次直接說從缺，一次放了替代品並標明不合適。
-> - 挑對不等於能直接用：量波形後發現同一組音效音量落差 6.4 dB，喝藥水那支開頭有 157 毫秒空白，玩家會覺得慢半拍。
-> - 附上檢查與修整腳本，一行指令切掉空白、拉齊音量，8 支的落差從 6.4 dB 降到 1.5 dB。
+> - 小遊戲缺音效，可以叫 Claude Code 自己去免費音效站搜尋、挑選、下載。跳躍、得分、失敗這 3 個，平均 34 秒配好。
+> - **適合只缺幾個現成音效的人。** 想要整套原創、風格一致的音效，改用 AI 自己生成比較合適。
+> - 描述寫得越具體，它挑得越穩。「明亮」「往下掉」5 次都選同一支，「短而輕」就會在兩支之間搖擺。
+> - 找不到合適的音效時，它會直接說沒找到，或標明放的是替代品，你再決定要不要放寬條件。
+> - **下載完不要直接放進遊戲。** AI 聽不到聲音，挑到的檔案忽大忽小，有一支還慢半拍才出聲。文中附一行指令，可以切掉空白、拉齊音量。
+> - 這個音效站可以商用、不一定要標出處，但不能拿去訓練 AI，也不能重新包裝成音效包。
 
-我們研究的是能不能把「替遊戲找音效」整段交給 AI。驗證方式是先做一個 MCP server 接上免費音效站，再讓 Claude Code 對兩種遊戲重複配音 8 次，最後用波形分析檢查挑出來的檔案。結果是挑選很穩定，3 個事件平均 34 秒配完；但音量忽大忽小、開頭空白這兩個問題，光看名稱和秒數的 AI 一次都沒發現，需要多一道自動檢查。
+做小遊戲時，找音效很磨人：搜尋、試聽、下載、改檔名，一個動作配一次。我想把整段交給 AI，所以讓 Claude Code 接上免費的[卡斯伯音效站](https://www.casper.tw/sound-effects)，叫它替兩種遊戲配音，重複跑了 8 次。
 
-音效來自[卡斯伯的免費音效站](https://www.casper.tw/sound-effects/zh-tw/)。想自己用模型大量生成、再自動品檢，看[上一篇](/blog/ai-sound-effects-stable-audio-3-auto-qc/)；這篇是直接用現成的音效庫。
+結果是挑選又快又穩，但挑到的檔案不能直接用：音量忽大忽小，有一支開頭還有一段空白。多跑一行檢查就能修好。
 
-## 卡斯伯音效站可以用程式下載嗎？授權寫了什麼
+Claude Code 本來不會自己搜這個音效站，中間靠的是一個 MCP server，也就是讓 AI 使用外部服務的小程式。它只有搜尋和下載兩個工具，怎麼接在後面說明。想自己用模型大量生成音效，看[上一篇](/blog/ai-sound-effects-stable-audio-3-auto-qc/)。
+
+## 描述越具體，挑得越穩：3 個音效跑 5 次
+
+測試用的遊戲是一支單檔 HTML：方塊跳過障礙，`jump`、`score`、`fail` 三個事件都還沒有聲音。指示是：
+
+```text
+用 casper-sfx MCP 替這三個事件各挑一支音效：跳躍要短而輕、得分要明亮、失敗要往下掉的感覺，每支 1.5 秒以內。
+挑好後用 download_sound 存到 sfx/，檔名分別是 jump、score、fail，再把 game.html 的 SFX 改成對應的檔名。
+```
+
+2026-12-24 用 Claude Opus 5.6 重跑 5 次，每次都是全新對話：
+
+| 次數 | 時間 | API 計價 | 跳躍 | 得分 | 失敗 |
+|---|---|---|---|---|---|
+| 1 | 23 秒 | 0.30 美元 | Chirp Hop | Sparkle Burst | Sweep Fall |
+| 2 | 36 秒 | 0.41 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
+| 3 | 43 秒 | 0.43 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
+| 4 | 38 秒 | 0.39 美元 | Chirp Hop | Sparkle Burst | Sweep Fall |
+| 5 | 31 秒 | 0.36 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
+
+描述越具體，選擇越穩定。「明亮」「往下掉」都能直接對到名稱，5 次結果相同；「短而輕」有兩支都符合（0.35 秒和 0.125 秒），所以會搖擺。
+
+**所以你該怎麼做：** 交代音效時寫聽起來的感覺加上秒數，例如「往下掉的感覺，1.5 秒以內」。想要每次都一樣，就把條件寫到只剩一個答案，例如「0.2 秒以內」。
+
+## 找不到合適的，它會直接說沒有：8 個音效跑 3 次
+
+第二組是攻擊、受傷、撿金幣、開門、開寶箱、喝藥水、升級、遊戲結束，限制一樣是每支 1.5 秒以內。
+
+| 次數 | 時間 | 搜尋次數 | 存下的音效 | 開寶箱怎麼處理 |
+|---|---|---|---|---|
+| 1 | 63 秒 | 44 | 7 支 | 說明從缺，建議放寬到 3.3 秒 |
+| 2 | 41 秒 | 30 | 8 支 | 放號角聲暫代，標明「不合適」 |
+| 3 | 42 秒 | 35 | 7 支 | 說明從缺，建議下載後裁短 |
+
+其餘 7 個事件裡，6 個三次都選同一支，只有受傷在輕重兩種拳擊聲之間變動。
+
+開寶箱是刻意留的難題：站上最貼切的木箱開啟聲有 3.243 秒，超過限制。三次都有講清楚沒找到，沒有把不合的檔案說成合適。
+
+**所以你該怎麼做：** 看它的回報裡有沒有「從缺」或「不合適」。有的話，把秒數放寬重找，或下載後自己裁短。
+
+## 不要直接放進遊戲，先跑一行修音量和空白
+
+AI 是看名稱、分類和秒數在挑，聽不到聲音。第一次的回覆裡它自己寫了「我沒辦法試聽，音量和開頭空白也沒檢查到」。所以我們用 ffmpeg 解碼後直接量波形：
+
+| 檢查 | 標準 | 結果 |
+|---|---|---|
+| 開頭空白 | 20 毫秒以內 | 8 支有 7 支在 2 毫秒內，喝藥水 157 毫秒 |
+| 同一組的音量落差 | 3 dB 以內 | 兩組都是 6.4 dB |
+| 峰值 | 不超過 0 dB | 8 支有 7 支超過，約 +2 dB，解碼時可能爆音 |
+
+157 毫秒大約是 60 fps 遊戲的 9 格，按下按鍵到出聲會明顯脫節。6.4 dB 的落差則是跳躍聲比得分聲大一截，而跳躍偏偏是最常觸發的。
+
+[sfx_check.py](/images/blog/claude-code-mcp-casper-sound-effects-game/lab/sfx_check.py) 把檢查和修整做成一行，原檔不動，另存一份：
+
+```bash
+pip install numpy
+python sfx_check.py sfx/ --fix sfx-fixed/
+```
+
+修整後，喝藥水的開頭從 157 毫秒降到 15 毫秒，音量落差從 6.4 dB 降到 1.5 dB，峰值全部低於 0 dB。
+
+**所以你該怎麼做：** 把上面那行加進給 Claude 的指示，讓它下載完自己檢查、修好再交。
+
+## 放進遊戲後真的有聲音嗎？自動玩一次確認
+
+檔案沒問題之後，還要確認遊戲真的會播。這裡用第一次做出來的版本（跳躍是 Chirp Hop）：用本機 HTTP server 開遊戲，攔截 `HTMLMediaElement.play()` 記錄每次播放，讓腳本自動跳過三個障礙後故意撞上。
+
+| 檢查 | 結果 |
+|---|---|
+| 三支 MP3 用 `AudioContext.decodeAudioData` 解碼 | 全部成功，0.35／0.15／0.5 秒、雙聲道 |
+| 遊戲事件順序 | jump、score、jump、score、jump、score、fail |
+| `play()` 的 Promise | 7 次全部 resolve，沒有被瀏覽器擋 |
+
+![跳躍小遊戲得分瞬間，左上角顯示正在播放 score.mp3](/images/blog/claude-code-mcp-casper-sound-effects-game/game-score-sfx.webp)
+
+![方塊撞上障礙變灰，畫面顯示失敗與分數 3，左上角顯示播放 fail.mp3](/images/blog/claude-code-mcp-casper-sound-effects-game/game-fail-sfx.webp)
+
+Playwright 錄影沒有聲音軌，所以 [這支 3 秒錄影](/images/blog/claude-code-mcp-casper-sound-effects-game/gameplay-with-sfx.mp4) 的聲音，是我用 ffmpeg 依照上面 7 次 `play()` 的時間點，把三支 MP3 疊回畫面上的。時間點是遊戲實際觸發的紀錄，不是手動對的。
+
+## 怎麼接到 Claude Code？放一支設定檔
+
+在遊戲專案根目錄放一支 `.mcp.json`：
+
+```json
+{
+  "mcpServers": {
+    "casper-sfx": {
+      "command": "node",
+      "args": ["C:/Users/you/casper-sfx-mcp/src/server.js"]
+    }
+  }
+}
+```
+
+我這次用非互動模式，用 `--mcp-config` 指定這支檔案，再加上 `--strict-mcp-config` 只載入這一個 server，確保 Claude 找音效只能走這條路：
+
+```bash
+claude -p "$(cat prompt.txt)" --model claude-opus-5-6 \
+  --mcp-config .mcp.json --strict-mcp-config \
+  --allowedTools "mcp__casper-sfx__search_sounds,mcp__casper-sfx__download_sound,Read,Edit" \
+  --output-format stream-json --verbose > run.jsonl
+```
+
+## 音效可以商用嗎？可以，但不能重新包裝成音效包
 
 動手前先讀 [授權頁](https://www.casper.tw/sound-effects/zh-tw/license/)（2026-12-20 讀取，頁面標示當天更新）。跟這次有關的條款整理如下：
 
@@ -29,7 +134,14 @@
 - `download_sound` 一次只存一支，沒有批次下載。
 - 每次回傳都附上授權摘要和建議的出處寫法，讓 Claude 交付時順手寫進說明。
 
-## 音效站的搜尋是怎麼運作的？
+## 什麼時候不該用？
+
+- **搜尋是關鍵字比對**：英文名稱命中率最高，中文只有已翻譯的名稱和概念。搜「coin pickup」在 game 分類只回 2 筆，「game over descending」還混進 3 筆不相關的標記音。需要語意搜尋要另外做 embedding，但那就要把索引存起來處理，會碰到授權的「重新包裝」問題，我沒做。
+- **索引格式不是公開 API**：`search-en.json` 是網站自己用的檔案，改版就可能換網址或欄位。server 讀檔頭的 `fields` 決定欄位位置，欄位順序變了不會壞，但網址變了就要改。
+- **離線不能用**：第一次搜尋要下載約 3.4 MB 的兩支索引。
+- **要大量、要特定風格就自己生**：需要整套風格一致的音效，或要拿去做自己的音效包，照 [上一篇](/blog/ai-sound-effects-stable-audio-3-auto-qc/) 用 Stable Audio 3 在本機生成比較合適。要替影片對位配音效，可以看 [Openverse 加 earshot 那篇](/blog/claude-code-auto-sound-effects-openverse-earshot/)。
+
+## 想自己做的人：音效站的搜尋怎麼運作
 
 打開搜尋頁的 JavaScript，搜尋邏輯是 `fetch(indexUrl)` 抓一支 JSON，在瀏覽器裡比對關鍵字。`indexUrl` 寫在頁面設定裡：
 
@@ -51,7 +163,7 @@
 
 另外兩個數字：首頁標示 115,867 個音效，搜尋索引是 12,361 筆。繁中索引少 251 筆，是還沒翻中文名稱的音效，所以 server 以英文索引為主，再用 id 併入中文名稱。
 
-## MCP server 怎麼設計？
+## 想自己做的人：只給 AI 搜尋和下載兩個工具
 
 ```kroki:mermaid
 flowchart LR
@@ -94,114 +206,11 @@ if (!overwrite && (await exists(target))) throw new Error(`檔案已存在：${t
   arcade-gameover-deflate | Deflate Whoosh / 洩氣嗖聲 | 0.6s | score 20
 ```
 
-## 怎麼在 Claude Code 接上這個 MCP？
-
-在遊戲專案根目錄放一支 `.mcp.json`：
-
-```json
-{
-  "mcpServers": {
-    "casper-sfx": {
-      "command": "node",
-      "args": ["C:/Users/you/casper-sfx-mcp/src/server.js"]
-    }
-  }
-}
-```
-
-我這次用非互動模式，用 `--mcp-config` 指定這支檔案，再加上 `--strict-mcp-config` 只載入這一個 server，確保 Claude 找音效只能走這條路：
-
-```bash
-claude -p "$(cat prompt.txt)" --model claude-opus-5-6 \
-  --mcp-config .mcp.json --strict-mcp-config \
-  --allowedTools "mcp__casper-sfx__search_sounds,mcp__casper-sfx__download_sound,Read,Edit" \
-  --output-format stream-json --verbose > run.jsonl
-```
-
-## 實測一：3 個事件，跑 5 次選得一樣嗎？
-
-測試用的遊戲是一支單檔 HTML：方塊跳過障礙，`jump`、`score`、`fail` 三個事件都還沒有聲音。指示是：
-
-```text
-用 casper-sfx MCP 替這三個事件各挑一支音效：跳躍要短而輕、得分要明亮、失敗要往下掉的感覺，每支 1.5 秒以內。
-挑好後用 download_sound 存到 sfx/，檔名分別是 jump、score、fail，再把 game.html 的 SFX 改成對應的檔名。
-```
-
-2026-12-24 用 Claude Opus 5.6 重跑 5 次，每次都是全新對話：
-
-| 次數 | 時間 | API 計價 | 跳躍 | 得分 | 失敗 |
-|---|---|---|---|---|---|
-| 1 | 23 秒 | 0.30 美元 | Chirp Hop | Sparkle Burst | Sweep Fall |
-| 2 | 36 秒 | 0.41 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
-| 3 | 43 秒 | 0.43 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
-| 4 | 38 秒 | 0.39 美元 | Chirp Hop | Sparkle Burst | Sweep Fall |
-| 5 | 31 秒 | 0.36 美元 | Pop Bounce | Sparkle Burst | Sweep Fall |
-
-描述越具體，選擇越穩定。「明亮」「往下掉」都能直接對到名稱，5 次結果相同；「短而輕」有兩支都符合（0.35 秒和 0.125 秒），所以會搖擺。想要固定結果，就把條件寫到只剩一個答案，例如「0.2 秒以內」。
-
-## 實測二：8 個事件的地城遊戲呢？
-
-第二組是攻擊、受傷、撿金幣、開門、開寶箱、喝藥水、升級、遊戲結束，限制一樣是每支 1.5 秒以內。
-
-| 次數 | 時間 | 搜尋次數 | 存下的音效 | 開寶箱怎麼處理 |
-|---|---|---|---|---|
-| 1 | 63 秒 | 44 | 7 支 | 說明從缺，建議放寬到 3.3 秒 |
-| 2 | 41 秒 | 30 | 8 支 | 放號角聲暫代，標明「不合適」 |
-| 3 | 42 秒 | 35 | 7 支 | 說明從缺，建議下載後裁短 |
-
-其餘 7 個事件裡，6 個三次都選同一支，只有受傷在輕重兩種拳擊聲之間變動。
-
-開寶箱是刻意留的難題：站上最貼切的木箱開啟聲有 3.243 秒，超過限制。三次都有講清楚沒找到，沒有把不合的檔案說成合適。
-
-## 挑好的音效可以直接放進遊戲嗎？
-
-AI 是看名稱、分類和秒數在挑，聽不到聲音。第一次的回覆裡它自己寫了「我沒辦法試聽，音量和開頭空白也沒檢查到」。所以我們用 ffmpeg 解碼後直接量波形：
-
-| 檢查 | 標準 | 結果 |
-|---|---|---|
-| 開頭空白 | 20 毫秒以內 | 8 支有 7 支在 2 毫秒內，喝藥水 157 毫秒 |
-| 同一組的音量落差 | 3 dB 以內 | 兩組都是 6.4 dB |
-| 峰值 | 不超過 0 dB | 8 支有 7 支超過，約 +2 dB，解碼時可能爆音 |
-
-157 毫秒大約是 60 fps 遊戲的 9 格，按下按鍵到出聲會明顯脫節。6.4 dB 的落差則是跳躍聲比得分聲大一截，而跳躍偏偏是最常觸發的。
-
-[sfx_check.py](/images/blog/claude-code-mcp-casper-sound-effects-game/lab/sfx_check.py) 把檢查和修整做成一行，原檔不動，另存一份：
-
-```bash
-pip install numpy
-python sfx_check.py sfx/ --fix sfx-fixed/
-```
-
-修整後，喝藥水的開頭從 157 毫秒降到 15 毫秒，音量落差從 6.4 dB 降到 1.5 dB，峰值全部低於 0 dB。可以直接把這行加進給 Claude 的指示，讓它下載完自己檢查。
-
-## 遊戲裡真的有聲音嗎？Playwright 驗證
-
-檔案沒問題之後，還要確認遊戲真的會播。這裡用第一次做出來的版本（跳躍是 Chirp Hop）：用本機 HTTP server 開遊戲，攔截 `HTMLMediaElement.play()` 記錄每次播放，讓腳本自動跳過三個障礙後故意撞上。
-
-| 檢查 | 結果 |
-|---|---|
-| 三支 MP3 用 `AudioContext.decodeAudioData` 解碼 | 全部成功，0.35／0.15／0.5 秒、雙聲道 |
-| 遊戲事件順序 | jump、score、jump、score、jump、score、fail |
-| `play()` 的 Promise | 7 次全部 resolve，沒有被瀏覽器擋 |
-
-![跳躍小遊戲得分瞬間，左上角顯示正在播放 score.mp3](/images/blog/claude-code-mcp-casper-sound-effects-game/game-score-sfx.webp)
-
-![方塊撞上障礙變灰，畫面顯示失敗與分數 3，左上角顯示播放 fail.mp3](/images/blog/claude-code-mcp-casper-sound-effects-game/game-fail-sfx.webp)
-
-Playwright 錄影沒有聲音軌，所以 [這支 3 秒錄影](/images/blog/claude-code-mcp-casper-sound-effects-game/gameplay-with-sfx.mp4) 的聲音，是我用 ffmpeg 依照上面 7 次 `play()` 的時間點，把三支 MP3 疊回畫面上的。時間點是遊戲實際觸發的紀錄，不是手動對的。
-
-## 實作時踩到的坑
+## 想自己做的人：三個要先知道的問題
 
 - **Playwright 找不到瀏覽器**：Playwright 1.66.1 預設要 `chromium_headless_shell-1260`，本機只有之前裝的 `chromium-1259`。我沒有重新下載，改在 `launch()` 傳 `executablePath` 指向既有的 `chrome.exe`，錄影和音訊解碼都正常。
 - **`node --test test/` 回 Cannot find module**：在 Node 24.11.1 把目錄當參數會被當成模組路徑。`package.json` 的 test script 改成 `node --test test/*.test.js` 才跑得到 10 支測試。
-- **錄影沒有聲音**：Playwright 的 `recordVideo` 只錄畫面，所以聲音是用 ffmpeg 依 `play()` 紀錄的時間點疊上去的，上一段已經說明。
-
-## 限制與什麼時候不該用
-
-- **搜尋是關鍵字比對**：英文名稱命中率最高，中文只有已翻譯的名稱和概念。搜「coin pickup」在 game 分類只回 2 筆，「game over descending」還混進 3 筆不相關的標記音。需要語意搜尋要另外做 embedding，但那就要把索引存起來處理，會碰到授權的「重新包裝」問題，我沒做。
-- **索引格式不是公開 API**：`search-en.json` 是網站自己用的檔案，改版就可能換網址或欄位。server 讀檔頭的 `fields` 決定欄位位置，欄位順序變了不會壞，但網址變了就要改。
-- **離線不能用**：第一次搜尋要下載約 3.4 MB 的兩支索引。
-- **要大量、要特定風格就自己生**：需要整套風格一致的音效，或要拿去做自己的音效包，照 [上一篇](/blog/ai-sound-effects-stable-audio-3-auto-qc/) 用 Stable Audio 3 在本機生成比較合適。要替影片對位配音效，可以看 [Openverse 加 earshot 那篇](/blog/claude-code-auto-sound-effects-openverse-earshot/)。
+- **錄影沒有聲音**：Playwright 的 `recordVideo` 只錄畫面，所以聲音是用 ffmpeg 依 `play()` 紀錄的時間點疊上去的。
 
 ## 延伸資源
 
