@@ -52,7 +52,7 @@
 
 電腦是 i9-13900KF 加 RTX 4070 12GB，anarlog 用 2.0.22。測試時電腦還有其他工作在跑，CPU 約有一半被占用。
 
-## Windows 內建的轉文字很慢，一小時會議要等3 小時
+## Windows 內建的轉文字很慢，一小時的會議要等 3 小時
 
 我們把一段 2.7 秒的語音，用四種內建模型各轉幾次：
 
@@ -101,21 +101,21 @@ anarlog 可以接「Custom」轉錄服務，格式跟 Deepgram 相同。我們�
 
 安裝步驟：
 
-1. 安裝套件。
+**步驟 1**：安裝套件。
 
-   ```bash
-   pip install faster-whisper opencc-python-reimplemented
-   ```
+```bash
+pip install faster-whisper opencc-python-reimplemented
+```
 
-2. 下載 [gpu_stt_server.py](/images/blog/anarlog-chinese-meeting-notes-test/lab/gpu_stt_server.py)，執行它。第一次會下載模型。
+**步驟 2**：下載 [gpu_stt_server.py](/images/blog/anarlog-chinese-meeting-notes-test/lab/gpu_stt_server.py)，執行它。第一次會下載模型。
 
-   ```bash
-   python gpu_stt_server.py
-   ```
+```bash
+python gpu_stt_server.py
+```
 
-3. 看到 `ready http://127.0.0.1:9010/v1` 之後，打開 anarlog 的 Settings → Voice，選 Custom。Base URL 填 `http://127.0.0.1:9010/v1`，模型填 `large-v3-turbo`。
+**步驟 3**：看到 `ready http://127.0.0.1:9010/v1` 之後，打開 anarlog 的 Settings → Voice，選 Custom。Base URL 填 `http://127.0.0.1:9010/v1`，模型填 `large-v3-turbo`。
 
-4. 把人名和專有名詞加進 Settings → Voice → Vocabulary。這支程式會把它們交給 Whisper。
+**步驟 4**：把人名和專有名詞加進 Settings → Voice → Vocabulary。這支程式會把它們交給 Whisper。
 
 同一場 93 秒的會議，從介面匯入到轉完是 10.4 秒，顯存多用約 2.5GB。這支服務只聽本機、沒有密碼，不要開放到網路上。
 
