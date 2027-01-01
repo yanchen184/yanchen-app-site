@@ -292,8 +292,8 @@ async def run(url: str, jobs: list[tuple], options) -> list[dict]:
                 page = await context.new_page()
                 await page.route(lambda link: not link.startswith(url), lambda route: route.abort())
                 await page.add_init_script(RECORDER + "sessionStorage.setItem('site-mascot-seen', '1');")
-                await ready(page, url)
-                async with hands:
+                async with hands:      # 手機上他站好 5 秒就會自己收起來，所以輪到了才載入頁面
+                    await ready(page, url)
                     t0 = await play(page, Hand(page, size == '390'))
                 rows, off = await watch(page, t0, SETTLE + 2)
                 if out:

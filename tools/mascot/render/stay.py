@@ -100,6 +100,8 @@ async def leave_page(page, hand):
 def flying_then(after, delay=0.12, way='右上'):
     async def play(page, hand):
         t = await fling(page, hand, way, FAST)
+        if await page.evaluate('mascotAct') in ('drop', 'land', 'idle'):
+            raise Missed('沒有飛起來')
         await page.wait_for_timeout(delay * 1000)
         await after(page, hand)
         late = await now(page)      # 換頁之後時間從 0 重新算
