@@ -9184,11 +9184,11 @@ const posts = [
   },
   {
     slug: 'opensky-voice-control-computer-windows-test',
-    title: 'Opensky 實測：開源「用講的操控電腦」在 Windows 跑 ChatGPT 與離線兩條路線',
+    title: '用一句話操控電腦，Opensky 值得裝嗎？開程式、捲頁面很快，叫 AI 代點比自己動手慢',
     metaDescription:
-      'Opensky 是 MIT 開源桌面 agent，看主螢幕截圖替你點按、打字、捲動。Windows 0.9.1 實測：內建指令 0.7～2 秒，ChatGPT 路線搜尋 25.8 秒、算 123×45 花 54.8 秒；離線 qwen3-vl 8B 冷載入 4 分 19 秒要先預載，而且只看主螢幕。',
+      'Opensky 是免費開源的電腦助理，講或打一句話就替你開程式、捲頁面、點按打字。Windows 實測：固定口令約 1 到 2 秒，交給 ChatGPT 代點要 25～55 秒，雙螢幕只看得到主螢幕。附該不該裝的對照表和安裝步驟。',
     excerpt:
-      'Opensky 是 2026-12-14 上 GitHub、四天破 5,000 星的 MIT 開源桌面 agent，講一句或打一句話，它截主螢幕的圖交給 ChatGPT 或本機 Ollama，再替你點按、打字、捲動。我在 Windows 實測 0.9.1：內建指令 0.7～2 秒，ChatGPT 路線一個任務 25～55 秒能完成，離線 8B 模型冷載入 4 分 19 秒得先預載——而且視窗在第二螢幕它就看不到，語音這次也沒測成。',
+      'Opensky 是免費開源的電腦助理，你講一句或打一句話，它替你開程式、捲頁面、點按和打字。我在 Windows 上打字實測：「打開瀏覽器」這類固定口令約 1 到 2 秒，值得裝來用；交給 ChatGPT 代點，一件事要等 25～55 秒，比自己動手慢。語音因為麥克風收不到聲音，這次沒測成。',
     category: 'AI 工具',
     tags: ['Opensky', '桌面 agent', '語音操控電腦', 'Computer Use', 'ChatGPT', 'Ollama', 'Qwen3-VL', '開源', 'Windows'],
     publishDate: '2027-01-02',
