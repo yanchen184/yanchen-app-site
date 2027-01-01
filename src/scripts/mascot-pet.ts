@@ -87,8 +87,8 @@ const SWING_SPEED = 520, SHAKE = 0.17, SHAKE_FADE = 0.12;       // 每次快速�
 // 放手前 0.08 秒的速度（touch.js 的 speedOf）比 THROW_SPEED 快才是丟，不然都是放下
 const THROW_SPEED = 1200, THROW_MAX = 2300, BOUNCE = 0.45, BUMP = 0.35;
 const STICK_S = 0.12, SPRING = 0.6, CEILING = 0.4, FLAT = 0.26;  // 貼在牆上多久、左右邊與上緣彈回來剩多少速度、最扁壓掉多少
-// 飛出畫面要同時夠快、而且這麼快的移動連續 HARD_S 秒以上，用距離算。滑鼠的門檻是每秒幾個螢幕寬，收在 HARD_MOUSE 之內；手指與筆是 HARD_TOUCH
-const HARD_SCREENS = 3.3, HARD_MOUSE = [5500, 9000], HARD_TOUCH = 5000, HARD_S = 0.085, HARD_MAX = 3000;
+// 飛出畫面要同時夠快、而且這麼快的移動連續 HARD_S 秒以上（滑鼠、手指），用距離算。滑鼠的門檻是每秒幾個螢幕寬，收在 HARD_MOUSE 之內；手指與筆是 HARD_TOUCH
+const HARD_SCREENS = 3.3, HARD_MOUSE = [5500, 9000], HARD_TOUCH = 4000, HARD_S = [0.085, 0.06], HARD_MAX = 3000;
 const STEEP = 2.2, DOWNWARD = 0.6;                             // 往上比往旁邊多幾倍算往上丟；往下超過往旁邊的幾倍就不會出去
 const PEEK_AT = 1.1, GLANCE_S = 1.3, FALL_AT = 0.9;             // 從放手算起幾秒開始探頭、探多久、幾秒從上面掉下來
 const WATCH_ANGLE = 4.2, DIZZY_ANGLE = Math.PI * 8, LOST_AFTER = 0.28, AWAY_S = 0.6;       // 角色站在角落，繞圈時游標會短暫跑出視窗
@@ -236,8 +236,8 @@ export async function createPet(host: PetHost): Promise<Pet> {
     pull = v;
   };
   const isHard = (speed: number, swing: number): boolean => {
-    const least = kind === 'mouse' ? clamp(screen.width * HARD_SCREENS, HARD_MOUSE[0], HARD_MOUSE[1]) : HARD_TOUCH * scale();
-    return speed > least && swing > least * HARD_S;
+    const mouse = kind === 'mouse', least = mouse ? clamp(screen.width * HARD_SCREENS, HARD_MOUSE[0], HARD_MOUSE[1]) : HARD_TOUCH * scale();
+    return speed > least && swing > least * HARD_S[mouse ? 0 : 1];
   };
   const release = (at: Release | null): void => {
     if (host.act() !== 'held') return;
