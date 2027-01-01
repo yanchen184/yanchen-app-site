@@ -160,7 +160,7 @@ python lab/scripts/run_one.py out day 0 60
 - 霧、雨、逆光和夜間都是影像處理，每種只有一個強度。結果只能說「在這個強度下」。
 - 模擬器會固定回報駕駛很專心，所以駕駛監控沒有測到。
 
-同樣用「讓程式代替人反覆跑」來找問題，可以看[模擬玩家測一鍵遊戲](/blog/one-button-game-simulated-player-test/)。同一張 RTX 4070 還能在本機跑什麼，可以看 [ACE Music 生歌實測](/blog/ace-music-v1-flash-local-song-generation-test/)和 [Haru-4B 語音對話實測](/blog/haru-4b-full-duplex-voice-model-rtx-4070-test/)。
+同樣用「讓程式代替人反覆跑」來找問題，可以看[模擬玩家測單鍵遊戲](/blog/one-button-game-simulated-player-test/)。同一張 RTX 4070 還能在本機跑什麼，可以看 [ACE Music 生歌實測](/blog/ace-music-v1-flash-local-song-generation-test/)和 [Haru-4B 語音對話實測](/blog/haru-4b-full-duplex-voice-model-rtx-4070-test/)。
 
 如果你的團隊想導入 AI，但不確定它在什麼情況下會出錯，[可以找我們一起設計測試](https://yanchen.app/services/)。
 
