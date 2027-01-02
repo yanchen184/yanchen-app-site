@@ -9037,7 +9037,7 @@ const posts = [
       '自己練唱、練琴，用 Demucs：比較快，沒有顯示卡也能跑。成品要給客戶或放進產品，用 Meta 在 2026 年 12 月底公開的 stem-fission：程式和模型都標 MIT，Demucs 官方則寫明模型檔的授權不清楚。兩個都在自己的電腦跑，歌不用上傳；別人的歌拆成伴奏後，發布前仍要取得授權。',
     category: 'AI 工具',
     tags: ['stem-fission', 'Demucs', '人聲分離', '去人聲', '伴奏', '本機 AI', '開源模型'],
-    publishDate: '2027-02-19',
+    publishDate: '2027-01-02',
     faqItems: [
       {
         q: '不上傳歌，能在自己的電腦去人聲嗎？',

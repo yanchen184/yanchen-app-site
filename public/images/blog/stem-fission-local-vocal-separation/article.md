@@ -196,7 +196,7 @@ uv pip install demucs==4.1.0 numpy
 
 其他要注意的歌：
 
-- **重低音的電子舞曲**：官方 GitHub 上有人[回報](https://github.com/facebookresearch/stem-fission/issues/5)，hardstyle 這類電子樂的大鼓會在鼓和貝斯兩軌之間跳來跳去，甚至重複出現。回報用的是大模型，小模型我們沒測這類歌。
+- **重低音的電子舞曲**：官方 GitHub 上有人[回報](https://github.com/facebookresearch/stem-fission/issues/5)，hardstyle 這類電子樂的大鼓會在鼓和貝斯兩軌之間跳來跳去，甚至重複出現。回報者後來也試了小模型：沒有重複出現，但還是會跳軌，程度較輕。這類歌我們自己沒測。
 - **和聲、合唱、吉他與鋼琴**：人聲全部算一軌，拆不出主唱與和聲；吉他和鋼琴都在 `other`，分不開。
 - **殘響**：人聲軌會帶著原本的空間殘響。官方另有去殘響模型，我們沒測。
 
