@@ -85,13 +85,14 @@ const HANGING: readonly Point[] = [...pair(60, -690), ...pair(330, -560), ...pai
 // 時間是秒、距離是 px、速度是 px／秒。桌機角色高 208px，縮小時速度門檻跟著調低
 const TALL = 208, GRAVITY = 14, SWING_PULL = 46, SWING_DRAG = 4.2, SWING_MAX = 1.2;
 const SWING_SPEED = 520, SHAKE = 0.17, SHAKE_FADE = 0.12;       // 每次快速換方向累積 SHAKE，到 1 就暈
-// 放手前 0.08 秒的速度（touch.js 的 speedOf）比 THROW_SPEED 快才是丟，不然都是放下
-const THROW_SPEED = 1200, LAUNCH = 3400;                       // LAUNCH 是飛出去的最高速度：60 格時一格約 57 px，看得清楚
+// 放手速度往旁邊與往上的部分，到飛出畫面那條線的 THROW 倍才是丟，不然都是放下
+const THROW = 0.3;
+const SOFTEST = 1200, LAUNCH = 3400;                           // 丟出去的最低、最高速度。LAUNCH 在 60 格時一格約 57 px，看得清楚
 // 飛出畫面的線：放手速度要超過，而且這麼快的移動連續 HARD_S 秒（用距離算）。滑鼠是每秒幾個螢幕寬，收在 HARD_MOUSE 之內；手指與筆是 HARD_TOUCH。沒到線的一律撞牆彈回
 const HARD_SCREENS = 8, HARD_MOUSE = [12000, 24000], HARD_TOUCH = 8000, HARD_S = 0.0875;
 const STEEP = 2.2, DOWNWARD = 0.6;                             // 往上比往旁邊多幾倍算往上丟；往下超過往旁邊的幾倍就不會出去
 const PEEK_AT = 1.1, GLANCE_S = 1.3, FALL_AT = 0.9;             // 從放手算起幾秒開始探頭、探多久、幾秒從上面掉下來
-const FULL = 0.75, DAZED = 0.75;                               // 力道 0～1：放手速度從 THROW_SPEED 到那條線的 FULL 倍；超過 DAZED，落地後會暈
+const FULL = 0.75, DAZED = 0.75;                               // 力道 0～1：放手速度從 SOFTEST 到那條線的 FULL 倍；超過 DAZED，落地後會暈
 const HITS = [2, 4], LAND_S = 2;                               // 最輕、最用力時撞幾下（含最後落地彈起）；從放手算起幾秒內要落地
 const STICK_S = 0.12, SPRING = [0.6, 0.78], CEILING = [0.4, 0.55], BUMP = 0.25;     // 貼在牆上多久；最輕、最用力時，左右邊與上緣彈回來剩多少速度
 const FALL_S = 0.72;                                           // 畫面比他高很多時重力加大，從頂端掉到底最多幾秒
@@ -249,15 +250,15 @@ export async function createPet(host: PetHost): Promise<Pet> {
   const hardLine = (): number => (kind === 'mouse' ? clamp(screen.width * HARD_SCREENS, HARD_MOUSE[0], HARD_MOUSE[1]) : HARD_TOUCH * scale());
   /** 離那條線多近，1 就是到線 */
   const scoreOf = (speed: number, swing: number): number => Math.min(speed, swing / HARD_S) / hardLine();
-  const powerOf = (speed: number): number => { const least = THROW_SPEED * scale(); return clamp((speed - least) / (hardLine() * FULL - least)); };
+  const powerOf = (speed: number): number => { const least = SOFTEST * scale(); return clamp((speed - least) / (hardLine() * FULL - least)); };
   const release = (at: Release | null): void => {
     if (host.act() !== 'held') return;
-    const { h } = host.size(), thrown: Point = at ? { x: at.vx, y: at.vy } : { x: 0, y: 0 }, speed = Math.hypot(thrown.x, thrown.y), score = at ? scoreOf(speed, at.swing) : 0, way = score >= 1 ? exitOf(thrown) : null;
-    if (at) meter?.show(score, speed, at.swing);
+    const { h } = host.size(), thrown: Point = at ? { x: at.vx, y: at.vy } : { x: 0, y: 0 }, speed = Math.hypot(thrown.x, thrown.y), score = at ? scoreOf(speed, at.swing) : 0, tossed = Math.hypot(thrown.x, Math.min(0, thrown.y)) >= hardLine() * THROW, way = tossed && score >= 1 ? exitOf(thrown) : null;
+    if (at) meter?.show(!tossed ? '放下' : way === null ? '丟' : '飛出去', score, speed, at.swing);
     floor = footing(); ledge = null; cue.spin = cue.angle; lurked = true;
-    if (speed > THROW_SPEED * scale()) {
+    if (tossed) {
       power = powerOf(speed); flown = 0; hits = 0;
-      const k = Math.min(1, mix(THROW_SPEED, LAUNCH, Math.sqrt(power)) * scale() / speed);
+      const k = Math.min(1, mix(SOFTEST, LAUNCH, Math.sqrt(power)) * scale() / speed);
       vel = { x: thrown.x * k, y: thrown.y * k };
       const turned = clamp(vel.x / h * 2.3 + cue.swing * 0.4, -13, 13);
       spin = (turned < 0 ? -1 : 1) * Math.max(Math.abs(turned), mix(TUMBLE[0], TUMBLE[1], power));
@@ -270,6 +271,9 @@ export async function createPet(host: PetHost): Promise<Pet> {
       play('fly');
       return;
     }
+    // 手最後一次移動之後可能還沒畫過，先跟到放開的位置
+    if (at) hand = at;
+    host.place(boxFor(hang().grip, GRIP));
     if (lowered > h * 0.38) { layNext = true; vel = { x: 0, y: 0 }; play('drop'); return; }
     // 附近有標題或圖片就踩上去，沒有就落到底邊
     const feet = add(host.pos(), inBox(FEET)), near = findLedge(feet, root);
